@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>58.0</apiVersion>
+    <apiVersion>61.0</apiVersion>
     <choices>
         <name>Commercial</name>
         <choiceText>&lt;span style=&quot;font-size: 16px;&quot;&gt;Commercial&lt;/span&gt;</choiceText>
@@ -63,19 +63,70 @@
         <locationY>242</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
-            <name>Account_Selected</name>
-            <conditionLogic>or</conditionLogic>
+            <name>Create_New_Account_Personal</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Account_Lookup.recordId</leftValueReference>
+                <leftValueReference>Account_Lookup_Component.createNewClicked</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Select_LOB</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Personal</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Launch_Veruna_Personal_Track</targetReference>
+            </connector>
+            <label>Create New Personal Account</label>
+        </rules>
+        <rules>
+            <name>Create_New_Account_Commercial</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Account_Lookup_Component.createNewClicked</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Select_LOB</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Commercial</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Launch_Veruna_Commercial_Track</targetReference>
+            </connector>
+            <label>Create New Commercial Account</label>
+        </rules>
+        <rules>
+            <name>Account_Selected</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Account_Lookup_Component.recordId</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Account_Lookup_Component.recordId</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue></stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Account</targetReference>
             </connector>
-            <label>Account</label>
+            <label>Account Selected</label>
         </rules>
         <rules>
             <name>Personal_Selected</name>
@@ -88,10 +139,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Account_Lookup.recordId</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Account_Lookup_Component.createNewClicked</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -110,10 +161,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Account_Lookup.recordId</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Account_Lookup_Component.createNewClicked</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -122,7 +173,7 @@
             <label>Commercial</label>
         </rules>
     </decisions>
-    <description>This flow is used to launch a Fast Track based on the LOB the user needs to create.</description>
+    <description>This flow is used to launch a Fast Track based on the LOB the user needs to create. Features an enhanced account lookup with Create New functionality.</description>
     <environments>Default</environments>
     <interviewLabel>Quick Create Flow {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Quick Create Flow</label>
@@ -159,7 +210,7 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Account_Lookup.recordId</elementReference>
+                <elementReference>Account_Lookup_Component.recordId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -195,39 +246,33 @@
         </fields>
         <fields>
             <name>Or_Search_Account</name>
-            <fieldText>&lt;p&gt;&lt;strong&gt;Or Search Account&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Or Search for an Existing Account&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 12px; color: rgb(68, 68, 68);&quot;&gt;Search for an account below. If no match is found, click &quot;Create New Account&quot; to create one with the name you entered.&lt;/span&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
-            <name>Account_Lookup</name>
-            <extensionName>flowruntime:lookup</extensionName>
+            <name>Account_Lookup_Component</name>
+            <extensionName>c:ri_accountLookupWithCreate</extensionName>
             <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>fieldApiName</name>
-                <value>
-                    <stringValue>VRNA__Account__c</stringValue>
-                </value>
-            </inputParameters>
             <inputParameters>
                 <name>label</name>
                 <value>
-                    <stringValue>Select Account</stringValue>
+                    <stringValue>Search Account</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>
-                <name>objectApiName</name>
+                <name>placeholder</name>
                 <value>
-                    <stringValue>VRNA__Policy__c</stringValue>
+                    <stringValue>Type a name to search...</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>
-                <name>maxValues</name>
+                <name>required</name>
                 <value>
-                    <numberValue>1.0</numberValue>
+                    <booleanValue>false</booleanValue>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
+            <isRequired>false</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
         </fields>
         <nextOrFinishButtonLabel>Launch</nextOrFinishButtonLabel>
@@ -244,7 +289,7 @@
     <status>Active</status>
     <subflows>
         <name>Launch_Veruna_Commercial_Track</name>
-        <label>LaunchCommercial Track</label>
+        <label>Launch Commercial Track</label>
         <locationX>710</locationX>
         <locationY>350</locationY>
         <flowName>Veruna_Commercial_Track</flowName>
@@ -258,6 +303,24 @@
             <name>varAccountRecord</name>
             <value>
                 <elementReference>Get_Account</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varPrefillAccountName</name>
+            <value>
+                <elementReference>Account_Lookup_Component.accountName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varPrefillFirstName</name>
+            <value>
+                <elementReference>Account_Lookup_Component.firstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varPrefillLastName</name>
+            <value>
+                <elementReference>Account_Lookup_Component.lastName</elementReference>
             </value>
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -278,6 +341,24 @@
             <name>varAccountRecord</name>
             <value>
                 <elementReference>Get_Account</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varPrefillAccountName</name>
+            <value>
+                <elementReference>Account_Lookup_Component.accountName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varPrefillFirstName</name>
+            <value>
+                <elementReference>Account_Lookup_Component.firstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>varPrefillLastName</name>
+            <value>
+                <elementReference>Account_Lookup_Component.lastName</elementReference>
             </value>
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>

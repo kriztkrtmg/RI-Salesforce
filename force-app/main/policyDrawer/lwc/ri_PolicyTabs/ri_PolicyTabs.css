@@ -1,0 +1,202 @@
+/* Tabs Container */
+.tabs-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Tabs Header */
+.tabs-header {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 0px;
+    width: 100%;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E6E9F0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Tab Button */
+.tab-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    gap: 8px;
+    background: #FFFFFF;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+    cursor: pointer;
+    white-space: nowrap;
+    position: relative;
+}
+
+.tab-button:hover {
+    background: #F5F7FC;
+    color: #232A40;
+}
+
+.tab-button-active {
+    font-weight: 700;
+    color: #191919;
+    border-bottom: 3px solid #191919;
+}
+
+.tab-button-active:hover {
+    background: #FFFFFF;
+}
+
+/* Go to Policy Tab - Special styling (only on hover and active click) */
+.tab-button[data-tab-id="coa"]:hover {
+    background-color: #27314b !important;
+    color: #FFFFFF !important;
+    border-bottom: 3px solid transparent !important;
+    border-radius: 8px;
+    margin-top: 4px;
+    height: 40px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.tab-button[data-tab-id="coa"] {
+    background-color: #222b42 !important;
+    color: #FFFFFF !important;
+    border-bottom: 3px solid transparent !important;
+    border-radius: 8px;
+    margin-top: 4px;
+    height: 40px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.tab-button[data-tab-id="coa"]:active {
+    background-color: #1e263a !important;
+    color: #FFFFFF !important;
+    border-bottom: 3px solid transparent !important;
+}
+
+/* Tabs Content */
+.tabs-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-height: 200px;
+    border-radius: 0px 0px 8px 8px;
+    box-sizing: border-box;
+    overflow: visible;
+    margin-bottom: 100px;
+}
+
+/* Details Tab Content */
+.details-tab-content {
+    padding: 16px;
+    width: 100%;
+}
+
+/* Ensure child LWC components take full width */
+.tabs-content > * {
+    width: 100%;
+}
+
+/* Target the LWC host elements */
+.tabs-content c-ri-_-activity-timeline,
+.tabs-content c-ri-_quick-proposal,
+.tabs-content c-ri-_document-manager {
+    display: block;
+    width: 100%;
+    margin-bottom: 150px;
+}
+
+.tab-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 200px;
+    padding: 2rem;
+    color: #5A5F70;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+}
+
+/* Hide scrollbar for tabs header */
+.tabs-header::-webkit-scrollbar {
+    display: none;
+}
+
+.tabs-header {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Coverage Tab Content */
+.coverage-tab-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 200px;
+    padding: 2rem;
+}
+
+.coverage-action-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.coverage-icon {
+    --slds-c-icon-color-foreground-default: #737784;
+    margin-bottom: 0.5rem;
+}
+
+.coverage-description {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    color: #5A5F70;
+    margin: 0;
+    text-align: center;
+}
+
+.coverage-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 12px 24px;
+    background-color: #222b42;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.coverage-button:hover {
+    background-color: #1e263a;
+    box-shadow: 0 2px 8px rgba(2, 42, 192, 0.3);
+}
+
+.coverage-button .button-icon {
+    --slds-c-icon-color-foreground-default: #FFFFFF;
+}

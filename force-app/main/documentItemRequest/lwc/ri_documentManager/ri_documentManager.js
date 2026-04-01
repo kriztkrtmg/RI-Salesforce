@@ -31,6 +31,7 @@ import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.p
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
 import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl';
 import isEAndOEvent from '@salesforce/apex/RI_DocumentUploadController.isEAndOEvent';
+import getGenCode from '@salesforce/apex/RI_VDocAPIService.getGenCode';
 
 // E-Sign
 import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
@@ -45,6 +46,8 @@ export default class Ri_documentManager extends LightningElement {
     @api showBackButton = false;
     @api isSubmitting = false;
     @api showNavigationFooter = false;  // Control visibility of Complete Submission and Back buttons
+    @api continueButtonLabel = 'Complete Submission';  // e.g. 'Save and Continue' for Quick Create flow
+    @api showSaveAndExitButton = false;  // When true, show "Save and Exit" on the left (Quick Create flow)
     @api isInModal = false;  // Flag to indicate if component is inside a modal
     
     get bottomNavigationClass() {
@@ -79,6 +82,7 @@ export default class Ri_documentManager extends LightningElement {
     @track openActionMenuId = null; // which row's action dropdown is open
     @track openActionMenuStyle = ''; // inline style for fixed-position dropdown
     @track hasCheckedVdocs = false; // Flag to prevent multiple vdocs checks
+    @track genCodeMap = {}; // Map of GenCode to description from vDocs
 
     wiredDocumentItemsResult;
     wiredPolicyRecord;
@@ -114,6 +118,16 @@ export default class Ri_documentManager extends LightningElement {
             this.currentUserName = data.fields.Name.value;
         } else if (error) {
             this.error = error ;
+        }
+    }
+
+    // Fetch GenCode map from vDocs
+    @wire(getGenCode)
+    wiredGenCodes({ error, data }) {
+        if (data && data.codes) {
+            this.genCodeMap = data.codes;
+        } else if (error) {
+            console.error('Error fetching GenCodes:', error);
         }
     }
 
@@ -1540,7 +1554,7 @@ export default class Ri_documentManager extends LightningElement {
     // Called after e-sign submission is created
     async handleESignRequested(event) {
         console.log('@@handleESignRequested called', event.detail);
-        const { success, documentType, submissionId, error } = event.detail || {};
+        const { success, documentType, submissionId, templateNames, error } = event.detail || {};
 
         // Get reference to inner eSign component
         const eSignComponent = this.template.querySelector('c-ri-_-docu-seal-template-builder');
@@ -1565,6 +1579,47 @@ export default class Ri_documentManager extends LightningElement {
             this.isLoading = true;
 
             try {
+                // For "Multiple" document type, create Document_Items for each template
+                if (documentType === 'Multiple' && templateNames && templateNames.length > 0) {
+                    console.log('@@Multiple documents sent via eSign, creating Document_Items for:', templateNames);
+                    
+                    // Create Document_Item for each template
+                    for (const templateName of templateNames) {
+                        // Template name is the filename without extension (e.g., "Application" from "Application.pdf")
+                        // Use it as the GenCode
+                        const genCode = templateName;
+                        const documentLabel = this.genCodeMap[genCode] || genCode;
+                        
+                        const documentData = {
+                            name: documentLabel,
+                            genCode: genCode,
+                            description: null,
+                            mapperId: null,
+                            isCustomerFacing: true,
+                            needsESign: true,
+                            parentFieldApiName: null,
+                            isRequired: false
+                        };
+                        
+                        const itemId = await this.createDocumentItemForMapper(documentData, 'E-Sign');
+                        console.log('@@Created Document_Item for', templateName, 'with ID:', itemId);
+                        
+                        // Mark as eSign requested (submissionId might be for the first submission)
+                        await markAsESignRequested({
+                            itemId: itemId,
+                            eSignSubmissionId: submissionId || null
+                        });
+                    }
+                    
+                    await refreshApex(this.wiredDocumentItemsResult);
+                    
+                    setTimeout(() => {
+                        closeModals();
+                        this.showToast('Success', `${templateNames.length} document(s) sent for eSign successfully`, 'success');
+                    }, 0);
+                    return;
+                }
+                
                 // documentType can be either the GenCode (value) or the name (label)
                 // Try to find by genCode first (most common case from e-sign modal)
                 let documentData = this.allDocumentTypes.find(doc => doc.genCode === documentType);
@@ -1576,11 +1631,22 @@ export default class Ri_documentManager extends LightningElement {
                 
                 console.log('@@Found documentData:', documentData, 'for documentType:', documentType);
 
+                // If not found in mapper, create a minimal documentData object
+                // This allows eSign to work even if the GenCode is not in Document Mapper
                 if (!documentData) {
-                    console.warn('@@Document data not found, closing modals anyway');
-                    closeModals();
-                    this.showToast('Error', `Unable to locate document entry for ${documentType}`, 'error');
-                    return;
+                    console.warn('@@Document data not found in mapper, creating minimal entry for GenCode:', documentType);
+                    // Get the description/label from the GenCode map
+                    const documentLabel = this.genCodeMap[documentType] || documentType;
+                    documentData = {
+                        name: documentLabel,
+                        genCode: documentType,
+                        description: null,
+                        mapperId: null,
+                        isCustomerFacing: true,
+                        needsESign: true,
+                        parentFieldApiName: null,
+                        isRequired: false
+                    };
                 }
                 
                 const itemId = await this.createDocumentItemForMapper(documentData, 'E-Sign');
@@ -1984,8 +2050,8 @@ export default class Ri_documentManager extends LightningElement {
             case 'request_esign': {
                 // Open e-sign modal with document type preselected
                 const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
-                if (documentData && documentData.name) {
-                    this.preselectedEsignDocumentType = documentData.name;
+                if (documentData && documentData.genCode) {
+                    this.preselectedEsignDocumentType = documentData.genCode;
                     this.disableEsignDocumentTypeSelection = true;
                 } else {
                     this.preselectedEsignDocumentType = null;
@@ -2407,6 +2473,9 @@ export default class Ri_documentManager extends LightningElement {
                 // Success message is already shown by the document request page component
                 this.isLoading = false;
                 this.showRequestModal = false;
+                
+                // Clear the item selection after successful document request
+                this.selectedDocumentIds = [];
             }, 0);
         } catch (error) {
             console.error('Error refreshing document items:', error);
@@ -2903,6 +2972,10 @@ export default class Ri_documentManager extends LightningElement {
 
     handleBackClick() {
         this.dispatchEvent(new CustomEvent('backclick'));
+    }
+
+    handleSaveAndExit() {
+        this.dispatchEvent(new CustomEvent('saveandexit', { bubbles: true, composed: true }));
     }
 
     // Handle toggle submitter details

@@ -113,22 +113,20 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         // Apply agency/producer targeting filters
         whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, automation);
 
-        // For lifecycle record counts and record lists, we intentionally do NOT append
-        // communication flags (Automated_Insured_Communication__c, Related_Branch flags,
-        // self-service producer checks, etc.). Those eligibility checks are enforced
-        // only at execution time (scheduler / immediate triggering).
+        // Apply communication flags so lifecycle counts and record lists match what will actually run
+        // (Automated_Insured_Communication__c, Related_Branch__r.Insured_Communication__c, CCV_Policy__c, etc.)
+        whereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(whereClause, targetObject);
 
         // Build the count query
         String countQuery = 'SELECT COUNT() FROM ' + targetObject;
 
         List<String> conditions = new List<String>();
 
-        // Add the main where clause if it exists
+        // Add the combined where clause (condition + targeting + communication flags)
         if (String.isNotBlank(whereClause)) {
             conditions.add('(' + whereClause + ')');
         }
 
-        // Combine all conditions (without communication flags)
         if (!conditions.isEmpty()) {
             countQuery += ' WHERE ' + String.join(conditions, ' AND ');
         }
@@ -140,6 +138,8 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
         } else if (targetObject == 'Account') {
             selectFields += ', VRNA__Primary_Producer__c, Agency__c, OwnerId';
+        } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+            selectFields += ', VRNA__Policy__c';
         }
 
         String recordsQuery = countQuery.replace('SELECT COUNT()', selectFields);

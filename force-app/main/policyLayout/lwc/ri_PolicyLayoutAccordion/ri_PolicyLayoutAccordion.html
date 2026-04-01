@@ -1,0 +1,96 @@
+<template>
+    <div class="accordion-container">
+        <!-- Policy Information Section -->
+        <div class="accordion-section">
+            <div class="section-header">
+                <div class="section-header-left" data-section="policyInformation" onclick={handleSectionToggle}>
+                    <lightning-button-icon
+                        icon-name={policyInformationChevron}
+                        variant="bare"
+                        alternative-text="Toggle section"
+                        class="chevron-icon">
+                    </lightning-button-icon>
+                    <h3 class="section-title">Policy Information</h3>
+                </div>
+            </div>
+            <template if:false={isPolicyInformationCollapsed}>
+                <c-ri_-policy-basic-details record-id={recordId}></c-ri_-policy-basic-details>
+            </template>
+        </div>
+
+        <!-- Issuing & Billing Section -->
+        <div class="accordion-section">
+            <div class="section-header">
+                <div class="section-header-left" data-section="issuingBilling" onclick={handleSectionToggle}>
+                    <lightning-button-icon
+                        icon-name={issuingBillingChevron}
+                        variant="bare"
+                        alternative-text="Toggle section"
+                        class="chevron-icon">
+                    </lightning-button-icon>
+                    <h3 class="section-title">Issuing & Billing</h3>
+                </div>
+            </div>
+            <template if:false={isIssuingBillingCollapsed}>
+                <c-ri_-billing-basic-details record-id={recordId}></c-ri_-billing-basic-details>
+            </template>
+        </div>
+
+        <!-- Policies & Opportunities Wrapper -->
+        <c-ri_-policy-layout-left-sidebar 
+            record-id={recordId}
+            policies-collapsed={isOtherPoliciesCollapsed}
+            opportunities-collapsed={isOtherOpportunitiesCollapsed}
+            ontogglepolicies={handleTogglePolicies}
+            ontoggleopportunities={handleToggleOpportunities}>
+        </c-ri_-policy-layout-left-sidebar>
+
+        <!-- Agency and Team Section -->
+        <div class="accordion-section">
+            <div class="section-header">
+                <div class="section-header-left" data-section="agencyTeam" onclick={handleSectionToggle}>
+                    <lightning-button-icon
+                        icon-name={agencyTeamChevron}
+                        variant="bare"
+                        alternative-text="Toggle section"
+                        class="chevron-icon">
+                    </lightning-button-icon>
+                    <h3 class="section-title">Agency and Team</h3>
+                </div>
+            </div>
+            <template if:false={isAgencyTeamCollapsed}>
+                <c-ri_-agency-team-basic-details record-id={recordId}></c-ri_-agency-team-basic-details>
+            </template>
+        </div>
+
+
+        <!-- Contacts Section -->
+        <div class="accordion-section">
+            <div class="section-header">
+                <div class="section-header-left" data-section="contacts" onclick={handleSectionToggle}>
+                    <lightning-button-icon
+                        icon-name={contactsChevron}
+                        variant="bare"
+                        alternative-text="Toggle section"
+                        class="chevron-icon">
+                    </lightning-button-icon>
+                    <h3 class="section-title">Contacts</h3>
+                </div>
+                <div class="section-header-right">
+                    <lightning-button-icon
+                        icon-name="utility:add"
+                        variant="border-filled"
+                        alternative-text="New Contact"
+                        title="New Contact"
+                        onclick={handleNewContactClick}
+                        data-section="contacts">
+                    </lightning-button-icon>
+                </div>
+            </div>
+            <div class={contactsContentClass}>
+                <c-ri_-linked-contacts-summary record-id={recordId}></c-ri_-linked-contacts-summary>
+            </div>
+        </div>
+    </div>
+</template>
+

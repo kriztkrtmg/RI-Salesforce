@@ -134,6 +134,7 @@
                             account={account}
                             policy={policy}
                             is-in-modal={isInModal}
+                            has-billing-record={policyHasBilling}
                             onbillingcomplete={handleBillingComplete}
                             onbackclick={handleBillingBackClick}
                             onshowerror={handleShowError}
@@ -146,6 +147,7 @@
                             account={account}
                             policy={policy}
                             is-in-modal={isInModal}
+                            has-billing-record={policyHasBilling}
                             ondocumentscomplete={handleDocumentsComplete}
                             onbackclick={handleDocumentsBackClick}
                             onshowerror={handleShowError}
@@ -158,6 +160,8 @@
                             account-id={account.Id}
                             policy-id={policy.Id}
                             is-read-only-mode={isReadOnlyMode}
+                            summary-message={summaryMessage}
+                            summary-message-type={summaryMessageType}
                         ></c-ri-_-quick-submission-summary>
                     </template>
                 </div>

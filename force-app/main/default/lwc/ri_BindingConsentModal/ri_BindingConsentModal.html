@@ -1,0 +1,57 @@
+<template>
+    <c-popup-modal 
+        is-open={showModal} 
+        size="auto"
+        onclosemodal={handleCancel}>
+        
+        <div class="consent-modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-title">Binding Consent Required</h2>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <p class="consent-message">
+                    To proceed with submission, please confirm the following:
+                </p>
+
+                <!-- Consent Statements -->
+                <ol class="statement-list">
+                    <li>Billing has been completed.</li>
+                    <li>Minimum Earned Premium (25%) requirement has been met.</li>
+                    <li>
+                        All required documents (invoice, proof of payment, and
+                        finance agreement if applicable) have been uploaded and verified.
+                    </li>
+                </ol>
+
+                <!-- Consent Checkbox -->
+                <div class="consent-checkbox">
+                    <lightning-input
+                        type="checkbox"
+                        label="I agree to (1), (2), and (3) above"
+                        checked={consentProvided}
+                        onchange={handleConsentChange}
+                        required>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <lightning-button
+                    variant="neutral"
+                    label="Cancel"
+                    onclick={handleCancel}>
+                </lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label="Confirm & Continue"
+                    onclick={handleConfirm}
+                    disabled={isConfirmDisabled}>
+                </lightning-button>
+            </div>
+        </div>
+    </c-popup-modal>
+</template>

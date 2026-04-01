@@ -1,36 +1,59 @@
 import { LightningElement, api, track } from 'lwc';
-import { createRecord, updateRecord } from 'lightning/uiRecordApi';
+import { updateRecord } from 'lightning/uiRecordApi';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
+import BINDING_CONSENT_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.Binding_Consent_Provided__c';
 
 export default class RiQuickSubmissionDocuments extends LightningElement {
     @api account;
     @api policy;
     @api isInModal = false;
+    @api hasBillingRecord = false; // Passed from parent to indicate if billing exists
 
     isProposalCreated = false;
     @track isSubmitting = false;
+    
+    // Binding Consent Modal
+    @track showConsentModal = false;
+    @track consentConfirmed = false; // Track if user clicked "I Agree"
 
     async handleDocumentsComplete() {
         try {
             this.isSubmitting = true;
 
             const statusUpdate = await this.updatePolicyStatusToWritten();
-            this.dispatchEvent(
-                new CustomEvent('documentscomplete', {
-                    detail: {
-                        success: true,
-                        message: 'Submission completed successfully',
-                        statusUpdate: statusUpdate // Only pass the status, not the full policy
-                    }
-                })
-            );
+            
+            // Check if there was a validation error that moved policy to Pending
+            if (statusUpdate.errorMessage) {
+                this.dispatchEvent(
+                    new CustomEvent('documentscomplete', {
+                        detail: {
+                            success: true,
+                            message: statusUpdate.errorMessage,
+                            statusUpdate: { status: statusUpdate.status },
+                            isPending: true // Flag to indicate it's in Pending due to validation error
+                        }
+                    })
+                );
+            } else {
+                // Successfully moved to Written (Sold)
+                this.dispatchEvent(
+                    new CustomEvent('documentscomplete', {
+                        detail: {
+                            success: true,
+                            message: 'Submission completed successfully',
+                            statusUpdate: statusUpdate
+                        }
+                    })
+                );
+            }
         } catch (error) {
             console.error('Failed to update policy status:', error);
+            const errorMessage = this.extractErrorMessage(error);
             this.dispatchEvent(
                 new CustomEvent('documentscomplete', {
                     detail: {
                         success: false,
-                        error: error?.body?.message || error?.message || 'Final submission failed',
+                        error: errorMessage,
                     },
                 })
             );
@@ -51,13 +74,22 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 [STATUS_FIELD.fieldApiName]: 'Written (Sold)',
                 'VRNA__Billing_Company__c': this.policy.VRNA__Billing_Company__c
             };
+            
+            // Add binding consent if user confirmed
+            if (this.consentConfirmed) {
+                fields[BINDING_CONSENT_PROVIDED_FIELD.fieldApiName] = true;
+            }
+            
             await updateRecord({ fields });
 
             // Return only the status change, parent will update its policy object
             return { status: 'Written (Sold)' };
         } catch (error) {
             console.error('Failed to update policy status:', error);
+            
             // Fallback to "Pending" status
+            // NOTE: Do NOT save binding consent here - consent should only be saved
+            // when policy successfully moves to "Written (Sold)" status
             const fallbackFields = {
                 Id: this.policy.Id,
                 [STATUS_FIELD.fieldApiName]: 'Pending',
@@ -66,8 +98,14 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
             await updateRecord({ fields: fallbackFields });
             
-            // Return only the status change
-            return { status: 'Pending' };
+            // Reset consent flag so user has to confirm again on next attempt
+            this.consentConfirmed = false;
+            
+            // Return status as Pending with the error message to show to user
+            return { 
+                status: 'Pending',
+                errorMessage: this.extractErrorMessage(error)
+            };
         }
     }
 
@@ -83,6 +121,14 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
         this.handleSaveAndContinue();
     }
 
+    // Check if binding consent is required (Agency + Annual billing + billing record exists)
+    // Consent popup only makes sense when billing is already created
+    // If billing doesn't exist, policy goes to Pending status with a warning message
+    get requiresBindingConsent() {
+        return this.hasBillingRecord && 
+               this.policy?.VRNA__Billing_Type__c === 'Agency';
+    }
+    
     async handleSaveAndContinue() {
         try {
             // Validate documents first
@@ -98,6 +144,13 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                     }));
                     return;
                 }
+            }
+
+            // Check if binding consent is required and not yet confirmed
+            if (this.requiresBindingConsent && !this.consentConfirmed) {
+                // Show consent modal before proceeding
+                this.showConsentModal = true;
+                return;
             }
 
             // Proceed with completion logic
@@ -134,12 +187,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
         // Check for page-level errors (validation rules)
         if (error.body?.pageErrors?.length > 0) {
-            return error.body.pageErrors.map(e => e.message).join(' ');
+            return error.body.pageErrors.map(e => e.message).join(', ');
         }
 
         // Check for output errors (DML errors)
         if (error.body?.output?.errors?.length > 0) {
-            return error.body.output.errors.map(e => e.message).join(' ');
+            return error.body.output.errors.map(e => e.message).join(', ');
         }
 
         // Check for field-level errors
@@ -149,7 +202,7 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 fieldErrors.forEach(err => fieldErrorMessages.push(err.message));
             });
             if (fieldErrorMessages.length > 0) {
-                return fieldErrorMessages.join(' ');
+                return fieldErrorMessages.join(', ');
             }
         }
 
@@ -165,5 +218,21 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
         // Last fallback
         return 'An unknown error occurred';
+    }
+
+    // Binding Consent Modal Handlers
+    handleConsentConfirmed(event) {
+        // User confirmed consent, set flag and proceed with save
+        this.consentConfirmed = true;
+        this.showConsentModal = false;
+        // Call handleSaveAndContinue again - this time it will proceed since consentConfirmed is true
+        this.handleSaveAndContinue();
+    }
+
+    handleConsentCancelled() {
+        // User cancelled consent, close modal and don't proceed
+        this.consentConfirmed = false;
+        this.showConsentModal = false;
+        this.isSubmitting = false;
     }
 }

@@ -1,0 +1,272 @@
+:host {
+    display: block;
+}
+
+/* Invite Container */
+.invite-container {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 20px;
+    gap: 8px;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+}
+
+/* Header */
+.invite-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 6px;
+    width: 100%;
+    height: 24px;
+}
+
+.invite-icon {
+    --sds-c-icon-color-foreground-default: #000000;
+}
+
+.invite-title {
+    width: 100%;
+    height: 17px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 17px;
+    color: #000000;
+    margin: 0;
+}
+
+/* Content */
+.invite-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 16px;
+    width: 100%;
+}
+
+.invite-status {
+    width: 100%;
+    height: 16px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    margin: 0;
+}
+
+/* Send Link Button */
+.send-link-btn {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 20px;
+    gap: 8px;
+    width: 100%;
+    height: 32px;
+    background: #E6E9F0;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.send-link-btn:hover:not(:disabled) {
+    background: #d5d9e0;
+}
+
+.send-link-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 16px;
+    display: flex;
+    align-items: center;
+    color: #232A40;
+    flex: 1;
+}
+
+.btn-icon {
+    --sds-c-icon-color-foreground-default: #232A40;
+}
+
+/* Modal Content */
+.modal-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.modal-description {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: #5A5F70;
+    margin: 0;
+}
+
+/* Copy Link Section */
+.copy-link-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.section-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #232A40;
+    margin: 0;
+}
+
+.link-input-container {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.portal-link-input {
+    flex: 1;
+    padding: 10px 14px;
+    background: #F8F9FB;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 14px;
+    color: #232A40;
+    outline: none;
+}
+
+.portal-link-input:focus {
+    border-color: #0176D3;
+}
+
+.copy-btn {
+    padding: 10px 24px;
+    background: #E6E9F0;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #232A40;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.copy-btn:hover {
+    background: #d5d9e0;
+}
+
+/* Invites Section */
+.invites-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.invite-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.invite-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E6E9F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #232A40;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-email {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #232A40;
+}
+
+.user-status {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+}
+
+.send-again-btn {
+    padding: 10px 24px;
+    background: #232A40;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #FFFFFF;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.send-again-btn:hover:not(:disabled) {
+    background: #1a2030;
+}
+
+.send-again-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Flow Modal Content */
+.flow-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 30px;
+}
+

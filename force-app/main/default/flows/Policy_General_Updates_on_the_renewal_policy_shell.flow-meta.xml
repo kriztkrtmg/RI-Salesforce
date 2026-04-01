@@ -38,7 +38,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Update_the_renewal_policy</targetReference>
+            <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -155,6 +155,28 @@
                 <stringValue>Account Review Follow-Up</stringValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Submitted_By__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Submitted_Date__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Binding_Consent_Provided__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Billing_Seed_Available_For_Consent__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Is_Package_Parent_Policy</targetReference>
         </connector>
@@ -220,6 +242,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Update_Status_to_Quoting</name>
+        <label>Update Status to Quoting</label>
+        <locationX>204</locationX>
+        <locationY>1392</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Quoting</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Update_Target_Premium_to_Prior_Policy_s_Initial_Premium</name>
         <label>Update Target Premium to Prior Policy&apos;s Initial Premium</label>
         <locationX>424</locationX>
@@ -235,6 +273,31 @@
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <name>Created_Due_to_Non_Renewal_PCH</name>
+        <label>Created Due to Non Renewal PCH?</label>
+        <locationX>336</locationX>
+        <locationY>1284</locationY>
+        <defaultConnector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Yes_created_due_to_renewal</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.Renewal_Log__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Created For Non Renewal PCH</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Status_to_Quoting</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <decisions>
         <description>Asset lookup is eligible for Homeowners, Flood and Personal Auto policies.</description>
         <name>Eligible_for_Asset_lookup</name>
@@ -303,7 +366,7 @@
         <locationX>336</locationX>
         <locationY>684</locationY>
         <defaultConnector>
-            <targetReference>Update_the_renewal_policy</targetReference>
+            <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -356,7 +419,7 @@
         <locationX>182</locationX>
         <locationY>900</locationY>
         <defaultConnector>
-            <targetReference>Update_the_renewal_policy</targetReference>
+            <targetReference>Created_Due_to_Non_Renewal_PCH</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -388,12 +451,8 @@
             ISPICKVAL({!$Record.VRNA__Department__c},&apos;Commercial&apos;),
             ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;)
         ),
-        {!$Record.VRNA__Effective_Date__c} - 90,
-        IF(
-            ISPICKVAL({!$Record.VRNA__Policy_Type__c},&apos;Homeowners&apos;),
-            {!$Record.VRNA__Effective_Date__c} - 45,
-            {!$Record.VRNA__Effective_Date__c} - 30
-        )
+        {!$Record.VRNA__Effective_Date__c} - 60,
+        {!$Record.VRNA__Effective_Date__c} - 25
     )   
 )</expression>
     </formulas>
@@ -422,7 +481,7 @@
         <name>Update_prior_policy_s_superseded_by_field</name>
         <label>Update prior policy&apos;s superseded by field</label>
         <locationX>336</locationX>
-        <locationY>1392</locationY>
+        <locationY>1692</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -450,14 +509,14 @@
         <name>Update_the_renewal_policy</name>
         <label>Update the renewal policy</label>
         <locationX>336</locationX>
-        <locationY>1284</locationY>
+        <locationY>1584</locationY>
         <connector>
             <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>452</locationX>
+        <locationX>650</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Field_Updates_on_Renewal_Policy_Shell</targetReference>
@@ -498,6 +557,14 @@
                 <targetReference>Eligible_for_Asset_lookup</targetReference>
             </connector>
             <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>Update_Status_if_applicable</name>
+            <label>Update Status if applicable</label>
+            <maxBatchSize>1</maxBatchSize>
+            <offsetNumber>1</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>

@@ -274,6 +274,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ApexShield</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Bellwether Risk Management, LLC</fullName>
             <default>false</default>
         </values>
@@ -286,11 +294,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bound Insurance Agency, INC.</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Chowdhury Coverage Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Collins3 Squared</fullName>
             <default>false</default>
         </values>
         <values>
@@ -306,6 +322,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Friendly Global Insurance Corp</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Galaxy Quote LLC</fullName>
             <default>false</default>
         </values>
@@ -318,10 +338,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Harun Ciplak</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>HIG Advisors LLC</fullName>
             <default>false</default>
         </values>
@@ -330,7 +346,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Hello Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hithkari, Inc</fullName>
             <default>false</default>
         </values>
         <values>
@@ -342,7 +366,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Janus Insurance Group</fullName>
+            <fullName>JMH Enterprise LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -354,7 +378,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Janus Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Lauderdale Lakes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Laurene Roberts Agency</fullName>
             <default>false</default>
         </values>
         <values>
@@ -366,6 +398,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Loyalty Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Maximum Value Insurance</fullName>
             <default>false</default>
         </values>
@@ -374,11 +410,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Moarefdoust Insurance Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Morning Star Insurance Agency</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Nic Schwarz</fullName>
+            <fullName>Munoz &amp; Munoz LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -406,11 +446,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Share Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Stratos Risk LLC</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Sui and Chin Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sundance Marketing Consultants Inc</fullName>
             <default>false</default>
         </values>
         <values>
@@ -426,11 +474,27 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>TurnPro Risk Advisors LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>United Insurance Group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Vest Agency</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>Watchtower Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Windi Attales</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -469,6 +533,194 @@
         </values>
         <values>
             <fullName>Prospect</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Franchise_Cohort_Month__c</picklist>
+        <values>
+            <fullName>April</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>August</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>December</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>February</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>January</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>July</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>June</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>March</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>May</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>November</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>October</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>September</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Franchise_Cohort_Year__c</picklist>
+        <values>
+            <fullName>2018</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2019</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2020</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2021</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2022</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2023</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2024</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2025</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2026</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2027</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2028</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2029</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2030</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2031</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2032</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Franchise_Relationship_Status__c</picklist>
+        <values>
+            <fullName>Green</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Orange</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Others</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Red</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Franchise_Training_Cohort__c</picklist>
+        <values>
+            <fullName>C1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C10</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C11</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C12</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C3</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C4</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C5</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C6</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C7</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C8</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C9</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Others</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1672,6 +1924,10 @@
         </values>
         <values>
             <fullName>Business Owners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Church/Religious Organization</fullName>
             <default>false</default>
         </values>
         <values>

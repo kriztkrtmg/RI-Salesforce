@@ -205,7 +205,11 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         const allowedCategories = ['System']; // System fields are always shown
         
         // Add categories based on target object type
-        if (this.targetObjectType === 'VRNA__Policy__c' || this.targetObjectType === 'Policy') {
+        if (
+            this.targetObjectType === 'VRNA__Policy__c' ||
+            this.targetObjectType === 'Policy' ||
+            this.targetObjectType === 'VRNA__Change_Request_Endorsement__c'
+        ) {
             allowedCategories.push('Account', 'VRNA__Policy__c');
         } else if (this.targetObjectType === 'Account') {
             allowedCategories.push('Account');

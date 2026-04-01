@@ -1,8 +1,9 @@
 // This is a wrapper for the Incoming Inbound Lead Request coming from
 // Insured API
 @SuppressWarnings(
-    'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine'
+    'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine, PMD.ApexDoc'
 )
+/** @description RI_IncomingInboundLeadRequest class */
 public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
     private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
@@ -29,7 +30,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
     private static final Map<String, String> POLICY_INSURANCE_TYPE_TO_DEPARTMENT = new Map<String, String>{
         INSURANCE_TYPE_PERSONAL => 'Personal',
         INSURANCE_TYPE_COMMERCIAL => 'Commercial',
-        INSURANCE_TYPE_TRUCKING => 'Commercial'
+        INSURANCE_TYPE_TRUCKING => 'Trucking'
     };
 
     private static final Map<String, Id> ACCOUNT_INSURANCE_TYPE_TO_RTID = new Map<String, Id>{
@@ -43,8 +44,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
         'TRAILER' => 'Trailer'
     };
 
+    /** @description Contact */
     public RI_ContactInfo contact;
+    /** @description Opportunities */
     public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
+    /** @description TODO */
     public String agentEmail,
         businessName,
         insuranceType,
@@ -54,37 +58,51 @@ public without sharing class RI_IncomingInboundLeadRequest {
         flowType,
         email,
         phoneNumber;
+    /** @description Outreach request id */
     public String outreachRequestId;
 
     //Commercial specific attributes
+    /** @description Legal entity type */
     public String contactVia, contactTime, doingBusinessAs, legalEntityType;
+    /** @description Naics code */
     public NaicsCodeInfo naicsCode;
+    /** @description Lines to quote */
     public List<String> linesToQuote = new List<String>();
+    /** @description Number of part time employees */
     public Integer numberOfFullTimeEmployees, numberOfPartTimeEmployees;
+    /** @description TODO */
     public String description, //Business description
         startedYear,
         website;
+    /** @description Yearly payroll */
     public Decimal yearlyRevenue, yearlyPayroll;
 
+    /** @description Interested products */
     public List<String> interestedProducts = new List<String>();
 
     private Boolean populateAssignedToForLeadBank = false;
     private Boolean forLeadBankIdentifier = false;
+    private String objectName;
+    private Id policyId;
+
+    /** Map of factTransactionId -> opportunityId (policy Id) for response when processing opportunities. */
+    public Map<String, String> factTransactionOpportunityIds = new Map<String, String>();
 
     public class NaicsCodeInfo {
         public String code, description, title;
     }
 
+    /** @description create Account */
     public Account createAccount() {
         Account account = new Account(RecordTypeId = ACCOUNT_INSURANCE_TYPE_TO_RTID.get(insuranceType));
 
         account.Type = 'Suspect';
 
         Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
-        User agentUser = mapAccountOwner(account, inboundLeadForm);
+        User agentUser = mapAccountOwner(account, inboundLeadForm, true);
 
         if (null != contact) {
-            mapAccount(account, agentUser);
+            mapAccount(account, agentUser, true, true); // new account: set address from intake form
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -100,9 +118,24 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         Account insertedAccount = insertOrHandleDuplicateAccount(account);
 
+        if (null != opportunities && !opportunities.isEmpty()) {
+            mapAssets(insertedAccount);
+            if (String.isNotBlank(leadDetailsLink)) {
+                insertedAccount.Summary_Download_Link__c = leadDetailsLink;
+            }
+            // Re-query so the update sends a full Account row; VRAS.AccountPaymentPreference (BeforeUpdate) NPEs on partial rows.
+            Account toUpdate = RI_AccountHelper.getAccountByAccountId(insertedAccount.Id);
+            toUpdate.Summary_Download_Link__c = insertedAccount.Summary_Download_Link__c;
+            toUpdate.Has_Inbound_Lead_Submitted__c = false;
+            setPaymentPreferenceIfNull(toUpdate);
+            update toUpdate;
+            return toUpdate;
+        }
+
         return insertedAccount;
     }
 
+    /** @description update Lead */
     public Account updateLead() {
         Account account;
 
@@ -111,8 +144,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
             if (sObjectType.equals(Schema.Account.SObjectType)) {
                 account = RI_AccountHelper.getAccountByAccountId(leadId);
+                objectName = 'Account';
             } else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
                 account = RI_AccountHelper.getAccountByPolicyId(leadId);
+                objectName = 'VRNA__Policy__c';
+                policyId = leadId;
             } else {
                 throw new InboundLeadRequestException(
                     'Unsupported record type for leadId: ' + sObjectType.getDescribe().getName()
@@ -125,6 +161,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (null == account) {
             throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
         }
+
+        factTransactionOpportunityIds = new Map<String, String>();
 
         if (flowType == 'AGENT_ACQUISITION') {
             account = RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
@@ -156,10 +194,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
         */
 
         Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
-        User agentUser = mapAccountOwner(account, inboundLeadForm);
+        // When leadId is a policy (intake form sent for existing policy), do not reassign account/policy
+        // to the form sender—preserve existing Primary Producer, Agency, and Branch.
+        Boolean isExistingPolicyFlow = (objectName == 'VRNA__Policy__c');
+        User agentUser = mapAccountOwner(account, inboundLeadForm, !isExistingPolicyFlow);
 
         if (null != contact) {
-            mapAccount(account, agentUser);
+            mapAccount(account, agentUser, false, !isExistingPolicyFlow); // existing account: do not update address, only risk address on policy
         }
 
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
@@ -173,20 +214,47 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         account.Has_Inbound_Lead_Submitted__c = true;
 
+        // Re-query and merge our changes so the update sends a full Account row; VRAS.AccountPaymentPreference (BeforeUpdate) NPEs on partial rows.
+        Account toUpdate = RI_AccountHelper.getAccountByAccountId(account.Id);
+        toUpdate.Has_Inbound_Lead_Submitted__c = true;
+        setPaymentPreferenceIfNull(toUpdate);
         if (String.isNotBlank(outreachRequestId)) {
             account.Outreach__c = outreachRequestId;
+        } else {
+            toUpdate.Outreach__c = null;
+            toUpdate.Inbound_Lead_Form__c = insuredFormId;
         }
-
-        update account;
+        try {
+            update toUpdate;
+        } catch (DmlException e) {
+            String msg = e.getMessage();
+            Logger.error(msg);
+            Logger.saveLog();
+        }
 
         if (String.isNotBlank(outreachRequestId)) {
             updateOutreachRequest();
         }
 
-        return account;
+        return toUpdate;
     }
 
-    private void mapAccount(Account account, User agentUser) {
+    /**
+     * Set VRAS__Payment_Preference__c to default 'ACH' when null so VRAS.AccountPaymentPreference
+     * (BeforeUpdate) does not throw NullPointerException.
+     */
+    private void setPaymentPreferenceIfNull(Account account) {
+        if (account.get('VRAS__Payment_Preference__c') == null) {
+            account.put('VRAS__Payment_Preference__c', 'ACH');
+        }
+    }
+
+    private void mapAccount(
+        Account account,
+        User agentUser,
+        Boolean setAddressFromForm,
+        Boolean setAgencyBranchFromAgent
+    ) {
         account.VRNA__Gender__c = contact.gender;
         account.VRNA__Email__c = contact.email;
         account.VRNA__Cell_Phone__c = contact.phoneNumber;
@@ -199,7 +267,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.VRNA__Birthdate__c = RI_Utils.convertEpochStringToDateWithTimeReset(contact.dob);
         }
 
-        if (contact.address != null) {
+        // Only set account address when creating new account (IBLF); for existing account skip so we only update policy risk address.
+        if (setAddressFromForm && contact.address != null) {
             account.ShippingStreet = account.BillingStreet = contact.address.line1;
             account.ShippingCity = account.BillingCity = contact.address.city;
             account.ShippingStateCode = account.BillingStateCode = contact.address.stateCode;
@@ -214,15 +283,18 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.Summary_Download_Link__c = leadDetailsLink;
         }
 
-        if (!String.isBlank(agentUser.VRNA__Agency__c)) {
-            account.Agency__c = agentUser.VRNA__Agency__c;
-        } else {
-            account.Agency__c = 'Renegade Insurance LLC';
-        }
-        if (!String.isBlank(agentUser.VRNA__Branch__c)) {
-            account.Branch__c = agentUser.VRNA__Branch__c;
-        } else {
-            account.Branch__c = 'Platform';
+        // When intake form is submitted for an existing policy, do not overwrite Agency/Branch from form sender.
+        if (setAgencyBranchFromAgent && agentUser != null) {
+            if (!String.isBlank(agentUser.VRNA__Agency__c)) {
+                account.Agency__c = agentUser.VRNA__Agency__c;
+            } else {
+                account.Agency__c = 'Renegade Insurance LLC';
+            }
+            if (!String.isBlank(agentUser.VRNA__Branch__c)) {
+                account.Branch__c = agentUser.VRNA__Branch__c;
+            } else {
+                account.Branch__c = 'Platform';
+            }
         }
     }
 
@@ -248,7 +320,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
     }
 
     @TestVisible
-    private User mapAccountOwner(Account account, Inbound_Lead_Form__c inboundLeadForm) {
+    private User mapAccountOwner(Account account, Inbound_Lead_Form__c inboundLeadForm, Boolean assignOwnerToAgent) {
         User agentUser;
 
         if (inboundLeadForm != null && inboundLeadForm.Is_Marketing__c && !String.isBlank(contact.address.stateCode)) {
@@ -265,7 +337,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         } else if (String.isNotBlank(agentEmail)) {
             agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
         }
-        if (agentUser != null) {
+        if (agentUser != null && assignOwnerToAgent) {
             account.OwnerId = agentUser.Id;
         }
         return agentUser;
@@ -314,10 +386,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 }
             }
             if (accountId != null) {
-                account = RI_AccountHelper.getAccountByAccountId(accountId);
-                account.Has_Inbound_Lead_Submitted__c = false;
-                update account;
-                return account;
+                return RI_AccountHelper.getAccountByAccountId(accountId);
             }
         }
         Logger.error(errors.toString());
@@ -386,7 +455,18 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 Boolean hasAssets = false;
                 if (String.isNotBlank(opportunityDetail.productType)) {
                     productTypesDesc.add(RI_LOBHelper.getLOB(opportunityDetail.productType));
-
+                    account.Type = 'Prospect';
+                    account.Has_Assets__c = true;
+                    policyId = mapAndSavePolicy(account, opportunityDetail);
+                    if (String.isNotBlank(opportunityDetail.factTransactionId) && policyId != null) {
+                        if (factTransactionOpportunityIds == null) {
+                            factTransactionOpportunityIds = new Map<String, String>();
+                        }
+                        factTransactionOpportunityIds.put(
+                            opportunityDetail.factTransactionId,
+                            String.valueOf(policyId)
+                        );
+                    }
                     switch on (opportunityDetail.productType) {
                         when 'AUTO' {
                             if (
@@ -453,12 +533,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
                             }
                         }
                     }
-
-                    if (hasAssets) {
-                        account.Type = 'Prospect';
-                        account.Has_Assets__c = true;
-                        mapAndSavePolicy(account, opportunityDetail);
-                    }
                 }
             }
             if (!objectsToInsert.isEmpty()) {
@@ -476,6 +550,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (String.isNotBlank(autoDriver.dob)) {
             driver.Date_of_Birth__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoDriver.dob);
         }
+        if (policyId != null) {
+            driver.Policy__c = policyId;
+        }
         driver.Driver_Id_IBLF__c = autoDriver.driverId;
         driver.Driver_License__c = String.isNotBlank(autoDriver.drivingLicenseNumber)
             ? autoDriver.drivingLicenseNumber
@@ -487,6 +564,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         driver.Marital_Status__c = String.isNotBlank(autoDriver.maritalStatus) ? autoDriver.maritalStatus : '';
         driver.Gender__c = String.isNotBlank(autoDriver.gender) ? autoDriver.gender : '';
         driver.Occupation__c = String.isNotBlank(autoDriver.occupationClass) ? autoDriver.occupationClass : '';
+        driver.Education_Level__c = String.isNotBlank(autoDriver.educationLevel) ? autoDriver.educationLevel : null;
         driver.State__c = String.isNotBlank(autoDriver.licensedState) ? autoDriver.licensedState : '';
         driver.Primary_Driver__c = autoDriver.primaryDriverIndicator != null
             ? autoDriver.primaryDriverIndicator
@@ -504,6 +582,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private Vehicle__c mapVehicle(RI_Vehicle autoVehicle) {
         Vehicle__c vehicle = new Vehicle__c();
+        if (policyId != null) {
+            vehicle.Policy__c = policyId;
+        }
         vehicle.Vehicle_Id_IBLF__c = autoVehicle.vehicleId;
         vehicle.Primary_Driver_IBLF__c = autoVehicle.primaryDriverId;
         vehicle.Make__c = String.isNotBlank(autoVehicle.make) ? autoVehicle.make : '';
@@ -576,12 +657,42 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return vehicle;
     }
 
-    private void mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
+    private Id mapAndSavePolicy(Account account, RI_OpportunityDetail opportunityDetail) {
         try {
-            VRNA__Policy__c policy = new VRNA__Policy__c(
-                RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType)
-            );
-            policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
+            VRNA__Policy__c policy;
+            Boolean isUpdate = false;
+
+            if (String.isNotBlank(opportunityDetail.opportunityId)) {
+                List<VRNA__Policy__c> existing = [
+                    SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c
+                    FROM VRNA__Policy__c
+                    WHERE Id = :opportunityDetail.opportunityId
+                    LIMIT 1
+                ];
+                if (existing.isEmpty()) {
+                    throw new InboundLeadRequestException(
+                        'Policy not found for opportunityId: ' + opportunityDetail.opportunityId
+                    );
+                }
+                policy = existing[0];
+                if (policy.VRNA__Account__c != account.Id) {
+                    throw new InboundLeadRequestException('Policy does not belong to the lead account');
+                }
+                isUpdate = true;
+            } else if (objectName == 'VRNA__Policy__c') {
+                policy = new VRNA__Policy__c(Id = leadId);
+                isUpdate = true;
+            } else {
+                policy = new VRNA__Policy__c(RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType));
+            }
+
+            if (!isUpdate) {
+                policy.RecordTypeId = POLICY_INSURANCE_TYPE_TO_RTID.get(insuranceType);
+            }
+            // Set Policy Type only when creating a new policy (policy.Id null); do not overwrite on update. For trucking, leave null so user selects specific type.
+            if (policy.VRNA__Policy_Type__c == null) {
+                policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
+            }
             if (!String.isBlank(opportunityDetail.effectiveDate)) {
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(
                     opportunityDetail.effectiveDate
@@ -593,46 +704,130 @@ public without sharing class RI_IncomingInboundLeadRequest {
                         opportunityDetail.effectiveDate
                     )
                     .addDays(365);
-            } else {
+            } else if (!isUpdate) {
                 policy.VRNA__Effective_Date__c = Date.today();
                 policy.VRNA__Expiration_Date__c = Date.today().addDays(365);
             }
 
-            if (!String.isBlank(account.Agency__c)) {
-                policy.VRNA__Agency__c = account.Agency__c;
-            } else {
-                policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+            // When updating an existing policy (intake form submitted for existing policy), preserve
+            // Primary Producer, Agency, and Branch—do not overwrite with the form sender.
+            if (!isUpdate) {
+                if (!String.isBlank(account.Agency__c)) {
+                    policy.VRNA__Agency__c = account.Agency__c;
+                } else {
+                    policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+                }
+
+                if (!String.isBlank(account.Agency__c)) {
+                    policy.VRNA__Branch__c = account.Branch__c;
+                } else {
+                    policy.VRNA__Branch__c = 'Platform';
+                }
             }
 
-            if (!String.isBlank(account.Agency__c)) {
-                policy.VRNA__Branch__c = account.Branch__c;
-            } else {
-                policy.VRNA__Branch__c = 'Platform';
-            }
-
-            if (this.populateAssignedToForLeadBank) {
+            if (this.populateAssignedToForLeadBank != null && this.populateAssignedToForLeadBank) {
                 policy.Lead_Assigned_To__c = account.OwnerId;
             }
 
-            policy.VRNA__Address_1__c = account.ShippingStreet;
-            policy.VRNA__City__c = account.ShippingCity;
-            policy.VRNA__State_txt__c = account.ShippingStateCode;
-            policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
-            policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+            // Trucking: billing (contact) → policy mailing; physical address → policy risk address.
+            if (insuranceType == INSURANCE_TYPE_TRUCKING && opportunityDetail.trucking != null) {
+                mapTruckingPolicyAddresses(policy, account, opportunityDetail.trucking);
+            } else {
+                // Use intake form address when available (e.g. existing account flow where account address is not updated).
+                if (this.contact != null && this.contact.address != null) {
+                    policy.VRNA__Address_1__c = contact.address.line1;
+                    policy.VRNA__City__c = contact.address.city;
+                    policy.VRNA__State_txt__c = contact.address.stateCode;
+                    policy.VRNA__Postal_Code__c = contact.address.zipCode;
+                    policy.VRNA__Policy_Issuing_State_picklist__c = contact.address.stateCode;
+                    policy.Risk_Address__Street__s = contact.address.line1;
+                    policy.Risk_Address__City__s = contact.address.city;
+                    policy.Risk_Address__StateCode__s = contact.address.stateCode;
+                    policy.Risk_Address__PostalCode__s = contact.address.zipCode;
+                    policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
+                        ? contact.address.countryCode
+                        : 'US';
+                } else {
+                    setPolicyAddressFromAccount(policy, account);
+                }
+            }
             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
             policy.VRNA__Status__c = 'Pre-Qualification';
-            policy.VRNA__Primary_Producer__c = account.OwnerId;
-            policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
-            policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+            if (!isUpdate) {
+                policy.VRNA__Primary_Producer__c = account.OwnerId;
+                policy.OwnerId = account.OwnerId;
+                policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
+                policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+            }
             policy.VRNA__Account__c = account.Id;
-            policy.OwnerId = account.OwnerId;
-            policy.Is_Lead_Bank__c = this.forLeadBankIdentifier;
+            policy.Is_Lead_Bank__c = this.forLeadBankIdentifier != null ? this.forLeadBankIdentifier : false;
+            if (String.isNotBlank(opportunityDetail.factTransactionId)) {
+                policy.Inbound_Lead_Opportunity_Id__c = opportunityDetail.factTransactionId;
+            }
 
-            insert policy;
+            if (isUpdate) {
+                update policy;
+            } else {
+                insert policy;
+            }
+            return policy.Id;
         } catch (Exception ex) {
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
         }
+        return null;
+    }
+
+    /**
+     * @description For trucking inbound: map billing (contact address) to policy mailing; physical address to policy risk address.
+     */
+    private void mapTruckingPolicyAddresses(VRNA__Policy__c policy, Account account, RI_TruckingOpportunity trucking) {
+        // Physical address → policy risk address
+        if (trucking.physicalAddress != null) {
+            policy.VRNA__Address_1__c = trucking.physicalAddress.line1;
+            policy.VRNA__City__c = trucking.physicalAddress.city;
+            policy.VRNA__State_txt__c = trucking.physicalAddress.stateCode;
+            policy.VRNA__Postal_Code__c = trucking.physicalAddress.zipCode;
+            policy.VRNA__Policy_Issuing_State_picklist__c = trucking.physicalAddress.stateCode;
+            policy.Risk_Address__Street__s = trucking.physicalAddress.line1;
+            policy.Risk_Address__City__s = trucking.physicalAddress.city;
+            policy.Risk_Address__StateCode__s = trucking.physicalAddress.stateCode;
+            policy.Risk_Address__PostalCode__s = trucking.physicalAddress.zipCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(trucking.physicalAddress.countryCode)
+                ? trucking.physicalAddress.countryCode
+                : 'US';
+        } else if (this.contact != null && this.contact.address != null) {
+            policy.Risk_Address__Street__s = contact.address.line1;
+            policy.Risk_Address__City__s = contact.address.city;
+            policy.Risk_Address__StateCode__s = contact.address.stateCode;
+            policy.Risk_Address__PostalCode__s = contact.address.zipCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(contact.address.countryCode)
+                ? contact.address.countryCode
+                : 'US';
+        } else {
+            policy.Risk_Address__Street__s = account.ShippingStreet;
+            policy.Risk_Address__City__s = account.ShippingCity;
+            policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+            policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+            policy.Risk_Address__CountryCode__s = String.isNotBlank(account.ShippingCountryCode)
+                ? account.ShippingCountryCode
+                : 'US';
+        }
+    }
+
+    private void setPolicyAddressFromAccount(VRNA__Policy__c policy, Account account) {
+        policy.VRNA__Address_1__c = account.ShippingStreet;
+        policy.VRNA__City__c = account.ShippingCity;
+        policy.VRNA__State_txt__c = account.ShippingStateCode;
+        policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
+        policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+        policy.Risk_Address__Street__s = account.ShippingStreet;
+        policy.Risk_Address__City__s = account.ShippingCity;
+        policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+        policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+        policy.Risk_Address__CountryCode__s = String.isNotBlank(account.ShippingCountryCode)
+            ? account.ShippingCountryCode
+            : 'US';
     }
 
     private Property__c mapProperty(RI_HomeOpportunity home) {
@@ -640,6 +835,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
         Property__c property = new Property__c();
         if (home.purchaseAmount != null) {
             property.Purchase_Amount__c = home.purchaseAmount;
+        }
+        if (policyId != null) {
+            property.Policy__c = policyId;
         }
         property.Purchase_Year__c = String.isNotBlank(home.purchaseYear) ? home.purchaseYear : '';
         property.Trampoline_on_Premises__c = home.trampolineOnPremisesIndicator != null
@@ -889,6 +1087,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
     }
 
+    /** @description patch Account */
     public Account patchAccount() {
         Account account;
         if (String.isNotBlank(leadId) && !interestedProducts.isEmpty()) {
@@ -902,6 +1101,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         return account;
     }
 
+    /** @description InboundLeadRequestException class */
     public class InboundLeadRequestException extends Exception {
     }
 }

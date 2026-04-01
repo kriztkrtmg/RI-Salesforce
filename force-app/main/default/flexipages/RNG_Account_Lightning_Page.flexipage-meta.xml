@@ -388,6 +388,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__D_B_A__c</fieldItem>
+                <identifier>RecordVRNA_D_B_A_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.DOT_Number__c</fieldItem>
                 <identifier>RecordDOT_Number_cField</identifier>
             </fieldInstance>
@@ -2413,12 +2423,18 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Summary_Download_Link__c</fieldItem>
-                <identifier>RecordSummary_Download_Link_cField</identifier>
+                <fieldItem>Record.Lead_Summary_Link__c</fieldItem>
+                <identifier>RecordLead_Summary_Link_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Summary_Download_Link__c}</leftValue>
+                        <leftValue>{!Record.Lead_Summary_Link__c}</leftValue>
                         <operator>NE</operator>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Creation_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>ILF</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2479,6 +2495,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Date_Business_Started__c</fieldItem>
                 <identifier>RecordVRNA__Date_Business_Started_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__D_B_A__c</fieldItem>
+                <identifier>RecordVRNA_D_B_A_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -4443,12 +4469,6 @@
             <componentInstance>
                 <componentName>ri_Invoke8x8Call</componentName>
                 <identifier>c_ri_Invoke8x8Call</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_ShowProductOfferings</componentName>
-                <identifier>c_ri_ShowProductOfferings</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

@@ -27,6 +27,20 @@ public with sharing class RI_CommAutomationDashboardController {
     }
 
     /**
+     * @description Gets target dates for automations based on their where clause date expressions
+     * @param automationIds List of automation IDs to calculate target dates for
+     * @return Map<String, String> Map of automation ID to target date in ISO format (yyyy-MM-dd)
+     */
+    @AuraEnabled
+    public static Map<String, List<String>> getAutomationTargetDates(List<String> automationIds) {
+        try {
+            return RI_CommAutomationDashboardHelper.getAutomationTargetDates(automationIds);
+        } catch (Exception e) {
+            return new Map<String, List<String>>();
+        }
+    }
+
+    /**
      * @description Gets skipped automation records for a specific automation
      * @param automationId The ID of the communication automation
      * @param startDateStr Start date for filtering (optional)
@@ -109,8 +123,8 @@ public with sharing class RI_CommAutomationDashboardController {
     /**
      * @description Returns a single sample record Id for a not-yet-saved automation definition,
      *              based on target object, where clause, and targeting fields. Uses the same
-     *              query as the condition-validation record list (no user activation or
-     *              communication-flag filters), so the preview reflects the raw condition.
+     *              query as the condition-validation record list (with communication flags;
+     *              no user activation filter for unsaved automations).
      * @param targetObject The target object API name
      * @param whereClause The automation where clause
      * @param targetAgencies Comma-separated agency names

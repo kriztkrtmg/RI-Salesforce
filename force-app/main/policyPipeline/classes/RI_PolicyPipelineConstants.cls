@@ -46,15 +46,18 @@ public class RI_PolicyPipelineConstants {
         'Follow-up',
         'Win-back',
         'Late',
-        'Recently Sold'
+        'New'
+        // 'Recently Sold'
     };
 
     /**
      * @description Query fields for policy pipeline
      */
     public static final String POLICY_QUERY_FIELDS =
-        'Id, CreatedDate, Name, VRNA__Status__c, VRNA__Effective_Date__c, ' +
-        'VRNA__Initial_Premium_Amount__c, VRNA__Account__r.Id, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Referral_Source__c,' +
+        'Id, CreatedDate, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
+        'VRNA__Initial_Premium_Amount__c, VRNA__Account__c, VRNA__Account__r.Id, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Referral_Source__c,' +
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Tag__c, VRNA__Expiration_Date__c, ' +
-        'VRNA__Policy_Type__c, VRNA__Department__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__House__c';
+        'VRNA__Policy_Type__c, VRNA__Department__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__House__c, VRNA__Agency_Business_Type__c, VRNA__Account__r.Partner__c, VRNA__Account__r.Partner__r.Name, ' +
+        'VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__c, VRNA__Account_Manager__r.Name, VRNA__Account_Manager__c, Policy_Identifier_Tag__c, ' +
+        'NB_Policy_Follow_Up_Date__c, NB_Policy_Follow_Up_Reason__c, NB_Policy_Follow_Up_Notes__c';
 }

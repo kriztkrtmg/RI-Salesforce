@@ -1,31 +1,50 @@
 <template>
-    <lightning-card title="Follow Up" icon-name="standard:record_update">
-        <div class="slds-p-horizontal_small slds-p-top_x-small">
-            <div class="slds-text-color_weak slds-text-body_small slds-box follow-up-description">
-                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                <span>Update follow-up date, reason and add notes for the policy.</span>
+    <!-- With Lightning Card (for standalone use) -->
+    <template if:false={hideCard}>
+        <lightning-card title="Follow-Up" icon-name="standard:record_update">
+            <div class="slds-p-horizontal_small slds-p-top_x-small">
+                <div class="slds-text-body_small follow-up-description">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                    <span>Update the follow-up date, reason, and notes for this policy.</span>
+                </div>
+            </div>
+            <div class="slds-p-around_medium" style="position:relative;">
+                <div class="button-container">
+                    <button class="custom-button" onclick={handleOpen}>
+                        Update Follow-Up
+                    </button>
+                </div>
+            </div>
+        </lightning-card>
+    </template>
+
+    <!-- Without Lightning Card (for drawer use) -->
+    <template if:true={hideCard}>
+        <div class="drawer-content">
+            <div class="follow-up-description-drawer">
+                <lightning-icon icon-name="utility:info" size="x-small" class="info-icon"></lightning-icon>
+                <span>Update the follow-up date, reason, and notes for this policy.</span>
+            </div>
+            <div class="button-container-drawer">
+                <button class="custom-button" onclick={handleOpen}>
+                    Update Follow-Up
+                </button>
             </div>
         </div>
-        <div class="slds-p-around_medium" style="position:relative;">
-            <div class="button-container">
-                <lightning-button
-                    label="Update Follow Up"
-                    variant="brand"
-                    onclick={handleOpen}
-                ></lightning-button>
-            </div>
-        </div>
-        <c-sliding-modal
-        is-open={openFollowUpModal}
-        onclosemodal={handleCloseFollowUpModal}
-        size="xlarge">
-        <div class="slds-p-around_medium">
-            <c-ri-_-policy-update-follow-up
-                selected-policies={policyData}
-                is-loading={loading}
-                onupdatefollowup={handleUpdateFollowUp}
-            ></c-ri-_-policy-update-follow-up>
-        </div>
+    </template>
+
+    <!-- Modal (shared for both cases) -->
+    <c-sliding-modal
+    is-open={openFollowUpModal}
+    onclosemodal={handleCloseFollowUpModal}
+    size="xlarge">
+    <div class="slds-p-around_medium">
+        <c-ri-_-policy-update-follow-up
+            selected-policies={policyData}
+            is-loading={loading}
+            pipeline-type={pipelineType}
+            onupdatefollowup={handleUpdateFollowUp}
+        ></c-ri-_-policy-update-follow-up>
+    </div>
     </c-sliding-modal>
-    </lightning-card>
 </template>

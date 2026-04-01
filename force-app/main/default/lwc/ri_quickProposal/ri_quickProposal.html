@@ -37,15 +37,22 @@
 							</div>
 						</template>
 						
-						<!-- Error Message Display for New Business Flow -->
-						<template if:true={errorMessage}>
-							<div class="submission-error">
-								<div class="error-container">
-									<lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
-									<span class="error-message">{errorMessage}</span>
-								</div>
+					<!-- Error Message Display for New Business Flow -->
+					<template if:true={errorMessage}>
+						<div class="submission-error">
+							<div class="error-container">
+								<lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+								<span class="error-message">{errorMessage}</span>
+								<lightning-button-icon 
+									icon-name="utility:close" 
+									variant="bare" 
+									alternative-text="Dismiss error"
+									onclick={clearMessages}
+									class="slds-m-left_small">
+								</lightning-button-icon>
 							</div>
-						</template>
+						</div>
+					</template>
 					</template>
 
 					<template if:false={isOpenedInRecord}>
@@ -362,7 +369,6 @@
 										onchange={handleFieldChange}
 										type="date"
 										data-id="effectiveDate"
-										required
 									></lightning-input>
 									<lightning-input
 										label="Premium (in $)"
@@ -601,7 +607,6 @@
 										onchange={handleFieldChange}
 										type="date"
 										data-id="effectiveDate"
-										required
 									></lightning-input>
 									<lightning-input
 										label="Premium:"
@@ -773,6 +778,16 @@
 				</div>
 			</lightning-card>
 
+			<!-- Proposal Preview Modal (extracted to reusable component) -->
+			<c-ri_proposal-preview-modal
+				policies-and-proposals={previewPoliciesAndProposals}
+				contact-id={selectedContactId}
+				onpreviewcomplete={handlePreviewComplete}
+				onpreviewclose={handlePreviewModalClose}
+				onloadingchange={handlePreviewLoadingChange}
+			></c-ri_proposal-preview-modal>
+
+			<!-- Old inline modal — kept commented for reference
 			<template if:true={previewProposalPages}>
 				<section
 					role="dialog"
@@ -797,7 +812,7 @@
 									></c-html-slider>
 								</template>
 							</div>
-						</div> 
+						</div>
 						<div class="slds-modal__footer">
 							<div style="display: flex; justify-content: space-between">
 								<div class="slds-text-align_left slds-grid slds-grid_vertical-align-center">
@@ -832,157 +847,28 @@
 				</section>
 				<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
 			</template>
+			-->
 
+			<!-- Email Preview / Send Modal (extracted to reusable component) -->
+			<c-ri_proposal-email-send-modal
+				policies-and-proposals={emailSendPoliciesAndProposals}
+				selected-proposals={selectedProposal}
+				selected-slides={selectedSlidesArray}
+				policy-id={selectedPolicyId}
+				policy-name={selectedPolicyName}
+				account-id={selectedAccountId}
+				reply-to-email-address={replyToEmailAddress}
+				is-proposal-won={isProposalWon}
+				onsendsuccess={handleEmailSendSuccess}
+				onclose={handleEmailSendClose}
+				onloadingchange={handleEmailSendLoadingChange}
+			></c-ri_proposal-email-send-modal>
+
+			<!-- Old inline email modal — kept commented for reference
 			<template if:true={isPreviewModalOpen}>
-				<section
-					role="dialog"
-					tabindex="-1"
-					aria-modal="true"
-					aria-labelledby="modal-heading-01"
-					class="slds-modal slds-fade-in-open slds-modal_full"
-				>
-					<c-loading-status
-						is-loading={isLoading}
-						is-success={isSuccess}
-						is-error={isError}
-						message="Hold on we are saving your details"
-					></c-loading-status>
-					<div class="slds-modal__container">
-						<div class="slds-modal__header">
-							<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Email Preview</h1>
-						</div>
-						<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
-							<br />
-							<div class="slds-col slds-size_5-of-12">
-								<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
-									<lightning-card>
-										<lightning-combobox
-											label="To:"
-											options={contacts}
-											value={selectedContactId}
-											name="selectedContactId"
-											onchange={handleFieldChange}
-											placeholder="Select a Recipient"
-											required
-										></lightning-combobox>
-										<lightning-input
-											type="text"
-											name="subject"
-											label="Subject:"
-											value={subject}
-											onchange={handleFieldChange}
-											required
-										></lightning-input>
-										<br />
-										<lightning-layout-item>
-											<lightning-textarea
-												class="long-textarea"
-												type="text"
-												name="introductoryComment"
-												label="Introduction:"
-												placeholder="Add a brief summary for client to understand email’s content at a glance..."
-												value={introductoryComment}
-												onblur={handleFieldChange}
-											></lightning-textarea>
-										</lightning-layout-item>
-										<br />
-										<lightning-layout-item>
-											<lightning-textarea
-												class="long-textarea"
-												type="text"
-												name="recommendationText"
-												placeholder="Add a brief summary for client to compare quotes or pick the recommended quote."
-												label="Recommendation Summary:"
-												value={recommendationText}
-												onblur={handleFieldChange}
-											></lightning-textarea>
-										</lightning-layout-item>
-									</lightning-card>
-								</div>
-							</div>
-							<div class="slds-col slds-size_7-of-12">
-								<div class="email-preview" lwc:dom="manual"></div>
-							</div>
-							<div class="slds-col slds-size_5-of-12">
-								<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
-									<lightning-card>
-										<lightning-combobox
-											label="To:"
-											options={contacts}
-											value={selectedContactId}
-											name="selectedContactId"
-											onchange={handleFieldChange}
-											placeholder="Select a Recipient"
-											required
-										></lightning-combobox>
-										<lightning-input
-											type="text"
-											name="subject"
-											label="Subject:"
-											value={subject}
-											onchange={handleFieldChange}
-											required
-										></lightning-input>
-										<br />
-										<lightning-layout-item>
-											<lightning-textarea
-												class="long-textarea"
-												type="text"
-												name="introductoryComment"
-												label="Introduction:"
-												placeholder="Add a brief summary for client to understand email’s content at a glance..."
-												value={introductoryComment}
-												onblur={handleFieldChange}
-											></lightning-textarea>
-										</lightning-layout-item>
-										<br />
-										<lightning-layout-item>
-											<lightning-textarea
-												class="long-textarea"
-												type="text"
-												name="recommendationText"
-												placeholder="Add a brief summary for client to compare quotes or pick the recommended quote."
-												label="Recommendation Summary:"
-												value={recommendationText}
-												onblur={handleFieldChange}
-											></lightning-textarea>
-										</lightning-layout-item>
-									</lightning-card>
-								</div>
-							</div>
-							<div class="slds-col slds-size_7-of-12">
-								<div class="email-preview" lwc:dom="manual"></div>
-							</div>
-						</div>
-						<!-- Correct Footer with Right-Aligned Buttons -->
-						<div class="slds-modal__footer">
-							<div class="slds-col slds-text-align_right">
-								<lightning-button
-									variant="neutral"
-									label="Close"
-									onclick={handleCloseModal}
-									class="slds-m-right_medium"
-								></lightning-button>
-								<lightning-button
-									label="Open in Outlook"
-									icon-name="utility:email"
-									variant="brand"
-									onclick={handleEmailClick}
-									disabled={isDisabledSend}
-									class="slds-m-right_medium"
-								></lightning-button>
-								<lightning-button
-									label="Send"
-									onclick={handleSendProposal}
-									variant="brand"
-									disabled={isDisabledSend}
-								></lightning-button>
-							</div>
-						</div>
-					</div>
-				</section>
-				<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+				... old email modal HTML ...
 			</template>
+			-->
 			<template if:true={isCoveragePreviewModalOpen}>
 				<section
 					role="dialog"

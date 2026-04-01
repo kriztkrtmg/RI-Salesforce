@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Account Lookup with Create</masterLabel>
+    <description>Account lookup component with "Create New" option when no results found. Parses search text into first name, last name, and account name.</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="label" type="String" label="Label" default="Select Account" description="Label for the lookup field"/>
+            <property name="placeholder" type="String" label="Placeholder" default="Search Accounts..." description="Placeholder text for the search input"/>
+            <property name="required" type="Boolean" label="Required" default="false" description="Whether the field is required"/>
+            <property name="disabled" type="Boolean" label="Disabled" default="false" description="Whether the field is disabled"/>
+            <property name="recordId" type="String" label="Selected Record Id" description="The Id of the selected account record"/>
+            <property name="createNewClicked" type="Boolean" label="Create New Clicked" role="outputOnly" description="True if user clicked Create New option"/>
+            <property name="accountName" type="String" label="Account Name" role="outputOnly" description="Parsed account name from search text (Title Case)"/>
+            <property name="firstName" type="String" label="First Name" role="outputOnly" description="Parsed first name from search text (before first space, Title Case)"/>
+            <property name="lastName" type="String" label="Last Name" role="outputOnly" description="Parsed last name from search text (after first space, Title Case)"/>
+            <property name="searchText" type="String" label="Search Text" role="outputOnly" description="Original search text entered by user"/>
+        </targetConfig>
+        <targetConfig targets="lightning__RecordPage,lightning__AppPage,lightning__HomePage">
+            <property name="label" type="String" label="Label" default="Select Account"/>
+            <property name="placeholder" type="String" label="Placeholder" default="Search Accounts..."/>
+            <property name="required" type="Boolean" label="Required" default="false"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

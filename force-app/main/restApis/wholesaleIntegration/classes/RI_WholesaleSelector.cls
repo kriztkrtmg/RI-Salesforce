@@ -13,7 +13,7 @@ public with sharing class RI_WholesaleSelector {
      */
     public static Account getAccountByInsuredId(String insuredId) {
         List<Account> accounts = [
-            SELECT Id, Legacy_AccountId__c, VRNA__Email__c, Phone
+            SELECT Id, Name, Legacy_AccountId__c, VRNA__Email__c, Phone
             FROM Account
             WHERE Legacy_AccountId__c = :insuredId
             WITH USER_MODE

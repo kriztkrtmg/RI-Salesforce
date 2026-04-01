@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Billing_Billing_Frequency__c</fullName>
     <description>This field stores the picklist values of Billing Frequency from the Billing object.</description>
@@ -110,6 +110,11 @@
                 <fullName>11 Pay</fullName>
                 <default>false</default>
                 <label>11 Pay</label>
+            </value>
+            <value>
+                <fullName>7 Pay</fullName>
+                <default>false</default>
+                <label>7 Pay</label>
             </value>
         </valueSetDefinition>
     </valueSet>

@@ -52,3 +52,12 @@
     font-size: 0.75rem;
     font-style: italic;
   }
+
+.warning-text{
+    text-align: center; 
+    margin-top: 20px; 
+    font-size: 1.5rem; 
+    color: #ff9e37; 
+    white-space: pre-line;
+    padding: 10px;
+}

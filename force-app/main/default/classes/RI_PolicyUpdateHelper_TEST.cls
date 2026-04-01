@@ -1,0 +1,162 @@
+/**
+ * @description Test class for RI_PolicyUpdateHelper
+ * @date 2026-01-22
+ */
+@IsTest
+private class RI_PolicyUpdateHelper_TEST {
+    /**
+     * @description Test that populateConsentDetails populates the field with default HTML when blank
+     */
+    @IsTest
+    static void testPopulateConsentDetailsWithBlankField() {
+        // Create policy in memory with blank Consent_Details__c
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Consent_Details__c = null;
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.populateConsentDetails(new List<VRNA__Policy__c>{ policy });
+        Test.stopTest();
+
+        System.assertEquals(
+            RI_PolicyUpdateHelper.DEFAULT_CONSENT_DETAILS,
+            policy.Consent_Details__c,
+            'Consent_Details__c should be populated with default HTML content when blank'
+        );
+    }
+
+    /**
+     * @description Test that populateConsentDetails does not overwrite existing value
+     */
+    @IsTest
+    static void testPopulateConsentDetailsDoesNotOverwriteExistingValue() {
+        // Create policy in memory with existing Consent_Details__c value
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        String existingValue = '<p>Custom consent details already provided</p>';
+        policy.Consent_Details__c = existingValue;
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.populateConsentDetails(new List<VRNA__Policy__c>{ policy });
+        Test.stopTest();
+
+        System.assertEquals(
+            existingValue,
+            policy.Consent_Details__c,
+            'Consent_Details__c should not be overwritten if it already has a value'
+        );
+    }
+
+    /**
+     * @description Test that populateConsentDetails handles empty string
+     */
+    @IsTest
+    static void testPopulateConsentDetailsWithEmptyString() {
+        // Create policy in memory with empty Consent_Details__c
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Consent_Details__c = '';
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.populateConsentDetails(new List<VRNA__Policy__c>{ policy });
+        Test.stopTest();
+
+        System.assertEquals(
+            RI_PolicyUpdateHelper.DEFAULT_CONSENT_DETAILS,
+            policy.Consent_Details__c,
+            'Consent_Details__c should be populated with default HTML content when empty string'
+        );
+    }
+
+    /**
+     * @description Test that populateConsentDetails handles null list
+     */
+    @IsTest
+    static void testPopulateConsentDetailsWithNullList() {
+        Test.startTest();
+        RI_PolicyUpdateHelper.populateConsentDetails(null);
+        Test.stopTest();
+
+        // Should not throw an exception
+        System.assert(true, 'Method should handle null list without throwing exception');
+    }
+
+    /**
+     * @description Test that clearLostDateOnPriorPolicyForWritten clears Lost_Date__c on prior policy
+     * when current policy record type changes to Written
+     */
+    @IsTest
+    static void testClearLostDateOnPriorPolicyWhenRecordTypeChangesToWritten() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        // Create prior policy with Lost_Date__c set
+        VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        priorPolicy.Lost_Date__c = Date.today().addDays(-30);
+        insert priorPolicy;
+
+        // Create current policy with Remarket record type linked to prior
+        VRNA__Policy__c currentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        currentPolicy.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        currentPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+        insert currentPolicy;
+
+        // Simulate record type change to Written
+        Id writtenRtId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
+        VRNA__Policy__c oldVersion = currentPolicy.clone(true, true, false, false);
+
+        currentPolicy.RecordTypeId = writtenRtId;
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ currentPolicy.Id => oldVersion };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(new List<VRNA__Policy__c>{ currentPolicy }, oldMap);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPrior = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :priorPolicy.Id];
+        System.assertEquals(null, updatedPrior.Lost_Date__c, 'Lost_Date__c should be cleared on the prior policy');
+    }
+
+    /**
+     * @description Test that clearLostDateOnPriorPolicyForWritten does nothing when record type did not change
+     */
+    @IsTest
+    static void testClearLostDateOnPriorPolicyNoChangeWhenRecordTypeSame() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        priorPolicy.Lost_Date__c = Date.today().addDays(-30);
+        insert priorPolicy;
+
+        Id writtenRtId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
+        VRNA__Policy__c currentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
+        currentPolicy.RecordTypeId = writtenRtId;
+        currentPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+        insert currentPolicy;
+
+        // No record type change - old and new are the same Written RT
+        VRNA__Policy__c oldVersion = currentPolicy.clone(true, true, false, false);
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ currentPolicy.Id => oldVersion };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(new List<VRNA__Policy__c>{ currentPolicy }, oldMap);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPrior = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :priorPolicy.Id];
+        System.assertNotEquals(
+            null,
+            updatedPrior.Lost_Date__c,
+            'Lost_Date__c should remain unchanged when record type did not change'
+        );
+    }
+
+    /**
+     * @description Test that clearLostDateOnPriorPolicyForWritten handles null inputs gracefully
+     */
+    @IsTest
+    static void testClearLostDateOnPriorPolicyWithNullInputs() {
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(null, null);
+        RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(new List<VRNA__Policy__c>(), null);
+        Test.stopTest();
+
+        System.assert(true, 'Method should handle null/empty inputs without throwing exception');
+    }
+}

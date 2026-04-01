@@ -15,6 +15,27 @@ public class RI_PolicyPipelineExtractorDto {
     public Integer limitSize { get; set; }
 
     /**
+     * @description The agency business type to filter policies
+     * @type List<String>
+     */
+    @AuraEnabled
+    public List<String> agencyBusinessTypeFilter { get; set; }
+
+    /**
+     * @description The lead source to filter policies
+     * @type List<String>
+     */
+    @AuraEnabled
+    public List<String> leadSourceFilter { get; set; }
+
+    /**
+     * @description The partner to filter policies
+     * @type List<ReferralPartnerFilter>
+     */
+    @AuraEnabled
+    public List<ReferralPartnerFilter> referralPartnerFilter { get; set; }
+
+    /**
      * @description The offset to use for pagination
      * @type Integer
      */
@@ -137,6 +158,12 @@ public class RI_PolicyPipelineExtractorDto {
     public Boolean houseFilter { get; set; }
 
     /**
+     * @description Policy Identifier Tag filter (e.g., Anchor, CrossSell, Winback)
+     */
+    @AuraEnabled
+    public List<String> policyIdentifierTagFilter { get; set; }
+
+    /**
      * @description List of selected branch filters for filtering
      */
     @AuraEnabled
@@ -159,6 +186,25 @@ public class RI_PolicyPipelineExtractorDto {
      */
     @AuraEnabled
     public List<String> lobFilter { get; set; }
+
+    /**
+     * @description Due bucket filter values ('Due Today', 'Overdue', 'Future Due')
+     * filters by NB_Policy_Follow_Up_Date__c
+     */
+    @AuraEnabled
+    public List<String> dueBucketFilter { get; set; }
+
+    /**
+     * @description Start date for follow-up date range filter (NB_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateFromFilter { get; set; }
+
+    /**
+     * @description End date for follow-up date range filter (NB_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateToFilter { get; set; }
 
     /**
      * @description Inner class to represent billing company filter data
@@ -257,6 +303,23 @@ public class RI_PolicyPipelineExtractorDto {
 
         /**
          * @description The name of the CSR User
+         */
+        @AuraEnabled
+        public String name { get; set; }
+    }
+
+    /**
+     * @description Inner class to represent referral partner filter data
+     */
+    public class ReferralPartnerFilter {
+        /**
+         * @description The Salesforce ID of the referral partner Account
+         */
+        @AuraEnabled
+        public String id { get; set; }
+
+        /**
+         * @description The name of the referral partner Account
          */
         @AuraEnabled
         public String name { get; set; }

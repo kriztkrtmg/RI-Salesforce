@@ -224,6 +224,28 @@ public without sharing class RI_QuickSubmissionService {
     }
 
     /**
+     * @description Checks if a billing record exists for the given policy
+     * @param policyId - The ID of the policy to check
+     * @return Boolean true if billing record exists, false otherwise
+     */
+    @AuraEnabled(cacheable=true)
+    public static Boolean hasBillingRecord(Id policyId) {
+        if (policyId == null) {
+            return false;
+        }
+        if (!Schema.sObjectType.AcctSeed__Billing__c.isAccessible()) {
+            return false;
+        }
+        Integer billingCount = [
+            SELECT COUNT()
+            FROM AcctSeed__Billing__c
+            WHERE VRAS__Policy__c = :policyId
+            LIMIT 1
+        ];
+        return billingCount > 0;
+    }
+
+    /**
      * @description Fetches account and policy records for quick submission when both IDs are provided
      * @param accountId - The account ID
      * @param policyId - The policy ID
@@ -238,7 +260,7 @@ public without sharing class RI_QuickSubmissionService {
 
             Account account = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId }).get(0);
             List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(policyId);
-            
+
             if (policies.isEmpty()) {
                 throw new AuraHandledException('Policy not found');
             }

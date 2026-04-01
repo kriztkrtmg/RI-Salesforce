@@ -47,9 +47,9 @@ public class RI_WholesaleValidator {
         if (String.isBlank(insured.businessName)) {
             missingFields.add('businessName');
         }
-        if (String.isBlank(insured.fein)) {
-            missingFields.add('fein');
-        }
+        // if (String.isBlank(insured.fein)) {
+        //     missingFields.add('fein');
+        // }
         validateEntityTypeFields(insured, missingFields);
 
         if (!missingFields.isEmpty()) {

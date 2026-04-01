@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Date_Bound_Cannot_Be_After_Effective</fullName>
+    <active>true</active>
+    <description>Date Bound cannot be greater than Effective Date when Status is Written (Sold)</description>
+    <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        NOT(ISBLANK(Date_Bound__c)),
+        NOT(ISBLANK(VRNA__Effective_Date__c)),
+        Date_Bound__c &gt; VRNA__Effective_Date__c,
+        OR(
+            ISCHANGED(VRNA__Status__c),
+            ISCHANGED(Date_Bound__c),
+            ISCHANGED(VRNA__Effective_Date__c)
+        )
+    )</errorConditionFormula>
+    <errorDisplayField>Date_Bound__c</errorDisplayField>
+    <errorMessage>Date Bound cannot be greater than Effective Date.</errorMessage>
+</ValidationRule>

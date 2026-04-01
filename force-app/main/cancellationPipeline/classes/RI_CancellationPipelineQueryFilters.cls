@@ -5,6 +5,7 @@
  * @last modified on  : 12-19-2024
  * @last modified by  : Renegade AI
  **/
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public class RI_CancellationPipelineQueryFilters {
     // Field name constants
     private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';
@@ -62,6 +63,32 @@ public class RI_CancellationPipelineQueryFilters {
         }
 
         addConditionIfNotEmpty(conditions, FIELD_TAG, tagFilters);
+    }
+
+    /**
+     * @description Adds status filter conditions to the SOQL query conditions list
+     * @param statusFilters List of selected status filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addStatusFilters(List<String> statusFilters, List<String> conditions) {
+        if (isEmpty(statusFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, FIELD_STATUS, statusFilters);
+    }
+
+    /**
+     * @description Adds cancellation reason filter conditions to the SOQL query conditions list
+     * @param cancellationReasonFilters List of selected cancellation reason filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addCancellationReasonFilters(List<String> cancellationReasonFilters, List<String> conditions) {
+        if (isEmpty(cancellationReasonFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, FIELD_LATEST_CANCELLATION_REASON, cancellationReasonFilters);
     }
 
     /**
@@ -140,28 +167,37 @@ public class RI_CancellationPipelineQueryFilters {
             return;
         }
 
+        List<String> termConditions = new List<String>();
+
         for (String filter : termFilters) {
-            if (filter == 'NB - First 90 days') {
+            if (filter == 'New Business First 90' || filter == 'NB - First 90 days') {
                 // Cancellation date - Effective date = 0 to 90 days AND ABT = New Business
-                conditions.add(
-                    FIELD_DAYS_BETWEEN +
+                termConditions.add(
+                    '(' +
+                        FIELD_DAYS_BETWEEN +
                         ' >= 0 AND ' +
                         FIELD_DAYS_BETWEEN +
                         ' <= 90 AND ' +
                         FIELD_AGENCY_BUSINESS_TYPE +
-                        ' = \'New Business\''
+                        ' = \'New Business\')'
                 );
-            } else if (filter == 'Renewal - First 90 days') {
+            } else if (filter == 'Renewal First 90' || filter == 'Renewal - First 90 days') {
                 // Cancellation date - Effective date = 0 to 90 days AND ABT = Renewal
-                conditions.add(
-                    FIELD_DAYS_BETWEEN +
+                termConditions.add(
+                    '(' +
+                        FIELD_DAYS_BETWEEN +
                         ' >= 0 AND ' +
                         FIELD_DAYS_BETWEEN +
                         ' <= 90 AND ' +
                         FIELD_AGENCY_BUSINESS_TYPE +
-                        ' = \'Renewal\''
+                        ' = \'Renewal\')'
                 );
             }
+        }
+
+        // Combine multiple term filters with OR (user can select both)
+        if (!termConditions.isEmpty()) {
+            conditions.add('(' + String.join(termConditions, ' OR ') + ')');
         }
     }
 
@@ -176,6 +212,28 @@ public class RI_CancellationPipelineQueryFilters {
         }
 
         addConditionIfNotEmpty(conditions, FIELD_PAYMODE, paymodeFilters);
+    }
+
+    /**
+     * @description Adds house filter conditions to the SOQL query conditions list
+     * @param houseFilters List of selected house filter values ('Yes' or 'No')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addHouseFilters(List<String> houseFilters, List<String> conditions) {
+        if (isEmpty(houseFilters)) {
+            return;
+        }
+
+        // House filter expects Boolean, so convert 'Yes'/'No' to Boolean condition
+        for (String houseValue : houseFilters) {
+            if (houseValue == 'Yes') {
+                conditions.add('VRNA__House__c = true');
+                break; // Only one house filter should be applied
+            } else if (houseValue == 'No') {
+                conditions.add('VRNA__House__c = false');
+                break; // Only one house filter should be applied
+            }
+        }
     }
 
     /**

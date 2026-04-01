@@ -1,0 +1,34 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,force:hasRecordId">
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="policyRecord" type="Object" />
+    <aura:attribute name="recordTypeName" type="String" />
+    <aura:attribute name="isLoading" type="Boolean" default="true" />
+    <aura:attribute name="isPersonalLines" type="Boolean" default="false" />
+    <aura:attribute name="isCommercialLines" type="Boolean" default="false" />
+    
+    <!-- Load record data -->
+    <force:recordData aura:id="recordLoader"
+                      recordId="{!v.recordId}"
+                      fields="RecordType.Name"
+                      targetFields="{!v.policyRecord}"
+                      recordUpdated="{!c.handleRecordLoaded}" />
+    
+    <div class="slds-p-around_medium schedules-container">
+        <aura:if isTrue="{!v.isLoading}">
+            <div class="slds-align_absolute-center" style="min-height: 200px;">
+                <lightning:spinner alternativeText="Loading schedules..." size="medium" />
+            </div>
+            <aura:set attribute="else">
+                <!-- Personal Lines Schedules -->
+                <aura:if isTrue="{!v.isPersonalLines}">
+                    <VRNA:PLSchedules recordId="{!v.recordId}" />
+                </aura:if>
+                
+                <!-- Commercial Lines Schedules -->
+                <aura:if isTrue="{!v.isCommercialLines}">
+                    <VRNA:CLSchedules recordId="{!v.recordId}" />
+                </aura:if>
+            </aura:set>
+        </aura:if>
+    </div>
+</aura:component>

@@ -29,7 +29,8 @@ public with sharing class RI_RenewPolicyController {
         'riskAddressStreet' => 'Risk_Address__Street__s',
         'riskAddressCity' => 'Risk_Address__City__s',
         'riskAddressPostalCode' => 'Risk_Address__PostalCode__s',
-        'riskAddressStateCode' => 'Risk_Address__StateCode__s'
+        'riskAddressStateCode' => 'Risk_Address__StateCode__s',
+        'bindingConsentProvided' => 'Binding_Consent_Provided__c'
     };
 
     // Field mappings for data transformation
@@ -55,7 +56,8 @@ public with sharing class RI_RenewPolicyController {
         'riskAddressStreet' => 'String',
         'riskAddressCity' => 'String',
         'riskAddressPostalCode' => 'String',
-        'riskAddressStateCode' => 'String'
+        'riskAddressStateCode' => 'String',
+        'bindingConsentProvided' => 'Boolean'
     };
 
     /**
@@ -191,6 +193,8 @@ public with sharing class RI_RenewPolicyController {
             mapDecimalField(policy, fieldApiName, value);
         } else if (fieldType == 'Date') {
             mapDateField(policy, fieldApiName, value);
+        } else if (fieldType == 'Boolean') {
+            mapBooleanField(policy, fieldApiName, value);
         }
     }
 
@@ -239,6 +243,23 @@ public with sharing class RI_RenewPolicyController {
             Date parsedDate = Date.valueOf(String.valueOf(value));
             sObj.put(fieldApi, parsedDate);
         }
+    }
+
+    /**
+     * @description Maps the boolean field to the policy record
+     * @param sObj The policy record to update
+     * @param fieldApi The field API name
+     * @param value The value to map
+     */
+    @TestVisible
+    private static void mapBooleanField(SObject sObj, String fieldApi, Object value) {
+        Boolean booleanValue;
+        if (value instanceof Boolean) {
+            booleanValue = (Boolean) value;
+        } else {
+            booleanValue = Boolean.valueOf(String.valueOf(value));
+        }
+        sObj.put(fieldApi, booleanValue);
     }
 
     /**

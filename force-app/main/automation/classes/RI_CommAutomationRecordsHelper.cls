@@ -335,6 +335,21 @@ public with sharing class RI_CommAutomationRecordsHelper {
             Logger.info('Account Query Fields: ' + dynamicFields);
         }
 
+        // Policy Change: add Policy/Account relationship fields for modal (Policy, Type, Account, Expiration)
+        if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+            List<String> endorsementDisplayFields = new List<String>{
+                'VRNA__Policy__r.Name',
+                'VRNA__Policy__r.VRNA__Account__c',
+                'VRNA__Policy__r.VRNA__Account__r.Name',
+                'VRNA__Policy__r.VRNA__Expiration_Date__c'
+            };
+            for (String field : endorsementDisplayFields) {
+                if (!dynamicFields.contains(field)) {
+                    dynamicFields += ', ' + field;
+                }
+            }
+        }
+
         return dynamicFields;
     }
 
@@ -402,6 +417,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
                 additionalFields = RI_PolicyFieldExtractor.extractPolicyFields(record);
             } else if (targetObject == 'Account') {
                 additionalFields = RI_AccountFieldExtractor.extractAccountFields(record);
+            } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
+                additionalFields = RI_PolicyChangeEndorsementExtractor.extractEndorsementFields(record);
             }
 
             automationRecords.add(

@@ -26,14 +26,20 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
-     * @description Gets active automations for the specified object type
-     * @param objectType The object type
+     * @description Gets active automations for the specified object type.
+     * When on a Policy record page, also returns Policy Change automations (run per policy via endorsements).
+     * @param objectType The object type of the current record (e.g. VRNA__Policy__c, Account)
      * @return List<Communication_Automation__c> List of active automations
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<Communication_Automation__c> getActiveAutomationsForObjectType(String objectType) {
         if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
             return new List<Communication_Automation__c>();
+        }
+
+        Set<String> targetTypes = new Set<String>{ objectType };
+        if (objectType == 'VRNA__Policy__c') {
+            targetTypes.add('VRNA__Change_Request_Endorsement__c');
         }
 
         return [
@@ -81,7 +87,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
-            WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType AND Schedule_Frequency__c != 'Immediate'
+            WHERE Is_Active__c = TRUE AND Target_Object__c IN :targetTypes AND Schedule_Frequency__c != 'Immediate'
         ];
     }
 
@@ -168,6 +174,12 @@ public with sharing class RI_OnboardingSequenceHelper {
         } else if (objectType == 'Account') {
             Account acc = (Account) record;
             return acc.VRNA__Primary_Producer__c;
+        } else if (objectType == 'VRNA__Change_Request_Endorsement__c') {
+            SObject policyRef = record.getSObject('VRNA__Policy__r');
+            if (policyRef != null && policyRef.get('VRNA__House__c') == true) {
+                return (Id) policyRef.get('VRNA__Account_Manager__c');
+            }
+            return (Id) (policyRef != null ? policyRef.get('VRNA__Primary_Producer__c') : null);
         }
 
         return null;
@@ -186,17 +198,59 @@ public with sharing class RI_OnboardingSequenceHelper {
         String objectType
     ) {
         List<RI_OnboardingSequenceController.AutomationData> recordAutomations = new List<RI_OnboardingSequenceController.AutomationData>();
+        String recordId = (String) record.get('Id');
 
+        // 1. First pass: query check only – collect automations that match criteria and their Daily IDs
+        List<Communication_Automation__c> feasibleAutomations = new List<Communication_Automation__c>();
+        Set<Id> feasibleDailyAutomationIds = new Set<Id>();
         for (Communication_Automation__c automation : automations) {
             try {
-                if (matchesRecordCriteria(automation, record, objectType)) {
-                    RI_OnboardingSequenceController.AutomationData data = buildAutomationData(
-                        automation,
-                        record,
-                        objectType
-                    );
-                    recordAutomations.add(data);
+                if (!matchesRecordCriteria(automation, record, objectType)) {
+                    continue;
                 }
+                feasibleAutomations.add(automation);
+                if (automation.Schedule_Frequency__c == 'Daily') {
+                    feasibleDailyAutomationIds.add(automation.Id);
+                }
+            } catch (Exception e) {
+                Logger.error('Error checking automation criteria: ' + e.getMessage(), e);
+            }
+        }
+
+        // 2. Single query: which of the feasible Daily automations have already been triggered for this record today?
+        Set<Id> alreadyRunToday = getAutomationIdsAlreadyRunForRecordToday(recordId, feasibleDailyAutomationIds);
+
+        // 3. Second pass: only show automations that are upcoming and not already executed
+        Date today = Date.today();
+        for (Communication_Automation__c automation : feasibleAutomations) {
+            try {
+                if (automation.Schedule_Frequency__c == 'Daily' && alreadyRunToday.contains(automation.Id)) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: already ran for this record today (daily frequency).'
+                    );
+                    continue;
+                }
+                RI_OnboardingSequenceController.AutomationData data = buildAutomationData(
+                    automation,
+                    record,
+                    objectType
+                );
+
+                // Exclude automations whose calculated execution date is in the past
+                if (data.calculatedExecutionDate != null && data.calculatedExecutionDate < today) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: execution date ' +
+                            data.calculatedExecutionDate +
+                            ' is in the past.'
+                    );
+                    continue;
+                }
+
+                recordAutomations.add(data);
             } catch (Exception e) {
                 Logger.error('Error building automation data: ' + e.getMessage(), e);
             }
@@ -256,6 +310,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         // Include fields needed for producer eligibility filtering
         Map<String, String> objectQueries = new Map<String, String>{
             'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c',
+            'VRNA__Change_Request_Endorsement__c' => 'SELECT Id, Name, VRNA__Policy__c, VRNA__Policy__r.VRNA__Primary_Producer__c, VRNA__Policy__r.VRNA__House__c, VRNA__Policy__r.VRNA__Account_Manager__c FROM VRNA__Change_Request_Endorsement__c',
             'Account' => 'SELECT Id, Name, Type, Industry, VRNA__Primary_Producer__c FROM Account',
             'Contact' => 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact',
             'Opportunity' => 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity',
@@ -306,6 +361,28 @@ public with sharing class RI_OnboardingSequenceHelper {
 
             Logger.info('Processing where clause: ' + whereClause);
 
+            // For onboarding view: expand future date equality to range so records
+            // that will match in the future are shown as upcoming automations.
+            // e.g. "Expiration_Date = TODAY_PLUS_30" becomes ">=" so a policy expiring
+            // May 23 shows up today (March 23) with execution date April 23.
+            // Also handles past-anchor dates (e.g. Created_Date = TODAY_PLUS_3) where the
+            // intent is to fire N days AFTER the anchor event (execution = anchor + N).
+            RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
+                whereClause
+            );
+            // Show automation if anchorDate +/- N is today or a future date:
+            // anchorDate + offset >= today → anchorDate >= today - offset
+            if (dateInfo != null) {
+                Integer reverseOffset = -dateInfo.offset;
+                String expandedExpr;
+                if (reverseOffset >= 0) {
+                    expandedExpr = dateInfo.fieldName + ' >= TODAY_PLUS_' + reverseOffset;
+                } else {
+                    expandedExpr = dateInfo.fieldName + ' >= TODAY_MINUS_' + Math.abs(reverseOffset);
+                }
+                whereClause = whereClause.replace(dateInfo.fullMatch, expandedExpr);
+            }
+
             // Process dynamic date expressions
             String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             Logger.info('Processed where clause: ' + processedWhereClause);
@@ -317,20 +394,38 @@ public with sharing class RI_OnboardingSequenceHelper {
             );
             Logger.info('Targeted where clause: ' + targetedWhereClause);
 
-            // Append communication flags for relevant objects
+            // Append communication flags for the automation's target object
+            String targetObject = automation.Target_Object__c;
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
                 targetedWhereClause,
-                objectType
+                targetObject
             );
             Logger.info('Final where clause: ' + finalWhereClause);
 
-            // Build and execute the query to check if the record matches
-            String query = buildRecordQuery(objectType);
-            query += ' WHERE Id = \'' + record.Id + '\' AND (' + finalWhereClause + ') LIMIT 1';
+            List<SObject> matchingRecords = new List<SObject>();
 
-            Logger.info('Executing criteria query: ' + query);
-
-            List<SObject> matchingRecords = Database.query(query);
+            // Policy Change automation on Policy page: check if this policy has any matching endorsement
+            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && objectType == 'VRNA__Policy__c') {
+                String endQuery =
+                    'SELECT Id FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                    String.escapeSingleQuotes(record.Id) +
+                    '\' AND (' +
+                    finalWhereClause +
+                    ') LIMIT 1';
+                Logger.info('Executing policy-change criteria query (endorsements for policy): ' + endQuery);
+                matchingRecords = Database.query(endQuery);
+            } else {
+                // Build and execute the query to check if the record matches
+                String query = buildRecordQuery(objectType);
+                query +=
+                    ' WHERE Id = \'' +
+                    String.escapeSingleQuotes(record.Id) +
+                    '\' AND (' +
+                    finalWhereClause +
+                    ') LIMIT 1';
+                Logger.info('Executing criteria query: ' + query);
+                matchingRecords = Database.query(query);
+            }
 
             Boolean matches = !matchingRecords.isEmpty();
             Logger.info(
@@ -343,21 +438,55 @@ public with sharing class RI_OnboardingSequenceHelper {
                     ' matching records)'
             );
 
-            // If record matches where clause, also check producer eligibility
-            if (matches && !matchingRecords.isEmpty()) {
-                List<SObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
-                    matchingRecords,
-                    objectType
-                );
-                matches = !filteredRecords.isEmpty();
-                Logger.info('Record ' + record.Id + ' after producer eligibility check: ' + matches);
-            }
+            // Do NOT apply producer eligibility here so onboarding visibility matches the
+            // "Records Matching Condition" list (which also omits producer eligibility).
+            // The scheduler still applies producer eligibility when sending.
 
             return matches;
         } catch (Exception e) {
             Logger.error('Error checking record criteria: ' + e.getMessage(), e);
             return false;
         }
+    }
+
+    /**
+     * @description Returns automation IDs (from the given set) that have already run for this record today.
+     *              Single query by Communication_Automation__c IN :automationIds (same pattern as lifecycle history).
+     *              Only pass feasible automation IDs (those that already passed the criteria check).
+     * @param recordId The target record ID (Policy, Account, PCH, etc.)
+     * @param automationIds Feasible Daily automation IDs to check (e.g. those that matched criteria)
+     * @return Set<Id> Automation IDs that have at least one successful Email Sent, SMS Sent, or Task Created log for this record today
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Set<Id> getAutomationIdsAlreadyRunForRecordToday(String recordId, Set<Id> automationIds) {
+        Set<Id> result = new Set<Id>();
+        if (String.isBlank(recordId) || automationIds == null || automationIds.isEmpty()) {
+            return result;
+        }
+        if (!Schema.sObjectType.RI_Log__c.isAccessible()) {
+            return result;
+        }
+        try {
+            Id recordIdAsId = (Id) recordId;
+            List<RI_Log__c> logs = [
+                SELECT Communication_Automation__c
+                FROM RI_Log__c
+                WHERE
+                    Communication_Automation__c IN :automationIds
+                    AND CreatedDate = TODAY
+                    AND Status__c = 'Success'
+                    AND Action__c IN ('Email Sent', 'SMS Sent', 'Task Created')
+                    AND (Policy__c = :recordIdAsId
+                    OR Account__c = :recordIdAsId
+                    OR Record_ID__c = :recordId)
+            ];
+            for (RI_Log__c log : logs) {
+                result.add(log.Communication_Automation__c);
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not query RI_Log__c for already-run automations: ' + e.getMessage());
+        }
+        return result;
     }
 
     /**
@@ -383,7 +512,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.nextExecutionTime = automation.Next_Execution_Time__c;
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
-        data.appliesTo = getObjectTypeLabel(objectType);
+        data.appliesTo = getObjectTypeLabel(automation.Target_Object__c);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
@@ -392,6 +521,9 @@ public with sharing class RI_OnboardingSequenceHelper {
 
         // Automation type (default to Custom if blank)
         data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
+
+        // Calculate execution date from the record's date field and the where clause offset
+        data.calculatedExecutionDate = calculateRecordExecutionDate(automation, record);
 
         // Owner info
         data.ownerId = automation.OwnerId;
@@ -450,6 +582,72 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
+     * @description Calculates the execution date for a specific record based on the automation's
+     *              where clause date expression. E.g. if the policy expires May 23 and the
+     *              automation uses TODAY_PLUS_30, execution date = May 23 - 30 = April 23.
+     * @param automation The automation configuration
+     * @param record The target record
+     * @return Date The calculated execution date, or null if not applicable
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    private static Date calculateRecordExecutionDate(Communication_Automation__c automation, SObject record) {
+        try {
+            RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
+                automation.Where_Clause__c
+            );
+            if (dateInfo == null) {
+                return null;
+            }
+
+            // Query the target record's date field value.
+            // For Policy Change automations viewed from a Policy page, the target object
+            // is VRNA__Change_Request_Endorsement__c but the record is a Policy — query
+            // the endorsement linked to the policy instead.
+            String recordId = String.escapeSingleQuotes((String) record.get('Id'));
+            String targetObject = automation.Target_Object__c;
+            String recordObjectType = record.getSObjectType().getDescribe().getName();
+            String dateQuery;
+            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
+                dateQuery =
+                    'SELECT ' +
+                    dateInfo.fieldName +
+                    ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                    recordId +
+                    '\' ORDER BY CreatedDate DESC LIMIT 1';
+            } else {
+                dateQuery =
+                    'SELECT ' +
+                    dateInfo.fieldName +
+                    ' FROM ' +
+                    targetObject +
+                    ' WHERE Id = \'' +
+                    recordId +
+                    '\' LIMIT 1';
+            }
+            List<SObject> dateRecords = Database.query(dateQuery);
+
+            if (!dateRecords.isEmpty()) {
+                Object dateValue = dateRecords[0].get(dateInfo.fieldName);
+                Date anchorDate = null;
+                if (dateValue instanceof Date) {
+                    anchorDate = (Date) dateValue;
+                } else if (dateValue instanceof DateTime) {
+                    anchorDate = ((DateTime) dateValue).date();
+                }
+                if (anchorDate != null) {
+                    // PLUS adds, MINUS subtracts — offset sign already reflects direction
+                    // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
+                    // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
+                    return anchorDate.addDays(dateInfo.offset);
+                }
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not calculate execution date: ' + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * @description Converts object API name to user-friendly label
      * @param objectApiName The object API name (e.g., VRNA__Policy__c, Account)
      * @return String The user-friendly label (e.g., Policy, Account)
@@ -459,6 +657,8 @@ public with sharing class RI_OnboardingSequenceHelper {
             return 'Policy';
         } else if (objectApiName == 'Account') {
             return 'Account';
+        } else if (objectApiName == 'VRNA__Change_Request_Endorsement__c') {
+            return 'Policy Change';
         }
         // Fallback: return the API name if not recognized
         return objectApiName;

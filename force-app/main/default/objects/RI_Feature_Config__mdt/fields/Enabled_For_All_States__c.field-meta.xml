@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enabled_For_All_States__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When checked, the feature is enabled for all states regardless of the Enabled States field. Use this to bypass state restrictions entirely.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Enabled For All States</label>
+    <type>Checkbox</type>
+</CustomField>

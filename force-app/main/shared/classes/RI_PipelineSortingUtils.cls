@@ -1,8 +1,8 @@
 /**
  * @description       : Shared utility class for pipeline sorting functionality
  * @author            : Kishan
- * @last modified on  : 09-15-2025
- * @last modified by  : Kishan
+ * @last modified on  : 02-24-2026
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_PipelineSortingUtils {
     /**
@@ -11,7 +11,8 @@ public class RI_PipelineSortingUtils {
     public enum PipelineType {
         CANCELLATION,
         RENEWAL,
-        POLICY
+        POLICY,
+        QUOTE_ASSIST
     }
 
     /**
@@ -24,15 +25,19 @@ public class RI_PipelineSortingUtils {
 
         switch on pipelineType {
             when CANCELLATION {
-                defaultConfig.put('sortBy', 'VRNA__Cancellation_Date__c');
+                defaultConfig.put('sortBy', 'Cancellation_Notice_Received_Date__c');
                 defaultConfig.put('sortDirection', 'ASC');
             }
             when RENEWAL {
-                defaultConfig.put('sortBy', 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c');
+                defaultConfig.put('sortBy', 'VRNA__Expiration_Date__c');
                 defaultConfig.put('sortDirection', 'ASC');
             }
             when POLICY {
                 defaultConfig.put('sortBy', 'Tag_Priority__c');
+                defaultConfig.put('sortDirection', 'ASC');
+            }
+            when QUOTE_ASSIST {
+                defaultConfig.put('sortBy', 'Turnaround_Date__c');
                 defaultConfig.put('sortDirection', 'ASC');
             }
         }
@@ -64,26 +69,66 @@ public class RI_PipelineSortingUtils {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
                         'VRNA__Cancellation_Date__c',
+                        'Cancellation_Notice_Received_Date__c',
                         'Cancellation_Tag__c',
                         'Cancellation_Tag_Priority__c',
-                        'Latest_Cancellation_Reason__c'
+                        'Latest_Cancellation_Reason__c',
+                        'VRNA__Policy_Type__c',
+                        'VRNA__Primary_Producer__r.Name',
+                        'VRNA__Account_Manager__r.Name',
+                        'VRNA__Superseded_By__r.VRNA__Status__c',
+                        'Cancellation_Policy_Follow_Up_Date__c'
                     }
                 );
             }
             when RENEWAL {
                 pipelineSpecificFields.addAll(
                     new Set<String>{
-                        'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
-                        'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
+                        'VRNA__Expiration_Date__c',
+                        'VRNA__Superseded_By__r.VRNA__Effective_Date__c',
+                        'VRNA__Superseded_By__r.VRNA__Status__c',
+                        'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c',
+                        'VRNA__Superseded_By__r.Policy_Follow_Up_Date__c',
+                        'VRNA__Superseded_By__r.Policy_Follow_Up_Reason__c',
                         'Renewal_Stage__c',
                         'Renewal_Tag_Priority__c',
                         'Policy_Follow_Up_Date__c',
-                        'Policy_Follow_Up_Reason__c'
+                        'Policy_Follow_Up_Reason__c',
+                        'Renewal_Follow_Up_Date__c',
+                        'Renewal_Follow_Up_Reason__c',
+                        'VRNA__Policy_Type__c',
+                        'VRNA__Target_Premium__c',
+                        'VRNA__Primary_Producer__r.Name',
+                        'VRNA__Account_Manager__r.Name',
+                        'Pay_Mode__c'
                     }
                 );
             }
             when POLICY {
-                pipelineSpecificFields.addAll(new Set<String>{ 'Tag__c', 'Tag_Priority__c' });
+                pipelineSpecificFields.addAll(
+                    new Set<String>{
+                        'Tag__c',
+                        'Tag_Priority__c',
+                        'VRNA__Policy_Type__c',
+                        'VRNA__Target_Premium__c',
+                        'VRNA__Primary_Producer__r.Name',
+                        'VRNA__Account_Manager__r.Name',
+                        'NB_Policy_Follow_Up_Date__c'
+                    }
+                );
+            }
+            when QUOTE_ASSIST {
+                pipelineSpecificFields.addAll(
+                    new Set<String>{
+                        'Turnaround_Date__c',
+                        'Quote_Assist_Type__c',
+                        'Policy__r.VRNA__Policy_Type__c',
+                        'Policy__r.VRNA__Target_Premium__c',
+                        'Policy__r.VRNA__Account__r.Name',
+                        'Quote_Assist_Requested_By__r.Name',
+                        'Owner.Name'
+                    }
+                );
             }
         }
 
@@ -128,7 +173,7 @@ public class RI_PipelineSortingUtils {
      * @param sortBy String containing the field to sort by
      * @param sortDirection String containing the sort direction
      * @param pipelineType The type of pipeline
-     * @return String Complete ORDER BY clause with secondary sorting
+     * @return String Complete ORDER BY clause with secondary sorting and NULLS LAST
      */
     public static String buildOrderByClause(String sortBy, String sortDirection, PipelineType pipelineType) {
         String validatedField = validateSortField(sortBy, pipelineType);
@@ -137,8 +182,8 @@ public class RI_PipelineSortingUtils {
         // Get secondary sort field for the pipeline
         String secondarySortField = getSecondarySortField(pipelineType);
 
-        // Build the complete ORDER BY clause
-        String orderByClause = validatedField + ' ' + validatedDirection;
+        // Build the complete ORDER BY clause with NULLS LAST to push null values to the end
+        String orderByClause = validatedField + ' ' + validatedDirection + ' NULLS LAST';
 
         // Add secondary sort if it's different from the primary sort field
         if (String.isNotBlank(secondarySortField)) {
@@ -152,7 +197,7 @@ public class RI_PipelineSortingUtils {
 
                 // Only add this secondary sort if it's different from primary sort field
                 if (!secondaryFieldName.equals(validatedField)) {
-                    orderByClause += ', ' + trimmedSort;
+                    orderByClause += ', ' + trimmedSort + ' NULLS LAST';
                 }
             }
         }
@@ -168,10 +213,10 @@ public class RI_PipelineSortingUtils {
     private static String getSecondarySortField(PipelineType pipelineType) {
         switch on pipelineType {
             when CANCELLATION {
-                return 'VRNA__Cancellation_Date__c ASC';
+                return 'Cancellation_Notice_Received_Date__c ASC';
             }
             when RENEWAL {
-                return 'Policy_Follow_Up_Date__c ASC, VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC';
+                return 'VRNA__Expiration_Date__c ASC';
             }
             when else {
                 return '';

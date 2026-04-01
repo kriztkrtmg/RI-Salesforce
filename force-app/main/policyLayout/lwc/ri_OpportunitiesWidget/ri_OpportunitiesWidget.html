@@ -1,0 +1,43 @@
+<template>
+    <div class="widget-container">
+        <!-- Tabs for Remarket/Prospective -->
+        <div class="tabs-container">
+                <div class={remarketTabClass} onclick={handleRemarketTabClick}>
+                    <span class="tab-label">Remarket</span>
+                    <span class="tab-count">{remarketCount}</span>
+                </div>
+                <div class={prospectiveTabClass} onclick={handleProspectiveTabClick}>
+                    <span class="tab-label">Prospective</span>
+                    <span class="tab-count">{prospectiveCount}</span>
+                </div>
+            </div>
+
+            <div class={cardBodyClass}>
+            <template if:true={hasOpportunities}>
+                <template for:each={displayedOpportunities} for:item="opportunity">
+                    <div key={opportunity.id} class="opportunity-item">
+                        <div class="opportunity-name opportunity-name-link" data-opportunity-id={opportunity.id} onclick={handleOpportunityTypeClick}>
+                            {opportunity.displayPolicyType}
+                        </div>
+                        <div class="opportunity-meta-row">
+                            <span class="status-tag" style={opportunity.statusTagStyle}>
+                                <span class="status-tag-text">{opportunity.statusTag.label}</span>
+                            </span>
+                            <span class="date-text">{opportunity.effectiveText}</span>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        <template if:false={hasOpportunities}>
+            <div class="empty-state">{emptyStateMessage}</div>
+        </template>
+        </div>
+
+        <template if:true={hasMoreItems}>
+            <footer class="slds-card__footer" onclick={handleViewMoreClick}>
+                <span class="view-more">{viewMoreText}</span>
+            </footer>
+        </template>
+    </div>
+</template>
+

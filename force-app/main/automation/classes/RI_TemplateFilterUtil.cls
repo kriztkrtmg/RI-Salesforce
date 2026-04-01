@@ -169,7 +169,10 @@ public with sharing class RI_TemplateFilterUtil {
             return false;
         }
 
-        if (targetObject == 'VRNA__Policy__c' && hasAccountMergeFields) {
+        if (
+            (targetObject == 'VRNA__Policy__c' || targetObject == 'VRNA__Change_Request_Endorsement__c') &&
+            hasAccountMergeFields
+        ) {
             return false;
         }
 

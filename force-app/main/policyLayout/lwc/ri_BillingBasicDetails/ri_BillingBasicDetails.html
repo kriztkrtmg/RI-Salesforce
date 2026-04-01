@@ -1,0 +1,53 @@
+<!--
+  @description       : Billing Basic Details
+  @author            : Kishan
+  @group             : Policy Management
+  @last modified on  : 10-01-2026
+  @last modified by  : Kishan
+-->
+<template>
+    <div class="policy-container">
+        <div class="fields-grid">
+            <!-- Issuing Carrier -->
+            <div class="field-group">
+                <span class="field-label">Issuing Carrier</span>
+                <div class="field-value">
+                    <template if:true={issuingCarrierUrl}>
+                        <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
+                    </template>
+                    <template if:false={issuingCarrierUrl}>
+                        {getDisplayIssuingCarrier}
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Billing Company -->
+            <div class="field-group">
+                <span class="field-label">Billing Company</span>
+                <div class="field-value">
+                    <template if:true={billingCompanyUrl}>
+                        <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                        <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
+                    </template>
+                    <template if:false={billingCompanyUrl}>
+                        {getDisplayBillingCompany}
+                    </template>
+                </div>
+            </div>
+
+            <!-- Pay Mode -->
+            <div class="field-group">
+                <span class="field-label">Pay Mode</span>
+                <div class="field-value-bold">{getDisplayPayMode}</div>
+            </div>
+
+            <!-- Billing Type -->
+            <div class="field-group">
+                <span class="field-label">Billing Type</span>
+                <div class="field-value-bold">{getDisplayBillingType}</div>
+            </div>
+        </div>
+    </div>
+</template>
+

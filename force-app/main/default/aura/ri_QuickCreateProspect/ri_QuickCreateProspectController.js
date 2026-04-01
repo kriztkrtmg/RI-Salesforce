@@ -22,7 +22,7 @@
 			var toastEvent = $A.get("e.force:showToast");
 			toastEvent.setParams({
 				title: "Success!",
-				variant: "success",
+				type: "success",
 				message: "The Policy has been saved successfully."
 			});
 			toastEvent.fire();

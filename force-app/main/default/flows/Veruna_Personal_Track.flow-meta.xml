@@ -75,6 +75,37 @@
         </connector>
     </assignments>
     <assignments>
+        <description>Copy input prefill variables to local variables to ensure fresh values on each flow start</description>
+        <name>Initialize_Prefill_Values</name>
+        <label>Initialize Prefill Values</label>
+        <locationX>3875</locationX>
+        <locationY>50</locationY>
+        <assignmentItems>
+            <assignToReference>localPrefillAccountName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varPrefillAccountName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>localPrefillFirstName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varPrefillFirstName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>localPrefillLastName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varPrefillLastName</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Look_Up_Prospective_PL_Record_Type</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Store_Updated_Policy_ID</name>
         <label>Store Updated Policy ID</label>
         <locationX>182</locationX>
@@ -117,7 +148,7 @@
         <name>Use_Existing_Account_Assignment</name>
         <label>Use Existing Account Assignment</label>
         <locationX>2500</locationX>
-        <locationY>1106</locationY>
+        <locationY>1214</locationY>
         <assignmentItems>
             <assignToReference>varAccountID</assignToReference>
             <operator>Assign</operator>
@@ -308,7 +339,7 @@
         </defaultConnector>
         <defaultConnectorLabel>No Match - Create New</defaultConnectorLabel>
         <rules>
-            <name>Exact_Match_Found</name>
+            <name>Match_Found</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Check_Existing_Account</leftValueReference>
@@ -318,9 +349,9 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Use_Existing_Account_Assignment</targetReference>
+                <targetReference>Consent_Page</targetReference>
             </connector>
-            <label>Exact Match Found</label>
+            <label>Match Found</label>
         </rules>
     </decisions>
     <decisions>
@@ -1084,6 +1115,12 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>IsPrimaryContact__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>LastName</field>
             <value>
                 <elementReference>QF_Last_Name</elementReference>
@@ -1630,12 +1667,26 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>QF_Create_Account</targetReference>
         </faultConnector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>(1 OR (2 AND 3)) AND (4 OR 5) AND 6</filterLogic>
         <filters>
             <field>Name</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>QF_Insured_Name</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__First_Name__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>QF_First_Name</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Last_Name__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>QF_Last_Name</elementReference>
             </value>
         </filters>
         <filters>
@@ -1650,6 +1701,13 @@ IF(
             <operator>EqualTo</operator>
             <value>
                 <elementReference>QF_Email.value</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varAcctRecordTypeID</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -2078,7 +2136,7 @@ IF(
             <dataType>String</dataType>
             <fieldText>Personal Line of Business</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
         <fields>
@@ -2086,7 +2144,7 @@ IF(
             <dataType>Currency</dataType>
             <fieldText>Target Premium</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <scale>0</scale>
         </fields>
@@ -2102,9 +2160,35 @@ IF(
             <defaultSelectedChoiceReference>No</defaultSelectedChoiceReference>
             <fieldText>&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Do you need to add another line of business?&lt;/B&gt;&lt;/FONT&gt;</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Consent_Page</name>
+        <label>Consent Page</label>
+        <locationX>2500</locationX>
+        <locationY>1106</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <backButtonLabel>Go Back</backButtonLabel>
+        <connector>
+            <targetReference>Use_Existing_Account_Assignment</targetReference>
+        </connector>
+        <fields>
+            <name>Duplicate_Account_Found</name>
+            <fieldText>&lt;p&gt;&lt;strong style=&quot;color: rgb(225, 125, 25); font-size: 14px;&quot;&gt;Duplicate Account Found!&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Would you like the policy to be associated with this existing account?&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Account_Display</name>
+            <fieldText>&lt;p&gt;Name: &lt;strong&gt;{!Check_Existing_Account.Name}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Email: &lt;strong&gt;{!Check_Existing_Account.VRNA__Email__c}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Phone: &lt;/span&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!Check_Existing_Account.Phone}&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <nextOrFinishButtonLabel>Accept &amp; Continue</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
     </screens>
@@ -2155,11 +2239,11 @@ IF(
             <name>QF_Insured_Name</name>
             <dataType>String</dataType>
             <defaultValue>
-                <elementReference>QF_Insured_Name</elementReference>
+                <elementReference>localPrefillAccountName</elementReference>
             </defaultValue>
             <fieldText>Insured Name</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -2181,7 +2265,7 @@ IF(
             </defaultValue>
             <fieldText>Referral Source</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -2228,7 +2312,7 @@ IF(
                     <elementReference>QF_Partner.recordId</elementReference>
                 </value>
             </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
@@ -2283,7 +2367,7 @@ IF(
                     <elementReference>QF_Customer_Name.recordId</elementReference>
                 </value>
             </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
@@ -2313,7 +2397,7 @@ IF(
             </defaultValue>
             <fieldText>How did you learn about us?</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <visibilityRule>
                 <conditionLogic>1</conditionLogic>
@@ -2334,7 +2418,7 @@ IF(
             </defaultValue>
             <fieldText>Other (Specify)</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -2349,7 +2433,7 @@ IF(
         </fields>
         <fields>
             <fieldType>ObjectProvided</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <objectFieldReference>accountRecord.ShippingAddress</objectFieldReference>
             <visibilityRule>
@@ -2414,7 +2498,7 @@ IF(
             </defaultValue>
             <fieldText>Current Carrier</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -2446,11 +2530,11 @@ IF(
             <name>QF_First_Name</name>
             <dataType>String</dataType>
             <defaultValue>
-                <elementReference>QF_First_Name</elementReference>
+                <elementReference>localPrefillFirstName</elementReference>
             </defaultValue>
             <fieldText>First Name</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -2467,11 +2551,11 @@ IF(
             <name>QF_Last_Name</name>
             <dataType>String</dataType>
             <defaultValue>
-                <elementReference>QF_Last_Name</elementReference>
+                <elementReference>localPrefillLastName</elementReference>
             </defaultValue>
             <fieldText>Last Name</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -2492,7 +2576,7 @@ IF(
             </defaultValue>
             <fieldText>Home Phone</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <validationRule>
                 <errorMessage>&lt;p&gt;Please provide a valid ten-digit phone number. &lt;/p&gt;</errorMessage>
@@ -2520,7 +2604,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Home_Phone}, &quot;(&quot
             </defaultValue>
             <fieldText>Mobile Phone</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <validationRule>
                 <errorMessage>&lt;p&gt;Please provide a valid ten-digit phone number. &lt;/p&gt;</errorMessage>
@@ -2556,7 +2640,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
                     <elementReference>QF_Email.value</elementReference>
                 </value>
             </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
@@ -2577,7 +2661,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </fields>
         <fields>
             <fieldType>ObjectProvided</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <objectFieldReference>varPolicyRecord.VRNA__Policy_Type__c</objectFieldReference>
         </fields>
@@ -2604,7 +2688,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             </defaultValue>
             <fieldText>Effective Date</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
         </fields>
         <fields>
@@ -2615,7 +2699,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             </defaultValue>
             <fieldText>Current Premium (Leave Blank if Package)</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <scale>0</scale>
         </fields>
@@ -2688,7 +2772,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <defaultSelectedChoiceReference>Edit_Selected_Policy</defaultSelectedChoiceReference>
             <fieldText>What would you like to do?</fieldText>
             <fieldType>RadioButtons</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
         <showFooter>true</showFooter>
@@ -2698,7 +2782,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <locationX>3875</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Look_Up_Prospective_PL_Record_Type</targetReference>
+            <targetReference>Initialize_Prefill_Values</targetReference>
         </connector>
     </start>
     <status>Active</status>
@@ -2726,6 +2810,30 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <value>
             <elementReference>$Flow.FaultMessage</elementReference>
         </value>
+    </variables>
+    <variables>
+        <description>Local copy of prefilled account name - refreshed on each flow start</description>
+        <name>localPrefillAccountName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Local copy of prefilled first name - refreshed on each flow start</description>
+        <name>localPrefillFirstName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Local copy of prefilled last name - refreshed on each flow start</description>
+        <name>localPrefillLastName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>RiskState</name>
@@ -2824,6 +2932,30 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>false</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
+    </variables>
+    <variables>
+        <description>Prefilled account name from QuickCreate search (Title Case)</description>
+        <name>varPrefillAccountName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Prefilled first name from QuickCreate search (Title Case)</description>
+        <name>varPrefillFirstName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Prefilled last name from QuickCreate search (Title Case)</description>
+        <name>varPrefillLastName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>varProsPLRecordTypeID</name>

@@ -1,124 +1,82 @@
 <!--
-   @description       : Landing page for cancellation pipeline with quick filters and data table
-   @author            : Sankalpa KC
+   @description       : Landing page for cancellation pipeline with sidebar filters and data table
+   @author            : Renegade
    @group             : Cancellation Pipeline
-   @last modified on  : 08-05-2025
-   @last modified by  : Sumee
+   @last modified on  : 01-09-2026
+   @last modified by  : Renegade
    -->
 <template>
    <div class="pipeline-container">
-      <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
-      <div>
-         <div class="heading-container">
-            <!-- Search Bar, Filter Button - Top Right -->
-            <div class="search-filter-container">
-               <div class="search-filter-left-container">
-                  <button class="quick-filters-toggle" onclick={handleToggleQuickFilters}>
-                     <span class="toggle-label">{quickFiltersToggleLabel}</span>
-                     <lightning-icon icon-name={getQuickFiltersIconName} size="x-small" class="toggle-icon"></lightning-icon>
+      <!-- Left Sidebar Filter -->
+      <template if:true={isSidebarVisible}>
+         <div class="sidebar-filter">
+            <c-ri-_cancellation-quick-filter
+               filters={filters}
+               onfilterchange={handleFilterChange}
+               onresetfilters={handleResetColumnWidths}>
+            </c-ri-_cancellation-quick-filter>
+         </div>
+      </template>
+
+      <!-- Main Content Area -->
+      <div class={mainContentClass}>
+         <!-- Header Section Container -->
+         <div class="header-container">
+            <div class="filter-container">
+               <div class="search-filter-group">
+                  <button class="filter-toggle-button" onclick={handleToggleFilters}>
+                     <lightning-icon
+                        icon-name="utility:filterList"
+                        size="x-small"
+                        class="filter-icon">
+                     </lightning-icon>
+                     <template if:true={hasActiveFilters}>
+                        <span class="filter-badge"></span>
+                     </template>
                   </button>
-               </div>
-               <div class="search-filter-right-container">
                   <c-cancellation-pipeline-search-bar
                      search-term={filters.searchTerm}
                      onsearch={handleSearch}
                      class="search-bar">
                   </c-cancellation-pipeline-search-bar>
-                  <lightning-button
-                     label="Filter"
-                     icon-name="utility:filterList"
-                     onclick={handleOpenModal}
-                     class="filter-button"
-                     variant="brand-outline">
-                  </lightning-button>
-                  <lightning-button
-                     label="Reset Filters"
-                     onclick={handleResetFilters}
-                     variant="destructive-text"
-                     class="filter-button">
-                  </lightning-button>
+                  <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                     <lightning-icon
+                        icon-name="utility:refresh"
+                        size="x-small"
+                        class="refresh-icon">
+                     </lightning-icon>
+                  </button>
                </div>
             </div>
+            <!-- Summary Cards -->
+            <c-cancellation-pipeline-counter-bar counter-data={counterData}></c-cancellation-pipeline-counter-bar>
          </div>
-         <div class="quick-filters-container" style={quickFiltersContainerStyle}>
-            <div class="quick-filters-left-container" style={quickFiltersStyle}>
-               <c-cancellation-pipeline-quick-filters
-                  selected-quick-filter={filters.quickFilters}
-                  onquickfilterchange={handleQuickFilterChange}
-                  is-collapsed={isQuickFiltersCollapsed}
-                  counter-data={counterData}>
-               </c-cancellation-pipeline-quick-filters>
-               <template if:true={policies}>
-                  <div class="bulk-action-container">
-                     <div class="bulk-action-info">
-                        Selected Rows: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
-                     </div>
-                     <lightning-button label="Actions" disabled={isActionButtonDisabled}
-                        onclick={handleOpenBulkActionModal} variant="brand-outline"></lightning-button>
-                  </div>
-               </template>
-            </div>
-            <template if:false={isQuickFiltersCollapsed}>
-               <c-cancellation-pipeline-counter-bar counter-data={counterData}></c-cancellation-pipeline-counter-bar>
-            </template>
-         </div>
-      </div>
-      <!-- Content -->
-      <template if:true={policies}>
-         <c-cancellation-pipeline-table
-            policies={policies}
-            loading={loading}
-            onrefreshdata={handleRefreshData}
-            onrowselected={handleRowSelection}
-            onsortchange={handleSortChange}
-            is-quick-filters-collapsed={isQuickFiltersCollapsed}>
-         </c-cancellation-pipeline-table>
-         <div class="slds-p-around_medium slds-align_absolute-center">
-            <lightning-button
-               label="Previous"
-               onclick={handlePreviousPage}
-               disabled={isPreviousPageDisabled}
-               class="slds-m-right_small">
-            </lightning-button>
-            <span>Page {pageNumber} of {totalPages}</span>
-            <lightning-button
-               label="Next"
-               onclick={handleNextPage}
-               disabled={isNextPageDisabled}
-               class="slds-m-left_small">
-            </lightning-button>
-         </div>
-      </template>
-      <!-- Error -->
-      <template if:true={error}>
-         <div class="slds-text-color_error slds-p-around_medium">
-            Error loading policies: {error.body.message}
-         </div>
-      </template>
-      <!-- Filter Modal-->
-      <c-sliding-modal is-open={isModalOpen} onclosemodal={handleCloseModal}>
-         <c-cancellation-pipeline-filters
-            filters={filters}
-            active-filter-sections={activeFilterSections}
-            onfilterchange={handleFilterChange}
-            onclosemodal={handleCloseModal}
-            onactivesectionschange={handleActiveSectionsChange}>
-         </c-cancellation-pipeline-filters>
-      </c-sliding-modal>
-      
-      <!-- Bulk Action Modal -->
-      <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
-         <c-ri-_-cancellation-pipeline-bulk-actions onsendportallink={handleSendPortalLink}>
-         </c-ri-_-cancellation-pipeline-bulk-actions>
-      </c-sliding-modal>
 
-      <!-- Bulk Action Result Modal -->
-      <template if:true={showBulkResultModal}>
-         <c-ri-_-bulk-action-result-modal 
-             is-open={showBulkResultModal} 
-             result={bulkActionResult}
-             onclose={handleBulkResultModalClose}>
-         </c-ri-_-bulk-action-result-modal>
-      </template>
+         <!-- Custom Cancellation Table -->
+         <div class="table-container-wrapper">
+            <c-ri-_custom-cancellation-table
+               policies={policies}
+               loading={loading}
+               total-count={totalRecords}
+               page-size={pageSize}
+               page-number={pageNumber}
+               onpagenavigate={handlePageNavigate}
+               onactionclick={handleActionClick}
+               onreinstate={handleReinstate}
+               onremarket={handleRemarket}
+               onsortchange={handleSortChange}
+               onfollowupupdated={handleFollowUpUpdated}
+               onpipelinedatareload={handlePipelineDataReload}>
+            </c-ri-_custom-cancellation-table>
+         </div>
+
+         <!-- Error Handling -->
+         <template if:true={error}>
+            <div class="slds-text-color_error slds-p-around_medium">
+               Error loading policies: {error.body.message}
+            </div>
+         </template>
+      </div>
+      
    </div>
 </template>

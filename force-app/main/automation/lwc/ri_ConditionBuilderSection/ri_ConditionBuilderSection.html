@@ -19,6 +19,7 @@
                     placeholder="Select target object"
                     onchange={handleTargetObjectChange}
                     required
+                    disabled={isViewMode}
                 ></lightning-combobox>
             </div>
 
@@ -33,6 +34,7 @@
                             options={policyFieldOptions}
                             placeholder="Select field"
                             onchange={handleConditionFieldChange}
+                            disabled={isViewMode}
                         ></lightning-combobox>
                     </div>
                     <div class="operator-selector">
@@ -44,6 +46,7 @@
                             options={row.operatorOptions}
                             placeholder="Op"
                             onchange={handleConditionOperatorChange}
+                            disabled={isViewMode}
                         ></lightning-combobox>
                     </div>
                     <div class="value-input">
@@ -55,6 +58,7 @@
                                 checked={row.value}
                                 onchange={handleConditionValueChange}
                                 label="Value"
+                                disabled={isViewMode}
                             ></lightning-input>
                         </template>
 
@@ -74,15 +78,17 @@
                                                 class="slds-pill slds-m-around_xx-small"
                                             >
                                                 <span class="slds-pill__label">{pill.label}</span>
-                                                <lightning-button-icon
-                                                    icon-name="utility:close"
-                                                    variant="bare"
-                                                    size="small"
-                                                    onclick={handleRemovePicklistValueFromCondition}
-                                                    data-id={row.id}
-                                                    data-picklist-value={pill.value}
-                                                    class="slds-pill__remove"
-                                                ></lightning-button-icon>
+                                                <template if:false={isViewMode}>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:close"
+                                                        variant="bare"
+                                                        size="small"
+                                                        onclick={handleRemovePicklistValueFromCondition}
+                                                        data-id={row.id}
+                                                        data-picklist-value={pill.value}
+                                                        class="slds-pill__remove"
+                                                    ></lightning-button-icon>
+                                                </template>
                                             </span>
                                         </template>
                                     </div>
@@ -93,6 +99,7 @@
                                         onchange={handleAddPicklistValueToCondition}
                                         class="slds-m-top_x-small"
                                         data-id={row.id}
+                                        disabled={isViewMode}
                                     ></lightning-combobox>
                                 </div>
                             </template>
@@ -105,6 +112,7 @@
                                     options={row.picklistValues}
                                     placeholder="Select value"
                                     onchange={handleConditionValueChange}
+                                    disabled={isViewMode}
                                 ></lightning-combobox>
                             </template>
                         </template>
@@ -120,13 +128,15 @@
                                     value={row.value}
                                     onchange={handleConditionValueChange}
                                     placeholder="YYYY-MM-DD"
+                                    disabled={isViewMode}
                                 ></lightning-input>
                                 <lightning-combobox
                                     data-id={row.id}
-                                    value={row.value}
+                                    value={row.dateLiteralValue}
                                     options={dateLiteralOptions}
                                     placeholder="Or select a date literal"
                                     onchange={handleDateLiteralChange}
+                                    disabled={isViewMode}
                                 ></lightning-combobox>
                                 <!-- Show days input only when TODAY is selected -->
                                 <template if:true={row.showDynamicDays}>
@@ -140,6 +150,7 @@
                                             min="-3650"
                                             max="3650"
                                             step="1"
+                                            disabled={isViewMode}
                                         ></lightning-input>
                                     </div>
                                 </template>
@@ -160,15 +171,17 @@
                                             class="slds-pill slds-m-around_xx-small"
                                         >
                                             <span class="slds-pill__label">{user.name}</span>
-                                            <lightning-button-icon
-                                                icon-name="utility:close"
-                                                variant="bare"
-                                                size="small"
-                                                onclick={handleRemoveUserFromCondition}
-                                                data-id={row.id}
-                                                data-user-id={user.id}
-                                                class="slds-pill__remove"
-                                            ></lightning-button-icon>
+                                            <template if:false={isViewMode}>
+                                                <lightning-button-icon
+                                                    icon-name="utility:close"
+                                                    variant="bare"
+                                                    size="small"
+                                                    onclick={handleRemoveUserFromCondition}
+                                                    data-id={row.id}
+                                                    data-user-id={user.id}
+                                                    class="slds-pill__remove"
+                                                ></lightning-button-icon>
+                                            </template>
                                         </span>
                                     </template>
                                 </div>
@@ -179,6 +192,7 @@
                                     onchange={handleAddLookupRecordToCondition}
                                     filters={userFilters}
                                     data-id={row.id}
+                                    disabled={isViewMode}
                                 ></lightning-record-picker>
                             </div>
                         </template>
@@ -198,15 +212,17 @@
                                                 class="slds-pill slds-m-around_xx-small"
                                             >
                                                 <span class="slds-pill__label">{record.name}</span>
-                                                <lightning-button-icon
-                                                    icon-name="utility:close"
-                                                    variant="bare"
-                                                    size="small"
-                                                    onclick={handleRemoveLookupRecordFromCondition}
-                                                    data-id={row.id}
-                                                    data-record-id={record.id}
-                                                    class="slds-pill__remove"
-                                                ></lightning-button-icon>
+                                                <template if:false={isViewMode}>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:close"
+                                                        variant="bare"
+                                                        size="small"
+                                                        onclick={handleRemoveLookupRecordFromCondition}
+                                                        data-id={row.id}
+                                                        data-record-id={record.id}
+                                                        class="slds-pill__remove"
+                                                    ></lightning-button-icon>
+                                                </template>
                                             </span>
                                         </template>
                                     </div>
@@ -216,6 +232,7 @@
                                         object-api-name={row.lookupObject}
                                         onchange={handleAddLookupRecordToCondition}
                                         data-id={row.id}
+                                        disabled={isViewMode}
                                     ></lightning-record-picker>
                                 </div>
                             </template>
@@ -235,6 +252,7 @@
                                                     value={row.value}
                                                     onchange={handleConditionValueChange}
                                                     placeholder="Value"
+                                                    disabled={isViewMode}
                                                 ></lightning-input>
                                             </template>
                                         </template>
@@ -253,26 +271,31 @@
                                 options={logicalOperatorOptions}
                                 placeholder="AND/OR"
                                 onchange={handleLogicalOperatorChange}
+                                disabled={isViewMode}
                             ></lightning-combobox>
                         </div>
                     </template>
-                    <div class="remove-button">
-                        <lightning-button-icon
-                            icon-name="utility:close"
-                            data-id={row.id}
-                            onclick={removeConditionRow}
-                            alternative-text="Remove"
-                        ></lightning-button-icon>
-                    </div>
+                    <template if:false={isViewMode}>
+                        <div class="remove-button">
+                            <lightning-button-icon
+                                icon-name="utility:close"
+                                data-id={row.id}
+                                onclick={removeConditionRow}
+                                alternative-text="Remove"
+                            ></lightning-button-icon>
+                        </div>
+                    </template>
                 </div>
             </template>
-            <div class="add-condition-section">
-                <lightning-button
-                    variant="neutral"
-                    label="Add Condition"
-                    onclick={addConditionRow}
-                ></lightning-button>
-            </div>
+            <template if:false={isViewMode}>
+                <div class="add-condition-section">
+                    <lightning-button
+                        variant="neutral"
+                        label="Add Condition"
+                        onclick={addConditionRow}
+                    ></lightning-button>
+                </div>
+            </template>
 
             <!-- Condition Field and Validation (Read-only) -->
             <div class="slds-m-top_medium">
@@ -282,17 +305,20 @@
                         <lightning-textarea
                             label="Generated Condition"
                             value={whereClause}
-                            readonly
                             placeholder="Conditions will be generated here as you build them..."
+                            onchange={handleWhereClauseChange}
+                            disabled={isViewMode}
                         ></lightning-textarea>
-                        <div class="slds-m-top_small inline-actions">
-                            <lightning-button
-                                label="Validate Condition"
-                                onclick={handleValidateCondition}
-                                variant="neutral"
-                                disabled={isValidatingCondition}
-                            ></lightning-button>
-                        </div>
+                        <template if:false={isViewMode}>
+                            <div class="slds-m-top_small inline-actions">
+                                <lightning-button
+                                    label="Validate Condition"
+                                    onclick={handleValidateCondition}
+                                    variant="neutral"
+                                    disabled={isValidatingCondition}
+                                ></lightning-button>
+                            </div>
+                        </template>
                         <template if:true={conditionValidationMessage}>
                             <div class="slds-m-top_x-small">
                                 <div class="slds-text-body_small {conditionValidationClass}">
@@ -346,26 +372,28 @@
                     </div>
                 </template>
 
-                <!-- Navigation Buttons -->
+                <!-- Navigation Buttons (hidden in view mode) -->
                 <template if:true={isExpanded}>
-                    <div class="slds-m-top_medium section-navigation">
-                        <lightning-button
-                            variant="neutral"
-                            label="Back"
-                            icon-name="utility:back"
-                            icon-position="left"
-                            onclick={handleBack}
-                            class="back-button"
-                        ></lightning-button>
-                        <lightning-button
-                            variant="brand"
-                            label="Next"
-                            icon-name="utility:forward"
-                            icon-position="right"
-                            onclick={handleNext}
-                            class="next-button slds-m-left_small"
-                        ></lightning-button>
-                    </div>
+                    <template if:false={isViewMode}>
+                        <div class="slds-m-top_medium section-navigation">
+                            <lightning-button
+                                variant="neutral"
+                                label="Back"
+                                icon-name="utility:back"
+                                icon-position="left"
+                                onclick={handleBack}
+                                class="back-button"
+                            ></lightning-button>
+                            <lightning-button
+                                variant="brand"
+                                label="Next"
+                                icon-name="utility:forward"
+                                icon-position="right"
+                                onclick={handleNext}
+                                class="next-button slds-m-left_small"
+                            ></lightning-button>
+                        </div>
+                    </template>
                 </template>
             </div>
         </div>

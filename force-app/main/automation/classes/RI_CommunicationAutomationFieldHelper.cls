@@ -14,6 +14,9 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
         if (objectName == 'Account') {
             Logger.info('Calling getAccountFieldOptions()');
             return getAccountFieldOptions();
+        } else if (objectName == 'VRNA__Change_Request_Endorsement__c') {
+            Logger.info('Calling getChangeRequestEndorsementFieldOptions()');
+            return RI_ChangeRequestEndorsementFieldOptions.getFieldOptions();
         } else {
             Logger.info('Calling getPolicyFieldOptions()');
             return getPolicyFieldOptions();
@@ -91,6 +94,15 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
 
         // Loop through specific fields from the include list
         for (String fieldName : fieldNames) {
+            // Check if this is a relationship field (contains dot notation)
+            if (fieldName.contains('.')) {
+                Map<String, Object> relationshipFieldInfo = processRelationshipField(fieldName, objectName, allowed);
+                if (relationshipFieldInfo != null) {
+                    fieldList.add(relationshipFieldInfo);
+                }
+                continue;
+            }
+
             // Check if the field exists in the schema
             if (!fields.containsKey(fieldName)) {
                 continue;
@@ -113,6 +125,106 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
         }
 
         return fieldList;
+    }
+
+    /**
+     * @description Processes a relationship field (e.g., VRNA__Superseded_By__r.VRNA__Status__c)
+     * @param fieldPath The full field path with relationship notation
+     * @param baseObjectName The base object API name
+     * @param allowed Set of allowed field types
+     * @return Map<String, Object> Field info map or null if not accessible
+     */
+    private static Map<String, Object> processRelationshipField(
+        String fieldPath,
+        String baseObjectName,
+        Set<Schema.DisplayType> allowed
+    ) {
+        try {
+            // Split the field path (e.g., "VRNA__Superseded_By__r.VRNA__Status__c")
+            List<String> pathParts = fieldPath.split('\\.');
+            if (pathParts.size() < 2) {
+                return null;
+            }
+
+            // Get the base object schema
+            Schema.SObjectType currentObjectType = Schema.getGlobalDescribe().get(baseObjectName);
+            if (currentObjectType == null) {
+                return null;
+            }
+
+            Schema.DescribeFieldResult targetFieldDescribe = null;
+            String relationshipLabel = '';
+
+            // Traverse through the relationship path
+            for (Integer i = 0; i < pathParts.size(); i++) {
+                String part = pathParts[i];
+                Map<String, Schema.SObjectField> currentFields = currentObjectType.getDescribe().fields.getMap();
+
+                if (i < pathParts.size() - 1) {
+                    // This is a relationship part (e.g., VRNA__Superseded_By__r)
+                    // Convert relationship name to field name (remove __r, add __c for custom, or handle standard)
+                    String lookupFieldName = part.endsWith('__r')
+                        ? part.substring(0, part.length() - 1) +
+                          'c' // __r -> __c
+                        : part + 'Id'; // Standard relationship (e.g., Account -> AccountId)
+
+                    Schema.SObjectField lookupField = currentFields.get(lookupFieldName);
+                    if (lookupField == null) {
+                        // Try without the Id suffix for standard relationships
+                        lookupField = currentFields.get(part);
+                        if (lookupField == null) {
+                            return null;
+                        }
+                    }
+
+                    Schema.DescribeFieldResult lookupDescribe = lookupField.getDescribe();
+                    if (!lookupDescribe.isAccessible()) {
+                        return null;
+                    }
+
+                    // Build relationship label
+                    if (String.isBlank(relationshipLabel)) {
+                        relationshipLabel = lookupDescribe.getLabel();
+                    } else {
+                        relationshipLabel += ' ' + lookupDescribe.getLabel();
+                    }
+
+                    // Get the related object type
+                    List<Schema.SObjectType> referenceTo = lookupDescribe.getReferenceTo();
+                    if (referenceTo.isEmpty()) {
+                        return null;
+                    }
+                    currentObjectType = referenceTo[0];
+                } else {
+                    // This is the target field (e.g., VRNA__Status__c)
+                    Schema.SObjectField targetField = currentFields.get(part);
+                    if (targetField == null) {
+                        return null;
+                    }
+                    targetFieldDescribe = targetField.getDescribe();
+                }
+            }
+
+            if (targetFieldDescribe == null || !targetFieldDescribe.isAccessible()) {
+                return null;
+            }
+
+            // Check if the field type is allowed
+            if (!allowed.contains(targetFieldDescribe.getType())) {
+                return null;
+            }
+
+            // Build the field info with the full path as value
+            Map<String, Object> fieldInfo = buildFieldInfo(targetFieldDescribe, baseObjectName);
+            fieldInfo.put('value', fieldPath); // Use full path as the value
+            fieldInfo.put('label', relationshipLabel + ' ' + targetFieldDescribe.getLabel()); // Combined label
+            fieldInfo.put('isRelationshipField', true);
+
+            return fieldInfo;
+        } catch (Exception e) {
+            Logger.error('Error processing relationship field ' + fieldPath + ': ' + e.getMessage(), e);
+            return null;
+        }
     }
 
     /**

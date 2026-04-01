@@ -45,3 +45,26 @@
 .hidden {
     display: none !important;
 }
+
+/* Inline submission error */
+.submission-error {
+    margin-bottom: 0.75rem;
+}
+
+.error-container {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 0.25rem;
+    color: #721c24;
+}
+
+.error-icon {
+    --sds-c-icon-color-foreground-default: #dc3545;
+}
+
+.error-message {
+    font-weight: 500;
+}

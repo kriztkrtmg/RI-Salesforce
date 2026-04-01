@@ -58,9 +58,7 @@
             <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
             <template if:false={isRiskStateAvailable}>
                 <div class="warning-text">
-                    <p>The Risk State is missing from this policy, so we're unable to show available carriers. <br />
-                        Please update the Risk State on the policy to explore carrier options, quoting access, and
-                        commissions.</p>
+                    <p>Please update the Risk State on the policy to explore carrier options, quoting access, and commissions.</p>
                 </div>
             </template>
         </div>
@@ -136,12 +134,15 @@
     </c-popup-modal>
 
     <!-- Mark as Lost Modal -->
-    <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
+    <c-popup-modal data-id="markAsLostModal" is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="medium">
         <c-loading-status
             is-loading={isLoading}
             message="Loading next actions..."
         ></c-loading-status>
-        <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies}
-            onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
+        <!-- <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies}
+            onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost> -->
+        <c-ri-_policy-mark-as-lost policy={selectedPolicy}
+            onmarkaslost={handleMarkAsLost}
+            oncancelmodal={handleCancelMarkAsLost}></c-ri-_policy-mark-as-lost>
     </c-popup-modal>
 </template>

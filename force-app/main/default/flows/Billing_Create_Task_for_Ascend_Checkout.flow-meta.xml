@@ -1,125 +1,31 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Send_Email_Notification_for_created_Task</name>
-        <label>Send Email Notification for created Task</label>
-        <locationX>50</locationX>
-        <locationY>1187</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
+        <name>Send_Ascend_Checkout_Task_Created_Email</name>
+        <label>Send Ascend Checkout Task Created Email</label>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
+        <actionName>RI_AscendCheckoutEmailChain</actionName>
+        <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>emailAddressesArray</name>
+            <name>billingId</name>
             <value>
-                <elementReference>Get_Queue_members_Email.queueMemberEmails</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
-            <name>relatedRecordId</name>
+            <name>emailType</name>
             <value>
-                <elementReference>Create_Ascend_Checkout_Task</elementReference>
+                <stringValue>Initiated</stringValue>
             </value>
         </inputParameters>
-        <inputParameters>
-            <name>recipientId</name>
-            <value>
-                <elementReference>Get_Any_User_from_the_queue.Id</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailTemplateId</name>
-            <value>
-                <elementReference>Get_Ascend_Task_create_Email_template.Id</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
+        <nameSegment>RI_AscendCheckoutEmailChain</nameSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
-    <decisions>
-        <name>Can_We_send_Email_Alert</name>
-        <label>Can We send Email Alert?</label>
-        <locationX>182</locationX>
-        <locationY>1079</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Ascend_Task_create_Email_template</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_Queue_members_Email.queueMemberEmails</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_Any_User_from_the_queue</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Send_Email_Notification_for_created_Task</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Did_we_find_Ascend_Checkout_Task_Record_Type_and_the_Task_Owner</name>
-        <label>Did we find Ascend Checkout Task Record Type and the Task Owner?</label>
-        <locationX>380</locationX>
-        <locationY>539</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes_We_Found_Ascend_Checkout_Task_Record_Type</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Ascend_Checkout_Task_Record_Type</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_Ascend_Checkout_Finance_Queue</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Create_Ascend_Checkout_Task</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <description
-	>Producers Insert Billings in Pending Stage of Policy for Agency Bill type. As soon as Billing is inserted, Create Ascend Checkout Task with following Details and trigger Email notification</description>
+    <description>Producers Insert Billings in Pending Stage of Policy for Agency Bill type. As soon as Billing is inserted, trigger Email notification to Finance Team</description>
     <environments>Default</environments>
-    <formulas>
-        <name>AscendCheckoutDueDate</name>
-        <dataType>Date</dataType>
-        <expression>CASE(
-    WEEKDAY(TODAY()),
-    1, TODAY() + 1,
-    7, TODAY() + 2,
-    TODAY()
-)</expression>
-    </formulas>
-    <formulas>
-        <name>AscendCheckoutTaskSubject</name>
-        <dataType>String</dataType>
-        <expression>&quot;Ascend Checkout - &quot; &amp; {!$Record.VRAS__Policy__r.Name}</expression>
-    </formulas>
-    <interviewLabel>Billing - Update Account Record Type to Customer Account {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel>Billing - Create Task for Ascend Checkout {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Billing - Create Task for Ascend Checkout</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -140,169 +46,11 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordCreates>
-        <name>Create_Ascend_Checkout_Task</name>
-        <label>Create Ascend Checkout Task</label>
-        <locationX>182</locationX>
-        <locationY>647</locationY>
-        <connector>
-            <targetReference>Get_Ascend_Task_create_Email_template</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>AscendCheckoutDueDate</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>Get_Ascend_Checkout_Finance_Queue.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <stringValue>High</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RecordTypeId</field>
-            <value>
-                <elementReference>Get_Ascend_Checkout_Task_Record_Type.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <elementReference>AscendCheckoutTaskSubject</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>Billing</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>WhatId</field>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordLookups>
-        <name>Get_Any_User_from_the_queue</name>
-        <label>Get Any User from the queue</label>
-        <locationX>182</locationX>
-        <locationY>971</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Can_We_send_Email_Alert</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Email</field>
-            <operator>In</operator>
-            <value>
-                <elementReference>Get_Queue_members_Email.queueMemberEmails</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>User</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Ascend_Checkout_Finance_Queue</name>
-        <label>Get Ascend Checkout Finance Queue</label>
-        <locationX>380</locationX>
-        <locationY>431</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Did_we_find_Ascend_Checkout_Task_Record_Type_and_the_Task_Owner</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Finance_Queue</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Type</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Queue</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Group</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Ascend_Checkout_Task_Record_Type</name>
-        <label>Get Ascend Checkout Task Record Type</label>
-        <locationX>380</locationX>
-        <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Ascend_Checkout_Finance_Queue</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Ascend_Checkout_Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Ascend_Task_create_Email_template</name>
-        <label>Get Ascend Task create Email template</label>
-        <locationX>182</locationX>
-        <locationY>755</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Queue_members_Email</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Ascend_Checkout_Task_Created</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>IsActive</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>EmailTemplate</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
-        <locationX>254</locationX>
+        <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Ascend_Checkout_Task_Record_Type</targetReference>
+            <targetReference>Send_Ascend_Checkout_Task_Created_Email</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -312,33 +60,16 @@
                 <stringValue>Agency</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>VRAS__Direct_Bill_Statement__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <object>AcctSeed__Billing__c</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
-    <subflows>
-        <name>Get_Queue_members_Email</name>
-        <label>Get Queue members Email</label>
-        <locationX>182</locationX>
-        <locationY>863</locationY>
-        <connector>
-            <targetReference>Get_Any_User_from_the_queue</targetReference>
-        </connector>
-        <flowName>subflow_Send_Notification_to_Queue</flowName>
-        <inputAssignments>
-            <name>queueId</name>
-            <value>
-                <elementReference>Get_Ascend_Checkout_Finance_Queue.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </subflows>
-    <variables>
-        <name>CustomerAccountRecordTypeId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
 </Flow>

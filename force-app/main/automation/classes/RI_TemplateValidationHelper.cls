@@ -139,9 +139,12 @@ public with sharing class RI_TemplateValidationHelper {
             if (hasPolicyMergeFields) {
                 return '⚠️ Warning: Target Object is Account but template uses Policy merge fields. These fields will be empty. Use Account fields instead.';
             }
-        } else if (targetObject == 'VRNA__Policy__c') {
+        } else if (targetObject == 'VRNA__Policy__c' || targetObject == 'VRNA__Change_Request_Endorsement__c') {
+            // Policy Change: communication uses Policy; same merge field rules as Policy
             if (hasAccountMergeFields) {
-                return '⚠️ Warning: Target Object is Policy but template uses Account merge fields. These fields will be empty. Use Policy fields instead.';
+                return '⚠️ Warning: Target Object is ' +
+                    (targetObject == 'VRNA__Change_Request_Endorsement__c' ? 'Policy Change' : 'Policy') +
+                    ' but template uses Account merge fields. These fields will be empty. Use Policy fields instead.';
             }
         }
 

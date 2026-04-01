@@ -58,7 +58,30 @@ public without sharing class RI_PolicyPipelineExtractor {
         try {
             RI_PolicyPipelineBulkActionService.markAsLost(requestDto);
         } catch (Exception e) {
-            throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
+            String errorMsg = 'Error marking policies as lost: ' + e.getTypeName() + ': ' + e.getMessage();
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description Updates the Next X-Date for a policy and optionally creates a Winback prospect
+     * @param policyId The ID of the policy to update
+     * @param nextXDate The next X-Date value to set
+     * @param winback Whether to flag as winback and create a winback prospect policy
+     */
+    @AuraEnabled
+    public static void updateXDate(String policyId, String nextXDate, Boolean winback) {
+        try {
+            RI_PolicyPipelineBulkActionService.updateXDate(policyId, nextXDate, winback);
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            String errorMsg = 'Error updating X-Date: ' + e.getMessage();
+            AuraHandledException ahe = new AuraHandledException(errorMsg);
+            ahe.setMessage(errorMsg);
+            throw ahe;
         }
     }
 
@@ -76,12 +99,13 @@ public without sharing class RI_PolicyPipelineExtractor {
     }
     /**
      * @description Retrieves total opportunity data including counts and premium values
+     * @param params RI_PolicyPipelineExtractorDto DTO containing all filtering parameters
      * @return Map<String, Object> Map containing total opportunity statistics
      */
     @AuraEnabled
-    public static Map<String, Object> getTotalOpportunityData() {
+    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
         try {
-            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
+            return RI_PolicyPipelineQueryService.getTotalOpportunityData(params);
         } catch (Exception e) {
             throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
         }

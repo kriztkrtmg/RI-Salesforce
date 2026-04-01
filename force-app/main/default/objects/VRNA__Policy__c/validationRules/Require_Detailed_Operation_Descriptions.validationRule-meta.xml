@@ -4,6 +4,7 @@
     <active>true</active>
     <description>Validate if Description of Operations is present for written commercial &amp; trucking policies.</description>
     <errorConditionFormula>AND(
+  NOT($Permission.Bypass_Object_Validation_Rules),
   RecordTypeId &lt;&gt; PRIORVALUE(RecordTypeId),
   $RecordType.Name = &quot;Written CL&quot;,
   OR(

@@ -15,15 +15,23 @@
                         <lightning-icon icon-name="utility:close" size="small" alternative-text="Close"></lightning-icon>
                     </button>
                 </header>
-                <template if:false={isLoadingAutomationData}>
-                    <div class="agentic-modal-content">
-                        <!-- Form content -->
+                <div class="agentic-modal-content">
+                    <!-- Loading state: full content area with spinner -->
+                    <template if:true={isLoadingAutomationData}>
+                        <div class="modal-loading-state">
+                            <lightning-spinner alternative-text="Loading" size="medium" class="modal-loading-spinner"></lightning-spinner>
+                            <p class="modal-loading-text">Loading automation...</p>
+                        </div>
+                    </template>
+                    <!-- Form content when not loading -->
+                    <template if:false={isLoadingAutomationData}>
                         <div class="workflow-container">
                                 <!-- Permission Section -->
                                 <template if:true={permissionSectionVisible}>
                                     <div class="workflow-section">
                                         <c-ri-_-permission-section
                                             is-editing={isEditing}
+                                            is-view-mode={isViewMode}
                                             owner-id={ownerId}
                                             automation-type={automationType}
                                             target-agencies={targetAgencies}
@@ -45,6 +53,7 @@
                                 <div class="workflow-section">
                                     <c-ri-_-basic-info-section
                                         is-editing={isEditing}
+                                        is-view-mode={isViewMode}
                                         automation-name={automationName}
                                         lifecycle-stage={lifecycleStage}
                                         schedule-frequency={scheduleFrequency}
@@ -77,6 +86,7 @@
                                 <div class="workflow-section">
                                     <c-ri-_-condition-builder-section
                                         is-editing={isEditing}
+                                        is-view-mode={isViewMode}
                                         target-object={targetObject}
                                         target-object-options={targetObjectOptions}
                                         ontargetobjectchange={handleTargetObjectChange}
@@ -103,6 +113,7 @@
                                         onremovelookuprecordfromcondition={handleRemoveLookupRecordFromCondition}
                                         onaddconditionrow={addConditionRow}
                                         onremoveconditionrow={removeConditionRow}
+                                        onwhereclausechange={handleWhereClauseChange}
                                         onvalidatecondition={handleValidateCondition}
                                         onconditioncountclick={handleConditionCountClick}
                                         onnavigatenext={handleNavigateFromConditionBuilder}
@@ -118,6 +129,7 @@
                                     <c-ri-_-communication-types-section
                                         data-communication-section
                                         is-editing={isEditing}
+                                        is-view-mode={isViewMode}
                                         record-id={recordId}
                                         lifecycle-stage={lifecycleStage}
                                         enable-email={enableEmail}
@@ -188,22 +200,23 @@
                                     ></c-ri-_-communication-types-section>
                                 </div>
                         </div>
-                        
-                        <!-- Loading overlay -->
-                        <template if:true={isLoadingAutomationData}>
-                            <div class="loading-overlay"></div>
-                        </template>
-                    </div>
-                </template>
+                    </template>
+                </div>
                 <footer class="agentic-modal-footer">
-                    <lightning-button label="Cancel" onclick={handleCancel} class="cancel-button"></lightning-button>
-                    <lightning-button 
-                        variant="brand" 
-                        label={saveButtonLabel} 
-                        onclick={handleSave}
-                        disabled={isSavingOrLoading}
-                        class="save-button"
+                    <lightning-button
+                        label={closeButtonLabel}
+                        onclick={handleCancel}
+                        class="cancel-button"
                     ></lightning-button>
+                    <template if:false={isViewMode}>
+                        <lightning-button
+                            variant="brand"
+                            label={saveButtonLabel}
+                            onclick={handleSave}
+                            disabled={isSavingOrLoading}
+                            class="save-button"
+                        ></lightning-button>
+                    </template>
                 </footer>
             </div>
         </section>

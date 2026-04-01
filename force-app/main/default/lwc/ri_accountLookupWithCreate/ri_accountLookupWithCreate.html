@@ -1,0 +1,155 @@
+<template>
+    <div class="slds-form-element">
+        <label class="slds-form-element__label" for="searchInput">
+            <template lwc:if={required}>
+                <abbr class="slds-required" title="required">* </abbr>
+            </template>
+            {label}
+        </label>
+        <div class="slds-form-element__control">
+            <div class={containerClasses}>
+                <div class={comboboxClasses} aria-expanded={showListbox} aria-haspopup="listbox" role="combobox">
+                    <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_left-right" role="none">
+                        <span lwc:if={selectedRecord} class="slds-icon_container slds-input__icon slds-input__icon_left">
+                            <lightning-icon size="x-small" icon-name="standard:account"></lightning-icon>
+                        </span>
+                        <span lwc:else class="slds-icon_container slds-input__icon slds-input__icon_left">
+                            <lightning-icon size="x-small" icon-name="utility:search"></lightning-icon>
+                        </span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            class={inputClasses}
+                            value={inputValue}
+                            oninput={handleInput}
+                            onfocus={handleFocus}
+                            onblur={handleBlur}
+                            onkeydown={handleKeyDown}
+                            autocomplete="off"
+                            aria-autocomplete="list"
+                            role="textbox"
+                            readonly={isReadOnly}
+                            placeholder={placeholder}
+                            disabled={disabled}
+                        />
+                        <button
+                            lwc:if={showClear}
+                            onmousedown={handleClearMouseDown}
+                            class="slds-button slds-button_icon slds-input__icon slds-input__icon_right"
+                            title="Remove selected option"
+                            type="button"
+                        >
+                            <lightning-icon size="x-small" icon-name="utility:close"></lightning-icon>
+                            <span class="slds-assistive-text">Remove selected option</span>
+                        </button>
+                    </div>
+
+                    <!-- Error message -->
+                    <div lwc:if={errorMessage} class="slds-form-element__help slds-text-color_error">{errorMessage}</div>
+
+                    <!-- Dropdown listbox -->
+                    <div lwc:if={showListbox} class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox" onscroll={handleScroll}>
+                        <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                            <!-- Search results -->
+                            <template for:each={records} for:item="record">
+                                <li key={record.Id} role="presentation" class="slds-listbox__item" style="margin-bottom: 0.25rem;">
+                                    <div
+                                        class={record.itemClass}
+                                        role="option"
+                                        data-id={record.Id}
+                                        onmousedown={handleSelectMouseDown}
+                                        onmouseenter={handleMouseEnter}
+                                    >
+                                        <span class="slds-media__figure slds-listbox__option-icon">
+                                            <lightning-icon size="small" icon-name="standard:account"></lightning-icon>
+                                        </span>
+                                        <span class="slds-media__body">
+                                            <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem;">
+                                                <strong>{record.Name}</strong>
+                                                <template lwc:if={record.VRNA__Email__c}>
+                                                    <span>
+                                                        (<span style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                                            <lightning-icon size="xx-small" icon-name="utility:email" class="slds-icon-text-default"></lightning-icon>
+                                                            <span>{record.VRNA__Email__c}</span>
+                                                        </span>)
+                                                    </span>
+                                                </template>
+                                            </span>
+                                            <span lwc:if={record.subtitle} class="slds-listbox__option-meta slds-listbox__option-meta_entity" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-top: 0.125rem;">
+                                                <!-- Record Type (LOB) with icon -->
+                                                <template lwc:if={record.recordType}>
+                                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                                        <template lwc:if={record.isCommercial}>
+                                                            <lightning-icon size="xx-small" icon-name="utility:case" class="slds-icon-text-default"></lightning-icon>
+                                                        </template>
+                                                        <template lwc:if={record.isPersonal}>
+                                                            <lightning-icon size="xx-small" icon-name="utility:user" class="slds-icon-text-default"></lightning-icon>
+                                                        </template>
+                                                        <span>{record.recordType}</span>
+                                                    </span>
+                                                    <span lwc:if={record.showSeparatorAfterRecordType}> | </span>
+                                                </template>
+                                                <!-- Location with icon -->
+                                                <template lwc:if={record.location}>
+                                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                                        <lightning-icon size="xx-small" icon-name="utility:location" class="slds-icon-text-default"></lightning-icon>
+                                                        <span>{record.location}</span>
+                                                    </span>
+                                                    <span lwc:if={record.showSeparatorAfterLocation}> | </span>
+                                                </template>
+                                                <!-- Phone with icon -->
+                                                <template lwc:if={record.phone}>
+                                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                                        <lightning-icon size="xx-small" icon-name="utility:phone_portrait" class="slds-icon-text-default"></lightning-icon>
+                                                        <span>{record.phone}</span>
+                                                    </span>
+                                                </template>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </li>
+                            </template>
+
+                            <!-- Create New option - always available -->
+                            <template lwc:if={showCreateNew}>
+                                <li role="presentation" class="slds-listbox__item slds-border_top" style="margin-top: 0.25rem;">
+                                    <div
+                                        class={createNewOptionClass}
+                                        role="option"
+                                        onmousedown={handleCreateNewMouseDown}
+                                        onmouseenter={handleCreateNewMouseEnter}
+                                        style="display: flex; align-items: center;"
+                                    >
+                                        <span class="slds-media__figure slds-listbox__option-icon">
+                                            <lightning-icon size="small" icon-name="utility:add" class="slds-icon-text-success"></lightning-icon>
+                                        </span>
+                                        <span class="slds-media__body">
+                                            <span class="slds-listbox__option-text create-new-text">
+                                                <strong>Create New Account:</strong> "{parsedDisplayName}"
+                                            </span>
+                                        </span>
+                                    </div>
+                                </li>
+                            </template>
+
+                            <!-- Loading spinner for initial search -->
+                            <template lwc:if={isSearching}>
+                                <li role="presentation" class="slds-listbox__item slds-align_absolute-center slds-p-around_small">
+                                    <lightning-spinner alternative-text="Searching..." size="small"></lightning-spinner>
+                                </li>
+                            </template>
+
+                            <!-- Loading spinner for infinite scroll -->
+                            <template lwc:if={isLoadingMore}>
+                                <li role="presentation" class="slds-listbox__item slds-align_absolute-center slds-p-around_small slds-border_top">
+                                    <lightning-spinner alternative-text="Loading more..." size="small"></lightning-spinner>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+

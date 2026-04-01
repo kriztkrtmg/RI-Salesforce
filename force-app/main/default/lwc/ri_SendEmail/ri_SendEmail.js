@@ -16,6 +16,7 @@ import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 export default class EmailSender extends LightningElement {
     @api recordId;
     @api embeddedMode; // When true, show form directly without modal wrapper
+    @api defaultFolderName; // When set, auto-selects the matching folder on load
     @track toAddress = '';
     fromAddress = '';
     bccAddress = '';
@@ -38,6 +39,7 @@ export default class EmailSender extends LightningElement {
     emailTemplateAlert = '';
     @track isMortgageContactVisible = false;
     @track selectedFolderLabel;
+    @track submitError = ''; // For inline validation error display
 
     // AI Composer variables
     @track isAIComposerOpen = false; // Flag to control AI popup modal
@@ -122,6 +124,17 @@ export default class EmailSender extends LightningElement {
                 this.renderEmailBodyPreview();
                 this.emailTemplateOptions = [{ label: 'None', value: '' }];
                 this.emailTemplateAlert = '';
+
+                // Auto-select folder if defaultFolderName is provided
+                if (this.defaultFolderName) {
+                    const matchingFolder = this.folderOptions.find(
+                        opt => opt.label === this.defaultFolderName
+                    );
+                    if (matchingFolder) {
+                        this.selectedFolderId = matchingFolder.value;
+                        this.applyFolderSelection(matchingFolder.label);
+                    }
+                }
             })
             .catch(error => {
                 console.error('Error fetching email folders:', error);
@@ -130,10 +143,18 @@ export default class EmailSender extends LightningElement {
 
     handleFolderChange(event) {
         this.selectedFolderId = event.detail.value;
-        const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
-        const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
+        const selectedFolder = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
+        this.applyFolderSelection(selectedFolder?.label);
+    }
 
-        if (selectedFolderLabel.label === 'Mortgage Email Template') {
+    /**
+     * Shared folder selection logic used by both handleFolderChange and auto-select.
+     * @param {String} folderLabel - The label of the selected folder
+     */
+    applyFolderSelection(folderLabel) {
+        const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
+
+        if (folderLabel === 'Mortgage Email Template') {
             this.isMortgageContactVisible = true;
             this.fetchMortgageContacts();
 
@@ -362,17 +383,37 @@ export default class EmailSender extends LightningElement {
     }
 
     _sendEmail() {
+        // Clear any existing error
+        this.submitError = '';
+        
         console.log('emailBody', this.emailBody);
+        let errorMessage = '';
+        
         if (!this.selectedTemplateId && (!this.subject || !this.emailBody)) {
-            this.showToast('Error', 'Either template or both subject and body are required.', 'error');
-            return;
+            errorMessage = 'Either template or both subject and body are required.';
+        } else if (!this.selectedContactId) {
+            errorMessage = 'Recipient is required.';
+        } else if (!this.fromAddress) {
+            errorMessage = 'Sender is required.';
         }
-        if (!this.selectedContactId) {
-            this.showToast('Error', 'Recipient is required.', 'error');
-            return;
-        }
-        if (!this.fromAddress) {
-            this.showToast('Error', 'Sender is required.', 'error');
+        
+        if (errorMessage) {
+            this.submitError = errorMessage;
+            // Scroll to error message to ensure visibility
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector('.submission-error');
+                if (el && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+            // Auto-clear after 7 seconds
+            if (this._submitErrorTimer) {
+                clearTimeout(this._submitErrorTimer);
+            }
+            this._submitErrorTimer = setTimeout(() => {
+                this.submitError = '';
+                this._submitErrorTimer = null;
+            }, 7000);
             return;
         }
 
@@ -392,6 +433,13 @@ export default class EmailSender extends LightningElement {
             .then(() => {
                 this.showToast('Success', 'Email sent successfully!', 'success');
                 this.clearForm();
+                
+                // Post message to refresh activity timeline
+                window.postMessage({
+                    source: 'ri_email',
+                    action: 'refreshActivities',
+                    recordId: this.recordId
+                }, window.location.origin);
                 
                 // If embedded mode, close parent modal
                 if (this.embeddedMode) {
@@ -426,6 +474,7 @@ export default class EmailSender extends LightningElement {
         this.renderEmailBodyPreview();
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
+        this.submitError = ''; // Clear validation errors
 
         // Reset AI-related properties
         this.showAIContent = false;

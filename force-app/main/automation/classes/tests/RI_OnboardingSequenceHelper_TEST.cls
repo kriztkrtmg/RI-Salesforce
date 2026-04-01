@@ -81,7 +81,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testValidateRecord() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Type__c, Target_Object__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -220,7 +220,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testMatchesRecordCriteria() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Where_Clause__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Name, Where_Clause__c, Target_Object__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -249,7 +249,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testMatchesRecordCriteriaWithEmptyWhereClause() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Where_Clause__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Name, Where_Clause__c, Target_Object__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -274,6 +274,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -389,6 +390,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -440,6 +442,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -475,6 +478,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -512,6 +516,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -550,6 +555,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -588,6 +594,49 @@ private class RI_OnboardingSequenceHelper_TEST {
     }
 
     @IsTest
+    static void testBuildRecordAutomationsListExcludesDailyAutomationAlreadyRunToday() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Communication_Automation__c dailyAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Daily Already Run',
+            'VRNA__Policy__c'
+        );
+        dailyAutomation.Schedule_Frequency__c = 'Daily';
+        dailyAutomation.Where_Clause__c = 'Id != null';
+        insert dailyAutomation;
+
+        insert new RI_Log__c(
+            Communication_Automation__c = dailyAutomation.Id,
+            Action__c = 'Email Sent',
+            Status__c = 'Success',
+            Policy__c = policy.Id,
+            Record_ID__c = policy.Id,
+            SObject_Type__c = 'VRNA__Policy__c'
+        );
+
+        List<Communication_Automation__c> automations = [
+            SELECT Id, Name, Schedule_Frequency__c, Where_Clause__c, Target_Object__c
+            FROM Communication_Automation__c
+            WHERE Id = :dailyAutomation.Id
+        ];
+
+        Test.startTest();
+        List<RI_OnboardingSequenceController.AutomationData> recordAutomations = RI_OnboardingSequenceHelper.buildRecordAutomationsList(
+            automations,
+            policy,
+            'VRNA__Policy__c'
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, recordAutomations, 'Should return list');
+        System.assertEquals(
+            0,
+            recordAutomations.size(),
+            'Daily automation already run today should be excluded from onboarding list'
+        );
+    }
+
+    @IsTest
     static void testBuildAutomationDataWithSMSAutomation() {
         // Create test data within this test method
         Account testAccount = RI_TestUtility.createAccount('Test Account');
@@ -617,6 +666,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -677,6 +727,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -744,6 +795,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -825,6 +877,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -903,6 +956,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -994,6 +1048,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             SELECT
                 Id,
                 Name,
+                Target_Object__c,
                 Description__c,
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
@@ -1043,5 +1098,90 @@ private class RI_OnboardingSequenceHelper_TEST {
         System.assertEquals(true, data.hasEmail, 'Should have Email enabled');
         System.assertEquals(true, data.hasSMS, 'Should have SMS enabled');
         System.assertEquals(true, data.hasTask, 'Should have Task enabled');
+    }
+
+    @IsTest
+    static void testMatchesRecordCriteriaWithPastAnchorDate() {
+        // Set up automation with a past-anchor date expression (e.g. effective date in the past)
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                Name,
+                Where_Clause__c,
+                Target_Object__c,
+                Type__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        // Use expiration date as the anchor, set to a past date on the policy
+        automation.Where_Clause__c = 'VRNA__Expiration_Date__c = TODAY_PLUS_5';
+        // Explicit targets: turns off shouldDefaultToOwner so the producer filter is only these User Ids
+        automation.Target_Agencies__c = null;
+        automation.Target_Producers__c = UserInfo.getUserId();
+        update automation;
+
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        // Set expiration to 2 days ago so it's a past anchor; effective must be <= expiration (org validation)
+        policy.VRNA__Effective_Date__c = Date.today().addDays(-30);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(-2);
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        update policy;
+
+        Test.startTest();
+
+        // Should match because past anchor with offset 5: execution = (today-2)+5 = today+3 (still upcoming)
+        Boolean matches = RI_OnboardingSequenceHelper.matchesRecordCriteria(automation, policy, 'VRNA__Policy__c');
+
+        Test.stopTest();
+
+        System.assertEquals(true, matches, 'Should match past-anchor record whose execution date is still upcoming');
+    }
+
+    @IsTest
+    static void testMatchesRecordCriteriaWithExpiredPastAnchorDate() {
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                Name,
+                Where_Clause__c,
+                Target_Object__c,
+                Type__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        // Past anchor with small offset — execution already passed
+        automation.Where_Clause__c = 'VRNA__Expiration_Date__c = TODAY_PLUS_1';
+        automation.Target_Agencies__c = null;
+        automation.Target_Producers__c = UserInfo.getUserId();
+        update automation;
+
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        // Set expiration to 5 days ago: execution = (today-5)+1 = today-4 (already passed); effective <= expiration
+        policy.VRNA__Effective_Date__c = Date.today().addDays(-60);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(-5);
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        update policy;
+
+        Test.startTest();
+
+        Boolean matches = RI_OnboardingSequenceHelper.matchesRecordCriteria(automation, policy, 'VRNA__Policy__c');
+
+        Test.stopTest();
+
+        System.assertEquals(
+            false,
+            matches,
+            'Should not match past-anchor record whose execution date has already passed'
+        );
     }
 }

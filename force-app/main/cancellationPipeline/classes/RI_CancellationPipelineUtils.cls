@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 09-17-2025
+ * @last modified on  : 02-18-2026
  * @last modified by  : Ranjan Koirala
  **/
 public class RI_CancellationPipelineUtils {
@@ -184,6 +184,40 @@ public class RI_CancellationPipelineUtils {
      * @param maxPremium String Maximum premium value
      * @return String Premium range filter conditions
      */
+    /**
+     * @description Builds date filter conditions for Cancellation_Notice_Received_Date__c
+     * @param params RI_CancellationPipelineExtractorDto Parameters containing notice received date filters
+     * @return String Notice received date filter conditions
+     */
+    public static String buildNoticeReceivedDateFilterConditions(RI_CancellationPipelineExtractorDto params) {
+        String conditions = '';
+        if (
+            String.isNotBlank(params.noticeReceivedDateFromFilter) ||
+            String.isNotBlank(params.noticeReceivedDateToFilter)
+        ) {
+            if (String.isNotBlank(params.noticeReceivedDateFromFilter)) {
+                try {
+                    Date noticeFrom = Date.valueOf(params.noticeReceivedDateFromFilter);
+                    conditions += ' AND Cancellation_Notice_Received_Date__c >= ' + formatDateLiteral(noticeFrom);
+                } catch (TypeException e) {
+                    Logger.error('Invalid notice received date from filter: ' + params.noticeReceivedDateFromFilter);
+                    Logger.saveLog();
+                }
+            }
+            if (String.isNotBlank(params.noticeReceivedDateToFilter)) {
+                try {
+                    Date noticeTo = Date.valueOf(params.noticeReceivedDateToFilter);
+                    conditions += ' AND Cancellation_Notice_Received_Date__c <= ' + formatDateLiteral(noticeTo);
+                } catch (TypeException e) {
+                    Logger.error('Invalid notice received date to filter: ' + params.noticeReceivedDateToFilter);
+                    Logger.saveLog();
+                }
+            }
+        }
+        return conditions;
+    }
+
+    /** @description build Premium Filter Conditions */
     public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
         String conditions = '';
 

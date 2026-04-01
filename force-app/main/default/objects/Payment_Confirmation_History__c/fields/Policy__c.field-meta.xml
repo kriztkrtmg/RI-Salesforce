@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Policy__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Policy this payment confirmation history entry belongs to.</description>
+    <externalId>false</externalId>
+    <label>Policy</label>
+    <referenceTo>VRNA__Policy__c</referenceTo>
+    <relationshipLabel>Payment Confirmation Histories</relationshipLabel>
+    <relationshipName>Payment_Confirmation_Histories</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

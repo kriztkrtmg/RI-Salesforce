@@ -1,0 +1,557 @@
+<!--
+  @description Custom Quote Assist Table Component
+  @author Renegade
+  @group Quote Assist Pipeline
+-->
+<template>
+    <div class={tableContainerClass}>
+        <!-- Loading Spinner -->
+        <template lwc:if={loading}>
+            <div class="loading-container">
+                <lightning-spinner
+                    alternative-text="Loading quote assist records"
+                    size="medium"
+                ></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Custom Table -->
+        <template lwc:else>
+            <template lwc:if={hasRecords}>
+                <div class="table-wrapper">
+                    <div class="table-scroll-container">
+                        <div class="table-content" style={tableContentStyle}>
+                            <!-- Table Header -->
+                            <div class="table-header-row">
+                                <!-- Policy / Account Name -->
+                                <div
+                                    class={policyAccountHeaderClass}
+                                    style={policyAccountColumnStyle}
+                                    data-column="policyAccount"
+                                    onclick={handleSort}
+                                >
+                                    <span class="header-label">Policy / Account Name</span>
+                                    <template lwc:if={showPolicyAccountSortIcon}>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={policyAccountSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
+                                            </svg>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
+                                            </svg>
+                                        </span>
+                                    </template>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="policyAccount"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Department -->
+                                <div
+                                    class="header-cell department-cell"
+                                    style={departmentColumnStyle}
+                                    data-column="department"
+                                >
+                                    <span class="header-label">Department</span>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="department"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Risk State -->
+                                <div
+                                    class="header-cell risk-state-cell"
+                                    style={riskStateColumnStyle}
+                                    data-column="riskState"
+                                >
+                                    <span class="header-label">Risk State</span>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="riskState"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Policy Status -->
+                                <div
+                                    class="header-cell status-cell"
+                                    style={statusColumnStyle}
+                                    data-column="status"
+                                >
+                                    <span class="header-label">Policy Status</span>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="status"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Target Premium -->
+                                <div
+                                    class={targetPremiumHeaderClass}
+                                    style={targetPremiumColumnStyle}
+                                    data-column="targetPremium"
+                                    onclick={handleSort}
+                                >
+                                    <span class="header-label">Target Premium</span>
+                                    <template lwc:if={showTargetPremiumSortIcon}>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={targetPremiumSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
+                                            </svg>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
+                                            </svg>
+                                        </span>
+                                    </template>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="targetPremium"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Support Type -->
+                                <div
+                                    class="header-cell support-type-cell"
+                                    style={supportTypeColumnStyle}
+                                    data-column="supportType"
+                                >
+                                    <span class="header-label">Support Type</span>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="supportType"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Needed by -->
+                                <div
+                                    class={neededByHeaderClass}
+                                    style={neededByColumnStyle}
+                                    data-column="neededBy"
+                                    onclick={handleSort}
+                                >
+                                    <span class="header-label">Needed by</span>
+                                    <template lwc:if={showNeededBySortIcon}>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={neededBySortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
+                                            </svg>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
+                                            </svg>
+                                        </span>
+                                    </template>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="neededBy"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Carriers Requested -->
+                                <div
+                                    class="header-cell carriers-cell"
+                                    style={carriersColumnStyle}
+                                    data-column="carriers"
+                                >
+                                    <span class="header-label">Carriers Requested</span>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="carriers"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Requestor/Assignee -->
+                                <div
+                                    class="header-cell requestor-assignee-cell"
+                                    style={requestorAssigneeColumnStyle}
+                                    data-column="requestorAssignee"
+                                >
+                                    <span class="header-label">Requestor/Assignee</span>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="requestorAssignee"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <!-- Quick Actions -->
+                                <div class="header-cell actions-cell" style={actionsColumnStyle}>
+                                    <span class="header-label">Quick Actions</span>
+                                </div>
+                            </div>
+
+                            <!-- Scrollable Table Body Container -->
+                            <div class="table-body-container">
+                                <!-- Table Body -->
+                                <template for:each={formattedRecords} for:item="record">
+                                    <div class="table-data-row" key={record.Id}>
+                                        <!-- Policy / Account Name -->
+                                        <div
+                                            class="data-cell policy-account-cell"
+                                            style={policyAccountColumnStyle}
+                                        >
+                                            <div class="account-info">
+                                                <div
+                                                    class="account-name"
+                                                    title={record.displayPolicyType}
+                                                >
+                                                    <template lwc:if={record.policyLink}>
+                                                        <a
+                                                            href={record.policyLink}
+                                                            class="policy-link"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            {record.displayPolicyType}
+                                                        </a>
+                                                    </template>
+                                                    <template lwc:else>
+                                                        <span>{record.displayPolicyType}</span>
+                                                    </template>
+                                                </div>
+                                                <div
+                                                    class="account-company"
+                                                    title={record.displayAccountName}
+                                                >
+                                                    <template lwc:if={record.accountLink}>
+                                                        <a
+                                                            href={record.accountLink}
+                                                            class="account-link"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            {record.displayAccountName}
+                                                        </a>
+                                                    </template>
+                                                    <template lwc:else>
+                                                        <span>{record.displayAccountName}</span>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Department -->
+                                        <div
+                                            class="data-cell department-cell"
+                                            style={departmentColumnStyle}
+                                        >
+                                            <span
+                                                class="cell-text"
+                                                title={record.displayDepartment}
+                                            >
+                                                {record.displayDepartment}
+                                            </span>
+                                        </div>
+
+                                        <!-- Risk State -->
+                                        <div
+                                            class="data-cell risk-state-cell"
+                                            style={riskStateColumnStyle}
+                                        >
+                                            <span class="cell-text" title={record.displayRiskState}>
+                                                {record.displayRiskState}
+                                            </span>
+                                        </div>
+
+                                        <!-- Policy Status Badge -->
+                                        <div
+                                            class="data-cell status-cell"
+                                            style={statusColumnStyle}
+                                        >
+                                            <div class="status-wrapper">
+                                                <div
+                                                    class={record.statusClass}
+                                                    data-status={record.displayStatus}
+                                                >
+                                                    <span
+                                                        class="status-label"
+                                                        data-status={record.displayStatus}
+                                                    >
+                                                        {record.displayStatus}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Target Premium -->
+                                        <div
+                                            class="data-cell premium-cell"
+                                            style={targetPremiumColumnStyle}
+                                        >
+                                            <span class="premium-amount">
+                                                {record.displayTargetPremium}
+                                            </span>
+                                        </div>
+
+                                        <!-- Support Type -->
+                                        <div
+                                            class="data-cell support-type-cell"
+                                            style={supportTypeColumnStyle}
+                                        >
+                                            <template lwc:if={record.showSupportTypeLink}>
+                                                <a
+                                                    href={record.quoteAssistRecordUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="cell-text support-type-link"
+                                                    title={record.displaySupportType}
+                                                >
+                                                    {record.displaySupportType}
+                                                </a>
+                                            </template>
+                                            <template lwc:else>
+                                                <span
+                                                    class="cell-text"
+                                                    title={record.displaySupportType}
+                                                >
+                                                    {record.displaySupportType}
+                                                </span>
+                                            </template>
+                                        </div>
+
+                                        <!-- Needed by -->
+                                        <div
+                                            class="data-cell needed-by-cell"
+                                            style={neededByColumnStyle}
+                                        >
+                                            <span class="cell-text">{record.displayNeededBy}</span>
+                                        </div>
+
+                                        <!-- Carriers Requested -->
+                                        <div
+                                            class="data-cell carriers-cell"
+                                            style={carriersColumnStyle}
+                                        >
+                                            <div
+                                                class="carriers-info"
+                                                data-carriers={record.displayCarriersFull}
+                                                onmouseenter={handleCarrierTooltipShow}
+                                                onmouseleave={handleCarrierTooltipHide}
+                                            >
+                                                <span class="cell-text">
+                                                    {record.displayCarriersTruncated}
+                                                </span>
+                                                <template lwc:if={record.hasMultipleCarriers}>
+                                                    <span class="carriers-overflow-badge">
+                                                        {record.carriersOverflowText}
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+
+                                        <!-- Requestor/Assignee -->
+                                        <div
+                                            class="data-cell requestor-assignee-cell"
+                                            style={requestorAssigneeColumnStyle}
+                                        >
+                                            <div class="requestor-assignee-info">
+                                                <span
+                                                    class={record.requestorClass}
+                                                    title={record.displayRequestorText}
+                                                >
+                                                    {record.displayRequestorText}
+                                                </span>
+                                                <span
+                                                    class={record.assigneeClass}
+                                                    title={record.displayAssigneeText}
+                                                >
+                                                    {record.displayAssigneeText}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Quick Actions -->
+                                        <div
+                                            class="data-cell actions-cell"
+                                            style={actionsColumnStyle}
+                                        >
+                                            <template lwc:if={record.isClaimable}>
+                                                <button
+                                                    class="claim-button"
+                                                    data-id={record.quoteAssistId}
+                                                    onclick={handleClaim}
+                                                >
+                                                    <span>Claim</span>
+                                                </button>
+                                            </template>
+                                            <template lwc:else>
+                                                <button
+                                                    class="actions-button"
+                                                    data-id={record.quoteAssistId}
+                                                    onclick={handleActions}
+                                                >
+                                                    <svg
+                                                        class="action-icon"
+                                                        width="12"
+                                                        height="10"
+                                                        viewBox="0 0 12 10"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            fill-rule="evenodd"
+                                                            clip-rule="evenodd"
+                                                            d="M5.09422 0.47885L4.70191 0.0865392C4.58653 -0.0288464 4.42499 -0.0288464 4.30961 0.0865392L1.86346 2.50964L0.871152 1.5404C0.755768 1.42501 0.59423 1.42501 0.478845 1.5404L0.0865383 1.93271C-0.0288461 2.0481 -0.0288461 2.20964 0.0865383 2.32502L1.44807 3.68657C1.56346 3.80196 1.70192 3.84811 1.84038 3.84811C1.97884 3.84811 2.1173 3.80196 2.23269 3.68657L5.09422 0.871162C5.18653 0.778853 5.18653 0.594236 5.09422 0.47885V0.47885ZM10.725 3.10884H5.90198C5.69429 3.10884 5.53275 2.9473 5.53275 2.73961V2.00114C5.53275 1.79345 5.69429 1.63191 5.90198 1.63191H10.725C10.9327 1.63191 11.0943 1.79345 11.0943 2.00114V2.73961C11.0943 2.9473 10.9327 3.10884 10.725 3.10884ZM10.7249 6.40943H4.79416C4.58646 6.40943 4.42493 6.24789 4.42493 6.0402V5.30173C4.42493 5.09403 4.58646 4.93249 4.79416 4.93249H10.7249C10.9326 4.93249 11.0941 5.09403 11.0941 5.30173V6.0402C11.0941 6.24789 10.9326 6.40943 10.7249 6.40943ZM2.55569 6.40943H1.81723C1.60954 6.40943 1.448 6.24789 1.448 6.0402V5.30173C1.448 5.09403 1.60954 4.93249 1.81723 4.93249H2.55569C2.76338 4.93249 2.92492 5.09403 2.92492 5.30173V6.0402C2.94799 6.24789 2.76338 6.40943 2.55569 6.40943ZM2.55569 9.70972H1.81723C1.60954 9.70972 1.448 9.54818 1.448 9.34049V8.60202C1.448 8.39433 1.60954 8.23279 1.81723 8.23279H2.55569C2.76338 8.23279 2.92492 8.39433 2.92492 8.60202V9.34049C2.94799 9.54818 2.76338 9.70972 2.55569 9.70972ZM10.7249 9.70972H4.79416C4.58646 9.70972 4.42493 9.54818 4.42493 9.34049V8.60202C4.42493 8.39433 4.58646 8.23279 4.79416 8.23279H10.7249C10.9326 8.23279 11.0941 8.39433 11.0941 8.60202V9.34049C11.0941 9.54818 10.9326 9.70972 10.7249 9.70972Z"
+                                                            fill="#232A40"
+                                                        />
+                                                    </svg>
+                                                    <span>Actions</span>
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-left">
+                            <div class="page-size-split-button">
+                                <button class="page-size-main-button" disabled>
+                                    <span class="pagination-label">Show {pageSize} items</span>
+                                </button>
+                                <button
+                                    class="page-size-dropdown-button"
+                                    onclick={handleTogglePageSizeMenu}
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 14 14"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M3.5 5.25L7 8.75L10.5 5.25"
+                                            stroke="#232A40"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="pagination-right">
+                            <button
+                                class="pagination-button pagination-button-previous"
+                                onclick={handlePreviousPage}
+                                disabled={disablePrevious}
+                            >
+                                <span class="pagination-label">Previous</span>
+                            </button>
+                            <button class="pagination-button pagination-button-info" disabled>
+                                <span class="pagination-label">{pageNumber} of {totalPages}</span>
+                            </button>
+                            <button
+                                class="pagination-button pagination-button-next"
+                                onclick={handleNextPage}
+                                disabled={disableNext}
+                            >
+                                <span class="pagination-label">Next</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template lwc:else>
+                <div class="no-data-message">
+                    <p>No quote assist records found matching the current filters.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+
+    <!-- Fixed-position carriers tooltip (renders above overflow containers) -->
+    <template lwc:if={showCarriersTooltip}>
+        <div class="carriers-tooltip-fixed" style={carriersTooltipStyle}>
+            <div class="carriers-tooltip-nubbin"></div>
+            <div class="carriers-tooltip-body">
+                <template for:each={carriersTooltipItems} for:item="carrier">
+                    <span key={carrier} class="carriers-tooltip-item">{carrier}</span>
+                </template>
+            </div>
+        </div>
+    </template>
+</template>

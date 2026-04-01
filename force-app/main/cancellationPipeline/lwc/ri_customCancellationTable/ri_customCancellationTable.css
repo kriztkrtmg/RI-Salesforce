@@ -1,0 +1,1384 @@
+/* Custom Table Container */
+.custom-table-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Loading Container */
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    padding: 2rem;
+}
+
+/* Table Wrapper */
+.table-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    box-sizing: border-box;
+    flex: 1;
+    min-height: 250px;
+    overflow: hidden;
+}
+
+/* Scroll container for both header and body */
+.table-scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-content {
+    min-width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Scrollable Table Body Container */
+.table-body-container {
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    max-height: 550px;
+}
+
+/* Table Header Row */
+.table-header-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 100%;
+    height: 40px;
+    flex: none;
+    order: 0;
+    margin: 0;
+    background: #F5F7FC;
+    border-bottom: 1px solid #E6E9F0;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    z-index: 10;
+}
+
+/* Header Cells */
+.header-cell {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 10px;
+    gap: 10px;
+    height: 40px;
+    background: #F5F7FC;
+    border: 1px solid #E6E9F0;
+    margin: 0px -1px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.header-cell.checkbox-cell {
+    order: 0;
+}
+
+.header-cell.policy-number-cell {
+    order: 1;
+}
+
+.header-cell.notice-received-cell {
+    order: 2;
+}
+
+.header-cell.status-cell {
+    order: 3;
+}
+
+.header-cell.premium-cell {
+    order: 4;
+}
+
+.header-cell.producer-cell {
+    order: 5;
+}
+
+.header-cell.followup-cell {
+    order: 6;
+}
+
+.header-cell.lost-reason-cell {
+    order: 7;
+}
+
+.header-cell.remarket-status-cell {
+    order: 8;
+}
+
+.header-cell.actions-cell {
+    order: 9;
+}
+
+/* Resize Handle */
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 20;
+    background: transparent;
+    transition: background-color 0.15s ease;
+}
+
+.resize-handle:hover {
+    background-color: rgba(2, 42, 192, 0.3);
+}
+
+.resize-handle:active {
+    background-color: rgba(2, 42, 192, 0.5);
+}
+
+/* Resizing state */
+.custom-table-container.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.custom-table-container.resizing * {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.header-label {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    white-space: nowrap;
+}
+
+/* Sortable Header Styles */
+.header-cell.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+}
+
+.header-cell.sortable:hover {
+    background-color: #E6E9F0;
+}
+
+.header-cell.sortable:active {
+    background-color: #D9DCE6;
+}
+
+/* Sort Icon Container */
+.sort-icon-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    gap: 1px;
+    flex-shrink: 0;
+}
+
+/* Sort Arrows */
+.sort-arrow {
+    width: 8px;
+    height: 5px;
+    color: #A0A4B0;
+    transition: color 0.2s ease;
+}
+
+/* Inactive state - both arrows gray */
+.sort-icon-container[data-direction="NONE"] .sort-arrow {
+    color: #A0A4B0;
+}
+
+/* ASC - up arrow active (dark), down arrow inactive (gray) */
+.sort-icon-container[data-direction="ASC"] .sort-arrow-up {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="ASC"] .sort-arrow-down {
+    color: #D0D3DB;
+}
+
+/* DESC - down arrow active (dark), up arrow inactive (gray) */
+.sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
+}
+
+.sort-icon-container[data-direction="DESC"] .sort-arrow-up {
+    color: #D0D3DB;
+}
+
+/* Hover state for sortable headers */
+.header-cell.sortable:hover .sort-arrow {
+    color: #5A5F70;
+}
+
+.header-cell.sortable:hover .sort-icon-container[data-direction="ASC"] .sort-arrow-up,
+.header-cell.sortable:hover .sort-icon-container[data-direction="DESC"] .sort-arrow-down {
+    color: #191919;
+}
+
+/* Custom Checkbox */
+.custom-checkbox {
+    width: 16px;
+    height: 16px;
+    background: #232A40;
+    border-radius: 3.2px;
+    cursor: pointer;
+    flex: none;
+    order: 0;
+}
+
+/* Table Data Row */
+.table-data-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 100%;
+    min-height: 67px;
+    flex: none;
+    align-self: stretch;
+    margin: -1px 0px;
+}
+
+/* Data Cells */
+.data-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    gap: 10px;
+    min-height: 67px;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    margin: 0px -1px;
+    flex-shrink: 0;
+}
+
+.data-cell.checkbox-cell {
+    flex-direction: row;
+    order: 0;
+    align-self: stretch;
+}
+
+.data-cell.policy-number-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 1;
+    align-self: stretch;
+}
+
+.data-cell.notice-received-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 2;
+    align-self: stretch;
+}
+
+.data-cell.status-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 3;
+}
+
+.data-cell.premium-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 6px;
+    order: 4;
+    align-self: stretch;
+}
+
+.data-cell.producer-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 5;
+    align-self: stretch;
+}
+
+.data-cell.followup-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 6;
+    align-self: stretch;
+}
+
+.data-cell.lost-reason-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 7;
+    align-self: stretch;
+}
+
+.data-cell.remarket-status-cell {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 5px 10px;
+    gap: 4px;
+    order: 8;
+    align-self: stretch;
+}
+
+.data-cell.actions-cell {
+    flex-direction: row;
+    padding: 5px 10px;
+    gap: 10px;
+    order: 9;
+    align-self: stretch;
+}
+
+/* Account Info */
+.account-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.account-name {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-name .policy-link {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    text-decoration: none;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-name .policy-link:hover {
+    text-decoration: underline;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-company {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-company .account-link {
+    text-decoration: none;
+}
+
+.account-company .account-link:hover {
+    text-decoration: underline;
+}
+
+/* Policy Info */
+.policy-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.policy-number-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0px;
+    gap: 8px;
+    width: 100%;
+}
+
+.policy-number-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.policy-number {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.copy-icon {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    color: #747474;
+    flex-shrink: 0;
+    margin-left: auto;
+    transition: color 0.2s ease;
+}
+
+.copy-icon:hover {
+    color: #022AC0;
+}
+
+.carrier-link {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    text-decoration-line: underline;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.carrier-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Status Badge */
+.status-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding: 0px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.status-badge {
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    max-width: 100%;
+    width: auto;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+}
+
+.status-label {
+    font-family: 'Instrument Sans', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.status-time {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Status Badge Styles using data attributes */
+
+/* Pending Cancellation */
+.status-badge[data-status="Pending Cancellation"] {
+    background: #FCF2CF !important;
+}
+.status-label[data-status="Pending Cancellation"] {
+    color: #914123 !important;
+}
+
+/* Cancelled */
+.status-badge[data-status="Cancelled"] {
+    background: #FEE2E2 !important;
+}
+.status-label[data-status="Cancelled"] {
+    color: #991B1B !important;
+}
+
+/* Flat Cancelled */
+.status-badge[data-status="Flat Cancelled"] {
+    background: #F9E4D2 !important;
+}
+.status-label[data-status="Flat Cancelled"] {
+    color: #D1412A !important;
+}
+
+/* Default Status */
+.status-badge[data-status="status-default"] {
+    background: #E6E9F0 !important;
+}
+.status-label[data-status="status-default"] {
+    color: #191919 !important;
+}
+
+/* Written (Sold) */
+.stage-badge[data-status="Written (Sold)"] {
+    background: #D4FAD4 !important;
+}
+.stage-label[data-status="Written (Sold)"] {
+    color: #0A5E0E !important;
+}
+
+/* Not Written (Not Sold) */
+.stage-badge[data-status="Not Written (Not Sold)"] {
+    background: #FFE5E5 !important;
+}
+.stage-label[data-status="Not Written (Not Sold)"] {
+    color: #B91C1C !important;
+}
+
+/* Flat Cancelled */
+.stage-badge[data-status="Flat Cancelled"] {
+    background: #F3F4F6 !important;
+}
+.stage-label[data-status="Flat Cancelled"] {
+    color: #6B7280 !important;
+}
+
+/* Expired */
+.stage-badge[data-status="Expired"] {
+    background: #FEE2E2 !important;
+}
+.stage-label[data-status="Expired"] {
+    color: #991B1B !important;
+}
+
+/* Premium */
+.premium-amount {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+}
+
+.trending-icon {
+    position: relative;
+    width: 16px;
+    height: 10px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trending-icon svg {
+    width: 16px;
+    height: 10px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.trending-icon.trending-up svg path {
+    stroke: #D1412A !important;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.trending-icon.trending-down svg path {
+    stroke: #58C070 !important;
+    stroke-width: 1.33333;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.percentage-up {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #D1412A; /* Red for positive values (increase) */
+    white-space: nowrap;
+}
+
+.percentage-down {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    color: #58C070; /* Green for negative values (decrease) */
+    white-space: nowrap;
+}
+
+/* Notice Received Date */
+.notice-received-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.notice-received-date {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notice-received-reason {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Remarket Status Column */
+.remarket-status-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding: 0px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.remarket-status-badge {
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    gap: 10px;
+    max-width: 100%;
+    width: auto;
+    height: 20px;
+    border-radius: 38px;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+}
+
+.remarket-status-label {
+    font-family: 'Instrument Sans', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.remarket-status-date {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Remarket Status Badge Styles using data attributes */
+
+/* Renewal Prep */
+.remarket-status-badge[data-status="Renewal Prep"] {
+    background: #DEF9F3 !important;
+}
+.remarket-status-label[data-status="Renewal Prep"] {
+    color: #0B827C !important;
+}
+
+/* Pre-Qualification */
+.remarket-status-badge[data-status="Pre-Qualification"] {
+    background: #DEF9F3 !important;
+}
+.remarket-status-label[data-status="Pre-Qualification"] {
+    color: #0B827C !important;
+}
+
+/* No Remarket Shell */
+.remarket-status-badge[data-status="No Remarket Shell"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="No Remarket Shell"] {
+    color: #191919 !important;
+}
+/* CCV Remarket Shell */
+.remarket-status-badge[data-status="CCV Remarket Shell"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="CCV Remarket Shell"] {
+    color: #191919 !important;
+}
+
+/* Access Restricted */
+.remarket-status-badge[data-status="Access Restricted"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="Access Restricted"] {
+    color: #191919 !important;
+}
+
+/* Status Unknown */
+.remarket-status-badge[data-status="Status Unknown"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="Status Unknown"] {
+    color: #191919 !important;
+}
+
+/* Policy Review */
+.remarket-status-badge[data-status="Policy Review"] {
+    background: #D4FAD4 !important;
+}
+.remarket-status-label[data-status="Policy Review"] {
+    color: #0A5E0E !important;
+}
+
+/* Cancelled */
+.remarket-status-badge[data-status="Cancelled"] {
+    background: #FEE2E2 !important;
+}
+.remarket-status-label[data-status="Cancelled"] {
+    color: #991B1B !important;
+}
+
+/* Quoting */
+.remarket-status-badge[data-status="Quoting"] {
+    background: #FCF2CF !important;
+}
+.remarket-status-label[data-status="Quoting"] {
+    color: #914123 !important;
+}
+
+/* Submission To Carrier */
+.remarket-status-badge[data-status="Submission To Carrier"] {
+    background: #EAF5FE !important;
+}
+.remarket-status-label[data-status="Submission To Carrier"] {
+    color: #107CAD !important;
+}
+.remarket-status-badge[data-status="Submission to Carrier(s)"] {
+    background: #EAF5FE !important;
+}
+.remarket-status-label[data-status="Submission to Carrier(s)"] {
+    color: #107CAD !important;
+}
+
+/* Proposal */
+.remarket-status-badge[data-status="Proposal"] {
+    background: #F6F2FB !important;
+}
+.remarket-status-label[data-status="Proposal"] {
+    color: #7526E3 !important;
+}
+
+/* Pending */
+.remarket-status-badge[data-status="Pending"] {
+    background: #FEF1ED !important;
+}
+.remarket-status-label[data-status="Pending"] {
+    color: #D83A00 !important;
+}
+
+/* Pending Cancellation */
+.remarket-status-badge[data-status="Pending Cancellation"] {
+    background: #FEE2E2 !important;
+}
+.remarket-status-label[data-status="Pending Cancellation"] {
+    color: #991B1B !important;
+}
+
+/* Lost */
+.remarket-status-badge[data-status="Lost"] {
+    background: #D1412A !important;
+}
+.remarket-status-label[data-status="Lost"] {
+    color: #FFFFFF !important;
+}
+
+/* Non-Renewed */
+.remarket-status-badge[data-status="Non-Renewed"] {
+    background: #E6E9F0 !important;
+}
+.remarket-status-label[data-status="Non-Renewed"] {
+    color: #191919 !important;
+}
+
+/* Renewal */
+.remarket-status-badge[data-status="Renewal"] {
+    background: #C8F4E8 !important;
+}
+.remarket-status-label[data-status="Renewal"] {
+    color: #006B54 !important;
+}
+
+/* Renewed */
+.remarket-status-badge[data-status="Renewed"] {
+    background: #C8F4E8 !important;
+}
+.remarket-status-label[data-status="Renewed"] {
+    color: #006B54 !important;
+}
+
+/* Written (Sold) */
+.remarket-status-badge[data-status="Written (Sold)"] {
+    background: #D4FAD4 !important;
+}
+.remarket-status-label[data-status="Written (Sold)"] {
+    color: #0A5E0E !important;
+}
+
+/* Not Written (Not Sold) */
+.remarket-status-badge[data-status="Not Written (Not Sold)"] {
+    background: #FFE5E5 !important;
+}
+.remarket-status-label[data-status="Not Written (Not Sold)"] {
+    color: #B91C1C !important;
+}
+
+/* Flat Cancelled */
+.remarket-status-badge[data-status="Flat Cancelled"] {
+    background: #edb09c !important;
+}
+.remarket-status-label[data-status="Flat Cancelled"] {
+    color: #923c0a !important;
+}
+
+/* New */
+.remarket-status-badge[data-status="New"] {
+    background: #D0F5E8 !important;
+}
+.remarket-status-label[data-status="New"] {
+    color: #218C5A !important;
+}
+
+/* Expired */
+.remarket-status-badge[data-status="Expired"] {
+    background: #FEE2E2 !important;
+}
+.remarket-status-label[data-status="Expired"] {
+    color: #991B1B !important;
+}
+
+/* Lost Reason */
+.lost-reason-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Follow-up Info */
+.cancellation-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.cancellation-date {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cancellation-reason {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Follow-up Info */
+.followup-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.followup-date {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.followup-reason {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Producer Info */
+.producer-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.producer-name {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.producer-name .producer-link {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    text-decoration: none;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.producer-name .producer-link:hover {
+    text-decoration: underline;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    color: #191919;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.am-name {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5A5F70;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.am-name .am-link {
+    text-decoration: none;
+}
+
+.am-name .am-link:hover {
+    text-decoration: underline;
+}
+
+/* Actions Button */
+.actions-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 12px;
+    gap: 8px;
+    width: 107px;
+    height: 32px;
+    background: #FFFFFF;
+    border: 1px solid #232A40;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    color: #232A40;
+}
+
+.actions-button:hover {
+    background: #F5F7FC;
+}
+
+.action-icon {
+    width: 12px;
+    height: 10px;
+    flex-shrink: 0;
+}
+
+/* Renew Button */
+.renew-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 8px;
+    min-width: 107px;
+    height: 32px;
+    background: #222b42;
+    border: 1px solid #222b42;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    color: #FFFFFF;
+    transition: all 0.2s ease;
+}
+
+/* Actions Dropdown Container */
+.actions-dropdown-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Dropdown Arrow Icon */
+.dropdown-arrow {
+    margin-left: 4px;
+    transition: transform 0.2s ease;
+}
+
+.actions-button:hover .dropdown-arrow {
+    transform: translateY(1px);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    min-width: 120px;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+/* Dropdown Item */
+.dropdown-item {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    background: #FFFFFF;
+    border: none;
+    border-bottom: 1px solid #E6E9F0;
+    cursor: pointer;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: left;
+    color: #232A40;
+    transition: background 0.2s ease;
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background: #F5F7FC;
+}
+
+.dropdown-item:active {
+    background: #E6E9F0;
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-top: 1px solid #E6E9F0;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.pagination-left {
+    flex: 1;
+}
+
+.showing-text {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+    color: #5A5F70;
+}
+
+.pagination-right {
+    /* Auto layout */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 261px;
+    height: 32px;
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+}
+
+.pagination-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0px 16px;
+    gap: 8px;
+    height: 25px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    cursor: pointer;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    transition: all 0.2s ease;
+}
+
+.pagination-button-previous {
+    width: 92px;
+    border-radius: 9999px 0px 0px 9999px;
+    margin: 0px -1px;
+    flex: none;
+    order: 0;
+    flex-grow: 0;
+}
+
+.pagination-button-info {
+    width: 79px;
+    border-radius: 0px;
+    margin: 0px -1px;
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+    cursor: default;
+}
+
+.pagination-button-next {
+    width: 92px;
+    border-radius: 0px 9999px 9999px 0px;
+    flex: none;
+    order: 2;
+    flex-grow: 0;
+}
+
+.pagination-label {
+    width: auto;
+    height: 19px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 12px;
+    line-height: 19px;
+    text-align: center;
+    color: #232A40;
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+    white-space: nowrap;
+}
+
+.pagination-button:hover:not(:disabled) {
+    background: #F5F5F5;
+}
+
+.pagination-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* No Data Message */
+.no-data-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #5A5F70;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+}

@@ -9,8 +9,14 @@
     <template if:true={isOpen}>
         <div class={backdropClass} onclick={handleBackdropClick}></div>
         <div class={containerClass}>
+            <button class="close-button" onclick={handleClose}>×</button>
             <div class="modal-content">
-                <button class="close-button" onclick={handleClose}>×</button>
+                <template if:true={_isLoading}>
+                    <div class="loading-overlay">
+                        <lightning-spinner alternative-text={loadingMessage} size="medium"></lightning-spinner>
+                        <p class="loading-message">{loadingMessage}</p>
+                    </div>
+                </template>
                 <slot></slot>
             </div>
         </div>

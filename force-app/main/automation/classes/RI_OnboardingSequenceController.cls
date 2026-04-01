@@ -10,6 +10,27 @@
 )
 public with sharing class RI_OnboardingSequenceController {
     /**
+     * @description Gets the CreatedDate of a record by its ID
+     * @param recordId The ID of the record
+     * @return The CreatedDate of the record
+     */
+    @AuraEnabled(cacheable=true)
+    public static DateTime getRecordCreatedDate(String recordId) {
+        try {
+            RI_OnboardingSequenceHelper.validateRecordId(recordId);
+            String objectType = RI_OnboardingSequenceHelper.getObjectTypeFromId(recordId);
+            String query =
+                'SELECT CreatedDate FROM ' +
+                String.escapeSingleQuotes(objectType) +
+                ' WHERE Id = :recordId LIMIT 1';
+            List<SObject> records = Database.query(query);
+            return records.isEmpty() ? null : (DateTime) records[0].get('CreatedDate');
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching record created date: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Gets all active communication automations that apply to a specific record
      * @param recordId The ID of the record (Policy, Account, etc.)
      * @return List of automation data for the record
@@ -308,120 +329,160 @@ public with sharing class RI_OnboardingSequenceController {
      */
     @SuppressWarnings('PMD.TooManyFields')
     public class AutomationData {
+        /** @description Automation record ID */
         @AuraEnabled
         public String id;
+        /** @description Automation name */
         @AuraEnabled
         public String name;
+        /** @description Automation description */
         @AuraEnabled
         public String description;
+        /** @description Lifecycle stage the automation belongs to */
         @AuraEnabled
         public String lifecycleStage;
+        /** @description Schedule frequency of the automation */
         @AuraEnabled
         public String scheduleFrequency;
+        /** @description Execution time of the automation */
         @AuraEnabled
         public DateTime executionTime;
+        /** @description Whether the automation is currently active */
         @AuraEnabled
         public Boolean isActive;
+        /** @description Whether the automation has completed */
         @AuraEnabled
         public Boolean isCompleted;
+        /** @description Object type the automation applies to */
         @AuraEnabled
         public String appliesTo;
+        /** @description Formatted execution date for display */
         @AuraEnabled
         public String formattedExecutionDate;
+        /** @description Email template ID associated with the automation */
         @AuraEnabled
         public String emailTemplateId;
+        /** @description Email template name */
         @AuraEnabled
         public String emailTemplateName;
+        /** @description Sender type for the automation */
         @AuraEnabled
         public String senderType;
+        /** @description Recipient type for the automation */
         @AuraEnabled
         public String recipientType;
+        /** @description CSS class for status display */
         @AuraEnabled
         public String statusClass;
+        /** @description Whether onboarding is enabled for this record */
         @AuraEnabled
         public Boolean isOnboardingEnabled;
+        /** @description Whether this is a rescheduled automation */
         @AuraEnabled
         public Boolean isReschedule;
+        /** @description Reason for rescheduling */
         @AuraEnabled
         public String rescheduleReason;
+        /** @description Next scheduled execution time */
         @AuraEnabled
         public DateTime nextExecutionTime;
-
-        // Owner information
+        /** @description Owner ID of the automation */
         @AuraEnabled
         public Id ownerId;
+        /** @description Owner name of the automation */
         @AuraEnabled
         public String ownerName;
-
-        // SMS configuration
+        /** @description SMS template ID */
         @AuraEnabled
         public String smsTemplateId;
+        /** @description SMS template name */
         @AuraEnabled
         public String smsTemplateName;
+        /** @description SMS template body content */
         @AuraEnabled
         public String smsTemplateBody;
+        /** @description SMS recipient type */
         @AuraEnabled
         public String smsRecipientType;
+        /** @description Custom SMS message content */
         @AuraEnabled
         public String smsCustomMessage;
-
-        // Task configuration
+        /** @description Task subject line */
         @AuraEnabled
         public String taskSubject;
+        /** @description Task description */
         @AuraEnabled
         public String taskDescription;
+        /** @description Task type */
         @AuraEnabled
         public String taskType;
+        /** @description Task priority level */
         @AuraEnabled
         public String taskPriority;
+        /** @description Task assignee type */
         @AuraEnabled
         public String taskAssigneeType;
+        /** @description Task assignee queue name */
         @AuraEnabled
         public String taskAssigneeQueue;
+        /** @description Task due date value */
         @AuraEnabled
         public Date taskDueDateValue;
+        /** @description Task due date literal expression */
         @AuraEnabled
         public String taskDueDateLiteral;
+        /** @description Number of dynamic days for task due date */
         @AuraEnabled
         public Integer taskDynamicDays;
-
-        // Automation types flags
+        /** @description Whether the automation has an email channel */
         @AuraEnabled
         public Boolean hasEmail;
+        /** @description Whether the automation has an SMS channel */
         @AuraEnabled
         public Boolean hasSMS;
+        /** @description Whether the automation has a task channel */
         @AuraEnabled
         public Boolean hasTask;
-
-        // Automation type (Custom/Standard)
+        /** @description Automation type (Custom or System Automation) */
         @AuraEnabled
         public String automationType;
-
-        // User-context flags
+        /** @description Whether the current user is an admin */
         @AuraEnabled
         public Boolean isAdmin;
+        /** @description Whether the current user is the automation owner */
         @AuraEnabled
         public Boolean isOwner;
+        /** @description Calculated execution date based on the record's date field and where clause offset */
+        @AuraEnabled
+        public Date calculatedExecutionDate;
     }
 
     /**
      * @description Data transfer object for email preview
      */
     public class EmailPreviewData {
+        /** @description Email subject line */
         @AuraEnabled
         public String subject;
+        /** @description Email body content (HTML or plain text) */
         @AuraEnabled
         public String body;
+        /** @description Recipient display name */
         @AuraEnabled
         public String recipientName;
+        /** @description Recipient email address */
         @AuraEnabled
         public String recipientEmail;
+        /** @description Recipient type */
         @AuraEnabled
         public String recipientType;
+        /** @description Sender display name */
         @AuraEnabled
         public String senderName;
+        /** @description Sender email address */
         @AuraEnabled
         public String senderEmail;
+        /** @description Sender type */
         @AuraEnabled
         public String senderType;
     }

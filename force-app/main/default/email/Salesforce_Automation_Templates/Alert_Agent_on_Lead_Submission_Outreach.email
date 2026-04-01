@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="New Application Alert: {!relatedTo.Name}" recipientType="User" relatedToType="Account">
+<messaging:emailTemplate subject="New Application Alert: {!relatedTo.Policy__r.VRNA__Account__r.Name}" recipientType="User" relatedToType="Outreach__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
@@ -178,7 +178,7 @@
                                         </tr>
                                         <tr>
                                             <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:20px;word-break:break-word;">
-                                                <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Exciting news! Your client <b>{!relatedTo.Name}</b>, has just filled in their application form and is ready to move forward with the insurance process.
+                                                <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Exciting news! Your client <b>{!relatedTo.Policy__r.VRNA__Account__r.Name}</b>, has just filled in their application form and is ready to move forward with the insurance process.
                                                 </div>
                                             </td>
                                         </tr>

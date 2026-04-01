@@ -66,24 +66,43 @@ global without sharing class RI_DocusealWebhookHandler {
         global String source;
         global String email;
         global String status;
+        /** @description Sent_at */
         global DateTime sent_at;
+        /** @description Opened_at */
         global DateTime opened_at;
+        /** @description Completed_at */
         global DateTime completed_at;
+        /** @description Declined_at */
         global DateTime declined_at;
+        /** @description Archived_at */
         global DateTime archived_at;
+        /** @description Name */
         global String name;
+        /** @description Phone */
         global String phone;
+        /** @description Role */
         global String role;
+        /** @description Submitters */
         global List<SubmissionDetails> submitters;
+        /** @description Template */
         global TemplateDetails template;
+        /** @description Documents */
         global List<DocumentDetails> documents;
+        /** @description Values */
         global List<FieldValue> values;
+        /** @description Submission_url */
         global String submission_url;
+        /** @description Submission_id */
         global String submission_id;
+        /** @description Decline_reason */
         global String decline_reason;
+        /** @description Submission */
         global Submission submission;
+        /** @description External_id */
         global String external_id;
+        /** @description Combined_document_url */
         global String combined_document_url;
+        /** @description Audit_log_url */
         global String audit_log_url;
     }
 
@@ -96,14 +115,23 @@ global without sharing class RI_DocusealWebhookHandler {
         global String external_id;
         global String submission_id;
         global String name;
+        /** @description Email */
         global String email;
+        /** @description Phone */
         global String phone;
+        /** @description Role */
         global String role;
+        /** @description Status */
         global String status;
+        /** @description Created_at */
         global DateTime created_at;
+        /** @description Opened_at */
         global DateTime opened_at;
+        /** @description Sent_at */
         global DateTime sent_at;
+        /** @description Slug */
         global String slug;
+        /** @description Metadata */
         global Map<String, Object> metadata;
     }
 
@@ -334,12 +362,20 @@ global without sharing class RI_DocusealWebhookHandler {
         }
 
         private void handleFormViewed() {
-            webhookEntry.Event_At__c = payload.data.opened_at;
+            if (payload.data != null && payload.data.opened_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.opened_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             insertWebhookEntry(webhookEntry);
         }
 
         private void handleFormDeclined() {
-            webhookEntry.Event_At__c = payload.data.declined_at;
+            if (payload.data != null && payload.data.declined_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.declined_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             webhookEntry.Comments__c = payload.data.decline_reason;
             insertWebhookEntry(webhookEntry);
         }
@@ -358,15 +394,20 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Status__c = payload.data.status;
             webhookEntry.Payload__c = req.requestBody.toString();
             webhookEntry.Submission_ID__c = payload.data.id;
-            webhookEntry.Event_At__c = payload.data.completed_at;
+            if (payload.data != null && payload.data.completed_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.completed_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             webhookEntry.Combined_Document_URL__c = payload.data.combined_document_url;
             webhookEntry.Completed_Form_URL__c = payload.data.combined_document_url;
 
-
-
             // Extract external_id from first submitter (API) or template (embed)
-            if (payload.data.submitters != null && !payload.data.submitters.isEmpty() &&
-                String.isNotBlank(payload.data.submitters[0].external_id)) {
+            if (
+                payload.data.submitters != null &&
+                !payload.data.submitters.isEmpty() &&
+                String.isNotBlank(payload.data.submitters[0].external_id)
+            ) {
                 webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
             } else if (payload.data.template != null && String.isNotBlank(payload.data.template.external_id)) {
                 // For embed submissions, parse external_id from template
@@ -392,7 +433,11 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Status__c = 'Cancelled';
             webhookEntry.Submission_ID__c = payload.data.id;
             webhookEntry.Payload__c = req.requestBody.toString();
-            webhookEntry.Event_At__c = payload.data.archived_at;
+            if (payload.data != null && payload.data.archived_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.archived_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
 
             List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(
                 webhookEntry.Submission_ID__c
@@ -412,7 +457,11 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.debug('processCompletedDocument document: ' + JSON.serialize(document));
             Logger.saveLog();
             webhookEntry.Id = null;
-            webhookEntry.Event_At__c = payload.data.completed_at;
+            if (payload.data != null && payload.data.completed_at != null) {
+                webhookEntry.Event_At__c = DateTime.valueOf(payload.data.completed_at);
+            } else {
+                webhookEntry.Event_At__c = DateTime.now();
+            }
             webhookEntry.Document_Type__c = document.name;
             webhookEntry.Document_URL__c = document.url;
             webhookEntry.Combined_Document_URL__c = payload.data.submission.combined_document_url;
@@ -493,7 +542,6 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
-
     /**
      * @description Helper method to get the gen code
      * @param fileName File name
@@ -511,28 +559,39 @@ global without sharing class RI_DocusealWebhookHandler {
      */
     private static void sendCompletedFormNotification(String externalId, String documentName) {
         try {
-            List<SObject> parentRecords;
             if (
                 !Schema.sObjectType.Account.isAccessible() ||
                 !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
-                !Schema.sObjectType.CustomNotificationType.isAccessible()
+                !Schema.sObjectType.CustomNotificationType.isAccessible() ||
+                !Schema.sObjectType.Document_Item__c.isAccessible()
             ) {
-                Logger.debug('Insufficient permissions to access Account, Policy or CustomNotificationType records');
+                Logger.debug(
+                    'Insufficient permissions to access Account, Policy, CustomNotificationType or Document_Item__c records'
+                );
                 Logger.saveLog();
             }
 
-            // Find the parent record based on external ID
-            if (externalId.startsWith('001')) {
-                parentRecords = Database.query(
-                    'SELECT Id, Name, CreatedBy.ID FROM Account WHERE ID = :externalId LIMIT 1'
-                );
-            } else if (externalId.startsWith('a0W')) {
-                parentRecords = Database.query(
-                    'SELECT Id, Name, CreatedBy.ID FROM VRNA__Policy__c WHERE ID = :externalId LIMIT 1'
-                );
+            Id notificationRecipientId;
+
+            List<Document_Item__c> docItems = [
+                SELECT Id, Requested_By__c, Document_Type__c, Parent_Record_Id__c, VDocs_GenCode__c, LastModifiedDate
+                FROM Document_Item__c
+                WHERE
+                    Parent_Record_ID__c = :externalId
+                    AND (Document_Type__c = :documentName
+                    OR VDocs_GenCode__c = :documentName)
+                ORDER BY LastModifiedDate DESC
+                LIMIT 1
+            ];
+
+            if (!docItems.isEmpty() && docItems[0].Requested_By__c != null) {
+                notificationRecipientId = docItems[0].Requested_By__c;
+            } else {
+                // ❌ Fallback: Send to record owner if Requested_By is not set
+                notificationRecipientId = getFallbackNotificationRecipient(externalId);
             }
 
-            if (!parentRecords.isEmpty()) {
+            if (notificationRecipientId != null) {
                 // Create custom notification
                 CustomNotificationType notificationType = [
                     SELECT Id, DeveloperName
@@ -551,7 +610,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 notification.setTargetId(externalId);
 
                 // Target the owner of the parent record
-                notification.send(new Set<String>{ String.valueOf(parentRecords[0].get('CreatedById')) });
+                notification.send(new Set<String>{ String.valueOf(notificationRecipientId) });
                 Logger.debug('Notification sent for external ID: ' + externalId);
             } else {
                 Logger.warn('No parent record found for external ID: ' + externalId);
@@ -561,6 +620,27 @@ global without sharing class RI_DocusealWebhookHandler {
         } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Helper method to get the fallback notification recipient
+     * @param externalId External ID
+     * @return Id Notification recipient ID
+     */
+    private static Id getFallbackNotificationRecipient(String externalId) {
+        Id notificationRecipientId;
+        List<SObject> parentRecords;
+        if (externalId.startsWith('001')) {
+            parentRecords = Database.query('SELECT Id, Name, CreatedBy.ID FROM Account WHERE ID = :externalId LIMIT 1');
+        } else if (externalId.startsWith('a0W')) {
+            parentRecords = Database.query(
+                'SELECT Id, Name, CreatedBy.ID FROM VRNA__Policy__c WHERE ID = :externalId LIMIT 1'
+            );
+        }
+        if (!parentRecords.isEmpty()) {
+            notificationRecipientId = (Id) parentRecords[0].get('CreatedById');
+        }
+        return notificationRecipientId;
     }
 
     /**
@@ -576,13 +656,17 @@ global without sharing class RI_DocusealWebhookHandler {
         List<ESign_Submission__c> existingSubmissions = [
             SELECT Id
             FROM ESign_Submission__c
-            WHERE Submission_ID__c = :submitter.id
-            AND Recipient_Email__c = :submitter.email
+            WHERE Submission_ID__c = :submitter.id AND Recipient_Email__c = :submitter.email
             LIMIT 1
         ];
 
         if (!existingSubmissions.isEmpty()) {
-            Logger.debug('@@Skipping ESign_Submission__c creation - record already exists for Submission_ID__c: ' + submitter.id + ' and Recipient_Email__c: ' + submitter.email);
+            Logger.debug(
+                '@@Skipping ESign_Submission__c creation - record already exists for Submission_ID__c: ' +
+                    submitter.id +
+                    ' and Recipient_Email__c: ' +
+                    submitter.email
+            );
             Logger.saveLog();
             return;
         }

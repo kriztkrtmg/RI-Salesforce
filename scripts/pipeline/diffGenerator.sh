@@ -68,15 +68,16 @@ else
     log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
 fi
 
-# Check if this is a branch deployment that should deploy everything (qa, uat, master, develop)
+# Check if this is a branch deployment that should deploy everything (release/qa-*, master)
 IS_BRANCH_DEPLOYMENT=false
 # Debug: Log branch information
 log_info "Debug: BITBUCKET_PR_DESTINATION_BRANCH=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}"
 log_info "Debug: BASE_BRANCH=$BASE_BRANCH"
 log_info "Debug: BITBUCKET_BRANCH=${BITBUCKET_BRANCH:-empty}"
 
-# Check if branch matches deployment branches (exact match) or starts with feature/
-if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|master|main|develop)$ ]]; then
+# Check if branch matches QA deployment branches that need full deployment
+# Note: master is excluded — UAT/Prod deploy only changed metadata via custom pipelines
+if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(release/qa-[^/]+/.*)$ ]]; then
     IS_BRANCH_DEPLOYMENT=true
     log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
@@ -122,6 +123,13 @@ log_info "Found merge base: $MERGE_BASE"
 # Get changed files since merge base
 # For branch deployments, we still calculate changes for scanning/testing, but deployment uses all files
 ALL_CHANGED_FILES=$(git diff --name-only "$MERGE_BASE"...HEAD 2>/dev/null | tr '\n' ' ')
+
+# Fallback: if diff is empty on master (e.g. custom pipeline where HEAD == origin/master),
+# compare against the parent commit to capture the latest merge changes
+if [ -z "$ALL_CHANGED_FILES" ] && [ "$BASE_BRANCH" = "master" ]; then
+    log_info "No diff against origin/master. Falling back to HEAD~1 to detect latest merge changes..."
+    ALL_CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | tr '\n' ' ')
+fi
 
 if [ -z "$ALL_CHANGED_FILES" ]; then
     log_info "No files changed compared to base reference"

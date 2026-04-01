@@ -29,7 +29,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
     @api isInModal = false;
-    
+    @api hasBillingRecord = false; // Set to true if billing record already exists for this policy
+
+    agencyBilledMessage = 'This policy has Agency billing and an Annual billing frequency. Make sure to use the Insert Billing option later to complete the submission.';
+
     get bottomNavigationClass() {
         return this.isInModal ? 'bottom-navigation in-modal' : 'bottom-navigation';
     }
@@ -143,6 +146,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
                 moreDetail: this.policy.Please_provide_more_detail__c || ''
             };
+
         }
     }
 
@@ -171,6 +175,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return this.policy?.VRNA__Status__c || '';
     }
 
+    get shouldShowAgencyBilledMessage() {
+        // Don't show message if billing record already exists
+        if (this.hasBillingRecord) {
+            return false;
+        }
+        return this.localFormData.billingType === 'Agency' && this.localFormData.billingFrequency === 'Annual';
+    }
+
     @track localFormData = {};
 
     @track isLoading = false;
@@ -184,6 +196,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @track insuredPrefer100KOrCarrierLimitOptions = [];
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track recordTypeId;
+    @track billingCompanyErrorMessage = '';
 
     // Policy properties
     recordId;
@@ -215,7 +228,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
     };
 
-    get billingCompanyFilterCriteria() {
+    get billingCompanyFilter() {
         return {
             criteria: [
                 {
@@ -229,12 +242,17 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     value: true
                 },
                 {
+                    fieldPath: "VRNA__MGA_Broker_Checkbox__c",
+                    operator: "eq",
+                    value: true
+                },
+                {
                     fieldPath: "Is_test_Carrier__c",
                     operator: "eq",
                     value: false
                 }
             ],
-            filterLogic: "1 AND 2 AND 3"
+            filterLogic: "1 AND (2 OR 3) AND 4"
         };
     }
 
@@ -322,6 +340,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             if (!this.isUWContactRequired) {
                 this.clearFieldError('uwContact');
             }
+            // Clear Billing Company error when checkbox state changes
+            this.billingCompanyErrorMessage = '';
         }
         
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
@@ -344,10 +364,26 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 field.reportValidity();
             }
         }
+        
+        // Clear billing company error message if it's being cleared
+        if (fieldName === 'billingCompanyId') {
+            this.billingCompanyErrorMessage = '';
+        }
     }
 
-    // Billing Company is read-only - no change handler needed
-    // It's automatically set via Agency Code Input component
+    // Handle Billing Company change when Billed via Broker is checked
+    handleBillingCompanyChange(event) {
+        const selectedRecordId = event.detail.recordId;
+        if (selectedRecordId) {
+            this.localFormData.billingCompanyId = selectedRecordId;
+            // Note: billingCompanyName will be populated via wire service
+        } else {
+            this.localFormData.billingCompanyId = '';
+            this.localFormData.billingCompanyName = '';
+        }
+        this.billingCompanyErrorMessage = '';
+        this.clearFieldError('billingCompanyId');
+    }
 
     handleIssuingCarrierChange(event) {
         this.localFormData.issuingCarrierId = event.detail.recordId;
@@ -508,8 +544,12 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
         }
 
-        // Billing Company is read-only and set automatically via Agency Code Input
-        // No validation needed as it's derived from Agency Code
+        // Validate Billing Company - mandatory when "Billed via Broker" is checked
+        if (this.localFormData.billedViaBroker && (!this.localFormData.billingCompanyId || this.localFormData.billingCompanyId === '')) {
+            isValid = false;
+            missingFields.push('Billing Company');
+            this.billingCompanyErrorMessage = 'Billing Company is required when "Billed via Broker" is checked';
+        }
 
         if (this.localFormData.paymentMethod === '') {
             isValid = false;
@@ -547,17 +587,11 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('detailedOperationsDescription', 'Detailed Operations Description is required');
         }
 
-        if (this.showPostBindInspectionRequired && this.localFormData.postBindInspectionRequired === '') {
-            isValid = false;
-            missingFields.push('Post Bind Inspection Required');
-            this.showErrorMessage('postBindInspectionRequired', 'Post Bind Inspection Required is required');
-        }
-
-        if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
-            isValid = false;
-            missingFields.push('Offered 300K Personal Liability Limit');
-            this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
-        }
+        // if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
+        //     isValid = false;
+        //     missingFields.push('Offered 300K Personal Liability Limit');
+        //     this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
+        // }
 
         if (this.showInsuredPrefer100K && this.localFormData.insuredPrefer100KOrCarrierLimit === '') {
             isValid = false;

@@ -88,6 +88,7 @@ public with sharing class RI_Policy {
             RI_PolicyUpdateHelper.updateParentPackageIdOnChildPolicies(current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, null);
             RI_PolicyUpdateHelper.updateRiskAddress(current);
+            RI_PolicyUpdateHelper.populateConsentDetails(current);
         }
     }
 
@@ -216,6 +217,11 @@ public with sharing class RI_Policy {
             if (!ownerUpdatedPolicies.isEmpty()) {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
             }
+
+            RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(current, historyMap);
+
+            // Create Quote Assist trail notes when policy stage changes
+            RI_QuoteAssistStageChangeHelper.createStageChangeNotes(current, historyMap);
 
             // Evaluate and flag payment-related risks if initial premium changes
             // List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();

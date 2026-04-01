@@ -138,7 +138,7 @@ public class RI_WholesaleMapper {
 
             contacts.add(c);
         }
-
+        contacts[0].IsPrimaryContact__c  = true;
         Logger.info('RI_WholesaleMapper.mapContacts: end, mapped=' + contacts.size());
         return contacts;
     }

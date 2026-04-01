@@ -6,6 +6,7 @@
 @isTest
 private class RI_LinkedPolicySummaryController_TEST {
     private static final String TEST_ACCOUNT_NAME = 'Test Account for Policy Summary';
+    private static final String TEST_FILTER_ACCOUNT_NAME = 'Test Account for Policy Filter';
 
     @testSetup
     static void setup() {
@@ -124,7 +125,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             docItem5.VDocs_Document_ID__c = 'TEST-VDOCS-123';
             docItems.add(docItem5);
 
-            // 1 item with E-Sign Completed status (will NOT count as requested or received)
+            // 1 item with E-Sign Completed status (will NOT count as requested, but WILL count as received)
             Document_Item__c docItem6 = new Document_Item__c();
             docItem6.Parent_Record_Id__c = String.valueOf(testPolicy.Id);
             docItem6.Parent_Object_Type__c = 'Policy';
@@ -154,11 +155,59 @@ private class RI_LinkedPolicySummaryController_TEST {
             tasks.add(task3);
 
             insert tasks;
+
+            // Create second test account for getRawPolicies filter tests
+            Account accFilter = RI_TestUtility.createAccount(TEST_FILTER_ACCOUNT_NAME);
+            insert accFilter;
+
+            Id remarketPlId = RI_TestUtility.POLICY_REMARKET;
+            Id remarketPcId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+                .get('Remarket_P_C')
+                .getRecordTypeId();
+            Id writtenPlId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
+
+            List<VRNA__Policy__c> filterPolicies = new List<VRNA__Policy__c>();
+
+            // Qualifies: Remarket PL, not LOB, valid status
+            filterPolicies.add(
+                RI_TestUtility.createPolicyWithRecordType(
+                    accFilter.Id,
+                    remarketPlId,
+                    System.today(),
+                    System.today().addMonths(12)
+                )
+            );
+
+            // Qualifies: Remarket P&C, not LOB, valid status
+            VRNA__Policy__c remarketPc = RI_TestUtility.createPolicyWithRecordType(
+                accFilter.Id,
+                remarketPcId,
+                System.today(),
+                System.today().addMonths(12)
+            );
+            remarketPc.VRNA__Policy_Type__c = 'General Liability';
+            filterPolicies.add(remarketPc);
+
+            // Excluded: Written record type (not Prospective/Remarket)
+            filterPolicies.add(
+                RI_TestUtility.createPolicyWithRecordType(
+                    accFilter.Id,
+                    writtenPlId,
+                    System.today(),
+                    System.today().addMonths(12)
+                )
+            );
+
+            insert filterPolicies;
         }
     }
 
     private static Account getTestAccount() {
         return [SELECT Id FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
+    }
+
+    private static Account getFilterTestAccount() {
+        return [SELECT Id FROM Account WHERE Name = :TEST_FILTER_ACCOUNT_NAME LIMIT 1];
     }
 
     private static User getTestUser() {
@@ -299,12 +348,12 @@ private class RI_LinkedPolicySummaryController_TEST {
                 result.documentRequestErrorCount,
                 'documentRequestErrorCount should be 0 (not used for Document_Item__c)'
             );
-            // documentRequestCompletedCount now represents documents received (Received, E-Sign In Progress, Waiver In Progress)
-            // We have: 0 items with these statuses in test data
+            // documentRequestCompletedCount now represents documents received (Received, E-Sign In Progress, Waiver In Progress, E-Sign Completed, Waiver Completed)
+            // We have: 1 item with E-Sign Completed status
             System.assertEquals(
-                0,
+                1,
                 result.documentRequestCompletedCount,
-                'Should have 0 received documents (Received, E-Sign In Progress, Waiver In Progress)'
+                'Should have 1 received document (E-Sign Completed counts as received)'
             );
             System.assertEquals(2, result.openTasksCount, 'Should have 2 open tasks (not Completed)');
         }
@@ -362,6 +411,78 @@ private class RI_LinkedPolicySummaryController_TEST {
                 'documentRequestCompletedCount should be 0 for invalid policy ID'
             );
             System.assertEquals(0, result.openTasksCount, 'openTasksCount should be 0 for invalid policy ID');
+        }
+    }
+
+    // ============================================================
+    // getRawPolicies Tests
+    // ============================================================
+
+    @isTest
+    static void testGetRawPoliciesWithoutFilter() {
+        Account acc = getFilterTestAccount();
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            List<VRNA__Policy__c> result = RI_LinkedPolicySummaryController.getRawPolicies(acc.Id, null);
+            Test.stopTest();
+
+            System.assertEquals(3, result.size(), 'Should return all 3 policies without filter');
+        }
+    }
+
+    @isTest
+    static void testGetRawPoliciesFilterFalseReturnsAll() {
+        Account acc = getFilterTestAccount();
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            List<VRNA__Policy__c> result = RI_LinkedPolicySummaryController.getRawPolicies(acc.Id, false);
+            Test.stopTest();
+
+            System.assertEquals(3, result.size(), 'Should return all 3 policies when filter is false');
+        }
+    }
+
+    @isTest
+    static void testGetRawPoliciesWithQuickCreateFilter() {
+        Account acc = getFilterTestAccount();
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            List<VRNA__Policy__c> result = RI_LinkedPolicySummaryController.getRawPolicies(acc.Id, true);
+            Test.stopTest();
+
+            System.assertEquals(2, result.size(), 'Should return only 2 qualified policies with filter');
+            Set<String> recordTypes = new Set<String>();
+            for (VRNA__Policy__c p : result) {
+                recordTypes.add(p.RecordType.DeveloperName);
+            }
+            System.assert(recordTypes.contains('Remarket_PL'), 'Should include Remarket_PL');
+            System.assert(recordTypes.contains('Remarket_P_C'), 'Should include Remarket_P_C');
+        }
+    }
+
+    @isTest
+    static void testGetRawPoliciesNullAccountId() {
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            List<VRNA__Policy__c> resultNoFilter = RI_LinkedPolicySummaryController.getRawPolicies(null, null);
+            List<VRNA__Policy__c> resultWithFilter = RI_LinkedPolicySummaryController.getRawPolicies(null, true);
+            Test.stopTest();
+
+            System.assertEquals(0, resultNoFilter.size(), 'Should return empty list for null accountId without filter');
+            System.assertEquals(0, resultWithFilter.size(), 'Should return empty list for null accountId with filter');
+        }
+    }
+
+    @isTest
+    static void testGetRawPoliciesFilterOnAccountWithNoQualifyingPolicies() {
+        // The original test account only has Written_PL policies - none qualify for quickCreate filter
+        Account acc = getTestAccount();
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            List<VRNA__Policy__c> result = RI_LinkedPolicySummaryController.getRawPolicies(acc.Id, true);
+            Test.stopTest();
+
+            System.assertEquals(0, result.size(), 'Should return empty list when no policies match the filter');
         }
     }
 }

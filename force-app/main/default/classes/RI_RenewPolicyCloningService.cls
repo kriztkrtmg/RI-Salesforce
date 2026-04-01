@@ -1,10 +1,41 @@
 /**
- * @description Service class responsible for cloning policies and managing relationships
+ * @description Service class responsible for cloning policies and managing relationships.
+ * This class handles the categorization of policies (standard vs LOB/package) and
+ * delegates the actual cloning operations to the database service.
+ *
+ * Key Features:
+ * - Categorizes policies into standard and LOB (Line of Business) types
+ * - Manages parent-child relationships for package policies
+ * - Returns failure information for tracking and reporting
+ *
+ * @author Ranjan
+ * @LastModifiedBy: Ranjan
+ * @date 2025-06-02
  */
 public with sharing class RI_RenewPolicyCloningService {
     private RI_RenewPolicyQueryBuilder queryBuilder;
     private RI_RenewPolicyEligibilityService eligibilityService;
     private RI_RenewPolicyDatabaseService dbService;
+
+    /**
+     * @description Wrapper class to hold cloning results including failures and processed policy IDs
+     */
+    public class CloningResult {
+        /** @description Map of policy IDs to error messages for failures */
+        public Map<Id, String> failures { get; private set; }
+        /** @description Set of all policy IDs that were processed (including LOB children) */
+        public Set<Id> processedPolicyIds { get; private set; }
+
+        /**
+         * @description Constructor for CloningResult
+         * @param failures Map of policy IDs to error messages
+         * @param processedPolicyIds Set of all processed policy IDs
+         */
+        public CloningResult(Map<Id, String> failures, Set<Id> processedPolicyIds) {
+            this.failures = failures;
+            this.processedPolicyIds = processedPolicyIds;
+        }
+    }
 
     /**
      * @description Constructor for RI_RenewPolicyCloningService
@@ -18,17 +49,23 @@ public with sharing class RI_RenewPolicyCloningService {
     /**
      * @description Processes a list of policies for remarketing cloning
      * @param policies List of policies to process
+     * @return CloningResult containing failures map and all processed policy IDs (including LOB children)
      */
-    public void processEligiblePolicies(List<VRNA__Policy__c> policies) {
+    public CloningResult processEligiblePolicies(List<VRNA__Policy__c> policies) {
+        Map<Id, String> allFailures = new Map<Id, String>();
         RI_RenewPolicyCloningContext context = categorizeEligiblePolicies(policies);
 
         if (context.hasStandardPoliciesToClone()) {
-            processStandardPolicies(context);
+            Map<Id, String> standardFailures = processStandardPolicies(context);
+            allFailures.putAll(standardFailures);
         }
 
         if (context.hasLOBPoliciesToClone()) {
-            processLOBPolicies(context);
+            Map<Id, String> lobFailures = processLOBPolicies(context);
+            allFailures.putAll(lobFailures);
         }
+
+        return new CloningResult(allFailures, context.getAllOriginalPolicyIds());
     }
 
     /**
@@ -104,9 +141,10 @@ public with sharing class RI_RenewPolicyCloningService {
     /**
      * @description Processes standard policies for cloning
      * @param context The cloning context
+     * @return Map<Id, String> Map of policy IDs to error messages for failures
      */
-    private void processStandardPolicies(RI_RenewPolicyCloningContext context) {
-        dbService.clonePoliciesAndUpdateOriginals(
+    private Map<Id, String> processStandardPolicies(RI_RenewPolicyCloningContext context) {
+        return dbService.clonePoliciesAndUpdateOriginals(
             context.getStandardPoliciesToClone(),
             context.getStandardOriginalVsCloned()
         );
@@ -115,9 +153,13 @@ public with sharing class RI_RenewPolicyCloningService {
     /**
      * @description Processes LOB policies for cloning
      * @param context The cloning context
+     * @return Map<Id, String> Map of policy IDs to error messages for failures
      */
-    private void processLOBPolicies(RI_RenewPolicyCloningContext context) {
-        dbService.clonePoliciesAndUpdateOriginals(context.getLOBPoliciesToClone(), context.getLOBOriginalVsCloned());
+    private Map<Id, String> processLOBPolicies(RI_RenewPolicyCloningContext context) {
+        return dbService.clonePoliciesAndUpdateOriginals(
+            context.getLOBPoliciesToClone(),
+            context.getLOBOriginalVsCloned()
+        );
     }
 
     /**

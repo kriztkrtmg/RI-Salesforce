@@ -1,36 +1,104 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <name>Assign_Business_Customer_RecordType</name>
+        <label>Assign Business Customer RecordType</label>
+        <locationX>314</locationX>
+        <locationY>647</locationY>
+        <assignmentItems>
+            <assignToReference>Get_Related_Account.RecordTypeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Business_Customer_RecordType.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Get_Related_Account.Type</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Customer</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Account</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Personal_Customer_RecordType</name>
+        <label>Assign Personal Customer RecordType</label>
+        <locationX>50</locationX>
+        <locationY>647</locationY>
+        <assignmentItems>
+            <assignToReference>Get_Related_Account.RecordTypeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Individual_Customer_RecordType.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Get_Related_Account.Type</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Customer</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Account</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Type_of_account</name>
         <label>Type of account?</label>
-        <locationX>182</locationX>
-        <locationY>323</locationY>
+        <locationX>314</locationX>
+        <locationY>431</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
-            <name>Prospect_Suspect</name>
-            <conditionLogic>or</conditionLogic>
+            <name>Individual_Prospect_Suspect</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
+                <leftValueReference>Get_Related_Account.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Individual_Account_Suspect_Prospect</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Individual_Customer_RecordType</targetReference>
+            </connector>
+            <label>Individual Prospect/Suspect</label>
+        </rules>
+        <rules>
+            <name>Business_Prospect_Suspect</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_Account.RecordType.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Business_Account_Suspect_Prospect</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>Get_Related_Account</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <stringValue>Individual_Account_Suspect_Prospect</stringValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_account_to_customer</targetReference>
+                <targetReference>Get_Business_Customer_RecordType</targetReference>
             </connector>
-            <label>Prospect/Suspect</label>
+            <label>Business Prospect/Suspect</label>
         </rules>
     </decisions>
-    <description>If the related account to the Billing object is not Customer, then convert that account to customer account.</description>
+    <description>If the related account to the Billing object is not Customer, then convert that account to customer account. Updates both the Type field and RecordTypeId to match.</description>
     <environments>Default</environments>
     <interviewLabel>Billing - Update Account Record Type to Customer {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Billing - Update Account Record Type to Customer Account</label>
@@ -53,43 +121,99 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordUpdates>
-        <name>Update_account_to_customer</name>
-        <label>Update account to customer</label>
+    <recordLookups>
+        <name>Get_Business_Customer_RecordType</name>
+        <label>Get Business Customer RecordType</label>
+        <locationX>314</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Business_Customer_RecordType</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Business_Account_Customer</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Account</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Individual_Customer_RecordType</name>
+        <label>Get Individual Customer RecordType</label>
         <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Personal_Customer_RecordType</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Individual_Account_Customer</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Account</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Related_Account</name>
+        <label>Get Related Account</label>
+        <locationX>314</locationX>
+        <locationY>323</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Type_of_account</targetReference>
+        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.VRAS__Policy__r.VRNA__Account__c</elementReference>
+                <elementReference>$Record.AcctSeed__Customer__c</elementReference>
             </value>
         </filters>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>Customer</stringValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record.VRAS__Policy__r.VRNA__Account__r</inputReference>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Account</name>
+        <label>Update Account</label>
+        <locationX>314</locationX>
+        <locationY>839</locationY>
+        <inputReference>Get_Related_Account</inputReference>
     </recordUpdates>
     <start>
-        <locationX>56</locationX>
+        <locationX>188</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Type_of_account</targetReference>
+            <targetReference>Get_Related_Account</targetReference>
         </connector>
         <object>AcctSeed__Billing__c</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
-    <variables>
-        <name>CustomerAccountRecordTypeId</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
 </Flow>

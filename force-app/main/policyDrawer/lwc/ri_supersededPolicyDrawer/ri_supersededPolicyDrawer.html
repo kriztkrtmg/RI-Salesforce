@@ -1,0 +1,113 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 02-24-2026
+  @last modified by  : Ranjan Koirala
+-->
+<template>
+    <template lwc:if={isOpen}>
+        <div class="drawer-backdrop" onclick={handleBackdropClick}></div>
+        <div class="drawer-container">
+            <!-- Access Restricted View - Use the reusable error page component -->
+            <template lwc:if={showAccessRestricted}>
+                <div class="error-page-wrapper">
+                    <div class="error-page-header">
+                        <button class="drawer-close-btn" onclick={handleClose}>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18 6L6 18M6 6L18 18" stroke="#5A5F70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <c-ri-_error-page
+                        error-type={effectiveErrorType}
+                        button-label="Back to Pipeline"
+                        onbuttonclick={handleClose}>
+                    </c-ri-_error-page>
+                </div>
+            </template>
+
+            <!-- Normal Policy View -->
+            <template lwc:else>
+                <div class="drawer-header">
+                    <div class="drawer-header-section">
+                        <c-ri-_-policy-header record-id={policyId} is-dashboard-view="true" onpolicyupdated={handlePolicyUpdated}></c-ri-_-policy-header>
+                    </div>                
+                </div>
+
+                <div class="drawer-content">
+                    <template lwc:if={showPolicyContent}>
+                        <div class="drawer-body">
+                            <div class="drawer-main-column">
+                                <template lwc:if={showStageContinuityPath}>
+                                    <div class="drawer-section">
+                                        <c-ri-_-stage-continuity-path policy-id={policyId} onpolicyupdated={handlePolicyUpdated}></c-ri-_-stage-continuity-path>
+                                    </div>
+                                </template>
+                                <div class="drawer-section">
+                                    <c-ri-_-policy-tabs record-id={policyId}></c-ri-_-policy-tabs>
+                                </div>
+                            </div>
+
+                            <div class="drawer-sidebar-column">
+                                <!-- Policy Recommendations Section -->
+                                    <c-ri-_-policy-recommendations record-id={policyId}></c-ri-_-policy-recommendations>
+
+                                <c-ri-_-policy-layout-left-sidebar record-id={policyId}></c-ri-_-policy-layout-left-sidebar>
+                                
+                                <!-- Follow Up Section — only when viewing a remarket policy (not cancelled-no-remarket) -->
+                                <template lwc:if={showFollowUpSection}>
+                                    <div class="accordion-section">
+                                        <div class="section-header" onclick={handleToggleFollowUp}>
+                                            <div class="section-header-left">
+                                                <lightning-button-icon
+                                                    icon-name={followUpChevron}
+                                                    variant="bare"
+                                                    alternative-text="Toggle section"
+                                                    class="chevron-icon">
+                                                </lightning-button-icon>
+                                                <h3 class="section-title">Follow-Up</h3>
+                                            </div>
+                                        </div>
+                                        <template lwc:if={showFollowUpContent}>
+                                            <c-ri-_-follow-up-action-wrapper
+                                                record-id={effectiveFollowUpPolicyId}
+                                                hide-card="true"
+                                                pipeline-type={pipelineContext}
+                                                onfollowupupdated={handleFollowUpUpdated}>
+                                            </c-ri-_-follow-up-action-wrapper>
+                                        </template>
+                                    </div>
+                                </template>
+                                <!-- Payment confirmation: Remarket or Written record types only -->
+                                <template lwc:if={showPaymentConfirmationSection}>
+                                    <div class="accordion-section">
+                                        <div class="section-header" onclick={handleTogglePaymentConfirmation}>
+                                            <div class="section-header-left">
+                                                <lightning-button-icon
+                                                    icon-name={paymentConfirmationChevron}
+                                                    variant="bare"
+                                                    alternative-text="Toggle section"
+                                                    class="chevron-icon">
+                                                </lightning-button-icon>
+                                                <h3 class="section-title">Payment confirmation</h3>
+                                            </div>
+                                        </div>
+                                        <template lwc:if={showPaymentConfirmationContent}>
+                                            <c-ri-_-update-payment-confirmation record-id={policyId} hide-card="true"></c-ri-_-update-payment-confirmation>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:elseif={showEmptyState}>
+                        <div class="drawer-empty-state">
+                            <p>No policy details available</p>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </template>
+</template>

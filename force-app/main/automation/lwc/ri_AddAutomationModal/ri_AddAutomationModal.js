@@ -46,6 +46,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
     @api recordId;
     @api isEditing = false;
+    @api isViewMode = false;
     @api editingAutomationId = null;
     @api defaultLifecycleStage = '';
     @api defaultTargetObject = '';
@@ -81,7 +82,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track templateBuilderTargetObjectType = 'VRNA__Policy__c';
     @track isAdmin = false;
     @track conditionRows = [
-        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
+        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dateLiteralValue: '', dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
             { label: '=', value: '=' },
             { label: '!=', value: '!=' },
             { label: 'LIKE', value: 'LIKE' },
@@ -154,13 +155,16 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Modal title based on mode
     get modalTitle() {
+        if (this.isViewMode) {
+            return 'View Automation';
+        }
         if (this.isEditing) {
             return 'Edit Automation';
-        } else if (this.editingAutomationId) {
-            return 'Clone Automation';
-        } else {
-            return 'Add New Automation';
         }
+        if (this.editingAutomationId) {
+            return 'Clone Automation';
+        }
+        return 'Add New Automation';
     }
     
     get showOwnerField() {
@@ -392,7 +396,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.automationType = automationData.automationType || 'Custom';
         this.targetAgencies = automationData.targetAgencies || '';
         this.targetProducers = automationData.targetProducers || '';
-        this.whereClause = automationData.whereClause || '';
+        const originalWhereClause = automationData.whereClause || '';
+        this.whereClause = originalWhereClause;
         
         // Reload field options for the target object (in case it's different from default)
         await this.loadPolicyFields(this.targetObject);
@@ -417,8 +422,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.updateConditionRowsWithFieldMetadata();
         }
         
-        // Sync the whereClause display after parsing
+        // Sync the condition rows to build a whereClause from the parsed rows
         this.syncConditionFromRows();
+        if (originalWhereClause && originalWhereClause.trim() !== '') {
+            this.whereClause = originalWhereClause;
+        }
 
         // Communication type toggles
         this.enableEmail = automationData.enableEmail || false;
@@ -828,30 +836,58 @@ export default class RI_AddAutomationModal extends LightningElement {
                 let dynamicDays = '';
                 let showDynamicDays = false;
                 let actualValue = value;
+                let dateLiteralValue = '';
                 let isLiteral = false;
-                
+
                 if (actualIsDate && value) {
-                    // Check if it's a TODAY_PLUS_N or TODAY_MINUS_N format
+                    // Check for BEFORE_N / AFTER_N format
+                    const beforeMatch = value.match(/^BEFORE_(\d+)$/);
+                    const afterMatch = value.match(/^AFTER_(\d+)$/);
+                    // Backward compatible: TODAY_PLUS_N → AFTER, TODAY_MINUS_N → BEFORE
                     const plusMatch = value.match(/^TODAY_PLUS_(\d+)$/);
                     const minusMatch = value.match(/^TODAY_MINUS_(\d+)$/);
-                    
-                    if (plusMatch) {
+
+                    if (beforeMatch) {
+                        dynamicDays = beforeMatch[1];
+                        dateLiteralValue = 'BEFORE';
+                        actualValue = ''; // Date input stays blank
+                        showDynamicDays = true;
+                        isLiteral = true;
+                    } else if (afterMatch) {
+                        dynamicDays = afterMatch[1];
+                        dateLiteralValue = 'AFTER';
+                        actualValue = ''; // Date input stays blank
+                        showDynamicDays = true;
+                        isLiteral = true;
+                    } else if (plusMatch) {
                         dynamicDays = plusMatch[1];
-                        actualValue = 'TODAY';
+                        dateLiteralValue = 'AFTER';
+                        actualValue = ''; // Date input stays blank
                         showDynamicDays = true;
                         isLiteral = true;
                     } else if (minusMatch) {
-                        dynamicDays = '-' + minusMatch[1];
-                        actualValue = 'TODAY';
+                        dynamicDays = minusMatch[1];
+                        dateLiteralValue = 'BEFORE';
+                        actualValue = ''; // Date input stays blank
                         showDynamicDays = true;
                         isLiteral = true;
-                    } else if (value === 'TODAY' || this.isDateLiteral(value)) {
+                    } else if (value === 'TODAY') {
+                        // Set date input to today's date
+                        const today = new Date();
+                        const yyyy = today.getFullYear();
+                        const mm = String(today.getMonth() + 1).padStart(2, '0');
+                        const dd = String(today.getDate()).padStart(2, '0');
+                        actualValue = `${yyyy}-${mm}-${dd}`;
+                        dateLiteralValue = 'TODAY';
+                        showDynamicDays = false;
+                        isLiteral = true;
+                    } else if (this.isDateLiteral(value)) {
                         actualValue = value;
-                        showDynamicDays = value === 'TODAY'; // Only show dynamic days for TODAY
+                        showDynamicDays = false;
                         isLiteral = true;
                     }
                 }
-                
+
                 const conditionRow = {
                     id: Date.now() + index,
                     field: field,
@@ -863,6 +899,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     isPicklist: isPicklist,
                     picklistValues: picklistValues,
                     isDate: actualIsDate,
+                    dateLiteralValue: dateLiteralValue,
                     dynamicDays: dynamicDays,
                     showDynamicDays: showDynamicDays,
                     isMultiSelect: isMultiSelect,
@@ -1150,6 +1187,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.smsTemplate && this.smsTemplate !== '';
     }
 
+    get closeButtonLabel() {
+        return this.isViewMode ? 'Close' : 'Cancel';
+    }
+
     get saveButtonLabel() {
         if (this.isLoadingAutomationData) {
             return 'Loading...';
@@ -1251,7 +1292,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         // Clear conditions when target object changes
         this.conditionRows = [
-            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dateLiteralValue: '', dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
                 { label: '=', value: '=' },
                 { label: '!=', value: '!=' },
                 { label: 'LIKE', value: 'LIKE' },
@@ -3317,6 +3358,12 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else {
                 copy[idx].value = event.detail.value;
             }
+            // When user manually changes the date input, clear the literal combobox
+            if (copy[idx].isDate) {
+                copy[idx].dateLiteralValue = '';
+                copy[idx].showDynamicDays = false;
+                copy[idx].dynamicDays = '';
+            }
         }
         this.conditionRows = copy;
         this.syncConditionFromRows();
@@ -3327,17 +3374,26 @@ export default class RI_AddAutomationModal extends LightningElement {
         const selectedValue = event.detail.value;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
-        
+
         if (idx !== -1) {
-            copy[idx].value = selectedValue;
-            // Show dynamic days input only when TODAY is selected
-            copy[idx].showDynamicDays = selectedValue === 'TODAY';
-            // Clear dynamic days when not showing
-            if (!copy[idx].showDynamicDays) {
+            copy[idx].dateLiteralValue = selectedValue;
+            if (selectedValue === 'TODAY') {
+                // Set the date input to today's date
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                copy[idx].value = `${yyyy}-${mm}-${dd}`;
+                copy[idx].showDynamicDays = false;
+                copy[idx].dynamicDays = '';
+            } else if (selectedValue === 'BEFORE' || selectedValue === 'AFTER') {
+                // Clear the date input; days input will set the WHERE clause value
+                copy[idx].value = '';
+                copy[idx].showDynamicDays = true;
                 copy[idx].dynamicDays = '';
             }
         }
-        
+
         this.conditionRows = copy;
         this.syncConditionFromRows();
     }
@@ -3347,30 +3403,12 @@ export default class RI_AddAutomationModal extends LightningElement {
         const days = event.detail.value;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
-        
+
         if (idx !== -1) {
+            // Only update dynamicDays — don't touch row.value (date input stays blank)
             copy[idx].dynamicDays = days;
-            
-            // Automatically apply the value when a valid number is entered
-            if (days && !isNaN(days)) {
-                const daysInt = parseInt(days);
-                // Handle both positive and negative values within range
-                if (daysInt >= -3650 && daysInt <= 3650 && daysInt !== 0) {
-                    if (daysInt > 0) {
-                        copy[idx].value = `TODAY_PLUS_${daysInt}`;
-                    } else {
-                        // For negative values, use TODAY_MINUS_ with the absolute value
-                        copy[idx].value = `TODAY_MINUS_${Math.abs(daysInt)}`;
-                    }
-                } else if (daysInt === 0) {
-                    copy[idx].value = 'TODAY';
-                }
-            } else if (!days) {
-                // Clear the value if no days entered
-                copy[idx].value = 'TODAY';
-            }
         }
-        
+
         this.conditionRows = copy;
         this.syncConditionFromRows();
     }
@@ -3807,7 +3845,9 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get dateLiteralOptions() {
         return [
-            { label: 'Today', value: 'TODAY' }
+            { label: 'Today', value: 'TODAY' },
+            { label: 'Before', value: 'BEFORE' },
+            { label: 'After', value: 'AFTER' }
             // { label: 'Yesterday', value: 'YESTERDAY' },
             // { label: 'Tomorrow', value: 'TOMORROW' },
             // { label: 'Last Week', value: 'LAST_WEEK' },
@@ -3873,6 +3913,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         const patterns = [
             /^TODAY_PLUS_\d+$/,       // TODAY_PLUS_5
             /^TODAY_MINUS_\d+$/,      // TODAY_MINUS_5
+            /^BEFORE_\d+$/,           // BEFORE_60
+            /^AFTER_\d+$/,            // AFTER_3
             /^N_DAYS_AGO:\d+$/,
             /^N_WEEKS_AGO:\d+$/,
             /^N_MONTHS_AGO:\d+$/,
@@ -4017,20 +4059,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else if (typeLabel === 'DateTime') {
                 // Handle DateTime values - SOQL DateTime fields are NEVER quoted
                 
-                // First check if we need to reconstruct TODAY_PLUS_N or TODAY_MINUS_N from dynamicDays
-                if (row.value === 'TODAY' && row.dynamicDays) {
-                    const days = parseInt(row.dynamicDays, 10);
-                    if (!isNaN(days) && days !== 0) {
-                        if (days > 0) {
-                            valForSoql = `TODAY_PLUS_${days}`;
-                        } else {
-                            valForSoql = `TODAY_MINUS_${Math.abs(days)}`;
-                        }
+                // Build WHERE value from BEFORE/AFTER + dynamicDays, or keep literal as-is
+                if ((row.dateLiteralValue === 'BEFORE' || row.dateLiteralValue === 'AFTER') && row.dynamicDays) {
+                    const days = Math.abs(parseInt(row.dynamicDays, 10));
+                    if (!isNaN(days) && days > 0) {
+                        valForSoql = `${row.dateLiteralValue}_${days}`;
                     } else {
                         valForSoql = 'TODAY';
                     }
                 } else if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Date literal (TODAY, TODAY_PLUS_5, etc.) - keep as-is, Apex will handle
+                    // Date literal (TODAY, BEFORE_60, AFTER_3, etc.) - keep as-is, Apex will handle
                     valForSoql = valForSoql;
                 } else if (valForSoql && /^\d{4}-\d{2}-\d{2}$/.test(valForSoql)) {
                     // Exact date selected for DateTime field
@@ -4074,20 +4112,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else if (typeLabel === 'Date') {
                 // Handle Date values - same as DateTime for dynamic days
                 
-                // Check if we need to reconstruct TODAY_PLUS_N or TODAY_MINUS_N from dynamicDays
-                if (row.value === 'TODAY' && row.dynamicDays) {
-                    const days = parseInt(row.dynamicDays, 10);
-                    if (!isNaN(days) && days !== 0) {
-                        if (days > 0) {
-                            valForSoql = `TODAY_PLUS_${days}`;
-                        } else {
-                            valForSoql = `TODAY_MINUS_${Math.abs(days)}`;
-                        }
+                // Build WHERE value from BEFORE/AFTER + dynamicDays, or keep literal as-is
+                if ((row.dateLiteralValue === 'BEFORE' || row.dateLiteralValue === 'AFTER') && row.dynamicDays) {
+                    const days = Math.abs(parseInt(row.dynamicDays, 10));
+                    if (!isNaN(days) && days > 0) {
+                        valForSoql = `${row.dateLiteralValue}_${days}`;
                     } else {
                         valForSoql = 'TODAY';
                     }
                 } else if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Date literal - keep as-is
+                    // Date literal (TODAY, BEFORE_60, AFTER_3, etc.) - keep as-is
                     valForSoql = valForSoql;
                 } else {
                     // Regular date value

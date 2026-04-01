@@ -4,6 +4,7 @@ import { refreshApex } from "@salesforce/apex";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
+import { formatDate } from 'c/policyUtils';
 
 export default class Ri_LinkedContactsSummary extends LightningElement {
     @api recordId; // Policy Id
@@ -49,7 +50,10 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
             ...contact,
             emailHref: contact.Email ? `mailto:${contact.Email}` : '',
             phoneHref: contact.Phone ? `tel:${contact.Phone}` : '',
-            contactUrl: `/lightning/r/Contact/${contact.Id}/view`
+            contactUrl: `/lightning/r/Contact/${contact.Id}/view`,
+            hasEmailOrPhone: !!(contact.Email || contact.Phone),
+            showSeparator: !!(contact.Email && contact.Phone),
+            formattedBirthdate: formatDate(contact.Birthdate)
         }));
     }
 
@@ -105,6 +109,11 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
     handleNewContactClick() {
         this.editContactId = null;
         this.showEditModal = true;
+    }
+
+    @api
+    openNewContactModal() {
+        this.handleNewContactClick();
     }
 
     get contactModalLabel() {

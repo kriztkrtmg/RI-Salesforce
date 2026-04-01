@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Precis_Summary_Link__c</fullName>
+    <description>Precis summary URL when Inbound_Lead_Opportunity_Id__c is set; otherwise blank.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    NOT(ISBLANK(Inbound_Lead_Opportunity_Id__c)) &amp;&amp; NOT(ISBLANK($Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c)),
+    $Setup.Renegade_Org_Settings__c.Renegade_Base_URL__c &amp; &quot;/precis/public/api/v1/summaries/fact-transaction/&quot; &amp; Inbound_Lead_Opportunity_Id__c,
+    &quot;&quot;
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Summary Link</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

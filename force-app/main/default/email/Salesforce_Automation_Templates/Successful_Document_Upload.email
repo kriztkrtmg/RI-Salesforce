@@ -1,6 +1,6 @@
 <messaging:emailTemplate subject="Confirmation of Documents Received for Your {!relatedTo.Policy_Type__c} Policy"
     recipientType="Contact" relatedToType="Document_Request__c">
-    <messaging:htmlEmailBody>
+    <messaging:htmlEmailBody >
         <html>
 
         <head>

@@ -6,17 +6,17 @@ export const tagColors = {
 	"Follow-up": { bg: '#fff9c4', text: '#f57f17' },
 	"Late": { bg: '#ffcdd2', text: '#c62828' },
 	"Win-back": { bg: '#bbdefb', text: '#1976d2' },
-	"Recently Sold": { bg: '#d4edda', text: '#155724' }
+	"New": { bg: '#d4edda', text: '#155724' }
 };
 
 export const statusColors = {
-	"Pre-Qualification": { bg: '#e0f7fa', text: '#00796b' },
-	"Quoting": { bg: '#e6f7b2', text: '#7a9a01' },
-	"Submission to Carrier(s)": { bg: '#a1d2fa', text: '#0056b3' },
-	"Proposal": { bg: '#c8f7c5', text: '#218c5a' },
-	"Pending": { bg: '#d0f5e8', text: '#218c5a' },
-	"Not Written (Not Sold)": { bg: '#f8bbd0', text: '#b71c5a' },
-	"New": { bg: '#d1ecf1', text: '#0c5460' }
+	"Pre-Qualification": { bg: '#F9E4D2', text: '#D1412A' },
+	"Quoting": { bg: '#FFF9C4', text: '#F57F17' },
+	"Submission to Carrier(s)": { bg: '#BBDEFB', text: '#1976D2' },
+	"Proposal": { bg: '#E1BEE7', text: '#7B1FA2' },
+	"Pending": { bg: '#C8E6C9', text: '#2E7D32' },
+	"Not Written (Not Sold)": { bg: '#FFB75D', text: '#8B4513' },
+	"New": { bg: '#4CAF50', text: '#FFFFFF' }
 };
 
 export const logInteraction = ({ actionName, policyId = null, sObjectType = 'VRNA__Policy__c', apiPath = 'Policy_Pipeline', numberOfRecords = 0, description = null }) => {
@@ -39,16 +39,16 @@ export const logInteraction = ({ actionName, policyId = null, sObjectType = 'VRN
  * @returns {string} Formatted label in format "Account Name - Coverage Type"
  * @example formatPolicyLabel("John Doe", "Auto") returns "John Doe - Auto"
  */
-export const formatPolicyLabel = (accountName, coverageType) => {
+export const formatPolicyLabel = (coverageType, expirationDate) => {
 	// Handle null/undefined values gracefully
-	const account = accountName || '';
 	const coverage = coverageType || '';
+	const expiration = expirationDate || '';
 
 	// If both values exist, join with " - "
-	if (account && coverage) {
-		return `${account} - ${coverage}`;
+	if (coverage && expiration) {
+		return `${coverage} - ${expiration}`;
 	}
 
 	// If only one value exists, return just that value
-	return account || coverage;
+	return coverage || expiration;
 }

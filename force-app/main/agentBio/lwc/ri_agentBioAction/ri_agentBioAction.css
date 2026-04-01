@@ -1,0 +1,81 @@
+:host {
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 12px;
+}
+
+.bio-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9000;
+}
+
+.bio-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.bio-modal-container {
+    background: #fff;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 28rem;
+    pointer-events: auto;
+}
+
+.bio-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: #f3f2f2;
+    border-bottom: 1px solid #dddbda;
+    border-radius: 0.25rem 0.25rem 0 0;
+}
+
+.bio-modal-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.bio-modal-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bio-modal-close:hover {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 0.25rem;
+}
+
+.bio-modal-content {
+    padding: 1rem;
+}
+
+.bio-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.75rem 1rem;
+    background: #f3f2f2;
+    border-top: 1px solid #dddbda;
+    border-radius: 0 0 0.25rem 0.25rem;
+}

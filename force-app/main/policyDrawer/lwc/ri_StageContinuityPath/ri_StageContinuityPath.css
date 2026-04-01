@@ -1,0 +1,448 @@
+/* Stage Continuity Container */
+.stage-continuity-container {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    gap: 16px;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E6E9F0;
+    border-radius: 8px;
+    position: relative;
+}
+
+/* Progress Container */
+.progress-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: 36px;
+}
+
+/* Progress Step */
+.progress-step {
+    flex: 1;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px 0 30px;
+    background-color: #e0e0e0;
+    color: #333;
+    position: relative;
+    margin-right: 10px;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 11px;
+    cursor: default;
+    white-space: nowrap;
+    z-index: 1;
+    transition: all 0.2s ease;
+}
+
+.progress-step.first-step {
+    padding-left: 20px;
+    border-radius: 5px 0 0 5px;
+}
+
+.progress-step.last-step {
+    border-radius: 0 5px 5px 0;
+    margin-right: 0;
+}
+
+/* Right arrowhead */
+.progress-step::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 0;
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+    border-left: 10px solid #e0e0e0;
+    z-index: 1;
+}
+
+/* Remove right arrow for last step */
+.progress-step.last-step::after {
+    display: none;
+}
+
+/* Left arrowhead to cover previous step */
+.progress-step::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+    border-left: 10px solid #FFFFFF;
+    z-index: 2;
+}
+
+.progress-step.first-step::before {
+    display: none;
+}
+
+/* ACTIVE STEP */
+.progress-step.active {
+    background-color: #bee6fb;
+    color: #222b42;
+    font-weight: 600;
+    z-index: 3;
+    cursor: default;
+}
+
+/* Active step right arrow */
+.progress-step.active::after {
+    border-left-color: #bee6fb;
+    z-index: 3;
+}
+
+/* Active step left arrow (overlaps previous) */
+.progress-step.active::before {
+    z-index: 3;
+}
+
+/* CLICKABLE STEP */
+.progress-step.clickable {
+    cursor: pointer;
+}
+
+.progress-step.clickable:hover {
+    filter: brightness(0.88);
+    transform: translateY(-1px);
+}
+
+/* NEW: Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 8px;
+}
+
+/* Stage Details */
+.stage-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+}
+
+.stage-title {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 22px;
+    color: #000000;
+}
+
+.stage-duration {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.clock-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: #000000;
+}
+
+.stage-duration span {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
+}
+
+/* ========================================
+   CUSTOM MODAL — Move Stage
+   ======================================== */
+
+/* Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* Wrapper (close button + card) */
+.modal-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 480px;
+}
+
+/* Close Button */
+.modal-close-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.modal-close-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease;
+}
+
+.modal-close-btn:hover {
+    background: #F3F3F3;
+}
+
+/* Modal Card */
+.modal-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0px -1px 1.7px rgba(0, 0, 0, 0.026),
+                0px 5.7px 5.9px rgba(0, 0, 0, 0.07),
+                0px 0px 5.9px rgba(0, 0, 0, 0.07);
+    overflow: hidden;
+}
+
+/* Header */
+.modal-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    height: 60px;
+    box-sizing: border-box;
+}
+
+.modal-title {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 28px;
+    text-align: center;
+    color: #03234D;
+    margin: 0;
+    width: 100%;
+}
+
+/* Body */
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 21px;
+}
+
+/* Gray icon area */
+.modal-icon-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px 30px;
+    width: 100%;
+    box-sizing: border-box;
+    background: #F3F3F3;
+    border-radius: 8px;
+}
+
+/* White inner transition card */
+.stage-transition-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 20px;
+    background: #FFFFFF;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.stage-transition-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.stage-label-block {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.stage-label-small {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #5A5F70;
+}
+
+.stage-label-bold {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #232A40;
+}
+
+/* Arrow line between stages */
+.stage-arrow-line {
+    flex: 1;
+    height: 0;
+    border-top: 1px solid #232A40;
+    min-width: 40px;
+    position: relative;
+}
+
+.stage-arrow-line::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 8px solid #232A40;
+}
+
+/* Confirmation text */
+.modal-confirm-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.modal-confirm-title {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 590;
+    font-size: 20px;
+    line-height: 28px;
+    text-align: center;
+    color: #181818;
+    margin: 0;
+    width: 100%;
+}
+
+.modal-confirm-subtitle {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 22px;
+    text-align: center;
+    color: #757575;
+    margin: 0;
+    width: 100%;
+}
+
+/* Footer */
+.modal-footer {
+    display: flex;
+    align-items: center;
+    padding: 16px 12px;
+    border-top: 1px solid #C9C9C9;
+    box-sizing: border-box;
+}
+
+.modal-footer-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+/* Outline button (Don't Save) */
+.modal-btn-outline {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    height: 32px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.modal-btn-outline:hover {
+    background: #F3F3F3;
+}
+
+.modal-btn-label {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #232A40;
+}
+
+/* Brand button (Save Information) */
+.modal-btn-brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    height: 32px;
+    background: #232A40;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.modal-btn-brand:hover {
+    background: #1a1f30;
+}
+
+.modal-btn-label-white {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    text-align: center;
+    color: #FFFFFF;
+}

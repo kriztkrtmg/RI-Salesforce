@@ -1,5 +1,5 @@
 import { LightningElement, wire, track, api } from 'lwc';
-import { getObjectInfo} from 'lightning/uiObjectInfoApi';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import generateJWT from '@salesforce/apex/RI_DocuSealTemplatePDFController.generateJWT';
@@ -9,7 +9,9 @@ import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSyn
 import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
 import getEnvironmentName from "@salesforce/apex/RI_EnvironmentUtils.getEnvironmentName";
 import getDocumentMapperForCustomer from '@salesforce/apex/RI_DocumentMapperController.getDocumentMapperForCustomer';
+import getGenCode from '@salesforce/apex/RI_VDocAPIService.getGenCode';
 import ESIGN_SUBMISSION_OBJECT from '@salesforce/schema/ESign_Submission__c';
+import DOCUMENT_TYPE_FIELD from '@salesforce/schema/ESign_Submission__c.Document_Type__c';
 
 import POLICY_NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
 import POLICY_ACCOUNT_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Account__r.VRNA__Email__c";
@@ -35,7 +37,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track documentUrl;
     @track templateId;
     @track isLoading = false;
-    @track documentType = 'NA';
+    @track documentType = 'NA'; // Stores the code (VDocs_GenCode__c)
+    @track documentTypeLabel = ''; // Stores the label (Document_Label__c)
     @track selectedDocumentType;
     @track error;
     @track jwtToken;
@@ -122,44 +125,75 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         }
     }
 
-    // Get document mappers for e-sign document types
-    @wire(getDocumentMapperForCustomer, {
-        sObjectType: '$objectApiName',
-        departmentType: '$departmentType',
-        policyType: '$policyType'
-    })
-    wiredDocumentMappers({ error, data }) {
-        if (data) {
-            // Filter to only include document mappers where Esign_Requested__c = true
-            const esignMappers = data.filter(mapper => mapper.Esign_Requested__c === true);
-            
-            // Create options for the combobox - using VDocs_GenCode__c as value
-            this.documentTypeOptions = esignMappers.map(mapper => ({
-                label: mapper.Document_Label__c,
-                value: mapper.VDocs_GenCode__c
-            }));
+    // Get document types from VDocs GenCodes
+    @wire(getGenCode)
+    wiredGenCodes({ error, data }) {
+        if (data && data.codes) {
+            // Map GenCodes to combobox options (code as value, description as label)
+            this.documentTypeOptions = Object.keys(data.codes)
+                .map(code => ({
+                    label: data.codes[code],
+                    value: code
+                }))
+                .sort((a, b) => a.label.localeCompare(b.label)); // Sort alphabetically by label
 
             // If preselected document type is provided, set it
-            // preselectedDocumentType could be either Document_Label__c or VDocs_GenCode__c
             if (this.preselectedDocumentType && this.documentTypeOptions.length > 0) {
-                // First try to match by value (GenCode)
-                let preselectedOption = this.documentTypeOptions.find(opt => opt.value === this.preselectedDocumentType);
-                
-                // If not found, try to match by label (Document_Label__c)
-                if (!preselectedOption) {
-                    preselectedOption = this.documentTypeOptions.find(opt => opt.label === this.preselectedDocumentType);
-                }
+                const preselectedOption = this.documentTypeOptions.find(opt => 
+                    opt.value === this.preselectedDocumentType || opt.label === this.preselectedDocumentType
+                );
                 
                 if (preselectedOption) {
-                    this.selectedDocumentType = preselectedOption.value; // Use GenCode as value
-                    this.documentType = preselectedOption.value; // Use GenCode for documentType
+                    this.selectedDocumentType = preselectedOption.value;
+                    this.documentType = preselectedOption.value;
+                    this.documentTypeLabel = preselectedOption.label; // Store the label
                 }
             }
         } else if (error) {
-            console.error('Error fetching document mappers:', error);
+            console.error('Error fetching GenCodes:', error);
             this.error = error;
         }
     }
+
+    // Get document mappers for e-sign document types
+    // @wire(getDocumentMapperForCustomer, {
+    //     sObjectType: '$objectApiName',
+    //     departmentType: '$departmentType',
+    //     policyType: '$policyType'
+    // })
+    // wiredDocumentMappers({ error, data }) {
+    //     if (data) {
+    //         // Filter to only include document mappers where Esign_Requested__c = true
+    //         const esignMappers = data.filter(mapper => mapper.Esign_Requested__c === true);
+            
+    //         // Create options for the combobox - using VDocs_GenCode__c as value
+    //         this.documentTypeOptions = esignMappers.map(mapper => ({
+    //             label: mapper.Document_Label__c,
+    //             value: mapper.VDocs_GenCode__c
+    //         }));
+
+    //         // If preselected document type is provided, set it
+    //         // preselectedDocumentType could be either Document_Label__c or VDocs_GenCode__c
+    //         if (this.preselectedDocumentType && this.documentTypeOptions.length > 0) {
+    //             // First try to match by value (GenCode)
+    //             let preselectedOption = this.documentTypeOptions.find(opt => opt.value === this.preselectedDocumentType);
+                
+    //             // If not found, try to match by label (Document_Label__c)
+    //             if (!preselectedOption) {
+    //                 preselectedOption = this.documentTypeOptions.find(opt => opt.label === this.preselectedDocumentType);
+    //             }
+                
+    //             if (preselectedOption) {
+    //                 this.selectedDocumentType = preselectedOption.value; // Use GenCode as value
+    //                 this.documentType = preselectedOption.value; // Use GenCode for documentType
+    //                 this.documentTypeLabel = preselectedOption.label; // Store the label
+    //             }
+    //         }
+    //     } else if (error) {
+    //         console.error('Error fetching document mappers:', error);
+    //         this.error = error;
+    //     }
+    // }
 
     // Handle preselected document type
     connectedCallback() {
@@ -181,6 +215,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             if (preselectedOption && this.selectedDocumentType !== preselectedOption.value) {
                 this.selectedDocumentType = preselectedOption.value;
                 this.documentType = preselectedOption.value;
+                this.documentTypeLabel = preselectedOption.label;
             }
         }
     }
@@ -199,10 +234,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
         const reader = new FileReader();
         reader.onload = () => {
+            // Use label for display, fall back to GenCode if label not available
+            const docTypeForTemplate = this.documentType === 'Multiple' 
+                ? file.name.split('.')[0] 
+                : (this.documentTypeLabel || this.documentType);
             this.uploadFileToAPI(
                 this.recordId,
                 this.signerName,
-                (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType),
+                docTypeForTemplate,
                 file);
         };
         reader.onerror = () => {
@@ -217,8 +256,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         if (this.disableDocumentTypeSelection) {
             return;
         }
-        this.documentType = event.detail.value;
         this.selectedDocumentType = event.detail.value;
+        this.documentType = event.detail.value;
+        
+        // Find and store the label for the selected document type
+        const selectedOption = this.documentTypeOptions.find(opt => opt.value === event.detail.value);
+        if (selectedOption) {
+            this.documentTypeLabel = selectedOption.label;
+        }
     }
 
     handleSignerEmailChange(event){
@@ -332,10 +377,15 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
         const builder = document.createElement('docuseal-builder');
         builder.setAttribute('data-token', this.jwtToken);
-        builder.setAttribute('data-with-sign-yourself-button', false);
+        builder.setAttribute('data-with-sign-yourself-button', 'false');
         builder.setAttribute('data-submitters', recipients);
         builder.setAttribute('data-email', this.signerEmail);
-        builder.setAttribute('data-with-upload-button', this.documentType === 'Multiple');
+        
+        // Enable upload button for Multiple document type (case-insensitive check)
+        const withUploadButton = this.documentType && this.documentType.toLowerCase() === 'multiple';
+        console.log('@@Setting data-with-upload-button:', withUploadButton, 'documentType:', this.documentType);
+        builder.setAttribute('data-with-upload-button', withUploadButton ? 'true' : 'false');
+        
         if (subject != '')
             builder.setAttribute('data-email-subject', subject);
         if (body != '')
@@ -358,10 +408,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     getEmailSubject(){
         try{
-            const subject =  this.signerName + ', ' +
-                this.currentUserName +
+            const docTypeDisplay = this.documentTypeLabel || this.documentType;
+            const subject = this.currentUserName +
                 ' has sent you a ' +
-                this.documentType +
+                docTypeDisplay +
                 ' for signing';
             return subject;
         }
@@ -373,10 +423,11 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     getEmailBody(){
         try{
+            const docTypeDisplay = this.documentTypeLabel || this.documentType;
             const body =
                 'Hi {{submitter.first_name}},\n\n'+
                 'You have been invited to sign the ' +
-                this.documentType + ' by '+
+                docTypeDisplay + ' by '+
                 this.currentUserName.split(' ')[0] +
                 ', your insurance agent at {{account.name}}.\n\n' +
                 `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}). \n\n` +
@@ -407,7 +458,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 submissionId:   submissionDetails.id,
                 templateName:   submissionDetails.template.name,
                 externalId:     this.recordId,
-                documentType:   this.documentType,
+                documentType:   this.documentTypeLabel || this.documentType,
                 submitters:     JSON.stringify(submissionDetails.submitters)}
             );
             if (result) console.log('@@Submission logged successfully');
@@ -429,6 +480,22 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             const submissionId = details.id || details.submission_id || details.submissionId;
             console.log('@@Extracted submission ID:', submissionId, 'from details:', JSON.stringify(details));
             
+            // For Multiple document type, extract template information if available
+            // DocuSeal may include template array with names when multiple documents are uploaded
+            let templateNames = [];
+            if (this.documentType === 'Multiple' && details.template) {
+                // If template has a name, it might be a single template
+                if (details.template.name) {
+                    templateNames.push(details.template.name);
+                }
+                // Check if there are multiple templates in the details
+                if (details.templates && Array.isArray(details.templates)) {
+                    templateNames = details.templates.map(t => t.name);
+                }
+            }
+            
+            console.log('@@Template names for Multiple:', templateNames);
+            
             // Don't show toast here - parent will show a single message after all processes complete
             // this.logSubmission(details);
             
@@ -439,8 +506,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 composed: true,
                 detail: {
                     success: true,
-                    documentType: this.documentType,
+                    documentType: this.documentType, // Keep code in event
+                    documentTypeLabel: this.documentTypeLabel, // Include label in event
                     submissionId: submissionId,
+                    templateNames: templateNames.length > 0 ? templateNames : null, // Pass template names for Multiple
                     recipientEmail: details.submitters && details.submitters[0] ? details.submitters[0].email : null
                 }
             });
@@ -490,7 +559,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         this.isModalOpen = false;
         this.jwtToken = null;
         this.hasScriptLoaded = false; // Reset script load status
-        this.documentType = '';
+        this.documentType = 'NA';
+        this.documentTypeLabel = '';
         this.selectedDocumentType = '';
         // Reset the file input
         const fileInput = this.template.querySelector('lightning-input[type="file"]');

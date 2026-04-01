@@ -1,0 +1,43 @@
+<template>
+    <div class="widget-container">
+        <!-- Tabs for Active/Cancelled -->
+        <div class="tabs-container">
+                <div class={activeTabClass} onclick={handleActiveTabClick}>
+                    <span class="tab-label">Active</span>
+                    <span class="tab-count">{activeCount}</span>
+                </div>
+                <div class={cancelledTabClass} onclick={handleCancelledTabClick}>
+                    <span class="tab-label">Cancelled</span>
+                    <span class="tab-count">{cancelledCount}</span>
+                </div>
+            </div>
+
+            <div class={cardBodyClass}>
+            <template if:true={hasPolicies}>
+                <template for:each={displayedPolicies} for:item="policy">
+                    <div key={policy.id} class="policy-item">
+                        <div class="policy-name policy-name-link" data-policy-id={policy.id} onclick={handlePolicyTypeClick}>
+                            {policy.displayPolicyType}
+                        </div>
+                        <div class="policy-meta-row">
+                            <span class="status-tag" style={policy.statusTagStyle}>
+                                <span class="status-tag-text">{policy.statusTag.label}</span>
+                            </span>
+                            <span class="date-text">{policy.dateText}</span>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        <template if:false={hasPolicies}>
+            <div class="empty-state">{emptyStateMessage}</div>
+        </template>
+        </div>
+
+        <template if:true={hasMoreItems}>
+            <footer class="slds-card__footer" onclick={handleViewMoreClick}>
+                <span class="view-more">{viewMoreText}</span>
+            </footer>
+        </template>
+    </div>
+</template>
+

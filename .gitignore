@@ -8,6 +8,8 @@
 .localdevserver/
 deploy-options.json
 .vim-force.com/
+.history/
+.claude/
 
 # LWC VSCode autocomplete
 **/lwc/jsconfig.json
@@ -55,6 +57,7 @@ package-lock.json
 .husky
 
 #PMD
+.pmdcache
 pmd_output.csv
 pmd-bin-6.36.0
 pmd-bin-6.36.0.zip

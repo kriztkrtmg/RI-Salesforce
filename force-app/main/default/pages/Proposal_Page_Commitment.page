@@ -424,38 +424,45 @@
               </div>
             </div>
           </div>
-          <div class="agent-bio">
-            <em> I'm {!JSENCODE(user.Name)}, and I'm dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I'm here to make the process simple and stress-free. </em>
-          </div>
-          <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
-            <table class="agent-table">
-              <tbody>
-                <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
-                  <tr>
-                    <td style="font-weight: bold"> Approach </td>
-                    <td class="replace-newline"> {!JSENCODE(user.Approach__c)} </td>
-                  </tr>
-                </apex:outputPanel>
-                <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
-                  <tr>
-                    <td style="font-weight: bold"> Qualification </td>
-                    <td class="replace-newline"> {!JSENCODE(user.Certifications__c)}</td>
-                  </tr>
-                </apex:outputPanel>
-                <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
-                  <tr>
-                    <td style="font-weight: bold"> Community Involvement </td>
-                    <td class="replace-newline"> {!JSENCODE(user.Community_Involvement__c)} </td>
-                  </tr>
-                </apex:outputPanel>
-                <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__c))}">
-                  <tr>
-                    <td style="font-weight: bold"> Expertise</td>
-                    <td class="replace-newline">{!JSENCODE(user.Expertise__c)}</td>
-                  </tr>
-                </apex:outputPanel>
-              </tbody>
-            </table>
+          <apex:outputPanel rendered="{!NOT(ISNULL(user.Agent_Bio__c))}">
+            <div class="agent-bio">
+              <apex:outputText value="{!user.Agent_Bio__c}" escape="false"/>
+            </div>
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!ISNULL(user.Agent_Bio__c)}">
+            <div class="agent-bio">
+              <em> I'm {!JSENCODE(user.Name)}, and I'm dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I'm here to make the process simple and stress-free. </em>
+            </div>
+            <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
+              <table class="agent-table">
+                <tbody>
+                  <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
+                    <tr>
+                      <td style="font-weight: bold"> Approach </td>
+                      <td class="replace-newline"> {!JSENCODE(user.Approach__c)} </td>
+                    </tr>
+                  </apex:outputPanel>
+                  <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
+                    <tr>
+                      <td style="font-weight: bold"> Qualification </td>
+                      <td class="replace-newline"> {!JSENCODE(user.Certifications__c)}</td>
+                    </tr>
+                  </apex:outputPanel>
+                  <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
+                    <tr>
+                      <td style="font-weight: bold"> Community Involvement </td>
+                      <td class="replace-newline"> {!JSENCODE(user.Community_Involvement__c)} </td>
+                    </tr>
+                  </apex:outputPanel>
+                  <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__c))}">
+                    <tr>
+                      <td style="font-weight: bold"> Expertise</td>
+                      <td class="replace-newline">{!JSENCODE(user.Expertise__c)}</td>
+                    </tr>
+                  </apex:outputPanel>
+                </tbody>
+              </table>
+            </apex:outputPanel>
           </apex:outputPanel>
         </div>
       </div>

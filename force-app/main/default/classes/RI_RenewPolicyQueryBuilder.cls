@@ -6,7 +6,8 @@ public class RI_RenewPolicyQueryBuilder {
         'Not Written (Not Sold)',
         'Non-Renewed',
         'Cancelled',
-        'Flat Cancelled'
+        'Flat Cancelled',
+        'Pending Cancellation'
     };
 
     /**
@@ -80,8 +81,8 @@ public class RI_RenewPolicyQueryBuilder {
      */
     private String buildDepartmentCondition() {
         return '(' +
-            '(VRNA__Department__c IN (\'Personal\', \'Benefits\') AND VRNA__Days_Until_Expired__c <= 90) ' +
-            'OR (VRNA__Department__c IN (\'Commercial\', \'Trucking\') AND VRNA__Days_Until_Expired__c <= 120)' +
+            '(VRNA__Department__c IN (\'Personal\', \'Benefits\') AND VRNA__Days_Until_Expired__c <= 25) ' +
+            'OR (VRNA__Department__c IN (\'Commercial\', \'Trucking\') AND VRNA__Days_Until_Expired__c <= 60)' +
             ')';
     }
 
@@ -107,7 +108,6 @@ public class RI_RenewPolicyQueryBuilder {
      */
     private List<String> getRequiredFields() {
         return new List<String>{
-            'AOR_Date__c',
             'Customer_Service_Representative__c',
             'Billed_Via_Broker__c',
             'Bookroll_Policy__c',
@@ -129,22 +129,17 @@ public class RI_RenewPolicyQueryBuilder {
             'VRNA__Agency_Business_Type__c',
             'VRNA__Agency_Code__c',
             'VRNA__Agency_Percent__c',
-            'VRNA__Annualized_Commission__c',
-            'VRNA__Annualized_Premium__c',
             'VRNA__Billing_Company__c',
             'VRNA__Billing_Frequency__c',
             'VRNA__Billing_Type__c',
             'VRNA__Branch__c',
             'VRNA__Broker__c',
-            'VRNA__Broker_Commission_Basis__c',
-            'VRNA__Broker_Commission_Percent__c',
             'VRNA__Business_Phone__c',
             'VRNA__Carrier_Business_Type__c',
             'VRNA__City__c',
             'VRNA__Commission_Basis__c',
             'VRNA__Country_Insured__c',
             'VRNA__Date_First_Written__c',
-            'VRNA__Date_Sold__c',
             'VRNA__Default_Agency_Commission__c',
             'VRNA__Department__c',
             'VRNA__Effective_Date__c',
@@ -174,7 +169,11 @@ public class RI_RenewPolicyQueryBuilder {
             'VRNA__Sub_Producer_2__c',
             'VRNA__Superseded_By__c',
             'Parent_Child_Relation_Id__c',
-            'VRNA__Days_Until_Expired__c'
+            'VRNA__Days_Until_Expired__c',
+            'VRNA__Initial_Premium_Amount__c',
+            'UW_Contact__c',
+            'Detailed_Operation_Descriptions__c',
+            'VRNA__NAICS_Code__c'
         };
     }
 

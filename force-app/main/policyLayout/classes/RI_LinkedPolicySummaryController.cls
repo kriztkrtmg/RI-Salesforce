@@ -8,8 +8,96 @@
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
  **/
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity, PMD.TooManyFields')
 public with sharing class RI_LinkedPolicySummaryController {
+    /**
+     * @description : Retrieves raw policy records for the given account (no processing).
+     *                All categorization, status setting, and sorting is done in JavaScript.
+     * @param accountId The Id of the account.
+     * @param filterForQuickCreate When true, filters to only Prospective/Remarket record types excluding Not Written
+     * @return List<VRNA__Policy__c> - Raw list of policy records
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<VRNA__Policy__c> getRawPolicies(Id accountId, Boolean filterForQuickCreate) {
+        if (accountId == null) {
+            return new List<VRNA__Policy__c>();
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient permissions to access Policy records.');
+        }
+        try {
+            if (filterForQuickCreate == true) {
+                return [
+                    SELECT
+                        Id,
+                        Name,
+                        VRNA__Policy_Type__c,
+                        VRNA__Status__c,
+                        VRNA__Expiration_Date__c,
+                        VRNA__Effective_Date__c,
+                        VRNA__Cancellation_Date__c,
+                        VRNA__Package_Type__c,
+                        VRNA__Target_Premium__c,
+                        VRNA__Initial_Premium_Amount__c,
+                        VRNA__Current_Annual_Premium__c,
+                        CCV_Policy__c,
+                        Cross_Sell_Source__c,
+                        Cross_Sell__c,
+                        Creation_Source__c,
+                        VRNA__Superseded_By__c,
+                        VRNA__Superseded_By__r.RecordType.DeveloperName,
+                        Risk_Address__Street__s,
+                        RecordType.DeveloperName,
+                        VRNA__Department__c,
+                        VRNA__Policy_Issuing_State_picklist__c,
+                        Active_Policy__c,
+                        Policy_Identifier_Tag__c
+                    FROM VRNA__Policy__c
+                    WHERE
+                        VRNA__Account__c = :accountId
+                        AND CCV_Policy__c = FALSE
+                        AND VRNA__Package_Type__c != 'Package LOB'
+                        AND (RecordType.DeveloperName LIKE '%Prospective%'
+                        OR RecordType.DeveloperName LIKE '%Remarket%')
+                        AND (NOT RecordType.DeveloperName LIKE '%LOB%')
+                        AND VRNA__Status__c != 'Not Written (Not Sold)'
+                    ORDER BY VRNA__Expiration_Date__c DESC NULLS LAST, VRNA__Effective_Date__c DESC NULLS LAST
+                ];
+            }
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    VRNA__Policy_Type__c,
+                    VRNA__Status__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Cancellation_Date__c,
+                    VRNA__Package_Type__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Initial_Premium_Amount__c,
+                    VRNA__Current_Annual_Premium__c,
+                    CCV_Policy__c,
+                    Cross_Sell_Source__c,
+                    Cross_Sell__c,
+                    Creation_Source__c,
+                    VRNA__Superseded_By__c,
+                    VRNA__Superseded_By__r.RecordType.DeveloperName,
+                    Risk_Address__Street__s,
+                    RecordType.DeveloperName,
+                    VRNA__Department__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    Active_Policy__c,
+                    Policy_Identifier_Tag__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'
+                ORDER BY VRNA__Expiration_Date__c DESC NULLS LAST, VRNA__Effective_Date__c DESC NULLS LAST
+            ];
+        } catch (Exception e) {
+            throw new AuraHandledException('Error retrieving policies: ' + e.getMessage());
+        }
+    }
+
     /**
      * @description : Retrieves all policies for the given account, ordered by
      *                Policy / Coverage Type and expiration date (descending).
@@ -37,7 +125,8 @@ public with sharing class RI_LinkedPolicySummaryController {
                     VRNA__Expiration_Date__c,
                     VRNA__Target_Premium__c,
                     VRNA__Initial_Premium_Amount__c,
-                    VRNA__Current_Annual_Premium__c
+                    VRNA__Current_Annual_Premium__c,
+                    Cross_Sell__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId AND CCV_Policy__c = FALSE AND VRNA__Package_Type__c != 'Package LOB'
                 ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
@@ -100,6 +189,8 @@ public with sharing class RI_LinkedPolicySummaryController {
         public Integer changeRequestCount;
         @AuraEnabled
         public Integer openTasksCount;
+        @AuraEnabled
+        public Boolean crossSell;
 
         /**
          * @description : Constructor for the PolicyDisplay class.
@@ -138,6 +229,7 @@ public with sharing class RI_LinkedPolicySummaryController {
             this.claimCount = claimCounts.containsKey(policy.Id) ? claimCounts.get(policy.Id) : 0;
             this.changeRequestCount = changeReqCounts.containsKey(policy.Id) ? changeReqCounts.get(policy.Id) : 0;
             this.openTasksCount = openTasksCounts.containsKey(policy.Id) ? openTasksCounts.get(policy.Id) : 0;
+            this.crossSell = policy.Cross_Sell__c != null ? policy.Cross_Sell__c : false;
         }
     }
 

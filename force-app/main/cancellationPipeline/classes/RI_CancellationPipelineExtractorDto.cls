@@ -2,7 +2,7 @@
  * @description       : Data Transfer Object for Cancellation Pipeline Extractor parameters
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 09-16-2025
+ * @last modified on  : 02-18-2026
  * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.ExcessivePublicCount')
@@ -86,6 +86,18 @@ public class RI_CancellationPipelineExtractorDto {
     public String cancellationDateToFilter { get; set; }
 
     /**
+     * @description Start date for notice received date range filter
+     */
+    @AuraEnabled
+    public String noticeReceivedDateFromFilter { get; set; }
+
+    /**
+     * @description End date for notice received date range filter
+     */
+    @AuraEnabled
+    public String noticeReceivedDateToFilter { get; set; }
+
+    /**
      * @description Field to sort by (e.g., 'Name', 'VRNA__Cancellation_Date__c', 'VRNA__Effective_Date__c')
      */
     @AuraEnabled
@@ -114,6 +126,24 @@ public class RI_CancellationPipelineExtractorDto {
      */
     @AuraEnabled
     public List<CSRFilter> csrFilter { get; set; }
+
+    /**
+     * @description Due bucket filter values for follow-up date filtering (e.g., 'today', 'overdue', 'future')
+     */
+    @AuraEnabled
+    public List<String> dueBucketFilter { get; set; }
+
+    /**
+     * @description Start date for follow-up date range filter (Cancellation_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateFromFilter { get; set; }
+
+    /**
+     * @description End date for follow-up date range filter (Cancellation_Policy_Follow_Up_Date__c)
+     */
+    @AuraEnabled
+    public String followUpDateToFilter { get; set; }
 
     /**
      * @description Inner class to represent billing company filter data
@@ -231,5 +261,6 @@ public class RI_CancellationPipelineExtractorDto {
         this.branchFilter = new List<BranchFilter>();
         this.departmentFilter = new List<DepartmentFilter>();
         this.csrFilter = new List<CSRFilter>();
+        this.dueBucketFilter = new List<String>();
     }
 }

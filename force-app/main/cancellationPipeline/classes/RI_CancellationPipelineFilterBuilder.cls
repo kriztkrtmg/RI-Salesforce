@@ -2,9 +2,10 @@
  * @description       : Utility class for building filter conditions for Cancellation Pipeline queries
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 09-17-2025
+ * @last modified on  : 02-18-2026
  * @last modified by  : Ranjan Koirala
  **/
+@SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity')
 public class RI_CancellationPipelineFilterBuilder {
     /**
      * @description Builds all filter conditions from the DTO parameters
@@ -40,6 +41,15 @@ public class RI_CancellationPipelineFilterBuilder {
 
         // Add cancellation date range filter
         addCancellationDateRangeCondition(params, conditions);
+
+        // Add notice received date range filter
+        addNoticeReceivedDateRangeCondition(params, conditions);
+
+        // Add due bucket filter (follow-up date buckets)
+        addDueBucketCondition(params.dueBucketFilter, conditions);
+
+        // Add follow-up date range filter
+        addFollowUpDateConditions(params, conditions);
 
         return conditions;
     }
@@ -199,7 +209,9 @@ public class RI_CancellationPipelineFilterBuilder {
             if (String.isNotBlank(params.cancellationDateFromFilter)) {
                 try {
                     Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
-                    conditions.add('VRNA__Cancellation_Date__c >= ' + String.valueOf(cancellationDateFrom));
+                    // Format date for SOQL: YYYY-MM-DD
+                    String formattedDate = formatDateForSOQL(cancellationDateFrom);
+                    conditions.add('VRNA__Cancellation_Date__c >= ' + formattedDate);
                 } catch (TypeException e) {
                     // Skip invalid date format - log error but don't break the query
                     Logger.error('Invalid cancellation date from filter: ' + params.cancellationDateFromFilter);
@@ -209,7 +221,9 @@ public class RI_CancellationPipelineFilterBuilder {
             if (String.isNotBlank(params.cancellationDateToFilter)) {
                 try {
                     Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
-                    conditions.add('VRNA__Cancellation_Date__c <= ' + String.valueOf(cancellationDateTo));
+                    // Format date for SOQL: YYYY-MM-DD
+                    String formattedDate = formatDateForSOQL(cancellationDateTo);
+                    conditions.add('VRNA__Cancellation_Date__c <= ' + formattedDate);
                 } catch (TypeException e) {
                     // Skip invalid date format - log error but don't break the query
                     Logger.error('Invalid cancellation date to filter: ' + params.cancellationDateToFilter);
@@ -217,5 +231,104 @@ public class RI_CancellationPipelineFilterBuilder {
                 }
             }
         }
+    }
+
+    /**
+     * @description Adds notice received date range filter condition
+     * @param params RI_CancellationPipelineExtractorDto containing date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addNoticeReceivedDateRangeCondition(
+        RI_CancellationPipelineExtractorDto params,
+        List<String> conditions
+    ) {
+        if (
+            String.isNotBlank(params.noticeReceivedDateFromFilter) ||
+            String.isNotBlank(params.noticeReceivedDateToFilter)
+        ) {
+            if (String.isNotBlank(params.noticeReceivedDateFromFilter)) {
+                try {
+                    Date noticeFrom = Date.valueOf(params.noticeReceivedDateFromFilter);
+                    String formattedDate = formatDateForSOQL(noticeFrom);
+                    conditions.add('Cancellation_Notice_Received_Date__c >= ' + formattedDate);
+                } catch (TypeException e) {
+                    Logger.error('Invalid notice received date from filter: ' + params.noticeReceivedDateFromFilter);
+                    Logger.saveLog();
+                }
+            }
+            if (String.isNotBlank(params.noticeReceivedDateToFilter)) {
+                try {
+                    Date noticeTo = Date.valueOf(params.noticeReceivedDateToFilter);
+                    String formattedDate = formatDateForSOQL(noticeTo);
+                    conditions.add('Cancellation_Notice_Received_Date__c <= ' + formattedDate);
+                } catch (TypeException e) {
+                    Logger.error('Invalid notice received date to filter: ' + params.noticeReceivedDateToFilter);
+                    Logger.saveLog();
+                }
+            }
+        }
+    }
+
+    /**
+     * @description Adds due bucket filter condition based on follow-up date buckets
+     * @param dueBuckets List of selected bucket values ('today', 'overdue', 'future')
+     * @param conditions List to add the condition to
+     */
+    private static void addDueBucketCondition(List<String> dueBuckets, List<String> conditions) {
+        if (dueBuckets == null || dueBuckets.isEmpty()) {
+            return;
+        }
+        List<String> orParts = new List<String>();
+        for (String bucket : dueBuckets) {
+            if (bucket == 'today') {
+                orParts.add('Cancellation_Policy_Follow_Up_Date__c = TODAY');
+            } else if (bucket == 'overdue') {
+                orParts.add('Cancellation_Policy_Follow_Up_Date__c < TODAY');
+            } else if (bucket == 'future') {
+                orParts.add('Cancellation_Policy_Follow_Up_Date__c > TODAY');
+            }
+        }
+        if (!orParts.isEmpty()) {
+            conditions.add('(' + String.join(orParts, ' OR ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds follow-up date range filter conditions against Cancellation_Policy_Follow_Up_Date__c
+     * @param params RI_CancellationPipelineExtractorDto containing follow-up date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addFollowUpDateConditions(RI_CancellationPipelineExtractorDto params, List<String> conditions) {
+        if (String.isNotBlank(params.followUpDateFromFilter)) {
+            try {
+                Date dateFrom = Date.valueOf(params.followUpDateFromFilter);
+                conditions.add('Cancellation_Policy_Follow_Up_Date__c >= ' + formatDateForSOQL(dateFrom));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date from filter: ' + params.followUpDateFromFilter);
+                Logger.saveLog();
+            }
+        }
+        if (String.isNotBlank(params.followUpDateToFilter)) {
+            try {
+                Date dateTo = Date.valueOf(params.followUpDateToFilter);
+                conditions.add('Cancellation_Policy_Follow_Up_Date__c <= ' + formatDateForSOQL(dateTo));
+            } catch (TypeException e) {
+                Logger.error('Invalid follow-up date to filter: ' + params.followUpDateToFilter);
+                Logger.saveLog();
+            }
+        }
+    }
+
+    /**
+     * @description Formats a Date value into a string literal for use in dynamic SOQL queries
+     * @param dt Date The date value to format
+     * @return String The formatted date literal in YYYY-MM-DD format
+     */
+    private static String formatDateForSOQL(Date dt) {
+        if (dt == null) {
+            return '';
+        }
+        // String.valueOf() on Date formats as YYYY-MM-DD which is correct for SOQL
+        return String.valueOf(dt);
     }
 }

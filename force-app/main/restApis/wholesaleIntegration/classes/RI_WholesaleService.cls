@@ -2,8 +2,8 @@
  * @description       : Wholesale service for handling submissions.
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 12-23-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 03-26-2026
+ * @last modified by  : Ranjan Koirala
  **/
 public without sharing class RI_WholesaleService {
     /**
@@ -67,6 +67,7 @@ public without sharing class RI_WholesaleService {
 
             Map<String, Object> result = new Map<String, Object>();
             result.put('accountId', account.Id);
+            result.put('accountName', account.Name);
             result.put('submissions', submissionList);
             return result;
         } catch (RI_MissingParamException e) {
@@ -116,6 +117,7 @@ public without sharing class RI_WholesaleService {
         Logger.info('Mapping and creating account from commercial DTO');
         Account account = RI_WholesaleMapper.mapAccountFromCommercial(commercialDTO);
         account.Creation_Source__c = 'Wholesale';
+        account.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('Account', 'Business_Account_Suspect_Prospect');
         Database.insert(account, AccessLevel.USER_MODE);
         Logger.info('Account created: ' + account);
         return account;
@@ -154,6 +156,7 @@ public without sharing class RI_WholesaleService {
         for (VRNA__Policy__c p : policies) {
             p.VRNA__Account__c = accountId;
             p.VRNA__Status__c = 'Submission to Underwriters';
+            // TODO : Primary Produced should be set to the user handling the wholesale submission. For now, setting it to the current user (Renegade System). Later should be set to Ajay Sharma.
             p.VRNA__Primary_Producer__c = UserInfo.getUserId();
             p.Creation_Source__c = 'Wholesale';
         }

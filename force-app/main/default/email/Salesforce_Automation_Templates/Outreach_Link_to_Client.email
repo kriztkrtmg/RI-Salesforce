@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Let's find the best quote for you, {!relatedTo.Account__r.VRNA__First_Name__c}!" recipientType="Contact" relatedToType="Outreach__c">
+<messaging:emailTemplate subject="Let's find the best quote for you, {!recipient.FirstName}!" recipientType="Contact" relatedToType="Outreach__c">
 <messaging:htmlEmailBody >
 
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -146,12 +146,12 @@
                             <tbody>
                             <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear <b>{!relatedTo.Account__r.VRNA__First_Name__c}</b>,</div>
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear <b>{!recipient.FirstName}</b>,</div>
                                 </td>
                             </tr>
                             <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">This is <b>{!relatedTo.Owner.FirstName}</b> from Renegade. I look forward to finding the best quotes for your <b>{!substitute(relatedTo.Product_Type__c, ';', ', ')}</b>. Let's begin by completing your form.</div>
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">This is <b>{!relatedTo.Owner.FirstName}</b> from Renegade. I look forward to finding the best quotes for your <b>{!relatedTo.Policy__r.VRNA__Policy_Type__c}</b> policy. Let's begin by completing your form.</div>
                                 </td>
                             </tr>
                             <tr>

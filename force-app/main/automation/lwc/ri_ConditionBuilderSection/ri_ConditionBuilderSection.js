@@ -24,6 +24,7 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     
     @track isExpanded = false;
     @api isEditing = false; // Track if we're in edit/clone mode
+    @api isViewMode = false;
     
     connectedCallback() {
         // Expand section if in edit/clone mode
@@ -227,6 +228,13 @@ export default class RI_ConditionBuilderSection extends LightningElement {
         }));
     }
     
+    handleWhereClauseChange(event) {
+        const newValue = event.target.value;
+        this.dispatchEvent(new CustomEvent('whereclausechange', {
+            detail: { value: newValue }
+        }));
+    }
+
     handleValidateCondition() {
         // Only allow validation if user has the custom permission
         // if (!hasGeneratedConditionAccess) {

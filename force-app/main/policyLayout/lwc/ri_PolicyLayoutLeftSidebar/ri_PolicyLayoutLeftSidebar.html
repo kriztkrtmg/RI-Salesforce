@@ -1,0 +1,85 @@
+<template>
+    <template if:true={accountId}>
+        <div class="left-sidebar">
+            <!-- Other Policies Section -->
+            <div class="accordion-section">
+                <div class="section-header" onclick={handleTogglePolicies}>
+                    <div class="section-header-left">
+                        <lightning-button-icon
+                            icon-name={policiesChevron}
+                            variant="bare"
+                            alternative-text="Toggle section"
+                            class="chevron-icon">
+                        </lightning-button-icon>
+                        <h3 class="section-title">Other Policies</h3>
+                        <span class="section-count">{policiesCount}</span>
+                    </div>
+                </div>
+                <template if:false={_policiesCollapsed}>
+                    <c-ri_-policies-widget
+                        record-id={recordId}
+                        policies={policies}>
+                    </c-ri_-policies-widget>
+                </template>
+            </div>
+
+            <!-- Other Opportunities Section -->
+            <div class="accordion-section">
+                <div class="section-header">
+                    <div class="section-header-left" onclick={handleToggleOpportunities}>
+                        <lightning-button-icon
+                            icon-name={opportunitiesChevron}
+                            variant="bare"
+                            alternative-text="Toggle section"
+                            class="chevron-icon">
+                        </lightning-button-icon>
+                        <h3 class="section-title">Other Opportunities</h3>
+                        <span class="section-count">{opportunitiesCount}</span>
+                    </div>
+                    <div class="section-header-right" onclick={handleAddOpportunity}>
+                        <lightning-button-icon 
+                            icon-name="utility:add" 
+                            variant="border-filled"
+                            alternative-text="Add Policy"
+                            title="Add Policy">
+                        </lightning-button-icon>
+                    </div>
+                </div>
+                <template if:false={_opportunitiesCollapsed}>
+                    <c-ri_-opportunities-widget
+                        record-id={recordId}
+                        account-id={accountId}
+                        opportunities={opportunities}>
+                    </c-ri_-opportunities-widget>
+                </template>
+            </div>
+        </div>
+    </template>
+    <template if:false={accountId}>
+        <div class="slds-p-around_medium">
+            <lightning-spinner if:true={isLoading} alternative-text="Loading"></lightning-spinner>
+        </div>
+    </template>
+
+    <!-- Modal for Adding New Policy via Flow -->
+    <template if:true={isAddPolicyModalOpen}>
+        <div class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleAddPolicyModalClose}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Add Policy</h2>
+                </header>
+                <div class="slds-modal__content" style="max-height: 70vh; overflow-y: auto;">
+                    <lightning-flow
+                        flow-api-name={flowApiName}
+                        flow-input-variables={flowInputVariables}
+                        onstatuschange={handleFlowStatusChange}>
+                    </lightning-flow>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

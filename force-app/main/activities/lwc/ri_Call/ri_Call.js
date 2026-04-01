@@ -10,7 +10,8 @@ import getRecentCallLogsById from '@salesforce/apex/RI_CallLogController.getRece
 const OBJECT_TYPES = {
 	ACCOUNT: "Account",
 	POLICY: "VRNA__Policy__c",
-	TASK: "Task"
+	TASK: "Task",
+	PARTNER: "Partner__c"
 };
 
 // Field definitions for wired getRecord calls
@@ -25,10 +26,16 @@ const POLICY_FIELDS = {
 	STATUS: "VRNA__Policy__c.VRNA__Status__c"
 };
 
+const PARTNER_FIELDS = {
+	NAME: "Partner__c.Name",
+	PHONE: "Partner__c.Phone__c"
+};
+
 // Define field mappings for wired getRecord
 const FIELD_MAPPINGS = {
 	ACCOUNT: [ACCOUNT_FIELDS.NAME, ACCOUNT_FIELDS.NORMALIZED_PHONE],
-	POLICY: [POLICY_FIELDS.ACCOUNT_NAME, POLICY_FIELDS.ACCOUNT_NORMALIZED_PHONE, POLICY_FIELDS.STATUS]
+	POLICY: [POLICY_FIELDS.ACCOUNT_NAME, POLICY_FIELDS.ACCOUNT_NORMALIZED_PHONE, POLICY_FIELDS.STATUS],
+	PARTNER: [PARTNER_FIELDS.NAME, PARTNER_FIELDS.PHONE]
 };
 
 // Call purpose options by object type
@@ -36,6 +43,11 @@ const CALL_PURPOSES = {
 	ACCOUNT: [
 		{ label: "General Inquiry", value: "General Inquiry Call" },
 		{ label: "Account Update", value: "Account Update Call" },
+		{ label: "Others", value: "Others" }
+	],
+	PARTNER: [
+		{ label: "General Inquiry", value: "General Inquiry Call" },
+		{ label: "Follow-up", value: "Follow-up Call" },
 		{ label: "Others", value: "Others" }
 	],
 	POLICY: [
@@ -74,6 +86,7 @@ export default class RiCall extends LightningElement {
 	@track accountId;
 	@track policyId;
 	@track taskId;
+	@track partnerId;
 
 	// Contact or other information
 	@track accountName;
@@ -123,6 +136,9 @@ export default class RiCall extends LightningElement {
 					case OBJECT_TYPES.TASK:
 						this.setupForTask();
 						break;
+					case OBJECT_TYPES.PARTNER:
+						this.setupForPartner();
+						break;
 					default:
 						this.handleUnsupportedObject();
 				}
@@ -151,6 +167,12 @@ export default class RiCall extends LightningElement {
 		this.taskId = this.recordId;
 		this.callPurposeOptions = CALL_PURPOSES.TASK;
 		this.fetchTaskInfo();
+	}
+
+	setupForPartner() {
+		this.partnerId = this.recordId;
+		this.callPurposeOptions = CALL_PURPOSES.PARTNER;
+		this.callPurpose = "General Inquiry Call";
 	}
 
 	handleUnsupportedObject() {
@@ -224,6 +246,20 @@ export default class RiCall extends LightningElement {
 		} else if (error) {
 			this.handleError(error, "Error loading policy data");
 		}
+	}
+
+	@wire(getRecord, { recordId: "$partnerId", fields: FIELD_MAPPINGS.PARTNER })
+	wiredPartnerRecord({ data, error }) {
+		if (data) {
+			this.processPartnerData(data);
+		} else if (error) {
+			this.handleError(error, "Error loading partner data");
+		}
+	}
+
+	processPartnerData(data) {
+		this.accountName = getFieldValue(data, PARTNER_FIELDS.NAME) || "Partner";
+		this.contactNumber = getFieldValue(data, PARTNER_FIELDS.PHONE);
 	}
 
 	processPolicyData(data) {
@@ -385,9 +421,9 @@ export default class RiCall extends LightningElement {
 				return {
 					...call,
 					callLog: call.Call_Log__r ,
-					agentNames: call.Call_Log__r.Agent_Names__c ,
-					callReason: call.Call_Log__r.Call_Reason__c ,
-					callOutcome: call.Call_Log__r.Outcome__c ,
+					agentNames: call.Call_Log__r?.Agent_Names__c ,
+					callReason: call.Call_Log__r?.Call_Reason__c ,
+					callOutcome: call.Call_Log__r?.Outcome__c ,
 					linkName: `/lightning/r/${call.Call_Log__c}/view`,
 					formattedDate: call.CreatedDate
 						? new Date(call.CreatedDate).toLocaleString('en-US', {
@@ -398,7 +434,7 @@ export default class RiCall extends LightningElement {
 							minute: '2-digit'
 						})
 						: '',
-					summary: call.Call_Log__r.Summary__c 
+					summary: call.Call_Log__r?.Summary__c 
 				};
 			});
 			this.isRecentCallsLoaded = this.recentCalls.length > 0;
