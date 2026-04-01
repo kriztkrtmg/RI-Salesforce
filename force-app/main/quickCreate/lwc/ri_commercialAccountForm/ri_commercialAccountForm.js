@@ -72,6 +72,11 @@ export default class Ri_commercialAccountForm extends LightningElement {
         state: '',
         zipCode: '',
         country: '',
+        riskStreetAddress: '',
+        riskCity: '',
+        riskState: '',
+        riskZipCode: '',
+        riskCountry: '',
         firstName: '',
         lastName: '',
         email: '',
@@ -80,6 +85,11 @@ export default class Ri_commercialAccountForm extends LightningElement {
 
     @track errors = {};
     @track isProcessing = false;
+    @track riskAddressSameAsBilling = true;
+
+    get showRiskAddress() {
+        return !this.riskAddressSameAsBilling;
+    }
     @track hasAttemptedSave = false;
     @track isDragOver = false;
     @track isParsing = false;
@@ -542,6 +552,42 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.errors = newErrors;
     }
 
+    handleRiskAddressToggle(event) {
+        this.riskAddressSameAsBilling = event.target.checked;
+        if (this.riskAddressSameAsBilling) {
+            this.formData = {
+                ...this.formData,
+                riskStreetAddress: '',
+                riskCity: '',
+                riskState: '',
+                riskZipCode: '',
+                riskCountry: '',
+            };
+            const newErrors = { ...this.errors };
+            ['riskStreetAddress', 'riskCity', 'riskState', 'riskZipCode', 'riskCountry'].forEach(
+                (f) => delete newErrors[f]
+            );
+            this.errors = newErrors;
+        }
+    }
+
+    handleRiskAddressChange(event) {
+        const { street, city, province, country, postalCode } = event.detail;
+        this.formData = {
+            ...this.formData,
+            riskStreetAddress: street || '',
+            riskCity: city || '',
+            riskState: province || '',
+            riskZipCode: postalCode || '',
+            riskCountry: country || '',
+        };
+        const newErrors = { ...this.errors };
+        ['riskStreetAddress', 'riskCity', 'riskState', 'riskZipCode', 'riskCountry'].forEach(
+            (f) => delete newErrors[f]
+        );
+        this.errors = newErrors;
+    }
+
     // =========================================================================
     // BUTTON HANDLERS
     // =========================================================================
@@ -682,7 +728,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.errors = {};
         let isValid = true;
 
-        const requiredResult = validateRequired(this.formData, [
+        const requiredFields = [
             { field: 'leadSource', message: 'Please select a lead source' },
             { field: 'businessName', message: 'Business name is required' },
             {
@@ -704,7 +750,17 @@ export default class Ri_commercialAccountForm extends LightningElement {
             { field: 'phone', message: 'Phone number is required' },
             { field: 'firstName', message: 'First name is required' },
             { field: 'lastName', message: 'Last name is required' },
-        ]);
+        ];
+        if (!this.riskAddressSameAsBilling) {
+            requiredFields.push(
+                { field: 'riskStreetAddress', message: 'Risk street address is required' },
+                { field: 'riskCity', message: 'Risk city is required' },
+                { field: 'riskState', message: 'Risk state/province is required' },
+                { field: 'riskZipCode', message: 'Risk ZIP code is required' },
+                { field: 'riskCountry', message: 'Risk country is required' }
+            );
+        }
+        const requiredResult = validateRequired(this.formData, requiredFields);
         if (!requiredResult.isValid) {
             Object.assign(this.errors, requiredResult.errors);
             isValid = false;
@@ -768,12 +824,14 @@ export default class Ri_commercialAccountForm extends LightningElement {
         }
 
         // Validate address via lightning-input-address
-        const addressCmp = this.template.querySelector(
+        const addressCmps = this.template.querySelectorAll(
             'lightning-input-address'
         );
-        if (addressCmp && !addressCmp.checkValidity()) {
-            addressCmp.reportValidity();
-        }
+        addressCmps.forEach((cmp) => {
+            if (!cmp.checkValidity()) {
+                cmp.reportValidity();
+            }
+        });
         return isValid;
     }
 
@@ -782,7 +840,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // =========================================================================
 
     preparePayload() {
-        return {
+        const payload = {
             department: 'Commercial',
             allowDuplicates: this._allowDuplicates || false,
             accountDetails: {
@@ -801,12 +859,23 @@ export default class Ri_commercialAccountForm extends LightningElement {
                     postalCode: this.formData.zipCode,
                     country: this.formData.country,
                 },
+                riskAddressSameAsBilling: this.riskAddressSameAsBilling,
                 firstName: this.formData.firstName,
                 lastName: this.formData.lastName,
                 email: this.formData.email,
                 phone: this.formData.phone,
             },
         };
+        if (!this.riskAddressSameAsBilling) {
+            payload.accountDetails.riskAddress = {
+                street: this.formData.riskStreetAddress,
+                city: this.formData.riskCity,
+                state: this.formData.riskState,
+                postalCode: this.formData.riskZipCode,
+                country: this.formData.riskCountry,
+            };
+        }
+        return payload;
     }
 
     // =========================================================================
@@ -853,6 +922,11 @@ export default class Ri_commercialAccountForm extends LightningElement {
             state: '',
             zipCode: '',
             country: '',
+            riskStreetAddress: '',
+            riskCity: '',
+            riskState: '',
+            riskZipCode: '',
+            riskCountry: '',
             firstName: '',
             lastName: '',
             email: '',
@@ -864,6 +938,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.showDuplicateWarning = false;
         this._skipDuplicateCheck = false;
         this._allowDuplicates = false;
+        this.riskAddressSameAsBilling = true;
     }
 
     showFileError(message) {
