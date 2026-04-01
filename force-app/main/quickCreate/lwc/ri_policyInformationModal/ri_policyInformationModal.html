@@ -58,6 +58,7 @@
                                             onchange={handleNewPolicyFieldChange}
                                             required
                                             class="policy-modal-input"
+                                            data-id="newEffectiveDate"
                                         ></lightning-input>
                                     </div>
                                     <!-- Row 2: Expiration Date | Target Premium -->
@@ -70,6 +71,7 @@
                                             min={newPolicy.effectiveDate}
                                             onchange={handleNewPolicyFieldChange}
                                             class="policy-modal-input"
+                                            data-id="newExpirationDate"
                                         ></lightning-input>
                                     </div>
                                     <div class="policy-modal-field">
@@ -136,6 +138,7 @@
                                             onchange={handleWonPolicyFieldChange}
                                             required
                                             class="policy-modal-input"
+                                            data-id="wonEffectiveDate"
                                         ></lightning-input>
                                     </div>
                                     <!-- Row 2: Policy Bound Date | Expiration Date -->
@@ -145,9 +148,9 @@
                                             name="policyBoundDate"
                                             label="Policy Bound Date"
                                             value={wonPolicy.policyBoundDate}
-                                            min={wonPolicy.effectiveDate}
                                             onchange={handleWonPolicyFieldChange}
                                             class="policy-modal-input"
+                                            data-id="wonPolicyBoundDate"
                                         ></lightning-input>
                                     </div>
                                     <div class="policy-modal-field">
@@ -159,6 +162,7 @@
                                             min={wonPolicy.effectiveDate}
                                             onchange={handleWonPolicyFieldChange}
                                             class="policy-modal-input"
+                                            data-id="wonExpirationDate"
                                         ></lightning-input>
                                     </div>
                                     <!-- Row 3: Primary Producer | Account Manager -->

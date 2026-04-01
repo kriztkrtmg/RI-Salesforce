@@ -69,6 +69,8 @@ export default class Ri_policyInformationModal extends LightningElement {
     _accountPrimaryProducerId;
     _accountManagerId;
     _accountShippingState;
+    _defaultProducerId = '';
+    _defaultManagerId = '';
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredPolicyObjectInfo({ data }) {
@@ -103,10 +105,10 @@ export default class Ri_policyInformationModal extends LightningElement {
     @wire(getLoggedInUserEmployeeInfo, { isCommercial: '$isCommercial' })
     wiredEmployeeInfo({ data }) {
         if (data) {
-            const producerId = data.primaryProducerId || '';
-            const managerId = data.accountManagerId || '';
-            this.newPolicy = { ...this.newPolicy, primaryProducerId: producerId, accountManagerId: managerId };
-            this.wonPolicy = { ...this.wonPolicy, primaryProducerId: producerId, accountManagerId: managerId };
+            this._defaultProducerId = data.primaryProducerId || '';
+            this._defaultManagerId = data.accountManagerId || '';
+            this.newPolicy = { ...this.newPolicy, primaryProducerId: this._defaultProducerId, accountManagerId: this._defaultManagerId };
+            this.wonPolicy = { ...this.wonPolicy, primaryProducerId: this._defaultProducerId, accountManagerId: this._defaultManagerId };
         }
     }
 
@@ -216,6 +218,10 @@ export default class Ri_policyInformationModal extends LightningElement {
                 ? event.target.checked
                 : (event.target.value || '');
         this.newPolicy = { ...this.newPolicy, [name]: value };
+
+        if (name === 'effectiveDate' || name === 'expirationDate') {
+            this.validateDateField('newExpirationDate', this.newPolicy.expirationDate, this.newPolicy.effectiveDate, null);
+        }
     }
 
     handlePrimaryProducerChange(event) {
@@ -247,6 +253,93 @@ export default class Ri_policyInformationModal extends LightningElement {
         const name = event.target.name;
         const value = event.target.value || '';
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
+
+        if (name === 'effectiveDate' || name === 'expirationDate' || name === 'policyBoundDate') {
+            this.validateDateField('wonExpirationDate', this.wonPolicy.expirationDate, this.wonPolicy.effectiveDate, null);
+            this.validateDateField('wonPolicyBoundDate', this.wonPolicy.policyBoundDate, this.wonPolicy.effectiveDate, true);
+        }
+    }
+
+    resetForm() {
+        this.activeTab = TAB_NEW;
+        this.errorMessage = '';
+        this.newPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            targetPremium: '',
+            primaryProducerId: this._defaultProducerId,
+            accountManagerId: this._defaultManagerId
+        };
+        this.wonPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            carrierId: '',
+            premiumAmount: '',
+            policyNumber: '',
+            policyBoundDate: '',
+            primaryProducerId: this._defaultProducerId,
+            accountManagerId: this._defaultManagerId
+        };
+    }
+
+    normalizeDate(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+
+    formatDateForDisplay(date) {
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    /**
+     * Validate a date field and show/clear inline errors.
+     * @param {string} dataId - The data-id attribute of the input element
+     * @param {string} dateValue - The date value to validate
+     * @param {string} effectiveDateValue - The effective date to compare against
+     * @param {boolean|null} checkFutureAndBound - If true, validates as a bound date (must be <= effective date and not in future). If null, validates as expiration date (must be > effective date).
+     * @returns {boolean} true if valid
+     */
+    validateDateField(dataId, dateValue, effectiveDateValue, checkFutureAndBound) {
+        const inputField = this.template.querySelector(`[data-id="${dataId}"]`);
+        if (!inputField || !dateValue) {
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
+            return true;
+        }
+
+        const fieldDate = this.normalizeDate(dateValue);
+        let errorMessage = '';
+
+        if (checkFutureAndBound) {
+            // Bound date validation: must not be after effective date
+            if (effectiveDateValue) {
+                const effective = this.normalizeDate(effectiveDateValue);
+                if (fieldDate > effective) {
+                    errorMessage = `Value must be ${this.formatDateForDisplay(effective)} or earlier.`;
+                }
+            }
+        } else {
+            // Expiration date validation: must be after effective date
+            if (effectiveDateValue) {
+                const effective = this.normalizeDate(effectiveDateValue);
+                if (fieldDate <= effective) {
+                    errorMessage = 'Expiration Date must be later than Effective Date';
+                }
+            }
+        }
+
+        inputField.setCustomValidity(errorMessage);
+        inputField.reportValidity();
+        return !errorMessage;
     }
 
     handleOverlayClick() {
@@ -288,11 +381,12 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
-        if (this.newPolicy.expirationDate && this.newPolicy.effectiveDate &&
-            new Date(this.newPolicy.expirationDate) < new Date(this.newPolicy.effectiveDate)) {
-            this.errorMessage = 'Expiration Date must be on or after Effective Date.';
-            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
-            return;
+        if (this.newPolicy.expirationDate && this.newPolicy.effectiveDate) {
+            const expirationValid = this.validateDateField('newExpirationDate', this.newPolicy.expirationDate, this.newPolicy.effectiveDate, null);
+            if (!expirationValid) {
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
         }
         if (!this.newPolicy.targetPremium) {
             this.errorMessage = 'Target Premium is required.';
@@ -320,6 +414,7 @@ export default class Ri_policyInformationModal extends LightningElement {
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
+            this.resetForm();
             this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId } }));
         } catch (error) {
             this.errorMessage =
@@ -348,17 +443,19 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
-        if (this.wonPolicy.expirationDate && this.wonPolicy.effectiveDate &&
-            new Date(this.wonPolicy.expirationDate) < new Date(this.wonPolicy.effectiveDate)) {
-            this.errorMessage = 'Expiration Date must be on or after Effective Date.';
-            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
-            return;
+        if (this.wonPolicy.expirationDate && this.wonPolicy.effectiveDate) {
+            const expirationValid = this.validateDateField('wonExpirationDate', this.wonPolicy.expirationDate, this.wonPolicy.effectiveDate, null);
+            if (!expirationValid) {
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
         }
-        if (this.wonPolicy.policyBoundDate && this.wonPolicy.effectiveDate &&
-            new Date(this.wonPolicy.policyBoundDate) > new Date(this.wonPolicy.effectiveDate)) {
-            this.errorMessage = 'Policy Bound Date must be on or before Effective Date.';
-            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
-            return;
+        if (this.wonPolicy.policyBoundDate) {
+            const boundValid = this.validateDateField('wonPolicyBoundDate', this.wonPolicy.policyBoundDate, this.wonPolicy.effectiveDate, true);
+            if (!boundValid) {
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
         }
 
         const premiumNum = this.wonPolicy.premiumAmount
@@ -386,6 +483,7 @@ export default class Ri_policyInformationModal extends LightningElement {
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
+            this.resetForm();
             this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId } }));
         } catch (error) {
             this.errorMessage =
