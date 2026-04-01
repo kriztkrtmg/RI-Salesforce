@@ -207,7 +207,6 @@ public with sharing class RI_QuickCreateController {
             FROM Account
             WHERE Id IN :matchingAccountIds AND RecordType.DeveloperName IN :ELIGIBLE_RECORD_TYPES
             WITH USER_MODE
-            ORDER BY Name ASC
         ];
 
         List<Account> rankedAccounts = rankAccountsBySearchRelevance(accounts, searchTerm);
@@ -246,14 +245,12 @@ public with sharing class RI_QuickCreateController {
     private class AccountSearchRankItem implements Comparable {
         public Account accountRecord;
         private Integer rankBucket;
-        private Integer nameMatchIndex;
         private String nameSortValue;
 
         AccountSearchRankItem(Account acc, String term, String termDigits) {
             this.accountRecord = acc;
-            this.nameSortValue = String.isBlank(acc.Name) ? '' : acc.Name.toLowerCase();
-            this.nameMatchIndex = getNameMatchIndex(this.nameSortValue, term);
-            this.rankBucket = calculateRankBucket(acc, this.nameSortValue, term, termDigits, this.nameMatchIndex);
+            this.nameSortValue = normalizeForNameMatching(acc.Name);
+            this.rankBucket = calculateRankBucket(acc, this.nameSortValue, term, termDigits);
         }
 
         /**
@@ -266,49 +263,35 @@ public with sharing class RI_QuickCreateController {
             if (this.rankBucket != that.rankBucket) {
                 return this.rankBucket < that.rankBucket ? -1 : 1;
             }
-            if (this.nameMatchIndex != that.nameMatchIndex) {
-                return this.nameMatchIndex < that.nameMatchIndex ? -1 : 1;
-            }
             return this.nameSortValue.compareTo(that.nameSortValue);
         }
 
-        private Integer calculateRankBucket(
-            Account acc,
-            String nameValue,
-            String term,
-            String termDigits,
-            Integer matchIndex
-        ) {
-            if (String.isNotBlank(term)) {
-                if (nameValue == term)
+        private Integer calculateRankBucket(Account acc, String nameValue, String term, String termDigits) {
+            String normalizedName = normalizeForNameMatching(nameValue);
+            String normalizedTerm = normalizeForNameMatching(term);
+
+            if (String.isNotBlank(normalizedTerm)) {
+                if (normalizedName.startsWith(normalizedTerm))
                     return 0;
-                if (nameValue.startsWith(term))
+                if (startsWithAnyWord(normalizedName, normalizedTerm))
                     return 1;
-                if (startsWithAnyWord(nameValue, term))
+                if (normalizedName.contains(normalizedTerm))
                     return 2;
-                if (matchIndex >= 0)
-                    return 3;
+                if (containsAllWords(normalizedName, normalizedTerm))
+                    return 2;
             }
 
             String phoneDigits = RI_PhoneUtility.stripFormatting(acc.Phone == null ? '' : acc.Phone);
             if (String.isNotBlank(termDigits) && String.isNotBlank(phoneDigits) && phoneDigits.contains(termDigits)) {
-                return 4;
+                return 3;
             }
 
             String email = acc.VRNA__Email__c == null ? '' : acc.VRNA__Email__c.toLowerCase();
             if (String.isNotBlank(term) && String.isNotBlank(email) && email.contains(term)) {
-                return 5;
+                return 4;
             }
 
-            return 6;
-        }
-
-        private Integer getNameMatchIndex(String nameValue, String term) {
-            if (String.isBlank(nameValue) || String.isBlank(term)) {
-                return 9999;
-            }
-            Integer idx = nameValue.indexOf(term);
-            return idx >= 0 ? idx : 9999;
+            return 5;
         }
 
         private Boolean startsWithAnyWord(String nameValue, String term) {
@@ -321,6 +304,29 @@ public with sharing class RI_QuickCreateController {
                 }
             }
             return false;
+        }
+
+        private Boolean containsAllWords(String nameValue, String term) {
+            if (String.isBlank(nameValue) || String.isBlank(term)) {
+                return false;
+            }
+            List<String> termWords = term.split('\\s+');
+            for (String termWord : termWords) {
+                if (String.isBlank(termWord)) {
+                    continue;
+                }
+                if (!nameValue.contains(termWord)) {
+                    return false;
+                }
+            }
+            return termWords.size() > 1;
+        }
+
+        private String normalizeForNameMatching(String value) {
+            if (String.isBlank(value)) {
+                return '';
+            }
+            return value.toLowerCase().replaceAll('[^a-z0-9]+', ' ').replaceAll('\\s+', ' ').trim();
         }
     }
 
