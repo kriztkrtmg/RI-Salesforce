@@ -152,6 +152,7 @@
             <controllingFieldValue>Truckers</controllingFieldValue>
             <controllingFieldValue>Trustee Fiduciary Liability</controllingFieldValue>
             <controllingFieldValue>Union Liability</controllingFieldValue>
+            <controllingFieldValue>Unladen Liability</controllingFieldValue>
             <controllingFieldValue>Valuable Papers</controllingFieldValue>
             <controllingFieldValue>Wind Policies</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>
@@ -215,6 +216,7 @@
             <controllingFieldValue>Surety</controllingFieldValue>
             <controllingFieldValue>Transportation</controllingFieldValue>
             <controllingFieldValue>Truckers</controllingFieldValue>
+            <controllingFieldValue>Unladen Liability</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>
             <valueName>Trucking</valueName>
         </valueSettings>
