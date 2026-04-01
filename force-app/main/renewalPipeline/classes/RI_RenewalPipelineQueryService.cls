@@ -227,6 +227,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         renewedQueryBuilder.addCustomCondition(
             'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedCountStatuses, ',') + ')'
         );
+        renewedQueryBuilder.addRenewedSupersedingShellQualityFilters();
         String renewedQuery = renewedQueryBuilder.build();
         return Database.countQuery(renewedQuery);
     }
@@ -446,6 +447,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         staticRenewedQueryBuilder.addCustomCondition(
             'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedStatuses, ',') + ')'
         );
+        staticRenewedQueryBuilder.addRenewedSupersedingShellQualityFilters();
         String staticRenewedQuery = staticRenewedQueryBuilder.build();
         Integer staticRenewed = Database.countQuery(staticRenewedQuery);
 
@@ -671,6 +673,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                             String.join(quotedRenewedCategoryStatuses, ',') +
                             ')'
                     );
+                    conditions.addAll(RI_RenewalPipelineQueryFilters.getRenewedSupersedingShellQualityConditions());
                 }
             }
             return this;
@@ -832,6 +835,15 @@ public with sharing class RI_RenewalPipelineQueryService {
          */
         public QueryBuilder addCustomCondition(String condition) {
             conditions.add(condition);
+            return this;
+        }
+
+        /**
+         * @description Aligns renewed queries with Goal Setting: superseding shell is non-CCV and not test-user-driven.
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addRenewedSupersedingShellQualityFilters() {
+            conditions.addAll(RI_RenewalPipelineQueryFilters.getRenewedSupersedingShellQualityConditions());
             return this;
         }
 
