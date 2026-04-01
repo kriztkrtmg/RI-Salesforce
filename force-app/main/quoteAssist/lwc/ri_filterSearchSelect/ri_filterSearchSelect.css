@@ -1,0 +1,146 @@
+/* Host element — ensure full width like .dropdown-container */
+:host {
+    display: block;
+    width: 100%;
+}
+
+/* Container */
+.filter-search-select {
+    position: relative;
+    width: 100%;
+}
+
+/* Trigger — matches .custom-select styling exactly */
+.select-trigger {
+    box-sizing: border-box;
+    width: 100%;
+    height: 42px;
+    background: #fafafa;
+    border: 1px solid #d1d6e5;
+    border-radius: 8px;
+    font-family: "Archivo", Arial, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #5a5f70;
+    padding: 10px;
+    padding-right: 35px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.select-trigger:focus {
+    outline: none;
+    border-color: #1589ee;
+    box-shadow: 0 0 3px rgba(21, 137, 238, 0.3);
+}
+
+.trigger-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.placeholder-text {
+    color: #5a5f70;
+}
+
+/* Chevron icon — positioned like the native select arrow */
+.chevron-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+/* Fixed-position modal dropdown — escapes all overflow containers */
+.search-modal {
+    position: fixed;
+    background: #ffffff;
+    border: 1px solid #d1d6e5;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 9999;
+    overflow: hidden;
+}
+
+/* Search input wrapper */
+.search-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #d1d6e5;
+}
+
+.search-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+.search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+}
+
+.search-input::placeholder {
+    color: #8990a3;
+}
+
+/* Options list */
+.options-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.option-item {
+    padding: 8px 12px;
+    font-family:
+        "Archivo",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: #191919;
+    cursor: pointer;
+}
+
+.option-item:hover {
+    background: #f0f2f7;
+}
+
+.option-item.no-results {
+    color: #8990a3;
+    cursor: default;
+    text-align: center;
+}
+
+.option-item.no-results:hover {
+    background: transparent;
+}

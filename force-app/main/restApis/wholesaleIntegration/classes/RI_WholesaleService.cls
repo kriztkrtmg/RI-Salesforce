@@ -2,8 +2,8 @@
  * @description       : Wholesale service for handling submissions.
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 01-07-2026
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 03-26-2026
+ * @last modified by  : Ranjan Koirala
  **/
 public without sharing class RI_WholesaleService {
     /**
@@ -156,6 +156,7 @@ public without sharing class RI_WholesaleService {
         for (VRNA__Policy__c p : policies) {
             p.VRNA__Account__c = accountId;
             p.VRNA__Status__c = 'Submission to Underwriters';
+            // TODO : Primary Produced should be set to the user handling the wholesale submission. For now, setting it to the current user (Renegade System). Later should be set to Ajay Sharma.
             p.VRNA__Primary_Producer__c = UserInfo.getUserId();
             p.Creation_Source__c = 'Wholesale';
         }

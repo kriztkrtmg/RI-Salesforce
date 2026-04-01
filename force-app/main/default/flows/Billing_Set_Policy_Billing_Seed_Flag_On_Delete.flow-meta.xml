@@ -6,13 +6,12 @@
         <label>Has Remaining Insert Billings for Policy?</label>
         <locationX>176</locationX>
         <locationY>323</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
         <defaultConnector>
             <targetReference>Get_Policy_For_Update_False</targetReference>
         </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <label>Yes</label>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Remaining_Insert_Billings</leftValueReference>
@@ -24,9 +23,10 @@
             <connector>
                 <targetReference>Get_Policy_For_Update_True</targetReference>
             </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
-    <description>When a Billing record is deleted, recalculates the related Policy&#39;s Billing Seed Available for Consent checkbox. If no other Insert Billing remains, clears the checkbox.</description>
+    <description>When a Billing record is deleted, recalculates the related Policy&apos;s Billing Seed Available for Consent checkbox. If no other Insert Billing remains, clears the checkbox.</description>
     <environments>Default</environments>
     <interviewLabel>Billing - Set Policy Billing Seed Flag On Delete {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Billing - Set Policy Billing Seed Flag On Delete</label>
@@ -50,13 +50,13 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Policy_For_Update_True</name>
-        <label>Get Policy (to set true)</label>
-        <locationX>50</locationX>
+        <name>Get_Policy_For_Update_False</name>
+        <label>Get Policy (to set false)</label>
+        <locationX>314</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Policy_True</targetReference>
+            <targetReference>Update_Policy_False</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -71,13 +71,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Policy_For_Update_False</name>
-        <label>Get Policy (to set false)</label>
-        <locationX>314</locationX>
+        <name>Get_Policy_For_Update_True</name>
+        <label>Get Policy (to set true)</label>
+        <locationX>50</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Policy_False</targetReference>
+            <targetReference>Update_Policy_True</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -134,27 +134,6 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <name>Update_Policy_True</name>
-        <label>Update Policy - Billing Seed Available True</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Policy_For_Update_True.Id</elementReference>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Billing_Seed_Available_For_Consent__c</field>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputAssignments>
-        <object>VRNA__Policy__c</object>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_Policy_False</name>
         <label>Update Policy - Billing Seed Available False</label>
         <locationX>314</locationX>
@@ -171,6 +150,27 @@
             <field>Billing_Seed_Available_For_Consent__c</field>
             <value>
                 <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Policy_True</name>
+        <label>Update Policy - Billing Seed Available True</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_For_Update_True.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Billing_Seed_Available_For_Consent__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>

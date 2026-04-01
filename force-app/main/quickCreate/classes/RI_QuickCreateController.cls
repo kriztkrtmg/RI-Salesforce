@@ -3,7 +3,7 @@
  *              Handles account search and retrieval operations.
  *
  * @author Sumee
- * @since 2026-01-28
+ * @since 2026-03-31
  */
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity, PMD.NcssMethodCount')
 public with sharing class RI_QuickCreateController {
@@ -37,7 +37,7 @@ public with sharing class RI_QuickCreateController {
                 return new List<AccountWrapper>();
             }
 
-            return queryAndTransformAccounts(matchingAccountIds, offset != null ? offset : 0);
+            return queryAndTransformAccounts(matchingAccountIds, offset != null ? offset : 0, searchTerm.trim());
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error searching accounts: ' + e.getMessage());
             return new List<AccountWrapper>();
@@ -180,12 +180,18 @@ public with sharing class RI_QuickCreateController {
      * @description Queries and transforms the accounts
      * @param matchingAccountIds The set of account IDs to query
      * @param offset The pagination offset
+     * @param searchTerm The user-entered search term used for relevance ranking
      * @return The list of AccountWrapper records
      */
-    private static List<AccountWrapper> queryAndTransformAccounts(Set<Id> matchingAccountIds, Integer offset) {
+    private static List<AccountWrapper> queryAndTransformAccounts(
+        Set<Id> matchingAccountIds,
+        Integer offset,
+        String searchTerm
+    ) {
         List<AccountWrapper> results = new List<AccountWrapper>();
 
-        // Use static SOQL with bind variables
+        // Query candidate records, then apply relevance ranking in Apex:
+        // name match first, then phone, then email.
         List<Account> accounts = [
             SELECT
                 Id,
@@ -202,15 +208,120 @@ public with sharing class RI_QuickCreateController {
             WHERE Id IN :matchingAccountIds AND RecordType.DeveloperName IN :ELIGIBLE_RECORD_TYPES
             WITH USER_MODE
             ORDER BY Name ASC
-            LIMIT :SEARCH_PAGE_SIZE
-            OFFSET :offset
         ];
 
-        for (Account acc : accounts) {
-            results.add(createAccountWrapper(acc));
+        List<Account> rankedAccounts = rankAccountsBySearchRelevance(accounts, searchTerm);
+        Integer startIndex = Math.max(0, offset);
+        Integer endIndex = Math.min(startIndex + SEARCH_PAGE_SIZE, rankedAccounts.size());
+
+        for (Integer i = startIndex; i < endIndex; i++) {
+            results.add(createAccountWrapper(rankedAccounts[i]));
         }
 
         return results;
+    }
+
+    private static List<Account> rankAccountsBySearchRelevance(List<Account> accounts, String searchTerm) {
+        if (accounts == null || accounts.isEmpty()) {
+            return new List<Account>();
+        }
+
+        String term = String.isBlank(searchTerm) ? '' : searchTerm.trim().toLowerCase();
+        String termDigits = RI_PhoneUtility.stripFormatting(searchTerm == null ? '' : searchTerm);
+
+        List<AccountSearchRankItem> ranked = new List<AccountSearchRankItem>();
+        for (Account acc : accounts) {
+            ranked.add(new AccountSearchRankItem(acc, term, termDigits));
+        }
+
+        ranked.sort();
+
+        List<Account> sortedAccounts = new List<Account>();
+        for (AccountSearchRankItem item : ranked) {
+            sortedAccounts.add(item.accountRecord);
+        }
+        return sortedAccounts;
+    }
+
+    private class AccountSearchRankItem implements Comparable {
+        public Account accountRecord;
+        private Integer rankBucket;
+        private Integer nameMatchIndex;
+        private String nameSortValue;
+
+        AccountSearchRankItem(Account acc, String term, String termDigits) {
+            this.accountRecord = acc;
+            this.nameSortValue = String.isBlank(acc.Name) ? '' : acc.Name.toLowerCase();
+            this.nameMatchIndex = getNameMatchIndex(this.nameSortValue, term);
+            this.rankBucket = calculateRankBucket(acc, this.nameSortValue, term, termDigits, this.nameMatchIndex);
+        }
+
+        /**
+         * @description Compares two ranked account entries for relevance sorting.
+         * @param other The other AccountSearchRankItem to compare against.
+         * @return Negative if this should sort first, positive if after, zero if equal.
+         */
+        public Integer compareTo(Object other) {
+            AccountSearchRankItem that = (AccountSearchRankItem) other;
+            if (this.rankBucket != that.rankBucket) {
+                return this.rankBucket < that.rankBucket ? -1 : 1;
+            }
+            if (this.nameMatchIndex != that.nameMatchIndex) {
+                return this.nameMatchIndex < that.nameMatchIndex ? -1 : 1;
+            }
+            return this.nameSortValue.compareTo(that.nameSortValue);
+        }
+
+        private Integer calculateRankBucket(
+            Account acc,
+            String nameValue,
+            String term,
+            String termDigits,
+            Integer matchIndex
+        ) {
+            if (String.isNotBlank(term)) {
+                if (nameValue == term)
+                    return 0;
+                if (nameValue.startsWith(term))
+                    return 1;
+                if (startsWithAnyWord(nameValue, term))
+                    return 2;
+                if (matchIndex >= 0)
+                    return 3;
+            }
+
+            String phoneDigits = RI_PhoneUtility.stripFormatting(acc.Phone == null ? '' : acc.Phone);
+            if (String.isNotBlank(termDigits) && String.isNotBlank(phoneDigits) && phoneDigits.contains(termDigits)) {
+                return 4;
+            }
+
+            String email = acc.VRNA__Email__c == null ? '' : acc.VRNA__Email__c.toLowerCase();
+            if (String.isNotBlank(term) && String.isNotBlank(email) && email.contains(term)) {
+                return 5;
+            }
+
+            return 6;
+        }
+
+        private Integer getNameMatchIndex(String nameValue, String term) {
+            if (String.isBlank(nameValue) || String.isBlank(term)) {
+                return 9999;
+            }
+            Integer idx = nameValue.indexOf(term);
+            return idx >= 0 ? idx : 9999;
+        }
+
+        private Boolean startsWithAnyWord(String nameValue, String term) {
+            if (String.isBlank(nameValue) || String.isBlank(term)) {
+                return false;
+            }
+            for (String word : nameValue.split('\\s+')) {
+                if (String.isNotBlank(word) && word.startsWith(term)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     /**
@@ -385,11 +496,12 @@ public with sharing class RI_QuickCreateController {
      * @param accountId  The Account to link the policy to
      * @param policyType VRNA__Policy_Type__c picklist value (required)
      * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
+     * @param expirationDate ISO date string for VRNA__Expiration_Date__c (optional)
      * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
-     * @param house Whether policy is House (VRNA__House__c) (optional)
      * @param isCommercial Whether this is a commercial policy
+     * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
      */
     @AuraEnabled
@@ -398,11 +510,12 @@ public with sharing class RI_QuickCreateController {
         String accountId,
         String policyType,
         String effectiveDate,
+        String expirationDate,
         Decimal targetPremium,
         String primaryProducerId,
         String accountManagerId,
-        Boolean house,
-        Boolean isCommercial
+        Boolean isCommercial,
+        String riskState
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -423,6 +536,7 @@ public with sharing class RI_QuickCreateController {
             policy.VRNA__Policy_Type__c = policyType;
             policy.VRNA__Department__c = (isCommercial == true) ? 'Commercial' : 'Personal';
             policy.VRNA__Status__c = 'Pre-Qualification';
+            policy.Creation_Source__c = 'QuickCreate';
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.RecordTypeId = recordTypeId;
             policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
@@ -430,14 +544,17 @@ public with sharing class RI_QuickCreateController {
             if (String.isNotBlank(effectiveDate)) {
                 policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
             }
+            if (String.isNotBlank(expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(expirationDate);
+            }
             if (String.isNotBlank(primaryProducerId)) {
                 policy.VRNA__Primary_Producer__c = primaryProducerId;
             }
             if (String.isNotBlank(accountManagerId)) {
                 policy.VRNA__Account_Manager__c = accountManagerId;
             }
-            if (house == true) {
-                policy.VRNA__House__c = true;
+            if (String.isNotBlank(riskState)) {
+                policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
             }
 
             insert as user policy;
@@ -460,8 +577,8 @@ public with sharing class RI_QuickCreateController {
      * @param policyBoundDate  ISO date string for Date_Bound__c (optional)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
-     * @param house Whether policy is House (VRNA__House__c) (optional)
      * @param isCommercial Whether this is a commercial policy
+     * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
      */
     @AuraEnabled
@@ -477,8 +594,8 @@ public with sharing class RI_QuickCreateController {
         String policyBoundDate,
         String primaryProducerId,
         String accountManagerId,
-        Boolean house,
-        Boolean isCommercial
+        Boolean isCommercial,
+        String riskState
     ) {
         if (String.isBlank(accountId)) {
             RI_ExceptionUtils.throwAuraHandledException('Account ID is required');
@@ -498,7 +615,7 @@ public with sharing class RI_QuickCreateController {
             policy.VRNA__Status__c = 'Proposal';
             policy.RecordTypeId = recordTypeId;
             policy.VRNA__NAICS_Code__c = getAccountNaicsCode(accountId);
-            // policy.Creation_Source__c = 'Quick_Create';
+            policy.Creation_Source__c = 'QuickCreate';
 
             if (String.isNotBlank(effectiveDate)) {
                 policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
@@ -524,8 +641,8 @@ public with sharing class RI_QuickCreateController {
             if (String.isNotBlank(accountManagerId)) {
                 policy.VRNA__Account_Manager__c = accountManagerId;
             }
-            if (house == true) {
-                policy.VRNA__House__c = true;
+            if (String.isNotBlank(riskState)) {
+                policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
             }
 
             insert as user policy;

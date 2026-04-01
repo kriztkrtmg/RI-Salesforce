@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email_to_Insured</name>
@@ -52,7 +52,6 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_Email_to_Insured_Again</name>
@@ -107,7 +106,6 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Set_Insured_App_Link</name>
@@ -127,7 +125,6 @@
             </value>
         </inputParameters>
         <nameSegment>RI_Account_SetInsuredUrl</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>61.0</apiVersion>
     <assignments>
@@ -626,8 +623,7 @@
         </connector>
         <fields>
             <name>Send_Again_Dialog</name>
-            <fieldText
-			>&lt;p&gt;The application link has already been sent. Do you still want to send it again?&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;The application link has already been sent. Do you still want to send it again?&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <nextOrFinishButtonLabel>Confirm</nextOrFinishButtonLabel>
