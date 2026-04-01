@@ -134,7 +134,6 @@ public with sharing class RI_RenewPolicyCloningService {
         for (VRNA__Policy__c lobPolicy : lobPolicies) {
             VRNA__Policy__c clonedLOB = RI_PolicyHelper.getPolicyClonedForRemarket(lobPolicy);
             clonedLOB.Parent_Child_Relation_Id__c = uniqueId;
-            clonedLOB.VRNA__LOBs_Parent_Policy__c = null;
             context.addLOBPolicy(lobPolicy, clonedLOB);
         }
     }

@@ -105,7 +105,7 @@ private class RI_MCP_PolicyActionAPI_TEST {
             policy.Id +
             '",' +
             '"newFollowUpDate":"2026-04-20",' +
-            '"newFollowUpReason":"Pending docs",' +
+            '"newFollowUpReason":"Quote Follow-Up",' +
             '"newFollowUpNote":"Need to collect documents",' +
             '"currentFollowUpNote":""}]';
         setupPostContext(BASE_URI + 'update-follow-up', body);
