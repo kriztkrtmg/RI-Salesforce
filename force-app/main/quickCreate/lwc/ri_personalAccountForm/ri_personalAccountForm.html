@@ -242,9 +242,9 @@
             </div>
         </section>
 
-        <!-- Mailing Address Section -->
+        <!-- Billing Address Section -->
         <section class="form-section">
-            <h2 class="section-header">Mailing Address</h2>
+            <h2 class="section-header">Billing Address</h2>
             <div class="address-container" data-error-anchor="address">
                 <lightning-input-address
                     address-label="Address"
@@ -264,7 +264,43 @@
                     message-when-value-missing="Address is required"
                 ></lightning-input-address>
             </div>
+            <div class="checkbox-row">
+                <label class="checkbox-label">
+                    <input
+                        type="checkbox"
+                        checked={riskAddressSameAsBilling}
+                        onchange={handleRiskAddressToggle}
+                    />
+                    <span class="checkbox-text">Risk Address same as Billing Address</span>
+                </label>
+            </div>
         </section>
+
+        <!-- Risk Address Section (when different from billing) -->
+        <template lwc:if={showRiskAddress}>
+            <section class="form-section">
+                <h2 class="section-header">Risk Address</h2>
+                <div class="address-container" data-error-anchor="riskAddress">
+                    <lightning-input-address
+                        address-label="Address"
+                        street-label="Street"
+                        city-label="City"
+                        province-label="State/Province"
+                        country-label="Country"
+                        postal-code-label="ZIP Code"
+                        street={formData.riskStreetAddress}
+                        city={formData.riskCity}
+                        province={formData.riskState}
+                        country={formData.riskCountry}
+                        postal-code={formData.riskZipCode}
+                        onchange={handleRiskAddressChange}
+                        show-address-lookup
+                        required
+                        message-when-value-missing="Risk address is required"
+                    ></lightning-input-address>
+                </div>
+            </section>
+        </template>
 
         <!-- Contact Information Section -->
         <section class="form-section">
