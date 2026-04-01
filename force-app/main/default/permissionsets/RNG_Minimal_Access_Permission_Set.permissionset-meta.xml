@@ -1033,6 +1033,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PipelineBannerConfigController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_ProgressService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1903,6 +1907,10 @@
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>Carrier_Mapper__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>Pipeline_Banner_Config__mdt</name>
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>

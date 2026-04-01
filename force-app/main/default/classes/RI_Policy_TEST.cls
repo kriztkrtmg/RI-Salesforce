@@ -187,7 +187,13 @@ public class RI_Policy_TEST {
     static void testUpdatePolicyLostDateNotWritten() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Expiration_Date__c, VRNA__Status__c, VRNA__Prior_Expired_Policy__c, VRNA__Superseded_By__c
+            SELECT
+                Id,
+                RecordTypeId,
+                VRNA__Expiration_Date__c,
+                VRNA__Status__c,
+                VRNA__Prior_Expired_Policy__c,
+                VRNA__Superseded_By__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accId
             LIMIT 1
@@ -205,11 +211,11 @@ public class RI_Policy_TEST {
 
         RI_PolicyUpdateHelper.updatePolicyLostDate(newPolicies, new Map<Id, VRNA__Policy__c>(oldPolicies));
 
-        // Assert that Lost Date is set to Expiration Date
+        // Prospective (never-sold) policies should not get a Lost Date when marked as NWNS
         System.assertEquals(
-            policy.VRNA__Expiration_Date__c,
+            null,
             policy.Lost_Date__c,
-            'Lost Date should be set to Expiration Date.'
+            'Lost Date should remain null for Prospective policies marked as Not Written (Not Sold).'
         );
     }
 
