@@ -41,8 +41,8 @@ public with sharing class RI_QuoteAssistHelper {
 
         insert quoteAssist;
 
-        // Update Policy to indicate it's on Quote Assist
-        updatePolicyOnQuoteAssistFlag(data.policyId, true);
+        // Update Policy to indicate it's on Quote Assist and set support type
+        updatePolicyQuoteAssistFields(data.policyId, true, data.quoteAssistType);
 
         return quoteAssist.Id;
     }
@@ -82,11 +82,16 @@ public with sharing class RI_QuoteAssistHelper {
     }
 
     /**
-     * @description Updates the On_Quote_Assist__c field on the Policy record
+     * @description Updates the On_Quote_Assist__c and Support_Type__c fields on the Policy record
      * @param policyId The policy ID
-     * @param isOnQuoteAssist Boolean value to set the field to
+     * @param isOnQuoteAssist Boolean value to set the flag to
+     * @param quoteAssistType The type of quote assist request (e.g., 'Quote Assist', 'Referral Handoff')
      */
-    private static void updatePolicyOnQuoteAssistFlag(String policyId, Boolean isOnQuoteAssist) {
+    private static void updatePolicyQuoteAssistFields(
+        String policyId,
+        Boolean isOnQuoteAssist,
+        String quoteAssistType
+    ) {
         if (String.isBlank(policyId)) {
             return;
         }
@@ -95,6 +100,7 @@ public with sharing class RI_QuoteAssistHelper {
         }
         VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId);
         policy.On_Quote_Assist__c = isOnQuoteAssist;
+        policy.Support_Type__c = isOnQuoteAssist ? quoteAssistType : null;
         update policy;
     }
 }
