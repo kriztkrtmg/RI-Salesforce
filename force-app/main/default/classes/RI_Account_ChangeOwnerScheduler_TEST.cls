@@ -6,8 +6,12 @@ private class RI_Account_ChangeOwnerScheduler_TEST {
         User adminUser;
         User producerUser;
 
-        User verunaAdminUser = [SELECT Id FROM User WHERE Name = 'Veruna Admin'];
-        User unclaimedAccountUser = [SELECT Id FROM User WHERE Name = 'Unclaimed Account'];
+        // Query without IsActive filter to match what the scheduler constructor does
+        List<User> verunaAdminUsers = [SELECT Id, IsActive FROM User WHERE Name = 'Veruna Admin' LIMIT 1];
+        User verunaAdminUser = verunaAdminUsers.isEmpty() ? null : verunaAdminUsers[0];
+        // Query without IsActive filter to match what the source class does
+        List<User> unclaimedAccountUsers = [SELECT Id, IsActive FROM User WHERE Name = 'Unclaimed Account' LIMIT 1];
+        User unclaimedAccountUser = unclaimedAccountUsers.isEmpty() ? null : unclaimedAccountUsers[0];
 
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
@@ -17,14 +21,35 @@ private class RI_Account_ChangeOwnerScheduler_TEST {
         someProducerUser.Email = 'someproducer@yopmail.com';
         insert someProducerUser;
 
-        if (unclaimedAccountUser != null) {
+        if (unclaimedAccountUser != null && unclaimedAccountUser.IsActive) {
             producerUser = unclaimedAccountUser;
+        } else if (unclaimedAccountUser != null && !unclaimedAccountUser.IsActive) {
+            // Existing user is inactive — activate it; use Savepoint to retry on row lock
+            Savepoint sp = Database.setSavepoint();
+            try {
+                unclaimedAccountUser.IsActive = true;
+                update unclaimedAccountUser;
+                producerUser = unclaimedAccountUser;
+            } catch (DmlException e) {
+                Database.rollback(sp);
+                // Row lock or other DML error — create a fresh user instead
+                producerUser = RI_TestUtility.createUser('Unclaimed', 'Account', profileId);
+                producerUser.Id = null;
+                producerUser.Username = 'unclaimed.account.test@yopmail.com';
+                producerUser.Email = 'unclaimed.account.test@yopmail.com';
+                insert producerUser;
+            }
         } else {
             producerUser = RI_TestUtility.createUser('Unclaimed', 'Account', profileId);
+            producerUser.Id = null;
             insert producerUser;
         }
 
         if (verunaAdminUser != null) {
+            if (!verunaAdminUser.IsActive) {
+                verunaAdminUser.IsActive = true;
+                update verunaAdminUser;
+            }
             adminUser = verunaAdminUser;
         } else {
             adminUser = RI_TestUtility.createAdminUser();

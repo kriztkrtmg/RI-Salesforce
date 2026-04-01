@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
+    <cacheControl>Public</cacheControl>
+    <contentType>text/yaml</contentType>
+    <description>OpenAPI 3.0.3 specification for the Renegade MCP REST API. Source of truth is in Git at docs/openapi/mcp-api.yaml.</description>
+</StaticResource>

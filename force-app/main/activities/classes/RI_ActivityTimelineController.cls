@@ -17,7 +17,7 @@ public with sharing class RI_ActivityTimelineController {
     @AuraEnabled(cacheable=false)
     public static List<RI_ActivityWrapper> getActivities(Id recordId) {
         if (recordId == null) {
-            throw new AuraHandledException('Record ID is required');
+            throw new RI_ServiceException('Record ID is required');
         }
 
         Set<Id> recordIds = new Set<Id>{ recordId };
@@ -96,7 +96,7 @@ public with sharing class RI_ActivityTimelineController {
     @AuraEnabled(cacheable=false)
     public static List<RI_ActivityWrapper> getPriorPolicyActivities(Id policyId) {
         if (policyId == null) {
-            throw new AuraHandledException('Policy ID is required');
+            throw new RI_ServiceException('Policy ID is required');
         }
 
         List<RI_ActivityWrapper> activities = new List<RI_ActivityWrapper>();

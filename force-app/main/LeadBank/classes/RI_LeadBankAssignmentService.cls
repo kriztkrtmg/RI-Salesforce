@@ -23,7 +23,7 @@ public without sharing class RI_LeadBankAssignmentService {
      */
     public static void validatePolicyUpdateAccess() {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Policy records.');
+            throw new RI_ServiceException('You do not have permission to update Policy records.');
         }
     }
 
@@ -32,7 +32,7 @@ public without sharing class RI_LeadBankAssignmentService {
      */
     public static void validateLeadAssignedToFieldAccess() {
         if (!Schema.sObjectType.VRNA__Policy__c.fields.Lead_Assigned_To__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Lead Assigned To field.');
+            throw new RI_ServiceException('You do not have permission to update Lead Assigned To field.');
         }
     }
 
@@ -44,7 +44,7 @@ public without sharing class RI_LeadBankAssignmentService {
     public static VRNA__Policy__c getPolicyForAssignment(Id policyId) {
         // CRUD check before SOQL query
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Policy records.');
+            throw new RI_ServiceException('You do not have permission to access Policy records.');
         }
 
         return [
@@ -87,7 +87,7 @@ public without sharing class RI_LeadBankAssignmentService {
 
         // CRUD check before SOQL query
         if (!Schema.sObjectType.Lead_Bank__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Lead Bank records.');
+            throw new RI_ServiceException('You do not have permission to access Lead Bank records.');
         }
 
         Lead_Bank__c leadBank = [
@@ -133,7 +133,7 @@ public without sharing class RI_LeadBankAssignmentService {
      */
     private static void validateLeadBankAccess() {
         if (!Schema.sObjectType.Lead_Bank__c.isAccessible() || !Schema.sObjectType.Lead_Bank__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Lead Bank records.');
+            throw new RI_ServiceException('You do not have permission to update Lead Bank records.');
         }
     }
 
@@ -142,7 +142,7 @@ public without sharing class RI_LeadBankAssignmentService {
      */
     private static void validateLeadBankCreateAccess() {
         if (!Schema.sObjectType.Lead_Bank__c.isAccessible() || !Schema.sObjectType.Lead_Bank__c.isCreateable()) {
-            throw new AuraHandledException('You do not have permission to create Lead Bank records.');
+            throw new RI_ServiceException('You do not have permission to create Lead Bank records.');
         }
     }
 }
