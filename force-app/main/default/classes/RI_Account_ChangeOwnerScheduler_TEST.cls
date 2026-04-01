@@ -6,7 +6,8 @@ private class RI_Account_ChangeOwnerScheduler_TEST {
         User adminUser;
         User producerUser;
 
-        List<User> verunaAdminUsers = [SELECT Id FROM User WHERE Name = 'Veruna Admin' AND IsActive = TRUE LIMIT 1];
+        // Query without IsActive filter to match what the scheduler constructor does
+        List<User> verunaAdminUsers = [SELECT Id, IsActive FROM User WHERE Name = 'Veruna Admin' LIMIT 1];
         User verunaAdminUser = verunaAdminUsers.isEmpty() ? null : verunaAdminUsers[0];
         // Query without IsActive filter to match what the source class does
         List<User> unclaimedAccountUsers = [SELECT Id, IsActive FROM User WHERE Name = 'Unclaimed Account' LIMIT 1];
@@ -45,6 +46,10 @@ private class RI_Account_ChangeOwnerScheduler_TEST {
         }
 
         if (verunaAdminUser != null) {
+            if (!verunaAdminUser.IsActive) {
+                verunaAdminUser.IsActive = true;
+                update verunaAdminUser;
+            }
             adminUser = verunaAdminUser;
         } else {
             adminUser = RI_TestUtility.createAdminUser();

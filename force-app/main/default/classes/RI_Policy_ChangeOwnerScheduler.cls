@@ -1,3 +1,7 @@
+/**
+ * Batch/Schedulable job that reassigns policy ownership from the "Unclaimed Account"
+ * user to the "Veruna Admin" user for policies whose effective date exceeds the threshold.
+ */
 public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObject>, Schedulable {
     User verunaAdminUser;
     User unclaimedAccountUser;
@@ -9,6 +13,11 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
         unclaimedAccountUser = unclaimed.isEmpty() ? null : unclaimed[0];
     }
 
+    /**
+     * Returns policies owned by the unclaimed account user with effective dates older than the threshold.
+     * @param batchableContext The batch context provided by the platform.
+     * @return A QueryLocator for the matching policies.
+     */
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         Id unclaimedAccountUserId;
         Date effectiveDateThreshold = System.today().addDays(-10);
@@ -23,6 +32,11 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
         return Database.getQueryLocator(query);
     }
 
+    /**
+     * Reassigns each policy's owner from the unclaimed account user to the Veruna Admin user.
+     * @param batchableContext The batch context provided by the platform.
+     * @param policies The batch of policies to process.
+     */
     public void execute(Database.BatchableContext batchableContext, List<VRNA__Policy__c> policies) {
         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
         if (verunaAdminUser.Id != null && unclaimedAccountUser.Id != null && !policies.isEmpty()) {
@@ -39,11 +53,19 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
         }
     }
 
+    /**
+     * Logs batch completion.
+     * @param batchableContext The batch context provided by the platform.
+     */
     public void finish(Database.BatchableContext batchableContext) {
         Logger.info('RI_Policy_ChangeOwner Batch Completed');
         Logger.saveLog();
     }
 
+    /**
+     * Schedulable entry point that starts the batch job.
+     * @param schedulableContext The schedulable context provided by the platform.
+     */
     public void execute(SchedulableContext schedulableContext) {
         Database.executeBatch(this);
     }
