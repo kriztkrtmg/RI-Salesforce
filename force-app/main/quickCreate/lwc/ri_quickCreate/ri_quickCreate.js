@@ -124,10 +124,20 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Lifecycle Hooks
     connectedCallback() {
         this.resetState();
+        this._handlePageFocus = this._onPageFocus.bind(this);
+        window.addEventListener('focus', this._handlePageFocus);
     }
 
     disconnectedCallback() {
         this.clearAllTimers();
+        window.removeEventListener('focus', this._handlePageFocus);
+    }
+
+    _onPageFocus() {
+        if (this._pendingReset) {
+            this._pendingReset = false;
+            this.resetState();
+        }
     }
 
     // Computed Properties
@@ -620,31 +630,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     // Footer Handlers
     handleSaveAndExit() {
-        if (this._anchorPolicyId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this._anchorPolicyId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view',
-                },
-            });
-            // eslint-disable-next-line @lwc/lwc/no-async-operation
-            setTimeout(() => this.resetState(), 500);
-        } else {
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: 'No Opportunity',
-                    message: 'There is no opportunity for this account.',
-                    variant: 'warning',
-                })
-            );
-        }
+        this.resetState();
     }
 
     handleChildSaveAndExit() {
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        setTimeout(() => this.resetState(), 500);
+        this._pendingReset = true;
     }
 
     handleContinue() {

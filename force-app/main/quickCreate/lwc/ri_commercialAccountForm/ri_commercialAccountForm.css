@@ -387,6 +387,7 @@
 /* Date input specific styles */
 .form-input[type="date"] {
     padding-right: 8px;
+    cursor: pointer;
 }
 
 .form-input[type="date"]::-webkit-calendar-picker-indicator {
@@ -690,6 +691,37 @@
 
 .address-container lightning-input-address {
     --slds-c-input-radius-border: 8px;
+}
+
+/* =========================================================================
+   RISK ADDRESS CHECKBOX
+   ========================================================================= */
+
+.checkbox-row {
+    margin-top: 12px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 18px;
+    color: #5c5c5c;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #232a40;
+    flex-shrink: 0;
+}
+
+.checkbox-text {
+    user-select: none;
 }
 
 /* =========================================================================
