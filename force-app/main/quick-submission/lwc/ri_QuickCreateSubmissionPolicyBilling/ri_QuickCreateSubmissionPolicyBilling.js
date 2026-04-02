@@ -16,6 +16,7 @@ import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Poli
 import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodesForCarrier';
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
 import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
+import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
 
 const BLUR_DELAY = 300;
 const MAX_STATE_DISPLAY = 10;
@@ -56,6 +57,9 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track showCreateUWContactForm = false;
     @track isCreatingUWContact = false;
     @track newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+
+    // NAICS Code
+    @track naicsData = null;
 
     @track recordTypeId;
     @track department;
@@ -587,6 +591,26 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return this.department === 'Commercial' || this.department === 'Trucking';
     }
 
+    get showNaicsField() {
+        if (!this.isCommercialOrTrucking) return false;
+        const naicsRef = this.account?.Business_NAICS_Code__r;
+        return !naicsRef || !naicsRef.NAICS_Code__c;
+    }
+
+    handleNaicsSelected(event) {
+        const { naicsCode, description, sicCode, nationalIndustryTitle } = event.detail;
+        this.naicsData = {
+            naicsCode: naicsCode || '',
+            naicsDescription: description || '',
+            sicCode: sicCode || '',
+            nationalIndustryTitle: nationalIndustryTitle || ''
+        };
+    }
+
+    handleNaicsCleared() {
+        this.naicsData = null;
+    }
+
     get agencyCodeInputClass() {
         return this.agencyCodeSearchKey ? 'lookup-input lookup-input-filled' : 'lookup-input';
     }
@@ -831,6 +855,11 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             }
         }
 
+        if (this.showNaicsField && !this.naicsData?.naicsCode) {
+            isValid = false;
+            missingFields.push('NAICS Code');
+        }
+
         // Premium amount cross-validation
         if (isValid) {
             const premiumValid = this.validatePremiumAmounts();
@@ -941,10 +970,37 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
             await updateRecord({ fields });
 
+            let updatedAccount = this.account;
+
+            if (this.showNaicsField && this.naicsData?.naicsCode) {
+                try {
+                    await updateAccountNaics({
+                        request: {
+                            recordId: this.account.Id,
+                            naicsCode: this.naicsData.naicsCode,
+                            naicsDescription: this.naicsData.naicsDescription || null,
+                            sicCode: this.naicsData.sicCode || null,
+                            nationalIndustryTitle: this.naicsData.nationalIndustryTitle || null
+                        }
+                    });
+                    updatedAccount = {
+                        ...this.account,
+                        Business_NAICS_Code__r: {
+                            NAICS_Code__c: this.naicsData.naicsCode,
+                            NAICS_Description__c: this.naicsData.naicsDescription || '',
+                            Industry_Title__c: this.naicsData.nationalIndustryTitle || ''
+                        }
+                    };
+                } catch (naicsError) {
+                    // Log but don't block save — NAICS update is supplementary
+                    console.error('NAICS update failed:', naicsError);
+                }
+            }
+
             this.policy = { ...this.policy, ...fields };
 
             this.dispatchEvent(new CustomEvent('policybillingcomplete', {
-                detail: { account: this.account, policy: this.policy }
+                detail: { account: updatedAccount, policy: this.policy }
             }));
             return true;
         } catch (error) {

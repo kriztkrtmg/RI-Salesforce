@@ -740,7 +740,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
                 message: 'Business phone number is required',
             },
             { field: 'naicsCode', message: 'Please select a NAICS code' },
-            { field: 'fein', message: 'FEIN is required' },
             { field: 'streetAddress', message: 'Street address is required' },
             { field: 'city', message: 'City is required' },
             { field: 'state', message: 'State/province is required' },

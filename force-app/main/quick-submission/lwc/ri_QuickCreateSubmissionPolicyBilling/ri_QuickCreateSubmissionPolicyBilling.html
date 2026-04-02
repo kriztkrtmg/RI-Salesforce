@@ -19,7 +19,7 @@
             <h2 class="section-header">Policy Information</h2>
             
             <div class="form-fields-grid" data-section="policy">
-                <!-- Row 1: Policy Type & Expiration Date -->
+                <!-- Row 1: Policy Type & Effective Date -->
                 <div class="field-wrapper">
                     <lightning-combobox
                         data-id="policyCoverageType"
@@ -33,22 +33,22 @@
                         class={policyCoverageTypeClass}>
                     </lightning-combobox>
                 </div>
-                
+
                 <div class="field-wrapper">
                     <lightning-input
-                        data-id="expirationDate"
-                        label="Expiration Date"
-                        name="expirationDate"
-                        value={policyFormData.expirationDate}
+                        data-id="effectiveDate"
+                        label="Effective Date"
+                        name="effectiveDate"
+                        value={policyFormData.effectiveDate}
                         onchange={handlePolicyFieldChange}
                         type="date"
                         required
-                        message-when-value-missing="Expiration Date is required"
-                        class={expirationDateClass}>
+                        message-when-value-missing="Effective Date is required"
+                        class={effectiveDateClass}>
                     </lightning-input>
                 </div>
 
-                <!-- Row 2: Issuing Carrier & Effective Date -->
+                <!-- Row 2: Issuing Carrier & Expiration Date -->
                 <div class="field-wrapper">
                     <lightning-record-picker
                         data-id="carrier"
@@ -65,17 +65,17 @@
                     </lightning-record-picker>
                 </div>
                 
-                <div class="field-wrapper">
+                 <div class="field-wrapper">
                     <lightning-input
-                        data-id="effectiveDate"
-                        label="Effective Date"
-                        name="effectiveDate"
-                        value={policyFormData.effectiveDate}
+                        data-id="expirationDate"
+                        label="Expiration Date"
+                        name="expirationDate"
+                        value={policyFormData.expirationDate}
                         onchange={handlePolicyFieldChange}
                         type="date"
                         required
-                        message-when-value-missing="Effective Date is required"
-                        class={effectiveDateClass}>
+                        message-when-value-missing="Expiration Date is required"
+                        class={expirationDateClass}>
                     </lightning-input>
                 </div>
 
@@ -417,6 +417,21 @@
                                 content="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words.">
                             </lightning-helptext>
                         </div>
+                    </div>
+                </template>
+
+                <!-- NAICS Code (Commercial/Trucking only, when account has no NAICS) -->
+                <template if:true={showNaicsField}>
+                    <div class="field-wrapper full-width">
+                        <c-ri_-naics-input
+                            label="NAICS Code"
+                            placeholder="Search NAICS code..."
+                            name="naicsCode"
+                            required
+                            onnaicsselected={handleNaicsSelected}
+                            onclearsearch={handleNaicsCleared}
+                            data-id="naicsCode">
+                        </c-ri_-naics-input>
                     </div>
                 </template>
             </div>
