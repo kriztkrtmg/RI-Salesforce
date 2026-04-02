@@ -1,0 +1,193 @@
+/**
+ * Cloned from RI_PayloadBuilderHelper for ratingMaster independence.
+ * Processes questions into nested payload, deep merge, answer type conversion.
+ */
+public class RI_RMPayloadBuilderHelper {
+    final static Map<String, String> QUESTION_PATH_TO_NODE_NAME = new Map<String, String>{
+        'addDriver' => 'drivers',
+        'addVehicle' => 'vehicles',
+        'addAccidentViolation' => 'accidentViolations'
+    };
+    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{ 'vehicles', 'drivers' };
+    final static String MAILING_ADDRESS_TYPE_CODE = 'MAILING_ADDRESS';
+
+    /**
+     * Orchestrates building the payload map from answered questions.
+     */
+    public static Map<String, Object> buildQuoteSubmissionFromQuestions(
+        List<RI_RMQuestionWrapper> questions,
+        Map<String, Object> existingData
+    ) {
+        Map<String, Object> finalPayload = new Map<String, Object>();
+        if (existingData != null && !existingData.isEmpty()) {
+            finalPayload = existingData;
+        }
+
+        Double dwellingLimit = getDwellingLimit(questions);
+
+        for (RI_RMQuestionWrapper currentQuestion : questions) {
+            if (canProcessQuestion(currentQuestion)) {
+                processSimpleQuestion(currentQuestion, finalPayload, dwellingLimit);
+            }
+            if (currentQuestion.hasFormQuestions && currentQuestion.formEntries != null) {
+                processFormQuestion(currentQuestion, finalPayload, existingData);
+            }
+        }
+        return finalPayload;
+    }
+
+    private static Double getDwellingLimit(List<RI_RMQuestionWrapper> questions) {
+        Double dwellingLimit = 0;
+        for (RI_RMQuestionWrapper questionWrapper : questions) {
+            if (questionWrapper.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT && questionWrapper.answer != null) {
+                dwellingLimit = Double.valueOf(questionWrapper.answer);
+                break;
+            }
+            if (
+                questionWrapper.isMultiSelect &&
+                questionWrapper.acordPath != null &&
+                questionWrapper.acordPath.endsWithIgnoreCase('[0]')
+            ) {
+                questionWrapper.acordPath = questionWrapper.acordPath.substringBeforeLast('[0]');
+            }
+        }
+        return dwellingLimit;
+    }
+
+    private static void processSimpleQuestion(
+        RI_RMQuestionWrapper question,
+        Map<String, Object> payload,
+        Double dwellingLimit
+    ) {
+        Object questionAnswer = getQuestionAnswer(question, dwellingLimit);
+        String[] pathParts = question.acordPath.split('\\.');
+        payload.putAll(RI_NodeTraversalHelper.traverseNodePath(new List<String>(pathParts), questionAnswer, payload));
+    }
+
+    private static Object getQuestionAnswer(RI_RMQuestionWrapper question, Double dwellingLimit) {
+        if (RI_RMQuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(question.questionId)) {
+            return Double.valueOf(question.answer) * dwellingLimit / 100;
+        } else if (question.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
+            List<String> splitAcordPath = question.acordPath.split('\\.');
+            question.acordPath = splitAcordPath[0];
+            return new Map<String, Object>{
+                'driverId' => question.answer,
+                'vehicleId' => question.relatedSubheaderCode
+            };
+        }
+        return convertAnswerForType(question.answer, question.inputType);
+    }
+
+    static Boolean canProcessQuestion(RI_RMQuestionWrapper question) {
+        return String.isNotBlank(question.acordPath) && question.answer != null && !question.hasFormQuestions;
+    }
+
+    /**
+     * Converts a raw answer to the appropriate type based on inputType.
+     * Dates → epoch, addresses → ACORD structure, years → integer, phones → stripped.
+     */
+    public static Object convertAnswerForType(Object answer, String questionType) {
+        if (answer == null || String.isBlank(questionType)) {
+            return answer;
+        }
+        if (questionType.equalsIgnoreCase('date') && (answer instanceof String)) {
+            return RI_Utils.convertDateStringToEpochLong((String) answer);
+        } else if (questionType.equalsIgnoreCase('address')) {
+            if (answer instanceof Map<Object, Object>) {
+                Map<Object, Object> answerConverted = (Map<Object, Object>) answer;
+                String county = (String) answerConverted.get('county');
+                String cleanedCounty = county?.replace('County', '').trim();
+                return new Map<String, Object>{
+                    'line1' => answerConverted.get('street'),
+                    'city' => answerConverted.get('city'),
+                    'stateOrProvinceCode' => answerConverted.get('stateCode'),
+                    'postalCode' => answerConverted.get('postalCode'),
+                    'county' => cleanedCounty,
+                    'typeCode' => MAILING_ADDRESS_TYPE_CODE
+                };
+            }
+        } else if (questionType.equalsIgnoreCase('year') && (answer instanceof String)) {
+            return Integer.valueOf((String) answer);
+        } else if (questionType.equalsIgnoreCase('phone')) {
+            return RI_PhoneUtility.stripFormatting((String) answer);
+        }
+        return answer;
+    }
+
+    /**
+     * Recursively merges two maps. Nested maps are merged; other values are overwritten.
+     */
+    public static Map<String, Object> deepMerge(Map<String, Object> original, Map<String, Object> newMap) {
+        Map<String, Object> mergedMap = new Map<String, Object>();
+        mergedMap.putAll(original);
+
+        for (String key : newMap.keySet()) {
+            Object newValue = newMap.get(key);
+            if (mergedMap.containsKey(key)) {
+                Object originalValue = mergedMap.get(key);
+                if (originalValue instanceof Map<String, Object> && newValue instanceof Map<String, Object>) {
+                    mergedMap.put(key, deepMerge((Map<String, Object>) originalValue, (Map<String, Object>) newValue));
+                } else {
+                    mergedMap.put(key, newValue);
+                }
+            } else {
+                mergedMap.put(key, newValue);
+            }
+        }
+        return mergedMap;
+    }
+
+    /**
+     * Processes form questions (multi-entry like vehicles/drivers).
+     */
+    private static void processFormQuestion(
+        RI_RMQuestionWrapper question,
+        Map<String, Object> payload,
+        Map<String, Object> existingData
+    ) {
+        String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
+        if (String.isBlank(currentNodeName)) {
+            return;
+        }
+        Map<String, Object> currentQuestionMap = new Map<String, Object>();
+
+        if (existingData != null && existingData.containsKey(currentNodeName)) {
+            List<Object> currentQuestionList = (List<Object>) existingData.get(currentNodeName);
+            if (currentQuestionList != null && !currentQuestionList.isEmpty()) {
+                currentQuestionMap = (Map<String, Object>) currentQuestionList[0];
+            }
+        }
+
+        List<Map<String, Object>> allEntries = new List<Map<String, Object>>();
+        Integer entryCounter = 1;
+
+        for (List<RI_RMQuestionWrapper> formEntry : question.formEntries) {
+            Map<String, Object> temp = new Map<String, Object>();
+            for (RI_RMQuestionWrapper subQuestion : formEntry) {
+                if (subQuestion.acordPath != null) {
+                    List<String> modAcordPath = new List<String>(subQuestion.acordPath.split('\\.'));
+                    if (modAcordPath.size() > 1) {
+                        modAcordPath.remove(0);
+                    }
+                    Object subQA = convertAnswerForType(subQuestion.answer, subQuestion.inputType);
+                    temp.putAll(RI_NodeTraversalHelper.traverseNodePath(modAcordPath, subQA, temp));
+                }
+            }
+
+            if (NODE_NAMES_FOR_IDS.contains(currentNodeName)) {
+                temp.put('id', String.valueOf(entryCounter));
+            }
+
+            // Merge with existing data keys
+            for (String existingKey : currentQuestionMap.keySet()) {
+                if (!temp.containsKey(existingKey)) {
+                    temp.put(existingKey, currentQuestionMap.get(existingKey));
+                }
+            }
+
+            allEntries.add(temp);
+            entryCounter++;
+        }
+        payload.put(currentNodeName, allEntries);
+    }
+}

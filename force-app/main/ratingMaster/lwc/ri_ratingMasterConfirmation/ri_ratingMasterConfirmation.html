@@ -1,0 +1,66 @@
+<template>
+    <div class="confirmation-modal">
+
+        <template lwc:if={isLoading}>
+            <div class="cm-loading">
+                <div class="spinner"></div>
+            </div>
+        </template>
+
+        <h2 class="cm-title">Effective Date and Address Confirmation</h2>
+
+        <template lwc:if={hasError}>
+            <div class="cm-error">{error}</div>
+        </template>
+
+        <!-- Effective Date -->
+        <div class="cm-section">
+            <label class="cm-label">Effective Date <span class="required">*</span></label>
+            <input type="date"
+                   class="cm-input"
+                   data-id="dateInput"
+                   value={effectiveDate}
+                   min={todaysDate}
+                   onchange={handleDateChange}
+                   required />
+            <template lwc:if={showLobWarning}>
+                <p class="cm-warning">{lobWarning}</p>
+            </template>
+        </div>
+
+        <!-- Address -->
+        <div class="cm-section">
+            <h3 class="cm-section-title">Address</h3>
+            <template lwc:if={hasAddress}>
+                <p class="cm-address-preview">{addressDisplay}</p>
+            </template>
+
+            <div class="cm-address-fields">
+                <div class="cm-field">
+                    <label class="cm-label">Street</label>
+                    <input type="text" class="cm-input" value={street} onchange={handleStreetChange} placeholder="Street address" />
+                </div>
+                <div class="cm-field-row">
+                    <div class="cm-field flex-2">
+                        <label class="cm-label">City</label>
+                        <input type="text" class="cm-input" value={city} onchange={handleCityChange} placeholder="City" />
+                    </div>
+                    <div class="cm-field flex-1">
+                        <label class="cm-label">State</label>
+                        <input type="text" class="cm-input" value={state} onchange={handleStateChange} placeholder="State" readonly />
+                    </div>
+                    <div class="cm-field flex-1">
+                        <label class="cm-label">Zip Code</label>
+                        <input type="text" class="cm-input" value={postalCode} onchange={handlePostalCodeChange} placeholder="Zip" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="cm-actions">
+            <button class="btn btn-outline-dark" onclick={handleCancel}>Cancel</button>
+            <button class="btn btn-primary" onclick={handleConfirm}>Confirm &amp; Start Quoting</button>
+        </div>
+    </div>
+</template>

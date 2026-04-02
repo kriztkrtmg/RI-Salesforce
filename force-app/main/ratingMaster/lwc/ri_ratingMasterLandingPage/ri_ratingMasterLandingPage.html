@@ -1,0 +1,364 @@
+<template>
+    <div class="page-container">
+
+        <!-- Full Page Loading Overlay -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                    <p class="spinner-text">Loading carriers...</p>
+                </div>
+            </div>
+        </template>
+
+        <!-- Error Banner -->
+        <template lwc:if={hasError}>
+            <div class="error-banner">
+                <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
+                <span>{error}</span>
+            </div>
+        </template>
+
+        <!-- Confirmation Modal -->
+        <template lwc:if={showConfirmationModal}>
+            <div class="modal-overlay" onclick={handleConfirmationCancel}>
+                <div class="modal-container" onclick={stopPropagation}>
+                    <c-ri_rating-master-confirmation
+                        policy-id={selectedPolicyId}
+                        carrier-codes={selectedCarrierCodes}
+                        is-full-quote={isFullQuote}
+                        existing-quote-request-id={quoteRequestId}
+                        existing-headers={questionHeaders}
+                        oncancel={handleConfirmationCancel}
+                        onconfirm={handleConfirmationConfirm}>
+                    </c-ri_rating-master-confirmation>
+                </div>
+            </div>
+        </template>
+
+        <!-- Page Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <div class="header-bolt-icon">
+                    <lightning-icon icon-name="utility:thunder" size="xx-small" variant="inverse"></lightning-icon>
+                </div>
+                <h1 class="header-title">Start Quoting</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-outline-dark">Quote via QuoteRush &rarr;</button>
+            </div>
+        </header>
+
+        <!-- 3-Column Layout -->
+        <div class="content-grid">
+
+            <!-- Column 1: Policy Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <template for:each={displayPolicies} for:item="policy">
+                        <div key={policy.id}
+                             class={policy.accordionClass}
+                             data-id={policy.id}
+                             onclick={handlePolicySelect}>
+
+                            <div class="policy-header">
+                                <div class="policy-info">
+                                    <span class={policy.lobDotClass}></span>
+                                    <span class="policy-label">{policy.label}</span>
+                                </div>
+                                <span class="progress-badge">{policy.progressLabel}</span>
+                            </div>
+
+                            <template lwc:if={policy.isExpanded}>
+                                <ul class="nav-list">
+                                    <template for:each={policy.displayNavItems} for:item="nav">
+                                        <li key={nav.id} class={nav.itemClass}>{nav.label}</li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-static-items">
+                        <div class="static-item">
+                            <span class="lob-dot lob-quotes"></span>
+                            <span>Quotes</span>
+                        </div>
+                        <div class="static-item">
+                            <span class="lob-dot lob-proposals"></span>
+                            <span>Proposals</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Column 2: Main Content -->
+            <main class="main-content">
+
+                <!-- ═══ QUOTING MODE: Question Step ═══ -->
+                <template lwc:if={isQuotingMode}>
+                    <section class="section-card">
+                        <c-ri_rating-master-question-step
+                            quote-request-id={quoteRequestId}
+                            headers={questionHeaders}
+                            initial-header-index={resumeHeaderIndex}
+                            onback={handleBackToCarriers}>
+                        </c-ri_rating-master-question-step>
+                    </section>
+                </template>
+
+                <!-- ═══ CARRIER MODE: Tables ═══ -->
+                <template lwc:if={isCarrierMode}>
+
+                <!-- Action Banner Cards -->
+                <div class="banner-row">
+                    <div class="banner-card">
+                        <div class="banner-icon blue-bg">
+                            <lightning-icon icon-name="utility:paste" size="xx-small" variant="inverse"></lightning-icon>
+                        </div>
+                        <div class="banner-body">
+                            <h3>Pre-fill from existing policy?</h3>
+                            <p>Upload your dec-page and pre-fill the quoting information.</p>
+                        </div>
+                        <button class="btn btn-outline-sm">Upload Dec-Page</button>
+                    </div>
+                    <div class="banner-card">
+                        <div class="banner-icon orange-bg">
+                            <lightning-icon icon-name="utility:upload" size="xx-small" variant="inverse"></lightning-icon>
+                        </div>
+                        <div class="banner-body">
+                            <h3>Already have quotes?</h3>
+                            <p>Upload your quotes directly and send it as a proposal.</p>
+                        </div>
+                        <button class="btn btn-outline-sm">Upload Quotes</button>
+                    </div>
+                </div>
+
+                <!-- Table 1: Get Quotes from Salesforce Rater -->
+                <section class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <div class="section-icon blue-bg">
+                                <lightning-icon icon-name="utility:shield" size="xx-small" variant="inverse"></lightning-icon>
+                            </div>
+                            <div>
+                                <h2 class="section-title">Get quotes from salesforce rater</h2>
+                                <p class="section-subtitle">{selectedCarrierLabel}</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick={handleStartQuoting}>Start Quoting &rarr;</button>
+                    </div>
+
+                    <div class="toggle-row">
+                        <span class="toggle-label-prefix">Full Quote</span>
+                        <div class={toggleTrackClass}
+                             onclick={handleFullQuoteToggle}
+                             role="switch"
+                             aria-checked={isFullQuote}>
+                            <div class="toggle-thumb"></div>
+                        </div>
+                        <span class="toggle-description">Toggling this on will allow for more accurate quotes</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-check">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox"
+                                                   checked={allCarriersSelected}
+                                                   onchange={handleSelectAllCarriers} />
+                                            <span class="checkbox-custom header-check"></span>
+                                        </label>
+                                    </th>
+                                    <th class="col-carrier">Carrier</th>
+                                    <th class="col-popularity">Popularity</th>
+                                    <th class="col-appointment">Appointment</th>
+                                    <th class="col-commission">Commission</th>
+                                    <th class="col-credentials">Credentials</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={displayQuotingCarriers} for:item="carrier">
+                                    <tr key={carrier.id}>
+                                        <td class="col-check">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox"
+                                                       checked={carrier.selected}
+                                                       data-id={carrier.id}
+                                                       onchange={handleCarrierSelect} />
+                                                <span class="checkbox-custom"></span>
+                                            </label>
+                                        </td>
+                                        <td class="col-carrier">
+                                            <div class="carrier-identity">
+                                                <template lwc:if={carrier.hasLogo}>
+                                                    <img class="carrier-logo" src={carrier.logoUrl} alt={carrier.name} onerror={handleLogoError} data-id={carrier.id} />
+                                                </template>
+                                                <template lwc:else>
+                                                    <span class="carrier-name bold">{carrier.name}</span>
+                                                </template>
+                                            </div>
+                                        </td>
+                                        <td class="col-popularity">
+                                            <div class="popularity-pill">
+                                                <div class="popularity-fill" style={carrier.popularityStyle}></div>
+                                                <span class="popularity-label">{carrier.popularityLabel}</span>
+                                            </div>
+                                        </td>
+                                        <td class="col-appointment">
+                                            <template lwc:if={carrier.isAppointed}>
+                                                <span class="appt-yes">Yes</span>
+                                            </template>
+                                            <template lwc:else>
+                                                <button class="appt-request"
+                                                        data-id={carrier.id}
+                                                        onclick={handleRequestAppointment}>Request</button>
+                                            </template>
+                                        </td>
+                                        <td class="col-commission">{carrier.commission}</td>
+                                        <td class="col-credentials">
+                                            <button class="btn btn-outline-table"
+                                                    data-id={carrier.id}
+                                                    data-action={carrier.credentialAction}
+                                                    onclick={handleCredentialAction}>
+                                                {carrier.credentialLabel}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Table 2: Explore Markets and Get Quotes -->
+                <section class="section-card explore-section">
+                    <div class="explore-header" onclick={handleToggleExplore} role="button">
+                        <div class="section-header-left">
+                            <div class="section-icon teal-bg">
+                                <lightning-icon icon-name="utility:home" size="xx-small" variant="inverse"></lightning-icon>
+                            </div>
+                            <div>
+                                <h2 class="section-title">Explore markets and get quotes</h2>
+                                <p class="section-subtitle">{exploreMarketLabel}</p>
+                            </div>
+                        </div>
+                        <div class={chevronClass}>
+                            <lightning-icon icon-name="utility:chevrondown" size="xx-small"></lightning-icon>
+                        </div>
+                    </div>
+
+                    <template lwc:if={isExploreExpanded}>
+                        <div class="table-wrapper explore-table-wrapper">
+                            <table class="data-table explore-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-carrier">Carrier</th>
+                                        <th class="col-popularity">Popularity</th>
+                                        <th class="col-appointment">Appointment</th>
+                                        <th class="col-commission">Commission</th>
+                                        <th class="col-portal">Portal Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={displayExploreCarriers} for:item="carrier">
+                                        <tr key={carrier.id}>
+                                            <td class="col-carrier">
+                                                <span class="carrier-name">{carrier.name}</span>
+                                            </td>
+                                            <td class="col-popularity">
+                                                <div class="popularity-pill">
+                                                    <div class="popularity-fill" style={carrier.popularityStyle}></div>
+                                                    <span class="popularity-label">{carrier.popularityLabel}</span>
+                                                </div>
+                                            </td>
+                                            <td class="col-appointment">
+                                                <template lwc:if={carrier.isAppointed}>
+                                                    <span class="appt-yes">Yes</span>
+                                                </template>
+                                                <template lwc:else>
+                                                    <span class="appt-request-text">Request</span>
+                                                </template>
+                                            </td>
+                                            <td class="col-commission">{carrier.commission}</td>
+                                            <td class="col-portal">
+                                                <button class="btn btn-outline-table"
+                                                        data-url={carrier.portalUrl}
+                                                        onclick={handleVisitCarrier}>
+                                                    Visit Carrier
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </section>
+
+                </template>
+                <!-- End CARRIER MODE -->
+
+            </main>
+
+            <!-- Column 3: Insights & Activities -->
+            <aside class="right-panel">
+                <div class="right-panel-card">
+                    <!-- Tabs -->
+                    <div class="rp-tabs">
+                        <button class="rp-tab active">Insights</button>
+                        <button class="rp-tab">Activities</button>
+                    </div>
+
+                    <!-- Notes / Documents sub-tabs -->
+                    <div class="rp-subtabs">
+                        <button class="rp-subtab active">Notes</button>
+                        <button class="rp-subtab">Documents</button>
+                    </div>
+
+                    <!-- Notes input -->
+                    <div class="rp-notes">
+                        <textarea class="rp-textarea" placeholder="Add your notes here..." rows="4"></textarea>
+                        <div class="rp-notes-actions">
+                            <button class="btn btn-outline-sm">Cancel</button>
+                            <button class="btn btn-outline-sm">Add Note</button>
+                        </div>
+                    </div>
+
+                    <!-- Activity Feed -->
+                    <div class="rp-activity-header">All activities</div>
+                    <div class="rp-activity-feed">
+                        <div class="rp-activity-item">
+                            <span class="activity-dot blue"></span>
+                            <div class="activity-content">
+                                <p class="activity-meta"><strong>Mark Angel</strong> added a note on 12 Jan 2022, 5:45 PM</p>
+                                <div class="activity-note">Client is more interested in standard coverage.</div>
+                            </div>
+                        </div>
+                        <div class="rp-activity-item">
+                            <span class="activity-dot gray"></span>
+                            <div class="activity-content">
+                                <p class="activity-meta"><strong>Mark Angel</strong> added a note on 12 Jan 2022, 5:45 PM</p>
+                                <div class="activity-note">Client is more interested in standard coverage.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client Card -->
+                <div class="client-card">
+                    <div class="client-avatar"></div>
+                    <div class="client-info">
+                        <span class="client-label">Your Client</span>
+                        <span class="client-name">Johnson Manson</span>
+                    </div>
+                    <button class="btn btn-outline-sm client-intake-btn">Send Intake</button>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+</template>

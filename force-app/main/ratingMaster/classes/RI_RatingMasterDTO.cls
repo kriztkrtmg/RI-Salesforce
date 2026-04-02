@@ -1,0 +1,157 @@
+/**
+ * Data Transfer Objects for the Rating Master module.
+ * Contains all wrapper classes used across controller, service, and API layers.
+ */
+public with sharing class RI_RatingMasterDTO {
+    // ── Policy ──
+
+    public class PolicyWrapper {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String lob; // Phoenix LOB code: HOME, AUTO, FLOOD
+        @AuraEnabled
+        public String policyType; // SF picklist: Homeowners, Personal Auto, etc.
+        @AuraEnabled
+        public String state; // ISO state code: GA, FL, TX
+        @AuraEnabled
+        public String department; // Personal, Commercial
+    }
+
+    // ── Carrier Data (returned to LWC) ──
+
+    public class CarrierDataWrapper {
+        @AuraEnabled
+        public List<CarrierRow> raterCarriers;
+        @AuraEnabled
+        public List<CarrierRow> exploreCarriers;
+    }
+
+    public class CarrierRow {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String carrierCode;
+        @AuraEnabled
+        public String carrierAccountId;
+        @AuraEnabled
+        public Decimal popularity;
+        @AuraEnabled
+        public String commission;
+        @AuraEnabled
+        public String commissionStatement;
+        @AuraEnabled
+        public Boolean isAppointed;
+        @AuraEnabled
+        public Boolean hasCredential;
+        @AuraEnabled
+        public String portalUrl;
+        @AuraEnabled
+        public String logoUrl;
+        @AuraEnabled
+        public String rating;
+        @AuraEnabled
+        public String promotions;
+    }
+
+    // ── Phoenix API Response ──
+
+    public class PhoenixCarrier {
+        public String carrierCode;
+        public String carrierName;
+        public String carrierLogo;
+        public String carrierWebsite;
+        public List<PhoenixJurisdiction> jurisdictions;
+    }
+
+    public class PhoenixJurisdiction {
+        public String stateOrProvinceName;
+        public String stateOrProvinceCode;
+        public String integrationType;
+        public List<String> excludedPostalCodes;
+    }
+
+    // ── Policy Confirmation (pre-quoting modal) ──
+
+    public class PolicyConfirmationData {
+        @AuraEnabled
+        public String policyId;
+        @AuraEnabled
+        public String effectiveDate;
+        @AuraEnabled
+        public String expirationDate;
+        @AuraEnabled
+        public String street;
+        @AuraEnabled
+        public String city;
+        @AuraEnabled
+        public String state;
+        @AuraEnabled
+        public String postalCode;
+        @AuraEnabled
+        public String county;
+        @AuraEnabled
+        public String lobWarning;
+    }
+
+    // ── Quoting Session State ──
+
+    public class QuotingSessionState {
+        @AuraEnabled
+        public Boolean hasExistingSession;
+        @AuraEnabled
+        public String quoteRequestId;
+        @AuraEnabled
+        public String lastStage; // 'Carrier Selection' or 'Q&A: SAGE_...'
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public String carrierCodes;
+        @AuraEnabled
+        public Boolean isFullQuote;
+        @AuraEnabled
+        public List<QuestionHeaderWrapper> headers;
+        @AuraEnabled
+        public Integer resumeHeaderIndex; // which header to resume at (-1 = carrier selection)
+    }
+
+    // ── Quoting Start (returned to LWC) ──
+
+    public class StartQuotingResult {
+        @AuraEnabled
+        public String quoteRequestId;
+        @AuraEnabled
+        public List<QuestionHeaderWrapper> headers;
+    }
+
+    public class QuestionHeaderWrapper {
+        @AuraEnabled
+        public String apiName;
+        @AuraEnabled
+        public String label;
+        @AuraEnabled
+        public Integer priority;
+    }
+
+    // ── Questions: now in RI_RMQuestionWrapper (standalone class) ──
+    // ── Choices: now in RI_RMChoiceWrapper (standalone class) ──
+    // ── Phoenix response parsing: now in RI_RMQuestionApiResponse (standalone class) ──
+
+    // ── LOB Mapping ──
+
+    private static final Map<String, String> POLICY_TYPE_TO_LOB = new Map<String, String>{
+        'Homeowners' => 'HOME',
+        'Personal Auto' => 'AUTO',
+        'Flood' => 'FLOOD',
+        'Commercial General Liability' => 'CGL',
+        'Workers Compensation' => 'WORK'
+    };
+
+    public static String toLobCode(String policyType) {
+        return POLICY_TYPE_TO_LOB.containsKey(policyType) ? POLICY_TYPE_TO_LOB.get(policyType) : policyType;
+    }
+}
