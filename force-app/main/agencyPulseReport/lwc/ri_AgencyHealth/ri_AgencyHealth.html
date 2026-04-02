@@ -1,108 +1,100 @@
 <template>
     <div id="agencyHealth" class="section-container">
         <div class="section-header">
-            <h2 class="section-title">Agency Health</h2>
+            <h2 class="section-title">Agency Highlights</h2>
         </div>
-        <template if:true={recordData}>
-            <!-- 2x2 Grid Container -->
-            <div class="grid-2x2">
-                
-                <!-- Top Left: Policies Overview -->
-                <div class="card-box">
-                    <div class="card-header">
-                        <h3 class="card-title">Policies Overview</h3>
-                    </div>
-                    <div class="card-content">
-                        <div class="metric-item">
-                            <div class="metric-value">{recordData.newPoliciesFormatted}</div>
-                            <div class="metric-label">New Policies</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-value">{recordData.totalPoliciesFormatted}</div>
-                            <div class="metric-label">Total Policies</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-value">{recordData.cancelledPoliciesFormatted}</div>
-                            <div class="metric-label">Cancelled Policies</div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Top Right: Customers Overview -->
-                <div class="card-box">
-                    <div class="card-header">
-                        <h3 class="card-title">Customers Overview</h3>
-                    </div>
-                    <div class="card-content">
-                        <div class="metric-item">
-                            <div class="metric-value">{recordData.newCustomersFormatted}</div>
-                            <div class="metric-label">New Customers</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-value">{recordData.totalCustomersFormatted}</div>
-                            <div class="metric-label">Total Customers</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-value">{recordData.lostCustomersFormatted}</div>
-                            <div class="metric-label">Lost Customers</div>
-                        </div>
-                    </div>
+        <!-- KPI Tiles -->
+        <template if:true={hasLiveData}>
+            <div class="kpi-tiles-row">
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.newPoliciesCountFormatted}</div>
+                    <div class="kpi-label">New Policies</div>
                 </div>
-
-                <!-- Bottom Left: Premium Overview -->
-                <div class="card-box">
-                    <div class="card-header">
-                        <h3 class="card-title">Premium Overview</h3>
-                    </div>
-                    <div class="card-content card-content-vertical">
-                        <div class="metric-row">
-                            <div class="metric-row-label">Total Premium</div>
-                            <div class="metric-row-value">{recordData.totalPremiumFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Personal Premium</div>
-                            <div class="metric-row-value">{recordData.personalPremiumFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Commercial Premium</div>
-                            <div class="metric-row-value">{recordData.commercialPremiumFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Trucking Premium</div>
-                            <div class="metric-row-value">{recordData.truckingPremiumFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Benefits Premium</div>
-                            <div class="metric-row-value">{recordData.benefitsPremiumFormatted}</div>
-                        </div>
-                    </div>
+                <div class="kpi-tile kpi-tile--danger">
+                    <div class="kpi-value">{recordData.lostPoliciesCountFormatted}</div>
+                    <div class="kpi-label">Lost Policies</div>
                 </div>
-
-                <!-- Bottom Right: Line of Business Distribution -->
-                <div class="card-box">
-                    <div class="card-header">
-                        <h3 class="card-title">Line of Business Distribution</h3>
-                    </div>
-                    <div class="card-content card-content-vertical">
-                        <div class="metric-row">
-                            <div class="metric-row-label">Personal Lines</div>
-                            <div class="metric-row-value">{recordData.personalSplitFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Commercial Lines</div>
-                            <div class="metric-row-value">{recordData.commercialSplitFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Trucking Lines</div>
-                            <div class="metric-row-value">{recordData.truckingSplitFormatted}</div>
-                        </div>
-                        <div class="metric-row">
-                            <div class="metric-row-label">Benefits Lines</div>
-                            <div class="metric-row-value">{recordData.benefitsSplitFormatted}</div>
-                        </div>
-                    </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalCustomersFormatted}</div>
+                    <div class="kpi-label">Customer Inforce</div>
                 </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalActivePoliciesFormatted}</div>
+                    <div class="kpi-label">Policies Inforce</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalActivePremiumFormatted}</div>
+                    <div class="kpi-label">Annualized Premium Inforce</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.avgPolicyDensityFormatted}</div>
+                    <div class="kpi-label">Average Policy Density</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalActiveBranchesFormatted}</div>
+                    <div class="kpi-label">Active Branches</div>
+                </div>
+            </div>
 
+            <!-- Book of Business Growth Chart -->
+            <div class="chart-section">
+                <h3 class="chart-title">Book of Business Growth by Department (Month - on - Month)</h3>
+                <div class="chart-container" data-id="bobChart"></div>
+            </div>
+
+            <!-- LOB and Carrier Charts -->
+            <div class="charts-row">
+                <div class="chart-half">
+                    <h3 class="chart-title">LOB Breakdown — Top 10 LOBs</h3>
+                    <div class="chart-container" data-id="lobChart"></div>
+                </div>
+                <div class="chart-half">
+                    <h3 class="chart-title">Carrier Breakdown — Top 10 Carriers</h3>
+                    <div class="chart-container" data-id="carrierChart"></div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Peer Benchmarks -->
+        <template if:true={hasPeerBenchmarksData}>
+            <div class="peer-benchmarks-section">
+                <div class="sub-section-header">
+                    <h3 class="sub-section-title">Peer Benchmarks</h3>
+                </div>
+                <div class="benchmark-grid">
+                    <template for:each={peerBenchmarkItems} for:item="benchmark">
+                        <div class="benchmark-card" key={benchmark.key}>
+                            <div class="benchmark-header">
+                                <h3 class="benchmark-title">{benchmark.title}</h3>
+                                <span class={benchmark.statusClass}>{benchmark.status}</span>
+                            </div>
+                            <div class="benchmark-body">
+                                <div class="comparison-container">
+                                    <div class="comparison-item current">
+                                        <div class="comparison-value">{benchmark.currentValue}</div>
+                                        <div class="comparison-label">{snapshotMonth}</div>
+                                    </div>
+                                    <div class="comparison-arrow">
+                                        <span class={benchmark.arrowClass}>
+                                            <template if:true={benchmark.isAbove}>
+                                                &gt;
+                                            </template>
+                                            <template if:false={benchmark.isAbove}>
+                                                &lt;
+                                            </template>
+                                        </span>
+                                    </div>
+                                    <div class="comparison-item benchmark">
+                                        <div class="comparison-value">{benchmark.benchmarkValue}</div>
+                                        <div class="comparison-label">Benchmark</div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-description">{benchmark.description}</div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
             </div>
         </template>
     </div>

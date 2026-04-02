@@ -52,60 +52,36 @@ export default class RiTrends extends LightningElement {
             return;
         }
 
-        // Sort by ascending date
-        const sortedData = [...this._rawTrendData].sort((a, b) => {
-            const dateA = new Date(a.Snapshot_Date__c);
-            const dateB = new Date(b.Snapshot_Date__c);
-            return dateA - dateB;
+        // Sort ascending by date
+        const sorted = [...this._rawTrendData].sort(
+            (a, b) => new Date(a.Snapshot_Date__c) - new Date(b.Snapshot_Date__c)
+        );
+
+        // Group by YYYY-MM, keep last record per month (end-of-month snapshot)
+        const monthMap = new Map();
+        sorted.forEach(record => {
+            const d = new Date(record.Snapshot_Date__c);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            monthMap.set(key, record);
         });
 
-        // Remove duplicates based on Snapshot_Date__c (failsafe)
-        const uniqueData = [];
-        const seenDates = new Set();
-
-        sortedData.forEach(record => {
-            if (!seenDates.has(record.Snapshot_Date__c)) {
-                seenDates.add(record.Snapshot_Date__c);
-                uniqueData.push(record);
-            }
-        });
-
-        // Process records: generate labels + normalize fields
+        const monthAbbr = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const labels = [];
         const totalCustomers = [];
         const lostCustomers = [];
         const totalPolicies = [];
         const totalPremium = [];
 
-        uniqueData.forEach(record => {
-            const snapshotDate = new Date(record.Snapshot_Date__c);
-
-            // Generate dynamic label based on periodType
-            let label = '';
-            if (this._periodType === 'Monthly') {
-                // Day number: 1, 2, 3, ..., 31
-                label = snapshotDate.getDate().toString();
-            } else {
-                // Quarter or Yearly
-                // Month name: January, February, March, etc.
-                label = snapshotDate.toLocaleString('en-US', { month: 'long' });
-            }
-
-            labels.push(label);
+        monthMap.forEach(record => {
+            const d = new Date(record.Snapshot_Date__c);
+            labels.push(`${monthAbbr[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`);
             totalCustomers.push(record.Total_Customers__c ?? 0);
             lostCustomers.push(record.Lost_Customers_Count__c ?? 0);
             totalPolicies.push(record.Total_Active_Policies__c ?? 0);
-            totalPremium.push(record.Total_Premium__c ?? 0);
+            totalPremium.push(record.Total_Annualized_Premium__c ?? 0);
         });
 
-        // Store processed object
-        this.trendDataSet = {
-            labels,
-            totalCustomers,
-            lostCustomers,
-            totalPolicies,
-            totalPremium
-        };
+        this.trendDataSet = { labels, totalCustomers, lostCustomers, totalPolicies, totalPremium };
     }
     
     get hasTrendsData() {
@@ -211,7 +187,7 @@ export default class RiTrends extends LightningElement {
             this.renderTrendChart('totalCustomersChart', 'Total Customers', filteredTrendsData.totalCustomers, false);
             this.renderTrendChart('lostCustomersChart', 'Lost Customers', filteredTrendsData.lostCustomers, false);
             this.renderTrendChart('totalPoliciesChart', 'Total Policies In Force', filteredTrendsData.totalPolicies, false);
-            this.renderTrendChart('totalPremiumChart', 'Total Initial Premium', filteredTrendsData.totalPremium, true);
+            this.renderTrendChart('totalPremiumChart', 'Total Annualized Premium', filteredTrendsData.totalPremium, true);
             
             // Restore original data
             this.trendDataSet = originalData;
@@ -297,8 +273,10 @@ export default class RiTrends extends LightningElement {
                     }
                 },
                 scales: {
+                    x: { grid: { display: false } },
                     y: {
                         beginAtZero: true,
+                        grid: { display: false },
                         ticks: {
                             callback: (value) => {
                                 if (isCurrency) {

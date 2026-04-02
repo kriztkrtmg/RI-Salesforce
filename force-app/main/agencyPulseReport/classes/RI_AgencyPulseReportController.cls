@@ -1,8 +1,10 @@
 /**
  * @description Controller for Agency Pulse Report LWC Component
  * @author System
- * @date 2025
+ * @date 2026
  */
+
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_AgencyPulseReportController {
     /**
      * @description Get list of available branches from Branch_Metric__c
@@ -11,23 +13,7 @@ public with sharing class RI_AgencyPulseReportController {
     @AuraEnabled(cacheable=true)
     public static List<String> getAvailableBranches() {
         try {
-            List<String> branches = new List<String>();
-            List<AggregateResult> results = [
-                SELECT Branch_Name__c
-                FROM Branch_Metric__c
-                WHERE Branch_Name__c != NULL AND Is_TestData__c = FALSE
-                GROUP BY Branch_Name__c
-                ORDER BY Branch_Name__c
-            ];
-
-            for (AggregateResult ar : results) {
-                String branchName = (String) ar.get('Branch_Name__c');
-                if (String.isNotBlank(branchName)) {
-                    branches.add(branchName);
-                }
-            }
-
-            return branches;
+            return toStringList(RI_AgencyPulseReportBranchQueryService.getAvailableBranches(), 'Branch_Name__c');
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branches: ' + e.getMessage());
         }
@@ -40,104 +26,45 @@ public with sharing class RI_AgencyPulseReportController {
     @AuraEnabled(cacheable=true)
     public static List<String> getAvailableAgencies() {
         try {
-            List<String> agencies = new List<String>();
-            List<AggregateResult> results = [
-                SELECT Agency__c
-                FROM Branch_Metric__c
-                WHERE Agency__c != NULL AND Is_TestData__c = FALSE
-                GROUP BY Agency__c
-                ORDER BY Agency__c
-            ];
-
-            for (AggregateResult ar : results) {
-                String agencyName = (String) ar.get('Agency__c');
-                if (String.isNotBlank(agencyName)) {
-                    agencies.add(agencyName);
-                }
-            }
-
-            return agencies;
+            return toStringList(RI_AgencyPulseReportBranchQueryService.getAvailableAgencies(), 'Agency__c');
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching agencies: ' + e.getMessage());
         }
     }
 
+    /**
+     * @description Get Branch_Metric__c snapshot records filtered by branch and period.
+     * @param branchName Branch name to filter by (optional)
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period (month name, quarter range, or year)
+     * @return List of Branch_Metric__c records ordered by snapshot date ascending
+     */
     @AuraEnabled(cacheable=true)
     public static List<Branch_Metric__c> getBranchMetricRecords(
         String branchName,
         String periodType,
         String periodValue
     ) {
-        List<Branch_Metric__c> branchMetricRecords = new List<Branch_Metric__c>();
         try {
-            // Build the date filter based on period type and value
-            String dateFilter = RI_AgencyPulseReportQueryHelper.buildBranchMetricDateFilter(periodType, periodValue);
-
-            // Build the main query
-            String query =
-                'SELECT Id, Agency__c, Branch_Name__c, ' +
-                'Benefits_Customer__c, ' +
-                'Benefits_Policies_Count__c, ' +
-                'Benefits_Premium__c, ' +
-                'Benefits_Split_Percentage__c, ' +
-                'Cancelled_Policies__c, ' +
-                'Commercial_Customer__c, ' +
-                'Commercial_Policies_Count__c, ' +
-                'Commercial_Premium__c, ' +
-                'Commercial_Split_Percentage__c, ' +
-                'Customer_Longevity__c, ' +
-                'Customer_Retention_Rate__c, ' +
-                'Customers_With_Email__c, ' +
-                'Daily_Cancelled_Policies__c, ' +
-                'Daily_Lost_Customers__c, ' +
-                'Daily_New_Customers__c, ' +
-                'Daily_New_Policies__c, ' +
-                'Daily_Renewed_Policies__c, ' +
-                'Daily_Retained_Customers__c, ' +
-                'Daily_Rewritten_Policies__c, ' +
-                'Lost_Customers_Count__c, ' +
-                'New_Customers_Count__c, ' +
-                'New_Policies_Count__c, ' +
-                'Personal_Customer__c, ' +
-                'Personal_Policies_Count__c, ' +
-                'Personal_Premium__c, ' +
-                'Personal_Split_Percentage__c, ' +
-                'Policies_Per_Customer__c, ' +
-                'Premium_Per_Customer__c, ' +
-                'Premium_Per_Policy__c, ' +
-                'Renew_Policies_Count__c, ' +
-                'Retained_Customers_Count__c, ' +
-                'Rewritten_Policies_Count__c, ' +
-                'Snapshot_Date__c, ' +
-                'Total_Active_Policies__c, ' +
-                'Total_Annualized_Premium__c, ' +
-                'Total_Customers__c, ' +
-                'Total_Premium__c, ' +
-                'Trucking_Customer__c, ' +
-                'Trucking_Policies_Count__c, ' +
-                'Trucking_Premium__c, ' +
-                'Trucking_Split_Percentage__c ' +
-                'FROM Branch_Metric__c ' +
-                'WHERE Is_TestData__c = false';
-
-            // Add branch filter if provided
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch_Name__c = :branchName';
-            }
-
-            // Add date filter
-            if (String.isNotBlank(dateFilter)) {
-                query += ' AND ' + dateFilter;
-            }
-            query += ' ORDER BY Snapshot_Date__c ASC';
-            branchMetricRecords = Database.query(query);
-            return branchMetricRecords;
+            List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
+            return RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRange(
+                branchName,
+                dateRange[0],
+                dateRange[1]
+            );
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch metric records: ' + e.getMessage());
         }
     }
 
-    @AuraEnabled(cacheable=true)
+    /**
+     * @description Get Branch_Metric__c records for the current and two preceding periods for comparison.
+     * @param branchName Branch name to filter by (optional)
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period (month name, quarter range, or year)
+     * @return List of up to 3 Branch_Metric__c records ordered by snapshot date ascending
+     */
+    @AuraEnabled(cacheable=false)
     public static List<Branch_Metric__c> getComparisonMetrics(
         String branchName,
         String periodType,
@@ -145,133 +72,226 @@ public with sharing class RI_AgencyPulseReportController {
     ) {
         List<Branch_Metric__c> branchMetricRecords = new List<Branch_Metric__c>();
         try {
-            // Build the date filter based on period type and value
-            String dateFilter = RI_AgencyPulseReportQueryHelper.buildDemographicDateFilter(periodType, periodValue);
-
-            // Build the main query
-            String query =
-                'SELECT Id, Agency__c, Branch_Name__c, ' +
-                'Benefits_Customer__c, ' +
-                'Benefits_Policies_Count__c, ' +
-                'Benefits_Premium__c, ' +
-                'Benefits_Split_Percentage__c, ' +
-                'Cancelled_Policies__c, ' +
-                'Commercial_Customer__c, ' +
-                'Commercial_Policies_Count__c, ' +
-                'Commercial_Premium__c, ' +
-                'Commercial_Split_Percentage__c, ' +
-                'Customer_Longevity__c, ' +
-                'Customer_Retention_Rate__c, ' +
-                'Customers_With_Email__c, ' +
-                'Daily_Cancelled_Policies__c, ' +
-                'Daily_Lost_Customers__c, ' +
-                'Daily_New_Customers__c, ' +
-                'Daily_New_Policies__c, ' +
-                'Daily_Renewed_Policies__c, ' +
-                'Daily_Retained_Customers__c, ' +
-                'Daily_Rewritten_Policies__c, ' +
-                'Lost_Customers_Count__c, ' +
-                'New_Customers_Count__c, ' +
-                'New_Policies_Count__c, ' +
-                'Personal_Customer__c, ' +
-                'Personal_Policies_Count__c, ' +
-                'Personal_Premium__c, ' +
-                'Personal_Split_Percentage__c, ' +
-                'Policies_Per_Customer__c, ' +
-                'Premium_Per_Customer__c, ' +
-                'Premium_Per_Policy__c, ' +
-                'Renew_Policies_Count__c, ' +
-                'Retained_Customers_Count__c, ' +
-                'Rewritten_Policies_Count__c, ' +
-                'Snapshot_Date__c, ' +
-                'Total_Active_Policies__c, ' +
-                'Total_Annualized_Premium__c, ' +
-                'Total_Customers__c, ' +
-                'Total_Premium__c, ' +
-                'Trucking_Customer__c, ' +
-                'Trucking_Policies_Count__c, ' +
-                'Trucking_Premium__c, ' +
-                'Trucking_Split_Percentage__c ' +
-                'FROM Branch_Metric__c ' +
-                'WHERE Is_TestData__c = false';
-
-            // Add branch filter if provided
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch_Name__c = :branchName';
+            List<List<Date>> windows = RI_AgencyPulseReportQueryHelper.getThreePeriodWindows(periodType, periodValue);
+            if (windows.isEmpty()) {
+                return branchMetricRecords;
             }
 
-            // Add date filter
-            if (String.isNotBlank(dateFilter)) {
-                query += ' AND ' + dateFilter;
+            Date overallStart = windows[0][0];
+            Date overallEnd = windows[windows.size() - 1][1];
+
+            List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRangeDesc(
+                branchName,
+                overallStart,
+                overallEnd
+            );
+
+            for (List<Date> window : windows) {
+                Date windowStart = window[0];
+                Date windowEnd = window[1];
+                for (Branch_Metric__c rec : allRecords) {
+                    if (rec.Snapshot_Date__c >= windowStart && rec.Snapshot_Date__c <= windowEnd) {
+                        branchMetricRecords.add(rec);
+                        break;
+                    }
+                }
             }
-            query += ' ORDER BY Snapshot_Date__c ASC';
-            branchMetricRecords = Database.query(query);
+
+            branchMetricRecords.sort(new SnapshotDateComparator());
+
+            if (branchMetricRecords.size() > 3) {
+                branchMetricRecords = new List<Branch_Metric__c>{
+                    branchMetricRecords[branchMetricRecords.size() - 3],
+                    branchMetricRecords[branchMetricRecords.size() - 2],
+                    branchMetricRecords[branchMetricRecords.size() - 1]
+                };
+            }
+
             return branchMetricRecords;
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch metric records: ' + e.getMessage());
         }
     }
 
+    private class SnapshotDateComparator implements Comparator<Branch_Metric__c> {
+        /**
+         * @description Compare two Branch_Metric__c records by snapshot date ascending.
+         * @param a First record
+         * @param b Second record
+         * @return -1, 0, or 1
+         */
+        public Integer compare(Branch_Metric__c a, Branch_Metric__c b) {
+            if (a.Snapshot_Date__c == b.Snapshot_Date__c) {
+                return 0;
+            }
+            return (a.Snapshot_Date__c < b.Snapshot_Date__c) ? -1 : 1;
+        }
+    }
+
+    /**
+     * @description Get Distribution_Snapshot__c records grouped by dimension type (LOB, Carrier, State).
+     * @param branchName Branch name to filter by (optional)
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period (month name, quarter range, or year)
+     * @return Map of dimension type to list of Distribution_Snapshot__c records
+     */
     @AuraEnabled(cacheable=true)
     public static Map<String, List<Distribution_Snapshot__c>> getDistributionSnapshots(
         String branchName,
         String periodType,
         String periodValue
     ) {
-        Map<String, List<Distribution_Snapshot__c>> result = new Map<String, List<Distribution_Snapshot__c>>();
         try {
-            String dateFilter = RI_AgencyPulseReportQueryHelper.buildDistributionSnapshotDateFilter(
-                periodType,
-                periodValue
+            List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
+            List<Distribution_Snapshot__c> snapshots = RI_AgencyPulseReportBranchQueryService.getDistributionSnapshotsByDateRange(
+                branchName,
+                dateRange[0],
+                dateRange[1]
             );
-
-            // Build the main query
-            String query =
-                'SELECT Id, Agency__c, Branch__c, Snapshot_Date__c, ' +
-                'Dimension_Type__c, Dimension_Value__c, ' +
-                'Policy_Count__c, Customer_Count__c, ' +
-                'Initial_Premium__c, Annualized_Premium__c, ' +
-                'Policy_Distribution_Percentage__c, Account_Distribution_Percentage__c ' +
-                'FROM Distribution_Snapshot__c ' +
-                'WHERE Is_TestData__c = false AND Dimension_Type__c IN (\'LOB\', \'Carrier\', \'State\')';
-
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch__c = :branchName';
-            }
-            if (String.isNotBlank(dateFilter)) {
-                query += ' AND ' + dateFilter;
-            }
-            List<Distribution_Snapshot__c> snapshots = Database.query(query);
             return groupSnapshotsByDimensionType(snapshots);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching distribution snapshots ready: ' + e.getMessage());
         }
     }
 
+    /**
+     * @description Get live policy metrics directly from VRNA__Policy__c for the Agency Highlights section.
+     * Returns counts and breakdowns computed at query time (no caching).
+     * @param branchName Branch to filter by (matches VRNA__Branch__c)
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period
+     * @return Map of metric keys to values
+     */
+    @AuraEnabled(cacheable=false)
+    public static Map<String, Object> getLivePolicyMetrics(
+        String branchName,
+        String periodType,
+        String periodValue
+    ) {
+        try {
+            Map<String, Object> result = new Map<String, Object>();
+            List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
+            Date startDate = dateRange[0];
+            Date endDate = dateRange[1];
+            System.debug(LoggingLevel.DEBUG, 'getLivePolicyMetrics date range: ' + startDate + ' to ' + endDate);
+
+            result.put('newPoliciesCount', sumAggregateCount(
+                RI_AgencyPulseReportQueryService.getNewPolicies(branchName), 'NewPolicies'
+            ));
+            result.put('lostPoliciesCount', sumAggregateCount(
+                RI_AgencyPulseReportQueryService.getLostPolicies(branchName), 'LostPolicies'
+            ));
+
+            buildActivePoliciesMetrics(result, branchName);
+            result.put('lobBreakdown', buildBreakdown(
+                RI_AgencyPulseReportQueryService.getLobBreakdown(branchName), 'lob', 'LineofBusiness'
+            ));
+            result.put('carrierBreakdown', buildBreakdown(
+                RI_AgencyPulseReportQueryService.getCarrierBreakdown(branchName), 'carrier', 'BillingCarrier'
+            ));
+
+            return result;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching live policy metrics: ' + e.getMessage());
+        }
+    }
+
+    private static Integer sumAggregateCount(List<AggregateResult> results, String key) {
+        Integer total = 0;
+        for (AggregateResult ar : results) {
+            total += ar.get(key) != null ? (Integer) ar.get(key) : 0;
+        }
+        return total;
+    }
+
+    private static void buildActivePoliciesMetrics(Map<String, Object> result, String branchName) {
+        Integer totalActivePolicies = 0;
+        Integer totalCustomers = 0;
+        Decimal totalActivePremium = 0;
+        for (AggregateResult ar : RI_AgencyPulseReportQueryService.getActivePoliciesMetrics(branchName)) {
+            totalActivePolicies += ar.get('policyCount') != null ? (Integer) ar.get('policyCount') : 0;
+            totalCustomers += ar.get('customerCount') != null ? (Integer) ar.get('customerCount') : 0;
+            totalActivePremium += ar.get('totalPremium') != null ? (Decimal) ar.get('totalPremium') : 0;
+        }
+        result.put('totalActivePolicies', totalActivePolicies);
+        result.put('totalCustomers', totalCustomers);
+        result.put('totalActivePremium', totalActivePremium);
+    }
+
+    /**
+     * @description Extracts non-blank string values from an AggregateResult list by key.
+     */
+    private static List<String> toStringList(List<AggregateResult> results, String key) {
+        List<String> items = new List<String>();
+        for (AggregateResult ar : results) {
+            String val = (String) ar.get(key);
+            if (String.isNotBlank(val)) {
+                items.add(val);
+            }
+        }
+        return items;
+    }
+
+    /**
+     * @description Builds a top-10-per-branch breakdown from an AggregateResult list.
+     * @param dimensionKey Output map key for the dimension value (e.g. 'lob', 'carrier')
+     * @param aliasKey     AggregateResult alias holding the dimension value
+     */
+    private static List<Map<String, Object>> buildBreakdown(
+        List<AggregateResult> results,
+        String dimensionKey,
+        String aliasKey
+    ) {
+        List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
+        Map<String, Integer> branchCount = new Map<String, Integer>();
+        for (AggregateResult ar : results) {
+            String branch = (String) ar.get('Branch');
+            Integer count = branchCount.containsKey(branch) ? branchCount.get(branch) : 0;
+            if (count < 10) {
+                breakdown.add(new Map<String, Object>{
+                    'branch' => branch,
+                    dimensionKey => ar.get(aliasKey),
+                    'premium' => ar.get('TotalAnnualizedPremium')
+                });
+                branchCount.put(branch, count + 1);
+            }
+        }
+        return breakdown;
+    }
+
+    /**
+     * @description Get Distribution_Snapshot__c trend data for the Book of Business Growth chart.
+     * Returns LOB-dimension snapshots across the past N months.
+     * @param branchName Branch to filter by
+     * @param monthsBack Number of months to look back (default 12)
+     * @return List of Distribution_Snapshot__c records ordered by date ascending
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Distribution_Snapshot__c> getDistributionTrend(String branchName, Integer monthsBack) {
+        try {
+            Integer months = (monthsBack == null || monthsBack <= 0) ? 12 : monthsBack;
+            Date startDate = Date.today().addMonths(-months);
+            return RI_AgencyPulseReportBranchQueryService.getDistributionTrend(branchName, startDate);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching distribution trend: ' + e.getMessage());
+        }
+    }
+
     private static Map<String, List<Distribution_Snapshot__c>> groupSnapshotsByDimensionType(
         List<Distribution_Snapshot__c> snapshots
     ) {
-        List<Distribution_Snapshot__c> lobSnapshots = new List<Distribution_Snapshot__c>();
-        List<Distribution_Snapshot__c> carrierSnapshots = new List<Distribution_Snapshot__c>();
-        List<Distribution_Snapshot__c> stateSnapshots = new List<Distribution_Snapshot__c>();
-
+        Map<String, List<Distribution_Snapshot__c>> grouped = new Map<String, List<Distribution_Snapshot__c>>{
+            'LOB' => new List<Distribution_Snapshot__c>(),
+            'Carrier' => new List<Distribution_Snapshot__c>(),
+            'State' => new List<Distribution_Snapshot__c>()
+        };
         for (Distribution_Snapshot__c snapshot : snapshots) {
-            String dimensionType = snapshot.Dimension_Type__c;
-            if (dimensionType != null) {
-                if (dimensionType.equalsIgnoreCase('LOB')) {
-                    lobSnapshots.add(snapshot);
-                } else if (dimensionType.equalsIgnoreCase('Carrier')) {
-                    carrierSnapshots.add(snapshot);
-                } else if (dimensionType.equalsIgnoreCase('State')) {
-                    stateSnapshots.add(snapshot);
-                }
+            String key = snapshot.Dimension_Type__c != null ? snapshot.Dimension_Type__c.toUpperCase() : null;
+            if (key != null && grouped.containsKey(key)) {
+                grouped.get(key).add(snapshot);
             }
         }
-        return new Map<String, List<Distribution_Snapshot__c>>{
-            'LOB' => lobSnapshots,
-            'Carrier' => carrierSnapshots,
-            'State' => stateSnapshots
-        };
+        return grouped;
     }
 
     /**
@@ -283,26 +303,12 @@ public with sharing class RI_AgencyPulseReportController {
     @AuraEnabled(cacheable=true)
     public static String getLatestSnapshotDate(String branchName, String agencyName) {
         try {
-            String query =
-                'SELECT Snapshot_Date__c FROM Branch_Metric__c ' +
-                'WHERE Is_TestData__c = false AND Snapshot_Date__c != null';
-
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch_Name__c = :branchName';
-            }
-
-            // if (String.isNotBlank(agencyName)) {
-            //     query += ' AND Agency__c = :agencyName';
-            // }
-
-            query += ' ORDER BY Snapshot_Date__c DESC LIMIT 1';
-
-            List<Branch_Metric__c> metrics = Database.query(query);
-
+            List<Branch_Metric__c> metrics = RI_AgencyPulseReportBranchQueryService.getLatestSnapshotDateRecord(
+                branchName
+            );
             if (!metrics.isEmpty() && metrics[0].Snapshot_Date__c != null) {
                 return String.valueOf(metrics[0].Snapshot_Date__c);
             }
-
             return null;
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching latest snapshot date: ' + e.getMessage());
@@ -310,110 +316,112 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get Branch_Metric__c records for a specific branch/agency and snapshot date
+     * @description Get a single Branch_Metric__c record for a branch at a given snapshot date.
      * @param branchName Branch name to filter by (optional)
-     * @param agencyName Agency name to filter by (optional)
      * @param snapshotDate Snapshot date in YYYY-MM-DD format (optional, uses latest if null)
-     * @return Branch_Metric__c record
+     * @return Branch_Metric__c record or null if not found
      */
     @AuraEnabled(cacheable=true)
     public static Branch_Metric__c getBranchMetrics(String branchName, String snapshotDate) {
         try {
-            String query =
-                'SELECT Id, Name, Agency__c, Branch_Name__c, Snapshot_Date__c, ' +
-                'Total_Customers__c, New_Customers_Count__c, Lost_Customers_Count__c, ' +
-                'Retained_Customers_Count__c, Total_Active_Policies__c, ' +
-                'Personal_Policies_Count__c, Commercial_Policies_Count__c, ' +
-                'Trucking_Policies_Count__c, Benefits_Policies_Count__c, ' +
-                'New_Policies_Count__c, Renew_Policies_Count__c, ' +
-                'Rewritten_Policies_Count__c, Cancelled_Policies__c, ' +
-                'Total_Premium__c, Total_Annualized_Premium__c, ' +
-                'Personal_Premium__c, Commercial_Premium__c, ' +
-                'Trucking_Premium__c, Benefits_Premium__c, ' +
-                'Personal_Split_Percentage__c, Commercial_Split_Percentage__c, ' +
-                'Trucking_Split_Percentage__c, Benefits_Split_Percentage__c, ' +
-                'Personal_Customer__c, Commercial_Customer__c, ' +
-                'Trucking_Customer__c, Benefits_Customer__c, ' +
-                'Policies_Per_Customer__c, Premium_Per_Customer__c, ' +
-                'Premium_Per_Policy__c, Customer_Retention_Rate__c, ' +
-                'Customer_Longevity__c, Customers_With_Email__c, ' +
-                'Personal_Commercial_Ratio__c, Personal_Commercial_Trucking_Ratio__c ' +
-                'FROM Branch_Metric__c ' +
-                'WHERE Is_TestData__c = false';
-
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch_Name__c = :branchName';
-            }
-
+            List<Branch_Metric__c> metrics;
             if (String.isNotBlank(snapshotDate)) {
                 Date snapshot = Date.valueOf(snapshotDate);
-                query += ' AND Snapshot_Date__c = :snapshot';
+                metrics = RI_AgencyPulseReportBranchQueryService.getBranchMetricsOnDate(branchName, snapshot);
             } else {
-                query += ' ORDER BY Snapshot_Date__c DESC LIMIT 1';
+                metrics = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsRecord(branchName);
             }
-
-            List<Branch_Metric__c> metrics = Database.query(query);
-
-            if (!metrics.isEmpty()) {
-                return metrics[0];
-            }
-
-            return null;
+            return metrics.isEmpty() ? null : metrics[0];
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch metrics: ' + e.getMessage());
         }
     }
 
     /**
-     * @description Get trend data for a branch/agency over multiple months
+     * @description Get Branch_Metric__c trend data for a branch over multiple months.
      * @param branchName Branch name to filter by (optional)
-     * @param agencyName Agency name to filter by (optional)
      * @param monthsBack Number of months to look back (default 12)
-     * @return List of Branch_Metric__c records ordered by date
+     * @return List of Branch_Metric__c records ordered by snapshot date ascending
      */
     @AuraEnabled(cacheable=true)
     public static List<Branch_Metric__c> getTrendData(String branchName, Integer monthsBack) {
         try {
-            if (monthsBack == null || monthsBack <= 0) {
-                monthsBack = 12;
-            }
-
-            Date startDate = Date.today().addMonths(-monthsBack);
-
-            String query =
-                'SELECT Id, Snapshot_Date__c, ' +
-                'Total_Customers__c, Lost_Customers_Count__c, ' +
-                'Total_Active_Policies__c, Total_Annualized_Premium__c, ' +
-                'New_Customers_Count__c, New_Policies_Count__c, ' +
-                'Renew_Policies_Count__c, Rewritten_Policies_Count__c, ' +
-                'Cancelled_Policies__c ' +
-                'FROM Branch_Metric__c ' +
-                'WHERE Is_TestData__c = false ' +
-                'AND Snapshot_Date__c >= :startDate ' +
-                'AND Snapshot_Date__c != null';
-
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch_Name__c = :branchName';
-            }
-
-            query += ' ORDER BY Snapshot_Date__c ASC';
-
-            return Database.query(query);
+            Integer months = (monthsBack == null || monthsBack <= 0) ? 12 : monthsBack;
+            Date startDate = Date.today().addMonths(-months);
+            return RI_AgencyPulseReportBranchQueryService.getTrendData(branchName, startDate);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching trend data: ' + e.getMessage());
         }
     }
 
+    /**
+     * @description Get the most recent Branch_Metric__c record for a branch (no period filter).
+     * Used for Peer Benchmarks which always show the latest available snapshot.
+     * @param branchName Branch name to filter by (optional)
+     * @return Most recent Branch_Metric__c record or null if not found
+     */
+    @AuraEnabled(cacheable=true)
+    public static Branch_Metric__c getLatestBranchMetric(String branchName) {
+        try {
+            List<Branch_Metric__c> records = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric(branchName);
+            return records.isEmpty() ? null : records[0];
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching latest branch metric: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Get org-wide benchmark values derived from live VRNA__Policy__c records.
+     * Returns Policies Per Customer, Premium Per Customer, and Personal/Commercial split
+     * across all branches — used as comparison benchmarks in the Peer Benchmarks section.
+     * Cached because org-wide figures are stable within a session.
+     * @return Map with keys: policiesPerCustomer, premiumPerCustomer, personalPct, commercialPct
+     */
+    @AuraEnabled(cacheable=false)
+    public static Map<String, Object> getOrgWideBenchmarks() {
+        try {
+            Map<String, Object> result = new Map<String, Object>();
+
+            List<AggregateResult> summary = RI_AgencyPulseBenchmarkService.getOrgWidePoliciesAndPremium();
+            if (!summary.isEmpty()) {
+                AggregateResult row = summary[0];
+                Integer policyCount   = row.get('policyCount')   != null ? (Integer) row.get('policyCount')   : 0;
+                Integer customerCount = row.get('customerCount')  != null ? (Integer) row.get('customerCount')  : 0;
+                Decimal totalPremium  = row.get('totalPremium')   != null ? (Decimal) row.get('totalPremium')   : 0;
+                result.put('policiesPerCustomer', customerCount > 0 ? (Decimal) policyCount / customerCount : 0);
+                result.put('premiumPerCustomer',  customerCount > 0 ? totalPremium / customerCount : 0);
+            }
+
+            List<AggregateResult> deptRows = RI_AgencyPulseBenchmarkService.getOrgWideDepartmentPremium();
+            Decimal totalDeptPremium  = 0;
+            Decimal personalPremium   = 0;
+            Decimal commercialPremium = 0;
+            for (AggregateResult dr : deptRows) {
+                String dept  = (String) dr.get('dept');
+                Decimal prem = dr.get('deptPremium') != null ? (Decimal) dr.get('deptPremium') : 0;
+                totalDeptPremium += prem;
+                if (dept == 'Personal')   personalPremium   = prem;
+                if (dept == 'Commercial') commercialPremium = prem;
+            }
+            result.put('personalPct',   totalDeptPremium > 0 ? (personalPremium   / totalDeptPremium) * 100 : 0);
+            result.put('commercialPct', totalDeptPremium > 0 ? (commercialPremium / totalDeptPremium) * 100 : 0);
+
+            return result;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching org-wide benchmarks: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Get list of branch/agency names accessible to a given user via Agency_Member__c.
+     * @param userId Id of the user to look up
+     * @return List of branch name strings
+     */
     @AuraEnabled(cacheable=true)
     public static List<String> getBranchForUser(String userId) {
         Set<String> branches = new Set<String>();
         try {
-            List<Agency_Member__c> agencyMembers = [
-                SELECT Agency__c, Agency__r.Name
-                FROM Agency_Member__c
-                WHERE User__c = :userId
-            ];
-            for (Agency_Member__c agencyMember : agencyMembers) {
+            for (Agency_Member__c agencyMember : RI_AgencyPulseReportBranchQueryService.getAgencyMembersForUser(userId)) {
                 if (agencyMember.Agency__c != null) {
                     branches.add(agencyMember.Agency__r.Name);
                 }
@@ -425,10 +433,9 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get distribution snapshots grouped by Carrier/LOB/State combination
+     * @description Get distribution snapshots grouped by Carrier/LOB/State combination.
      * @param branchName Branch name to filter by (optional)
-     * @param agencyName Agency name to filter by (optional)
-     * @param snapshotDate Snapshot date in YYYY-MM-DD format (optional)
+     * @param snapshotDate Snapshot date in YYYY-MM-DD format (optional, uses latest if null)
      * @return List of Distribution_Snapshot__c records with all dimension types
      */
     @AuraEnabled(cacheable=true)
@@ -437,40 +444,22 @@ public with sharing class RI_AgencyPulseReportController {
         String snapshotDate
     ) {
         try {
-            String query =
-                'SELECT Id, Name, Branch__c, Snapshot_Date__c, ' +
-                'Dimension_Type__c, Dimension_Value__c, ' +
-                'Policy_Count__c, Annualized_Premium__c, ' +
-                'Policy_Distribution_Percentage__c ' +
-                'FROM Distribution_Snapshot__c ' +
-                'WHERE Is_TestData__c = false';
-
-            if (String.isNotBlank(branchName)) {
-                query += ' AND Branch__c = :branchName';
-            }
-
+            Date targetDate;
             if (String.isNotBlank(snapshotDate)) {
-                Date snapshot = Date.valueOf(snapshotDate);
-                query += ' AND Snapshot_Date__c = :snapshot';
+                targetDate = Date.valueOf(snapshotDate);
             } else {
-                String latestQuery =
-                    'SELECT Snapshot_Date__c FROM Distribution_Snapshot__c ' +
-                    'WHERE Is_TestData__c = false AND Snapshot_Date__c != null';
-                if (String.isNotBlank(branchName)) {
-                    latestQuery += ' AND Branch__c = :branchName';
+                List<Distribution_Snapshot__c> latestRec = RI_AgencyPulseReportBranchQueryService.getLatestDistributionSnapshotDateRecord(
+                    branchName
+                );
+                if (latestRec.isEmpty() || latestRec[0].Snapshot_Date__c == null) {
+                    return new List<Distribution_Snapshot__c>();
                 }
-                latestQuery += ' ORDER BY Snapshot_Date__c DESC LIMIT 1';
-
-                List<Distribution_Snapshot__c> latestSnapshots = Database.query(latestQuery);
-                if (!latestSnapshots.isEmpty() && latestSnapshots[0].Snapshot_Date__c != null) {
-                    Date latestDate = latestSnapshots[0].Snapshot_Date__c;
-                    query += ' AND Snapshot_Date__c = :latestDate';
-                }
+                targetDate = latestRec[0].Snapshot_Date__c;
             }
-
-            query += ' ORDER BY Dimension_Type__c, Dimension_Value__c';
-
-            return Database.query(query);
+            return RI_AgencyPulseReportBranchQueryService.getDistributionByCarrierLOBStateOnDate(
+                branchName,
+                targetDate
+            );
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching distribution by Carrier/LOB/State: ' + e.getMessage());
         }

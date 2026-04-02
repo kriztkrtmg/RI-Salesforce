@@ -88,15 +88,28 @@
     border-bottom: 2px solid #d8dde6;
 }
 
-/* Column widths - adjust based on number of columns */
-.custom-table thead th:first-child,
-.custom-table tbody td:first-child {
-    width: 40%;
+/* Column widths — up to 5 cols: metric + 3 data + change */
+.custom-table .col-metric {
+    width: 30%;
 }
 
-.custom-table thead th:not(:first-child),
-.custom-table tbody td:not(:first-child) {
-    width: 20%;
+.custom-table .col-data {
+    width: 16%;
+    text-align: right;
+}
+
+.custom-table .col-data--muted {
+    color: #888;
+}
+
+.custom-table .col-data--current {
+    font-weight: 600;
+    color: #080707;
+}
+
+.custom-table .col-change {
+    width: 14%;
+    text-align: left;
 }
 
 .custom-table tbody tr {
@@ -128,16 +141,19 @@
 .trend-up {
     color: #2e844a;
     font-weight: 600;
+    --lwc-colorTextIconDefault: #2e844a;
 }
 
 .trend-down {
     color: #ea001e;
     font-weight: 600;
+    --lwc-colorTextIconDefault: #ea001e;
 }
 
 .trend-neutral {
     color: #706e6b;
     font-weight: 600;
+    --lwc-colorTextIconDefault: #706e6b;
 }
 
 /* Responsive Design */

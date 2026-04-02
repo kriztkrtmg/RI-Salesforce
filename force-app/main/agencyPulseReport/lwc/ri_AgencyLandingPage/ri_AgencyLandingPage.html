@@ -12,13 +12,7 @@
                 </lightning-combobox>
             </div>
             <div class="header-right-container">
-                <lightning-button
-                    label={selectedTimePeriod}
-                    icon-name="utility:analytics_reused"
-                    title="Select Time Period"
-                    onclick={handleOpenTimePeriodModal}
-                    class="slds-m-left_x-small">
-                </lightning-button>
+                <!-- Export PDF disabled
                 <c-ri-_-export-pdf
                     selected-branch={selectedBranch}
                     selected-period-type={selectedPeriodType}
@@ -29,6 +23,7 @@
                     trend-data={trendData}
                     chart-library-loaded={chartLibraryLoaded}>
                 </c-ri-_-export-pdf>
+                -->
             </div>
         </div>
 
@@ -39,33 +34,18 @@
             </div>
         </template>
 
-        <!-- Time Period Modal -->
-        <template if:true={modals.timePeriod}>
-            <c-popup-modal
-                is-open={modals.timePeriod}
-                onclosemodal={handleCloseTimePeriodModal}
-                size="small">
-                <c-ri-_-time-period
-                    selected-period-type={selectedPeriodType}
-                    selected-period-value={selectedPeriodValue}
-                    onclosemodal={handleCloseTimePeriodModal}
-                    onselectperiod={handleSelectTimePeriod}>
-                </c-ri-_-time-period>
-            </c-popup-modal>
-        </template>
-
-        <!-- Child Components -->
+<!-- Child Components -->
         <template if:false={loading}>
             <div class="scrollable-content">
-                <!-- Agency Health -->
+                <!-- Agency Highlights -->
                 <c-ri-_-agency-health
-                    agency-health-data={agencyHealthData}>
+                    agency-health-data={liveAgencyData}
+                    peer-benchmarks-data={peerBenchmarksData}
+                    org-benchmarks={orgBenchmarks}
+                    distribution-trend-data={distributionTrendData}
+                    branch-trend-data={branchTrendData}
+                    chart-library-loaded={chartLibraryLoaded}>
                 </c-ri-_-agency-health>
-
-                <!-- Peer Benchmarks -->
-                <c-ri-_-peer-benchmarks
-                    peer-benchmarks-data={peerBenchmarksData}>
-                </c-ri-_-peer-benchmarks>
 
                 <!-- Customer Demographics -->
                 <c-ri-_-customer-demographics
@@ -86,21 +66,12 @@
 
                 <!-- Trends -->
                 <c-ri-_-trends
-                    trend-data={trendData}
+                    trend-data={branchTrendData}
                     period-type={selectedPeriodType}
                     period-value={selectedPeriodValue}
                     chart-library-loaded={chartLibraryLoaded}>
                 </c-ri-_-trends>
 
-                <!-- Distribution Tables -->
-                <c-ri-_-distribution-tables
-                    distribution-snapshots={distributionSnapshots}>
-                </c-ri-_-distribution-tables>
-
-                <!-- Appendix -->
-                <c-ri-_-appendix
-                    branch-metric={appendixData}>
-                </c-ri-_-appendix>
             </div>
         </template>
     </lightning-card>

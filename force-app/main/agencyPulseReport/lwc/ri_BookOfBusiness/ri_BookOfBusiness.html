@@ -1,66 +1,19 @@
 <template>
     <div id="bookOfBusiness" class="section-container">
-        <div class="section-header">
-            <h2 class="section-title">Book of Business</h2>
-        </div>
         <template if:true={bookOfBusinessData}>
-            <!-- Charts Section -->
-            <div class="charts-grid">
-                <!-- Top 5 LOB Pie Chart -->
-                <div class="chart-card">
-                    <div class="card-header">
-                        <h3 class="card-title">Top 5 Lines of Business By Premium</h3>
-                    </div>
-                    <div class="card-body">
-                        <div data-id="lobPieChart"></div>
-                    </div>
-                </div>
-
-                <!-- Top 5 Carriers Pie Chart -->
-                <div class="chart-card">
-                    <div class="card-header">
-                        <h3 class="card-title">Top 5 Carriers By Premium</h3>
-                    </div>
-                    <div class="card-body">
-                        <div data-id="carrierPieChart"></div>
-                    </div>
-                </div>
+            <!-- Book of Business Growth Table -->
+            <div class="section-header">
+                <h2 class="section-title">Book of Business Growth</h2>
             </div>
-
-            <!-- Policy Metrics Charts -->
-            <div class="policy-charts-wrapper">
-                <div class="policy-charts-grid">
-                    <!-- Previous Period Chart (only if comparison data exists) -->
-                    <template if:true={hasComparisonData}>
-                        <div class="chart-card">
-                            <div class="card-header">
-                                <h3 class="card-title">Policies ({previousPeriodLabel})</h3>
-                            </div>
-                            <div class="card-body">
-                                <div data-id="policyChartPrevious" class="chart-container"></div>
-                            </div>
-                        </div>
-                    </template>
-                    
-                    <!-- Current Period Chart -->
-                    <div class="chart-card">
-                        <div class="card-header">
-                            <h3 class="card-title">Policies ({currentPeriodLabel})</h3>
-                        </div>
-                        <div class="card-body">
-                            <div data-id="policyChartCurrent" class="chart-container"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Detailed Policy Metrics Table -->
             <div class="table-card">
                 <div class="card-body">
                     <table class="custom-table">
                         <thead>
                             <tr>
                                 <th>Metric</th>
+                                <template if:true={hasTwoPeriodsAgoData}>
+                                    <th>{twoPeriodsAgoLabel}</th>
+                                </template>
                                 <template if:true={hasComparisonData}>
                                     <th>{previousPeriodLabel}</th>
                                 </template>
@@ -73,7 +26,10 @@
                         <tbody>
                             <template for:each={tableRows} for:item="row">
                                 <tr key={row.label}>
-                                    <td>{row.label}</td>
+                                    <td class={row.labelClass}>{row.label}</td>
+                                    <template if:true={row.hasTwoBack}>
+                                        <td>{row.twoPeriodsAgoValue}</td>
+                                    </template>
                                     <template if:true={hasComparisonData}>
                                         <td>{row.previousValue}</td>
                                     </template>
@@ -81,12 +37,54 @@
                                     <template if:true={hasComparisonData}>
                                         <td>
                                             <div class="change-wrapper">
-                                                <span class={row.trendClass}>{row.changeValue}</span>
-                                                <lightning-icon 
-                                                    icon-name={row.trendIcon} 
-                                                    size="xx-small" 
-                                                    class={row.trendClass}>
-                                                </lightning-icon>
+                                                <span class={row.trendClass}>{row.changeValue} {row.trendIcon}</span>
+                                            </div>
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Book of Business Waterfall Table -->
+            <div class="section-header section-header--spaced">
+                <h2 class="section-title">Book of Business Waterfall</h2>
+            </div>
+            <div class="table-card">
+                <div class="card-body">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <template if:true={hasTwoPeriodsAgoData}>
+                                    <th>{twoPeriodsAgoLabel}</th>
+                                </template>
+                                <template if:true={hasComparisonData}>
+                                    <th>{previousPeriodLabel}</th>
+                                </template>
+                                <th>{currentPeriodLabel}</th>
+                                <template if:true={hasComparisonData}>
+                                    <th>Change</th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={waterfallRows} for:item="row">
+                                <tr key={row.label}>
+                                    <td class={row.labelClass}>{row.label}</td>
+                                    <template if:true={row.hasTwoBack}>
+                                        <td>{row.twoPeriodsAgoValue}</td>
+                                    </template>
+                                    <template if:true={hasComparisonData}>
+                                        <td>{row.previousValue}</td>
+                                    </template>
+                                    <td>{row.currentValue}</td>
+                                    <template if:true={hasComparisonData}>
+                                        <td>
+                                            <div class="change-wrapper">
+                                                <span class={row.trendClass}>{row.changeValue} {row.trendIcon}</span>
                                             </div>
                                         </td>
                                     </template>
