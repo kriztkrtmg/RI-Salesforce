@@ -24,11 +24,14 @@
                     <h1 class="header-title">Quick Create</h1>
                 </header>
 
-                <main class="quick-create-content">
+                <main class={quickCreateContentClass}>
                     <!-- Account Search -->
                     <template lwc:if={isAccountSearchStep}>
                         <section class="form-section">
                             <h2 class="section-title">Account Information</h2>
+                            <p class="section-help-text">
+                                Search for an existing account or create a new account by typing the account name below
+                            </p>
 
                             <template lwc:if={errorMessage}>
                                 <div class="submit-banner submit-banner-error" role="alert">
@@ -45,7 +48,7 @@
                             <div class="form-field">
                                 <label class="field-label">
                                     <span class="required-indicator">*</span>
-                                    Select an account
+                                    Search or add an account
                                 </label>
 
                                 <div
@@ -55,7 +58,7 @@
                                     <input
                                         type="text"
                                         class="search-input"
-                                        placeholder="Search by account name, first/last name, phone, or email..."
+                                        placeholder="Search by Account Name, First/Last Name, Phone, or Email..."
                                         value={searchValue}
                                         oninput={handleSearchInput}
                                         onfocus={handleInputFocus}
