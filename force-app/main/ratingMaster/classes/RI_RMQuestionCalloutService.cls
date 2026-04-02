@@ -1,0 +1,41 @@
+/**
+ * Cloned from RI_QuestionCalloutService for ratingMaster independence.
+ * Orchestrates Phoenix question API calls using RI_RMPayloadGenerator for follow-ups.
+ * THIS IS WHERE THE FOLLOW-UP BUG IS FIXED — uses PayloadGenerator for deep merge.
+ */
+public class RI_RMQuestionCalloutService {
+    public static RI_RMQuestionApiResponse getFollowUpQuestions(
+        Quote_Request__c quoteRequest,
+        List<RI_RMQuestionWrapper> answeredQuestions
+    ) {
+        // The payload for follow-up questions uses PayloadGenerator to deep-merge
+        // the triggering question's answer with the stored JSON_Payload__c
+        String requestPayload = new RI_RMPayloadGenerator()
+            .setQuestions(answeredQuestions)
+            .setQuoteRequest(quoteRequest)
+            .build();
+        return new RI_RMQuestionApiResponse(
+            RI_RMQuestionCalloutHelper.getFollowUpQuestions(quoteRequest.Line_of_Business_Type__c, requestPayload)
+        );
+    }
+
+    public static RI_RMQuestionApiResponse getQuestionsByCategory(Quote_Request__c quoteRequest, String category) {
+        return new RI_RMQuestionApiResponse(
+            RI_RMQuestionCalloutHelper.getQuestionsByCategory(
+                quoteRequest.Line_of_Business_Type__c,
+                category,
+                buildJsonPayloadFromRequest(quoteRequest)
+            )
+        );
+    }
+
+    private static String buildJsonPayloadFromRequest(Quote_Request__c quoteRequest) {
+        if (String.isNotBlank(quoteRequest.JSON_Payload__c)) {
+            return quoteRequest.JSON_Payload__c;
+        }
+        Map<String, Object> baselineNode = new Map<String, Object>();
+        baselineNode.put('carriers', RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
+        baselineNode.put('address', RI_RMCalloutServicesUtil.buildAddressNode(quoteRequest));
+        return JSON.serialize(baselineNode);
+    }
+}

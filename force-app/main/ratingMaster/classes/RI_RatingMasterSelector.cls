@@ -1,0 +1,289 @@
+/**
+ * Selector (data access layer) for Rating Master.
+ * All Salesforce SOQL queries are centralized here.
+ */
+public with sharing class RI_RatingMasterSelector {
+    // ── Field Sets ──
+
+    private static final List<String> POLICY_FIELDS = new List<String>{
+        'Id',
+        'Name',
+        'VRNA__Policy_Type__c',
+        'VRNA__Policy_Issuing_State_picklist__c',
+        'VRNA__Department__c'
+    };
+
+    private static final List<String> CARRIER_ATTRIBUTE_FIELDS = new List<String>{
+        'Id',
+        'Carrier__c',
+        'Carrier__r.Name',
+        'Carrier__r.Commission_Percentage__c',
+        'Carrier__r.Carrier_Portal_URL__c',
+        'Carrier__r.VRNA__Company_Logo_URL__c',
+        'Quoting_Carrier_Code__c',
+        'State__c',
+        'Appointed_LOBs__c',
+        'Rater_Available__c',
+        'Commission_Percent__c',
+        'Rating__c',
+        'Promotions__c',
+        'Additional_Qualifier_c__c'
+    };
+
+    // ── Policies ──
+
+    public static List<VRNA__Policy__c> queryPolicies(List<String> policyIds) {
+        return [
+            SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds
+        ];
+    }
+
+    public static VRNA__Policy__c queryPolicy(String policyId) {
+        List<VRNA__Policy__c> policies = [
+            SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+            LIMIT 1
+        ];
+        return policies.isEmpty() ? null : policies[0];
+    }
+
+    /**
+     * Fetches a policy with address fields needed for the confirmation modal.
+     */
+    public static VRNA__Policy__c queryPolicyForConfirmation(String policyId) {
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                Name,
+                VRNA__Policy_Type__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                VRNA__Department__c,
+                VRNA__Effective_Date__c,
+                VRNA__Expiration_Date__c,
+                VRNA__Account__r.ShippingStreet,
+                VRNA__Account__r.ShippingCity,
+                VRNA__Account__r.ShippingState,
+                VRNA__Account__r.ShippingPostalCode
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+            LIMIT 1
+        ];
+        return policies.isEmpty() ? null : policies[0];
+    }
+
+    // ── Carrier Attributes ──
+
+    /**
+     * Rater table: carriers in Phoenix AND with Rater_Available__c = true.
+     * Quoting_Carrier_Code__c is filtered to only Phoenix-available carrier codes.
+     */
+    public static List<Carrier_Attribute__c> queryRaterCarriers(
+        Set<String> phoenixCarrierCodes,
+        String state,
+        String policyType,
+        String department
+    ) {
+        String deptFilter = '%' + String.escapeSingleQuotes(department) + '%';
+        return [
+            SELECT
+                Id,
+                Carrier__c,
+                Carrier__r.Name,
+                Carrier__r.Commission_Percentage__c,
+                Carrier__r.Carrier_Portal_URL__c,
+                Carrier__r.VRNA__Company_Logo_URL__c,
+                Quoting_Carrier_Code__c,
+                Commission_Percent__c,
+                Rating__c,
+                Promotions__c
+            FROM Carrier_Attribute__c
+            WHERE
+                Rater_Available__c = TRUE
+                AND Quoting_Carrier_Code__c IN :phoenixCarrierCodes
+                AND State__c = :state
+                AND Appointed_LOBs__c = :policyType
+                AND Additional_Qualifier_c__c LIKE :deptFilter
+                AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Rating__c != 'Not Accepting'
+            ORDER BY Rating__c DESC
+        ];
+    }
+
+    /**
+     * Explore market table: carriers with Rater_Available__c = false.
+     * No Phoenix intersection needed.
+     */
+    public static List<Carrier_Attribute__c> queryExploreCarriers(String state, String policyType, String department) {
+        String deptFilter = '%' + String.escapeSingleQuotes(department) + '%';
+        return [
+            SELECT
+                Id,
+                Carrier__c,
+                Carrier__r.Name,
+                Carrier__r.Commission_Percentage__c,
+                Carrier__r.Carrier_Portal_URL__c,
+                Carrier__r.VRNA__Company_Logo_URL__c,
+                Quoting_Carrier_Code__c,
+                Commission_Percent__c,
+                Rating__c,
+                Promotions__c
+            FROM Carrier_Attribute__c
+            WHERE
+                Rater_Available__c = FALSE
+                AND State__c = :state
+                AND Appointed_LOBs__c = :policyType
+                AND Additional_Qualifier_c__c LIKE :deptFilter
+                AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Rating__c != 'Not Accepting'
+            ORDER BY Rating__c DESC
+        ];
+    }
+
+    // ── Credentials ──
+
+    /**
+     * Returns the set of carrier codes for which the current agent has active credentials.
+     */
+    public static Set<String> queryCredentialedCarrierCodes(String agentId, Set<String> carrierCodes) {
+        Set<String> result = new Set<String>();
+        for (Agent_Carrier_Credential__c cred : [
+            SELECT Carrier_Code__c
+            FROM Agent_Carrier_Credential__c
+            WHERE Agent__c = :agentId AND Carrier_Code__c IN :carrierCodes AND Is_Deleted__c = FALSE
+        ]) {
+            result.add(cred.Carrier_Code__c);
+        }
+        return result;
+    }
+
+    // ── Appointments ──
+
+    /**
+     * Returns appointment records for the given carrier accounts and state.
+     */
+    public static List<Appointment__c> queryAppointments(Set<Id> carrierAccountIds, String state) {
+        return [
+            SELECT Id, Carrier__c, Carrier_Appointment_Status__c, State__c
+            FROM Appointment__c
+            WHERE Carrier__c IN :carrierAccountIds AND State__c INCLUDES (:state)
+        ];
+    }
+
+    // ── Market Share ──
+
+    /**
+     * Returns market share records for the given carrier accounts, filtered by state and policy type.
+     * Account__c maps to Carrier_Attribute__c.Carrier__c (carrier account).
+     */
+    public static List<Policy_Market_Share__c> queryMarketShare(
+        Set<Id> carrierAccountIds,
+        String policyType,
+        String state
+    ) {
+        return [
+            SELECT Id, Account__c, Market_Share__c, State__c, Policy_Type__c
+            FROM Policy_Market_Share__c
+            WHERE Account__c IN :carrierAccountIds AND State__c = :state AND Policy_Type__c = :policyType
+        ];
+    }
+
+    // ── Question Headers ──
+
+    /**
+     * Returns question display headers for a LOB, sorted by priority.
+     */
+    public static List<Question_Display_Screen__mdt> queryQuestionHeaders(String lobCode) {
+        return [
+            SELECT MasterLabel, API_Name__c, Lob__c, Priority__c, Quick_Quote__c
+            FROM Question_Display_Screen__mdt
+            WHERE Lob__c = :lobCode
+            ORDER BY Priority__c ASC
+        ];
+    }
+
+    // ── Quote Request ──
+
+    /**
+     * Creates a new Quote_Request__c for the quoting session.
+     */
+    public static Quote_Request__c createQuoteRequest(
+        String policyId,
+        String lobCode,
+        String state,
+        String carrierCodes,
+        Boolean isFullQuote
+    ) {
+        Quote_Request__c qr = new Quote_Request__c(
+            Policy__c = policyId,
+            Line_of_Business_Type__c = lobCode,
+            Quoting_State__c = state,
+            Carrier_Codes__c = carrierCodes,
+            Status__c = 'Beginning Quoting',
+            Source__c = 'QuickCreate',
+            Quick_Quote__c = !isFullQuote
+        );
+        insert qr;
+        return qr;
+    }
+
+    /**
+     * Fetches an existing Quote_Request__c with its JSON payload.
+     */
+    public static Quote_Request__c queryQuoteRequest(String quoteRequestId) {
+        List<Quote_Request__c> results = [
+            SELECT
+                Id,
+                Policy__c,
+                Line_of_Business_Type__c,
+                Quoting_State__c,
+                Carrier_Codes__c,
+                JSON_Payload__c,
+                Status__c,
+                Quick_Quote__c,
+                Last_Stage__c,
+                Policy__r.VRNA__Account__c,
+                Policy__r.Primary_Contact__c,
+                Policy__r.Primary_Contact__r.MailingStreet,
+                Policy__r.Primary_Contact__r.MailingCity,
+                Policy__r.Primary_Contact__r.MailingStateCode,
+                Policy__r.Primary_Contact__r.MailingPostalCode,
+                Property__c,
+                Property__r.Property_Street__c,
+                Property__r.Property_State__c,
+                Property__r.Property_City__c,
+                Property__r.Property_Postal_Code__c,
+                Property__r.Property_County__c
+            FROM Quote_Request__c
+            WHERE Id = :quoteRequestId
+            LIMIT 1
+        ];
+        return results.isEmpty() ? null : results[0];
+    }
+
+    /**
+     * Finds the latest in-progress Quote_Request__c for a given policy.
+     * Returns null if no active quote request exists.
+     */
+    public static Quote_Request__c queryLatestQuoteRequestForPolicy(String policyId) {
+        List<Quote_Request__c> results = [
+            SELECT
+                Id,
+                Policy__c,
+                Line_of_Business_Type__c,
+                Quoting_State__c,
+                Carrier_Codes__c,
+                JSON_Payload__c,
+                Status__c,
+                Quick_Quote__c,
+                Last_Stage__c
+            FROM Quote_Request__c
+            WHERE Policy__c = :policyId AND Status__c NOT IN ('Completed', 'Abandoned')
+            ORDER BY LastModifiedDate DESC
+            LIMIT 1
+        ];
+        return results.isEmpty() ? null : results[0];
+    }
+}

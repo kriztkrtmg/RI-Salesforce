@@ -1,0 +1,179 @@
+/**
+ * Question service for ratingMaster module.
+ * Uses cloned RI_RM* infrastructure for Phoenix API integration.
+ * Follow-ups use RI_RMPayloadGenerator for correct deep-merge payload.
+ */
+public with sharing class RI_RatingMasterQuestionService {
+    /**
+     * Saves answered questions into the Quote_Request__c JSON payload (DML only, no callout).
+     * Uses RI_RMPayloadBuilderHelper for proper type conversion (dates→epoch, phones→stripped, etc.).
+     */
+    public static void saveAnswers(
+        String quoteRequestId,
+        List<RI_RMQuestionWrapper> answeredQuestions,
+        String currentHeaderApiName
+    ) {
+        Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+        if (qr == null) {
+            throw new AuraHandledException('Quote Request not found: ' + quoteRequestId);
+        }
+
+        Map<String, Object> payload = String.isNotBlank(qr.JSON_Payload__c)
+            ? (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c)
+            : new Map<String, Object>();
+
+        if (answeredQuestions != null && !answeredQuestions.isEmpty()) {
+            // Answers go under "policyData" — Phoenix expects this structure
+            Map<String, Object> policyData;
+            if (payload.containsKey('policyData') && payload.get('policyData') instanceof Map<String, Object>) {
+                policyData = (Map<String, Object>) payload.get('policyData');
+            } else {
+                policyData = new Map<String, Object>();
+            }
+
+            // Use PayloadBuilderHelper for proper type conversion
+            policyData.putAll(
+                RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(answeredQuestions, policyData)
+            );
+
+            payload.put('policyData', policyData);
+        }
+
+        qr.JSON_Payload__c = JSON.serialize(payload);
+        qr.Status__c = 'Answering Questions';
+        if (String.isNotBlank(currentHeaderApiName)) {
+            qr.Last_Stage__c = 'Q&A: ' + currentHeaderApiName;
+        }
+        update qr;
+    }
+
+    /**
+     * Fetches follow-up questions from Phoenix.
+     * Uses RI_RMQuestionCalloutService which builds the payload via RI_RMPayloadGenerator
+     * (deep-merges triggering question's answer with stored JSON_Payload__c).
+     * THIS IS THE CORE BUG FIX.
+     */
+    public static List<RI_RMQuestionWrapper> getFollowUpQuestions(
+        String quoteRequestId,
+        String category,
+        List<RI_RMQuestionWrapper> triggeringQuestions
+    ) {
+        Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+        if (qr == null) {
+            throw new AuraHandledException('Quote Request not found: ' + quoteRequestId);
+        }
+
+        RI_RMQuestionApiResponse apiResponse = RI_RMQuestionCalloutService.getFollowUpQuestions(
+            qr,
+            triggeringQuestions
+        );
+
+        List<RI_RMQuestionWrapper> followUpQuestions = new List<RI_RMQuestionWrapper>();
+        if (!apiResponse.hasErrored() && apiResponse.questions != null) {
+            for (RI_RMQuestionWrapper responseQuestion : apiResponse.questions) {
+                if (responseQuestion.category != null && responseQuestion.category.equalsIgnoreCase(category)) {
+                    followUpQuestions.add(responseQuestion);
+                }
+            }
+        }
+
+        // Override with stored answers for resume case
+        if (!followUpQuestions.isEmpty() && String.isNotBlank(qr.JSON_Payload__c)) {
+            overrideWithStoredAnswers(followUpQuestions, qr.JSON_Payload__c);
+        }
+
+        return followUpQuestions;
+    }
+
+    /**
+     * Fetches questions for a specific category from Phoenix API.
+     * Uses RI_RMQuestionCalloutService which sends the accumulated JSON payload.
+     */
+    public static List<RI_RMQuestionWrapper> getQuestionsForCategory(String quoteRequestId, String category) {
+        Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+        if (qr == null) {
+            throw new AuraHandledException('Quote Request not found: ' + quoteRequestId);
+        }
+
+        RI_RMQuestionApiResponse apiResponse = RI_RMQuestionCalloutService.getQuestionsByCategory(qr, category);
+
+        List<RI_RMQuestionWrapper> questions = new List<RI_RMQuestionWrapper>();
+        if (!apiResponse.hasErrored() && apiResponse.questions != null) {
+            questions = apiResponse.questions;
+        }
+
+        // Override with stored answers from JSON_Payload__c
+        if (!questions.isEmpty() && String.isNotBlank(qr.JSON_Payload__c)) {
+            overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
+        }
+
+        return questions;
+    }
+
+    // ── Private Helpers ──
+
+    /**
+     * Reads the stored JSON_Payload__c and overrides question answers.
+     * Stored answers take priority over Phoenix defaultAnswer values.
+     */
+    private static void overrideWithStoredAnswers(List<RI_RMQuestionWrapper> questions, String payloadJson) {
+        if (String.isBlank(payloadJson)) {
+            return;
+        }
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
+        if (payload.containsKey('policyData') && payload.get('policyData') instanceof Map<String, Object>) {
+            payload = (Map<String, Object>) payload.get('policyData');
+        } else {
+            return;
+        }
+
+        for (RI_RMQuestionWrapper q : questions) {
+            if (String.isNotBlank(q.acordPath)) {
+                Object storedValue = getNestedValue(payload, q.acordPath);
+                if (storedValue != null) {
+                    q.answer = String.valueOf(storedValue);
+                }
+            }
+            // Also check follow-ups
+            if (q.followUps != null) {
+                for (RI_RMQuestionWrapper fq : q.followUps) {
+                    if (String.isNotBlank(fq.acordPath)) {
+                        Object storedValue = getNestedValue(payload, fq.acordPath);
+                        if (storedValue != null) {
+                            fq.answer = String.valueOf(storedValue);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Reads a value from a nested map using a dot-separated ACORD path.
+     */
+    private static Object getNestedValue(Map<String, Object> payload, String path) {
+        List<String> parts = path.split('\\.');
+        Object current = payload;
+        for (String part : parts) {
+            if (current == null) {
+                return null;
+            }
+            String key = part;
+            Integer arrayIndex = null;
+            if (key.contains('[')) {
+                arrayIndex = Integer.valueOf(key.substringBetween('[', ']'));
+                key = key.substringBefore('[');
+            }
+            if (current instanceof Map<String, Object>) {
+                current = ((Map<String, Object>) current).get(key);
+            } else {
+                return null;
+            }
+            if (arrayIndex != null && current instanceof List<Object>) {
+                List<Object> arr = (List<Object>) current;
+                current = arrayIndex < arr.size() ? arr[arrayIndex] : null;
+            }
+        }
+        return current;
+    }
+}
