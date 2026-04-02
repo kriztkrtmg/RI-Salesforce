@@ -235,6 +235,102 @@
     cursor: not-allowed;
 }
 
+/* ── Tab content wrapper ─────────────────────────── */
+
+.policy-modal-tab-content {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Child Opportunity Section ───────────────────── */
+
+.child-opportunity-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.child-opportunity-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.child-opportunity-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.child-opportunity-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.child-opportunity-field--with-delete {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.child-opportunity-field--with-delete lightning-input {
+    flex: 1;
+}
+
+.child-opportunity-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1px solid #c9c9c9;
+    border-radius: 9999px;
+    cursor: pointer;
+    color: #5c5c5c;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+
+.child-opportunity-delete-btn:hover {
+    color: #b60554;
+    border-color: #b60554;
+}
+
+.child-opportunity-delete-btn lightning-icon {
+    pointer-events: none;
+}
+
+.child-opportunity-row--readonly {
+    opacity: 0.7;
+}
+
+.child-opportunity-divider {
+    height: 1px;
+    background: #c9c9c9;
+}
+
+.child-opportunity-add-btn {
+    background: none;
+    border: none;
+    color: #232a40;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 0;
+    text-align: left;
+    font-family: inherit;
+    width: auto;
+    align-self: flex-start;
+}
+
+.child-opportunity-add-btn:hover {
+    text-decoration: underline;
+}
+
 /* ── Responsive ───────────────────────────────────── */
 
 @media (max-width: 480px) {
@@ -243,6 +339,10 @@
     }
 
     .policy-modal-form--two-col {
+        grid-template-columns: 1fr;
+    }
+
+    .child-opportunity-fields {
         grid-template-columns: 1fr;
     }
 }
