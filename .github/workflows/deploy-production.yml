@@ -1,0 +1,186 @@
+# =============================================================================
+# Deploy to UAT & Production
+# =============================================================================
+# Replaces: bitbucket-pipelines.yml > pipelines > branches > master (manual)
+#
+# Triggered manually via workflow_dispatch. Runs:
+#   Stage 1 (auto): Diff Generator → Generate Manifest → Cleanup Flows
+#   Stage 2 (manual approval via GitHub Environments):
+#     - Deploy to UAT (no tests, parallel)
+#     - Deploy to Production (RunLocalTests validation, parallel)
+#
+# Manual approval is enforced via GitHub Environment protection rules
+# configured on the "UAT" and "Production" environments.
+# =============================================================================
+
+name: Deploy to UAT & Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_all:
+        description: "Deploy all files (ignore diff)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  BITBUCKET_BRANCH: master
+
+jobs:
+  # =========================================================================
+  # Stage 1: Build & Prepare (runs automatically)
+  # =========================================================================
+  build-prepare:
+    name: Build & Prepare
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    env:
+      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.SF_CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ secrets.SF_USERNAME_PROD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate diffs
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      - name: Cleanup old flow versions
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping flow cleanup."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+          ./scripts/pipeline/cleanupOldFlows.sh master
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-manifest
+          path: manifest/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # =========================================================================
+  # Stage 2a: Deploy to UAT (requires manual approval via Environment)
+  # =========================================================================
+  deploy-uat:
+    name: Deploy to UAT
+    needs: build-prepare
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    environment: UAT
+    env:
+      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
+      CONSUMERKEY_QA: ${{ secrets.SF_CONSUMERKEY_QA }}
+      USERNAME_QA: ${{ secrets.SF_USERNAME_QA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-manifest
+          path: manifest/
+
+      - name: Deploy to UAT
+        run: |
+          set -e
+          # UAT deployment - never skip
+          if [ -f "manifest/changed-components.xml" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 No manifest found. Deploying all source files to UAT."
+          fi
+
+          echo "✅ Skipping tests for UAT deployment."
+
+          # Authenticate
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMERKEY_QA" \
+            --jwt-key-file server.key \
+            --username "$USERNAME_QA" \
+            --alias qa
+
+          # Deploy (no tests)
+          sf project deploy start --target-org qa --ignore-conflicts ${DEPLOY[@]} -w 180
+
+  # =========================================================================
+  # Stage 2b: Deploy to Production (requires manual approval via Environment)
+  # =========================================================================
+  deploy-production:
+    name: Deploy to Production
+    needs: build-prepare
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    environment: Production
+    env:
+      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.SF_CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ secrets.SF_USERNAME_PROD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-manifest
+          path: manifest/
+
+      - name: Validate deployment to Production
+        run: |
+          set -e
+          # Production deployment is mandatory - never skip
+          if [ -f "manifest/changed-components.xml" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 No manifest found. Deploying all source files to production."
+          fi
+
+          echo "🧪 Running all local tests (RunLocalTests) for production validation."
+
+          # Authenticate
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMERKEY_PROD" \
+            --jwt-key-file server.key \
+            --username "$USERNAME_PROD" \
+            --alias PROD
+
+          # Validate deployment (no actual deploy - returns job ID for quick deploy)
+          sf project deploy validate \
+            --target-org PROD \
+            ${DEPLOY[@]} \
+            -l RunLocalTests \
+            -w 180
