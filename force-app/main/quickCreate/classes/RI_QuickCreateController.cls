@@ -654,6 +654,101 @@ public with sharing class RI_QuickCreateController {
     }
 
     /**
+     * @description Creates child LOB policies linked to a parent package policy.
+     *              Marks the parent as Package Parent and creates each child with
+     *              inherited fields from the parent.
+     * @param parentPolicyId The Id of the parent policy to link children to (required)
+     * @param childrenJson   JSON array of ChildPolicyData objects (required)
+     * @return Comma-separated list of newly created child policy Ids
+     */
+    @AuraEnabled
+    public static String createChildPolicies(String parentPolicyId, String childrenJson) {
+        if (String.isBlank(parentPolicyId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Parent Policy ID is required');
+        }
+        if (String.isBlank(childrenJson)) {
+            RI_ExceptionUtils.throwAuraHandledException('Child opportunities data is required');
+        }
+
+        List<ChildPolicyData> children = (List<ChildPolicyData>) JSON.deserialize(
+            childrenJson,
+            List<ChildPolicyData>.class
+        );
+        if (children.isEmpty()) {
+            RI_ExceptionUtils.throwAuraHandledException('At least one child opportunity is required');
+        }
+
+        try {
+            VRNA__Policy__c parent = [
+                SELECT
+                    Id,
+                    VRNA__Account__c,
+                    VRNA__Department__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Account_Manager__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Status__c,
+                    VRNA__NAICS_Code__c
+                FROM VRNA__Policy__c
+                WHERE Id = :parentPolicyId
+                WITH USER_MODE
+                LIMIT 1
+            ];
+
+            parent.VRNA__Package_Type__c = 'Package Parent';
+            update as user parent;
+
+            Boolean isCommercial = parent.VRNA__Department__c == 'Commercial';
+            String lobRtDevName = isCommercial ? 'Prospective_P_C_LOB' : 'Prospective_PL_LOB';
+            Id lobRecordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', lobRtDevName);
+
+            List<VRNA__Policy__c> childPolicies = new List<VRNA__Policy__c>();
+            for (ChildPolicyData child : children) {
+                if (String.isBlank(child.policyCoverageType)) {
+                    RI_ExceptionUtils.throwAuraHandledException(
+                        'All child opportunities must have a Policy / Coverage Type'
+                    );
+                }
+                VRNA__Policy__c lob = new VRNA__Policy__c();
+                lob.VRNA__LOBs_Parent_Policy__c = parentPolicyId;
+                lob.VRNA__Package_Type__c = 'Package LOB';
+                lob.RecordTypeId = lobRecordTypeId;
+                lob.VRNA__Policy_Type__c = child.policyCoverageType;
+                lob.VRNA__Target_Premium__c = child.targetPremium;
+                if (child.premiumAmount != null) {
+                    lob.VRNA__Initial_Premium_Amount__c = child.premiumAmount;
+                }
+                lob.VRNA__Account__c = parent.VRNA__Account__c;
+                lob.VRNA__Department__c = parent.VRNA__Department__c;
+                lob.VRNA__Effective_Date__c = parent.VRNA__Effective_Date__c;
+                lob.VRNA__Expiration_Date__c = parent.VRNA__Expiration_Date__c;
+                lob.VRNA__Primary_Producer__c = parent.VRNA__Primary_Producer__c;
+                lob.VRNA__Account_Manager__c = parent.VRNA__Account_Manager__c;
+                lob.VRNA__Policy_Issuing_State_picklist__c = parent.VRNA__Policy_Issuing_State_picklist__c;
+                lob.VRNA__Status__c = parent.VRNA__Status__c;
+                lob.VRNA__NAICS_Code__c = parent.VRNA__NAICS_Code__c;
+                lob.Creation_Source__c = 'QuickCreate';
+                childPolicies.add(lob);
+            }
+
+            insert as user childPolicies;
+
+            List<String> childIds = new List<String>();
+            for (VRNA__Policy__c cp : childPolicies) {
+                childIds.add(cp.Id);
+            }
+            return String.join(childIds, ',');
+        } catch (AuraHandledException ahe) {
+            throw ahe;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating child policies: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * @description Checks for duplicate accounts using the same fuzzy matching logic
      *              as Quick Submission. Delegates to RI_QuickSubmissionDuplicateAccountHelper.
      * @param firstName First name (Personal accounts)
@@ -777,6 +872,18 @@ public with sharing class RI_QuickCreateController {
         public Boolean hasDuplicate;
         @AuraEnabled
         public Account duplicateAccount;
+    }
+
+    /**
+     * @description DTO for child opportunity data passed from LWC as JSON
+     */
+    public class ChildPolicyData {
+        @AuraEnabled
+        public String policyCoverageType;
+        @AuraEnabled
+        public Decimal targetPremium;
+        @AuraEnabled
+        public Decimal premiumAmount;
     }
 
     @SuppressWarnings('PMD.ApexCRUDViolation')

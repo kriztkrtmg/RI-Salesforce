@@ -16,12 +16,19 @@ import ACCOUNT_SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingSta
 import USER_ID from '@salesforce/user/Id';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
 import createWonPolicy from '@salesforce/apex/RI_QuickCreateController.createWonPolicy';
+import createChildPolicies from '@salesforce/apex/RI_QuickCreateController.createChildPolicies';
 import getLoggedInUserEmployeeInfo from '@salesforce/apex/RI_QuickCreateController.getLoggedInUserEmployeeInfo';
 
 const TAB_NEW = 'new';
 const TAB_WON = 'won';
 const PL_RT_LABEL = 'Prospective PL';
 const CL_RT_LABEL = 'Prospective CL';
+const PACKAGE_TYPE_CONFIG = {
+    'Personal Package': { autoChildren: [] },
+    'Commercial Package': { autoChildren: [] },
+    'Agriculture Package': { autoChildren: [] },
+    'Business Owners': { autoChildren: ['BOP Liability', 'BOP Property'] }
+};
 
 export default class Ri_policyInformationModal extends LightningElement {
     @api isOpen = false;
@@ -62,6 +69,10 @@ export default class Ri_policyInformationModal extends LightningElement {
         primaryProducerId: '',
         accountManagerId: ''
     };
+
+    @track newPolicyChildren = [];
+    @track wonPolicyChildren = [];
+    _childIdCounter = 0;
 
     _accountType;
     _policyObjectInfoData;
@@ -159,14 +170,72 @@ export default class Ri_policyInformationModal extends LightningElement {
 
     get newPolicyFormClass() {
         return this.activeTab === TAB_NEW
-            ? 'policy-modal-form policy-modal-form--two-col'
-            : 'policy-modal-form policy-modal-form--two-col policy-modal-form--hidden';
+            ? 'policy-modal-tab-content'
+            : 'policy-modal-tab-content policy-modal-form--hidden';
     }
 
     get wonPolicyFormClass() {
         return this.activeTab === TAB_WON
-            ? 'policy-modal-form policy-modal-form--two-col'
-            : 'policy-modal-form policy-modal-form--two-col policy-modal-form--hidden';
+            ? 'policy-modal-tab-content'
+            : 'policy-modal-tab-content policy-modal-form--hidden';
+    }
+
+    _getPackageConfig(value) {
+        if (!value) return null;
+        const opt = this.policyTypeOptions.find((o) => o.value === value);
+        return opt ? PACKAGE_TYPE_CONFIG[opt.label] || null : null;
+    }
+
+    _isPackageType(value) {
+        return this._getPackageConfig(value) !== null;
+    }
+
+    get isNewPolicyPackageType() {
+        return this._isPackageType(this.newPolicy.policyCoverageType);
+    }
+
+    get isWonPolicyPackageType() {
+        return this._isPackageType(this.wonPolicy.policyCoverageType);
+    }
+
+    get newPolicyAutoChildren() {
+        const config = this._getPackageConfig(this.newPolicy.policyCoverageType);
+        return config ? config.autoChildren : [];
+    }
+
+    get wonPolicyAutoChildren() {
+        const config = this._getPackageConfig(this.wonPolicy.policyCoverageType);
+        return config ? config.autoChildren : [];
+    }
+
+    get hasNewPolicyAutoChildren() {
+        return this.newPolicyAutoChildren.length > 0;
+    }
+
+    get hasWonPolicyAutoChildren() {
+        return this.wonPolicyAutoChildren.length > 0;
+    }
+
+    get newPolicyAutoChildRows() {
+        return this.newPolicyAutoChildren.map((type) => ({ policyCoverageType: type }));
+    }
+
+    get wonPolicyAutoChildRows() {
+        return this.wonPolicyAutoChildren.map((type) => ({ policyCoverageType: type }));
+    }
+
+    get newPolicyChildTypeOptions() {
+        const autoTypes = new Set(this.newPolicyAutoChildren);
+        return this.policyTypeOptions.filter(
+            (opt) => opt.value !== '' && !PACKAGE_TYPE_CONFIG[opt.label] && !autoTypes.has(opt.value)
+        );
+    }
+
+    get wonPolicyChildTypeOptions() {
+        const autoTypes = new Set(this.wonPolicyAutoChildren);
+        return this.policyTypeOptions.filter(
+            (opt) => opt.value !== '' && !PACKAGE_TYPE_CONFIG[opt.label] && !autoTypes.has(opt.value)
+        );
     }
 
     get carrierFilter() {
@@ -219,6 +288,10 @@ export default class Ri_policyInformationModal extends LightningElement {
                 : (event.target.value || '');
         this.newPolicy = { ...this.newPolicy, [name]: value };
 
+        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
+            this.newPolicyChildren = [];
+        }
+
         if (name === 'effectiveDate' || name === 'expirationDate') {
             this.validateDateField('newExpirationDate', this.newPolicy.expirationDate, this.newPolicy.effectiveDate, null);
         }
@@ -254,15 +327,81 @@ export default class Ri_policyInformationModal extends LightningElement {
         const value = event.target.value || '';
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
 
+        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
+            this.wonPolicyChildren = [];
+        }
+
         if (name === 'effectiveDate' || name === 'expirationDate' || name === 'policyBoundDate') {
             this.validateDateField('wonExpirationDate', this.wonPolicy.expirationDate, this.wonPolicy.effectiveDate, null);
             this.validateDateField('wonPolicyBoundDate', this.wonPolicy.policyBoundDate, this.wonPolicy.effectiveDate, true);
         }
     }
 
+    // ── Child opportunity handlers (New Policy) ──────
+
+    handleAddNewPolicyChild() {
+        this.newPolicyChildren = [
+            ...this.newPolicyChildren,
+            { id: String(++this._childIdCounter), policyCoverageType: '', targetPremium: '' }
+        ];
+    }
+
+    handleNewPolicyChildChange(event) {
+        const childId = event.currentTarget.dataset.childId;
+        const name = event.target.name;
+        const value = event.target.value || '';
+        this.newPolicyChildren = this.newPolicyChildren.map((c) =>
+            c.id === childId ? { ...c, [name]: value } : c
+        );
+    }
+
+    handleRemoveNewPolicyChild(event) {
+        const childId = event.currentTarget.dataset.childId;
+        this.newPolicyChildren = this.newPolicyChildren.filter((c) => c.id !== childId);
+    }
+
+    // ── Child opportunity handlers (Won Policy) ───────
+
+    handleAddWonPolicyChild() {
+        this.wonPolicyChildren = [
+            ...this.wonPolicyChildren,
+            { id: String(++this._childIdCounter), policyCoverageType: '', premiumAmount: '' }
+        ];
+    }
+
+    handleWonPolicyChildChange(event) {
+        const childId = event.currentTarget.dataset.childId;
+        const name = event.target.name;
+        const value = event.target.value || '';
+        this.wonPolicyChildren = this.wonPolicyChildren.map((c) =>
+            c.id === childId ? { ...c, [name]: value } : c
+        );
+    }
+
+    handleRemoveWonPolicyChild(event) {
+        const childId = event.currentTarget.dataset.childId;
+        this.wonPolicyChildren = this.wonPolicyChildren.filter((c) => c.id !== childId);
+    }
+
+    _validateChildren(children, hasAutoChildren) {
+        if (children.length === 0 && !hasAutoChildren) {
+            return 'At least one child opportunity is required for a package policy.';
+        }
+        if (children.some((c) => !c.policyCoverageType)) {
+            return 'All child opportunities must have a Policy / Coverage Type selected.';
+        }
+        const types = children.map((c) => c.policyCoverageType);
+        if (new Set(types).size !== types.length) {
+            return 'Duplicate child opportunity types are not allowed.';
+        }
+        return null;
+    }
+
     resetForm() {
         this.activeTab = TAB_NEW;
         this.errorMessage = '';
+        this.newPolicyChildren = [];
+        this.wonPolicyChildren = [];
         this.newPolicy = {
             policyCoverageType: '',
             effectiveDate: '',
@@ -401,6 +540,15 @@ export default class Ri_policyInformationModal extends LightningElement {
             return;
         }
 
+        if (this.isNewPolicyPackageType) {
+            const childError = this._validateChildren(this.newPolicyChildren, this.hasNewPolicyAutoChildren);
+            if (childError) {
+                this.errorMessage = childError;
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
+        }
+
         this.isLoading = true;
         try {
             const newPolicyId = await createPolicy({
@@ -414,8 +562,18 @@ export default class Ri_policyInformationModal extends LightningElement {
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
+            let childPolicyIds = null;
+            if (this.isNewPolicyPackageType && this.newPolicyChildren.length > 0) {
+                const childrenJson = JSON.stringify(
+                    this.newPolicyChildren.map((c) => ({
+                        policyCoverageType: c.policyCoverageType,
+                        targetPremium: c.targetPremium ? parseFloat(c.targetPremium) : null
+                    }))
+                );
+                childPolicyIds = await createChildPolicies({ parentPolicyId: newPolicyId, childrenJson });
+            }
             this.resetForm();
-            this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId } }));
+            this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId, childPolicyIds } }));
         } catch (error) {
             this.errorMessage =
                 error?.body?.message || error?.message || 'An error occurred while saving the policy.';
@@ -467,6 +625,15 @@ export default class Ri_policyInformationModal extends LightningElement {
             return;
         }
 
+        if (this.isWonPolicyPackageType) {
+            const childError = this._validateChildren(this.wonPolicyChildren, this.hasWonPolicyAutoChildren);
+            if (childError) {
+                this.errorMessage = childError;
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
+        }
+
         this.isLoading = true;
         try {
             const wonPolicyId = await createWonPolicy({
@@ -483,8 +650,18 @@ export default class Ri_policyInformationModal extends LightningElement {
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
+            let childPolicyIds = null;
+            if (this.isWonPolicyPackageType && this.wonPolicyChildren.length > 0) {
+                const childrenJson = JSON.stringify(
+                    this.wonPolicyChildren.map((c) => ({
+                        policyCoverageType: c.policyCoverageType,
+                        premiumAmount: c.premiumAmount ? parseFloat(c.premiumAmount) : null
+                    }))
+                );
+                childPolicyIds = await createChildPolicies({ parentPolicyId: wonPolicyId, childrenJson });
+            }
             this.resetForm();
-            this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId } }));
+            this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId, childPolicyIds } }));
         } catch (error) {
             this.errorMessage =
                 error?.body?.message || error?.message || 'An error occurred while saving the policy.';
