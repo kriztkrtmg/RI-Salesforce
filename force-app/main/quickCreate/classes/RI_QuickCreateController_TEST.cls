@@ -769,6 +769,379 @@ private class RI_QuickCreateController_TEST {
     }
 
     // =========================================================================
+    // CREATE POLICY TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCreatePolicy_PersonalHappyPath() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            String policyId = RI_QuickCreateController.createPolicy(
+                testAccount.Id,
+                'Homeowners',
+                '2026-06-01',
+                '2027-06-01',
+                5000,
+                adminUser.Id,
+                adminUser.Id,
+                false,
+                'CA'
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, policyId, 'Should return a policy ID');
+
+            VRNA__Policy__c policy = [
+                SELECT
+                    VRNA__Account__c,
+                    VRNA__Policy_Type__c,
+                    VRNA__Department__c,
+                    VRNA__Status__c,
+                    Creation_Source__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Account_Manager__c,
+                    VRNA__Policy_Issuing_State_picklist__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+            ];
+            System.assertEquals(testAccount.Id, policy.VRNA__Account__c, 'Account should match');
+            System.assertEquals('Homeowners', policy.VRNA__Policy_Type__c, 'Policy type should match');
+            System.assertEquals('Personal', policy.VRNA__Department__c, 'Department should be Personal');
+            System.assertEquals('Pre-Qualification', policy.VRNA__Status__c, 'Status should be Pre-Qualification');
+            System.assertEquals('QuickCreate', policy.Creation_Source__c, 'Creation source should be QuickCreate');
+            System.assertEquals(5000, policy.VRNA__Target_Premium__c, 'Target premium should match');
+            System.assertEquals(
+                Date.newInstance(2026, 6, 1),
+                policy.VRNA__Effective_Date__c,
+                'Effective date should match'
+            );
+            System.assertEquals(
+                Date.newInstance(2027, 6, 1),
+                policy.VRNA__Expiration_Date__c,
+                'Expiration date should match'
+            );
+            System.assertEquals(adminUser.Id, policy.VRNA__Primary_Producer__c, 'Primary producer should match');
+            System.assertEquals(adminUser.Id, policy.VRNA__Account_Manager__c, 'Account manager should match');
+            System.assertEquals('CA', policy.VRNA__Policy_Issuing_State_picklist__c, 'Risk state should match');
+        }
+    }
+
+    @IsTest
+    static void testCreatePolicy_CommercialHappyPath() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account businessAccount = [SELECT Id FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
+
+            Test.startTest();
+            String policyId = RI_QuickCreateController.createPolicy(
+                businessAccount.Id,
+                'General Liability',
+                '2026-07-01',
+                null,
+                10000,
+                null,
+                adminUser.Id,
+                true,
+                null
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, policyId, 'Should return a policy ID');
+
+            VRNA__Policy__c policy = [
+                SELECT
+                    VRNA__Department__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Policy_Issuing_State_picklist__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+            ];
+            System.assertEquals('Commercial', policy.VRNA__Department__c, 'Department should be Commercial');
+            System.assertEquals(
+                null,
+                policy.VRNA__Expiration_Date__c,
+                'Expiration date should be null when not provided'
+            );
+            System.assertEquals(null, policy.VRNA__Primary_Producer__c, 'Producer should be null when not provided');
+            System.assertEquals(
+                null,
+                policy.VRNA__Policy_Issuing_State_picklist__c,
+                'Risk state should be null when not provided'
+            );
+        }
+    }
+
+    @IsTest
+    static void testCreatePolicy_MinimalFields() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            String policyId = RI_QuickCreateController.createPolicy(
+                testAccount.Id,
+                'Personal Auto',
+                null,
+                null,
+                1,
+                null,
+                null,
+                false,
+                null
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, policyId, 'Should return a policy ID');
+        }
+    }
+
+    @IsTest
+    static void testCreatePolicy_BlankAccountId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createPolicy('', 'Homeowners', null, null, 5000, null, null, false, null);
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().contains('Account ID is required'), 'Should contain expected message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreatePolicy_BlankPolicyType() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createPolicy(testAccount.Id, '', null, null, 5000, null, null, false, null);
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(
+                    e.getMessage().contains('Policy Coverage Type is required'),
+                    'Should contain expected message'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreatePolicy_NullTargetPremium() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createPolicy(
+                    testAccount.Id,
+                    'Homeowners',
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    false,
+                    null
+                );
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().contains('Target Premium is required'), 'Should contain expected message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    // =========================================================================
+    // CREATE WON POLICY TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCreateWonPolicy_HappyPath() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            String policyId = RI_QuickCreateController.createWonPolicy(
+                testAccount.Id,
+                'Homeowners',
+                '2026-06-01',
+                '2027-06-01',
+                null,
+                8500,
+                'POL-123456',
+                '2026-05-15',
+                adminUser.Id,
+                adminUser.Id,
+                false,
+                'CA'
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, policyId, 'Should return a policy ID');
+
+            VRNA__Policy__c policy = [
+                SELECT
+                    VRNA__Account__c,
+                    VRNA__Policy_Type__c,
+                    VRNA__Department__c,
+                    VRNA__Status__c,
+                    Creation_Source__c,
+                    VRNA__Initial_Premium_Amount__c,
+                    VRNA__Policy_Number__c,
+                    Date_Bound__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Account_Manager__c,
+                    VRNA__Policy_Issuing_State_picklist__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+            ];
+            System.assertEquals(testAccount.Id, policy.VRNA__Account__c, 'Account should match');
+            System.assertEquals('Homeowners', policy.VRNA__Policy_Type__c, 'Policy type should match');
+            System.assertEquals('Personal', policy.VRNA__Department__c, 'Department should be Personal');
+            System.assertEquals('Proposal', policy.VRNA__Status__c, 'Status should be Proposal');
+            System.assertEquals('QuickCreate', policy.Creation_Source__c, 'Creation source should be QuickCreate');
+            System.assertEquals(8500, policy.VRNA__Initial_Premium_Amount__c, 'Premium amount should match');
+            System.assertEquals('POL-123456', policy.VRNA__Policy_Number__c, 'Policy number should match');
+            System.assertEquals(Date.newInstance(2026, 5, 15), policy.Date_Bound__c, 'Bound date should match');
+            System.assertEquals(
+                Date.newInstance(2026, 6, 1),
+                policy.VRNA__Effective_Date__c,
+                'Effective date should match'
+            );
+            System.assertEquals(
+                Date.newInstance(2027, 6, 1),
+                policy.VRNA__Expiration_Date__c,
+                'Expiration date should match'
+            );
+            System.assertEquals('CA', policy.VRNA__Policy_Issuing_State_picklist__c, 'Risk state should match');
+        }
+    }
+
+    @IsTest
+    static void testCreateWonPolicy_CommercialWithMinimalFields() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account businessAccount = [SELECT Id FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
+
+            Test.startTest();
+            String policyId = RI_QuickCreateController.createWonPolicy(
+                businessAccount.Id,
+                'General Liability',
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                null
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, policyId, 'Should return a policy ID');
+
+            VRNA__Policy__c policy = [
+                SELECT
+                    VRNA__Department__c,
+                    VRNA__Initial_Premium_Amount__c,
+                    VRNA__Policy_Number__c,
+                    Date_Bound__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+            ];
+            System.assertEquals('Commercial', policy.VRNA__Department__c, 'Department should be Commercial');
+            System.assertEquals(
+                null,
+                policy.VRNA__Initial_Premium_Amount__c,
+                'Premium should be null when not provided'
+            );
+            System.assertEquals(null, policy.VRNA__Policy_Number__c, 'Policy number should be null when not provided');
+            System.assertEquals(null, policy.Date_Bound__c, 'Bound date should be null when not provided');
+        }
+    }
+
+    @IsTest
+    static void testCreateWonPolicy_BlankAccountId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createWonPolicy(
+                    '',
+                    'Homeowners',
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    false,
+                    null
+                );
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().contains('Account ID is required'), 'Should contain expected message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreateWonPolicy_BlankPolicyType() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createWonPolicy(
+                    testAccount.Id,
+                    '',
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    false,
+                    null
+                );
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(
+                    e.getMessage().contains('Policy Coverage Type is required'),
+                    'Should contain expected message'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    // =========================================================================
     // WRAPPER CLASS TESTS
     // =========================================================================
 
@@ -789,6 +1162,248 @@ private class RI_QuickCreateController_TEST {
             System.assertEquals(testContact.Id, result.contactId, 'Contact ID should match');
             System.assertEquals('Test Account', result.accountName, 'Account name should match');
             System.assertEquals(true, result.isSuccess, 'isSuccess should be true');
+        }
+    }
+
+    // =========================================================================
+    // CREATE CHILD POLICIES TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCreateChildPolicies_HappyPath() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            parentPolicy.VRNA__Policy_Type__c = 'Personal Package';
+            parentPolicy.VRNA__Department__c = 'Personal';
+            parentPolicy.VRNA__Primary_Producer__c = adminUser.Id;
+            parentPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            insert parentPolicy;
+
+            String childrenJson =
+                '[' +
+                '{"policyCoverageType":"Homeowners","targetPremium":5000},' +
+                '{"policyCoverageType":"Personal Auto","targetPremium":3000}' +
+                ']';
+
+            Test.startTest();
+            String result = RI_QuickCreateController.createChildPolicies(parentPolicy.Id, childrenJson);
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'Should return child policy IDs');
+
+            List<String> childIds = result.split(',');
+            System.assertEquals(2, childIds.size(), 'Should create 2 child policies');
+
+            VRNA__Policy__c updatedParent = [
+                SELECT VRNA__Package_Type__c
+                FROM VRNA__Policy__c
+                WHERE Id = :parentPolicy.Id
+            ];
+            System.assertEquals(
+                'Package Parent',
+                updatedParent.VRNA__Package_Type__c,
+                'Parent should be marked as Package Parent'
+            );
+
+            List<VRNA__Policy__c> children = [
+                SELECT
+                    VRNA__Policy_Type__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Package_Type__c,
+                    VRNA__LOBs_Parent_Policy__c,
+                    VRNA__Account__c,
+                    VRNA__Department__c,
+                    VRNA__Status__c,
+                    Creation_Source__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__LOBs_Parent_Policy__c = :parentPolicy.Id
+                ORDER BY VRNA__Policy_Type__c
+            ];
+            System.assertEquals(2, children.size(), 'Should have 2 child records');
+            System.assertEquals('Package LOB', children[0].VRNA__Package_Type__c, 'Child should be Package LOB');
+            System.assertEquals(
+                parentPolicy.Id,
+                children[0].VRNA__LOBs_Parent_Policy__c,
+                'Child should link to parent'
+            );
+            System.assertEquals(testAccount.Id, children[0].VRNA__Account__c, 'Child should inherit account');
+            System.assertEquals('Personal', children[0].VRNA__Department__c, 'Child should inherit department');
+            System.assertEquals('Pre-Qualification', children[0].VRNA__Status__c, 'Child should inherit status');
+            System.assertEquals('QuickCreate', children[0].Creation_Source__c, 'Child should have QuickCreate source');
+        }
+    }
+
+    @IsTest
+    static void testCreateChildPolicies_InheritsFieldsFromParent() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            parentPolicy.VRNA__Policy_Type__c = 'Personal Package';
+            parentPolicy.VRNA__Department__c = 'Personal';
+            parentPolicy.VRNA__Effective_Date__c = Date.newInstance(2026, 6, 1);
+            parentPolicy.VRNA__Expiration_Date__c = Date.newInstance(2027, 6, 1);
+            parentPolicy.VRNA__Primary_Producer__c = adminUser.Id;
+            parentPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            parentPolicy.VRNA__Policy_Issuing_State_picklist__c = 'CA';
+            insert parentPolicy;
+
+            String childrenJson = '[{"policyCoverageType":"Homeowners","targetPremium":8000}]';
+
+            Test.startTest();
+            RI_QuickCreateController.createChildPolicies(parentPolicy.Id, childrenJson);
+            Test.stopTest();
+
+            VRNA__Policy__c child = [
+                SELECT
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Account_Manager__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Target_Premium__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__LOBs_Parent_Policy__c = :parentPolicy.Id
+                LIMIT 1
+            ];
+            System.assertEquals(
+                Date.newInstance(2026, 6, 1),
+                child.VRNA__Effective_Date__c,
+                'Should inherit effective date'
+            );
+            System.assertEquals(
+                Date.newInstance(2027, 6, 1),
+                child.VRNA__Expiration_Date__c,
+                'Should inherit expiration date'
+            );
+            System.assertEquals(adminUser.Id, child.VRNA__Primary_Producer__c, 'Should inherit primary producer');
+            System.assertEquals(adminUser.Id, child.VRNA__Account_Manager__c, 'Should inherit account manager');
+            System.assertEquals('CA', child.VRNA__Policy_Issuing_State_picklist__c, 'Should inherit risk state');
+            System.assertEquals(8000, child.VRNA__Target_Premium__c, 'Should have child-specific target premium');
+        }
+    }
+
+    @IsTest
+    static void testCreateChildPolicies_BlankParentId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createChildPolicies('', '[{"policyCoverageType":"Homeowners"}]');
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(
+                    e.getMessage().contains('Parent Policy ID is required'),
+                    'Should contain expected message'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreateChildPolicies_BlankChildrenJson() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            insert parentPolicy;
+
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createChildPolicies(parentPolicy.Id, '');
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(
+                    e.getMessage().contains('Child opportunities data is required'),
+                    'Should contain expected message'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreateChildPolicies_EmptyChildrenArray() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            insert parentPolicy;
+
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createChildPolicies(parentPolicy.Id, '[]');
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(
+                    e.getMessage().contains('At least one child opportunity is required'),
+                    'Should contain expected message'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreateChildPolicies_ChildMissingCoverageType() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            parentPolicy.VRNA__Department__c = 'Personal';
+            insert parentPolicy;
+
+            String childrenJson = '[{"policyCoverageType":"","targetPremium":5000}]';
+
+            Test.startTest();
+            try {
+                RI_QuickCreateController.createChildPolicies(parentPolicy.Id, childrenJson);
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(
+                    e.getMessage().contains('All child opportunities must have a Policy / Coverage Type'),
+                    'Should contain expected message'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testCreateChildPolicies_WonPolicyParent() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Proposal', false);
+            parentPolicy.VRNA__Policy_Type__c = 'Personal Package';
+            parentPolicy.VRNA__Department__c = 'Personal';
+            parentPolicy.VRNA__Primary_Producer__c = adminUser.Id;
+            parentPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            insert parentPolicy;
+
+            String childrenJson = '[{"policyCoverageType":"Personal Auto","targetPremium":2500}]';
+
+            Test.startTest();
+            RI_QuickCreateController.createChildPolicies(parentPolicy.Id, childrenJson);
+            Test.stopTest();
+
+            VRNA__Policy__c child = [
+                SELECT VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__LOBs_Parent_Policy__c = :parentPolicy.Id
+                LIMIT 1
+            ];
+            System.assertEquals(
+                'Proposal',
+                child.VRNA__Status__c,
+                'Child should inherit Proposal status from won parent'
+            );
         }
     }
 
