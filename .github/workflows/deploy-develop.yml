@@ -1,0 +1,103 @@
+# =============================================================================
+# Deploy to Dev Org
+# =============================================================================
+# Replaces: bitbucket-pipelines.yml > pipelines > branches > develop
+#
+# Triggers on push to develop. Runs:
+#   1. Diff Generator - detect changed files
+#   2. Generate Manifest - create package.xml
+#   3. Cleanup Old Flows - remove old inactive flow versions
+#   4. Deploy to DEVORG - push changes to Dev org
+# =============================================================================
+
+name: Deploy to Dev
+
+on:
+  push:
+    branches: [develop]
+
+# Only one deploy at a time for develop
+concurrency:
+  group: deploy-develop
+  cancel-in-progress: false
+
+env:
+  BITBUCKET_BRANCH: develop
+  DEPLOY_ALL_FILES_DEV: ${{ vars.DEPLOY_ALL_FILES_DEV }}
+
+jobs:
+  deploy-develop:
+    name: Deploy to Dev (DEVORG)
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    environment: Develop
+    env:
+      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
+      CONSUMERKEY_DEV: ${{ secrets.SF_CONSUMERKEY_DEV }}
+      USERNAME_DEV: ${{ secrets.SF_USERNAME_DEV }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Step 1: Diff Generator
+      - name: Generate diffs
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      # Step 2: Generate Manifest
+      - name: Generate manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      # Step 3: Cleanup Old Flows
+      - name: Cleanup old flow versions
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping flow cleanup."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+          ./scripts/pipeline/cleanupOldFlows.sh develop
+
+      # Step 4: Deploy
+      - name: Deploy to DEVORG
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping deployment."
+            exit 0
+          fi
+
+          # Determine deployment method
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
+            DEPLOY_SOURCE="manifest/changed-components.xml"
+            DEPLOY=(--manifest $DEPLOY_SOURCE)
+            echo "📦 Deploying specific components from manifest file"
+          else
+            DEPLOY_SOURCE="force-app/main"
+            DEPLOY=(-d $DEPLOY_SOURCE)
+            echo "📦 Deploying all files (DEPLOY_ALL_FILES_DEV=true or no manifest)"
+          fi
+
+          # Extract server key & authenticate
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMERKEY_DEV" \
+            --jwt-key-file server.key \
+            --username "$USERNAME_DEV" \
+            --alias DEVORG
+
+          # Deploy
+          sf project deploy start --target-org DEVORG ${DEPLOY[@]} -c -w 180
