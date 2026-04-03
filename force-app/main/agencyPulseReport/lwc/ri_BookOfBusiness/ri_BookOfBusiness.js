@@ -177,7 +177,7 @@ export default class RiBookOfBusiness extends LightningElement {
             this.createTableRow('Commercial Premium', latest.commercialPremium, previous?.commercialPremium, twoBack?.commercialPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
             this.createTableRow('Trucking Premium', latest.truckingPremium, previous?.truckingPremium, twoBack?.truckingPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
             this.createTableRow('Benefits Premium', latest.benefitsPremium, previous?.benefitsPremium, twoBack?.benefitsPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
-        ];
+        ].filter(row => !row.allZero);
     }
 
     processWaterfallData() {
@@ -198,12 +198,14 @@ export default class RiBookOfBusiness extends LightningElement {
             this.createTableRow('Renewed', latest.renewedPolicies, previous?.renewedPolicies, twoBack?.renewedPolicies, 'number', hasPrevious, hasTwoBack),
             this.createTableRow('Cancelled', latest.cancelledPolicies, previous?.cancelledPolicies, twoBack?.cancelledPolicies, 'number', hasPrevious, hasTwoBack),
             this.createTableRow('Cancelled Saved', latest.cancelledSavedPolicies, previous?.cancelledSavedPolicies, twoBack?.cancelledSavedPolicies, 'number', hasPrevious, hasTwoBack),
-        ];
+        ].filter(row => !row.allZero);
     }
 
     createTableRow(label, currentValue, previousValue, twoBackValue, formatType, hasPrevious, hasTwoBack, labelClass = '') {
         const current = currentValue || 0;
         const previous = previousValue || 0;
+        const twoBack = twoBackValue || 0;
+        const allZero = current === 0 && previous === 0 && twoBack === 0;
 
         let change = 0;
         let trendIcon = '';
@@ -232,7 +234,8 @@ export default class RiBookOfBusiness extends LightningElement {
             trendIcon,
             trendClass,
             hasTwoBack,
-            labelClass
+            labelClass,
+            allZero
         };
     }
 }
