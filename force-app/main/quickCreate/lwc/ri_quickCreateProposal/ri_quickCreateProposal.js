@@ -914,12 +914,12 @@ export default class Ri_quickCreateProposal extends LightningElement {
     }
 
     /**
-     * "Save and Exit" on success page — navigate to the anchor policy record.
+     * "Save and Exit" on success page — returns to the action section.
      */
     handleSuccessSaveAndExit() {
         this.showSuccessStep = false;
         this.confettiParticles = [];
-        this.dispatchEvent(new CustomEvent('saveandexit'));
+        this.dispatchEvent(new CustomEvent('proposalcomplete'));
     }
 
     _generateConfettiParticles() {

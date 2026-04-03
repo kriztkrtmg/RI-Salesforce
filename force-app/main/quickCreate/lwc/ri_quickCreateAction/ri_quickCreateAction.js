@@ -461,6 +461,13 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         this.dispatchEvent(new CustomEvent('saveandexit'));
     }
 
+    handleProposalComplete() {
+        this.showProposalView = false;
+        this._showTitle = false;
+        this._selectedProposalPolicyIds.clear();
+        this.refreshPolicySelections();
+    }
+
     handleSubmissionSaveAndExit() {
         this.dispatchEvent(new CustomEvent('saveandexit'));
     }
