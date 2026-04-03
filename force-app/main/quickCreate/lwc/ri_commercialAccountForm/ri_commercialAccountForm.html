@@ -367,6 +367,7 @@
             <h2 class="section-header">Business Billing Address</h2>
             <div class="address-container" data-error-anchor="address">
                 <lightning-input-address
+                    class={addressPrefilledClass}
                     address-label="Address"
                     street-label="Street"
                     city-label="City"
@@ -435,7 +436,7 @@
                     </label>
                     <input
                         type="text"
-                        class="form-input"
+                        class={firstNameInputClass}
                         data-field="firstName"
                         placeholder="Enter first name..."
                         value={formData.firstName}
@@ -454,7 +455,7 @@
                     </label>
                     <input
                         type="text"
-                        class="form-input"
+                        class={lastNameInputClass}
                         data-field="lastName"
                         placeholder="Enter last name..."
                         value={formData.lastName}
