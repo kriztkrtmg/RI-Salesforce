@@ -166,6 +166,13 @@
                                    onchange={handleAnswerChange} />
                         </template>
 
+                        <!-- Follow-up Loading Spinner -->
+                        <template lwc:if={question.isFollowUpLoading}>
+                            <div class="qs-followup-loading">
+                                <div class="qs-followup-spinner"></div>
+                            </div>
+                        </template>
+
                         <!-- Follow-up Questions Level 1 -->
                         <template lwc:if={question.hasFollowUps}>
                             <div class="qs-followups">
@@ -242,6 +249,14 @@
                                             </div>
                                         </template>
 
+                                        <!-- Follow-up Loading Spinner (level 1) -->
+                                        <template lwc:if={followUp.isFollowUpLoading}>
+                                            <div class="qs-followup-loading">
+                                                <div class="qs-followup-spinner"></div>
+                                                <span class="qs-followup-loading-text">Loading follow-up questions...</span>
+                                            </div>
+                                        </template>
+
                                         <!-- Follow-up Questions Level 2 (follow-ups of follow-ups) -->
                                         <template lwc:if={followUp.hasFollowUps}>
                                             <div class="qs-followups qs-followups-level2">
@@ -296,16 +311,35 @@
             </div>
         </template>
 
-        <!-- Navigation -->
-        <div class="qs-nav">
-            <button class="btn btn-outline-dark" onclick={handleBack}>Back to Carriers</button>
-            <div class="qs-nav-right">
-                <template lwc:if={hasPrevious}>
-                    <button class="btn btn-outline-dark" onclick={handlePrevious}>Previous</button>
-                </template>
-                <template lwc:if={hasNext}>
-                    <button class="btn btn-primary" onclick={handleNext}>Continue &rarr;</button>
-                </template>
+        <!-- Fixed Bottom Navigation Bar -->
+        <div class="bottom-navigation">
+            <div class="nav-content-wrapper">
+                <div class="nav-left">
+                    <button type="button"
+                            class="back-button"
+                            disabled={isLoading}
+                            onclick={handleBackButton}>
+                        &larr; Back
+                    </button>
+                </div>
+                <div class="nav-right">
+                    <template lwc:if={hasNext}>
+                        <button type="button"
+                                class="continue-button"
+                                disabled={isLoading}
+                                onclick={handleNext}>
+                            Continue &rarr;
+                        </button>
+                    </template>
+                    <template lwc:if={isLastHeader}>
+                        <button type="button"
+                                class="continue-button"
+                                disabled={isLoading}
+                                onclick={handleSubmit}>
+                            Submit &rarr;
+                        </button>
+                    </template>
+                </div>
             </div>
         </div>
     </div>

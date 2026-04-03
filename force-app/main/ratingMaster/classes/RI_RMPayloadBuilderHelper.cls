@@ -91,7 +91,12 @@ public class RI_RMPayloadBuilderHelper {
             return answer;
         }
         if (questionType.equalsIgnoreCase('date') && (answer instanceof String)) {
-            return RI_Utils.convertDateStringToEpochLong((String) answer);
+            String dateStr = (String) answer;
+            // Already an epoch number (from previous save) — pass through
+            if (dateStr.isNumeric()) {
+                return Long.valueOf(dateStr);
+            }
+            return RI_Utils.convertDateStringToEpochLong(dateStr);
         } else if (questionType.equalsIgnoreCase('address')) {
             if (answer instanceof Map<Object, Object>) {
                 Map<Object, Object> answerConverted = (Map<Object, Object>) answer;

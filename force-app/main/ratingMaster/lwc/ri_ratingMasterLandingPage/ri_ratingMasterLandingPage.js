@@ -2,6 +2,10 @@ import { LightningElement, api, track } from 'lwc';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
+import submitQuote from '@salesforce/apex/RI_RatingMasterController.submitQuote';
+import checkQuoteStatus from '@salesforce/apex/RI_RatingMasterController.checkQuoteStatus';
+import getQuoteResults from '@salesforce/apex/RI_RatingMasterController.getQuoteResults';
+import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
 
 const DEV_POLICY_IDS = ['a0WOu000002wHH3MAM', 'a0WOu000002wHIfMAM'];
 
@@ -50,13 +54,21 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track allCarriersSelected = true;
     @track isLoading = false;
     @track error;
-    @track isQuotingMode = false;
     @track showConfirmationModal = false;
     @track quoteRequestId;
     @track questionHeaders = [];
     @track selectedCarrierCodes = [];
     @track resumeHeaderIndex = 0;
     @track hasExistingSession = false;
+
+    // Prism submission + results
+    @track currentView = 'carriers'; // 'carriers' | 'questions' | 'quotes'
+    @track isSubmitting = false;
+    @track isPolling = false;
+    @track quoteResults = [];
+    @track pollingError;
+    _retryCount = 0;
+    _retryTimer;
 
     connectedCallback() {
         this._initialized = true;
@@ -82,7 +94,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             this.selectedPolicyId = this.policies[0]?.id;
             console.log('[RatingMaster] Selected policy:', this.selectedPolicyId);
             await this.checkExistingSession();
-            if (!this.isQuotingMode) {
+            if (this.currentView === 'carriers') {
                 this.loadCarrierData();
             }
         } catch (e) {
@@ -139,11 +151,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 if (session.resumeHeaderIndex >= 0) {
                     // Resume at the question header where user left off
                     this.resumeHeaderIndex = session.resumeHeaderIndex;
-                    this.isQuotingMode = true;
+                    this.currentView = 'questions';
                     console.log('[RatingMaster] Resuming at header index:', this.resumeHeaderIndex);
                 } else {
                     // Session exists but user was still at carrier selection
-                    this.isQuotingMode = false;
+                    this.currentView = 'carriers';
                     console.log('[RatingMaster] Existing session at carrier selection stage');
                 }
             } else {
@@ -227,7 +239,40 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get isCarrierMode() {
-        return !this.isQuotingMode;
+        return this.currentView === 'carriers';
+    }
+
+    get isQuotesMode() {
+        return this.currentView === 'quotes';
+    }
+
+    get quotedCount() {
+        return this.quoteResults.filter(r => r.quoteResultStatus === 'Quoted').length;
+    }
+
+    get todayDate() {
+        return new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+    }
+
+    get isQuestionsView() {
+        return this.currentView === 'questions';
+    }
+
+    get isSubmittingView() {
+        return this.currentView === 'submitting';
+    }
+
+    get isPollingView() {
+        return this.currentView === 'polling';
+    }
+
+    get hasQuoteResults() {
+        return this.quoteResults.length > 0;
+    }
+
+    get selectedPolicyLabel() {
+        const p = this.policies.find(p => p.id === this.selectedPolicyId);
+        return p ? p.label : '';
     }
 
     // ── Handlers: Sidebar ──
@@ -238,14 +283,14 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             return;
         }
         this.selectedPolicyId = policyId;
-        this.isQuotingMode = false;
+        this.currentView = 'carriers';
         this.policies = this.policies.map(p => ({
             ...p,
             isSelected: p.id === policyId,
             isExpanded: p.id === policyId
         }));
         await this.checkExistingSession();
-        if (!this.isQuotingMode) {
+        if (this.currentView === 'carriers') {
             this.loadCarrierData();
         }
     }
@@ -296,7 +341,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.hasExistingSession = true;
         this.resumeHeaderIndex = 0;
         this.showConfirmationModal = false;
-        this.isQuotingMode = true;
+        this.currentView = 'questions';
         console.log('[RatingMaster] Confirmation complete — QR:', this.quoteRequestId, ', headers:', this.questionHeaders.length);
     }
 
@@ -335,10 +380,115 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     handleBackToCarriers() {
-        this.isQuotingMode = false;
+        this.currentView = 'carriers';
         // Keep session data (quoteRequestId, questionHeaders, hasExistingSession)
         // Reload carriers and pre-select the ones from the existing QR
         this.loadCarrierDataWithSelection();
+    }
+
+    // ── Prism: Submit + Poll + Results ──
+
+    static RETRY_TIMES = [5000, 8000, 12000, 15000, 20000, 30000, 30000];
+
+    async handleQuestionSubmit(event) {
+        const qrId = event.detail.quoteRequestId;
+        this.isSubmitting = true;
+        this.currentView = 'submitting';
+        this.pollingError = null;
+
+        try {
+            const transactionId = await submitQuote({ quoteRequestId: qrId });
+            if (!transactionId) {
+                this.pollingError = 'Quote submission failed — no transaction ID returned.';
+                this.isSubmitting = false;
+                this.currentView = 'quotes';
+                return;
+            }
+            // Start polling
+            this.isSubmitting = false;
+            this.isPolling = true;
+            this.currentView = 'polling';
+            this._retryCount = 0;
+            this._pollForResults();
+        } catch (e) {
+            this.isSubmitting = false;
+            this.isPolling = false;
+            this.pollingError = e.body?.message || e.message;
+            this.currentView = 'quotes';
+        }
+    }
+
+    async _pollForResults() {
+        try {
+            const statuses = await checkQuoteStatus({ quoteRequestId: this.quoteRequestId });
+
+            // If empty, transaction not persisted yet — retry
+            if (!statuses || statuses.length === 0) {
+                this._scheduleRetry();
+                return;
+            }
+
+            const hasPending = statuses.some(s => s.quoteResultStatus === 'PENDING');
+
+            if (!hasPending) {
+                // All carriers finished
+                await this._fetchAndDisplayResults();
+            } else if (this._retryCount < Ri_ratingMasterLandingPage.RETRY_TIMES.length) {
+                this._scheduleRetry();
+            } else {
+                // Max retries — show whatever we have
+                await this._fetchAndDisplayResults();
+            }
+        } catch (e) {
+            this.isPolling = false;
+            this.pollingError = e.body?.message || e.message;
+            this.currentView = 'quotes';
+        }
+    }
+
+    _scheduleRetry() {
+        const delay = Ri_ratingMasterLandingPage.RETRY_TIMES[this._retryCount] || 30000;
+        this._retryCount++;
+        this._retryTimer = setTimeout(() => this._pollForResults(), delay);
+    }
+
+    async _fetchAndDisplayResults() {
+        this.isPolling = false;
+        try {
+            const results = await getQuoteResults({
+                quoteRequestId: this.quoteRequestId,
+                makeCallout: true
+            });
+            this.quoteResults = (results || []).map(r => ({
+                ...r,
+                statusBadgeClass: 'quotes-status-badge ' +
+                    (r.quoteResultStatus === 'Quoted' ? 'status-quoted' :
+                     r.quoteResultStatus === 'Failed' ? 'status-failed' : 'status-other'),
+                isFailedOrNoQuote: r.quoteResultStatus !== 'Quoted'
+            }));
+
+            this.currentView = 'quotes';
+
+            // Auto-save all quoted carriers as Proposed_Carrier__c
+            const quotedCodes = this.quoteResults
+                .filter(r => r.quoteResultStatus === 'Quoted')
+                .map(r => r.carrierCode);
+            if (quotedCodes.length > 0) {
+                await saveQuotes({
+                    quoteRequestId: this.quoteRequestId,
+                    selectedCarrierCodes: quotedCodes
+                });
+            }
+        } catch (e) {
+            this.pollingError = e.body?.message || e.message;
+            this.currentView = 'quotes';
+        }
+    }
+
+    disconnectedCallback() {
+        if (this._retryTimer) {
+            clearTimeout(this._retryTimer);
+        }
     }
 
     async loadCarrierDataWithSelection() {

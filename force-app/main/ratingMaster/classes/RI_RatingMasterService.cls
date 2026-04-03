@@ -57,9 +57,13 @@ public with sharing class RI_RatingMasterService {
         session.carrierCodes = qr.Carrier_Codes__c;
         session.isFullQuote = qr.Quick_Quote__c != true;
 
-        // Fetch headers for this LOB
+        // Fetch headers for this LOB, filtered by full quote flag
         String lobCode = qr.Line_of_Business_Type__c;
-        List<Question_Display_Screen__mdt> headerRecords = RI_RatingMasterSelector.queryQuestionHeaders(lobCode);
+        Boolean isFullQuote = qr.Quick_Quote__c != true;
+        List<Question_Display_Screen__mdt> headerRecords = RI_RatingMasterSelector.queryQuestionHeaders(
+            lobCode,
+            isFullQuote
+        );
         session.headers = new List<RI_RatingMasterDTO.QuestionHeaderWrapper>();
 
         for (Question_Display_Screen__mdt h : headerRecords) {
@@ -210,8 +214,8 @@ public with sharing class RI_RatingMasterService {
         update qr;
         System.debug('[RatingMaster] Quote_Request__c created with initial payload: ' + qr.Id);
 
-        // Fetch question headers from metadata
-        List<Question_Display_Screen__mdt> headers = RI_RatingMasterSelector.queryQuestionHeaders(lobCode);
+        // Fetch question headers from metadata, filtered by full quote flag
+        List<Question_Display_Screen__mdt> headers = RI_RatingMasterSelector.queryQuestionHeaders(lobCode, isFullQuote);
         System.debug('[RatingMaster] Question headers for ' + lobCode + ': ' + headers.size());
 
         RI_RatingMasterDTO.StartQuotingResult result = new RI_RatingMasterDTO.StartQuotingResult();

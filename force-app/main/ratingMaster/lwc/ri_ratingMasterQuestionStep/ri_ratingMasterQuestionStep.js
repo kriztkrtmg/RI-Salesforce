@@ -25,6 +25,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     _typeaheadTimeout;
     @track _typeaheadResultsMap = {}; // questionId → [{value, label}]
+    @track _followUpLoadingMap = {}; // questionId → boolean
 
     connectedCallback() {
         this.currentHeaderIndex = this.initialHeaderIndex || 0;
@@ -73,6 +74,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         if (q.isTypeaheadQuestion && this._typeaheadResultsMap[q.questionId]) {
             q.typeaheadResults = this._typeaheadResultsMap[q.questionId];
         }
+        // Inject follow-up loading state
+        q.isFollowUpLoading = !!this._followUpLoadingMap[q.questionId];
         if (q.displayFollowUps) {
             q.displayFollowUps.forEach((fq) => this._injectTypeaheadResults(fq));
         }
@@ -318,6 +321,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const parent = this._findQuestion(parentQuestionId);
         if (!parent) return;
 
+        this._followUpLoadingMap = { ...this._followUpLoadingMap, [parentQuestionId]: true };
+
         try {
             if (saveFirst) {
                 const allAnswers = this._collectAllCurrentAnswers();
@@ -346,6 +351,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
             // Attach follow-ups — works at any nesting level
             this.questions = this._attachFollowUps(this.questions, parentQuestionId, followUps || []);
+            this._followUpLoadingMap = { ...this._followUpLoadingMap, [parentQuestionId]: false };
 
             // Auto-load follow-ups of follow-ups that already have answers
             if (followUps?.length > 0) {
@@ -358,6 +364,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             }
         } catch (e) {
             console.error("[QuestionStep] Follow-up fetch failed:", e);
+            this._followUpLoadingMap = { ...this._followUpLoadingMap, [parentQuestionId]: false };
         }
     }
 
@@ -440,8 +447,35 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
     }
 
-    handleBack() {
-        this.dispatchEvent(new CustomEvent("back"));
+    handleBackButton() {
+        if (this.hasPrevious) {
+            this.handlePrevious();
+        } else {
+            this.dispatchEvent(new CustomEvent("back"));
+        }
+    }
+
+    async handleSubmit() {
+        if (!this.validateRequired()) return;
+        this.isLoading = true;
+        this.error = null;
+        try {
+            // Save final answers
+            const answeredQuestions = this._collectAllCurrentAnswers();
+            await saveAnswers({
+                quoteRequestId: this.quoteRequestId,
+                answeredQuestionsJson: JSON.stringify(answeredQuestions),
+                currentHeaderApiName: this.currentHeader.apiName
+            });
+            // Dispatch submit event — parent will handle Prism API call
+            this.dispatchEvent(new CustomEvent("submit", {
+                detail: { quoteRequestId: this.quoteRequestId }
+            }));
+        } catch (e) {
+            this.error = e.body?.message || e.message;
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     // ── Validation ──

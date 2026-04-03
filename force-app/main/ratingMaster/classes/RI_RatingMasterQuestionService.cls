@@ -128,23 +128,38 @@ public with sharing class RI_RatingMasterQuestionService {
         }
 
         for (RI_RMQuestionWrapper q : questions) {
-            if (String.isNotBlank(q.acordPath)) {
-                Object storedValue = getNestedValue(payload, q.acordPath);
-                if (storedValue != null) {
-                    q.answer = String.valueOf(storedValue);
-                }
-            }
-            // Also check follow-ups
+            overrideSingleAnswer(q, payload);
             if (q.followUps != null) {
                 for (RI_RMQuestionWrapper fq : q.followUps) {
-                    if (String.isNotBlank(fq.acordPath)) {
-                        Object storedValue = getNestedValue(payload, fq.acordPath);
-                        if (storedValue != null) {
-                            fq.answer = String.valueOf(storedValue);
-                        }
-                    }
+                    overrideSingleAnswer(fq, payload);
                 }
             }
+        }
+    }
+
+    /**
+     * Sets a question's answer from the stored payload.
+     * Converts epoch longs back to yyyy-MM-dd for date questions (LWC needs date strings).
+     */
+    private static void overrideSingleAnswer(RI_RMQuestionWrapper q, Map<String, Object> payload) {
+        if (String.isBlank(q.acordPath)) {
+            return;
+        }
+        Object storedValue = getNestedValue(payload, q.acordPath);
+        if (storedValue == null) {
+            return;
+        }
+        // Date questions: payload stores epoch (Long) but LWC needs yyyy-MM-dd
+        if (q.inputType != null && q.inputType.equalsIgnoreCase('date') && storedValue instanceof Long) {
+            Long epoch = (Long) storedValue;
+            DateTime dt = DateTime.newInstance(epoch);
+            q.answer = dt.format('yyyy-MM-dd');
+        } else if (q.inputType != null && q.inputType.equalsIgnoreCase('date') && storedValue instanceof Decimal) {
+            Long epoch = ((Decimal) storedValue).longValue();
+            DateTime dt = DateTime.newInstance(epoch);
+            q.answer = dt.format('yyyy-MM-dd');
+        } else {
+            q.answer = String.valueOf(storedValue);
         }
     }
 

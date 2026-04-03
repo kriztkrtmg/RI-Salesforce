@@ -195,11 +195,24 @@ public with sharing class RI_RatingMasterSelector {
     /**
      * Returns question display headers for a LOB, sorted by priority.
      */
-    public static List<Question_Display_Screen__mdt> queryQuestionHeaders(String lobCode) {
+    /**
+     * Returns question display headers for a LOB, filtered by full quote flag.
+     * Full Quote = true  → return ALL headers (both Quick_Quote__c = true and false)
+     * Full Quote = false → return only Quick_Quote__c = true headers
+     */
+    public static List<Question_Display_Screen__mdt> queryQuestionHeaders(String lobCode, Boolean isFullQuote) {
+        if (isFullQuote) {
+            return [
+                SELECT MasterLabel, API_Name__c, Lob__c, Priority__c, Quick_Quote__c
+                FROM Question_Display_Screen__mdt
+                WHERE Lob__c = :lobCode
+                ORDER BY Priority__c ASC
+            ];
+        }
         return [
             SELECT MasterLabel, API_Name__c, Lob__c, Priority__c, Quick_Quote__c
             FROM Question_Display_Screen__mdt
-            WHERE Lob__c = :lobCode
+            WHERE Lob__c = :lobCode AND Quick_Quote__c = TRUE
             ORDER BY Priority__c ASC
         ];
     }
@@ -244,7 +257,10 @@ public with sharing class RI_RatingMasterSelector {
                 Status__c,
                 Quick_Quote__c,
                 Last_Stage__c,
+                Transaction_Id__c,
+                Rating_Response__c,
                 Policy__r.VRNA__Account__c,
+                Policy__r.VRNA__Effective_Date__c,
                 Policy__r.Primary_Contact__c,
                 Policy__r.Primary_Contact__r.MailingStreet,
                 Policy__r.Primary_Contact__r.MailingCity,
@@ -285,5 +301,22 @@ public with sharing class RI_RatingMasterSelector {
             LIMIT 1
         ];
         return results.isEmpty() ? null : results[0];
+    }
+
+    /**
+     * Maps carrier codes to Account IDs via Carrier_Attribute__c.
+     * Used to populate Proposed_Carrier__c.Carrier_Name__c (Account lookup).
+     */
+    public static Map<String, Id> queryCarrierAttributesByCode(Set<String> carrierCodes, String state, String lobCode) {
+        Map<String, Id> carrierAccountMap = new Map<String, Id>();
+        List<Carrier_Attribute__c> attrs = [
+            SELECT Carrier__c, Quoting_Carrier_Code__c
+            FROM Carrier_Attribute__c
+            WHERE Quoting_Carrier_Code__c IN :carrierCodes AND State__c = :state AND Rater_Available__c = TRUE
+        ];
+        for (Carrier_Attribute__c attr : attrs) {
+            carrierAccountMap.put(attr.Quoting_Carrier_Code__c, attr.Carrier__c);
+        }
+        return carrierAccountMap;
     }
 }

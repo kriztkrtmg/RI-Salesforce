@@ -180,4 +180,98 @@ public with sharing class RI_RatingMasterController {
             throw new AuraHandledException(e.getMessage());
         }
     }
+
+    // ── Prism Quote Submission + Results ──
+
+    /**
+     * Builds final payload and submits quote to Prism.
+     * Returns the transaction ID for polling.
+     */
+    @AuraEnabled
+    public static String submitQuote(String quoteRequestId) {
+        try {
+            Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+
+            // Build final submission payload with statusOfTransaction node
+            String submissionPayload = new RI_RMPayloadGenerator()
+                .setQuestions(new List<RI_RMQuestionWrapper>())
+                .setQuoteRequest(qr)
+                .setUseExistingPolicyData(true)
+                .setBuildForQuoteSubmission(true)
+                .build();
+            qr.JSON_Payload__c = submissionPayload;
+
+            // Submit to Prism
+            String transactionId = RI_RMPrismService.submitQuote(qr);
+
+            // Persist via @Future (avoids "uncommitted work pending" callout error)
+            RI_RMQuoteResultHelper.updateQuoteRequestAfterSubmit(qr.Id, submissionPayload, transactionId);
+
+            // Check effective date
+            RI_PolicyHelper.checkIfEffectiveDateIsPastThenUpdateToNow(qr.Policy__c);
+
+            return transactionId;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Polls Prism for quote status per carrier (lightweight check).
+     */
+    @AuraEnabled
+    public static List<RI_RMPrismService.QuoteStatusResponse> checkQuoteStatus(String quoteRequestId) {
+        try {
+            Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+            // Transaction ID may not be persisted yet (@Future), return empty to retry
+            if (String.isBlank(qr.Transaction_Id__c)) {
+                return new List<RI_RMPrismService.QuoteStatusResponse>();
+            }
+            return RI_RMPrismService.getQuoteStatusResults(qr);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Gets full quote results from Prism.
+     * makeCallout=true: fresh call to Prism. false: read from stored Rating_Response__c.
+     */
+    @AuraEnabled
+    public static List<RI_RMPrismService.QuoteResultFlattenedResponse> getQuoteResults(
+        String quoteRequestId,
+        Boolean makeCallout
+    ) {
+        try {
+            Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+
+            if (!makeCallout && String.isNotBlank(qr.Rating_Response__c)) {
+                return (List<RI_RMPrismService.QuoteResultFlattenedResponse>) JSON.deserialize(
+                    qr.Rating_Response__c,
+                    List<RI_RMPrismService.QuoteResultFlattenedResponse>.class
+                );
+            }
+
+            List<RI_RMPrismService.QuoteResultFlattenedResponse> results = RI_RMPrismService.getQuoteResult(qr);
+
+            // Persist results via @Future
+            RI_RMQuoteResultHelper.updateQuoteRequestWithResults(qr.Id, JSON.serialize(results));
+
+            return results;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Creates Proposed_Carrier__c records for selected carriers.
+     */
+    @AuraEnabled
+    public static void saveQuotes(String quoteRequestId, List<String> selectedCarrierCodes) {
+        try {
+            RI_RMQuoteResultHelper.createProposedCarriers(quoteRequestId, selectedCarrierCodes);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
 }
