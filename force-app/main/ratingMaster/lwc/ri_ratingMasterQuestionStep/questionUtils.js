@@ -109,9 +109,9 @@ const configureQuestion = (q) => {
         }
 
         if (q.inputType === "boolean") {
-            if (q.answer === true) {
+            if (q.answer === true || q.answer === "true") {
                 q.value = "true";
-            } else if (q.answer === false) {
+            } else if (q.answer === false || q.answer === "false") {
                 q.value = "false";
             }
         }
