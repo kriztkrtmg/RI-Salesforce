@@ -1023,6 +1023,7 @@ public with sharing class RI_QuickCreateController {
         @AuraEnabled
         public String stage;
 
+        /** @description Constructs a duplicate policy check result */
         public DuplicatePolicyCheckResult(Boolean hasDuplicate, VRNA__Policy__c policy) {
             this.hasDuplicate = hasDuplicate;
         }
