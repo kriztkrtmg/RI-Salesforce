@@ -267,6 +267,7 @@ export default class RiCustomerDemographics extends LightningElement {
 
     formatValue(value, formatType) {
         if (value === null || value === undefined) return '-';
+        value = Number(value);
         switch (formatType) {
             case 'currency':
                 if (Math.abs(value) >= 1000000) return '$' + (value / 1000000).toFixed(2) + 'M';

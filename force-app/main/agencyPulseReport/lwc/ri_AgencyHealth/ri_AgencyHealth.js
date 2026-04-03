@@ -64,9 +64,9 @@ export default class RiAgencyHealth extends LightningElement {
             this._lastPeerSnapshotValue = value;
             this.snapshotMonth = this.extractMonthFromDate(value.Snapshot_Date__c);
             const personalCommercialSplit = this.calculatePersonalCommercialSplit(value);
-            const policiesPerCustomer = value.Policies_Per_Customer__c || 0;
-            const premiumPerCustomer = value.Premium_Per_Customer__c || 0;
-            const customerLongevity = value.Customer_Longevity__c || 0;
+            const policiesPerCustomer = Number(value.Policies_Per_Customer__c) || 0;
+            const premiumPerCustomer = Number(value.Premium_Per_Customer__c) || 0;
+            const customerLongevity = Number(value.Customer_Longevity__c) || 0;
 
             this.peerBenchmarkItems = [
                 this.buildPoliciesPerCustomerItem(policiesPerCustomer),
@@ -521,10 +521,10 @@ export default class RiAgencyHealth extends LightningElement {
         if (!snap) return;
         const personalCommercialSplit = this.calculatePersonalCommercialSplit(snap);
         this.peerBenchmarkItems = [
-            this.buildPoliciesPerCustomerItem(snap.Policies_Per_Customer__c || 0),
-            this.buildPremiumPerCustomerItem(snap.Premium_Per_Customer__c || 0),
+            this.buildPoliciesPerCustomerItem(Number(snap.Policies_Per_Customer__c) || 0),
+            this.buildPremiumPerCustomerItem(Number(snap.Premium_Per_Customer__c) || 0),
             this.buildPersonalCommercialSplitItem(personalCommercialSplit),
-            this.buildCustomerLongevityItem(snap.Customer_Longevity__c || 0)
+            this.buildCustomerLongevityItem(Number(snap.Customer_Longevity__c) || 0)
         ];
     }
 

@@ -3,27 +3,24 @@
         <!-- Filters -->
         <div class="header-container">
             <div class="header-left-container">
+                <template if:true={adminMode}>
+                    <lightning-combobox
+                        label="Select Agency"
+                        value={selectedAgencyValue}
+                        options={agencyOptions}
+                        onchange={handleAgencyChange}
+                        placeholder="Select an agency">
+                    </lightning-combobox>
+                </template>
                 <lightning-combobox
                     label="Select Branch"
-                    value={selectedBranch}
-                    options={branches}
+                    value={selectedBranchValue}
+                    options={branchOptions}
                     onchange={handleBranchChange}
                     placeholder="Select a branch">
                 </lightning-combobox>
             </div>
             <div class="header-right-container">
-                <!-- Export PDF disabled
-                <c-ri-_-export-pdf
-                    selected-branch={selectedBranch}
-                    selected-period-type={selectedPeriodType}
-                    selected-period-value={selectedPeriodValue}
-                    branch-metrics={agencyHealthData}
-                    comparison-data={comparisonData}
-                    distribution-snapshots={distributionSnapshots}
-                    trend-data={trendData}
-                    chart-library-loaded={chartLibraryLoaded}>
-                </c-ri-_-export-pdf>
-                -->
             </div>
         </div>
 

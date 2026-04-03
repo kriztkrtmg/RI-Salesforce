@@ -141,6 +141,7 @@ export default class RiBookOfBusiness extends LightningElement {
 
     formatValue(value, formatType) {
         if (value === null || value === undefined) return '-';
+        value = Number(value);
         switch (formatType) {
             case 'currency':
                 return this.formatCurrencyAbbreviated(value);
