@@ -1486,4 +1486,216 @@ private class RI_QuickCreateController_TEST {
         payload.accountDetails = details;
         return payload;
     }
+
+    // =========================================================================
+    // CHECK DUPLICATE POLICY TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testCheckDuplicatePolicy_NoDuplicate() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            Test.startTest();
+            RI_QuickCreateController.DuplicatePolicyCheckResult result = RI_QuickCreateController.checkDuplicatePolicy(
+                testAccount.Id,
+                'Personal Auto'
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should not find duplicate when no policies exist');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicatePolicy_WithDuplicate() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            policy.VRNA__Policy_Type__c = 'Personal Auto';
+            policy.VRNA__Department__c = 'Personal';
+            policy.VRNA__Effective_Date__c = Date.newInstance(2026, 6, 1);
+            policy.VRNA__Expiration_Date__c = Date.newInstance(2027, 6, 1);
+            policy.VRNA__Account_Manager__c = adminUser.Id;
+            insert policy;
+
+            Test.startTest();
+            RI_QuickCreateController.DuplicatePolicyCheckResult result = RI_QuickCreateController.checkDuplicatePolicy(
+                testAccount.Id,
+                'Personal Auto'
+            );
+            Test.stopTest();
+
+            System.assertEquals(true, result.hasDuplicate, 'Should find duplicate policy');
+            System.assertEquals(policy.Id, result.policyId, 'Should return matching policy ID');
+            System.assertEquals('Personal Auto', result.policyType, 'Should return policy type');
+            System.assertEquals('Pre-Qualification', result.stage, 'Should return policy stage');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicatePolicy_ExpiredExcluded() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Expired', false);
+            policy.VRNA__Policy_Type__c = 'Personal Auto';
+            policy.VRNA__Department__c = 'Personal';
+            policy.VRNA__Account_Manager__c = adminUser.Id;
+            insert policy;
+
+            Test.startTest();
+            RI_QuickCreateController.DuplicatePolicyCheckResult result = RI_QuickCreateController.checkDuplicatePolicy(
+                testAccount.Id,
+                'Personal Auto'
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should not find expired policy as duplicate');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicatePolicy_CancelledExcluded() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+            policy.VRNA__Policy_Type__c = 'Personal Auto';
+            policy.VRNA__Department__c = 'Personal';
+            policy.VRNA__Account_Manager__c = adminUser.Id;
+            insert policy;
+
+            Test.startTest();
+            RI_QuickCreateController.DuplicatePolicyCheckResult result = RI_QuickCreateController.checkDuplicatePolicy(
+                testAccount.Id,
+                'Personal Auto'
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should not find cancelled policy as duplicate');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicatePolicy_NullParams() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickCreateController.DuplicatePolicyCheckResult result = RI_QuickCreateController.checkDuplicatePolicy(
+                null,
+                null
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should return false for null params');
+        }
+    }
+
+    @IsTest
+    static void testCheckDuplicatePolicy_BlankParams() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickCreateController.DuplicatePolicyCheckResult result = RI_QuickCreateController.checkDuplicatePolicy(
+                '',
+                ''
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should return false for blank params');
+        }
+    }
+
+    // =========================================================================
+    // UPDATE EXISTING POLICY TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testUpdateExistingPolicy_HappyPath() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            policy.VRNA__Policy_Type__c = 'Personal Auto';
+            policy.VRNA__Department__c = 'Personal';
+            policy.VRNA__Account_Manager__c = adminUser.Id;
+            insert policy;
+
+            Test.startTest();
+            String resultId = RI_QuickCreateController.updateExistingPolicy(
+                policy.Id,
+                '2026-07-01',
+                '2027-07-01',
+                5000,
+                null,
+                null,
+                null,
+                null,
+                null,
+                adminUser.Id
+            );
+            Test.stopTest();
+
+            System.assertEquals(policy.Id, resultId, 'Should return the updated policy ID');
+
+            VRNA__Policy__c updated = [
+                SELECT VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Target_Premium__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+            System.assertEquals(
+                Date.newInstance(2026, 7, 1),
+                updated.VRNA__Effective_Date__c,
+                'Effective date should be updated'
+            );
+            System.assertEquals(
+                Date.newInstance(2027, 7, 1),
+                updated.VRNA__Expiration_Date__c,
+                'Expiration date should be updated'
+            );
+            System.assertEquals(5000, updated.VRNA__Target_Premium__c, 'Target premium should be updated');
+        }
+    }
+
+    @IsTest
+    static void testUpdateExistingPolicy_BlankPolicyId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            try {
+                RI_QuickCreateController.updateExistingPolicy('', null, null, null, null, null, null, null, null, null);
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage().contains('Policy ID is required'), 'Should contain expected message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testDuplicatePolicyCheckResultWrapper() {
+        RI_QuickCreateController.DuplicatePolicyCheckResult result = new RI_QuickCreateController.DuplicatePolicyCheckResult(
+            false,
+            null
+        );
+        result.policyId = 'testId';
+        result.accountName = 'Test Account';
+        result.policyType = 'Personal Auto';
+        result.effectiveDate = '2026-06-01';
+        result.stage = 'Pre-Qualification';
+
+        System.assertEquals(false, result.hasDuplicate, 'hasDuplicate should be false');
+        System.assertEquals('testId', result.policyId, 'policyId should match');
+        System.assertEquals('Test Account', result.accountName, 'accountName should match');
+        System.assertEquals('Personal Auto', result.policyType, 'policyType should match');
+        System.assertEquals('2026-06-01', result.effectiveDate, 'effectiveDate should match');
+        System.assertEquals('Pre-Qualification', result.stage, 'stage should match');
+    }
 }

@@ -18,6 +18,8 @@ import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy
 import createWonPolicy from '@salesforce/apex/RI_QuickCreateController.createWonPolicy';
 import createChildPolicies from '@salesforce/apex/RI_QuickCreateController.createChildPolicies';
 import getLoggedInUserEmployeeInfo from '@salesforce/apex/RI_QuickCreateController.getLoggedInUserEmployeeInfo';
+import checkDuplicatePolicy from '@salesforce/apex/RI_QuickCreateController.checkDuplicatePolicy';
+import updateExistingPolicy from '@salesforce/apex/RI_QuickCreateController.updateExistingPolicy';
 
 const TAB_NEW = 'new';
 const TAB_WON = 'won';
@@ -70,9 +72,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         accountManagerId: ''
     };
 
+    @track showDuplicatePolicyWarning = false;
+    @track duplicatePolicy = null;
+
     @track newPolicyChildren = [];
     @track wonPolicyChildren = [];
     _childIdCounter = 0;
+    _skipDuplicatePolicyCheck = false;
+    _pendingSaveTab = null;
 
     _accountType;
     _policyObjectInfoData;
@@ -400,6 +407,10 @@ export default class Ri_policyInformationModal extends LightningElement {
     resetForm() {
         this.activeTab = TAB_NEW;
         this.errorMessage = '';
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = false;
+        this._pendingSaveTab = null;
         this.newPolicyChildren = [];
         this.wonPolicyChildren = [];
         this.newPolicy = {
@@ -549,6 +560,25 @@ export default class Ri_policyInformationModal extends LightningElement {
             }
         }
 
+        if (!this._skipDuplicatePolicyCheck) {
+            try {
+                const dupResult = await checkDuplicatePolicy({
+                    accountId: this.accountId,
+                    policyType: this.newPolicy.policyCoverageType
+                });
+                if (dupResult?.hasDuplicate) {
+                    this.duplicatePolicy = dupResult;
+                    this.showDuplicatePolicyWarning = true;
+                    this._pendingSaveTab = TAB_NEW;
+                    this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                    return;
+                }
+            } catch (error) {
+                // Non-blocking: proceed with save if duplicate check fails
+                console.error('Duplicate policy check failed:', error);
+            }
+        }
+
         this.isLoading = true;
         try {
             const newPolicyId = await createPolicy({
@@ -634,6 +664,25 @@ export default class Ri_policyInformationModal extends LightningElement {
             }
         }
 
+        if (!this._skipDuplicatePolicyCheck) {
+            try {
+                const dupResult = await checkDuplicatePolicy({
+                    accountId: this.accountId,
+                    policyType: this.wonPolicy.policyCoverageType
+                });
+                if (dupResult?.hasDuplicate) {
+                    this.duplicatePolicy = dupResult;
+                    this.showDuplicatePolicyWarning = true;
+                    this._pendingSaveTab = TAB_WON;
+                    this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                    return;
+                }
+            } catch (error) {
+                // Non-blocking: proceed with save if duplicate check fails
+                console.error('Duplicate policy check failed:', error);
+            }
+        }
+
         this.isLoading = true;
         try {
             const wonPolicyId = await createWonPolicy({
@@ -665,6 +714,65 @@ export default class Ri_policyInformationModal extends LightningElement {
         } catch (error) {
             this.errorMessage =
                 error?.body?.message || error?.message || 'An error occurred while saving the policy.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    // ── Duplicate Policy Modal Handlers ──────
+
+    handleDuplicatePolicyClose() {
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = false;
+        this._pendingSaveTab = null;
+    }
+
+    handleDuplicatePolicyCreateNew() {
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = true;
+        this.handleSaveInformation();
+    }
+
+    async handleDuplicatePolicyUpdateExisting(event) {
+        const { policyId } = event.detail;
+        const savedTab = this._pendingSaveTab;
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = false;
+        this._pendingSaveTab = null;
+
+        this.isLoading = true;
+        this.dispatchEvent(new CustomEvent('saving', { bubbles: true, composed: true }));
+        try {
+            const formValues = savedTab === TAB_WON ? this.wonPolicy : this.newPolicy;
+            const premiumNum = formValues.premiumAmount ? parseFloat(formValues.premiumAmount) : null;
+            const targetPremiumNum = formValues.targetPremium ? parseFloat(formValues.targetPremium) : null;
+
+            await updateExistingPolicy({
+                policyId,
+                effectiveDate: formValues.effectiveDate || null,
+                expirationDate: formValues.expirationDate || null,
+                targetPremium: targetPremiumNum,
+                premiumAmount: premiumNum,
+                carrierId: formValues.carrierId || null,
+                policyNumber: formValues.policyNumber || null,
+                policyBoundDate: formValues.policyBoundDate || null,
+                primaryProducerId: formValues.primaryProducerId || this.primaryProducerId || null,
+                accountManagerId: formValues.accountManagerId || this.accountManagerId || null
+            });
+
+            this.resetForm();
+            if (savedTab === TAB_WON) {
+                this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId: policyId, childPolicyIds: null } }));
+            } else {
+                this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId: policyId, childPolicyIds: null } }));
+            }
+        } catch (error) {
+            this.errorMessage =
+                error?.body?.message || error?.message || 'An error occurred while updating the policy.';
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
         } finally {
             this.isLoading = false;
