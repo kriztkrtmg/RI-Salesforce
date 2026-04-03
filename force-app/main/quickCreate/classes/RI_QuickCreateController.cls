@@ -791,6 +791,132 @@ public with sharing class RI_QuickCreateController {
     }
 
     /**
+     * @description Checks for existing active policies on the same account with the same policy type.
+     *              Mirrors the Check_Existing_Policy logic from the Veruna_Personal_Track flow.
+     * @param accountId The Account ID to check policies for
+     * @param policyType The Policy Type picklist value to match
+     * @return DuplicatePolicyCheckResult with duplicate details if found
+     */
+    @AuraEnabled
+    public static DuplicatePolicyCheckResult checkDuplicatePolicy(String accountId, String policyType) {
+        try {
+            if (String.isBlank(accountId) || String.isBlank(policyType)) {
+                return new DuplicatePolicyCheckResult(false, null);
+            }
+
+            List<VRNA__Policy__c> existingPolicies = [
+                SELECT
+                    Id,
+                    VRNA__Account__r.Name,
+                    VRNA__Policy_Type__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Status__c,
+                    RecordType.Name
+                FROM VRNA__Policy__c
+                WHERE
+                    VRNA__Account__c = :accountId
+                    AND VRNA__Policy_Type__c = :policyType
+                    AND VRNA__Status__c != 'Expired'
+                    AND VRNA__Status__c != 'Cancelled'
+                    AND VRNA__Status__c != 'Pending Cancellation'
+                    AND (NOT RecordType.Name LIKE '%Written%')
+                WITH USER_MODE
+                ORDER BY LastModifiedDate DESC
+                LIMIT 1
+            ];
+
+            if (existingPolicies.isEmpty()) {
+                return new DuplicatePolicyCheckResult(false, null);
+            }
+
+            VRNA__Policy__c policy = existingPolicies[0];
+            DuplicatePolicyCheckResult result = new DuplicatePolicyCheckResult(true, policy);
+            result.policyId = policy.Id;
+            result.accountName = policy.VRNA__Account__r?.Name;
+            result.policyType = policy.VRNA__Policy_Type__c;
+            result.effectiveDate = policy.VRNA__Effective_Date__c != null
+                ? String.valueOf(policy.VRNA__Effective_Date__c)
+                : null;
+            result.stage = policy.VRNA__Status__c;
+            return result;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error checking for duplicate policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Updates an existing policy record with new form values instead of creating a duplicate.
+     * @param policyId The Id of the existing policy to update
+     * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
+     * @param expirationDate ISO date string for VRNA__Expiration_Date__c (optional)
+     * @param targetPremium Decimal for VRNA__Target_Premium__c (optional)
+     * @param premiumAmount Decimal for VRNA__Initial_Premium_Amount__c (optional)
+     * @param carrierId Account Id for VRNA__Issuing_Carrier__c (optional)
+     * @param policyNumber VRNA__Policy_Number__c value (optional)
+     * @param policyBoundDate ISO date string for Date_Bound__c (optional)
+     * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
+     * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @return Id of the updated policy
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String updateExistingPolicy(
+        String policyId,
+        String effectiveDate,
+        String expirationDate,
+        Decimal targetPremium,
+        Decimal premiumAmount,
+        String carrierId,
+        String policyNumber,
+        String policyBoundDate,
+        String primaryProducerId,
+        String accountManagerId
+    ) {
+        if (String.isBlank(policyId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Policy ID is required');
+        }
+
+        try {
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE Id = :policyId WITH USER_MODE LIMIT 1];
+
+            if (String.isNotBlank(effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
+            }
+            if (String.isNotBlank(expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(expirationDate);
+            }
+            if (targetPremium != null) {
+                policy.VRNA__Target_Premium__c = targetPremium;
+            }
+            if (premiumAmount != null) {
+                policy.VRNA__Initial_Premium_Amount__c = premiumAmount;
+            }
+            if (String.isNotBlank(carrierId)) {
+                policy.VRNA__Issuing_Carrier__c = carrierId;
+            }
+            if (String.isNotBlank(policyNumber)) {
+                policy.VRNA__Policy_Number__c = policyNumber;
+            }
+            if (String.isNotBlank(policyBoundDate)) {
+                policy.Date_Bound__c = Date.valueOf(policyBoundDate);
+            }
+            if (String.isNotBlank(primaryProducerId)) {
+                policy.VRNA__Primary_Producer__c = primaryProducerId;
+            }
+            if (String.isNotBlank(accountManagerId)) {
+                policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+
+            update as user policy;
+            return policy.Id;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error updating existing policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * @description Retrieves the Primary Producer and Account Manager for prefill.
      *              Primary Producer = logged-in User Id (if user is a producer).
      *              Account Manager  = VRNA__Account_Manager__c for Personal accounts,
@@ -878,6 +1004,29 @@ public with sharing class RI_QuickCreateController {
         public Boolean hasDuplicate;
         @AuraEnabled
         public Account duplicateAccount;
+    }
+
+    /**
+     * @description Result wrapper for duplicate policy check
+     */
+    public class DuplicatePolicyCheckResult {
+        @AuraEnabled
+        public Boolean hasDuplicate;
+        @AuraEnabled
+        public String policyId;
+        @AuraEnabled
+        public String accountName;
+        @AuraEnabled
+        public String policyType;
+        @AuraEnabled
+        public String effectiveDate;
+        @AuraEnabled
+        public String stage;
+
+        /** @description Constructs a duplicate policy check result */
+        public DuplicatePolicyCheckResult(Boolean hasDuplicate, VRNA__Policy__c policy) {
+            this.hasDuplicate = hasDuplicate;
+        }
     }
 
     /**

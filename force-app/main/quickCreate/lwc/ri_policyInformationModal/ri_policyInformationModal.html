@@ -415,5 +415,14 @@
                 </div>
             </div>
         </section>
+
+        <!-- Duplicate Policy Warning Modal -->
+        <c-ri-_duplicate-policy-modal
+            show={showDuplicatePolicyWarning}
+            policy={duplicatePolicy}
+            onclose={handleDuplicatePolicyClose}
+            oncreatenew={handleDuplicatePolicyCreateNew}
+            onupdateexisting={handleDuplicatePolicyUpdateExisting}
+        ></c-ri-_duplicate-policy-modal>
     </template>
 </template>

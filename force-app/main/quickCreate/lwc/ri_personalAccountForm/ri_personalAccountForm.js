@@ -30,6 +30,7 @@ import {
     extractAuraError,
     getInputClass,
     parseDocument,
+    normalizeCountry,
 } from 'c/ri_quickCreateUtils';
 
 export default class Ri_personalAccountForm extends LightningElement {
@@ -81,6 +82,7 @@ export default class Ri_personalAccountForm extends LightningElement {
         return !this.riskAddressSameAsBilling;
     }
     @track hasAttemptedSave = false;
+    @track prefilledFields = new Set();
     @track isParsing = false;
     @track parsingError = null;
     @track duplicateAccounts = [];
@@ -194,15 +196,27 @@ export default class Ri_personalAccountForm extends LightningElement {
     }
 
     get insuredNameInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'insuredName');
+        return getInputClass(this.hasAttemptedSave, this.errors, 'insuredName', 'form-input', this.prefilledFields.has('insuredName'));
+    }
+
+    get firstNameInputClass() {
+        return getInputClass(this.hasAttemptedSave, this.errors, 'firstName', 'form-input', this.prefilledFields.has('firstName'));
+    }
+
+    get lastNameInputClass() {
+        return getInputClass(this.hasAttemptedSave, this.errors, 'lastName', 'form-input', this.prefilledFields.has('lastName'));
     }
 
     get emailInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'email');
+        return getInputClass(this.hasAttemptedSave, this.errors, 'email', 'form-input', this.prefilledFields.has('email'));
     }
 
     get phoneInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'phone');
+        return getInputClass(this.hasAttemptedSave, this.errors, 'phone', 'form-input', this.prefilledFields.has('phone'));
+    }
+
+    get addressPrefilledClass() {
+        return this.prefilledFields.has('address') ? 'prefilled' : '';
     }
 
     // =========================================================================
@@ -285,27 +299,34 @@ export default class Ri_personalAccountForm extends LightningElement {
 
     handlePreFillData(data) {
         if (data) {
+            this.prefilledFields = new Set();
             if (data.insuredName) {
                 this.formData.insuredName = data.insuredName;
+                this.prefilledFields.add('insuredName');
             }
             if (data.firstName) {
                 this.formData.firstName = data.firstName;
+                this.prefilledFields.add('firstName');
             }
             if (data.lastName) {
                 this.formData.lastName = data.lastName;
+                this.prefilledFields.add('lastName');
             }
             if (data.email) {
                 this.formData.email = data.email;
+                this.prefilledFields.add('email');
             }
             if (data.phone) {
                 this.formData.phone = data.phone;
+                this.prefilledFields.add('phone');
             }
             if (data.address) {
                 this.formData.streetAddress = data.address.street || '';
                 this.formData.city = data.address.city || '';
                 this.formData.state = data.address.state || '';
                 this.formData.zipCode = data.address.zipCode || '';
-                this.formData.country = data.address.country || '';
+                this.formData.country = normalizeCountry(data.address.country);
+                if (data.address.street) this.prefilledFields.add('address');
             }
             this.formData = { ...this.formData };
         }
@@ -319,6 +340,7 @@ export default class Ri_personalAccountForm extends LightningElement {
         const field = event.target.dataset.field;
         const value = event.target.value;
         this.formData = { ...this.formData, [field]: value };
+        this.prefilledFields.delete(field);
         if (this.errors[field]) {
             this.errors = { ...this.errors, [field]: '' };
         }
@@ -333,6 +355,7 @@ export default class Ri_personalAccountForm extends LightningElement {
         const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
         input.setSelectionRange(newPos, newPos);
         this.formData = { ...this.formData, phone: formatted };
+        this.prefilledFields.delete('phone');
         if (this.errors.phone) {
             this.errors = { ...this.errors, phone: '' };
         }
@@ -411,6 +434,7 @@ export default class Ri_personalAccountForm extends LightningElement {
             zipCode: postalCode || '',
             country: country || '',
         };
+        this.prefilledFields.delete('address');
         const newErrors = { ...this.errors };
         ['streetAddress', 'city', 'state', 'zipCode', 'country'].forEach(
             (f) => delete newErrors[f]
@@ -738,6 +762,7 @@ export default class Ri_personalAccountForm extends LightningElement {
         };
         this.errors = {};
         this.hasAttemptedSave = false;
+        this.prefilledFields = new Set();
         this.duplicateAccounts = [];
         this.showDuplicateWarning = false;
         this._skipDuplicateCheck = false;
