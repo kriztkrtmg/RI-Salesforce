@@ -773,7 +773,7 @@ private class RI_QuickCreateController_TEST {
     // =========================================================================
 
     @IsTest
-    static void testCreatePolicy_PersonalHappyPath() {
+    static void testCreatePolicyPersonalHappyPath() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -833,7 +833,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreatePolicy_CommercialHappyPath() {
+    static void testCreatePolicyCommercialHappyPath() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account businessAccount = [SELECT Id FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
@@ -879,7 +879,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreatePolicy_MinimalFields() {
+    static void testCreatePolicyMinimalFields() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -903,7 +903,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreatePolicy_BlankAccountId() {
+    static void testCreatePolicyBlankAccountId() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Test.startTest();
@@ -918,7 +918,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreatePolicy_BlankPolicyType() {
+    static void testCreatePolicyBlankPolicyType() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -938,7 +938,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreatePolicy_NullTargetPremium() {
+    static void testCreatePolicyNullTargetPremium() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -969,7 +969,7 @@ private class RI_QuickCreateController_TEST {
     // =========================================================================
 
     @IsTest
-    static void testCreateWonPolicy_HappyPath() {
+    static void testCreateWonPolicyHappyPath() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1034,7 +1034,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateWonPolicy_CommercialWithMinimalFields() {
+    static void testCreateWonPolicyCommercialWithMinimalFields() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account businessAccount = [SELECT Id FROM Account WHERE Name LIKE '%Acme Corp%' LIMIT 1];
@@ -1081,7 +1081,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateWonPolicy_BlankAccountId() {
+    static void testCreateWonPolicyBlankAccountId() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Test.startTest();
@@ -1109,7 +1109,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateWonPolicy_BlankPolicyType() {
+    static void testCreateWonPolicyBlankPolicyType() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1170,7 +1170,7 @@ private class RI_QuickCreateController_TEST {
     // =========================================================================
 
     @IsTest
-    static void testCreateChildPolicies_HappyPath() {
+    static void testCreateChildPoliciesHappyPath() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1237,7 +1237,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateChildPolicies_InheritsFieldsFromParent() {
+    static void testCreateChildPoliciesInheritsFieldsFromParent() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1288,7 +1288,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateChildPolicies_BlankParentId() {
+    static void testCreateChildPoliciesBlankParentId() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Test.startTest();
@@ -1306,7 +1306,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateChildPolicies_BlankChildrenJson() {
+    static void testCreateChildPoliciesBlankChildrenJson() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1328,7 +1328,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateChildPolicies_EmptyChildrenArray() {
+    static void testCreateChildPoliciesEmptyChildrenArray() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1350,7 +1350,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateChildPolicies_ChildMissingCoverageType() {
+    static void testCreateChildPoliciesChildMissingCoverageType() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1375,7 +1375,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCreateChildPolicies_WonPolicyParent() {
+    static void testCreateChildPoliciesWonPolicyParent() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
