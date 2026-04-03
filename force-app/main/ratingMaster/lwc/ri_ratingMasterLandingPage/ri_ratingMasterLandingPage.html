@@ -133,69 +133,98 @@
 
                 <!-- ═══ QUOTES VIEW: Results Table ═══ -->
                 <template lwc:if={isQuotesMode}>
-                    <section class="section-card">
+                    <div class="quotes-view">
+                        <!-- Header outside card -->
                         <div class="quotes-header-row">
                             <div class="quotes-header-left">
                                 <h2 class="quotes-title">Your Quotes</h2>
                                 <span class="quotes-subtitle">Select multiple quotes to create proposal</span>
                             </div>
-                            <button class="btn-add-quote">+</button>
                         </div>
 
-                        <!-- Policy group header -->
-                        <div class="quotes-policy-header">
-                            <span class="quotes-policy-name">{selectedPolicyLabel}</span>
-                            <span class="quotes-count-badge">{quotedCount} Quotes</span>
-                        </div>
-
-                        <!-- Results rows -->
-                        <template lwc:if={hasQuoteResults}>
-                            <div class="quotes-results-table">
-                                <template for:each={quoteResults} for:item="result">
-                                    <div key={result.carrierCode} class="quotes-result-row">
-                                        <div class="quotes-result-checkbox">
-                                            <input type="checkbox" checked />
-                                        </div>
-                                        <div class="quotes-result-carrier">
-                                            <span class="quotes-carrier-name">{result.carrierName}</span>
-                                            <span class="quotes-carrier-date">Added date: {todayDate}</span>
-                                        </div>
-                                        <div class="quotes-result-status">
-                                            <span class={result.statusBadgeClass}>{result.quoteResultStatus}</span>
-                                        </div>
-                                        <div class="quotes-result-premium">
-                                            <template lwc:if={result.amountPremiumTotal}>
-                                                <span class="quotes-premium-amount">${result.amountPremiumTotal}</span>
-                                                <span class="quotes-premium-term">/ {result.policyTerm}</span>
-                                            </template>
-                                            <template lwc:if={result.isFailedOrNoQuote}>
-                                                <span class="quotes-premium-dash">—</span>
-                                            </template>
-                                        </div>
-                                        <div class="quotes-result-action">
-                                            <template lwc:if={result.bridgeURL}>
-                                                <a href={result.bridgeURL} target="_blank" class="btn-bridge">Bridge</a>
-                                            </template>
-                                            <template lwc:if={result.isFailedOrNoQuote}>
-                                                <span class="btn-visit-carrier">Visit Carrier</span>
-                                            </template>
-                                        </div>
-                                    </div>
-                                    <!-- Error message row -->
-                                    <template lwc:if={result.statusText}>
-                                        <div key={result.transactionId} class="quotes-error-row">
-                                            <span class="quotes-error-icon">&#9888;</span>
-                                            <span class="quotes-error-text">{result.statusText}</span>
-                                        </div>
-                                    </template>
-                                </template>
+                        <!-- Policy group card -->
+                        <div class="quotes-policy-card">
+                            <div class="quotes-policy-header">
+                                <div class="quotes-policy-header-left">
+                                    <span class="quotes-policy-name">{selectedPolicyLabel}</span>
+                                    <span class="quotes-count-badge">{quotedCount} Quotes</span>
+                                </div>
+                                <div class="quotes-policy-header-right">
+                                    <button class="btn-add-quote">+</button>
+                                </div>
                             </div>
-                        </template>
+
+                            <!-- Results rows -->
+                            <template lwc:if={hasQuoteResults}>
+                                <div class="quotes-results-table">
+                                    <template for:each={quoteResults} for:item="result">
+                                        <div key={result.carrierCode} class="quotes-result-row">
+                                            <div class="quotes-result-checkbox">
+                                                <input type="checkbox" checked={result.selected}
+                                                       data-code={result.carrierCode}
+                                                       onchange={handleQuoteCheckbox} />
+                                            </div>
+                                            <div class="quotes-result-carrier">
+                                                <span class="quotes-carrier-name">{result.carrierName}</span>
+                                                <span class="quotes-carrier-date">Added date: {todayDate}</span>
+                                            </div>
+                                            <div class="quotes-result-status">
+                                                <span class={result.statusBadgeClass}>{result.quoteResultStatus}</span>
+                                            </div>
+                                            <div class="quotes-result-premium">
+                                                <template lwc:if={result.amountPremiumTotal}>
+                                                    <span class="quotes-premium-amount">${result.amountPremiumTotal}</span>
+                                                    <span class="quotes-premium-term">/ {result.policyTerm}</span>
+                                                </template>
+                                                <template lwc:if={result.isFailedOrNoQuote}>
+                                                    <span class="quotes-premium-dash">—</span>
+                                                </template>
+                                            </div>
+                                            <div class="quotes-result-action">
+                                                <template lwc:if={result.bridgeURL}>
+                                                    <a href={result.bridgeURL} target="_blank" class="btn-bridge">Bridge</a>
+                                                </template>
+                                                <template lwc:if={result.isFailedOrNoQuote}>
+                                                    <span class="btn-visit-carrier">Visit Carrier</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <!-- Error message row -->
+                                        <template lwc:if={result.statusText}>
+                                            <div key={result.transactionId} class="quotes-error-row">
+                                                <span class="quotes-error-icon">&#9888;</span>
+                                                <span class="quotes-error-text">{result.statusText}</span>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
 
                         <template lwc:if={pollingError}>
                             <div class="quotes-error-banner">{pollingError}</div>
                         </template>
-                    </section>
+                    </div>
+
+                    <!-- Fixed Bottom Footer -->
+                    <div class="bottom-navigation">
+                        <div class="nav-content-wrapper">
+                            <div class="nav-left">
+                                <button type="button" class="back-button" onclick={handleQuotesBack}>
+                                    &larr; Back
+                                </button>
+                            </div>
+                            <div class="nav-right">
+                                <span class="quotes-selected-count">{selectedQuoteCount} items selected</span>
+                                <button type="button" class="save-exit-button" onclick={handleSaveAndExit}>
+                                    Save and Exit
+                                </button>
+                                <button type="button" class="continue-button" onclick={handleCreateProposal}>
+                                    Create Proposal ({selectedQuoteCount} Quotes) &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </template>
 
                 <!-- ═══ CARRIER MODE: Tables ═══ -->

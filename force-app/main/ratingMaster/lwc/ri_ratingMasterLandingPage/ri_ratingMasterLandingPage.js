@@ -275,6 +275,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return p ? p.label : '';
     }
 
+    get selectedQuoteCount() {
+        return this.quoteResults.filter(r => r.selected).length;
+    }
+
     // ── Handlers: Sidebar ──
 
     async handlePolicySelect(event) {
@@ -461,6 +465,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             });
             this.quoteResults = (results || []).map(r => ({
                 ...r,
+                selected: r.quoteResultStatus === 'Quoted',
                 statusBadgeClass: 'quotes-status-badge ' +
                     (r.quoteResultStatus === 'Quoted' ? 'status-quoted' :
                      r.quoteResultStatus === 'Failed' ? 'status-failed' : 'status-other'),
@@ -468,20 +473,52 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             }));
 
             this.currentView = 'quotes';
-
-            // Auto-save all quoted carriers as Proposed_Carrier__c
-            const quotedCodes = this.quoteResults
-                .filter(r => r.quoteResultStatus === 'Quoted')
-                .map(r => r.carrierCode);
-            if (quotedCodes.length > 0) {
-                await saveQuotes({
-                    quoteRequestId: this.quoteRequestId,
-                    selectedCarrierCodes: quotedCodes
-                });
-            }
         } catch (e) {
             this.pollingError = e.body?.message || e.message;
             this.currentView = 'quotes';
+        }
+    }
+
+    handleQuoteCheckbox(event) {
+        const code = event.target.dataset.code;
+        const checked = event.target.checked;
+        this.quoteResults = this.quoteResults.map(r =>
+            r.carrierCode === code ? { ...r, selected: checked } : r
+        );
+    }
+
+    handleQuotesBack() {
+        this.currentView = 'carriers';
+        this.loadCarrierDataWithSelection();
+    }
+
+    async _saveSelectedQuotes() {
+        const selectedCodes = this.quoteResults
+            .filter(r => r.selected && r.quoteResultStatus === 'Quoted')
+            .map(r => r.carrierCode);
+        if (selectedCodes.length > 0) {
+            await saveQuotes({
+                quoteRequestId: this.quoteRequestId,
+                selectedCarrierCodes: selectedCodes
+            });
+        }
+    }
+
+    async handleSaveAndExit(event) {
+        try {
+            await this._saveSelectedQuotes();
+            // TODO: Navigate away / close the tool
+        } catch (e) {
+            this.pollingError = e.body?.message || e.message;
+        }
+    }
+
+    async handleCreateProposal(event) {
+        try {
+            await this._saveSelectedQuotes();
+            // TODO: Open quickCreateProposal flow
+        } catch (e) {
+            this.pollingError = e.body?.message || e.message;
         }
     }
 
