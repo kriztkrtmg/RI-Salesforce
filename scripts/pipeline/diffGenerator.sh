@@ -57,6 +57,12 @@ log_error() {
 # Create manifest directory
 mkdir -p manifest
 
+# Ensure full git history is available (GitHub Actions containers may shallow clone despite fetch-depth: 0)
+if git rev-parse --is-shallow-repository 2>/dev/null | grep -q true; then
+    log_info "Shallow clone detected. Fetching full history..."
+    git fetch --unshallow origin 2>/dev/null || git fetch origin --depth=500 2>/dev/null || log_info "Warning: Could not deepen clone"
+fi
+
 # CI-agnostic env vars (support both GitHub Actions and Bitbucket Pipelines)
 CI_PR_BASE="${CI_PR_BASE_BRANCH:-${BITBUCKET_PR_DESTINATION_BRANCH:-}}"
 CI_CURRENT="${CI_BRANCH:-${BITBUCKET_BRANCH:-}}"
@@ -105,11 +111,29 @@ fi
 # Determine base reference for diff comparison
 if [ -z "$CI_PR_BASE" ] && [ "$BASE_BRANCH" = "$CI_CURRENT" ]; then
     # Push to same branch (e.g., push to master): compare against previous commit
-    log_info "Push to $BASE_BRANCH detected. Using HEAD~1 as base reference."
-    BASE_REF="HEAD~1"
+    log_info "Push to $BASE_BRANCH detected."
+
+    # Strategy 1: Use HEAD~1
     MERGE_BASE=$(git rev-parse HEAD~1 2>/dev/null)
-    if [ -z "$MERGE_BASE" ]; then
-        log_error "Cannot resolve HEAD~1. Repository may have only one commit."
+    if [ -n "$MERGE_BASE" ]; then
+        BASE_REF="HEAD~1"
+        log_info "Using HEAD~1 as base reference: $MERGE_BASE"
+    # Strategy 2: Use the before-SHA from the push event (passed from workflow)
+    elif [ -n "${CI_BEFORE_SHA:-}" ] && [ "$CI_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+        MERGE_BASE="$CI_BEFORE_SHA"
+        BASE_REF="$CI_BEFORE_SHA"
+        log_info "Using CI_BEFORE_SHA as base reference: $MERGE_BASE"
+    # Strategy 3: Try fetching origin and use origin/$BASE_BRANCH
+    else
+        log_info "HEAD~1 unavailable. Attempting to fetch origin/$BASE_BRANCH..."
+        git fetch origin "$BASE_BRANCH" --depth=100 2>/dev/null || true
+        if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
+            MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
+            BASE_REF="origin/$BASE_BRANCH"
+            log_info "Using origin/$BASE_BRANCH as base reference"
+        else
+            log_error "Cannot determine base reference for push to $BASE_BRANCH. Ensure fetch-depth: 0 in checkout or set CI_BEFORE_SHA."
+        fi
     fi
 else
     # Fetch the base reference (skip if already available from checkout)
