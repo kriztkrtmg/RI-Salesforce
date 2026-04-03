@@ -12,7 +12,6 @@ import getBranchForUser from '@salesforce/apex/RI_AgencyPulseReportController.ge
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getComparisonMetrics';
 import getLivePolicyMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getLivePolicyMetrics';
-import getDistributionSnapshots from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionSnapshots';
 import getDistributionTrend from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionTrend';
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getLatestBranchMetric from '@salesforce/apex/RI_AgencyPulseReportController.getLatestBranchMetric';
@@ -34,7 +33,6 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track selectedPeriodValue = '';
     
     // Raw data
-    @track distributionSnapshots = {};
     @track trendData = [];
 
     // Live policy data for Agency Highlights
@@ -140,7 +138,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             await Promise.all([
                 this.loadBranchMetrics(),
                 this.loadCompareMetrics(),
-                this.loadDistributionSnapshots(),
                 this.loadLivePolicyMetrics(),
                 this.loadDistributionTrend(),
                 this.loadBranchTrend(),
@@ -240,18 +237,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.comparisonData = comparisonMetrics;
         } catch (error) {
             this.showError('Error loading demo graphics', error.body?.message || error.message);
-        }
-    }
-
-    async loadDistributionSnapshots() {
-        try {
-            const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
-            const periodType = this.selectedPeriodType;
-            const periodValue = this.selectedPeriodValue;
-            const dataSet = await getDistributionSnapshots({ branchName, periodType, periodValue });
-            this.distributionSnapshots = dataSet;
-        } catch (error) {
-            this.showError('Error loading distribution snapshots', error.body?.message || error.message);
         }
     }
 

@@ -12,66 +12,6 @@ export default class RiBookOfBusiness extends LightningElement {
     @track tableRows = [];
     @track waterfallRows = [];
 
-    @track bookOfBusinessData = {
-        LOB: [],
-        Carrier: [],
-        State: []
-    };
-    @track topCarrierData = [];
-    @track topLobData = [];
-
-    @api
-    set distributionSnapshots(value) {
-        if (value) {
-            this.bookOfBusinessData = {
-                State : value.State || [],
-                Carrier : value.Carrier || [],
-                LOB : value.LOB || []
-            };
-            this.processBookOfBusinessData();
-        }
-    }
-
-    get distributionSnapshots() {
-        return this.bookOfBusinessData;
-    }
-
-    processBookOfBusinessData() {
-        this.topLobData = this.processTopDistribution(this.bookOfBusinessData.LOB);
-        this.topCarrierData = this.processTopDistribution(this.bookOfBusinessData.Carrier);
-    }
-
-    processTopDistribution(records) {
-        if (!records || records.length === 0) {
-            return [];
-        }
-
-        const sorted = [...records].sort((a, b) => {
-            const percentA = a.Policy_Distribution_Percentage__c || 0;
-            const percentB = b.Policy_Distribution_Percentage__c || 0;
-            return percentB - percentA;
-        });
-
-        const top5 = sorted.slice(0, 5);
-        const top5Sum = top5.reduce((sum, record) => sum + (record.Policy_Distribution_Percentage__c || 0), 0);
-
-        const result = top5.map(record => ({
-            name: record.Dimension_Value__c,
-            percentage: record.Policy_Distribution_Percentage__c || 0,
-            label: `${record.Dimension_Value__c}: ${(record.Policy_Distribution_Percentage__c || 0).toFixed(2)}%`
-        }));
-
-        if (sorted.length > 5) {
-            const othersPercentage = 100 - top5Sum;
-            result.push({
-                name: 'Others',
-                percentage: othersPercentage,
-                label: `Others: ${othersPercentage.toFixed(2)}%`
-            });
-        }
-        return result;
-    }
-
     @api
     set branchMetrics(value) {
         if (!Array.isArray(value) || value.length === 0) {
