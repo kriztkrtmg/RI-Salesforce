@@ -12,7 +12,6 @@ export default class RiAgencyHealth extends LightningElement {
     @track peerBenchmarkItems = [];
     @track snapshotMonth = '';
 
-    _distributionTrendData = [];
     _branchTrendData = [];
     _orgBenchmarks = {};
     _previousDataString = null;
@@ -76,17 +75,6 @@ export default class RiAgencyHealth extends LightningElement {
                 this.buildCustomerLongevityItem(customerLongevity)
             ];
         }
-    }
-
-    // ─── @api: distribution trend data for BoB Growth chart ──────────────────
-
-    @api
-    get distributionTrendData() {
-        return this._distributionTrendData;
-    }
-
-    set distributionTrendData(value) {
-        this._distributionTrendData = Array.isArray(value) ? value : [];
     }
 
     // ─── @api: Branch_Metric__c trend data for BoB Growth chart ─────────────

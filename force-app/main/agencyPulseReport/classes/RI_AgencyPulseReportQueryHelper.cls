@@ -4,7 +4,6 @@
  *   effectiveMonthEnd   — last day of a month, capped at today if current and incomplete
  *   effectiveQuarterEnd — last day of a quarter, capped at today if currently inside it
  *   effectiveYearEnd    — Dec 31 of a year, capped at today if current year
- *   toInClause          — converts a date list to a Snapshot_Date__c IN (...) string
  * @author System
  * @date 2025
  */
@@ -31,18 +30,6 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
         return (year == today.year()) ? today : Date.newInstance(year, 12, 31);
     }
 
-    private static String toInClause(List<Date> dates) {
-        List<String> strs = new List<String>();
-        for (Date d : dates) {
-            strs.add(formatDateForSOQL(d));
-        }
-        return 'Snapshot_Date__c IN (' + String.join(strs, ',') + ')';
-    }
-
-    private static String formatDateForSOQL(Date d) {
-        return String.valueOf(d);
-    }
-
     private static Integer getMonthNumber(String monthName) {
         Map<String, Integer> monthMap = new Map<String, Integer>{
             'January' => 1, 'February' => 2, 'March' => 3,
@@ -61,154 +48,6 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
             'Oct-Dec' => new List<Integer>{ 10, 11, 12 }
         };
         return quarterMap.get(quarterValue);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // buildBranchMetricDateFilter
-    // ─────────────────────────────────────────────────────────────────────────
-
-    /**
-     * @description Build Snapshot_Date__c filter for Branch_Metric__c queries.
-     * Monthly → range; Quarterly/Yearly → IN clause of month-end dates.
-     */
-    public static String buildBranchMetricDateFilter(String periodType, String periodValue) {
-        Date today = Date.today();
-        Integer year = today.year();
-        if (periodType == 'Monthly') return buildBranchMetricMonthlyFilter(periodValue, year, today);
-        if (periodType == 'Quarterly') return buildBranchMetricQuarterlyFilter(periodValue, year, today);
-        if (periodType == 'Yearly') return buildBranchMetricYearlyFilter(periodValue, today);
-        return '';
-    }
-
-    private static String buildBranchMetricMonthlyFilter(String monthName, Integer year, Date today) {
-        Integer month = getMonthNumber(monthName);
-        if (month == null) return '';
-        return 'Snapshot_Date__c >= ' + formatDateForSOQL(Date.newInstance(year, month, 1)) +
-            ' AND Snapshot_Date__c <= ' + formatDateForSOQL(effectiveMonthEnd(year, month, today));
-    }
-
-    private static String buildBranchMetricQuarterlyFilter(String quarterValue, Integer year, Date today) {
-        List<Integer> months = getQuarterMonths(quarterValue);
-        if (months == null || months.isEmpty()) return '';
-        List<Date> dates = new List<Date>();
-        for (Integer month : months) {
-            dates.add(effectiveMonthEnd(year, month, today));
-        }
-        return toInClause(dates);
-    }
-
-    private static String buildBranchMetricYearlyFilter(String yearValue, Date today) {
-        Integer year = Integer.valueOf(yearValue);
-        Integer maxMonth = (year == today.year()) ? today.month() : 12;
-        List<Date> dates = new List<Date>();
-        for (Integer m = 1; m <= maxMonth; m++) {
-            dates.add(effectiveMonthEnd(year, m, today));
-        }
-        return toInClause(dates);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // buildThreePeriodComparisonFilter
-    // ─────────────────────────────────────────────────────────────────────────
-
-    /**
-     * @description Build Snapshot_Date__c IN clause covering 3 period-end dates:
-     * [2 periods ago, 1 period ago, current period].
-     */
-    public static String buildThreePeriodComparisonFilter(String periodType, String periodValue) {
-        Date today = Date.today();
-        Integer year = today.year();
-        if (periodType == 'Monthly') return buildThreePeriodMonthlyFilter(periodValue, year, today);
-        if (periodType == 'Quarterly') return buildThreePeriodQuarterlyFilter(periodValue, year, today);
-        if (periodType == 'Yearly') return buildThreePeriodYearlyFilter(periodValue, today);
-        return '';
-    }
-
-    private static String buildThreePeriodMonthlyFilter(String monthName, Integer year, Date today) {
-        Integer month = getMonthNumber(monthName);
-        if (month == null) return '';
-        List<Date> dates = new List<Date>();
-        for (Integer offset = 2; offset >= 0; offset--) {
-            Integer m = month - offset;
-            Integer y = year;
-            if (m <= 0) { m += 12; y -= 1; }
-            dates.add(effectiveMonthEnd(y, m, today));
-        }
-        return toInClause(dates);
-    }
-
-    private static String buildThreePeriodQuarterlyFilter(String quarterValue, Integer year, Date today) {
-        List<Integer> months = getQuarterMonths(quarterValue);
-        if (months == null || months.isEmpty()) return '';
-        Integer fm = months[0];
-        Integer lm = months[months.size() - 1];
-        List<Date> dates = new List<Date>();
-        for (Integer offset = 2; offset >= 0; offset--) {
-            Integer f = fm - (offset * 3);
-            Integer l = lm - (offset * 3);
-            Integer y = year;
-            while (l <= 0) { l += 12; f += 12; y -= 1; }
-            dates.add(effectiveQuarterEnd(y, f, l, today));
-        }
-        return toInClause(dates);
-    }
-
-    private static String buildThreePeriodYearlyFilter(String yearValue, Date today) {
-        Integer year = Integer.valueOf(yearValue);
-        return toInClause(new List<Date>{
-            effectiveYearEnd(year - 2, today),
-            effectiveYearEnd(year - 1, today),
-            effectiveYearEnd(year, today)
-        });
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // buildDemographicDateFilter
-    // ─────────────────────────────────────────────────────────────────────────
-
-    /**
-     * @description Build Snapshot_Date__c IN clause for 2 dates: previous period end and current period end.
-     */
-    public static String buildDemographicDateFilter(String periodType, String periodValue) {
-        Date today = Date.today();
-        Integer year = today.year();
-        if (periodType == 'Monthly') return buildDemographicMonthlyFilter(periodValue, year, today);
-        if (periodType == 'Quarterly') return buildDemographicQuarterlyFilter(periodValue, year, today);
-        if (periodType == 'Yearly') return buildDemographicYearlyFilter(periodValue, today);
-        return '';
-    }
-
-    private static String buildDemographicMonthlyFilter(String monthName, Integer year, Date today) {
-        Integer month = getMonthNumber(monthName);
-        if (month == null) return '';
-        Integer prevMonth = (month == 1) ? 12 : month - 1;
-        Integer prevYear = (month == 1) ? year - 1 : year;
-        return toInClause(new List<Date>{
-            effectiveMonthEnd(prevYear, prevMonth, today),
-            effectiveMonthEnd(year, month, today)
-        });
-    }
-
-    private static String buildDemographicQuarterlyFilter(String quarterValue, Integer year, Date today) {
-        List<Integer> months = getQuarterMonths(quarterValue);
-        if (months == null || months.isEmpty()) return '';
-        Integer fm = months[0];
-        Integer lm = months[months.size() - 1];
-        Integer prevLm = (fm == 1) ? 12 : fm - 1;
-        Integer prevFm = prevLm - 2;
-        Integer prevYear = (fm == 1) ? year - 1 : year;
-        return toInClause(new List<Date>{
-            effectiveQuarterEnd(prevYear, prevFm, prevLm, today),
-            effectiveQuarterEnd(year, fm, lm, today)
-        });
-    }
-
-    private static String buildDemographicYearlyFilter(String yearValue, Date today) {
-        Integer year = Integer.valueOf(yearValue);
-        return toInClause(new List<Date>{
-            effectiveYearEnd(year - 1, today),
-            effectiveYearEnd(year, today)
-        });
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -301,40 +140,5 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
             windows.add(new List<Date>{ Date.newInstance(y, 1, 1), effectiveYearEnd(y, today) });
         }
         return windows;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // buildDistributionSnapshotDateFilter
-    // ─────────────────────────────────────────────────────────────────────────
-
-    /**
-     * @description Build Snapshot_Date__c = <date> filter for a single distribution snapshot.
-     */
-    public static String buildDistributionSnapshotDateFilter(String periodType, String periodValue) {
-        Date today = Date.today();
-        Integer year = today.year();
-        if (periodType == 'Monthly') return buildDistributionSnapshotMonthlyFilter(periodValue, year, today);
-        if (periodType == 'Quarterly') return buildDistributionSnapshotQuarterlyFilter(periodValue, year, today);
-        if (periodType == 'Yearly') return buildDistributionSnapshotYearlyFilter(periodValue, today);
-        return '';
-    }
-
-    private static String buildDistributionSnapshotMonthlyFilter(String monthName, Integer year, Date today) {
-        Integer month = getMonthNumber(monthName);
-        if (month == null) return '';
-        return 'Snapshot_Date__c = ' + formatDateForSOQL(effectiveMonthEnd(year, month, today));
-    }
-
-    private static String buildDistributionSnapshotQuarterlyFilter(String quarterValue, Integer year, Date today) {
-        List<Integer> months = getQuarterMonths(quarterValue);
-        if (months == null || months.isEmpty()) return '';
-        Integer fm = months[0];
-        Integer lm = months[months.size() - 1];
-        return 'Snapshot_Date__c = ' + formatDateForSOQL(effectiveQuarterEnd(year, fm, lm, today));
-    }
-
-    private static String buildDistributionSnapshotYearlyFilter(String yearValue, Date today) {
-        Integer year = Integer.valueOf(yearValue);
-        return 'Snapshot_Date__c = ' + formatDateForSOQL(effectiveYearEnd(year, today));
     }
 }

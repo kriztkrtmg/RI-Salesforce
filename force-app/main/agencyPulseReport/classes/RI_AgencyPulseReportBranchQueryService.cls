@@ -30,23 +30,6 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         'Trucking_Customer__c, Trucking_Policies_Count__c, Trucking_Premium__c, Trucking_Split_Percentage__c';
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Field sets — Distribution_Snapshot__c
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private static final String DIST_RANGE_FIELDS =
-        'Id, Agency__c, Branch__c, Snapshot_Date__c, Dimension_Type__c, Dimension_Value__c, ' +
-        'Policy_Count__c, Customer_Count__c, Initial_Premium__c, Annualized_Premium__c, ' +
-        'Policy_Distribution_Percentage__c, Account_Distribution_Percentage__c';
-
-    private static final String DIST_ON_DATE_FIELDS =
-        'Id, Name, Branch__c, Snapshot_Date__c, Dimension_Type__c, Dimension_Value__c, ' +
-        'Policy_Count__c, Annualized_Premium__c, Policy_Distribution_Percentage__c';
-
-    private static final String DIST_TREND_FIELDS =
-        'Id, Branch__c, Snapshot_Date__c, Dimension_Type__c, Dimension_Value__c, ' +
-        'Policy_Count__c, Annualized_Premium__c';
-
-    // ─────────────────────────────────────────────────────────────────────────
     // Field sets — peer benchmarks / trends
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -70,12 +53,6 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     private static void checkBranchMetricAccess() {
         if (!Schema.sObjectType.Branch_Metric__c.isAccessible()) {
             throw new AuraHandledException('Insufficient access to Branch Metric records.');
-        }
-    }
-
-    private static void checkDistributionSnapshotAccess() {
-        if (!Schema.sObjectType.Distribution_Snapshot__c.isAccessible()) {
-            throw new AuraHandledException('Insufficient access to Distribution Snapshot records.');
         }
     }
 
@@ -103,20 +80,6 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         return String.join(conditions, ' AND ');
     }
 
-    /**
-     * @description Builds the shared WHERE clause for Distribution_Snapshot__c queries.
-     * Always includes Is_TestData__c = false; appends Branch__c filter when provided.
-     * @param branchName Optional branch filter (bound as :branchName)
-     * @return Assembled WHERE clause string (no leading "WHERE")
-     */
-    private static String buildDistSnapshotWhere(String branchName) {
-        List<String> conditions = new List<String>{ 'Is_TestData__c = false' };
-        if (String.isNotBlank(branchName)) {
-            conditions.add('Branch__c = :branchName');
-        }
-        return String.join(conditions, ' AND ');
-    }
-
     // ─────────────────────────────────────────────────────────────────────────
     // Branch_Metric__c queries
     // ─────────────────────────────────────────────────────────────────────────
@@ -138,22 +101,6 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     }
 
     /**
-     * @description Get distinct agency names from Branch_Metric__c.
-     * @return AggregateResult list with alias Agency__c
-     */
-    public static List<AggregateResult> getAvailableAgencies() {
-        checkBranchMetricAccess();
-        String q =
-            'SELECT Agency__c' +
-            ' FROM Branch_Metric__c' +
-            ' WHERE ' + buildBranchMetricWhere(null) +
-            ' AND Agency__c != NULL' +
-            ' GROUP BY Agency__c' +
-            ' ORDER BY Agency__c';
-        return Database.query(q);
-    }
-
-    /**
      * @description Get agency names accessible to a user via Agency_Member__c.
      * @param userId User record Id
      * @return List of Agency_Member__c records
@@ -161,23 +108,6 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     public static List<Agency_Member__c> getAgencyMembersForUser(String userId) {
         checkAgencyMemberAccess();
         return [SELECT Agency__c, Agency__r.Name FROM Agency_Member__c WHERE User__c = :userId];
-    }
-
-    /**
-     * @description Get the latest snapshot date, optionally filtered by branch.
-     * @param branchName Optional branch filter
-     * @return List with 0 or 1 Branch_Metric__c records (Snapshot_Date__c only)
-     */
-    public static List<Branch_Metric__c> getLatestSnapshotDateRecord(String branchName) {
-        checkBranchMetricAccess();
-        String q =
-            'SELECT Snapshot_Date__c' +
-            ' FROM Branch_Metric__c' +
-            ' WHERE ' + buildBranchMetricWhere(branchName) +
-            ' AND Snapshot_Date__c != null' +
-            ' ORDER BY Snapshot_Date__c DESC' +
-            ' LIMIT 1';
-        return Database.query(q);
     }
 
     /**
@@ -212,38 +142,6 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
             ' AND Snapshot_Date__c >= :startDate' +
             ' AND Snapshot_Date__c != null' +
             ' ORDER BY Snapshot_Date__c ASC';
-        return Database.query(q);
-    }
-
-    /**
-     * @description Get a single Branch_Metric__c record at a specific snapshot date.
-     * @param branchName Optional branch filter
-     * @param snapshot Exact snapshot date to match
-     * @return List with 0 or 1 records
-     */
-    public static List<Branch_Metric__c> getBranchMetricsOnDate(String branchName, Date snapshot) {
-        checkBranchMetricAccess();
-        String q =
-            'SELECT ' + BRANCH_METRIC_FIELDS +
-            ' FROM Branch_Metric__c' +
-            ' WHERE ' + buildBranchMetricWhere(branchName) +
-            ' AND Snapshot_Date__c = :snapshot';
-        return Database.query(q);
-    }
-
-    /**
-     * @description Get the most recent Branch_Metric__c record (no specific date).
-     * @param branchName Optional branch filter
-     * @return List with 0 or 1 records
-     */
-    public static List<Branch_Metric__c> getLatestBranchMetricsRecord(String branchName) {
-        checkBranchMetricAccess();
-        String q =
-            'SELECT ' + BRANCH_METRIC_FIELDS +
-            ' FROM Branch_Metric__c' +
-            ' WHERE ' + buildBranchMetricWhere(branchName) +
-            ' ORDER BY Snapshot_Date__c DESC' +
-            ' LIMIT 1';
         return Database.query(q);
     }
 
@@ -294,90 +192,4 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         return Database.query(q);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Distribution_Snapshot__c queries
-    // ─────────────────────────────────────────────────────────────────────────
-
-    /**
-     * @description Get Distribution_Snapshot__c records within a date range.
-     * @param branchName Optional branch filter
-     * @param startDate Start of date range (inclusive)
-     * @param endDate End of date range (inclusive)
-     * @return List of Distribution_Snapshot__c records
-     */
-    public static List<Distribution_Snapshot__c> getDistributionSnapshotsByDateRange(
-        String branchName,
-        Date startDate,
-        Date endDate
-    ) {
-        checkDistributionSnapshotAccess();
-        String q =
-            'SELECT ' + DIST_RANGE_FIELDS +
-            ' FROM Distribution_Snapshot__c' +
-            ' WHERE ' + buildDistSnapshotWhere(branchName) +
-            ' AND Dimension_Type__c IN (\'LOB\', \'Carrier\', \'State\')' +
-            ' AND Snapshot_Date__c >= :startDate' +
-            ' AND Snapshot_Date__c <= :endDate';
-        return Database.query(q);
-    }
-
-    /**
-     * @description Get the latest Distribution_Snapshot__c date, optionally filtered by branch.
-     * @param branchName Optional branch filter
-     * @return List with 0 or 1 Distribution_Snapshot__c records (Snapshot_Date__c only)
-     */
-    public static List<Distribution_Snapshot__c> getLatestDistributionSnapshotDateRecord(
-        String branchName
-    ) {
-        checkDistributionSnapshotAccess();
-        String q =
-            'SELECT Snapshot_Date__c' +
-            ' FROM Distribution_Snapshot__c' +
-            ' WHERE ' + buildDistSnapshotWhere(branchName) +
-            ' AND Snapshot_Date__c != null' +
-            ' ORDER BY Snapshot_Date__c DESC' +
-            ' LIMIT 1';
-        return Database.query(q);
-    }
-
-    /**
-     * @description Get Distribution_Snapshot__c records at a specific snapshot date.
-     * @param branchName Optional branch filter
-     * @param snapshotDate Exact snapshot date to match
-     * @return List ordered by Dimension_Type__c, Dimension_Value__c
-     */
-    public static List<Distribution_Snapshot__c> getDistributionByCarrierLOBStateOnDate(
-        String branchName,
-        Date snapshotDate
-    ) {
-        checkDistributionSnapshotAccess();
-        String q =
-            'SELECT ' + DIST_ON_DATE_FIELDS +
-            ' FROM Distribution_Snapshot__c' +
-            ' WHERE ' + buildDistSnapshotWhere(branchName) +
-            ' AND Snapshot_Date__c = :snapshotDate' +
-            ' ORDER BY Dimension_Type__c, Dimension_Value__c';
-        return Database.query(q);
-    }
-
-    /**
-     * @description Get Distribution_Snapshot__c LOB trend records for chart rendering.
-     * @param branchName Optional branch filter
-     * @param startDate Earliest snapshot date to include
-     * @return List ordered by Snapshot_Date__c ASC
-     */
-    public static List<Distribution_Snapshot__c> getDistributionTrend(
-        String branchName,
-        Date startDate
-    ) {
-        checkDistributionSnapshotAccess();
-        String q =
-            'SELECT ' + DIST_TREND_FIELDS +
-            ' FROM Distribution_Snapshot__c' +
-            ' WHERE ' + buildDistSnapshotWhere(branchName) +
-            ' AND Dimension_Type__c = \'LOB\'' +
-            ' AND Snapshot_Date__c >= :startDate' +
-            ' ORDER BY Snapshot_Date__c ASC';
-        return Database.query(q);
-    }
 }

@@ -12,7 +12,6 @@ import getBranchForUser from '@salesforce/apex/RI_AgencyPulseReportController.ge
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getComparisonMetrics';
 import getLivePolicyMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getLivePolicyMetrics';
-import getDistributionTrend from '@salesforce/apex/RI_AgencyPulseReportController.getDistributionTrend';
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getLatestBranchMetric from '@salesforce/apex/RI_AgencyPulseReportController.getLatestBranchMetric';
 import getOrgWideBenchmarks from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarks';
@@ -37,7 +36,6 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     // Live policy data for Agency Highlights
     @track liveAgencyData = {};
-    @track distributionTrendData = [];
     @track branchTrendData = [];
 
     // Processed data for child components
@@ -139,7 +137,6 @@ export default class RiAgencyLandingPage extends LightningElement {
                 this.loadBranchMetrics(),
                 this.loadCompareMetrics(),
                 this.loadLivePolicyMetrics(),
-                this.loadDistributionTrend(),
                 this.loadBranchTrend(),
                 this.loadPeerBenchmarks(),
                 this.loadOrgBenchmarks()
@@ -161,15 +158,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.liveAgencyData = Object.assign({}, result, { totalActiveBranches: this.branches.length });
         } catch (error) {
             this.showError('Error loading live policy metrics', error.body?.message || error.message);
-        }
-    }
-
-    async loadDistributionTrend() {
-        try {
-            const branchName = (this.selectedBranch && this.selectedBranch.trim()) || null;
-            this.distributionTrendData = await getDistributionTrend({ branchName, monthsBack: 12 });
-        } catch (error) {
-            this.showError('Error loading distribution trend', error.body?.message || error.message);
         }
     }
 

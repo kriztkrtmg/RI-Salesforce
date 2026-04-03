@@ -20,19 +20,6 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get list of available agencies from Branch_Metric__c
-     * @return List of unique agency names
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<String> getAvailableAgencies() {
-        try {
-            return toStringList(RI_AgencyPulseReportBranchQueryService.getAvailableAgencies(), 'Agency__c');
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching agencies: ' + e.getMessage());
-        }
-    }
-
-    /**
      * @description Get Branch_Metric__c snapshot records filtered by branch and period.
      * @param branchName Branch name to filter by (optional)
      * @param periodType Type of period (Monthly, Quarterly, Yearly)
@@ -129,32 +116,6 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get Distribution_Snapshot__c records grouped by dimension type (LOB, Carrier, State).
-     * @param branchName Branch name to filter by (optional)
-     * @param periodType Type of period (Monthly, Quarterly, Yearly)
-     * @param periodValue Value of the period (month name, quarter range, or year)
-     * @return Map of dimension type to list of Distribution_Snapshot__c records
-     */
-    @AuraEnabled(cacheable=true)
-    public static Map<String, List<Distribution_Snapshot__c>> getDistributionSnapshots(
-        String branchName,
-        String periodType,
-        String periodValue
-    ) {
-        try {
-            List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
-            List<Distribution_Snapshot__c> snapshots = RI_AgencyPulseReportBranchQueryService.getDistributionSnapshotsByDateRange(
-                branchName,
-                dateRange[0],
-                dateRange[1]
-            );
-            return groupSnapshotsByDimensionType(snapshots);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching distribution snapshots ready: ' + e.getMessage());
-        }
-    }
-
-    /**
      * @description Get live policy metrics directly from VRNA__Policy__c for the Agency Highlights section.
      * Returns counts and breakdowns computed at query time (no caching).
      * @param branchName Branch to filter by (matches VRNA__Branch__c)
@@ -170,10 +131,10 @@ public with sharing class RI_AgencyPulseReportController {
     ) {
         try {
             Map<String, Object> result = new Map<String, Object>();
-            List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
-            Date startDate = dateRange[0];
-            Date endDate = dateRange[1];
-            System.debug(LoggingLevel.DEBUG, 'getLivePolicyMetrics date range: ' + startDate + ' to ' + endDate);
+            // UNUSED — periodType/periodValue/dateRange not passed to any query (queries filter by branchName only)
+            // List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
+            // Date startDate = dateRange[0];
+            // Date endDate = dateRange[1];
 
             result.put('newPoliciesCount', sumAggregateCount(
                 RI_AgencyPulseReportQueryService.getNewPolicies(branchName), 'NewPolicies'
@@ -257,84 +218,6 @@ public with sharing class RI_AgencyPulseReportController {
             }
         }
         return breakdown;
-    }
-
-    /**
-     * @description Get Distribution_Snapshot__c trend data for the Book of Business Growth chart.
-     * Returns LOB-dimension snapshots across the past N months.
-     * @param branchName Branch to filter by
-     * @param monthsBack Number of months to look back (default 12)
-     * @return List of Distribution_Snapshot__c records ordered by date ascending
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Distribution_Snapshot__c> getDistributionTrend(String branchName, Integer monthsBack) {
-        try {
-            Integer months = (monthsBack == null || monthsBack <= 0) ? 12 : monthsBack;
-            Date startDate = Date.today().addMonths(-months);
-            return RI_AgencyPulseReportBranchQueryService.getDistributionTrend(branchName, startDate);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching distribution trend: ' + e.getMessage());
-        }
-    }
-
-    private static Map<String, List<Distribution_Snapshot__c>> groupSnapshotsByDimensionType(
-        List<Distribution_Snapshot__c> snapshots
-    ) {
-        Map<String, List<Distribution_Snapshot__c>> grouped = new Map<String, List<Distribution_Snapshot__c>>{
-            'LOB' => new List<Distribution_Snapshot__c>(),
-            'Carrier' => new List<Distribution_Snapshot__c>(),
-            'State' => new List<Distribution_Snapshot__c>()
-        };
-        for (Distribution_Snapshot__c snapshot : snapshots) {
-            String key = snapshot.Dimension_Type__c != null ? snapshot.Dimension_Type__c.toUpperCase() : null;
-            if (key != null && grouped.containsKey(key)) {
-                grouped.get(key).add(snapshot);
-            }
-        }
-        return grouped;
-    }
-
-    /**
-     * @description Get latest snapshot date for a branch and/or agency
-     * @param branchName Branch name to get latest snapshot for (optional)
-     * @param agencyName Agency name to get latest snapshot for (optional)
-     * @return Latest snapshot date as string (YYYY-MM-DD)
-     */
-    @AuraEnabled(cacheable=true)
-    public static String getLatestSnapshotDate(String branchName, String agencyName) {
-        try {
-            List<Branch_Metric__c> metrics = RI_AgencyPulseReportBranchQueryService.getLatestSnapshotDateRecord(
-                branchName
-            );
-            if (!metrics.isEmpty() && metrics[0].Snapshot_Date__c != null) {
-                return String.valueOf(metrics[0].Snapshot_Date__c);
-            }
-            return null;
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching latest snapshot date: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Get a single Branch_Metric__c record for a branch at a given snapshot date.
-     * @param branchName Branch name to filter by (optional)
-     * @param snapshotDate Snapshot date in YYYY-MM-DD format (optional, uses latest if null)
-     * @return Branch_Metric__c record or null if not found
-     */
-    @AuraEnabled(cacheable=true)
-    public static Branch_Metric__c getBranchMetrics(String branchName, String snapshotDate) {
-        try {
-            List<Branch_Metric__c> metrics;
-            if (String.isNotBlank(snapshotDate)) {
-                Date snapshot = Date.valueOf(snapshotDate);
-                metrics = RI_AgencyPulseReportBranchQueryService.getBranchMetricsOnDate(branchName, snapshot);
-            } else {
-                metrics = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsRecord(branchName);
-            }
-            return metrics.isEmpty() ? null : metrics[0];
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching branch metrics: ' + e.getMessage());
-        }
     }
 
     /**
@@ -432,36 +315,4 @@ public with sharing class RI_AgencyPulseReportController {
         }
     }
 
-    /**
-     * @description Get distribution snapshots grouped by Carrier/LOB/State combination.
-     * @param branchName Branch name to filter by (optional)
-     * @param snapshotDate Snapshot date in YYYY-MM-DD format (optional, uses latest if null)
-     * @return List of Distribution_Snapshot__c records with all dimension types
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Distribution_Snapshot__c> getDistributionByCarrierLOBState(
-        String branchName,
-        String snapshotDate
-    ) {
-        try {
-            Date targetDate;
-            if (String.isNotBlank(snapshotDate)) {
-                targetDate = Date.valueOf(snapshotDate);
-            } else {
-                List<Distribution_Snapshot__c> latestRec = RI_AgencyPulseReportBranchQueryService.getLatestDistributionSnapshotDateRecord(
-                    branchName
-                );
-                if (latestRec.isEmpty() || latestRec[0].Snapshot_Date__c == null) {
-                    return new List<Distribution_Snapshot__c>();
-                }
-                targetDate = latestRec[0].Snapshot_Date__c;
-            }
-            return RI_AgencyPulseReportBranchQueryService.getDistributionByCarrierLOBStateOnDate(
-                branchName,
-                targetDate
-            );
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching distribution by Carrier/LOB/State: ' + e.getMessage());
-        }
-    }
 }
