@@ -244,7 +244,7 @@ elif [ -f "manifest/deploy-all-flag.txt" ]; then
     DEPLOY_ALL="true"
     log_info "Found deploy-all-flag.txt - deploying all files for branch deployment"
 else
-    DEPLOY_ALL="$(get_deploy_flag "${GITHUB_REF_NAME:-$BITBUCKET_BRANCH}")"
+    DEPLOY_ALL="$(get_deploy_flag "$BITBUCKET_BRANCH")"
 fi
 
 if [ "$DEPLOY_ALL" = "true" ]; then

@@ -57,34 +57,31 @@ log_error() {
 # Create manifest directory
 mkdir -p manifest
 
-# CI-agnostic variables (GitHub Actions → Bitbucket Pipelines → git fallback)
-# For PRs: GITHUB_BASE_REF / BITBUCKET_PR_DESTINATION_BRANCH = target branch
-# For pushes: GITHUB_REF_NAME / BITBUCKET_BRANCH = current branch
-# GITHUB_HEAD_REF is the PR source branch (empty on push events)
-CI_PR_BASE_BRANCH="${GITHUB_BASE_REF:-$BITBUCKET_PR_DESTINATION_BRANCH}"
-CI_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-${BITBUCKET_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}}}"
+# CI-agnostic env vars (support both GitHub Actions and Bitbucket Pipelines)
+CI_PR_BASE="${CI_PR_BASE_BRANCH:-${BITBUCKET_PR_DESTINATION_BRANCH:-}}"
+CI_CURRENT="${CI_BRANCH:-${BITBUCKET_BRANCH:-}}"
 
 # Determine base reference
-if [ -n "$CI_PR_BASE_BRANCH" ]; then
+if [ -n "$CI_PR_BASE" ]; then
     # Pull Request: Compare against destination branch
-    BASE_BRANCH="$CI_PR_BASE_BRANCH"
+    BASE_BRANCH="$CI_PR_BASE"
     log_info "Detected Pull Request - comparing against: $BASE_BRANCH"
 else
     # Branch deployment: Compare against remote version of current branch
-    BASE_BRANCH="$CI_BRANCH"
+    BASE_BRANCH="${CI_CURRENT:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}"
     log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
 fi
 
 # Check if this is a branch deployment that should deploy everything (release/qa-*, master)
 IS_BRANCH_DEPLOYMENT=false
 # Debug: Log branch information
-log_info "Debug: CI_PR_BASE_BRANCH=${CI_PR_BASE_BRANCH:-empty}"
+log_info "Debug: CI_PR_BASE_BRANCH=${CI_PR_BASE:-empty}"
 log_info "Debug: BASE_BRANCH=$BASE_BRANCH"
-log_info "Debug: CI_BRANCH=${CI_BRANCH:-empty}"
+log_info "Debug: CI_BRANCH=${CI_CURRENT:-empty}"
 
 # Check if branch matches QA deployment branches that need full deployment
 # Note: master is excluded — UAT/Prod deploy only changed metadata via custom pipelines
-if [ -z "$CI_PR_BASE_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(release/qa-[^/]+/.*)$ ]]; then
+if [ -z "$CI_PR_BASE" ] && [[ "$BASE_BRANCH" =~ ^(release/qa-[^/]+/.*)$ ]]; then
     IS_BRANCH_DEPLOYMENT=true
     log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
@@ -102,14 +99,18 @@ if [ -z "$CI_PR_BASE_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(release/qa-[^/]+/.*)$ ]
         log_info "Removed no-deployment-flag.txt (branch deployment requires full deployment)"
     fi
 else
-    log_info "Not a branch deployment: CI_PR_BASE_BRANCH=${CI_PR_BASE_BRANCH:-empty}, BASE_BRANCH=$BASE_BRANCH"
+    log_info "Not a branch deployment: CI_PR_BASE_BRANCH=${CI_PR_BASE:-empty}, BASE_BRANCH=$BASE_BRANCH"
 fi
 
-# Fetch the base reference with sufficient depth
-log_info "Fetching git refs..."
-git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
-git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
-log_error "Failed to fetch base branch: $BASE_BRANCH"
+# Fetch the base reference (skip if already available from checkout)
+if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
+    log_info "Base ref origin/$BASE_BRANCH already available (from checkout)"
+else
+    log_info "Fetching git refs..."
+    git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+    git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+    log_error "Failed to fetch base branch: $BASE_BRANCH"
+fi
 
 BASE_REF="origin/$BASE_BRANCH"
 
