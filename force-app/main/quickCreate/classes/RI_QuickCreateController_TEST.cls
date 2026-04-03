@@ -1492,7 +1492,7 @@ private class RI_QuickCreateController_TEST {
     // =========================================================================
 
     @IsTest
-    static void testCheckDuplicatePolicy_NoDuplicate() {
+    static void testCheckDuplicatePolicyNoDuplicate() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1509,7 +1509,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCheckDuplicatePolicy_WithDuplicate() {
+    static void testCheckDuplicatePolicyWithDuplicate() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1537,7 +1537,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCheckDuplicatePolicy_ExpiredExcluded() {
+    static void testCheckDuplicatePolicyExpiredExcluded() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1560,7 +1560,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCheckDuplicatePolicy_CancelledExcluded() {
+    static void testCheckDuplicatePolicyCancelledExcluded() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1583,7 +1583,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCheckDuplicatePolicy_NullParams() {
+    static void testCheckDuplicatePolicyNullParams() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Test.startTest();
@@ -1598,7 +1598,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testCheckDuplicatePolicy_BlankParams() {
+    static void testCheckDuplicatePolicyBlankParams() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Test.startTest();
@@ -1617,7 +1617,7 @@ private class RI_QuickCreateController_TEST {
     // =========================================================================
 
     @IsTest
-    static void testUpdateExistingPolicy_HappyPath() {
+    static void testUpdateExistingPolicyHappyPath() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
@@ -1665,7 +1665,7 @@ private class RI_QuickCreateController_TEST {
     }
 
     @IsTest
-    static void testUpdateExistingPolicy_BlankPolicyId() {
+    static void testUpdateExistingPolicyBlankPolicyId() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Test.startTest();
