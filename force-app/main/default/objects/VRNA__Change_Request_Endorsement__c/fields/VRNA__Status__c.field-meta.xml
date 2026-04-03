@@ -14,12 +14,12 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Started</fullName>
-                <default>true</default>
+                <default>false</default>
                 <label>Started</label>
             </value>
             <value>
                 <fullName>Finished</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Finished</label>
             </value>
             <value>

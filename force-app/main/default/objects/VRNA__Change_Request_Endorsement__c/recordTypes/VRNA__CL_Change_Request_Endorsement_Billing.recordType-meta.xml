@@ -326,11 +326,11 @@
         </values>
         <values>
             <fullName>Finished</fullName>
-            <default>false</default>
+            <default>true</default>
         </values>
         <values>
             <fullName>Started</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
