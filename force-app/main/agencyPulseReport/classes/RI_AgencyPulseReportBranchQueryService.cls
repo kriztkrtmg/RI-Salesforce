@@ -80,6 +80,20 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         return String.join(conditions, ' AND ');
     }
 
+    /**
+     * @description Builds the WHERE clause for agency-level Branch_Metric__c queries.
+     * Filters by Agency__c text field instead of Branch_Name__c.
+     * @param agencyName Agency name to filter by (bound as :agencyName)
+     * @return Assembled WHERE clause string (no leading "WHERE")
+     */
+    private static String buildBranchMetricWhereForAgency(String agencyName) {
+        List<String> conditions = new List<String>{ 'Is_TestData__c = false' };
+        if (String.isNotBlank(agencyName)) {
+            conditions.add('Agency__c = :agencyName');
+        }
+        return String.join(conditions, ' AND ');
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // Branch_Metric__c queries
     // ─────────────────────────────────────────────────────────────────────────
@@ -189,6 +203,121 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
             ' AND Snapshot_Date__c >= :startDate' +
             ' AND Snapshot_Date__c <= :endDate' +
             ' ORDER BY Snapshot_Date__c DESC';
+        return Database.query(q);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Agency-level Branch_Metric__c queries
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * @description Get all Branch_Metric__c records for an agency within a date range.
+     * Returns multiple records per date (one per branch) for aggregation.
+     * @param agencyName Agency name to filter by
+     * @param startDate Start of date range (inclusive)
+     * @param endDate End of date range (inclusive)
+     * @return List ordered by Snapshot_Date__c ASC
+     */
+    public static List<Branch_Metric__c> getBranchMetricsByAgencyAndDateRange(
+        String agencyName,
+        Date startDate,
+        Date endDate
+    ) {
+        checkBranchMetricAccess();
+        String q =
+            'SELECT ' + BRANCH_METRIC_FIELDS +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' + buildBranchMetricWhereForAgency(agencyName) +
+            ' AND Snapshot_Date__c >= :startDate' +
+            ' AND Snapshot_Date__c <= :endDate' +
+            ' ORDER BY Snapshot_Date__c ASC';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get all Branch_Metric__c records for an agency within a date range (DESC).
+     * Used by getComparisonMetrics to pick the latest record per period window per branch.
+     * @param agencyName Agency name to filter by
+     * @param startDate Start of date range (inclusive)
+     * @param endDate End of date range (inclusive)
+     * @return List ordered by Snapshot_Date__c DESC
+     */
+    public static List<Branch_Metric__c> getBranchMetricsByAgencyAndDateRangeDesc(
+        String agencyName,
+        Date startDate,
+        Date endDate
+    ) {
+        checkBranchMetricAccess();
+        String q =
+            'SELECT ' + BRANCH_METRIC_FIELDS +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' + buildBranchMetricWhereForAgency(agencyName) +
+            ' AND Snapshot_Date__c >= :startDate' +
+            ' AND Snapshot_Date__c <= :endDate' +
+            ' ORDER BY Snapshot_Date__c DESC';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get Branch_Metric__c trend data for an agency for chart rendering.
+     * @param agencyName Agency name to filter by
+     * @param startDate Earliest snapshot date to include
+     * @return List ordered by Snapshot_Date__c ASC
+     */
+    public static List<Branch_Metric__c> getTrendDataByAgency(String agencyName, Date startDate) {
+        checkBranchMetricAccess();
+        String q =
+            'SELECT ' + BRANCH_METRIC_FIELDS +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' + buildBranchMetricWhereForAgency(agencyName) +
+            ' AND Snapshot_Date__c >= :startDate' +
+            ' AND Snapshot_Date__c != null' +
+            ' ORDER BY Snapshot_Date__c ASC';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get the most recent Branch_Metric__c records for an agency (peer benchmarks).
+     * Returns all branch records for the latest snapshot date so they can be aggregated.
+     * @param agencyName Agency name to filter by
+     * @return List of records for the latest snapshot date
+     */
+    public static List<Branch_Metric__c> getLatestBranchMetricsByAgency(String agencyName) {
+        checkBranchMetricAccess();
+        // First get the latest snapshot date for this agency
+        String dateQ =
+            'SELECT Snapshot_Date__c' +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' + buildBranchMetricWhereForAgency(agencyName) +
+            ' AND Snapshot_Date__c != null' +
+            ' ORDER BY Snapshot_Date__c DESC' +
+            ' LIMIT 1';
+        List<Branch_Metric__c> dateRecs = Database.query(dateQ);
+        if (dateRecs.isEmpty()) return new List<Branch_Metric__c>();
+
+        Date latestDate = dateRecs[0].Snapshot_Date__c;
+        String q =
+            'SELECT ' + BRANCH_METRIC_FIELDS +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' + buildBranchMetricWhereForAgency(agencyName) +
+            ' AND Snapshot_Date__c = :latestDate';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get agency-to-branch mapping from Branch_Metric__c.
+     * @return AggregateResult list with Agency__c and Branch_Name__c
+     */
+    public static List<AggregateResult> getAgencyBranchMapping() {
+        checkBranchMetricAccess();
+        String q =
+            'SELECT Agency__c, Branch_Name__c' +
+            ' FROM Branch_Metric__c' +
+            ' WHERE Is_TestData__c = false' +
+            ' AND Agency__c != null' +
+            ' AND Branch_Name__c != null' +
+            ' GROUP BY Agency__c, Branch_Name__c' +
+            ' ORDER BY Agency__c, Branch_Name__c';
         return Database.query(q);
     }
 

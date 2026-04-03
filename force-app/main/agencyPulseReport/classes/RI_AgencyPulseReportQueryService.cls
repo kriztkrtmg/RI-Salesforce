@@ -25,12 +25,14 @@ public with sharing class RI_AgencyPulseReportQueryService {
     /**
      * @description Builds the shared policy WHERE clause.
      * Always includes test-user exclusions and the CCV/branch guards.
+     * Filters by branchName OR agencyName (agency takes precedence when branch is blank).
      * When onlyActivePolicies is true, adds effective/expiration/status/package filters.
      * @param branchName Optional branch filter (bound as :branchName)
+     * @param agencyName Optional agency filter (bound as :agencyName)
      * @param onlyActivePolicies True to restrict to currently active policies
      * @return Assembled WHERE clause string (no leading "WHERE")
      */
-    private static String buildBaseWhereClause(String branchName, Boolean onlyActivePolicies) {
+    private static String buildBaseWhereClause(String branchName, String agencyName, Boolean onlyActivePolicies) {
         List<String> conditions = new List<String>{
             'CCV_Policy__c = false',
             'VRNA__Branch__c != null',
@@ -42,6 +44,8 @@ public with sharing class RI_AgencyPulseReportQueryService {
 
         if (String.isNotBlank(branchName)) {
             conditions.add('VRNA__Branch__c = :branchName');
+        } else if (String.isNotBlank(agencyName)) {
+            conditions.add('VRNA__Agency__c = :agencyName');
         }
 
         if (onlyActivePolicies) {
@@ -60,6 +64,11 @@ public with sharing class RI_AgencyPulseReportQueryService {
         return String.join(conditions, ' AND ');
     }
 
+    /** Backward-compatible overload for existing callers. */
+    private static String buildBaseWhereClause(String branchName, Boolean onlyActivePolicies) {
+        return buildBaseWhereClause(branchName, null, onlyActivePolicies);
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // Metric-specific public methods
     // ─────────────────────────────────────────────────────────────────────────
@@ -70,12 +79,12 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @param branchName Optional branch filter
      * @return AggregateResult list
      */
-    public static List<AggregateResult> getNewPolicies(String branchName) {
+    public static List<AggregateResult> getNewPolicies(String branchName, String agencyName) {
         checkPolicyAccess();
         String q =
             'SELECT COUNT(Id) NewPolicies, VRNA__Branch__c Branch' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' + buildBaseWhereClause(branchName, false) +
+            ' WHERE ' + buildBaseWhereClause(branchName, agencyName, false) +
             ' AND Days_Effective__c > 0' +
             ' AND VRNA__Expiration_Date__c >= TODAY' +
             ' AND VRNA__Effective_Date__c = THIS_MONTH' +
@@ -95,12 +104,12 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @param branchName Optional branch filter
      * @return AggregateResult list
      */
-    public static List<AggregateResult> getLostPolicies(String branchName) {
+    public static List<AggregateResult> getLostPolicies(String branchName, String agencyName) {
         checkPolicyAccess();
         String q =
             'SELECT COUNT(Id) LostPolicies, VRNA__Branch__c Branch' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' + buildBaseWhereClause(branchName, false) +
+            ' WHERE ' + buildBaseWhereClause(branchName, agencyName, false) +
             ' AND VRNA__Superseded_By__c = null' +
             ' AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\')' +
             ' AND Lost_Date__c = THIS_MONTH' +
@@ -118,14 +127,14 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @param branchName Optional branch filter
      * @return AggregateResult list
      */
-    public static List<AggregateResult> getActivePoliciesMetrics(String branchName) {
+    public static List<AggregateResult> getActivePoliciesMetrics(String branchName, String agencyName) {
         checkPolicyAccess();
         String q =
             'SELECT VRNA__Branch__c branchKey, COUNT(Id) policyCount,' +
             ' COUNT_DISTINCT(VRNA__Account__c) customerCount,' +
             ' SUM(Calculated_Annualized_Premium__c) totalPremium' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' + buildBaseWhereClause(branchName, true) +
+            ' WHERE ' + buildBaseWhereClause(branchName, agencyName, true) +
             ' GROUP BY VRNA__Branch__c';
         return Database.query(q);
     }
@@ -137,13 +146,13 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @param branchName Optional branch filter
      * @return AggregateResult list
      */
-    public static List<AggregateResult> getLobBreakdown(String branchName) {
+    public static List<AggregateResult> getLobBreakdown(String branchName, String agencyName) {
         checkPolicyAccess();
         String q =
             'SELECT VRNA__Branch__c Branch, VRNA__Policy_Type__c LineofBusiness,' +
             ' SUM(Calculated_Annualized_Premium__c) TotalAnnualizedPremium' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' + buildBaseWhereClause(branchName, true) +
+            ' WHERE ' + buildBaseWhereClause(branchName, agencyName, true) +
             ' AND VRNA__Policy_Type__c != null' +
             ' GROUP BY VRNA__Branch__c, VRNA__Policy_Type__c' +
             ' ORDER BY VRNA__Branch__c, SUM(Calculated_Annualized_Premium__c) DESC';
@@ -157,13 +166,13 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @param branchName Optional branch filter
      * @return AggregateResult list
      */
-    public static List<AggregateResult> getCarrierBreakdown(String branchName) {
+    public static List<AggregateResult> getCarrierBreakdown(String branchName, String agencyName) {
         checkPolicyAccess();
         String q =
             'SELECT VRNA__Branch__c Branch, VRNA__Billing_Company__r.Name BillingCarrier,' +
             ' SUM(Calculated_Annualized_Premium__c) TotalAnnualizedPremium' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' + buildBaseWhereClause(branchName, true) +
+            ' WHERE ' + buildBaseWhereClause(branchName, agencyName, true) +
             ' AND VRNA__Billing_Company__r.Name != null' +
             ' GROUP BY VRNA__Branch__c, VRNA__Billing_Company__r.Name' +
             ' ORDER BY VRNA__Branch__c, SUM(Calculated_Annualized_Premium__c) DESC';

@@ -221,7 +221,6 @@ export default class RiCustomerDemographics extends LightningElement {
             this.createTableRow('Customers With Email Addresses',    latest.customersWithEmail,   previous?.customersWithEmail,   twoBack?.customersWithEmail,   'number',   hasPrevious, hasTwoBack),
             this.createTableRow('New Customers',                     latest.added,                previous?.added,                twoBack?.added,                'number',   hasPrevious, hasTwoBack),
             this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack),
-            this.createTableRow('Retained',                          latest.retained,             previous?.retained,             twoBack?.retained,             'number',   hasPrevious, hasTwoBack),
             this.createTableRow('Retention Rate',                    latest.retentionRate,        previous?.retentionRate,        twoBack?.retentionRate,        'percent',  hasPrevious, hasTwoBack),
             this.createTableRow('Customers With Benefits Policies',  latest.benefitsCustomers,    previous?.benefitsCustomers,    twoBack?.benefitsCustomers,    'number',   hasPrevious, hasTwoBack)
         ].filter(row => !row.allZero);

@@ -1,5 +1,7 @@
 /**
- * @description Controller for Agency Pulse Report LWC Component
+ * @description Controller for Agency Pulse Report LWC Component.
+ * Supports both branch-level and agency-level views. When agencyName is provided
+ * and branchName is blank, data is aggregated across all branches in the agency.
  * @author System
  * @date 2026
  */
@@ -20,24 +22,46 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get Branch_Metric__c snapshot records filtered by branch and period.
-     * @param branchName Branch name to filter by (optional)
-     * @param periodType Type of period (Monthly, Quarterly, Yearly)
-     * @param periodValue Value of the period (month name, quarter range, or year)
-     * @return List of Branch_Metric__c records ordered by snapshot date ascending
+     * @description Get agency-to-branch mapping for the dropdown UI.
+     * @return Map of agency name to list of branch names
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<String, List<String>> getAgencyBranchMap() {
+        try {
+            Map<String, List<String>> agencyMap = new Map<String, List<String>>();
+            for (AggregateResult ar : RI_AgencyPulseReportBranchQueryService.getAgencyBranchMapping()) {
+                String agency = (String) ar.get('Agency__c');
+                String branch = (String) ar.get('Branch_Name__c');
+                if (!agencyMap.containsKey(agency)) {
+                    agencyMap.put(agency, new List<String>());
+                }
+                agencyMap.get(agency).add(branch);
+            }
+            return agencyMap;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching agency branch map: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Get Branch_Metric__c snapshot records filtered by branch/agency and period.
+     * When agencyName is provided, aggregates across all branches in the agency.
      */
     @AuraEnabled(cacheable=true)
     public static List<Branch_Metric__c> getBranchMetricRecords(
         String branchName,
+        String agencyName,
         String periodType,
         String periodValue
     ) {
         try {
             List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
+            if (isAgencyMode(branchName, agencyName)) {
+                List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRange(agencyName, dateRange[0], dateRange[1]);
+                return RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+            }
             return RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRange(
-                branchName,
-                dateRange[0],
-                dateRange[1]
+                branchName, dateRange[0], dateRange[1]
             );
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch metric records: ' + e.getMessage());
@@ -45,15 +69,13 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get Branch_Metric__c records for the current and two preceding periods for comparison.
-     * @param branchName Branch name to filter by (optional)
-     * @param periodType Type of period (Monthly, Quarterly, Yearly)
-     * @param periodValue Value of the period (month name, quarter range, or year)
-     * @return List of up to 3 Branch_Metric__c records ordered by snapshot date ascending
+     * @description Get Branch_Metric__c records for comparison (current + 2 preceding periods).
+     * When agencyName is provided, aggregates across all branches per period window.
      */
     @AuraEnabled(cacheable=false)
     public static List<Branch_Metric__c> getComparisonMetrics(
         String branchName,
+        String agencyName,
         String periodType,
         String periodValue
     ) {
@@ -67,89 +89,108 @@ public with sharing class RI_AgencyPulseReportController {
             Date overallStart = windows[0][0];
             Date overallEnd = windows[windows.size() - 1][1];
 
+            if (isAgencyMode(branchName, agencyName)) {
+                // Agency mode: get all branch records, aggregate by date, then pick one per window
+                List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRangeDesc(agencyName, overallStart, overallEnd);
+                List<Branch_Metric__c> aggregated = RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+                // Sort DESC for window matching (latest first)
+                aggregated.sort(new SnapshotDateComparatorDesc());
+                return pickOnePerWindow(aggregated, windows);
+            }
+
+            // Branch mode: existing logic
             List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRangeDesc(
-                branchName,
-                overallStart,
-                overallEnd
+                branchName, overallStart, overallEnd
             );
-
-            for (List<Date> window : windows) {
-                Date windowStart = window[0];
-                Date windowEnd = window[1];
-                for (Branch_Metric__c rec : allRecords) {
-                    if (rec.Snapshot_Date__c >= windowStart && rec.Snapshot_Date__c <= windowEnd) {
-                        branchMetricRecords.add(rec);
-                        break;
-                    }
-                }
-            }
-
-            branchMetricRecords.sort(new SnapshotDateComparator());
-
-            if (branchMetricRecords.size() > 3) {
-                branchMetricRecords = new List<Branch_Metric__c>{
-                    branchMetricRecords[branchMetricRecords.size() - 3],
-                    branchMetricRecords[branchMetricRecords.size() - 2],
-                    branchMetricRecords[branchMetricRecords.size() - 1]
-                };
-            }
-
-            return branchMetricRecords;
+            return pickOnePerWindow(allRecords, windows);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch metric records: ' + e.getMessage());
         }
     }
 
-    private class SnapshotDateComparator implements Comparator<Branch_Metric__c> {
-        /**
-         * @description Compare two Branch_Metric__c records by snapshot date ascending.
-         * @param a First record
-         * @param b Second record
-         * @return -1, 0, or 1
-         */
-        public Integer compare(Branch_Metric__c a, Branch_Metric__c b) {
-            if (a.Snapshot_Date__c == b.Snapshot_Date__c) {
-                return 0;
+    /**
+     * @description Picks the latest record per period window, returns sorted ASC, max 3 records.
+     */
+    private static List<Branch_Metric__c> pickOnePerWindow(
+        List<Branch_Metric__c> descRecords,
+        List<List<Date>> windows
+    ) {
+        List<Branch_Metric__c> result = new List<Branch_Metric__c>();
+        for (List<Date> window : windows) {
+            Date windowStart = window[0];
+            Date windowEnd = window[1];
+            for (Branch_Metric__c rec : descRecords) {
+                if (rec.Snapshot_Date__c >= windowStart && rec.Snapshot_Date__c <= windowEnd) {
+                    result.add(rec);
+                    break;
+                }
             }
+        }
+        result.sort(new SnapshotDateComparator());
+        if (result.size() > 3) {
+            result = new List<Branch_Metric__c>{
+                result[result.size() - 3],
+                result[result.size() - 2],
+                result[result.size() - 1]
+            };
+        }
+        return result;
+    }
+
+    private class SnapshotDateComparator implements Comparator<Branch_Metric__c> {
+        public Integer compare(Branch_Metric__c a, Branch_Metric__c b) {
+            if (a.Snapshot_Date__c == b.Snapshot_Date__c) return 0;
             return (a.Snapshot_Date__c < b.Snapshot_Date__c) ? -1 : 1;
         }
     }
 
+    private class SnapshotDateComparatorDesc implements Comparator<Branch_Metric__c> {
+        public Integer compare(Branch_Metric__c a, Branch_Metric__c b) {
+            if (a.Snapshot_Date__c == b.Snapshot_Date__c) return 0;
+            return (a.Snapshot_Date__c > b.Snapshot_Date__c) ? -1 : 1;
+        }
+    }
+
     /**
-     * @description Get live policy metrics directly from VRNA__Policy__c for the Agency Highlights section.
-     * Returns counts and breakdowns computed at query time (no caching).
-     * @param branchName Branch to filter by (matches VRNA__Branch__c)
-     * @param periodType Type of period (Monthly, Quarterly, Yearly)
-     * @param periodValue Value of the period
-     * @return Map of metric keys to values
+     * @description Get live policy metrics from VRNA__Policy__c for the Agency Highlights section.
+     * Supports both branch-level and agency-level filtering.
      */
     @AuraEnabled(cacheable=false)
     public static Map<String, Object> getLivePolicyMetrics(
         String branchName,
+        String agencyName,
         String periodType,
         String periodValue
     ) {
         try {
             Map<String, Object> result = new Map<String, Object>();
-            // UNUSED — periodType/periodValue/dateRange not passed to any query (queries filter by branchName only)
-            // List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
-            // Date startDate = dateRange[0];
-            // Date endDate = dateRange[1];
+            String bn = isAgencyMode(branchName, agencyName) ? null : branchName;
+            String an = isAgencyMode(branchName, agencyName) ? agencyName : null;
 
             result.put('newPoliciesCount', sumAggregateCount(
-                RI_AgencyPulseReportQueryService.getNewPolicies(branchName), 'NewPolicies'
+                RI_AgencyPulseReportQueryService.getNewPolicies(bn, an), 'NewPolicies'
             ));
             result.put('lostPoliciesCount', sumAggregateCount(
-                RI_AgencyPulseReportQueryService.getLostPolicies(branchName), 'LostPolicies'
+                RI_AgencyPulseReportQueryService.getLostPolicies(bn, an), 'LostPolicies'
             ));
 
-            buildActivePoliciesMetrics(result, branchName);
-            result.put('lobBreakdown', buildBreakdown(
-                RI_AgencyPulseReportQueryService.getLobBreakdown(branchName), 'lob', 'LineofBusiness'
-            ));
-            result.put('carrierBreakdown', buildBreakdown(
-                RI_AgencyPulseReportQueryService.getCarrierBreakdown(branchName), 'carrier', 'BillingCarrier'
-            ));
+            buildActivePoliciesMetrics(result, bn, an);
+
+            List<Map<String, Object>> lobBreakdown = buildBreakdown(
+                RI_AgencyPulseReportQueryService.getLobBreakdown(bn, an), 'lob', 'LineofBusiness'
+            );
+            List<Map<String, Object>> carrierBreakdown = buildBreakdown(
+                RI_AgencyPulseReportQueryService.getCarrierBreakdown(bn, an), 'carrier', 'BillingCarrier'
+            );
+
+            // In agency mode, consolidate breakdowns across branches and take top 10
+            if (isAgencyMode(branchName, agencyName)) {
+                lobBreakdown = consolidateBreakdown(lobBreakdown, 'lob', 10);
+                carrierBreakdown = consolidateBreakdown(carrierBreakdown, 'carrier', 10);
+            }
+
+            result.put('lobBreakdown', lobBreakdown);
+            result.put('carrierBreakdown', carrierBreakdown);
 
             return result;
         } catch (Exception e) {
@@ -165,11 +206,11 @@ public with sharing class RI_AgencyPulseReportController {
         return total;
     }
 
-    private static void buildActivePoliciesMetrics(Map<String, Object> result, String branchName) {
+    private static void buildActivePoliciesMetrics(Map<String, Object> result, String branchName, String agencyName) {
         Integer totalActivePolicies = 0;
         Integer totalCustomers = 0;
         Decimal totalActivePremium = 0;
-        for (AggregateResult ar : RI_AgencyPulseReportQueryService.getActivePoliciesMetrics(branchName)) {
+        for (AggregateResult ar : RI_AgencyPulseReportQueryService.getActivePoliciesMetrics(branchName, agencyName)) {
             totalActivePolicies += ar.get('policyCount') != null ? (Integer) ar.get('policyCount') : 0;
             totalCustomers += ar.get('customerCount') != null ? (Integer) ar.get('customerCount') : 0;
             totalActivePremium += ar.get('totalPremium') != null ? (Decimal) ar.get('totalPremium') : 0;
@@ -195,8 +236,6 @@ public with sharing class RI_AgencyPulseReportController {
 
     /**
      * @description Builds a top-10-per-branch breakdown from an AggregateResult list.
-     * @param dimensionKey Output map key for the dimension value (e.g. 'lob', 'carrier')
-     * @param aliasKey     AggregateResult alias holding the dimension value
      */
     private static List<Map<String, Object>> buildBreakdown(
         List<AggregateResult> results,
@@ -221,16 +260,64 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get Branch_Metric__c trend data for a branch over multiple months.
-     * @param branchName Branch name to filter by (optional)
-     * @param monthsBack Number of months to look back (default 12)
-     * @return List of Branch_Metric__c records ordered by snapshot date ascending
+     * @description Consolidates breakdown rows across branches by dimension, sums premium,
+     * sorts DESC, and returns top N entries. Used for agency-level LOB/Carrier charts.
+     */
+    private static List<Map<String, Object>> consolidateBreakdown(
+        List<Map<String, Object>> breakdown,
+        String dimensionKey,
+        Integer topN
+    ) {
+        Map<String, Decimal> premiumByDimension = new Map<String, Decimal>();
+        for (Map<String, Object> row : breakdown) {
+            String dim = (String) row.get(dimensionKey);
+            if (dim == null) continue;
+            Decimal existing = premiumByDimension.containsKey(dim) ? premiumByDimension.get(dim) : 0;
+            Decimal premium = row.get('premium') != null ? (Decimal) row.get('premium') : 0;
+            premiumByDimension.put(dim, existing + premium);
+        }
+
+        // Sort by premium descending
+        List<Map<String, Object>> consolidated = new List<Map<String, Object>>();
+        for (String dim : premiumByDimension.keySet()) {
+            consolidated.add(new Map<String, Object>{
+                dimensionKey => dim,
+                'premium' => premiumByDimension.get(dim),
+                'branch' => 'All Branches'
+            });
+        }
+        consolidated.sort(new BreakdownPremiumComparator());
+
+        // Take top N
+        List<Map<String, Object>> topResults = new List<Map<String, Object>>();
+        for (Integer i = 0; i < Math.min(topN, consolidated.size()); i++) {
+            topResults.add(consolidated[i]);
+        }
+        return topResults;
+    }
+
+    private class BreakdownPremiumComparator implements Comparator<Map<String, Object>> {
+        public Integer compare(Map<String, Object> a, Map<String, Object> b) {
+            Decimal pa = a.get('premium') != null ? (Decimal) a.get('premium') : 0;
+            Decimal pb = b.get('premium') != null ? (Decimal) b.get('premium') : 0;
+            if (pa == pb) return 0;
+            return pa > pb ? -1 : 1;
+        }
+    }
+
+    /**
+     * @description Get Branch_Metric__c trend data over multiple months.
+     * When agencyName is provided, aggregates across all branches.
      */
     @AuraEnabled(cacheable=true)
-    public static List<Branch_Metric__c> getTrendData(String branchName, Integer monthsBack) {
+    public static List<Branch_Metric__c> getTrendData(String branchName, String agencyName, Integer monthsBack) {
         try {
             Integer months = (monthsBack == null || monthsBack <= 0) ? 12 : monthsBack;
             Date startDate = Date.today().addMonths(-months);
+            if (isAgencyMode(branchName, agencyName)) {
+                List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getTrendDataByAgency(agencyName, startDate);
+                return RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+            }
             return RI_AgencyPulseReportBranchQueryService.getTrendData(branchName, startDate);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching trend data: ' + e.getMessage());
@@ -238,14 +325,17 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get the most recent Branch_Metric__c record for a branch (no period filter).
-     * Used for Peer Benchmarks which always show the latest available snapshot.
-     * @param branchName Branch name to filter by (optional)
-     * @return Most recent Branch_Metric__c record or null if not found
+     * @description Get the most recent Branch_Metric__c record (no period filter).
+     * When agencyName is provided, aggregates across all branches for the latest date.
      */
     @AuraEnabled(cacheable=true)
-    public static Branch_Metric__c getLatestBranchMetric(String branchName) {
+    public static Branch_Metric__c getLatestBranchMetric(String branchName, String agencyName) {
         try {
+            if (isAgencyMode(branchName, agencyName)) {
+                List<Branch_Metric__c> records = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsByAgency(agencyName);
+                if (records.isEmpty()) return null;
+                return RI_AgencyPulseReportAggregationService.aggregateSingle(records);
+            }
             List<Branch_Metric__c> records = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric(branchName);
             return records.isEmpty() ? null : records[0];
         } catch (Exception e) {
@@ -255,10 +345,6 @@ public with sharing class RI_AgencyPulseReportController {
 
     /**
      * @description Get org-wide benchmark values derived from live VRNA__Policy__c records.
-     * Returns Policies Per Customer, Premium Per Customer, and Personal/Commercial split
-     * across all branches — used as comparison benchmarks in the Peer Benchmarks section.
-     * Cached because org-wide figures are stable within a session.
-     * @return Map with keys: policiesPerCustomer, premiumPerCustomer, personalPct, commercialPct
      */
     @AuraEnabled(cacheable=false)
     public static Map<String, Object> getOrgWideBenchmarks() {
@@ -315,4 +401,10 @@ public with sharing class RI_AgencyPulseReportController {
         }
     }
 
+    /**
+     * @description Determines if the request is for agency-level aggregation.
+     */
+    private static Boolean isAgencyMode(String branchName, String agencyName) {
+        return String.isNotBlank(agencyName) && String.isBlank(branchName);
+    }
 }
