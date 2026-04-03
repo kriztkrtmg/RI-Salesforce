@@ -1013,13 +1013,49 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         }
     }
 
-    handleSaveAndExit() {
+    async handleSaveAndExit() {
         if (this.isLoading) return;
-        this.handleSaveAndContinue().then((saved) => {
-            if (saved) {
-                this.dispatchEvent(new CustomEvent('saveandexit'));
-            }
-        });
+
+        if (!this.policy || !this.policy.Id) {
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+            return;
+        }
+
+        this.isLoading = true;
+
+        try {
+            const fields = {
+                Id: this.policy.Id,
+                VRNA__Policy_Type__c: this.policyFormData.policyCoverageType || null,
+                VRNA__Issuing_Carrier__c: this.policyFormData.carrier || null,
+                VRNA__Effective_Date__c: this.policyFormData.effectiveDate || null,
+                VRNA__Expiration_Date__c: this.policyFormData.expirationDate || null,
+                Date_Bound__c: this.policyFormData.policyBoundDate || null,
+                VRNA__Policy_Number__c: this.policyFormData.policyNumber || null,
+                VRNA__Initial_Premium_Amount__c: this.billingFormData.initialPremiumAmount || null,
+                VRNA__Billing_Type__c: this.billingFormData.billingType || null,
+                VRNA__Billing_Frequency__c: this.billingFormData.billingFrequency || null,
+                Payment_Type__c: this.billingFormData.paymentMethod || null,
+                Pay_Mode__c: this.billingFormData.payMode || null,
+                Initial_Amount_Collected__c: this.billingFormData.initialAmountCollected || null,
+                VRNA__Policy_Issuing_State_picklist__c: this.riskState || null,
+                Billed_Via_Broker__c: this.billingFormData.billedViaBroker,
+                Post_Bind_Inspection_Required__c: this.billingFormData.postBindInspectionRequired ? 'Yes' : 'No',
+                VRNA__Agency_Code__c: this.billingFormData.agencyCode || null,
+                UW_Contact__c: this.selectedUWContact?.id || this.billingFormData.uwContactId || null,
+                VRNA__Billing_Company__c: this.billingFormData.billingCompanyId || null,
+                [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.billingFormData.detailedOperationsDescription || null
+            };
+
+            await updateRecord({ fields });
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+        } catch (error) {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                detail: { title: 'Error', message: 'Failed to save: ' + this.extractErrorMessage(error) }
+            }));
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     handleBackClick() {
