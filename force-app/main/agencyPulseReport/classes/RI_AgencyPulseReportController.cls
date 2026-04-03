@@ -263,6 +263,7 @@ public with sharing class RI_AgencyPulseReportController {
      * @description Consolidates breakdown rows across branches by dimension, sums premium,
      * sorts DESC, and returns top N entries. Used for agency-level LOB/Carrier charts.
      */
+    @TestVisible
     private static List<Map<String, Object>> consolidateBreakdown(
         List<Map<String, Object>> breakdown,
         String dimensionKey,
