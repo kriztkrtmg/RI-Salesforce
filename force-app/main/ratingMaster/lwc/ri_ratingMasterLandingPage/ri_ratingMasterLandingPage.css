@@ -1076,11 +1076,15 @@
 
 /* ── Quotes Results ── */
 
+.quotes-view {
+    padding: 0;
+}
+
 .quotes-header-row {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: 20px 24px 12px;
+    padding: 0 0 16px;
 }
 
 .quotes-title {
@@ -1097,25 +1101,50 @@
 
 .btn-add-quote {
     width: 32px;
+    min-width: 32px;
     height: 32px;
-    border-radius: 50%;
-    border: 1.5px solid #cbd5e1;
-    background: #fff;
-    font-size: 18px;
-    color: #475569;
+    border-radius: 9999px;
+    border: 1px solid #5C5C5C;
+    background: #FFFFFF;
+    font-size: 16px;
+    color: #232A40;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+}
+
+.btn-add-quote:hover {
+    background: #f1f5f9;
+}
+
+.quotes-policy-card {
+    background: #FFFFFF;
+    box-shadow: 0px 8px 16px rgba(236, 236, 236, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
 }
 
 .quotes-policy-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 24px;
-    background: #f1faf5;
-    border-top: 1px solid #e2e8f0;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+.quotes-policy-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quotes-policy-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .quotes-policy-name {
@@ -1278,4 +1307,91 @@
     font-size: 13px;
     border-radius: 6px;
     margin: 12px 24px;
+}
+
+/* ── Quotes Footer ── */
+
+.bottom-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px 40px;
+    background: #FFFFFF;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    position: fixed;
+    bottom: 2.4rem;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    border-top: 1px solid #E8EBF0;
+}
+
+.nav-content-wrapper {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.back-button,
+.save-exit-button,
+.continue-button {
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    height: 40px;
+    padding: 0 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    outline: none;
+    border: none;
+    white-space: nowrap;
+}
+
+.back-button {
+    background-color: #e6e9f0;
+    color: #232a40;
+    min-width: 120px;
+}
+
+.back-button:hover {
+    background-color: #d8dce5;
+}
+
+.save-exit-button {
+    background-color: #e6e9f0;
+    color: #232a40;
+}
+
+.save-exit-button:hover {
+    background-color: #d8dce5;
+}
+
+.continue-button {
+    background-color: #232a40;
+    color: #ffffff;
+}
+
+.continue-button:hover {
+    background-color: #1a1f30;
+}
+
+.quotes-selected-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
 }
