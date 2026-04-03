@@ -8,7 +8,10 @@
         <!-- Loading Spinner -->
         <template if:true={loading}>
             <div class="loading-container">
-                <lightning-spinner alternative-text="Loading policies" size="medium"></lightning-spinner>
+                <lightning-spinner
+                    alternative-text="Loading policies"
+                    size="medium"
+                ></lightning-spinner>
             </div>
         </template>
 
@@ -21,103 +24,334 @@
                         <div class="table-content" style={tableContentStyle}>
                             <!-- Table Header -->
                             <div class="table-header-row">
-                                <div class={policyNameHeaderClass} style={policyNameColumnStyle} data-column="policyName" onclick={handleSort}>
+                                <div
+                                    class={policyNameHeaderClass}
+                                    style={policyNameColumnStyle}
+                                    data-column="policyName"
+                                    onclick={handleSort}
+                                >
                                     <span class="header-label">Policy / Account Name</span>
                                     <template lwc:if={showPolicyNameSortIcon}>
-                                        <span class="sort-icon-container" data-direction={policyNameSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={policyNameSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="policyName" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
-                                </div> 
-                                <div class={statusHeaderClass} style={statusColumnStyle} data-column="status" onclick={handleSort}>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="policyName"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
+                                </div>
+                                <div
+                                    class={statusHeaderClass}
+                                    style={statusColumnStyle}
+                                    data-column="status"
+                                    onclick={handleSort}
+                                >
                                     <span class="header-label">Status</span>
                                     <template lwc:if={showStatusSortIcon}>
-                                        <span class="sort-icon-container" data-direction={statusSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={statusSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="status" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="status"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
                                 </div>
-                                <div class={addedDateHeaderClass} style={addedDateColumnStyle} data-column="addedDate" onclick={handleSort}>
+                                <div
+                                    class={addedDateHeaderClass}
+                                    style={addedDateColumnStyle}
+                                    data-column="addedDate"
+                                    onclick={handleSort}
+                                >
                                     <span class="header-label">Added Date / Source</span>
                                     <template lwc:if={showAddedDateSortIcon}>
-                                        <span class="sort-icon-container" data-direction={addedDateSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={addedDateSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="addedDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="addedDate"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
                                 </div>
-                                <div class={premiumHeaderClass} style={targetPremiumColumnStyle} data-column="targetPremium" onclick={handleSort}>
+                                <div
+                                    class={premiumHeaderClass}
+                                    style={targetPremiumColumnStyle}
+                                    data-column="targetPremium"
+                                    onclick={handleSort}
+                                >
                                     <span class="header-label">Target Premium</span>
                                     <template lwc:if={showPremiumSortIcon}>
-                                        <span class="sort-icon-container" data-direction={premiumSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={premiumSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="targetPremium" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="targetPremium"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
                                 </div>
-                                <div class={effectiveDateHeaderClass} style={effectiveDateColumnStyle} data-column="effectiveDate" onclick={handleSort}>
+                                <div
+                                    class={effectiveDateHeaderClass}
+                                    style={effectiveDateColumnStyle}
+                                    data-column="effectiveDate"
+                                    onclick={handleSort}
+                                >
                                     <span class="header-label">Effective Date</span>
                                     <template lwc:if={showEffectiveDateSortIcon}>
-                                        <span class="sort-icon-container" data-direction={effectiveDateSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={effectiveDateSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="effectiveDate" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="effectiveDate"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
                                 </div>
-                                <div class={producerHeaderClass} style={producerColumnStyle} data-column="producer" onclick={handleSort}>
-                                    <span class="header-label">Producer / AM</span>
+                                <div
+                                    class={producerHeaderClass}
+                                    style={producerColumnStyle}
+                                    data-column="producer"
+                                    onclick={handleSort}
+                                >
+                                    <span class="header-label">Producer / Sub-Producer</span>
                                     <template lwc:if={showProducerSortIcon}>
-                                        <span class="sort-icon-container" data-direction={producerSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={producerSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="producer" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="producer"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
                                 </div>
-                                <div class={followUpHeaderClass} style={followUpColumnStyle} data-column="followUpDate" onclick={handleSort}>
+                                <div
+                                    class={followUpHeaderClass}
+                                    style={followUpColumnStyle}
+                                    data-column="followUpDate"
+                                    onclick={handleSort}
+                                >
                                     <span class="header-label">Follow-up Date / Reason</span>
                                     <template lwc:if={showFollowUpSortIcon}>
-                                        <span class="sort-icon-container" data-direction={followUpSortDirection}>
-                                            <svg class="sort-arrow sort-arrow-up" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/>
+                                        <span
+                                            class="sort-icon-container"
+                                            data-direction={followUpSortDirection}
+                                        >
+                                            <svg
+                                                class="sort-arrow sort-arrow-up"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 0.5L7.5 4.5H0.5L4 0.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
-                                            <svg class="sort-arrow sort-arrow-down" width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/>
+                                            <svg
+                                                class="sort-arrow sort-arrow-down"
+                                                width="8"
+                                                height="5"
+                                                viewBox="0 0 8 5"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <path
+                                                    d="M4 4.5L0.5 0.5H7.5L4 4.5Z"
+                                                    fill="currentColor"
+                                                />
                                             </svg>
                                         </span>
                                     </template>
-                                    <div class="resize-handle" data-column="followUp" onmousedown={handleResizeStart} ontouchstart={handleResizeStart}></div>
+                                    <div
+                                        class="resize-handle"
+                                        data-column="followUp"
+                                        onmousedown={handleResizeStart}
+                                        ontouchstart={handleResizeStart}
+                                    ></div>
                                 </div>
                                 <div class="header-cell actions-cell" style={actionsColumnStyle}>
                                     <span class="header-label">Quick Actions</span>
@@ -128,90 +362,200 @@
                                 <!-- Table Body -->
                                 <template for:each={formattedPolicies} for:item="policy">
                                     <div class="table-data-row" key={policy.Id}>
-                                        <div class="data-cell checkbox-cell" style={policyNameColumnStyle}>
+                                        <div
+                                            class="data-cell checkbox-cell"
+                                            style={policyNameColumnStyle}
+                                        >
                                             <div class="policy-account-info">
                                                 <div class="policy-name-row">
-                                                    <a href={policy.policyLink} class="policy-link" target="_blank">{policy.displayPolicyName}</a>
+                                                    <a
+                                                        href={policy.policyLink}
+                                                        class="policy-link"
+                                                        target="_blank"
+                                                    >
+                                                        {policy.displayPolicyName}
+                                                    </a>
                                                     <template if:true={policy.hasIdentifierTag}>
-                                                        <div class="identifier-tag-badge" data-tag={policy.displayIdentifierTag}>
-                                                            <span class="identifier-tag-label" data-tag={policy.displayIdentifierTag}>{policy.displayIdentifierTag}</span>
+                                                        <div
+                                                            class="identifier-tag-badge"
+                                                            data-tag={policy.displayIdentifierTag}
+                                                        >
+                                                            <span
+                                                                class="identifier-tag-label"
+                                                                data-tag={policy.displayIdentifierTag}
+                                                            >
+                                                                {policy.displayIdentifierTag}
+                                                            </span>
                                                         </div>
                                                     </template>
                                                 </div>
-                                                <a href={policy.accountLink} class="account-link" target="_blank">{policy.displayAccountName}</a>
+                                                <a
+                                                    href={policy.accountLink}
+                                                    class="account-link"
+                                                    target="_blank"
+                                                >
+                                                    {policy.displayAccountName}
+                                                </a>
                                             </div>
                                         </div>
 
                                         <!-- Status Badge -->
-                                        <div class="data-cell status-cell" style={statusColumnStyle}>
+                                        <div
+                                            class="data-cell status-cell"
+                                            style={statusColumnStyle}
+                                        >
                                             <div class="stage-wrapper">
-                                                <div class="stage-badge" data-status={policy.displayStatus} title={policy.displayStatus}>
-                                                    <span class="stage-label" data-status={policy.displayStatus} title={policy.displayStatus}>{policy.displayStatus}</span>
+                                                <div
+                                                    class="stage-badge"
+                                                    data-status={policy.displayStatus}
+                                                    title={policy.displayStatus}
+                                                >
+                                                    <span
+                                                        class="stage-label"
+                                                        data-status={policy.displayStatus}
+                                                        title={policy.displayStatus}
+                                                    >
+                                                        {policy.displayStatus}
+                                                    </span>
                                                 </div>
                                                 <template if:true={policy.hasDaysInStage}>
-                                                    <div class="status-days" data-status={policy.displayStatus}>
-                                                        <span data-status={policy.displayStatus}>{policy.daysText}</span>
+                                                    <div
+                                                        class="status-days"
+                                                        data-status={policy.displayStatus}
+                                                    >
+                                                        <span data-status={policy.displayStatus}>
+                                                            {policy.daysText}
+                                                        </span>
                                                     </div>
                                                 </template>
                                             </div>
                                         </div>
 
                                         <!-- Added Date / Source (Combined) -->
-                                        <div class="data-cell added-date-source-cell" style={addedDateColumnStyle}>
+                                        <div
+                                            class="data-cell added-date-source-cell"
+                                            style={addedDateColumnStyle}
+                                        >
                                             <div class="date-source-info">
-                                                <div class="date-text">{policy.displayAddedDate}</div>
-                                                <div class="source-text">{policy.displaySource}</div>
+                                                <div class="date-text">
+                                                    {policy.displayAddedDate}
+                                                </div>
+                                                <div class="source-text">
+                                                    {policy.displaySource}
+                                                </div>
                                             </div>
                                         </div>
 
                                         <!-- Target Premium -->
-                                        <div class="data-cell premium-cell" style={targetPremiumColumnStyle}>
-                                            <span class="premium-amount">{policy.formattedPremium}</span>
+                                        <div
+                                            class="data-cell premium-cell"
+                                            style={targetPremiumColumnStyle}
+                                        >
+                                            <span class="premium-amount">
+                                                {policy.formattedPremium}
+                                            </span>
                                         </div>
 
                                         <!-- Effective Date -->
-                                        <div class="data-cell effective-date-cell" style={effectiveDateColumnStyle}>
-                                            <span class="date-text">{policy.displayEffectiveDate}</span>
+                                        <div
+                                            class="data-cell effective-date-cell"
+                                            style={effectiveDateColumnStyle}
+                                        >
+                                            <span class="date-text">
+                                                {policy.displayEffectiveDate}
+                                            </span>
                                         </div>
 
-                                        <!-- Producer/AM (Combined) -->
-                                        <div class="data-cell producer-cell" style={producerColumnStyle}>
+                                        <!-- Producer/Sub-Producer (Combined) -->
+                                        <div
+                                            class="data-cell producer-cell"
+                                            style={producerColumnStyle}
+                                        >
                                             <div class="producer-info">
-                                                <div class="producer-name" title={policy.displayPrimaryProducer}>
+                                                <div
+                                                    class="producer-name"
+                                                    title={policy.displayPrimaryProducer}
+                                                >
                                                     <template if:true={policy.producerLink}>
-                                                        <a href={policy.producerLink} class="producer-link" target="_blank" rel="noopener noreferrer">{policy.displayPrimaryProducer}</a>
+                                                        <a
+                                                            href={policy.producerLink}
+                                                            class="producer-link"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            {policy.displayPrimaryProducer}
+                                                        </a>
                                                     </template>
                                                     <template if:false={policy.producerLink}>
                                                         <span>{policy.displayPrimaryProducer}</span>
                                                     </template>
                                                 </div>
-                                                <div class="am-name" title={policy.displayAccountManager}>
-                                                    <template if:true={policy.accountManagerLink}>
-                                                        <a href={policy.accountManagerLink} class="am-link" target="_blank" rel="noopener noreferrer">{policy.displayAccountManager}</a>
+                                                <div
+                                                    class="am-name"
+                                                    title={policy.displaySubProducer}
+                                                >
+                                                    <template if:true={policy.subProducerLink}>
+                                                        <a
+                                                            href={policy.subProducerLink}
+                                                            class="am-link"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            {policy.displaySubProducer}
+                                                        </a>
                                                     </template>
-                                                    <template if:false={policy.accountManagerLink}>
-                                                        <span>{policy.displayAccountManager}</span>
+                                                    <template if:false={policy.subProducerLink}>
+                                                        <span>{policy.displaySubProducer}</span>
                                                     </template>
                                                 </div>
                                             </div>
                                         </div>
 
                                         <!-- Follow-up Date / Reason -->
-                                        <div class="data-cell followup-cell" style={followUpColumnStyle}>
+                                        <div
+                                            class="data-cell followup-cell"
+                                            style={followUpColumnStyle}
+                                        >
                                             <div class="followup-info">
-                                                <div class="followup-date" title={policy.displayFollowUpDate}>{policy.displayFollowUpDate}</div>
-                                                <div class="followup-reason" title={policy.displayFollowUpReason}>{policy.displayFollowUpReason}</div>
+                                                <div
+                                                    class="followup-date"
+                                                    title={policy.displayFollowUpDate}
+                                                >
+                                                    {policy.displayFollowUpDate}
+                                                </div>
+                                                <div
+                                                    class="followup-reason"
+                                                    title={policy.displayFollowUpReason}
+                                                >
+                                                    {policy.displayFollowUpReason}
+                                                </div>
                                             </div>
                                         </div>
 
                                         <!-- Quick Actions -->
-                                        <div class="data-cell actions-cell" style={actionsColumnStyle}>
+                                        <div
+                                            class="data-cell actions-cell"
+                                            style={actionsColumnStyle}
+                                        >
                                             <button
                                                 class="actions-button"
                                                 data-id={policy.Id}
-                                                onclick={handleFollowUp}>
-                                                <svg width="12" height="12" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg" class="action-icon">
-                                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M5.09422 0.47885L4.70191 0.0865392C4.58653 -0.0288464 4.42499 -0.0288464 4.30961 0.0865392L1.86346 2.50964L0.871152 1.5404C0.755768 1.42501 0.59423 1.42501 0.478845 1.5404L0.0865383 1.93271C-0.0288461 2.0481 -0.0288461 2.20964 0.0865383 2.32502L1.44807 3.68657C1.56346 3.80196 1.70192 3.84811 1.84038 3.84811C1.97884 3.84811 2.1173 3.80196 2.23269 3.68657L5.09422 0.871162C5.18653 0.778853 5.18653 0.594236 5.09422 0.47885V0.47885ZM10.725 3.10884H5.90198C5.69429 3.10884 5.53275 2.9473 5.53275 2.73961V2.00114C5.53275 1.79345 5.69429 1.63191 5.90198 1.63191H10.725C10.9327 1.63191 11.0943 1.79345 11.0943 2.00114V2.73961C11.0943 2.9473 10.9327 3.10884 10.725 3.10884ZM10.7249 6.40943H4.79416C4.58646 6.40943 4.42493 6.24789 4.42493 6.0402V5.30173C4.42493 5.09403 4.58646 4.93249 4.79416 4.93249H10.7249C10.9326 4.93249 11.0941 5.09403 11.0941 5.30173V6.0402C11.0941 6.24789 10.9326 6.40943 10.7249 6.40943ZM2.55569 6.40943H1.81723C1.60954 6.40943 1.448 6.24789 1.448 6.0402V5.30173C1.448 5.09403 1.60954 4.93249 1.81723 4.93249H2.55569C2.76338 4.93249 2.92492 5.09403 2.92492 5.30173V6.0402C2.94799 6.24789 2.76338 6.40943 2.55569 6.40943ZM2.55569 9.70972H1.81723C1.60954 9.70972 1.448 9.54818 1.448 9.34049V8.60202C1.448 8.39433 1.60954 8.23279 1.81723 8.23279H2.55569C2.76338 8.23279 2.92492 8.39433 2.92492 8.60202V9.34049C2.94799 9.54818 2.76338 9.70972 2.55569 9.70972ZM10.7249 9.70972H4.79416C4.58646 9.70972 4.42493 9.54818 4.42493 9.34049V8.60202C4.42493 8.39433 4.58646 8.23279 4.79416 8.23279H10.7249C10.9326 8.23279 11.0941 8.39433 11.0941 8.60202V9.34049C11.0941 9.54818 10.9326 9.70972 10.7249 9.70972Z" fill="#232A40"/>
+                                                onclick={handleFollowUp}
+                                            >
+                                                <svg
+                                                    width="12"
+                                                    height="12"
+                                                    viewBox="0 0 12 10"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    class="action-icon"
+                                                >
+                                                    <path
+                                                        fill-rule="evenodd"
+                                                        clip-rule="evenodd"
+                                                        d="M5.09422 0.47885L4.70191 0.0865392C4.58653 -0.0288464 4.42499 -0.0288464 4.30961 0.0865392L1.86346 2.50964L0.871152 1.5404C0.755768 1.42501 0.59423 1.42501 0.478845 1.5404L0.0865383 1.93271C-0.0288461 2.0481 -0.0288461 2.20964 0.0865383 2.32502L1.44807 3.68657C1.56346 3.80196 1.70192 3.84811 1.84038 3.84811C1.97884 3.84811 2.1173 3.80196 2.23269 3.68657L5.09422 0.871162C5.18653 0.778853 5.18653 0.594236 5.09422 0.47885V0.47885ZM10.725 3.10884H5.90198C5.69429 3.10884 5.53275 2.9473 5.53275 2.73961V2.00114C5.53275 1.79345 5.69429 1.63191 5.90198 1.63191H10.725C10.9327 1.63191 11.0943 1.79345 11.0943 2.00114V2.73961C11.0943 2.9473 10.9327 3.10884 10.725 3.10884ZM10.7249 6.40943H4.79416C4.58646 6.40943 4.42493 6.24789 4.42493 6.0402V5.30173C4.42493 5.09403 4.58646 4.93249 4.79416 4.93249H10.7249C10.9326 4.93249 11.0941 5.09403 11.0941 5.30173V6.0402C11.0941 6.24789 10.9326 6.40943 10.7249 6.40943ZM2.55569 6.40943H1.81723C1.60954 6.40943 1.448 6.24789 1.448 6.0402V5.30173C1.448 5.09403 1.60954 4.93249 1.81723 4.93249H2.55569C2.76338 4.93249 2.92492 5.09403 2.92492 5.30173V6.0402C2.94799 6.24789 2.76338 6.40943 2.55569 6.40943ZM2.55569 9.70972H1.81723C1.60954 9.70972 1.448 9.54818 1.448 9.34049V8.60202C1.448 8.39433 1.60954 8.23279 1.81723 8.23279H2.55569C2.76338 8.23279 2.92492 8.39433 2.92492 8.60202V9.34049C2.94799 9.54818 2.76338 9.70972 2.55569 9.70972ZM10.7249 9.70972H4.79416C4.58646 9.70972 4.42493 9.54818 4.42493 9.34049V8.60202C4.42493 8.39433 4.58646 8.23279 4.79416 8.23279H10.7249C10.9326 8.23279 11.0941 8.39433 11.0941 8.60202V9.34049C11.0941 9.54818 10.9326 9.70972 10.7249 9.70972Z"
+                                                        fill="#232A40"
+                                                    />
                                                 </svg>
                                                 <span>Actions</span>
                                             </button>
@@ -224,24 +568,26 @@
                     <!-- Pagination -->
                     <div class="pagination-container">
                         <div class="pagination-left">
-                            <span class="showing-text">Showing {startRecord} to {endRecord} of {totalCount}</span>
+                            <span class="showing-text">
+                                Showing {startRecord} to {endRecord} of {totalCount}
+                            </span>
                         </div>
                         <div class="pagination-right">
-                            <button 
+                            <button
                                 class="pagination-button pagination-button-previous"
                                 onclick={handlePreviousPage}
-                                disabled={disablePrevious}>
+                                disabled={disablePrevious}
+                            >
                                 <span class="pagination-label">Previous</span>
                             </button>
-                            <button 
-                                class="pagination-button pagination-button-info"
-                                disabled>
+                            <button class="pagination-button pagination-button-info" disabled>
                                 <span class="pagination-label">{pageNumber} of {totalPages}</span>
                             </button>
-                            <button 
+                            <button
                                 class="pagination-button pagination-button-next"
                                 onclick={handleNextPage}
-                                disabled={disableNext}>
+                                disabled={disableNext}
+                            >
                                 <span class="pagination-label">Next</span>
                             </button>
                         </div>
@@ -261,10 +607,9 @@
                     policy-id={policyIdForDrawer}
                     pipeline-context="new_business"
                     onclose={handleCloseDrawer}
-                    onfollowupupdated={handleFollowUpUpdated}>
-                </c-ri-_superseded-policy-drawer>
+                    onfollowupupdated={handleFollowUpUpdated}
+                ></c-ri-_superseded-policy-drawer>
             </template>
         </template>
     </div>
 </template>
-

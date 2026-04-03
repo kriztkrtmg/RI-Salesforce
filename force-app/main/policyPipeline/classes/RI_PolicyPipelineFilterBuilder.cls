@@ -40,6 +40,9 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add CSR filter condition
         addLookupCondition(extractCsrIds(params.csrFilter), 'Customer_Service_Representative__c', conditions);
 
+        //Add sub-producer filter condition
+        addLookupCondition(extractSubProducerIds(params.subProducerFilter), 'VRNA__Sub_Producer__c', conditions);
+
         //Add LOB filter condition
         addPicklistCondition(params.lobFilter, 'VRNA__Policy_Type__c', conditions);
 
@@ -51,6 +54,9 @@ public class RI_PolicyPipelineFilterBuilder {
 
         //Add referral partner filter condition
         addLookupCondition(extractPartnerIds(params.referralPartnerFilter), 'VRNA__Account__r.Partner__c', conditions);
+
+        //Add support type filter condition
+        addPicklistCondition(params.supportTypeFilter, 'Support_Type__c', conditions);
 
         //Add due bucket filter condition
         addDueBucketCondition(params.dueBucketFilter, conditions);
@@ -283,6 +289,24 @@ public class RI_PolicyPipelineFilterBuilder {
                 Logger.saveLog();
             }
         }
+    }
+
+    /**
+     * @description Extracts IDs from sub-producer filter DTOs
+     * @param subProducers List of sub-producer filters
+     * @return List<String> List of sub-producer IDs, or null if input is null/empty
+     */
+    private static List<String> extractSubProducerIds(
+        List<RI_PolicyPipelineExtractorDto.SubProducerFilter> subProducers
+    ) {
+        if (subProducers == null || subProducers.isEmpty()) {
+            return null;
+        }
+        List<String> ids = new List<String>();
+        for (RI_PolicyPipelineExtractorDto.SubProducerFilter sp : subProducers) {
+            ids.add(sp.id);
+        }
+        return ids;
     }
 
     /**
