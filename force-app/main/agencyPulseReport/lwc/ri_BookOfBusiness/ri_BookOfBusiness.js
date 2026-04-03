@@ -123,7 +123,7 @@ export default class RiBookOfBusiness extends LightningElement {
             benefitsPremium: record.Benefits_Premium__c || 0,
             newPolicies: record.New_Policies_Count__c || 0,
             expiringPolicies: record.Daily_Cancelled_Policies__c || 0,
-            renewedPolicies: record.Renew_Policies_Count__c || 0,
+            renewedPolicies: record.Daily_Renewed_Policies__c || 0,
             cancelledPolicies: record.Cancelled_Policies__c || 0,
             cancelledSavedPolicies: record.Daily_Rewritten_Policies__c || 0,
             rewrittenPolicies: record.Rewritten_Policies_Count__c || 0,
