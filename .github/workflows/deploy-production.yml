@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BITBUCKET_BRANCH: master
+  CI_BRANCH: master
 
 jobs:
   # =========================================================================

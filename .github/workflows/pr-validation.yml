@@ -22,9 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Compatibility aliases so existing pipeline scripts work without modification
-  BITBUCKET_PR_DESTINATION_BRANCH: ${{ github.base_ref }}
-  BITBUCKET_BRANCH: ${{ github.head_ref }}
+  CI_PR_BASE_BRANCH: ${{ github.base_ref }}
+  CI_BRANCH: ${{ github.head_ref }}
   DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
 
 jobs:

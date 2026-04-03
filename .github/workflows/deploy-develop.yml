@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BITBUCKET_BRANCH: master
+  CI_BRANCH: master
   DEPLOY_ALL_FILES_DEV: ${{ vars.DEPLOY_ALL_FILES_DEV }}
 
 jobs:

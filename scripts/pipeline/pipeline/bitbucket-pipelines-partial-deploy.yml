@@ -1,0 +1,288 @@
+image:
+    name: salesforce/cli:latest-full
+
+definitions:
+    scripts:
+        extract-server-key: &extract-server-key |
+            base64 -d <<< $SERVER_KEY > server.key
+            chmod 600 server.key
+
+    steps:
+pipelines:
+    pull-requests:
+        "**":
+            - step:
+                  name: Code Scanner
+                  script:
+                      - |
+                        set -e
+                        echo "🔍 Running Code Scanner..."
+                        chmod +x ./codeScanner.sh
+                        ./codeScanner.sh                        
+            - step:
+                  name: Generate Manifest for PR Changes
+                  script:
+                      - |
+                        set +e
+                        echo "📝 Generating manifest for PR..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Validate PR
+                  script:
+                      - |
+                        set -e
+                      - *extract-server-key
+                      - chmod +x ./validatePullRequest.sh
+                      - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+    branches:
+        release/qa-amardeep/*:
+            - step:
+                  name: Generate Manifest for QA (qastagea)
+                  script:
+                      - |
+                        set +e
+                        echo "📝 Generating manifest for QA (qastagea)..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Deploy to QA (qastagea)
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - *extract-server-key
+                      # JWT Authentication to QA Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to QA (qastagea) org..."
+                        sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_A --alias qastagea
+                      # Install required tools and pre-checks
+                      - |
+                        set -e
+                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh qastagea
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi
+                        export RUN_TESTS=false
+                      # Deploy components to QA org
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh qastagea $RUN_TESTS $DEPLOY_ALL_FILES_QA
+        release/qa-bijaya/*:
+            - step:
+                  name: Generate Manifest for QA (qastageb)
+                  script:
+                      - |
+                        set +e
+                        echo "📝 Generating manifest for QA (qastageb)..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Deploy to QA (qastageb)
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - *extract-server-key
+                      # JWT Authentication to QA Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to QA (qastageb) org..."
+                        sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_B --alias qastageb
+                      # Install required tools and pre-checks
+                      - |
+                        set -e
+                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh qastageb
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi
+                        export RUN_TESTS=false
+                      # Deploy components to QA org
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh qastageb $RUN_TESTS $DEPLOY_ALL_FILES_QA
+        release/qa-dipika/*:
+            - step:
+                  name: Generate Manifest for QA (qastaged)
+                  script:
+                      - |
+                        set +e
+                        echo "📝 Generating manifest for QA (qastaged)..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Deploy to QA (qastaged)
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - *extract-server-key
+                      # JWT Authentication to QA Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to QA (qastaged) org..."
+                        sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_D --alias qastaged
+                      # Install required tools and pre-checks
+                      - |
+                        set -e
+                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh qastaged
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi
+                        export RUN_TESTS=false
+                      # Deploy components to QA org
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh qastaged $RUN_TESTS $DEPLOY_ALL_FILES_QA
+        release/qa-monika/*:
+            - step:
+                  name: Generate Manifest for QA (qastagem)
+                  script:
+                      - |
+                        set +e
+                        echo "📝 Generating manifest for QA (qastagem)..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Deploy to QA (qastagem)
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - *extract-server-key
+                      # JWT Authentication to QA Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to QA (qastagem) org..."
+                        sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias qastagem
+                      # Install required tools and pre-checks
+                      - |
+                        set -e
+                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh qastagem
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi
+                        export RUN_TESTS=false
+                      # Deploy components to QA org
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh qastagem $RUN_TESTS $DEPLOY_ALL_FILES_QA
+        master:
+            - step:
+                  name: Diff Generator
+                  script:
+                      - |
+                        set -e
+                        echo "🔍 Generating file diffs..."
+                        chmod +x ./diffGenerator.sh
+                        ./diffGenerator.sh
+                  artifacts:
+                      - manifest/changed-files-scan.txt
+                      - manifest/changed-files-deploy.txt
+                      - manifest/changed-files-test.txt
+                      - manifest/no-scan-flag.txt
+                      - manifest/no-deployment-flag.txt
+                      - manifest/no-test-flag.txt
+                      - manifest/deploy-all-flag.txt
+            - step:
+                  name: Generate Manifest for Master Build
+                  script:
+                      - |
+                        set -e
+                        echo "📝 Generating manifest for master build..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Deploy to UAT Org
+                  deployment: UAT
+                  trigger: manual
+                  script:
+                      # Extract server key
+                      - *extract-server-key
+                      # JWT Authentication to UAT Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to UAT org..."
+                        sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                      # Install required tools and pre-checks
+                      - |
+                        set -e
+                        if [ "$DEPLOY_ALL_FILES_UAT" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh UAT
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi
+                        chmod +x ./checkTestsNeeded.sh
+                        if ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                        if [ -z "$UAT_TESTS" ]; then
+                          chmod +x ./generateTestList.sh
+                          export UAT_TESTS="$(./generateTestList.sh)"
+                        fi
+                        export TESTS_TO_RUN="${UAT_TESTS:-}"
+                      # Deploy components to UAT org using master build manifest
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh UAT $RUN_TESTS false
+                      - |
+                        set -e
+                        if [ "$RUN_TESTS" = "true" ]; then
+                          echo "TESTS_VALIDATED" > manifest/tests-validated.txt
+                        fi
+                  artifacts:
+                      - manifest/changed-components.xml
+                      - manifest/tests-validated.txt
+            - step:
+                  name: Deploy to Production Org
+                  deployment: Production
+                  trigger: manual
+                  script:
+                      # Extract server key
+                      - *extract-server-key
+                      # JWT Authentication to Production Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to Production org..."
+                        sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+                      # Determine if tests are needed (production uses RunLocalTests only in deployToOrg.sh)
+                      - |
+                        set -e
+                        chmod +x ./checkTestsNeeded.sh
+                        if [ -f "manifest/tests-validated.txt" ]; then
+                          export RUN_TESTS=false
+                        elif ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                      # Deploy components to Prod org using master build manifest
+                      - |
+                        set -e
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh PROD $RUN_TESTS false
