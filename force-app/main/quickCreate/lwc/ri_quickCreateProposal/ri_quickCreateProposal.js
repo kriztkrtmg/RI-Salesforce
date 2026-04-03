@@ -1,6 +1,5 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { NavigationMixin } from 'lightning/navigation';
 import getPolicyDetails from '@salesforce/apex/RI_QuickCreateProposalController.getPolicyDetails';
 import getProposalsForPolicies from '@salesforce/apex/RI_QuickCreateProposalController.getProposalsForPolicies';
 import deleteProposal from '@salesforce/apex/RI_QuickCreateProposalController.deleteProposal';
@@ -25,9 +24,7 @@ const POLICY_TYPE_ICONS = {
 /**
  * @description Quick Create Proposal component - displays policies with their related quotes
  */
-export default class Ri_quickCreateProposal extends NavigationMixin(
-    LightningElement
-) {
+export default class Ri_quickCreateProposal extends LightningElement {
     // ============================================================
     // API Properties
     // ============================================================
@@ -825,23 +822,6 @@ export default class Ri_quickCreateProposal extends NavigationMixin(
      */
     handleSaveAndExit() {
         this.dispatchEvent(new CustomEvent('saveandexit'));
-        if (this.anchorPolicyId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this.anchorPolicyId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view',
-                },
-            });
-        } else {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__namedPage',
-                attributes: {
-                    pageName: 'home',
-                },
-            });
-        }
     }
 
     /**
@@ -940,21 +920,6 @@ export default class Ri_quickCreateProposal extends NavigationMixin(
         this.showSuccessStep = false;
         this.confettiParticles = [];
         this.dispatchEvent(new CustomEvent('saveandexit'));
-        if (this.anchorPolicyId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this.anchorPolicyId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view',
-                },
-            });
-        } else {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__namedPage',
-                attributes: { pageName: 'home' },
-            });
-        }
     }
 
     _generateConfettiParticles() {
