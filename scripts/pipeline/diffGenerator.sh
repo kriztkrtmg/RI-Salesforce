@@ -102,28 +102,39 @@ else
     log_info "Not a branch deployment: CI_PR_BASE_BRANCH=${CI_PR_BASE:-empty}, BASE_BRANCH=$BASE_BRANCH"
 fi
 
-# Fetch the base reference (skip if already available from checkout)
-if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
-    log_info "Base ref origin/$BASE_BRANCH already available (from checkout)"
+# Determine base reference for diff comparison
+if [ -z "$CI_PR_BASE" ] && [ "$BASE_BRANCH" = "$CI_CURRENT" ]; then
+    # Push to same branch (e.g., push to master): compare against previous commit
+    log_info "Push to $BASE_BRANCH detected. Using HEAD~1 as base reference."
+    BASE_REF="HEAD~1"
+    MERGE_BASE=$(git rev-parse HEAD~1 2>/dev/null)
+    if [ -z "$MERGE_BASE" ]; then
+        log_error "Cannot resolve HEAD~1. Repository may have only one commit."
+    fi
 else
-    log_info "Fetching git refs..."
-    git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
-    git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
-    log_error "Failed to fetch base branch: $BASE_BRANCH"
-fi
+    # Fetch the base reference (skip if already available from checkout)
+    if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
+        log_info "Base ref origin/$BASE_BRANCH already available (from checkout)"
+    else
+        log_info "Fetching git refs..."
+        git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+        git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+        log_error "Failed to fetch base branch: $BASE_BRANCH"
+    fi
 
-BASE_REF="origin/$BASE_BRANCH"
+    BASE_REF="origin/$BASE_BRANCH"
 
-# Verify base ref exists
-if ! git rev-parse --verify "$BASE_REF" > /dev/null 2>&1; then
-    log_error "Cannot find base reference: $BASE_REF"
-fi
+    # Verify base ref exists
+    if ! git rev-parse --verify "$BASE_REF" > /dev/null 2>&1; then
+        log_error "Cannot find base reference: $BASE_REF"
+    fi
 
-# Find merge base
-MERGE_BASE=$(git merge-base HEAD "$BASE_REF" 2>/dev/null)
+    # Find merge base
+    MERGE_BASE=$(git merge-base HEAD "$BASE_REF" 2>/dev/null)
 
-if [ -z "$MERGE_BASE" ]; then
-    log_error "Cannot find merge base between HEAD and $BASE_REF. Branches may be unrelated or fetch depth insufficient."
+    if [ -z "$MERGE_BASE" ]; then
+        log_error "Cannot find merge base between HEAD and $BASE_REF. Branches may be unrelated or fetch depth insufficient."
+    fi
 fi
 
 log_info "Found merge base: $MERGE_BASE"
