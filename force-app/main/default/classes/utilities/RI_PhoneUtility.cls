@@ -3,7 +3,7 @@
  * This class provides methods to strip formatting from phone numbers and format them
  * in a standardized way for display purposes.
  */
-public without sharing class RI_PhoneUtility {
+public with sharing class RI_PhoneUtility {
     /**
      * @description Removes all non-numeric characters from a phone number and normalizes it to 10 digits.
      * If the phone number has more than 10 digits, it takes the last 10 digits (removes country code).
