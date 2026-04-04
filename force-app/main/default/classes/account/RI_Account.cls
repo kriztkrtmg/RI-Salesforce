@@ -34,13 +34,18 @@ public with sharing class RI_Account {
      */
     public void populateNormalizedPhoneField(){
 
-        for(Account accountRecord : this.accountList){
-            Account oldAccountRecord = (this.oldAccountMap != null) ? this.oldAccountMap.get(accountRecord.Id) : null;
+        List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
+            this.accountList,
+            this.oldAccountMap,
+            new List<String> { 'Phone' },
+            TF_TriggerScopeUtils.FieldChangeMode.ALL_CHANGE
+        );
 
-            if((oldAccountRecord == null || oldAccountRecord.Phone != accountRecord.Phone) && accountRecord.Phone != null){
-                accountRecord.Normalized_Phone__c = RI_PhoneUtility.stripFormatting(accountRecord.Phone);
-            }
+        for(Account accountRecord : scope){
+            accountRecord.Normalized_Phone__c = RI_PhoneUtility.stripFormatting(accountRecord.Phone);
         }
     }
+
+
     
 }
