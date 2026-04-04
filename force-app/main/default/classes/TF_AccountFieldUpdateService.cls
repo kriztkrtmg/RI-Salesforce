@@ -12,38 +12,8 @@ public without sharing class TF_AccountFieldUpdateService {
      * @param historyMap Map of old Account records by ID (optional - null for before insert)
      */
     public static void updateAccountFields(List<SObject> current, Map<Id, SObject> historyMap) {
-        updateRecordTypeBasedFields(current, historyMap);
         updateOwnerBasedFields(current, historyMap);
         updateEmployeeAccountOwner(current, historyMap);
-    }
-
-    /**
-     * @description Updates the Account fields based on the RecordType change
-     * @param current List of Account records
-     * @param historyMap Map of old Account records by ID (optional - null for before insert)
-     */
-    private static void updateRecordTypeBasedFields(List<SObject> current, Map<Id, SObject> historyMap) {
-        List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
-            current,
-            historyMap,
-            new List<String>{ 'RecordTypeId' },
-            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
-        );
-
-        updateRecordTypeInitial(scope);
-    }
-
-    /**
-     * @description Updates the RecordType initial field for the Account records
-     * @param accounts List of Account records
-     */
-    private static void updateRecordTypeInitial(List<Account> accounts) {
-        Map<Id, RecordType> accountRecordTypesMap = UTILS_RecordTypeCache.getRecordTypesById('Account');
-        for (Account account : accounts) {
-            RecordType rt = accountRecordTypesMap.get(account.RecordTypeId);
-            String recordTypeName = (rt != null) ? rt.Name : null;
-            account.Record_Type_Initial__c = String.isNotBlank(recordTypeName) ? recordTypeName.split(' ')[0] : null;
-        }
     }
 
     /**

@@ -11,8 +11,10 @@
  * A. BEFORE:
  *      I. INSERT
  *          a. [populateNormalizedPhoneField] - Populates the Account's Normalized phone before it is inserted using Account's Phone field
+ *          a. [updateRecordTypeInitial] - Updates record type initial field during update
  *      II. UPDATE
  *          a. [populateNormalizedPhoneField] - Populates the Account's Normalized phone before it is updated when Account's Phone field is modified
+ *          a. [updateRecordTypeInitial] - Updates record type initial field during update
  *      III. DELETE
  *          a. 
  * B. AFTER:
@@ -56,7 +58,8 @@ trigger RI_AccountTrigger on Account(
 
         }
         if(trigger.isInsert || trigger.isUpdate){
-            handler.populateNormalizedPhoneField();
+            handler.populateNormalizedPhoneField()
+                    .updateRecordTypeInitial();
         }
         if(trigger.isDelete){
 
