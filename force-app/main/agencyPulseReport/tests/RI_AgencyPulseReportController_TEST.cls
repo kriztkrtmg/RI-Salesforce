@@ -60,7 +60,6 @@ private class RI_AgencyPulseReportController_TEST {
         rec.Premium_Per_Policy__c = premium / policies;
         rec.Daily_New_Customers__c = 2;
         rec.Daily_Lost_Customers__c = 1;
-        rec.Daily_Retained_Customers__c = 3;
         rec.Daily_New_Policies__c = 4;
         rec.Daily_Renewed_Policies__c = 5;
         rec.Daily_Rewritten_Policies__c = 1;

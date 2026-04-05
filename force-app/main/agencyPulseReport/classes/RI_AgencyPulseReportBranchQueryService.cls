@@ -20,7 +20,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         'Commercial_Premium__c, Commercial_Split_Percentage__c, Customer_Longevity__c, ' +
         'Customer_Retention_Rate__c, Customers_With_Email__c, Daily_Cancelled_Policies__c, ' +
         'Daily_Lost_Customers__c, Daily_New_Customers__c, Daily_New_Policies__c, ' +
-        'Daily_Renewed_Policies__c, Daily_Retained_Customers__c, Daily_Rewritten_Policies__c, ' +
+        'Daily_Renewed_Policies__c, Daily_Rewritten_Policies__c, ' +
         'Lost_Customers_Count__c, New_Customers_Count__c, New_Policies_Count__c, ' +
         'Personal_Commercial_Ratio__c, Personal_Commercial_Trucking_Ratio__c, ' +
         'Personal_Customer__c, Personal_Policies_Count__c, Personal_Premium__c, Personal_Split_Percentage__c, ' +

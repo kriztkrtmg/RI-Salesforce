@@ -56,7 +56,6 @@ private class RI_AgencyPulseAggregationService_TEST {
         rec.Premium_Per_Policy__c = 0;
         rec.Daily_New_Customers__c = 2;
         rec.Daily_Lost_Customers__c = 1;
-        rec.Daily_Retained_Customers__c = 3;
         rec.Daily_New_Policies__c = 4;
         rec.Daily_Renewed_Policies__c = 5;
         rec.Daily_Rewritten_Policies__c = 1;
@@ -129,7 +128,6 @@ private class RI_AgencyPulseAggregationService_TEST {
             // Daily metrics summed
             System.assertEquals(4, result.Daily_New_Customers__c, 'Daily New Customers summed');
             System.assertEquals(2, result.Daily_Lost_Customers__c, 'Daily Lost Customers summed');
-            System.assertEquals(6, result.Daily_Retained_Customers__c, 'Daily Retained Customers summed');
             System.assertEquals(8, result.Daily_New_Policies__c, 'Daily New Policies summed');
             System.assertEquals(10, result.Daily_Renewed_Policies__c, 'Daily Renewed Policies summed');
             System.assertEquals(2, result.Daily_Rewritten_Policies__c, 'Daily Rewritten Policies summed');

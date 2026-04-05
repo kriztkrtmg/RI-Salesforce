@@ -89,7 +89,6 @@ public with sharing class RI_AgencyPulseReportAggregationService {
         // Daily metrics
         Decimal dailyNewCustomers = 0;
         Decimal dailyLostCustomers = 0;
-        Decimal dailyRetainedCustomers = 0;
         Decimal dailyNewPolicies = 0;
         Decimal dailyRenewedPolicies = 0;
         Decimal dailyRewrittenPolicies = 0;
@@ -134,7 +133,6 @@ public with sharing class RI_AgencyPulseReportAggregationService {
 
             dailyNewCustomers += val(rec.Daily_New_Customers__c);
             dailyLostCustomers += val(rec.Daily_Lost_Customers__c);
-            dailyRetainedCustomers += val(rec.Daily_Retained_Customers__c);
             dailyNewPolicies += val(rec.Daily_New_Policies__c);
             dailyRenewedPolicies += val(rec.Daily_Renewed_Policies__c);
             dailyRewrittenPolicies += val(rec.Daily_Rewritten_Policies__c);
@@ -177,7 +175,6 @@ public with sharing class RI_AgencyPulseReportAggregationService {
 
         agg.Daily_New_Customers__c = dailyNewCustomers;
         agg.Daily_Lost_Customers__c = dailyLostCustomers;
-        agg.Daily_Retained_Customers__c = dailyRetainedCustomers;
         agg.Daily_New_Policies__c = dailyNewPolicies;
         agg.Daily_Renewed_Policies__c = dailyRenewedPolicies;
         agg.Daily_Rewritten_Policies__c = dailyRewrittenPolicies;
