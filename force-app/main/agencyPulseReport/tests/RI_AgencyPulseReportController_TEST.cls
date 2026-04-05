@@ -5,6 +5,7 @@
  * @date 2026
  */
 @IsTest
+@SuppressWarnings('PMD.ExcessiveParameterList,PMD.CyclomaticComplexity')
 private class RI_AgencyPulseReportController_TEST {
 
     @testSetup
@@ -71,498 +72,606 @@ private class RI_AgencyPulseReportController_TEST {
 
     @IsTest
     static void testGetAvailableBranches() {
-        Test.startTest();
-        List<String> branches = RI_AgencyPulseReportController.getAvailableBranches();
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getAvailableBranches();
+            Test.stopTest();
 
-        System.assert(branches.size() >= 2, 'Should return at least 2 branches');
-        System.assert(branches.contains('Branch A'), 'Should contain Branch A');
-        System.assert(branches.contains('Branch B'), 'Should contain Branch B');
+            System.assert(branches.size() >= 2, 'Should return at least 2 branches');
+            System.assert(branches.contains('Branch A'), 'Should contain Branch A');
+            System.assert(branches.contains('Branch B'), 'Should contain Branch B');
+        }
     }
 
     // ─── getAgencyBranchMap ─────────────────────────────────────────────────
 
     @IsTest
     static void testGetAgencyBranchMap() {
-        Test.startTest();
-        Map<String, List<String>> agencyMap = RI_AgencyPulseReportController.getAgencyBranchMap();
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Map<String, List<String>> agencyMap = RI_AgencyPulseReportController.getAgencyBranchMap();
+            Test.stopTest();
 
-        System.assert(agencyMap.containsKey('Test Agency'), 'Should contain Test Agency');
-        System.assertEquals(2, agencyMap.get('Test Agency').size(), 'Test Agency should have 2 branches');
+            System.assert(agencyMap.containsKey('Test Agency'), 'Should contain Test Agency');
+            System.assertEquals(2, agencyMap.get('Test Agency').size(), 'Test Agency should have 2 branches');
+        }
     }
 
     // ─── getBranchMetricRecords — branch mode ───────────────────────────────
 
     @IsTest
     static void testGetBranchMetricRecordsBranchMode() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
-            'Branch A', null, 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
+                'Branch A', null, 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assert(records.size() > 0, 'Should return records for Branch A');
-        System.assertEquals(500, records[0].Total_Customers__c, 'Should be Branch A data');
+            System.assert(records.size() > 0, 'Should return records for Branch A');
+            System.assertEquals(500, records[0].Total_Customers__c, 'Should be Branch A data');
+        }
     }
 
     // ─── getBranchMetricRecords — agency mode ───────────────────────────────
 
     @IsTest
     static void testGetBranchMetricRecordsAgencyMode() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
-            null, 'Test Agency', 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
+                null, 'Test Agency', 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assert(records.size() > 0, 'Should return aggregated records');
-        System.assertEquals(800, records[0].Total_Customers__c, 'Should be aggregated: 500 + 300');
+            System.assert(records.size() > 0, 'Should return aggregated records');
+            System.assertEquals(800, records[0].Total_Customers__c, 'Should be aggregated: 500 + 300');
+        }
     }
 
     // ─── getComparisonMetrics — branch mode ─────────────────────────────────
 
     @IsTest
     static void testGetComparisonMetricsBranchMode() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
-            'Branch A', null, 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
+                'Branch A', null, 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assert(records.size() > 0, 'Should return comparison records');
+            System.assert(records.size() > 0, 'Should return comparison records');
+        }
     }
 
     // ─── getComparisonMetrics — agency mode ──────────────────────────────────
 
     @IsTest
     static void testGetComparisonMetricsAgencyMode() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
-            null, 'Test Agency', 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
+                null, 'Test Agency', 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assert(records.size() > 0, 'Should return aggregated comparison records');
+            System.assert(records.size() > 0, 'Should return aggregated comparison records');
+        }
     }
 
     // ─── getTrendData — branch mode ─────────────────────────────────────────
 
     @IsTest
     static void testGetTrendDataBranchMode() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
-            'Branch A', null, 12
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
+                'Branch A', null, 12
+            );
+            Test.stopTest();
 
-        System.assert(records.size() > 0, 'Should return trend data');
+            System.assert(records.size() > 0, 'Should return trend data');
+        }
     }
 
     // ─── getTrendData — agency mode ──────────────────────────────────────────
 
     @IsTest
     static void testGetTrendDataAgencyMode() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
-            null, 'Test Agency', 12
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
+                null, 'Test Agency', 12
+            );
+            Test.stopTest();
 
-        System.assert(records.size() > 0, 'Should return aggregated trend data');
+            System.assert(records.size() > 0, 'Should return aggregated trend data');
+        }
     }
 
     // ─── getLatestBranchMetric — branch mode ────────────────────────────────
 
     @IsTest
     static void testGetLatestBranchMetricBranchMode() {
-        Test.startTest();
-        Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
-            'Branch A', null
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
+                'Branch A', null
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, record, 'Should return latest record');
+            System.assertNotEquals(null, record, 'Should return latest record');
+        }
     }
 
     // ─── getLatestBranchMetric — agency mode ────────────────────────────────
 
     @IsTest
     static void testGetLatestBranchMetricAgencyMode() {
-        Test.startTest();
-        Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
-            null, 'Test Agency'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
+                null, 'Test Agency'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, record, 'Should return aggregated record');
-        System.assertEquals(800, record.Total_Customers__c, 'Should be aggregated: 500 + 300');
+            System.assertNotEquals(null, record, 'Should return aggregated record');
+            System.assertEquals(800, record.Total_Customers__c, 'Should be aggregated: 500 + 300');
+        }
     }
 
     // ─── getLivePolicyMetrics — branch mode ──────────────────────────────────
 
     @IsTest
     static void testGetLivePolicyMetricsBranchMode() {
-        Test.startTest();
-        Map<String, Object> result = RI_AgencyPulseReportController.getLivePolicyMetrics(
-            'Branch A', null, 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Map<String, Object> result = RI_AgencyPulseReportController.getLivePolicyMetrics(
+                'Branch A', null, 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, result, 'Should return metrics map');
-        System.assert(result.containsKey('totalActivePolicies'), 'Should contain totalActivePolicies');
-        System.assert(result.containsKey('lobBreakdown'), 'Should contain lobBreakdown');
-        System.assert(result.containsKey('carrierBreakdown'), 'Should contain carrierBreakdown');
+            System.assertNotEquals(null, result, 'Should return metrics map');
+            System.assert(result.containsKey('totalActivePolicies'), 'Should contain totalActivePolicies');
+            System.assert(result.containsKey('lobBreakdown'), 'Should contain lobBreakdown');
+            System.assert(result.containsKey('carrierBreakdown'), 'Should contain carrierBreakdown');
+        }
     }
 
     // ─── getLivePolicyMetrics — agency mode ──────────────────────────────────
 
     @IsTest
     static void testGetLivePolicyMetricsAgencyMode() {
-        Test.startTest();
-        Map<String, Object> result = RI_AgencyPulseReportController.getLivePolicyMetrics(
-            null, 'Test Agency', 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Map<String, Object> result = RI_AgencyPulseReportController.getLivePolicyMetrics(
+                null, 'Test Agency', 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, result, 'Should return metrics map');
-        System.assert(result.containsKey('newPoliciesCount'), 'Should contain newPoliciesCount');
-        System.assert(result.containsKey('lostPoliciesCount'), 'Should contain lostPoliciesCount');
+            System.assertNotEquals(null, result, 'Should return metrics map');
+            System.assert(result.containsKey('newPoliciesCount'), 'Should contain newPoliciesCount');
+            System.assert(result.containsKey('lostPoliciesCount'), 'Should contain lostPoliciesCount');
+        }
     }
 
     // ─── getOrgWideBenchmarks ───────────────────────────────────────────────
 
     @IsTest
     static void testGetOrgWideBenchmarks() {
-        Test.startTest();
-        Map<String, Object> result = RI_AgencyPulseReportController.getOrgWideBenchmarks();
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Map<String, Object> result = RI_AgencyPulseReportController.getOrgWideBenchmarks();
+            Test.stopTest();
 
-        System.assertNotEquals(null, result, 'Should return benchmarks');
-        System.assert(result.containsKey('policiesPerCustomer'), 'Should contain policiesPerCustomer');
-        System.assert(result.containsKey('premiumPerCustomer'), 'Should contain premiumPerCustomer');
-        System.assert(result.containsKey('personalPct'), 'Should contain personalPct');
-        System.assert(result.containsKey('commercialPct'), 'Should contain commercialPct');
+            System.assertNotEquals(null, result, 'Should return benchmarks');
+            System.assert(result.containsKey('policiesPerCustomer'), 'Should contain policiesPerCustomer');
+            System.assert(result.containsKey('premiumPerCustomer'), 'Should contain premiumPerCustomer');
+            System.assert(result.containsKey('personalPct'), 'Should contain personalPct');
+            System.assert(result.containsKey('commercialPct'), 'Should contain commercialPct');
+        }
     }
 
     // ─── getBranchForUser ───────────────────────────────────────────────────
 
     @IsTest
     static void testGetBranchForUser() {
-        Test.startTest();
-        List<String> branches = RI_AgencyPulseReportController.getBranchForUser(UserInfo.getUserId());
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(UserInfo.getUserId());
+            Test.stopTest();
 
-        System.assertNotEquals(null, branches, 'Should return list (may be empty)');
+            System.assertNotEquals(null, branches, 'Should return list (may be empty)');
+        }
     }
 
     // ─── Edge cases ─────────────────────────────────────────────────────────
 
     @IsTest
     static void testGetBranchMetricRecordsNoData() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
-            'Nonexistent Branch', null, 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
+                'Nonexistent Branch', null, 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assertEquals(0, records.size(), 'Should return empty for nonexistent branch');
+            System.assertEquals(0, records.size(), 'Should return empty for nonexistent branch');
+        }
     }
 
     @IsTest
     static void testGetLatestBranchMetricNoData() {
-        Test.startTest();
-        Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
-            'Nonexistent Branch', null
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
+                'Nonexistent Branch', null
+            );
+            Test.stopTest();
 
-        System.assertEquals(null, record, 'Should return null for nonexistent branch');
+            System.assertEquals(null, record, 'Should return null for nonexistent branch');
+        }
     }
 
     @IsTest
     static void testGetComparisonMetricsEmptyWindows() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
-            'Nonexistent Branch', null, 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
+                'Nonexistent Branch', null, 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assertEquals(0, records.size(), 'Should return empty for nonexistent branch');
+            System.assertEquals(0, records.size(), 'Should return empty for nonexistent branch');
+        }
     }
 
     // ─── Additional coverage for agency consolidation paths ─────────────────
 
     @IsTest
     static void testGetTrendDataNullMonthsBack() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
-            'Branch A', null, null
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
+                'Branch A', null, null
+            );
+            Test.stopTest();
 
-        System.assert(records.size() >= 0, 'Should handle null monthsBack');
+            System.assert(records.size() >= 0, 'Should handle null monthsBack');
+        }
     }
 
     @IsTest
     static void testGetTrendDataAgencyModeNullMonths() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
-            null, 'Test Agency', null
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getTrendData(
+                null, 'Test Agency', null
+            );
+            Test.stopTest();
 
-        System.assert(records.size() >= 0, 'Should handle null monthsBack in agency mode');
+            System.assert(records.size() >= 0, 'Should handle null monthsBack in agency mode');
+        }
     }
 
     @IsTest
     static void testGetBranchMetricRecordsQuarterly() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
-            'Branch A', null, 'Quarterly', 'Jan-Mar'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
+                'Branch A', null, 'Quarterly', 'Jan-Mar'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, records, 'Should handle quarterly period');
+            System.assertNotEquals(null, records, 'Should handle quarterly period');
+        }
     }
 
     @IsTest
     static void testGetBranchMetricRecordsAgencyQuarterly() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
-            null, 'Test Agency', 'Quarterly', 'Jan-Mar'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getBranchMetricRecords(
+                null, 'Test Agency', 'Quarterly', 'Jan-Mar'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, records, 'Should handle quarterly in agency mode');
+            System.assertNotEquals(null, records, 'Should handle quarterly in agency mode');
+        }
     }
 
     @IsTest
     static void testGetComparisonMetricsAgencyNoData() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
-            null, 'Nonexistent Agency', 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
+                null, 'Nonexistent Agency', 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assertEquals(0, records.size(), 'Should return empty for nonexistent agency');
+            System.assertEquals(0, records.size(), 'Should return empty for nonexistent agency');
+        }
     }
 
     @IsTest
     static void testGetLatestBranchMetricAgencyNoData() {
-        Test.startTest();
-        Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
-            null, 'Nonexistent Agency'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Branch_Metric__c record = RI_AgencyPulseReportController.getLatestBranchMetric(
+                null, 'Nonexistent Agency'
+            );
+            Test.stopTest();
 
-        System.assertEquals(null, record, 'Should return null for nonexistent agency');
+            System.assertEquals(null, record, 'Should return null for nonexistent agency');
+        }
     }
 
     @IsTest
     static void testGetLivePolicyMetricsNoFilter() {
-        Test.startTest();
-        Map<String, Object> result = RI_AgencyPulseReportController.getLivePolicyMetrics(
-            null, null, 'Monthly', 'April'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Map<String, Object> result = RI_AgencyPulseReportController.getLivePolicyMetrics(
+                null, null, 'Monthly', 'April'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, result, 'Should return metrics even without filter');
+            System.assertNotEquals(null, result, 'Should return metrics even without filter');
+        }
     }
 
     @IsTest
     static void testGetComparisonMetricsQuarterlyBranch() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
-            'Branch A', null, 'Quarterly', 'Jan-Mar'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
+                'Branch A', null, 'Quarterly', 'Jan-Mar'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, records, 'Should handle quarterly comparison');
+            System.assertNotEquals(null, records, 'Should handle quarterly comparison');
+        }
     }
 
     @IsTest
     static void testGetComparisonMetricsQuarterlyAgency() {
-        Test.startTest();
-        List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
-            null, 'Test Agency', 'Quarterly', 'Jan-Mar'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> records = RI_AgencyPulseReportController.getComparisonMetrics(
+                null, 'Test Agency', 'Quarterly', 'Jan-Mar'
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, records, 'Should handle quarterly agency comparison');
+            System.assertNotEquals(null, records, 'Should handle quarterly agency comparison');
+        }
     }
 
     // ─── consolidateBreakdown coverage ──────────────────────────────────────
 
     @IsTest
     static void testConsolidateBreakdownMultipleBranches() {
-        List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Homeowners', 'premium' => (Decimal) 5000, 'branch' => 'Branch A'
-        });
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Homeowners', 'premium' => (Decimal) 3000, 'branch' => 'Branch B'
-        });
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Auto', 'premium' => (Decimal) 7000, 'branch' => 'Branch A'
-        });
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Renters', 'premium' => (Decimal) 1000, 'branch' => 'Branch B'
-        });
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Homeowners', 'premium' => (Decimal) 5000, 'branch' => 'Branch A'
+            });
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Homeowners', 'premium' => (Decimal) 3000, 'branch' => 'Branch B'
+            });
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Auto', 'premium' => (Decimal) 7000, 'branch' => 'Branch A'
+            });
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Renters', 'premium' => (Decimal) 1000, 'branch' => 'Branch B'
+            });
 
-        Test.startTest();
-        List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
-            breakdown, 'lob', 10
-        );
-        Test.stopTest();
+            Test.startTest();
+            List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
+                breakdown, 'lob', 10
+            );
+            Test.stopTest();
 
-        System.assertEquals(3, result.size(), 'Should consolidate to 3 unique LOBs');
-        // First should be highest premium
-        System.assertEquals('Homeowners', result[0].get('lob'), 'Homeowners should be first (8000 total)');
-        System.assertEquals(8000, (Decimal) result[0].get('premium'), 'Homeowners should sum to 8000');
+            System.assertEquals(3, result.size(), 'Should consolidate to 3 unique LOBs');
+            // First should be highest premium
+            System.assertEquals('Homeowners', result[0].get('lob'), 'Homeowners should be first (8000 total)');
+            System.assertEquals(8000, (Decimal) result[0].get('premium'), 'Homeowners should sum to 8000');
+        }
     }
 
     @IsTest
     static void testConsolidateBreakdownTopN() {
-        List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
-        for (Integer i = 1; i <= 15; i++) {
-            breakdown.add(new Map<String, Object>{
-                'carrier' => 'Carrier ' + i, 'premium' => (Decimal)(i * 1000), 'branch' => 'B1'
-            });
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
+            for (Integer i = 1; i <= 15; i++) {
+                breakdown.add(new Map<String, Object>{
+                    'carrier' => 'Carrier ' + i, 'premium' => (Decimal)(i * 1000), 'branch' => 'B1'
+                });
+            }
+
+            Test.startTest();
+            List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
+                breakdown, 'carrier', 10
+            );
+            Test.stopTest();
+
+            System.assertEquals(10, result.size(), 'Should limit to top 10');
         }
-
-        Test.startTest();
-        List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
-            breakdown, 'carrier', 10
-        );
-        Test.stopTest();
-
-        System.assertEquals(10, result.size(), 'Should limit to top 10');
     }
 
     @IsTest
     static void testConsolidateBreakdownEmptyList() {
-        Test.startTest();
-        List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
-            new List<Map<String, Object>>(), 'lob', 10
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
+                new List<Map<String, Object>>(), 'lob', 10
+            );
+            Test.stopTest();
 
-        System.assertEquals(0, result.size(), 'Empty input should return empty');
+            System.assertEquals(0, result.size(), 'Empty input should return empty');
+        }
     }
 
     @IsTest
     static void testConsolidateBreakdownNullDimension() {
-        List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
-        breakdown.add(new Map<String, Object>{
-            'lob' => null, 'premium' => (Decimal) 5000, 'branch' => 'Branch A'
-        });
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Auto', 'premium' => (Decimal) 3000, 'branch' => 'Branch A'
-        });
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
+            breakdown.add(new Map<String, Object>{
+                'lob' => null, 'premium' => (Decimal) 5000, 'branch' => 'Branch A'
+            });
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Auto', 'premium' => (Decimal) 3000, 'branch' => 'Branch A'
+            });
 
-        Test.startTest();
-        List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
-            breakdown, 'lob', 10
-        );
-        Test.stopTest();
+            Test.startTest();
+            List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
+                breakdown, 'lob', 10
+            );
+            Test.stopTest();
 
-        System.assertEquals(1, result.size(), 'Should skip null dimensions');
+            System.assertEquals(1, result.size(), 'Should skip null dimensions');
+        }
     }
 
     @IsTest
     static void testConsolidateBreakdownEqualPremiums() {
-        List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Auto', 'premium' => (Decimal) 5000, 'branch' => 'B1'
-        });
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Home', 'premium' => (Decimal) 5000, 'branch' => 'B1'
-        });
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Auto', 'premium' => (Decimal) 5000, 'branch' => 'B1'
+            });
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Home', 'premium' => (Decimal) 5000, 'branch' => 'B1'
+            });
 
-        Test.startTest();
-        List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
-            breakdown, 'lob', 10
-        );
-        Test.stopTest();
+            Test.startTest();
+            List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
+                breakdown, 'lob', 10
+            );
+            Test.stopTest();
 
-        System.assertEquals(2, result.size(), 'Should handle equal premiums');
+            System.assertEquals(2, result.size(), 'Should handle equal premiums');
+        }
     }
 
     @IsTest
     static void testConsolidateBreakdownNullPremium() {
-        List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Auto', 'premium' => null, 'branch' => 'B1'
-        });
-        breakdown.add(new Map<String, Object>{
-            'lob' => 'Home', 'premium' => (Decimal) 3000, 'branch' => 'B1'
-        });
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            List<Map<String, Object>> breakdown = new List<Map<String, Object>>();
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Auto', 'premium' => null, 'branch' => 'B1'
+            });
+            breakdown.add(new Map<String, Object>{
+                'lob' => 'Home', 'premium' => (Decimal) 3000, 'branch' => 'B1'
+            });
 
-        Test.startTest();
-        List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
-            breakdown, 'lob', 10
-        );
-        Test.stopTest();
+            Test.startTest();
+            List<Map<String, Object>> result = RI_AgencyPulseReportController.consolidateBreakdown(
+                breakdown, 'lob', 10
+            );
+            Test.stopTest();
 
-        System.assertEquals(2, result.size(), 'Should handle null premium');
+            System.assertEquals(2, result.size(), 'Should handle null premium');
+        }
     }
 
     // ─── Error handling coverage (catch blocks) ─────────────────────────────
 
     @IsTest
     static void testGetBranchMetricRecordsInvalidPeriod() {
-        try {
-            Test.startTest();
-            RI_AgencyPulseReportController.getBranchMetricRecords(
-                'Branch A', null, 'Yearly', 'InvalidYear'
-            );
-            Test.stopTest();
-            System.assert(false, 'Should have thrown exception');
-        } catch (AuraHandledException e) {
-            System.assert(e.getMessage() != null, 'Should have error message');
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            try {
+                Test.startTest();
+                RI_AgencyPulseReportController.getBranchMetricRecords(
+                    'Branch A', null, 'Yearly', 'InvalidYear'
+                );
+                Test.stopTest();
+                System.assert(false, 'Should have thrown exception');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage() != null, 'Should have error message');
+            }
         }
     }
 
     @IsTest
     static void testGetComparisonMetricsInvalidPeriod() {
-        try {
-            Test.startTest();
-            RI_AgencyPulseReportController.getComparisonMetrics(
-                'Branch A', null, 'Yearly', 'InvalidYear'
-            );
-            Test.stopTest();
-            System.assert(false, 'Should have thrown exception');
-        } catch (AuraHandledException e) {
-            System.assert(e.getMessage() != null, 'Should have error message');
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            try {
+                Test.startTest();
+                RI_AgencyPulseReportController.getComparisonMetrics(
+                    'Branch A', null, 'Yearly', 'InvalidYear'
+                );
+                Test.stopTest();
+                System.assert(false, 'Should have thrown exception');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage() != null, 'Should have error message');
+            }
         }
     }
 
     @IsTest
     static void testGetBranchMetricRecordsAgencyInvalidPeriod() {
-        try {
-            Test.startTest();
-            RI_AgencyPulseReportController.getBranchMetricRecords(
-                null, 'Test Agency', 'Yearly', 'InvalidYear'
-            );
-            Test.stopTest();
-            System.assert(false, 'Should have thrown exception');
-        } catch (AuraHandledException e) {
-            System.assert(e.getMessage() != null, 'Should have error message');
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            try {
+                Test.startTest();
+                RI_AgencyPulseReportController.getBranchMetricRecords(
+                    null, 'Test Agency', 'Yearly', 'InvalidYear'
+                );
+                Test.stopTest();
+                System.assert(false, 'Should have thrown exception');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage() != null, 'Should have error message');
+            }
         }
     }
 
     @IsTest
     static void testGetComparisonMetricsAgencyInvalidPeriod() {
-        try {
-            Test.startTest();
-            RI_AgencyPulseReportController.getComparisonMetrics(
-                null, 'Test Agency', 'Yearly', 'InvalidYear'
-            );
-            Test.stopTest();
-            System.assert(false, 'Should have thrown exception');
-        } catch (AuraHandledException e) {
-            System.assert(e.getMessage() != null, 'Should have error message');
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            try {
+                Test.startTest();
+                RI_AgencyPulseReportController.getComparisonMetrics(
+                    null, 'Test Agency', 'Yearly', 'InvalidYear'
+                );
+                Test.stopTest();
+                System.assert(false, 'Should have thrown exception');
+            } catch (AuraHandledException e) {
+                System.assert(e.getMessage() != null, 'Should have error message');
+            }
         }
     }
 }

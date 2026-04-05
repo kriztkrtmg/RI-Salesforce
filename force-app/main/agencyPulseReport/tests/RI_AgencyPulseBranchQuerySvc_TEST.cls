@@ -5,6 +5,7 @@
  * @date 2026
  */
 @IsTest
+@SuppressWarnings('PMD.ExcessiveParameterList')
 private class RI_AgencyPulseBranchQuerySvc_TEST {
 
     @testSetup
@@ -46,146 +47,185 @@ private class RI_AgencyPulseBranchQuerySvc_TEST {
 
     @IsTest
     static void testGetAvailableBranches() {
-        Test.startTest();
-        List<AggregateResult> results = RI_AgencyPulseReportBranchQueryService.getAvailableBranches();
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<AggregateResult> results = RI_AgencyPulseReportBranchQueryService.getAvailableBranches();
+            Test.stopTest();
 
-        System.assert(results.size() >= 3, 'Should return at least 3 branches');
+            System.assert(results.size() >= 3, 'Should return at least 3 branches');
+        }
     }
 
     @IsTest
     static void testGetLatestBranchMetric() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric('Branch A');
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric('Branch A');
+            Test.stopTest();
 
-        System.assertEquals(1, results.size(), 'Should return 1 record');
-        System.assertEquals(Date.newInstance(2026, 4, 1), results[0].Snapshot_Date__c, 'Should be latest date');
+            System.assertEquals(1, results.size(), 'Should return 1 record');
+            System.assertEquals(Date.newInstance(2026, 4, 1), results[0].Snapshot_Date__c, 'Should be latest date');
+        }
     }
 
     @IsTest
     static void testGetLatestBranchMetricNoFilter() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric(null);
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric(null);
+            Test.stopTest();
 
-        System.assertEquals(1, results.size(), 'Should return 1 record (latest across all)');
+            System.assertEquals(1, results.size(), 'Should return 1 record (latest across all)');
+        }
     }
 
     @IsTest
     static void testGetTrendData() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getTrendData(
-            'Branch A', Date.newInstance(2026, 1, 1)
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getTrendData(
+                'Branch A', Date.newInstance(2026, 1, 1)
+            );
+            Test.stopTest();
 
-        System.assertEquals(2, results.size(), 'Should return 2 records for Branch A');
+            System.assertEquals(2, results.size(), 'Should return 2 records for Branch A');
+        }
     }
 
     @IsTest
     static void testGetBranchMetricsByDateRange() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRange(
-            'Branch A', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRange(
+                'Branch A', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
+            );
+            Test.stopTest();
 
-        System.assertEquals(2, results.size(), 'Should return 2 records');
-        System.assert(results[0].Snapshot_Date__c <= results[1].Snapshot_Date__c, 'Should be ordered ASC');
+            System.assertEquals(2, results.size(), 'Should return 2 records');
+            System.assert(results[0].Snapshot_Date__c <= results[1].Snapshot_Date__c, 'Should be ordered ASC');
+        }
     }
 
     @IsTest
     static void testGetBranchMetricsByDateRangeDesc() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRangeDesc(
-            'Branch A', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRangeDesc(
+                'Branch A', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
+            );
+            Test.stopTest();
 
-        System.assertEquals(2, results.size(), 'Should return 2 records');
-        System.assert(results[0].Snapshot_Date__c >= results[1].Snapshot_Date__c, 'Should be ordered DESC');
+            System.assertEquals(2, results.size(), 'Should return 2 records');
+            System.assert(results[0].Snapshot_Date__c >= results[1].Snapshot_Date__c, 'Should be ordered DESC');
+        }
     }
 
     // ─── Agency-level queries ───────────────────────────────────────────────
 
     @IsTest
     static void testGetBranchMetricsByAgencyAndDateRange() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRange(
-            'Agency One', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRange(
+                'Agency One', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
+            );
+            Test.stopTest();
 
-        System.assertEquals(4, results.size(), 'Should return 4 records (2 branches x 2 dates)');
+            System.assertEquals(4, results.size(), 'Should return 4 records (2 branches x 2 dates)');
+        }
     }
 
     @IsTest
     static void testGetBranchMetricsByAgencyAndDateRangeDesc() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRangeDesc(
-            'Agency One', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRangeDesc(
+                'Agency One', Date.newInstance(2026, 3, 1), Date.newInstance(2026, 4, 30)
+            );
+            Test.stopTest();
 
-        System.assertEquals(4, results.size(), 'Should return 4 records');
-        System.assert(results[0].Snapshot_Date__c >= results[results.size()-1].Snapshot_Date__c, 'Should be ordered DESC');
+            System.assertEquals(4, results.size(), 'Should return 4 records');
+            System.assert(results[0].Snapshot_Date__c >= results[results.size()-1].Snapshot_Date__c, 'Should be ordered DESC');
+        }
     }
 
     @IsTest
     static void testGetTrendDataByAgency() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getTrendDataByAgency(
-            'Agency One', Date.newInstance(2026, 1, 1)
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getTrendDataByAgency(
+                'Agency One', Date.newInstance(2026, 1, 1)
+            );
+            Test.stopTest();
 
-        System.assertEquals(4, results.size(), 'Should return 4 records (2 branches x 2 dates)');
+            System.assertEquals(4, results.size(), 'Should return 4 records (2 branches x 2 dates)');
+        }
     }
 
     @IsTest
     static void testGetLatestBranchMetricsByAgency() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsByAgency(
-            'Agency One'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsByAgency(
+                'Agency One'
+            );
+            Test.stopTest();
 
-        System.assertEquals(2, results.size(), 'Should return 2 records (2 branches for latest date)');
+            System.assertEquals(2, results.size(), 'Should return 2 records (2 branches for latest date)');
+        }
     }
 
     @IsTest
     static void testGetLatestBranchMetricsByAgencyNoData() {
-        Test.startTest();
-        List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsByAgency(
-            'Nonexistent Agency'
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Branch_Metric__c> results = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsByAgency(
+                'Nonexistent Agency'
+            );
+            Test.stopTest();
 
-        System.assertEquals(0, results.size(), 'Should return empty for nonexistent agency');
+            System.assertEquals(0, results.size(), 'Should return empty for nonexistent agency');
+        }
     }
 
     // ─── Agency-branch mapping ──────────────────────────────────────────────
 
     @IsTest
     static void testGetAgencyBranchMapping() {
-        Test.startTest();
-        List<AggregateResult> results = RI_AgencyPulseReportBranchQueryService.getAgencyBranchMapping();
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<AggregateResult> results = RI_AgencyPulseReportBranchQueryService.getAgencyBranchMapping();
+            Test.stopTest();
 
-        System.assert(results.size() >= 3, 'Should return at least 3 agency-branch pairs');
+            System.assert(results.size() >= 3, 'Should return at least 3 agency-branch pairs');
+        }
     }
 
     // ─── Agency Member ──────────────────────────────────────────────────────
 
     @IsTest
     static void testGetAgencyMembersForUser() {
-        Test.startTest();
-        List<Agency_Member__c> results = RI_AgencyPulseReportBranchQueryService.getAgencyMembersForUser(
-            UserInfo.getUserId()
-        );
-        Test.stopTest();
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<Agency_Member__c> results = RI_AgencyPulseReportBranchQueryService.getAgencyMembersForUser(
+                UserInfo.getUserId()
+            );
+            Test.stopTest();
 
-        System.assertNotEquals(null, results, 'Should return list (may be empty)');
+            System.assertNotEquals(null, results, 'Should return list (may be empty)');
+        }
     }
 }

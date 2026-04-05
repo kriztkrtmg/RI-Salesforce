@@ -293,7 +293,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
             ' ORDER BY Snapshot_Date__c DESC' +
             ' LIMIT 1';
         List<Branch_Metric__c> dateRecs = Database.query(dateQ);
-        if (dateRecs.isEmpty()) return new List<Branch_Metric__c>();
+        if (dateRecs.isEmpty()) { return new List<Branch_Metric__c>(); }
 
         Date latestDate = dateRecs[0].Snapshot_Date__c;
         String q =

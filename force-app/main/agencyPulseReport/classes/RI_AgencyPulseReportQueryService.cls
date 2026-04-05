@@ -64,7 +64,12 @@ public with sharing class RI_AgencyPulseReportQueryService {
         return String.join(conditions, ' AND ');
     }
 
-    /** Backward-compatible overload for existing callers. */
+    /**
+     * @description Backward-compatible overload for existing callers.
+     * @param branchName Optional branch filter
+     * @param onlyActivePolicies True to restrict to currently active policies
+     * @return Assembled WHERE clause string
+     */
     private static String buildBaseWhereClause(String branchName, Boolean onlyActivePolicies) {
         return buildBaseWhereClause(branchName, null, onlyActivePolicies);
     }
@@ -77,7 +82,8 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @description New Policies — new business policies effective this month, grouped by branch.
      * Alias keys: NewPolicies, Branch
      * @param branchName Optional branch filter
-     * @return AggregateResult list
+     * @param agencyName Optional agency filter (used when branchName is blank)
+     * @return AggregateResult list grouped by branch
      */
     public static List<AggregateResult> getNewPolicies(String branchName, String agencyName) {
         checkPolicyAccess();
@@ -102,7 +108,8 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * @description Lost Policies — policies with Lost_Date__c this month, grouped by branch.
      * Alias keys: LostPolicies, Branch
      * @param branchName Optional branch filter
-     * @return AggregateResult list
+     * @param agencyName Optional agency filter (used when branchName is blank)
+     * @return AggregateResult list grouped by branch
      */
     public static List<AggregateResult> getLostPolicies(String branchName, String agencyName) {
         checkPolicyAccess();
@@ -125,7 +132,8 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * premium grouped by branch.
      * Alias keys: branchKey, policyCount, customerCount, totalPremium
      * @param branchName Optional branch filter
-     * @return AggregateResult list
+     * @param agencyName Optional agency filter (used when branchName is blank)
+     * @return AggregateResult list grouped by branch
      */
     public static List<AggregateResult> getActivePoliciesMetrics(String branchName, String agencyName) {
         checkPolicyAccess();
@@ -144,7 +152,8 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * ordered by branch ASC then premium DESC. Caller caps at top 10 per branch.
      * Alias keys: Branch, LineofBusiness, TotalAnnualizedPremium
      * @param branchName Optional branch filter
-     * @return AggregateResult list
+     * @param agencyName Optional agency filter (used when branchName is blank)
+     * @return AggregateResult list grouped by branch and LOB
      */
     public static List<AggregateResult> getLobBreakdown(String branchName, String agencyName) {
         checkPolicyAccess();
@@ -164,7 +173,8 @@ public with sharing class RI_AgencyPulseReportQueryService {
      * ordered by branch ASC then premium DESC. Caller caps at top 10 per branch.
      * Alias keys: Branch, BillingCarrier, TotalAnnualizedPremium
      * @param branchName Optional branch filter
-     * @return AggregateResult list
+     * @param agencyName Optional agency filter (used when branchName is blank)
+     * @return AggregateResult list grouped by branch and carrier
      */
     public static List<AggregateResult> getCarrierBreakdown(String branchName, String agencyName) {
         checkPolicyAccess();

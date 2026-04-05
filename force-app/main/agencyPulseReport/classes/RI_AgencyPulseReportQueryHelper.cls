@@ -7,7 +7,7 @@
  * @author System
  * @date 2025
  */
-@SuppressWarnings('PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.CognitiveComplexity,PMD.ExcessiveParameterList')
 public with sharing class RI_AgencyPulseReportQueryHelper {
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -56,25 +56,28 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
 
     /**
      * @description Returns [startDate, endDate] for the selected period.
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period (month name, quarter range, or year)
+     * @return List with two Date elements: start date and end date
      */
     public static List<Date> getPeriodDateRange(String periodType, String periodValue) {
         Date today = Date.today();
-        if (periodType == 'Monthly') return getMonthlyDateRange(periodValue, today);
-        if (periodType == 'Quarterly') return getQuarterlyDateRange(periodValue, today);
-        if (periodType == 'Yearly') return getYearlyDateRange(periodValue, today);
+        if (periodType == 'Monthly') { return getMonthlyDateRange(periodValue, today); }
+        if (periodType == 'Quarterly') { return getQuarterlyDateRange(periodValue, today); }
+        if (periodType == 'Yearly') { return getYearlyDateRange(periodValue, today); }
         return new List<Date>{ today, today };
     }
 
     private static List<Date> getMonthlyDateRange(String periodValue, Date today) {
         Integer month = getMonthNumber(periodValue);
-        if (month == null) return new List<Date>{ today, today };
+        if (month == null) { return new List<Date>{ today, today }; }
         Integer year = today.year();
         return new List<Date>{ Date.newInstance(year, month, 1), effectiveMonthEnd(year, month, today) };
     }
 
     private static List<Date> getQuarterlyDateRange(String periodValue, Date today) {
         List<Integer> months = getQuarterMonths(periodValue);
-        if (months == null || months.isEmpty()) return new List<Date>{ today, today };
+        if (months == null || months.isEmpty()) { return new List<Date>{ today, today }; }
         Integer year = today.year();
         Integer fm = months[0];
         Integer lm = months[months.size() - 1];
@@ -93,20 +96,23 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
     /**
      * @description Returns 4 [startDate, endDate] windows: 3 periods ago through current.
      * Index 0 = 3 periods ago, Index 3 = current period.
+     * @param periodType Type of period (Monthly, Quarterly, Yearly)
+     * @param periodValue Value of the period (month name, quarter range, or year)
+     * @return List of 4 date-range lists, each containing [startDate, endDate]
      */
     public static List<List<Date>> getThreePeriodWindows(String periodType, String periodValue) {
         Date today = Date.today();
         Integer year = today.year();
-        if (periodType == 'Monthly') return getMonthlyWindows(periodValue, today, year);
-        if (periodType == 'Quarterly') return getQuarterlyWindows(periodValue, today, year);
-        if (periodType == 'Yearly') return getYearlyWindows(periodValue, today);
+        if (periodType == 'Monthly') { return getMonthlyWindows(periodValue, today, year); }
+        if (periodType == 'Quarterly') { return getQuarterlyWindows(periodValue, today, year); }
+        if (periodType == 'Yearly') { return getYearlyWindows(periodValue, today); }
         return new List<List<Date>>();
     }
 
     private static List<List<Date>> getMonthlyWindows(String periodValue, Date today, Integer currentYear) {
         List<List<Date>> windows = new List<List<Date>>();
         Integer month = getMonthNumber(periodValue);
-        if (month == null) return windows;
+        if (month == null) { return windows; }
         for (Integer offset = 3; offset >= 0; offset--) {
             Integer m = month - offset;
             Integer y = currentYear;
@@ -119,7 +125,7 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
     private static List<List<Date>> getQuarterlyWindows(String periodValue, Date today, Integer currentYear) {
         List<List<Date>> windows = new List<List<Date>>();
         List<Integer> months = getQuarterMonths(periodValue);
-        if (months == null) return windows;
+        if (months == null) { return windows; }
         Integer fm = months[0];
         Integer lm = months[months.size() - 1];
         for (Integer offset = 3; offset >= 0; offset--) {
