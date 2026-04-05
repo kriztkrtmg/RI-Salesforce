@@ -86,6 +86,13 @@ export default class RiAgencyHealth extends LightningElement {
 
     set branchTrendData(value) {
         this._branchTrendData = Array.isArray(value) ? value : [];
+        // Force chart re-render when trend data arrives after initial renderedCallback
+        if (this._branchTrendData.length > 0 && this.chartLibraryLoaded && window.Chart) {
+            this._previousDataString = null;
+            setTimeout(() => {
+                this._renderAllCharts();
+            }, 300);
+        }
     }
 
     // ─── @api: org-wide benchmark values (from getOrgWideBenchmarks) ─────────
