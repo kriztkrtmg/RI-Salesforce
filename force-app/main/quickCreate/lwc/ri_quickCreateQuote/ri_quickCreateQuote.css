@@ -92,7 +92,7 @@
 
 .error-banner {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.625rem;
     padding: 0.75rem 1rem;
     background-color: #fff5f5;
@@ -101,10 +101,26 @@
     margin-bottom: 1rem;
 }
 
+.error-content {
+    min-width: 0;
+}
+
 .error-text {
     color: #c53030;
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: 600;
+    margin: 0;
+}
+
+.error-list {
+    margin: 0.35rem 0 0;
+    padding-left: 1rem;
+    color: #c53030;
+    font-size: 0.8rem;
+}
+
+.error-list li {
+    margin: 0.15rem 0;
 }
 
 /* ============================================================

@@ -1,0 +1,19 @@
+<template>
+    <template if:true={isVisible}>
+        <div class="info-banner" style={bannerStyle}>
+            <div class="banner-content">
+                <div class="banner-left">
+                    <div class="banner-icon" lwc:dom="manual"></div>
+                    <p class="banner-text">
+                        <span class="banner-title">{title}</span>
+                        <span> &bull; </span>
+                        <span class="banner-description">{description} </span>
+                        <template if:true={hasLearnMore}>
+                            <a href={learnMoreUrl} class="banner-learn-more" target="_blank">Learn More</a>
+                        </template>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>

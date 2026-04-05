@@ -81,9 +81,10 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         Map<Id, Contact> contactMap
     ) {
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
+        Set<Id> platformPolicyIds = getPlatformBranchPolicyIds(newOutreaches);
 
         for (Outreach__c outreach : newOutreaches) {
-            if (!isEligibleForEmail(outreach, oldOutreachMap.get(outreach.Id))) {
+            if (!isEligibleForEmail(outreach, oldOutreachMap.get(outreach.Id), platformPolicyIds)) {
                 continue;
             }
 
@@ -108,7 +109,11 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         return emailsToSend;
     }
 
-    private static Boolean isEligibleForEmail(Outreach__c outreach, Outreach__c oldOutreach) {
+    private static Boolean isEligibleForEmail(
+        Outreach__c outreach,
+        Outreach__c oldOutreach,
+        Set<Id> platformPolicyIds
+    ) {
         if (outreach == null || oldOutreach == null) {
             return false;
         }
@@ -120,6 +125,9 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         }
 
         if (outreach.FlowType__c == 'RENEWAL_PREPARATION') {
+            if (platformPolicyIds.contains(outreach.Policy__c)) {
+                return false;
+            }
             if (outreach.Outreach_URL__c != oldOutreach.Outreach_URL__c) {
                 return getRenewalPreparationStatus(outreach.Policy__c) == 'AGENT_SUBMITTED';
             }
@@ -127,6 +135,26 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         }
 
         return !String.isBlank(outreach.Outreach_URL__c);
+    }
+
+    private static Set<Id> getPlatformBranchPolicyIds(List<Outreach__c> outreaches) {
+        Set<Id> policyIds = new Set<Id>();
+        for (Outreach__c outreach : outreaches) {
+            if (outreach.FlowType__c == 'RENEWAL_PREPARATION' && outreach.Policy__c != null) {
+                policyIds.add(outreach.Policy__c);
+            }
+        }
+        Set<Id> platformIds = new Set<Id>();
+        if (!policyIds.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            for (VRNA__Policy__c policy : [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE Id IN :policyIds AND VRNA__Branch__c = 'Platform'
+            ]) {
+                platformIds.add(policy.Id);
+            }
+        }
+        return platformIds;
     }
 
     private static EmailTemplate resolveEmailTemplate(Outreach__c newOutreach) {

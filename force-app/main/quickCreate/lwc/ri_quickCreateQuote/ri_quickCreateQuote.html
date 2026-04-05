@@ -17,7 +17,16 @@
         <template lwc:if={errorMessage}>
             <div class="error-banner">
                 <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
-                <span class="error-text">{errorMessage}</span>
+                <div class="error-content">
+                    <p class="error-text">{errorMessage}</p>
+                    <template lwc:if={hasValidationErrors}>
+                        <ul class="error-list">
+                            <template for:each={validationErrors} for:item="error">
+                                <li key={error}>{error}</li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
             </div>
         </template>
 
@@ -156,45 +165,31 @@
                         <template for:each={coverageList} for:item="coverage">
                             <div key={coverage.id} class="coverage-item-row">
                                 <div class="coverage-field coverage-option">
-                                    <label class="native-select-label">Option</label>
-                                    <div class="native-select-wrapper">
-                                        <select
-                                            class="native-select"
-                                            data-id={coverage.id}
-                                            data-field="coverageOption"
-                                            onchange={handleNativeSelectChange}
-                                            onfocus={handleSelectFocus}
-                                        >
-                                            <option value="">Select an Option</option>
-                                            <template for:each={coverageOptionOptions} for:item="opt">
-                                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
-                                            </template>
-                                        </select>
-                                        <svg class="native-select-icon" viewBox="0 0 16 16" aria-hidden="true">
-                                            <path d="M4.5 6.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                        </svg>
-                                    </div>
+                                    <lightning-combobox
+                                        name="coverageOption"
+                                        label="Option"
+                                        value={coverage.Option__c}
+                                        data-id={coverage.id}
+                                        data-field="coverageOption"
+                                        options={coverageOptionOptions}
+                                        onchange={handleNativeSelectChange}
+                                        onfocus={handleSelectFocus}
+                                        placeholder="Select an Option"
+                                    ></lightning-combobox>
                                 </div>
                                 <div class="coverage-field coverage-type">
-                                    <label class="native-select-label">Type</label>
-                                    <div class="native-select-wrapper">
-                                        <select
-                                            class={coverage.typeSelectClass}
-                                            data-id={coverage.id}
-                                            data-field="coverageType"
-                                            onchange={handleNativeSelectChange}
-                                            onfocus={handleSelectFocus}
-                                            disabled={coverage.isCoverageTypeDisabled}
-                                        >
-                                            <option value="">Select a Type</option>
-                                            <template for:each={coverage.coverageTypeOptions} for:item="opt">
-                                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
-                                            </template>
-                                        </select>
-                                        <svg class="native-select-icon" viewBox="0 0 16 16" aria-hidden="true">
-                                            <path d="M4.5 6.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                        </svg>
-                                    </div>
+                                    <lightning-combobox
+                                        name="coverageType"
+                                        label="Type"
+                                        value={coverage.Coverage_Type__c}
+                                        data-id={coverage.id}
+                                        data-field="coverageType"
+                                        options={coverage.coverageTypeOptions}
+                                        onchange={handleNativeSelectChange}
+                                        onfocus={handleSelectFocus}
+                                        placeholder="Select a Type"
+                                        disabled={coverage.isCoverageTypeDisabled}
+                                    ></lightning-combobox>
                                 </div>
                                 <div class="coverage-field coverage-value">
                                     <lightning-input

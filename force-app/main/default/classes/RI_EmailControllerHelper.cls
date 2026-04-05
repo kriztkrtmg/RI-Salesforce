@@ -171,6 +171,13 @@ public with sharing class RI_EmailControllerHelper {
             if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
                 throw new AuraHandledException('You do not have access to EmailTemplate records');
             }
+            // Fragment senders (e.g. ri_SendEmail) rely on Renegade_Email_Template: images in the
+            // fragment are stripped and the middle is merged into body-here. Proposal and other
+            // flows that already pass a full HTML document must not be wrapped — wrapping strips
+            // all <img> tags and replaces header/footer with the public template (Beaverton address).
+            if (body != null && body.toLowerCase().contains('<html')) {
+                return body;
+            }
             EmailTemplate defaultTemplate = [
                 SELECT Id, HtmlValue
                 FROM EmailTemplate
