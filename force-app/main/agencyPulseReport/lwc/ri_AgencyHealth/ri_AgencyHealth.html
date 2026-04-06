@@ -1,0 +1,101 @@
+<template>
+    <div id="agencyHealth" class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">Agency Highlights</h2>
+        </div>
+
+        <!-- KPI Tiles -->
+        <template if:true={hasLiveData}>
+            <div class="kpi-tiles-row">
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.newPoliciesCountFormatted}</div>
+                    <div class="kpi-label">New Policies</div>
+                </div>
+                <div class="kpi-tile kpi-tile--danger">
+                    <div class="kpi-value">{recordData.lostPoliciesCountFormatted}</div>
+                    <div class="kpi-label">Lost Policies</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalCustomersFormatted}</div>
+                    <div class="kpi-label">Customer Inforce</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalActivePoliciesFormatted}</div>
+                    <div class="kpi-label">Policies Inforce</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalActivePremiumFormatted}</div>
+                    <div class="kpi-label">Annualized Premium Inforce</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.avgPolicyDensityFormatted}</div>
+                    <div class="kpi-label">Average Policy Density</div>
+                </div>
+                <div class="kpi-tile">
+                    <div class="kpi-value">{recordData.totalActiveBranchesFormatted}</div>
+                    <div class="kpi-label">Active Branches</div>
+                </div>
+            </div>
+
+            <!-- Book of Business Growth Chart -->
+            <div class="chart-section">
+                <h3 class="chart-title">Book of Business Growth by Department (Month - on - Month)</h3>
+                <div class="chart-container" data-id="bobChart"></div>
+            </div>
+
+            <!-- LOB and Carrier Charts -->
+            <div class="charts-row">
+                <div class="chart-half">
+                    <h3 class="chart-title">LOB Breakdown — Top 10 LOBs</h3>
+                    <div class="chart-container" data-id="lobChart"></div>
+                </div>
+                <div class="chart-half">
+                    <h3 class="chart-title">Carrier Breakdown — Top 10 Carriers</h3>
+                    <div class="chart-container" data-id="carrierChart"></div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Peer Benchmarks -->
+        <template if:true={hasPeerBenchmarksData}>
+            <div class="peer-benchmarks-section">
+                <div class="sub-section-header">
+                    <h3 class="sub-section-title">Peer Benchmarks</h3>
+                </div>
+                <div class="benchmark-grid">
+                    <template for:each={peerBenchmarkItems} for:item="benchmark">
+                        <div class="benchmark-card" key={benchmark.key}>
+                            <div class="benchmark-header">
+                                <h3 class="benchmark-title">{benchmark.title}</h3>
+                                <span class={benchmark.statusClass}>{benchmark.status}</span>
+                            </div>
+                            <div class="benchmark-body">
+                                <div class="comparison-container">
+                                    <div class="comparison-item current">
+                                        <div class="comparison-value">{benchmark.currentValue}</div>
+                                        <div class="comparison-label">{snapshotMonth}</div>
+                                    </div>
+                                    <div class="comparison-arrow">
+                                        <span class={benchmark.arrowClass}>
+                                            <template if:true={benchmark.isAbove}>
+                                                &gt;
+                                            </template>
+                                            <template if:false={benchmark.isAbove}>
+                                                &lt;
+                                            </template>
+                                        </span>
+                                    </div>
+                                    <div class="comparison-item benchmark">
+                                        <div class="comparison-value">{benchmark.benchmarkValue}</div>
+                                        <div class="comparison-label">Benchmark</div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-description">{benchmark.description}</div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
