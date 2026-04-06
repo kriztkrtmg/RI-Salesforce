@@ -1,14 +1,14 @@
 # =============================================================================
 # Deploy to QA Stage Orgs
 # =============================================================================
-# Replaces: bitbucket-pipelines.yml > pipelines > branches > release/qa-*/*
+# Triggers when a PR is merged (push) to release/qa-{name}/** branches.
+# Maps branch to QA org:
+#   release/qa-amardeep/**  → QA Stage A (qastagea)
+#   release/qa-bijaya/**    → QA Stage B (qastageb)
+#   release/qa-dipika/**    → QA Stage D (qastaged)
+#   release/qa-monika/**    → QA Stage M (qastagem)
 #
-# Triggers on push to release/qa-{name}/* branches.
-# Uses a matrix strategy to map branch patterns to QA stage orgs:
-#   - release/qa-amardeep/*  → QA Stage A (qastagea)
-#   - release/qa-bijaya/*    → QA Stage B (qastageb)
-#   - release/qa-dipika/*    → QA Stage D (qastaged)
-#   - release/qa-monika/*    → QA Stage M (qastagem)
+# Steps: diff → manifest → cleanup flows → deploy
 # =============================================================================
 
 name: Deploy to QA
@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CI_BRANCH: ${{ github.ref_name }}
-  DEPLOY_ALL_FILES_QA: ${{ vars.DEPLOY_ALL_FILES_QA }}
+  CI_BASE_SHA: ${{ github.event.before }}
+  CI_DEPLOY_ALL: "true"
 
 jobs:
   deploy-qa:
@@ -37,51 +37,60 @@ jobs:
       image: salesforce/cli:latest-full
     env:
       SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
+      CONSUMERKEY_QA_STAGE_A: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_A }}
+      USERNAME_QA_STAGE_A: ${{ secrets.SF_USERNAME_QA_STAGE_A }}
+      CONSUMERKEY_QA_STAGE_B: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_B }}
+      USERNAME_QA_STAGE_B: ${{ secrets.SF_USERNAME_QA_STAGE_B }}
+      CONSUMERKEY_QA_STAGE_D: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_D }}
+      USERNAME_QA_STAGE_D: ${{ secrets.SF_USERNAME_QA_STAGE_D }}
+      CONSUMERKEY_QA_STAGE_M: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_M }}
+      USERNAME_QA_STAGE_M: ${{ secrets.SF_USERNAME_QA_STAGE_M }}
+      DEPLOY_ALL_FILES_QA: ${{ vars.DEPLOY_ALL_FILES_QA }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # Determine which QA stage from branch name
+      # ── Resolve QA stage from branch name ──
       - name: Resolve QA stage
-        id: qa-stage
+        id: qa
         run: |
           BRANCH="${{ github.ref_name }}"
           echo "Branch: $BRANCH"
+          case "$BRANCH" in
+            release/qa-amardeep/*)
+              echo "alias=qastagea"   >> "$GITHUB_OUTPUT"
+              echo "key_var=CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
+              echo "user_var=USERNAME_QA_STAGE_A"   >> "$GITHUB_OUTPUT"
+              ;;
+            release/qa-bijaya/*)
+              echo "alias=qastageb"   >> "$GITHUB_OUTPUT"
+              echo "key_var=CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
+              echo "user_var=USERNAME_QA_STAGE_B"   >> "$GITHUB_OUTPUT"
+              ;;
+            release/qa-dipika/*)
+              echo "alias=qastaged"   >> "$GITHUB_OUTPUT"
+              echo "key_var=CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
+              echo "user_var=USERNAME_QA_STAGE_D"   >> "$GITHUB_OUTPUT"
+              ;;
+            release/qa-monika/*)
+              echo "alias=qastagem"   >> "$GITHUB_OUTPUT"
+              echo "key_var=CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
+              echo "user_var=USERNAME_QA_STAGE_M"   >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "❌ Unknown QA branch: $BRANCH"
+              exit 1
+              ;;
+          esac
 
-          if [[ "$BRANCH" == release/qa-amardeep/* ]]; then
-            echo "alias=qastagea" >> "$GITHUB_OUTPUT"
-            echo "environment=QA-Stage-A" >> "$GITHUB_OUTPUT"
-            echo "username_secret=SF_USERNAME_QA_STAGE_A" >> "$GITHUB_OUTPUT"
-            echo "consumerkey_secret=SF_CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
-          elif [[ "$BRANCH" == release/qa-bijaya/* ]]; then
-            echo "alias=qastageb" >> "$GITHUB_OUTPUT"
-            echo "environment=QA-Stage-B" >> "$GITHUB_OUTPUT"
-            echo "username_secret=SF_USERNAME_QA_STAGE_B" >> "$GITHUB_OUTPUT"
-            echo "consumerkey_secret=SF_CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
-          elif [[ "$BRANCH" == release/qa-dipika/* ]]; then
-            echo "alias=qastaged" >> "$GITHUB_OUTPUT"
-            echo "environment=QA-Stage-D" >> "$GITHUB_OUTPUT"
-            echo "username_secret=SF_USERNAME_QA_STAGE_D" >> "$GITHUB_OUTPUT"
-            echo "consumerkey_secret=SF_CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
-          elif [[ "$BRANCH" == release/qa-monika/* ]]; then
-            echo "alias=qastagem" >> "$GITHUB_OUTPUT"
-            echo "environment=QA-Stage-M" >> "$GITHUB_OUTPUT"
-            echo "username_secret=SF_USERNAME_QA_STAGE_M" >> "$GITHUB_OUTPUT"
-            echo "consumerkey_secret=SF_CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
-          else
-            echo "❌ Unknown QA branch: $BRANCH"
-            exit 1
-          fi
-
-      # Step 1: Diff Generator
+      # ── Check for code difference ──
       - name: Generate diffs
         run: |
           set -e
           chmod +x ./scripts/pipeline/diffGenerator.sh
           ./scripts/pipeline/diffGenerator.sh
 
-      # Step 2: Generate Manifest
       - name: Generate manifest
         run: |
           set -e
@@ -92,48 +101,31 @@ jobs:
           chmod +x ./scripts/pipeline/generateManifest.sh
           ./scripts/pipeline/generateManifest.sh
 
-      # Step 3: Cleanup Old Flows
+      # ── Cleanup flows ──
       - name: Cleanup old flow versions
-        env:
-          CONSUMERKEY_QA_STAGE_A: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_A }}
-          USERNAME_QA_STAGE_A: ${{ secrets.SF_USERNAME_QA_STAGE_A }}
-          CONSUMERKEY_QA_STAGE_B: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_B }}
-          USERNAME_QA_STAGE_B: ${{ secrets.SF_USERNAME_QA_STAGE_B }}
-          CONSUMERKEY_QA_STAGE_D: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_D }}
-          USERNAME_QA_STAGE_D: ${{ secrets.SF_USERNAME_QA_STAGE_D }}
-          CONSUMERKEY_QA_STAGE_M: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_M }}
-          USERNAME_QA_STAGE_M: ${{ secrets.SF_USERNAME_QA_STAGE_M }}
         run: |
           set -e
-          if [ -f "manifest/no-deployment-flag.txt" ]; then
-            echo "✅ No Salesforce files changed. Skipping flow cleanup."
-            exit 0
-          fi
           chmod +x ./scripts/pipeline/cleanupOldFlows.sh
           ./scripts/pipeline/cleanupOldFlows.sh "${{ github.ref_name }}"
 
-      # Step 4: Deploy to QA Stage
-      - name: Deploy to ${{ steps.qa-stage.outputs.alias }}
-        env:
-          CONSUMERKEY_QA_STAGE_A: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_A }}
-          USERNAME_QA_STAGE_A: ${{ secrets.SF_USERNAME_QA_STAGE_A }}
-          CONSUMERKEY_QA_STAGE_B: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_B }}
-          USERNAME_QA_STAGE_B: ${{ secrets.SF_USERNAME_QA_STAGE_B }}
-          CONSUMERKEY_QA_STAGE_D: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_D }}
-          USERNAME_QA_STAGE_D: ${{ secrets.SF_USERNAME_QA_STAGE_D }}
-          CONSUMERKEY_QA_STAGE_M: ${{ secrets.SF_CONSUMERKEY_QA_STAGE_M }}
-          USERNAME_QA_STAGE_M: ${{ secrets.SF_USERNAME_QA_STAGE_M }}
+      # ── Deploy to QA stage ──
+      - name: Deploy to ${{ steps.qa.outputs.alias }}
         run: |
           set -e
-          if [ -f "manifest/no-deployment-flag.txt" ]; then
-            echo "✅ No Salesforce files changed. Skipping deployment."
-            exit 0
-          fi
+          ORG_ALIAS="${{ steps.qa.outputs.alias }}"
+          CONSUMER_KEY=$(printenv "${{ steps.qa.outputs.key_var }}")
+          USERNAME=$(printenv "${{ steps.qa.outputs.user_var }}")
 
-          ORG_ALIAS="${{ steps.qa-stage.outputs.alias }}"
-          BRANCH="${{ github.ref_name }}"
+          # Authenticate
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMER_KEY" \
+            --jwt-key-file server.key \
+            --username "$USERNAME" \
+            --alias "$ORG_ALIAS"
 
-          # Determine deployment method
+          # Deployment source
           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
             DEPLOY=(--manifest "manifest/changed-components.xml")
             echo "📦 Deploying specific components from manifest"
@@ -142,27 +134,5 @@ jobs:
             echo "📦 Deploying all files"
           fi
 
-          echo "✅ Skipping tests for QA branch deployment."
-
-          # Extract server key & authenticate using the branch-specific credentials
-          base64 -d <<< "$SERVER_KEY" > server.key
-          chmod 600 server.key
-
-          # The cleanupOldFlows.sh already authenticated, but re-auth to be safe
-          case "$BRANCH" in
-            release/qa-amardeep/*)
-              sfdx force:auth:jwt:grant --client-id "$CONSUMERKEY_QA_STAGE_A" --jwt-key-file server.key --username "$USERNAME_QA_STAGE_A" --alias "$ORG_ALIAS"
-              ;;
-            release/qa-bijaya/*)
-              sfdx force:auth:jwt:grant --client-id "$CONSUMERKEY_QA_STAGE_B" --jwt-key-file server.key --username "$USERNAME_QA_STAGE_B" --alias "$ORG_ALIAS"
-              ;;
-            release/qa-dipika/*)
-              sfdx force:auth:jwt:grant --client-id "$CONSUMERKEY_QA_STAGE_D" --jwt-key-file server.key --username "$USERNAME_QA_STAGE_D" --alias "$ORG_ALIAS"
-              ;;
-            release/qa-monika/*)
-              sfdx force:auth:jwt:grant --client-id "$CONSUMERKEY_QA_STAGE_M" --jwt-key-file server.key --username "$USERNAME_QA_STAGE_M" --alias "$ORG_ALIAS"
-              ;;
-          esac
-
-          # Deploy (no tests for QA)
+          echo "✅ Skipping tests for QA deployment."
           sf project deploy start --target-org "$ORG_ALIAS" --ignore-conflicts ${DEPLOY[@]} -w 180

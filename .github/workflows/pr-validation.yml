@@ -1,13 +1,10 @@
 # =============================================================================
-# PR Validation Workflow
+# PR Validation
 # =============================================================================
-# Replaces: bitbucket-pipelines.yml > pipelines > pull-requests > "**"
-#
-# Triggers on all pull requests. Runs:
-#   1. Diff Generator - detect changed files
-#   2. Code Scanner - PMD/ESLint analysis
-#   3. Generate Manifest - create package.xml
-#   4. Validate PR - deploy (check-only) to validation org with fallback
+# Triggers on any pull request. Runs:
+#   1. Diff & Manifest — detect changed files, generate package.xml
+#   2. Code Scanner    — PMD / ESLint analysis (parallel)
+#   3. Validate PR     — check-only deploy to validation org (parallel)
 # =============================================================================
 
 name: PR Validation
@@ -16,17 +13,17 @@ on:
   pull_request:
     branches: ["**"]
 
-# Cancel in-progress runs for the same PR
 concurrency:
   group: pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 env:
-  CI_PR_BASE_BRANCH: ${{ github.base_ref }}
-  CI_BRANCH: ${{ github.head_ref }}
-  DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
+  CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
 jobs:
+  # -------------------------------------------------------------------------
+  # Job 1 — Diff & Manifest
+  # -------------------------------------------------------------------------
   diff-and-manifest:
     name: Diff & Manifest
     runs-on: ubuntu-latest
@@ -61,6 +58,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  # -------------------------------------------------------------------------
+  # Job 2 — Code Scanner (runs in parallel with validate-pr)
+  # -------------------------------------------------------------------------
   code-scanner:
     name: Code Scanner
     needs: diff-and-manifest
@@ -81,6 +81,9 @@ jobs:
           chmod +x ./scripts/pipeline/codeScanner.sh
           ./scripts/pipeline/codeScanner.sh
 
+  # -------------------------------------------------------------------------
+  # Job 3 — Validate Pull Request (runs in parallel with code-scanner)
+  # -------------------------------------------------------------------------
   validate-pr:
     name: Validate Pull Request
     needs: diff-and-manifest
@@ -98,7 +101,7 @@ jobs:
           path: manifest/
 
       - name: Check if deployment needed
-        id: check-deploy
+        id: check
         run: |
           if [ -f "manifest/no-deployment-flag.txt" ]; then
             echo "✅ No Salesforce files changed. Skipping validation."
@@ -108,7 +111,7 @@ jobs:
           fi
 
       - name: Validate deployment
-        if: steps.check-deploy.outputs.skip != 'true'
+        if: steps.check.outputs.skip != 'true'
         env:
           SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
           CONSUMERKEY_VAL: ${{ secrets.SF_CONSUMERKEY_VAL }}
@@ -119,55 +122,53 @@ jobs:
           USERNAME_VAL3: ${{ secrets.SF_USERNAME_VAL3 }}
           CONSUMERKEY_VAL4: ${{ secrets.SF_CONSUMERKEY_VAL4 }}
           USERNAME_VAL4: ${{ secrets.SF_USERNAME_VAL4 }}
+          DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
         run: |
           set -e
-          # Install required tools
           apt-get update -qq > /dev/null && apt-get install -y -qq jq libxml2-utils > /dev/null
 
-          # Extract server key
+          # Authenticate to primary validation org
           base64 -d <<< "$SERVER_KEY" > server.key
           chmod 600 server.key
-
-          # Authenticate to primary validation org
           sfdx force:auth:jwt:grant \
             --client-id "$CONSUMERKEY_VAL" \
             --jwt-key-file server.key \
             --username "$USERNAME_VAL" \
             --alias PR
 
-          # Determine deployment source
+          # Deployment source
           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
             DEPLOY=(--manifest manifest/changed-components.xml)
-            echo "📦 Deploying specific components from manifest file"
+            echo "📦 Deploying specific components from manifest"
           else
             DEPLOY=(-d force-app/main)
             echo "📦 Deploying all files"
           fi
 
-          # Determine test flags
+          # Test flags
           if [ -f "manifest/no-test-flag.txt" ]; then
             TEST_FLAG=""
-            echo "✅ No tests needed for PR validation."
+            echo "✅ No Apex changes — skipping tests."
           else
             TEST_FLAG="-l RunLocalTests"
-            echo "🧪 Running tests for PR validation."
+            echo "🧪 Running RunLocalTests for PR validation."
           fi
 
-          # Attempt validation
+          # Attempt check-only deploy
           set +e
-          command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
-          exit_code=$?
+          output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
+          rc=$?
           set -e
 
-          echo "$command_output" > test_output1.txt
+          echo "$output" > test_output1.txt
 
-          if [ $exit_code -ne 0 ]; then
-            echo "❌ Deployment failed with exit code: $exit_code"
+          if [ $rc -ne 0 ]; then
+            echo "❌ Validation failed (exit $rc)"
             cat test_output1.txt
 
-            # Check if org is busy and fallback
+            # Fallback to other orgs if primary is busy
             if grep -iq "This test is already in the execution queue." test_output1.txt; then
-              echo "Validation org is busy. Attempting fallback orgs..."
+              echo "⏳ Primary org busy. Trying fallback orgs..."
               chmod +x ./scripts/pipeline/validatePullRequest.sh
               ./scripts/pipeline/validatePullRequest.sh \
                 "$SERVER_KEY" \
