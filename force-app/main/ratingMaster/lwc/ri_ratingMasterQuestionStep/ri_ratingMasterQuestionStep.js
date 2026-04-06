@@ -1,17 +1,17 @@
-import { LightningElement, api, track } from "lwc";
-import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import { configureForRatingMaster } from "./questionUtils";
-import getQuestionsForCategory from "@salesforce/apex/RI_RatingMasterController.getQuestionsForCategory";
-import saveAnswers from "@salesforce/apex/RI_RatingMasterController.saveAnswers";
-import getFollowUpQuestions from "@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions";
-import getChoicesForDependentQuestion from "@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion";
-import getChoicesForTypeahead from "@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead";
+import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { configureForRatingMaster } from './questionUtils';
+import getQuestionsForCategory from '@salesforce/apex/RI_RatingMasterController.getQuestionsForCategory';
+import saveAnswers from '@salesforce/apex/RI_RatingMasterController.saveAnswers';
+import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions';
+import getChoicesForDependentQuestion from '@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion';
+import getChoicesForTypeahead from '@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead';
 
 const TYPEAHEAD_DELAY = 500;
 const TYPEAHEAD_MIN_CHARS = 3;
-const PHONE_INPUT_TYPE = "phone";
-const YEAR_INPUT_TYPE = "year";
-const NUMBER_INPUT_TYPES = ["currency", "integer"];
+const PHONE_INPUT_TYPE = 'phone';
+const YEAR_INPUT_TYPE = 'year';
+const NUMBER_INPUT_TYPES = ['currency', 'integer'];
 
 export default class Ri_ratingMasterQuestionStep extends LightningElement {
     @api quoteRequestId;
@@ -40,10 +40,15 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         return this.headers[this.currentHeaderIndex] || null;
     }
     get headerLabel() {
-        return this.currentHeader?.label || "";
+        return this.currentHeader?.label || '';
     }
     get headerSubtitle() {
-        return "Step " + (this.currentHeaderIndex + 1) + " of " + this.headers.length;
+        return (
+            'Step ' +
+            (this.currentHeaderIndex + 1) +
+            ' of ' +
+            this.headers.length
+        );
     }
     get hasQuestions() {
         return this.questions.length > 0;
@@ -59,6 +64,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
     get hasError() {
         return !!this.error;
+    }
+    get currentHeaderApiName() {
+        return this.currentHeader?.apiName || '';
     }
 
     get displayQuestions() {
@@ -77,7 +85,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         // Inject follow-up loading state
         q.isFollowUpLoading = !!this._followUpLoadingMap[q.questionId];
         if (q.displayFollowUps) {
-            q.displayFollowUps.forEach((fq) => this._injectTypeaheadResults(fq));
+            q.displayFollowUps.forEach((fq) =>
+                this._injectTypeaheadResults(fq)
+            );
         }
     }
 
@@ -86,9 +96,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             ...h,
             index: i,
             stepClass:
-                "header-step" +
-                (i === this.currentHeaderIndex ? " active" : "") +
-                (i < this.currentHeaderIndex ? " completed" : "")
+                'header-step' +
+                (i === this.currentHeaderIndex ? ' active' : '') +
+                (i < this.currentHeaderIndex ? ' completed' : ''),
         }));
     }
 
@@ -103,7 +113,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         try {
             const result = await getQuestionsForCategory({
                 quoteRequestId: this.quoteRequestId,
-                category: this.currentHeader.apiName
+                category: this.currentHeader.apiName,
             });
             this.questions = result || [];
         } catch (e) {
@@ -117,7 +127,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     async autoLoadFollowUps() {
         const parentsWithAnswers = this.questions.filter(
-            (q) => q.hasFollowUp && q.answer != null && q.answer !== "" && (!q.followUps || q.followUps.length === 0)
+            (q) =>
+                q.hasFollowUp &&
+                q.answer != null &&
+                q.answer !== '' &&
+                (!q.followUps || q.followUps.length === 0)
         );
         for (const parent of parentsWithAnswers) {
             await this.fetchFollowUps(parent.questionId, false);
@@ -129,7 +143,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     handleBooleanClick(event) {
         const questionId = event.currentTarget.dataset.id;
         const value = event.currentTarget.dataset.value;
-        this._updateQuestionAnswer(questionId, value === "true");
+        this._updateQuestionAnswer(questionId, value === 'true');
     }
 
     handleAnswerChange(event) {
@@ -174,7 +188,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
         clearTimeout(this._typeaheadTimeout);
         if (!value || value.length < TYPEAHEAD_MIN_CHARS) {
-            this._typeaheadResultsMap = { ...this._typeaheadResultsMap, [questionId]: [] };
+            this._typeaheadResultsMap = {
+                ...this._typeaheadResultsMap,
+                [questionId]: [],
+            };
             return;
         }
 
@@ -184,14 +201,17 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                     quoteRequestId: this.quoteRequestId,
                     questionId: questionId,
                     valueTyped: value,
-                    useCode: false
+                    useCode: false,
                 });
                 this._typeaheadResultsMap = {
                     ...this._typeaheadResultsMap,
-                    [questionId]: (choices || []).map((c) => ({ value: c.code, label: c.name }))
+                    [questionId]: (choices || []).map((c) => ({
+                        value: c.code,
+                        label: c.name,
+                    })),
                 };
             } catch (e) {
-                console.error("[QuestionStep] Typeahead error:", e);
+                console.error('[QuestionStep] Typeahead error:', e);
             }
         }, TYPEAHEAD_DELAY);
     }
@@ -202,9 +222,14 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const label = event.currentTarget.dataset.label;
 
         // Clear results
-        this._typeaheadResultsMap = { ...this._typeaheadResultsMap, [questionId]: [] };
+        this._typeaheadResultsMap = {
+            ...this._typeaheadResultsMap,
+            [questionId]: [],
+        };
         // Set the input's DOM value directly (uncontrolled input)
-        const input = this.template.querySelector(`input.qs-typeahead-input[data-id="${questionId}"]`);
+        const input = this.template.querySelector(
+            `input.qs-typeahead-input[data-id="${questionId}"]`
+        );
         if (input) {
             input.value = label;
         }
@@ -229,11 +254,13 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                     questionId: trackingQuestion.questionId,
                     answer: trackingQuestion.answer,
                     acordPath: trackingQuestion.acordPath,
-                    inputType: trackingQuestion.inputType
+                    inputType: trackingQuestion.inputType,
                 });
             }
             if (trackingQuestion.parentQuestionId) {
-                trackingQuestion = this._findQuestion(trackingQuestion.parentQuestionId);
+                trackingQuestion = this._findQuestion(
+                    trackingQuestion.parentQuestionId
+                );
             } else {
                 break;
             }
@@ -243,21 +270,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             const choices = await getChoicesForDependentQuestion({
                 quoteRequestId: this.quoteRequestId,
                 questionToGetChoicesFor: question.childQuestionId,
-                answeredQuestions: answeredDependents
+                answeredQuestions: answeredDependents,
             });
             // Update child question's choices
             this.questions = this.questions.map((q) => {
                 if (q.questionId === question.childQuestionId) {
                     return {
                         ...q,
-                        choices: (choices || []).map((c) => ({ code: c.code, name: c.name })),
-                        answer: null // Clear stale answer
+                        choices: (choices || []).map((c) => ({
+                            code: c.code,
+                            name: c.name,
+                        })),
+                        answer: null, // Clear stale answer
                     };
                 }
                 return q;
             });
         } catch (e) {
-            console.error("[QuestionStep] Journey choices error:", e);
+            console.error('[QuestionStep] Journey choices error:', e);
         }
     }
 
@@ -294,8 +324,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                         return {
                             ...fq,
                             followUps: fq.followUps.map((fq2) =>
-                                fq2.questionId === questionId ? { ...fq2, answer: value } : fq2
-                            )
+                                fq2.questionId === questionId
+                                    ? { ...fq2, answer: value }
+                                    : fq2
+                            ),
                         };
                     }
                     return fq;
@@ -307,10 +339,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             return q;
         });
 
-        if (parentWithFollowUp && value != null && value !== "") {
+        if (parentWithFollowUp && value != null && value !== '') {
             this.fetchFollowUps(parentWithFollowUp.questionId);
         }
-        if (journeyQuestion && value != null && value !== "") {
+        if (journeyQuestion && value != null && value !== '') {
             this.handleJourneyAnswer(journeyQuestion.questionId);
         }
     }
@@ -321,7 +353,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const parent = this._findQuestion(parentQuestionId);
         if (!parent) return;
 
-        this._followUpLoadingMap = { ...this._followUpLoadingMap, [parentQuestionId]: true };
+        this._followUpLoadingMap = {
+            ...this._followUpLoadingMap,
+            [parentQuestionId]: true,
+        };
 
         try {
             if (saveFirst) {
@@ -329,7 +364,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 await saveAnswers({
                     quoteRequestId: this.quoteRequestId,
                     answeredQuestionsJson: JSON.stringify(allAnswers),
-                    currentHeaderApiName: this.currentHeader.apiName
+                    currentHeaderApiName: this.currentHeader.apiName,
                 });
             }
 
@@ -340,31 +375,42 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 acordPath: parent.acordPath,
                 inputType: parent.inputType,
                 hasFormQuestions: false,
-                isMultiSelect: parent.isMultiSelect || false
+                isMultiSelect: parent.isMultiSelect || false,
             };
 
             const followUps = await getFollowUpQuestions({
                 quoteRequestId: this.quoteRequestId,
                 category: this.currentHeader.apiName,
-                triggeringQuestionsJson: JSON.stringify([triggeringQuestion])
+                triggeringQuestionsJson: JSON.stringify([triggeringQuestion]),
             });
 
             // Attach follow-ups — works at any nesting level
-            this.questions = this._attachFollowUps(this.questions, parentQuestionId, followUps || []);
-            this._followUpLoadingMap = { ...this._followUpLoadingMap, [parentQuestionId]: false };
+            this.questions = this._attachFollowUps(
+                this.questions,
+                parentQuestionId,
+                followUps || []
+            );
+            this._followUpLoadingMap = {
+                ...this._followUpLoadingMap,
+                [parentQuestionId]: false,
+            };
 
             // Auto-load follow-ups of follow-ups that already have answers
             if (followUps?.length > 0) {
                 const preAnswered = followUps.filter(
-                    (fq) => fq.hasFollowUp && fq.answer != null && fq.answer !== ""
+                    (fq) =>
+                        fq.hasFollowUp && fq.answer != null && fq.answer !== ''
                 );
                 for (const pa of preAnswered) {
                     await this.fetchFollowUps(pa.questionId, false);
                 }
             }
         } catch (e) {
-            console.error("[QuestionStep] Follow-up fetch failed:", e);
-            this._followUpLoadingMap = { ...this._followUpLoadingMap, [parentQuestionId]: false };
+            console.error('[QuestionStep] Follow-up fetch failed:', e);
+            this._followUpLoadingMap = {
+                ...this._followUpLoadingMap,
+                [parentQuestionId]: false,
+            };
         }
     }
 
@@ -374,7 +420,14 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 return { ...q, followUps: followUps };
             }
             if (q.followUps && q.followUps.length > 0) {
-                return { ...q, followUps: this._attachFollowUps(q.followUps, parentId, followUps) };
+                return {
+                    ...q,
+                    followUps: this._attachFollowUps(
+                        q.followUps,
+                        parentId,
+                        followUps
+                    ),
+                };
             }
             return q;
         });
@@ -383,20 +436,45 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     // ── Answer Collection (recursive) ──
 
     _collectAllCurrentAnswers() {
-        return this._collectAnswersFromList(this.questions);
+        const answers = this._collectAnswersFromList(this.questions);
+
+        // Collect form entries from form question components
+        const formComponents = this.template.querySelectorAll(
+            'c-ri_rating-master-form-question'
+        );
+        for (const formComp of formComponents) {
+            const response = formComp.response;
+            if (
+                response &&
+                response.formEntries &&
+                response.formEntries.length > 0
+            ) {
+                answers.push({
+                    questionId: response.questionId,
+                    acordPath: response.acordPath,
+                    inputType: response.inputType,
+                    hasFormQuestions: true,
+                    formEntries: response.formEntries,
+                    formEntryMap: formComp.formEntryMap,
+                    isMultiSelect: false,
+                });
+            }
+        }
+
+        return answers;
     }
 
     _collectAnswersFromList(questions) {
         const answers = [];
         for (const q of questions) {
-            if (q.answer != null && q.answer !== "") {
+            if (q.answer != null && q.answer !== '') {
                 answers.push({
                     questionId: q.questionId,
                     answer: q.answer,
                     acordPath: q.acordPath,
                     inputType: q.inputType,
                     hasFormQuestions: false,
-                    isMultiSelect: q.isMultiSelect || false
+                    isMultiSelect: q.isMultiSelect || false,
                 });
             }
             if (q.followUps?.length > 0) {
@@ -412,14 +490,20 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         if (!this.validateRequired()) return;
         if (this.hasNext) {
             const nextIndex = this.currentHeaderIndex + 1;
-            await this.saveAndNavigate(this.headers[nextIndex]?.apiName, nextIndex);
+            await this.saveAndNavigate(
+                this.headers[nextIndex]?.apiName,
+                nextIndex
+            );
         }
     }
 
     async handlePrevious() {
         if (this.hasPrevious) {
             const prevIndex = this.currentHeaderIndex - 1;
-            await this.saveAndNavigate(this.headers[prevIndex]?.apiName, prevIndex);
+            await this.saveAndNavigate(
+                this.headers[prevIndex]?.apiName,
+                prevIndex
+            );
         }
     }
 
@@ -431,11 +515,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             await saveAnswers({
                 quoteRequestId: this.quoteRequestId,
                 answeredQuestionsJson: JSON.stringify(answeredQuestions),
-                currentHeaderApiName: nextCategory
+                currentHeaderApiName: nextCategory,
             });
             const result = await getQuestionsForCategory({
                 quoteRequestId: this.quoteRequestId,
-                category: nextCategory
+                category: nextCategory,
             });
             this.currentHeaderIndex = nextIndex;
             this.questions = result || [];
@@ -451,7 +535,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         if (this.hasPrevious) {
             this.handlePrevious();
         } else {
-            this.dispatchEvent(new CustomEvent("back"));
+            this.dispatchEvent(new CustomEvent('back'));
         }
     }
 
@@ -465,12 +549,14 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             await saveAnswers({
                 quoteRequestId: this.quoteRequestId,
                 answeredQuestionsJson: JSON.stringify(answeredQuestions),
-                currentHeaderApiName: this.currentHeader.apiName
+                currentHeaderApiName: this.currentHeader.apiName,
             });
             // Dispatch submit event — parent will handle Prism API call
-            this.dispatchEvent(new CustomEvent("submit", {
-                detail: { quoteRequestId: this.quoteRequestId }
-            }));
+            this.dispatchEvent(
+                new CustomEvent('submit', {
+                    detail: { quoteRequestId: this.quoteRequestId },
+                })
+            );
         } catch (e) {
             this.error = e.body?.message || e.message;
         } finally {
@@ -481,11 +567,36 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     // ── Validation ──
 
     validateRequired() {
-        const skipTypes = new Set(["address", "form"]);
+        const skipTypes = new Set(['address', 'form']);
         const missing = [];
         this._findMissingRequired(this.questions, skipTypes, missing);
-        if (missing.length > 0) {
-            this.error = "Please answer all required fields: " + missing.map((q) => q.label).join(", ");
+
+        // Validate form question components have at least one entry
+        const formComponents = this.template.querySelectorAll(
+            'c-ri_rating-master-form-question'
+        );
+        let formValid = true;
+        for (const formComp of formComponents) {
+            if (!formComp.checkValidity()) {
+                formComp.reportValidity();
+                formValid = false;
+            }
+        }
+
+        if (missing.length > 0 || !formValid) {
+            const parts = [];
+            if (missing.length > 0) {
+                parts.push(
+                    'Please answer all required fields: ' +
+                        missing.map((q) => q.label).join(', ')
+                );
+            }
+            if (!formValid) {
+                parts.push(
+                    'Please add at least one entry for each form section.'
+                );
+            }
+            this.error = parts.join(' ');
             return false;
         }
         this.error = null;
@@ -494,7 +605,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     _findMissingRequired(questions, skipTypes, missing) {
         for (const q of questions) {
-            if (q.isRequired && (q.answer == null || q.answer === "") && !skipTypes.has((q.inputType || "").toLowerCase())) {
+            if (
+                q.isRequired &&
+                (q.answer == null || q.answer === '') &&
+                !skipTypes.has((q.inputType || '').toLowerCase())
+            ) {
                 missing.push(q);
             }
             if (q.followUps?.length > 0) {
@@ -521,7 +636,12 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     _setQuestionProp(questionId, prop, value) {
-        this.questions = this._setQuestionPropRecursive(this.questions, questionId, prop, value);
+        this.questions = this._setQuestionPropRecursive(
+            this.questions,
+            questionId,
+            prop,
+            value
+        );
     }
 
     _setQuestionPropRecursive(questions, questionId, prop, value) {
@@ -530,27 +650,37 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 return { ...q, [prop]: value };
             }
             if (q.followUps && q.followUps.length > 0) {
-                return { ...q, followUps: this._setQuestionPropRecursive(q.followUps, questionId, prop, value) };
+                return {
+                    ...q,
+                    followUps: this._setQuestionPropRecursive(
+                        q.followUps,
+                        questionId,
+                        prop,
+                        value
+                    ),
+                };
             }
             return q;
         });
     }
 
     _formatPhoneNumber(phoneNumberString) {
-        if (!phoneNumberString || typeof phoneNumberString !== "string") {
-            return phoneNumberString || "";
+        if (!phoneNumberString || typeof phoneNumberString !== 'string') {
+            return phoneNumberString || '';
         }
-        const x = phoneNumberString.replace(/\D+/g, "").match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+        const x = phoneNumberString
+            .replace(/\D+/g, '')
+            .match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
         return !x[2] ? x[1] : `(${x[1]}) ${x[2]}` + (x[3] ? `-${x[3]}` : ``);
     }
 
     _showError(error) {
         this.dispatchEvent(
             new ShowToastEvent({
-                title: "An error has occurred.",
+                title: 'An error has occurred.',
                 message: Array.isArray(error) ? error[0] : error,
-                variant: "error",
-                mode: "sticky"
+                variant: 'error',
+                mode: 'sticky',
             })
         );
     }

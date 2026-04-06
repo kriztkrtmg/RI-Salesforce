@@ -99,6 +99,8 @@ public class RI_RMQuestionApiResponse {
         public List<String> controllingQuestions;
         @AuraEnabled
         public DefaultAnswer defaultAnswer;
+        @AuraEnabled
+        public String directDependentQuestionId;
     }
 
     public class PropagationObject {
