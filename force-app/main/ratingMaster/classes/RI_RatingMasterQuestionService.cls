@@ -127,21 +127,47 @@ public with sharing class RI_RatingMasterQuestionService {
             return;
         }
 
+        Double dwellingLimit = getDwellingLimitFromPayload(questions, payload);
+
         for (RI_RMQuestionWrapper q : questions) {
-            overrideSingleAnswer(q, payload);
+            overrideSingleAnswer(q, payload, dwellingLimit);
             if (q.followUps != null) {
                 for (RI_RMQuestionWrapper fq : q.followUps) {
-                    overrideSingleAnswer(fq, payload);
+                    overrideSingleAnswer(fq, payload, dwellingLimit);
                 }
             }
         }
     }
 
     /**
+     * Looks up the dwelling limit from the stored payload by finding
+     * the Coverage A question's acordPath and reading its value.
+     */
+    private static Double getDwellingLimitFromPayload(
+        List<RI_RMQuestionWrapper> questions,
+        Map<String, Object> payload
+    ) {
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT && String.isNotBlank(q.acordPath)) {
+                Object value = getNestedValue(payload, q.acordPath);
+                if (value != null) {
+                    return Double.valueOf(String.valueOf(value));
+                }
+            }
+        }
+        return 0;
+    }
+
+    /**
      * Sets a question's answer from the stored payload.
      * Converts epoch longs back to yyyy-MM-dd for date questions (LWC needs date strings).
+     * Converts dollar amounts back to percentages for Coverage B/C/D questions.
      */
-    private static void overrideSingleAnswer(RI_RMQuestionWrapper q, Map<String, Object> payload) {
+    private static void overrideSingleAnswer(
+        RI_RMQuestionWrapper q,
+        Map<String, Object> payload,
+        Double dwellingLimit
+    ) {
         if (String.isBlank(q.acordPath)) {
             return;
         }
@@ -158,6 +184,13 @@ public with sharing class RI_RatingMasterQuestionService {
             Long epoch = ((Decimal) storedValue).longValue();
             DateTime dt = DateTime.newInstance(epoch);
             q.answer = dt.format('yyyy-MM-dd');
+        } else if (
+            RI_RMQuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(q.questionId) && dwellingLimit > 0
+        ) {
+            // Reverse the percentage-to-dollar conversion done in RI_RMPayloadBuilderHelper.getQuestionAnswer()
+            Decimal dollarValue = Decimal.valueOf(String.valueOf(storedValue));
+            Decimal percentage = (dollarValue * 100).divide(dwellingLimit, 2, RoundingMode.HALF_UP);
+            q.answer = percentage.stripTrailingZeros().toPlainString();
         } else {
             q.answer = String.valueOf(storedValue);
         }
