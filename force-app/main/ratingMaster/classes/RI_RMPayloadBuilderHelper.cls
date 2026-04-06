@@ -66,7 +66,8 @@ public class RI_RMPayloadBuilderHelper {
 
     private static Object getQuestionAnswer(RI_RMQuestionWrapper question, Double dwellingLimit) {
         if (RI_RMQuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(question.questionId)) {
-            return Double.valueOf(question.answer) * dwellingLimit / 100;
+            Decimal pct = Decimal.valueOf(question.answer);
+            return (pct * Decimal.valueOf(dwellingLimit)).divide(100, 2, RoundingMode.HALF_UP);
         } else if (question.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
             List<String> splitAcordPath = question.acordPath.split('\\.');
             question.acordPath = splitAcordPath[0];
