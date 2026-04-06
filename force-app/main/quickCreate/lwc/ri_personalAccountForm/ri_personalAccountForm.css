@@ -641,6 +641,9 @@
 
 .address-container lightning-input-address {
     --slds-c-input-radius-border: 8px;
+    --slds-c-form-element-label-font-size: 13px;
+    --slds-c-form-element-label-font-weight: 590;
+    --slds-c-form-element-label-text-color: #2e2e2e;
 }
 
 /* =========================================================================

@@ -2,7 +2,7 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-10-2026
+  @last modified on  : 04-06-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -319,11 +319,10 @@
 
         <!-- Business Billing Address Section -->
         <section class="form-section">
-            <h2 class="section-header">Business Billing Address</h2>
             <div class="address-container" data-error-anchor="address">
                 <lightning-input-address
                     class={addressPrefilledClass}
-                    address-label="Address"
+                    address-label="Business Billing Address"
                     street-label="Street"
                     city-label="City"
                     province-label="State/Province"
@@ -355,10 +354,9 @@
         <!-- Risk Address Section (when different from billing) -->
         <template lwc:if={showRiskAddress}>
             <section class="form-section">
-                <h2 class="section-header">Risk Address</h2>
                 <div class="address-container" data-error-anchor="riskAddress">
                     <lightning-input-address
-                        address-label="Address"
+                        address-label="Risk Address"
                         street-label="Street"
                         city-label="City"
                         province-label="State/Province"
