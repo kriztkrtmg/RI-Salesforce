@@ -685,3 +685,127 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     outline: 2px solid #88BAD9;
     outline-offset: 2px;
 }
+
+/* ──────────────────────────────────────────────────── */
+/* Child Policy Information                             */
+/* ──────────────────────────────────────────────────── */
+
+.child-policy-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+}
+
+.section-header-collapsible {
+    margin: 0;
+}
+
+.section-chevron {
+    --slds-c-icon-color-foreground-default: #232a40;
+    transition: transform 0.2s ease;
+}
+
+.section-chevron-collapsed {
+    transform: rotate(180deg);
+}
+
+.child-policy-list {
+    margin-top: 20px;
+}
+
+.child-policy-fields {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+.child-policy-fields > .field-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.child-premium-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.child-premium-wrapper lightning-input {
+    flex: 1;
+}
+
+.child-policy-separator {
+    height: 1px;
+    background: #e6e9f0;
+    margin: 16px 0;
+}
+
+.child-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border: 1px solid #5c5c5c;
+    background: #ffffff;
+    cursor: pointer;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background-color 0.15s ease;
+}
+
+.child-delete-btn:hover {
+    background: #f5f7fc;
+    border-color: #232a40;
+}
+
+.child-delete-btn lightning-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
+}
+
+.child-delete-placeholder {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.add-child-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #232a40;
+    padding: 8px 0;
+}
+
+.add-child-btn:hover {
+    color: #3a4259;
+}
+
+.add-child-btn lightning-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
+}
+
+.child-policy-card .field-wrapper lightning-input,
+.child-policy-card .field-wrapper lightning-combobox {
+    --slds-c-form-element-label-font-weight: 700;
+}

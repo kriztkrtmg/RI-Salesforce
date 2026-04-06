@@ -1698,4 +1698,143 @@ private class RI_QuickCreateController_TEST {
         System.assertEquals('2026-06-01', result.effectiveDate, 'effectiveDate should match');
         System.assertEquals('Pre-Qualification', result.stage, 'stage should match');
     }
+
+    // =========================================================================
+    // GET CHILD POLICIES TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testGetChildPoliciesNoChildren() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            parentPolicy.VRNA__Policy_Type__c = 'Personal Package';
+            parentPolicy.VRNA__Department__c = 'Personal';
+            parentPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            insert parentPolicy;
+
+            Test.startTest();
+            List<RI_QuickCreateController.ChildPolicyResult> results = RI_QuickCreateController.getChildPolicies(
+                parentPolicy.Id
+            );
+            Test.stopTest();
+
+            System.assertEquals(0, results.size(), 'Should return empty list when no children exist');
+        }
+    }
+
+    @IsTest
+    static void testGetChildPoliciesWithChildren() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            parentPolicy.VRNA__Policy_Type__c = 'Personal Package';
+            parentPolicy.VRNA__Department__c = 'Personal';
+            parentPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            insert parentPolicy;
+
+            String childrenJson =
+                '[{"policyCoverageType":"Homeowners","targetPremium":5000},' +
+                '{"policyCoverageType":"Personal Auto","targetPremium":3000}]';
+            RI_QuickCreateController.createChildPolicies(parentPolicy.Id, childrenJson);
+
+            Test.startTest();
+            List<RI_QuickCreateController.ChildPolicyResult> results = RI_QuickCreateController.getChildPolicies(
+                parentPolicy.Id
+            );
+            Test.stopTest();
+
+            System.assertEquals(2, results.size(), 'Should return 2 child policies');
+            System.assertNotEquals(null, results[0].id, 'Child should have an ID');
+            System.assertNotEquals(null, results[0].policyCoverageType, 'Child should have a policy type');
+        }
+    }
+
+    @IsTest
+    static void testGetChildPoliciesBlankId() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            List<RI_QuickCreateController.ChildPolicyResult> results = RI_QuickCreateController.getChildPolicies('');
+            Test.stopTest();
+
+            System.assertEquals(0, results.size(), 'Should return empty list for blank ID');
+        }
+    }
+
+    // =========================================================================
+    // UPDATE CHILD POLICY PREMIUMS TESTS
+    // =========================================================================
+
+    @IsTest
+    static void testUpdateChildPolicyPremiums() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name LIKE '%John Doe%' LIMIT 1];
+
+            VRNA__Policy__c parentPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            parentPolicy.VRNA__Policy_Type__c = 'Personal Package';
+            parentPolicy.VRNA__Department__c = 'Personal';
+            parentPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            insert parentPolicy;
+
+            String childrenJson = '[{"policyCoverageType":"Homeowners","targetPremium":1000}]';
+            String childIds = RI_QuickCreateController.createChildPolicies(parentPolicy.Id, childrenJson);
+            String childId = childIds.trim();
+
+            String premiumsJson = '[{"id":"' + childId + '","premiumAmount":7500}]';
+
+            Test.startTest();
+            RI_QuickCreateController.updateChildPolicyPremiums(premiumsJson);
+            Test.stopTest();
+
+            VRNA__Policy__c updatedChild = [
+                SELECT VRNA__Initial_Premium_Amount__c
+                FROM VRNA__Policy__c
+                WHERE Id = :childId
+            ];
+            System.assertEquals(
+                7500,
+                updatedChild.VRNA__Initial_Premium_Amount__c,
+                'Premium should be updated to 7500'
+            );
+        }
+    }
+
+    @IsTest
+    static void testUpdateChildPolicyPremiumsBlankJson() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            RI_QuickCreateController.updateChildPolicyPremiums('');
+            Test.stopTest();
+            // No exception means success - blank json is a no-op
+        }
+    }
+
+    @IsTest
+    static void testChildPolicyResultWrapper() {
+        VRNA__Policy__c mockPolicy = new VRNA__Policy__c();
+        mockPolicy.VRNA__Policy_Type__c = 'Homeowners';
+        mockPolicy.VRNA__Initial_Premium_Amount__c = 5000;
+
+        RI_QuickCreateController.ChildPolicyResult result = new RI_QuickCreateController.ChildPolicyResult(mockPolicy);
+
+        System.assertEquals('Homeowners', result.policyCoverageType, 'policyCoverageType should match');
+        System.assertEquals(5000, result.premiumAmount, 'premiumAmount should match');
+    }
+
+    @IsTest
+    static void testChildPremiumUpdateWrapper() {
+        RI_QuickCreateController.ChildPremiumUpdate premiumUpdate = new RI_QuickCreateController.ChildPremiumUpdate();
+        premiumUpdate.id = 'testId';
+        premiumUpdate.premiumAmount = 3000;
+
+        System.assertEquals('testId', premiumUpdate.id, 'id should match');
+        System.assertEquals(3000, premiumUpdate.premiumAmount, 'premiumAmount should match');
+    }
 }

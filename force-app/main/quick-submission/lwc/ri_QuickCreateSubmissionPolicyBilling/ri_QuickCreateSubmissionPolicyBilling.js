@@ -17,8 +17,17 @@ import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupContro
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
 import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
 import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
+import getChildPolicies from '@salesforce/apex/RI_QuickCreateController.getChildPolicies';
+import createChildPolicies from '@salesforce/apex/RI_QuickCreateController.createChildPolicies';
+import updateChildPolicyPremiums from '@salesforce/apex/RI_QuickCreateController.updateChildPolicyPremiums';
 
 const BLUR_DELAY = 300;
+const PACKAGE_TYPE_LABELS = new Set([
+    'Personal Package',
+    'Commercial Package',
+    'Agriculture Package',
+    'Business Owners'
+]);
 const MAX_STATE_DISPLAY = 10;
 
 export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElement {
@@ -60,6 +69,13 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
     // NAICS Code
     @track naicsData = null;
+
+    // Child Policy section
+    @track childPoliciesExpanded = true;
+    @track existingChildPolicies = [];
+    @track newChildPolicies = [];
+    _childIdCounter = 0;
+    _childrenLoaded = false;
 
     @track recordTypeId;
     @track department;
@@ -112,6 +128,9 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     policyTypePicklist({ data }) {
         if (data) {
             this.policyTypeOptions = data.values.map(item => ({ label: item.label, value: item.value }));
+            if (this.policy && !this._childrenLoaded && this._isPackagePolicyType(this.policyFormData.policyCoverageType)) {
+                this.loadChildPolicies();
+            }
         }
     }
 
@@ -199,6 +218,10 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         if (this.billingFormData.billingCompanyId) {
             this.loadAgencyCodesForBillingCompany(this.billingFormData.billingCompanyId);
             this.loadUWContactsForBillingCompany(this.billingFormData.billingCompanyId);
+        }
+
+        if (!this._childrenLoaded && this._isPackagePolicyType(this.policyFormData.policyCoverageType)) {
+            this.loadChildPolicies();
         }
     }
 
@@ -868,6 +891,17 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             }
         }
 
+        // Child policy validation for package types
+        if (this.isPackagePolicy) {
+            for (const child of this.newChildPolicies) {
+                if (!child.policyCoverageType) {
+                    isValid = false;
+                    missingFields.push('Child Policy Type');
+                    break;
+                }
+            }
+        }
+
         return isValid;
     }
 
@@ -928,6 +962,192 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return true;
     }
 
+    // ── Child Policy Section ──────────────────────────────
+
+    _isPackagePolicyType(typeValue) {
+        if (!typeValue || this.policyTypeOptions.length === 0) return false;
+        const opt = this.policyTypeOptions.find(o => o.value === typeValue);
+        return opt ? PACKAGE_TYPE_LABELS.has(opt.label) : false;
+    }
+
+    get isPackagePolicy() {
+        return this._isPackagePolicyType(this.policyFormData.policyCoverageType);
+    }
+
+    get allChildPolicies() {
+        return [
+            ...this.existingChildPolicies.map((c, i) => ({
+                ...c,
+                key: c.id,
+                index: i,
+                isExisting: true,
+                policyCoverageTypeLabel: this._getPolicyTypeLabel(c.policyCoverageType)
+            })),
+            ...this.newChildPolicies.map((c, i) => ({
+                ...c,
+                key: c.tempId,
+                index: this.existingChildPolicies.length + i,
+                isExisting: false,
+                typeOptions: this.getChildPolicyTypeOptionsFor(c.policyCoverageType)
+            }))
+        ];
+    }
+
+    get hasChildPolicies() {
+        return this.allChildPolicies.length > 0;
+    }
+
+    getChildPolicyTypeOptionsFor(currentValue) {
+        const usedTypes = new Set([
+            ...this.existingChildPolicies.map(c => c.policyCoverageType),
+            ...this.newChildPolicies.map(c => c.policyCoverageType).filter(Boolean)
+        ]);
+        return this.policyTypeOptions.filter(opt =>
+            opt.value !== '' &&
+            !PACKAGE_TYPE_LABELS.has(opt.label) &&
+            (!usedTypes.has(opt.value) || opt.value === currentValue)
+        );
+    }
+
+    get childPolicyTypeOptions() {
+        return this.getChildPolicyTypeOptionsFor('');
+    }
+
+    get childPremiumSum() {
+        let sum = 0;
+        for (const c of this.existingChildPolicies) {
+            sum += parseFloat(c.premiumAmount) || 0;
+        }
+        for (const c of this.newChildPolicies) {
+            sum += parseFloat(c.premiumAmount) || 0;
+        }
+        return Math.round(sum * 100) / 100;
+    }
+
+    get isInitialPremiumReadOnly() {
+        return this.isPackagePolicy;
+    }
+
+    get initialPremiumLabel() {
+        return this.isPackagePolicy
+            ? 'Initial Premium Amount (Sum of all child policies)'
+            : 'Initial Premium Amount';
+    }
+
+    get initialPremiumFieldClass() {
+        if (this.isPackagePolicy) return 'readonly-field';
+        return this.billingFormData.initialPremiumAmount ? 'prefilled' : '';
+    }
+
+    get childPoliciesChevronClass() {
+        return this.childPoliciesExpanded ? 'section-chevron' : 'section-chevron section-chevron-collapsed';
+    }
+
+    _getPolicyTypeLabel(value) {
+        const opt = this.policyTypeOptions.find(o => o.value === value);
+        return opt ? opt.label : value;
+    }
+
+    async loadChildPolicies() {
+        if (!this.policy?.Id || this._childrenLoaded) return;
+        this._childrenLoaded = true;
+        try {
+            const children = await getChildPolicies({ parentPolicyId: this.policy.Id });
+            this.existingChildPolicies = (children || []).map(c => ({
+                id: c.id,
+                policyCoverageType: c.policyCoverageType,
+                premiumAmount: c.premiumAmount || 0
+            }));
+            this.recalculateParentPremium();
+        } catch (error) {
+            console.error('Failed to load child policies:', error);
+        }
+    }
+
+    toggleChildPoliciesSection() {
+        this.childPoliciesExpanded = !this.childPoliciesExpanded;
+    }
+
+    handleAddChildPolicy() {
+        this._childIdCounter++;
+        this.newChildPolicies = [
+            ...this.newChildPolicies,
+            {
+                tempId: 'new_' + this._childIdCounter,
+                policyCoverageType: '',
+                premiumAmount: 0
+            }
+        ];
+    }
+
+    handleChildPolicyTypeChange(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        const newIndex = index - this.existingChildPolicies.length;
+        const value = event.detail.value;
+        this.newChildPolicies = this.newChildPolicies.map((c, i) =>
+            i === newIndex ? { ...c, policyCoverageType: value } : c
+        );
+    }
+
+    handleChildPremiumChange(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        const value = event.target.value;
+
+        if (index < this.existingChildPolicies.length) {
+            this.existingChildPolicies = this.existingChildPolicies.map((c, i) =>
+                i === index ? { ...c, premiumAmount: value } : c
+            );
+        } else {
+            const newIndex = index - this.existingChildPolicies.length;
+            this.newChildPolicies = this.newChildPolicies.map((c, i) =>
+                i === newIndex ? { ...c, premiumAmount: value } : c
+            );
+        }
+        this.recalculateParentPremium();
+    }
+
+    handleRemoveChildPolicy(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        const newIndex = index - this.existingChildPolicies.length;
+        this.newChildPolicies = this.newChildPolicies.filter((_, i) => i !== newIndex);
+        this.recalculateParentPremium();
+    }
+
+    recalculateParentPremium() {
+        if (this.isPackagePolicy) {
+            this.billingFormData = {
+                ...this.billingFormData,
+                initialPremiumAmount: this.childPremiumSum
+            };
+        }
+    }
+
+    async saveChildPolicyChanges() {
+        if (!this.isPackagePolicy) return;
+
+        const premiumUpdates = this.existingChildPolicies.map(c => ({
+            id: c.id,
+            premiumAmount: parseFloat(c.premiumAmount) || 0
+        }));
+        if (premiumUpdates.length > 0) {
+            await updateChildPolicyPremiums({ childPremiumsJson: JSON.stringify(premiumUpdates) });
+        }
+
+        const newChildren = this.newChildPolicies
+            .filter(c => c.policyCoverageType)
+            .map(c => ({
+                policyCoverageType: c.policyCoverageType,
+                targetPremium: null,
+                premiumAmount: parseFloat(c.premiumAmount) || 0
+            }));
+        if (newChildren.length > 0) {
+            await createChildPolicies({
+                parentPolicyId: this.policy.Id,
+                childrenJson: JSON.stringify(newChildren)
+            });
+        }
+    }
+
     // ── Save & Navigation ──────────────────────────────
 
     async handleSaveAndContinue() {
@@ -969,6 +1189,16 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             };
 
             await updateRecord({ fields });
+
+            try {
+                await this.saveChildPolicyChanges();
+            } catch (childError) {
+                console.error('Child policy save failed:', childError);
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    detail: { title: 'Error', message: 'Failed to save child policies: ' + this.extractErrorMessage(childError) }
+                }));
+                return false;
+            }
 
             let updatedAccount = this.account;
 
@@ -1048,6 +1278,13 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             };
 
             await updateRecord({ fields });
+
+            try {
+                await this.saveChildPolicyChanges();
+            } catch (childError) {
+                console.error('Child policy save failed on exit:', childError);
+            }
+
             this.dispatchEvent(new CustomEvent('saveandexit'));
         } catch (error) {
             this.dispatchEvent(new CustomEvent('showerror', {
