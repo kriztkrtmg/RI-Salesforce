@@ -682,13 +682,15 @@
    ========================================================================= */
 
 .form-input.prefilled,
-.form-select.prefilled {
-    border-color: #1796ff;
-}
-
+.form-select.prefilled,
 .form-input.prefilled:focus,
 .form-select.prefilled:focus {
-    border-color: #1796ff;
+    box-shadow: 0 4px 0 -2px #1796ff;
+}
+
+.address-container lightning-input-address.prefilled {
+    display: block;
+    box-shadow: 0 4px 0 -2px #1796ff;
 }
 
 /* =========================================================================

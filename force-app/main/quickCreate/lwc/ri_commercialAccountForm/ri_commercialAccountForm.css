@@ -396,7 +396,8 @@
 }
 
 .date-picker-field lightning-input.prefilled {
-    box-shadow: inset 0 -2px 0 0 #1796ff;
+    display: block;
+    box-shadow: 0 4px 0 -2px #1796ff;
 }
 
 /* =========================================================================
@@ -732,13 +733,15 @@
    ========================================================================= */
 
 .form-input.prefilled,
-.form-select.prefilled {
-    border-color: #1796ff;
-}
-
+.form-select.prefilled,
 .form-input.prefilled:focus,
 .form-select.prefilled:focus {
-    border-color: #1796ff;
+    box-shadow: 0 4px 0 -2px #1796ff;
+}
+
+.address-container lightning-input-address.prefilled {
+    display: block;
+    box-shadow: 0 4px 0 -2px #1796ff;
 }
 
 /* =========================================================================
