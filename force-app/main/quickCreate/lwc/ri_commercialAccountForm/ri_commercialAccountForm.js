@@ -193,10 +193,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
         return !this.isParsing;
     }
 
-    get todayDate() {
-        return new Date().toISOString().split('T')[0];
-    }
-
     get dropzoneClass() {
         return this.isDragOver
             ? 'upload-dropzone drag-over'
@@ -221,7 +217,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     get dateBusinessStartedInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'dateBusinessStarted', 'form-input with-icon', this.prefilledFields.has('dateBusinessStarted'));
+        return this.prefilledFields.has('dateBusinessStarted') ? 'prefilled' : '';
     }
 
     get businessPhoneInputClass() {
@@ -400,14 +396,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // FORM FIELD HANDLERS
     // =========================================================================
 
-    handleDateClick(event) {
-        event.target.showPicker();
-    }
-
-    handleDateKeydown(event) {
-        event.preventDefault();
-    }
-
     handleInputChange(event) {
         const field = event.target.dataset.field;
         const value = event.target.value;
@@ -415,6 +403,15 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.prefilledFields.delete(field);
         if (this.errors[field]) {
             this.errors = { ...this.errors, [field]: '' };
+        }
+    }
+
+    handleDateBusinessStartedChange(event) {
+        const value = event.detail.value || '';
+        this.formData = { ...this.formData, dateBusinessStarted: value };
+        this.prefilledFields.delete('dateBusinessStarted');
+        if (this.errors.dateBusinessStarted) {
+            this.errors = { ...this.errors, dateBusinessStarted: '' };
         }
     }
 
@@ -825,18 +822,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
             this.errors.businessPhone =
                 'Enter a valid 10-digit phone number (e.g., 212-555-1234)';
             isValid = false;
-        }
-
-        // Date validation
-        if (this.formData.dateBusinessStarted) {
-            const selectedDate = new Date(this.formData.dateBusinessStarted);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selectedDate > today) {
-                this.errors.dateBusinessStarted =
-                    'Date cannot be in the future';
-                isValid = false;
-            }
         }
 
         // Validate address via lightning-input-address

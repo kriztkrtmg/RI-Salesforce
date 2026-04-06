@@ -384,19 +384,19 @@
     padding-right: 36px;
 }
 
-/* Date input specific styles */
-.form-input[type="date"] {
-    padding-right: 8px;
-    cursor: pointer;
+/* Date picker field (lightning-input type="date") */
+.date-picker-field {
+    width: 100%;
 }
 
-.form-input[type="date"]::-webkit-calendar-picker-indicator {
-    opacity: 0;
-    position: absolute;
-    right: 8px;
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
+.date-picker-field lightning-input {
+    --slds-c-input-radius-border: 8px;
+    --slds-c-input-color-border: #5c5c5c;
+    width: 100%;
+}
+
+.date-picker-field lightning-input.prefilled {
+    box-shadow: inset 0 -2px 0 0 #1796ff;
 }
 
 /* =========================================================================
