@@ -105,6 +105,11 @@
                 <label>Increased Risk Exposure</label>
             </value>
             <value>
+                <fullName>Insured No Longer Requires Insurance</fullName>
+                <default>false</default>
+                <label>Insured No Longer Requires Insurance</label>
+            </value>
+            <value>
                 <fullName>Insured Passed Away</fullName>
                 <default>false</default>
                 <label>Insured Passed Away</label>
