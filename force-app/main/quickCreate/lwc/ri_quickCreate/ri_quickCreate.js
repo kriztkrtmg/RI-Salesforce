@@ -550,6 +550,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     detail: event.detail,
                 })
             );
+            /* Child may mount after account id binds; refresh so Athena runs with a stable account context */
+            this._queuePolicyRecommendationsRefresh();
         });
     }
 
@@ -675,6 +677,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         if (this._wiredPoliciesResult) {
             refreshApex(this._wiredPoliciesResult);
         }
+        /* First recommendations call may return empty (or section was hidden); after first LOB exists, show section and reload */
+        this._restoreSuggestedLobsSectionAndRefresh();
     }
 
     /** Show full-page loading overlay when "Add X Policy" is clicked from Suggested LOBs. */
@@ -696,11 +700,35 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._hasSuggestedLobs = event.detail.hasRecommendations === true;
     }
 
+    /**
+     * Re-show Suggested LOBs if it was hidden after an empty first load, then refresh recommendations (next paint).
+     */
+    _restoreSuggestedLobsSectionAndRefresh() {
+        this._hasSuggestedLobs = true;
+        this._queuePolicyRecommendationsRefresh();
+    }
+
+    /**
+     * Runs after the recommendations component is in the DOM (handles unmount when section was hidden).
+     */
+    _queuePolicyRecommendationsRefresh() {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        Promise.resolve().then(() => {
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector('c-ri_-policy-recommendations');
+                if (el && typeof el.refresh === 'function') {
+                    el.refresh();
+                }
+            });
+        });
+    }
+
     /** When a recommended LOB is added from Suggested LOBs (no redirect); refresh Opportunity Information. */
     handleLobAdded() {
         if (this._wiredPoliciesResult) {
             refreshApex(this._wiredPoliciesResult);
         }
+        this._queuePolicyRecommendationsRefresh();
         this.dispatchEvent(
             new ShowToastEvent({
                 title: 'Success',
