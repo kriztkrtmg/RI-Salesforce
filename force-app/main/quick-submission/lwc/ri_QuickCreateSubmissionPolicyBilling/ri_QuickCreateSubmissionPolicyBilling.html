@@ -111,6 +111,89 @@
             </div>
         </div>
 
+        <!-- Child Policy Information Card (Package types only) -->
+        <template lwc:if={isPackagePolicy}>
+            <div class="child-policy-card">
+                <div class="section-header-row" onclick={toggleChildPoliciesSection}>
+                    <h2 class="section-header section-header-collapsible">Child Policy Information</h2>
+                    <lightning-icon
+                        icon-name="utility:switch"
+                        size="xx-small"
+                        class={childPoliciesChevronClass}>
+                    </lightning-icon>
+                </div>
+
+                <template lwc:if={childPoliciesExpanded}>
+                    <div class="child-policy-list">
+                        <template for:each={allChildPolicies} for:item="child">
+                            <div key={child.key} class="child-policy-row">
+                                <div class="child-policy-fields">
+                                    <div class="field-wrapper">
+                                        <template lwc:if={child.isExisting}>
+                                            <lightning-input
+                                                label="Child Policy"
+                                                value={child.policyCoverageTypeLabel}
+                                                read-only
+                                                class="readonly-field">
+                                            </lightning-input>
+                                        </template>
+                                        <template lwc:else>
+                                            <lightning-combobox
+                                                label="Child Policy"
+                                                value={child.policyCoverageType}
+                                                options={child.typeOptions}
+                                                data-index={child.index}
+                                                onchange={handleChildPolicyTypeChange}
+                                                required
+                                                placeholder="Select Policy Type">
+                                            </lightning-combobox>
+                                        </template>
+                                    </div>
+
+                                    <div class="field-wrapper child-premium-wrapper">
+                                        <lightning-input
+                                            label="Initial Premium"
+                                            type="number"
+                                            formatter="currency"
+                                            step="0.01"
+                                            value={child.premiumAmount}
+                                            data-index={child.index}
+                                            onchange={handleChildPremiumChange}
+                                            required>
+                                        </lightning-input>
+
+                                        <template lwc:if={child.isExisting}>
+                                            <div class="child-delete-placeholder"></div>
+                                        </template>
+                                        <template lwc:else>
+                                            <button
+                                                type="button"
+                                                class="child-delete-btn"
+                                                data-index={child.index}
+                                                onclick={handleRemoveChildPolicy}
+                                                aria-label="Remove child policy">
+                                                <lightning-icon
+                                                    icon-name="utility:delete"
+                                                    size="xx-small">
+                                                </lightning-icon>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="child-policy-separator"></div>
+                            </div>
+                        </template>
+
+                        <button type="button" class="add-child-btn" onclick={handleAddChildPolicy}>
+                            <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                            Add child policy
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </template>
+
         <!-- Billing Information Card -->
         <div class="billing-card">
             <h2 class="section-header">Billing Information</h2>
@@ -178,7 +261,7 @@
                 <div class="field-wrapper">
                     <lightning-input
                         data-id="initialPremiumAmount"
-                        label="Initial Premium Amount"
+                        label={initialPremiumLabel}
                         name="initialPremiumAmount"
                         value={billingFormData.initialPremiumAmount}
                         onchange={handleBillingFieldChange}
@@ -186,8 +269,10 @@
                         formatter="currency"
                         step="0.01"
                         required
+                        disabled={isInitialPremiumReadOnly}
                         placeholder="Enter Initial Premium Amount"
-                        message-when-value-missing="Initial Premium Amount is required">
+                        message-when-value-missing="Initial Premium Amount is required"
+                        class={initialPremiumFieldClass}>
                     </lightning-input>
                 </div>
 

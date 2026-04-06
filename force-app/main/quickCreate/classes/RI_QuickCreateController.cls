@@ -755,6 +755,63 @@ public with sharing class RI_QuickCreateController {
     }
 
     /**
+     * @description Retrieves existing child LOB policies for a given parent package policy.
+     * @param parentPolicyId The Id of the parent package policy
+     * @return List of ChildPolicyResult with id, type, and premium
+     */
+    @AuraEnabled
+    public static List<ChildPolicyResult> getChildPolicies(String parentPolicyId) {
+        if (String.isBlank(parentPolicyId)) {
+            return new List<ChildPolicyResult>();
+        }
+        try {
+            List<VRNA__Policy__c> children = [
+                SELECT Id, VRNA__Policy_Type__c, VRNA__Initial_Premium_Amount__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__LOBs_Parent_Policy__c = :parentPolicyId AND VRNA__Package_Type__c = 'Package LOB'
+                WITH USER_MODE
+                ORDER BY CreatedDate ASC
+            ];
+            List<ChildPolicyResult> results = new List<ChildPolicyResult>();
+            for (VRNA__Policy__c child : children) {
+                results.add(new ChildPolicyResult(child));
+            }
+            return results;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error loading child policies: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Updates the initial premium amount on existing child LOB policies.
+     * @param childPremiumsJson JSON array of ChildPremiumUpdate objects [{id, premiumAmount}]
+     */
+    @AuraEnabled
+    public static void updateChildPolicyPremiums(String childPremiumsJson) {
+        if (String.isBlank(childPremiumsJson)) {
+            return;
+        }
+        try {
+            List<ChildPremiumUpdate> updates = (List<ChildPremiumUpdate>) JSON.deserialize(
+                childPremiumsJson,
+                List<ChildPremiumUpdate>.class
+            );
+            List<VRNA__Policy__c> toUpdate = new List<VRNA__Policy__c>();
+            for (ChildPremiumUpdate cpu : updates) {
+                if (String.isNotBlank(cpu.id)) {
+                    toUpdate.add(new VRNA__Policy__c(Id = cpu.id, VRNA__Initial_Premium_Amount__c = cpu.premiumAmount));
+                }
+            }
+            if (!toUpdate.isEmpty()) {
+                update as user toUpdate;
+            }
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error updating child policy premiums: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Checks for duplicate accounts using the same fuzzy matching logic
      *              as Quick Submission. Delegates to RI_QuickSubmissionDuplicateAccountHelper.
      * @param firstName First name (Personal accounts)
@@ -1037,6 +1094,35 @@ public with sharing class RI_QuickCreateController {
         public String policyCoverageType;
         @AuraEnabled
         public Decimal targetPremium;
+        @AuraEnabled
+        public Decimal premiumAmount;
+    }
+
+    /**
+     * @description Result wrapper for child policy query
+     */
+    public class ChildPolicyResult {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String policyCoverageType;
+        @AuraEnabled
+        public Decimal premiumAmount;
+
+        /** @description Constructs result from a policy record */
+        public ChildPolicyResult(VRNA__Policy__c p) {
+            this.id = p.Id;
+            this.policyCoverageType = p.VRNA__Policy_Type__c;
+            this.premiumAmount = p.VRNA__Initial_Premium_Amount__c;
+        }
+    }
+
+    /**
+     * @description DTO for child policy premium bulk updates
+     */
+    public class ChildPremiumUpdate {
+        @AuraEnabled
+        public String id;
         @AuraEnabled
         public Decimal premiumAmount;
     }
