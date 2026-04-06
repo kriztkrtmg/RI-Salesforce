@@ -1,0 +1,42 @@
+<template>
+    <div id="peerBenchmarks" class="section-container">
+        <div class="section-header">
+            <h2 class="slds-text-heading_large">Peer Benchmarks</h2>
+        </div>
+        <template if:true={peerBenchmarksData}>
+            <div class="benchmark-grid">
+                <template for:each={peerBenchmarkItems} for:item="benchmark">
+                    <div class="benchmark-card" key={benchmark.key}>
+                        <div class="benchmark-header">
+                            <h3 class="benchmark-title">{benchmark.title}</h3>
+                            <span class={benchmark.statusClass}>{benchmark.status}</span>
+                        </div>
+                        <div class="benchmark-body">
+                            <div class="comparison-container">
+                                <div class="comparison-item current">
+                                    <div class="comparison-value">{benchmark.currentValue}</div>
+                                    <div class="comparison-label">{snapShotMonth}</div>
+                                </div>
+                                <div class="comparison-arrow">
+                                    <span class={benchmark.arrowClass}>
+                                        <template if:true={benchmark.isAbove}>
+                                            &gt;
+                                        </template>
+                                        <template if:false={benchmark.isAbove}>
+                                            &lt;
+                                        </template>
+                                    </span>
+                                </div>
+                                <div class="comparison-item benchmark">
+                                    <div class="comparison-value">{benchmark.benchmarkValue}</div>
+                                    <div class="comparison-label">Benchmark</div>
+                                </div>
+                            </div>
+                            <div class="benchmark-description">{benchmark.description}</div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

@@ -261,7 +261,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
         List<VRNA__Policy__c> testPolicies = [SELECT Id FROM VRNA__Policy__c];
         System.assertEquals(2, testPolicies.size(), '2 policies should have been created');
 
-        // Assert that the email messages were sent
+        // Assert that the email messages were sent (non-Platform branch policies)
         List<EmailMessage> sentEmails = [SELECT Id FROM EmailMessage];
         System.assertEquals(2, sentEmails.size(), '2 emails should have been sent');
     }
@@ -325,6 +325,65 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 
         List<EmailMessage> sentEmails = [SELECT Id FROM EmailMessage];
         System.assertEquals(0, sentEmails.size(), 'No email should be sent for Autopay policies');
+    }
+
+    @IsTest
+    static void testPlatformBranchPoliciesExcluded() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.Automated_Insured_Communication__c = true;
+        insert testAccount;
+
+        Account employeeAccount = RI_TestUtility.createAccountCL('Test Employee account');
+        employeeAccount.RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+            .get('Employee')
+            .getRecordTypeId();
+        employeeAccount.VRNA__Termination_Date__c = Date.today().addDays(360);
+        employeeAccount.VRNA__Active_Employee__c = true;
+        employeeAccount.Automated_Insured_Communication__c = true;
+        insert employeeAccount;
+
+        OrgWideEmailAddress[] addresses = [SELECT Id, Address FROM OrgWideEmailAddress LIMIT 1];
+
+        User accountManager1 = RI_TestUtility.createUser('Test', 'UserPL', profileId);
+        accountManager1.Username = 'test.platform@renegadeinsurance.com.test';
+        accountManager1.Email = addresses[0].Address;
+        accountManager1.VRNA__Account_Manager__c = true;
+        accountManager1.Id = null;
+        insert accountManager1;
+
+        List<User> accountManagerUser = [SELECT Id, X18_Digit_ID__c FROM User WHERE ID = :accountManager1.Id LIMIT 1];
+
+        employeeAccount.VRNA__Producers_User_Record__c = accountManagerUser[0].X18_Digit_ID__c;
+        employeeAccount.Is_Self_Service_Producer__c = false;
+        update employeeAccount;
+
+        Agency_Meta__c branch = new Agency_Meta__c(Agency_Name__c = 'Platform', Insured_Communication__c = true);
+        insert branch;
+
+        VRNA__Policy__c platformPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+        platformPolicy.VRNA__Expiration_Date__c = Date.today().addDays(60);
+        platformPolicy.VRNA__Account__c = testAccount.Id;
+        platformPolicy.VRNA__Account_Manager__c = accountManager1.Id;
+        platformPolicy.VRNA__Primary_Producer__c = accountManager1.Id;
+        platformPolicy.VRNA__Agency__c = null;
+        platformPolicy.VRNA__Branch__c = 'Platform';
+        platformPolicy.Related_Branch__c = branch.Id;
+        platformPolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+            .get('Written_PL')
+            .getRecordTypeId();
+        platformPolicy.VRNA__Department__c = 'Personal';
+        platformPolicy.Payment_Type__c = 'ACH / EFT';
+        platformPolicy.Pay_Mode__c = 'Manual';
+        platformPolicy.Id = null;
+        insert platformPolicy;
+
+        Test.startTest();
+        RI_PolicyRenewalReminderScheduler batch = new RI_PolicyRenewalReminderScheduler();
+        Database.executeBatch(batch);
+        Test.stopTest();
+
+        List<EmailMessage> sentEmails = [SELECT Id FROM EmailMessage];
+        System.assertEquals(0, sentEmails.size(), 'No email should be sent for Platform branch policies');
     }
 
     @IsTest
@@ -402,6 +461,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
                 AND CCV_Policy__c = FALSE
                 AND VRNA__Account__r.Automated_Insured_Communication__c = TRUE
                 AND Pay_Mode__c NOT IN ('Autopay')
+                AND VRNA__Branch__c != 'Platform'
         ];
 
         System.debug('Queried policies: ' + queriedPolicies.size());
