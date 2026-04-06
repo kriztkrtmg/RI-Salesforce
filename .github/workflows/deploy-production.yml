@@ -32,9 +32,9 @@ jobs:
     container:
       image: salesforce/cli:latest-full
     env:
-      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
-      CONSUMERKEY_PROD: ${{ secrets.SF_CONSUMERKEY_PROD }}
-      USERNAME_PROD: ${{ secrets.SF_USERNAME_PROD }}
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ secrets.USERNAME_PROD }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,9 +82,9 @@ jobs:
       image: salesforce/cli:latest-full
     environment: UAT
     env:
-      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
-      CONSUMERKEY_QA: ${{ secrets.SF_CONSUMERKEY_QA }}
-      USERNAME_QA: ${{ secrets.SF_USERNAME_QA }}
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_QA: ${{ secrets.CONSUMERKEY_QA }}
+      USERNAME_QA: ${{ secrets.USERNAME_QA }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -130,9 +130,9 @@ jobs:
       image: salesforce/cli:latest-full
     environment: Production
     env:
-      SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
-      CONSUMERKEY_PROD: ${{ secrets.SF_CONSUMERKEY_PROD }}
-      USERNAME_PROD: ${{ secrets.SF_USERNAME_PROD }}
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ secrets.USERNAME_PROD }}
     steps:
       - uses: actions/checkout@v4
         with:

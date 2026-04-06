@@ -113,15 +113,15 @@ jobs:
       - name: Validate deployment
         if: steps.check.outputs.skip != 'true'
         env:
-          SERVER_KEY: ${{ secrets.SF_SERVER_KEY }}
-          CONSUMERKEY_VAL: ${{ secrets.SF_CONSUMERKEY_VAL }}
-          USERNAME_VAL: ${{ secrets.SF_USERNAME_VAL }}
-          CONSUMERKEY_VAL2: ${{ secrets.SF_CONSUMERKEY_VAL2 }}
-          USERNAME_VAL2: ${{ secrets.SF_USERNAME_VAL2 }}
-          CONSUMERKEY_VAL3: ${{ secrets.SF_CONSUMERKEY_VAL3 }}
-          USERNAME_VAL3: ${{ secrets.SF_USERNAME_VAL3 }}
-          CONSUMERKEY_VAL4: ${{ secrets.SF_CONSUMERKEY_VAL4 }}
-          USERNAME_VAL4: ${{ secrets.SF_USERNAME_VAL4 }}
+          SERVER_KEY: ${{ secrets.SERVER_KEY }}
+          CONSUMERKEY_VAL: ${{ secrets.CONSUMERKEY_VAL }}
+          USERNAME_VAL: ${{ secrets.USERNAME_VAL }}
+          CONSUMERKEY_VAL2: ${{ secrets.CONSUMERKEY_VAL2 }}
+          USERNAME_VAL2: ${{ secrets.USERNAME_VAL2 }}
+          CONSUMERKEY_VAL3: ${{ secrets.CONSUMERKEY_VAL3 }}
+          USERNAME_VAL3: ${{ secrets.USERNAME_VAL3 }}
+          CONSUMERKEY_VAL4: ${{ secrets.CONSUMERKEY_VAL4 }}
+          USERNAME_VAL4: ${{ secrets.USERNAME_VAL4 }}
           DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
         run: |
           set -e
