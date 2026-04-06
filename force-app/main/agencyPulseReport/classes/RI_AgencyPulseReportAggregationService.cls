@@ -86,6 +86,9 @@ public with sharing class RI_AgencyPulseReportAggregationService {
         Decimal rewrittenPolicies = 0;
         Decimal cancelledPolicies = 0;
 
+        // Lost policies last month (for retention rate pipeline formula)
+        Decimal lostPoliciesLastMonth = 0;
+
         // Daily metrics
         Decimal dailyNewCustomers = 0;
         Decimal dailyLostCustomers = 0;
@@ -130,6 +133,7 @@ public with sharing class RI_AgencyPulseReportAggregationService {
             renewPolicies += val(rec.Renew_Policies_Count__c);
             rewrittenPolicies += val(rec.Rewritten_Policies_Count__c);
             cancelledPolicies += val(rec.Cancelled_Policies__c);
+            lostPoliciesLastMonth += val(rec.LostPoliciesLastMonth__c);
 
             dailyNewCustomers += val(rec.Daily_New_Customers__c);
             dailyLostCustomers += val(rec.Daily_Lost_Customers__c);
@@ -216,6 +220,35 @@ public with sharing class RI_AgencyPulseReportAggregationService {
         agg.Personal_Commercial_Trucking_Ratio__c = pctRatio.setScale(2).toPlainString();
 
         return agg;
+    }
+
+    // ── Agency retention rate using pipeline formula ──────────────────────────
+
+    /**
+     * @description Calculates agency-level retention rate using the pipeline formula.
+     * Uses TotalActivePoliciesLastMonthEnd (from end of month before last) and
+     * LostPoliciesLastMonth (from latest snapshot) to calculate annualized churn.
+     * @param totalActivePoliciesLastMonthEnd SUM of Total_Active_Policies__c from end of month before last
+     * @param lostPoliciesLastMonth SUM of LostPoliciesLastMonth__c from latest snapshot
+     * @param target The aggregated Branch_Metric__c record to update
+     */
+    public static void calculateAgencyRetention(
+        Decimal totalActivePoliciesLastMonthEnd,
+        Decimal lostPoliciesLastMonth,
+        Branch_Metric__c target
+    ) {
+        // Retained Customers = TotalActivePoliciesLastMonthEnd - LostPoliciesLastMonth
+        Decimal retained = totalActivePoliciesLastMonthEnd - lostPoliciesLastMonth;
+        target.Retained_Customers_Count__c = retained < 0 ? 0 : retained;
+
+        // Annualized Retention Rate = (1 - (LostPoliciesLastMonth / TotalActivePoliciesLastMonthEnd) * 12) * 100
+        if (totalActivePoliciesLastMonthEnd > 0) {
+            Decimal annualizedChurn = (lostPoliciesLastMonth / totalActivePoliciesLastMonthEnd) * 12;
+            Decimal retentionRate = (1 - annualizedChurn) * 100;
+            target.Customer_Retention_Rate__c = retentionRate < 0 ? 0 : retentionRate;
+        } else {
+            target.Customer_Retention_Rate__c = 0;
+        }
     }
 
     // ── Null-safe value helper ──────────────────────────────────────────────

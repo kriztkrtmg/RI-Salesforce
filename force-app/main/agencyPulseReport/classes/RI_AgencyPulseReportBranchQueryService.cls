@@ -27,7 +27,8 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         'Policies_Per_Customer__c, Premium_Per_Customer__c, Premium_Per_Policy__c, ' +
         'Renew_Policies_Count__c, Retained_Customers_Count__c, Rewritten_Policies_Count__c, ' +
         'Total_Active_Policies__c, Total_Annualized_Premium__c, Total_Customers__c, Total_Premium__c, ' +
-        'Trucking_Customer__c, Trucking_Policies_Count__c, Trucking_Premium__c, Trucking_Split_Percentage__c';
+        'Trucking_Customer__c, Trucking_Policies_Count__c, Trucking_Premium__c, Trucking_Split_Percentage__c, ' +
+        'LostPoliciesLastMonth__c';
 
     // ─────────────────────────────────────────────────────────────────────────
     // Field sets — peer benchmarks / trends
@@ -318,6 +319,28 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
             ' AND Branch_Name__c != null' +
             ' GROUP BY Agency__c, Branch_Name__c' +
             ' ORDER BY Agency__c, Branch_Name__c';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get Branch_Metric__c records for the end of month before last for an agency.
+     * Used to get TotalActivePoliciesLastMonthEnd for the retention rate pipeline formula.
+     * E.g., if today is April 6, returns Feb 28 snapshots (last day of month before last).
+     * @param agencyName Agency name to filter by
+     * @return List of records for the end of month before last
+     */
+    public static List<Branch_Metric__c> getEndOfMonthBeforeLastByAgency(String agencyName) {
+        checkBranchMetricAccess();
+        Date firstOfThisMonth = Date.today().toStartOfMonth();
+        Date firstOfLastMonth = firstOfThisMonth.addMonths(-1);
+        Date lastDayOfMonthBeforeLast = firstOfLastMonth.addDays(-1);
+
+        String q =
+            'SELECT Branch_Name__c, Total_Active_Policies__c' +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' + buildBranchMetricWhereForAgency(agencyName) +
+            ' AND IsLastDayOfMonth__c = true' +
+            ' AND Snapshot_Date__c = :lastDayOfMonthBeforeLast';
         return Database.query(q);
     }
 

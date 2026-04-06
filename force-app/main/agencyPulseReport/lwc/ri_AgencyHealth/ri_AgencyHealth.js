@@ -461,16 +461,34 @@ export default class RiAgencyHealth extends LightningElement {
                 }
 
                 // 2. Line point labels (Inforce Policies count) — above the line point
+                // Collect bar top positions to avoid overlap
+                const barTopPositions = [];
+                for (let i = 0; i < numPoints; i++) {
+                    let topY2 = null;
+                    barDatasets.forEach((dataset) => {
+                        const meta2 = chart.getDatasetMeta(chart.data.datasets.indexOf(dataset));
+                        if (meta2.hidden) { return; }
+                        const bar = meta2.data[i];
+                        if (bar && (topY2 === null || bar.y < topY2)) { topY2 = bar.y; }
+                    });
+                    barTopPositions.push(topY2);
+                }
+
                 chart.data.datasets.forEach((dataset, di) => {
-                    if (dataset.yAxisID !== 'yLine') return;
+                    if (dataset.yAxisID !== 'yLine') { return; }
                     const meta = chart.getDatasetMeta(di);
-                    if (meta.hidden) return;
+                    if (meta.hidden) { return; }
                     ctx.save();
                     meta.data.forEach((point, i) => {
                         const val = dataset.data[i];
-                        if (val == null) return;
+                        if (val == null) { return; }
                         const label = val >= 1000 ? (val / 1000).toFixed(1) + 'k' : String(val);
-                        const labelY = point.y - 8;
+                        // Push label higher if it would overlap with bar label
+                        let labelY = point.y - 12;
+                        const barTop = barTopPositions[i];
+                        if (barTop !== null && Math.abs(labelY - (barTop + 14)) < 20) {
+                            labelY = Math.min(point.y, barTop) - 20;
+                        }
                         drawLabelWithBackground(ctx, label, point.x, labelY, 'bottom');
                         ctx.font = 'bold 10px sans-serif';
                         ctx.textAlign = 'center';

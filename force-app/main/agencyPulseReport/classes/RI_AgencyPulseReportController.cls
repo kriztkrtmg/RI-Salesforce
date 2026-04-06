@@ -63,7 +63,9 @@ public with sharing class RI_AgencyPulseReportController {
             List<Date> dateRange = RI_AgencyPulseReportQueryHelper.getPeriodDateRange(periodType, periodValue);
             if (isAgencyMode(branchName, agencyName)) {
                 List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRange(agencyName, dateRange[0], dateRange[1]);
-                return RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+                List<Branch_Metric__c> aggregated = RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+                applyAgencyRetention(agencyName, aggregated);
+                return aggregated;
             }
             return RI_AgencyPulseReportBranchQueryService.getBranchMetricsByDateRange(
                 branchName, dateRange[0], dateRange[1]
@@ -102,6 +104,7 @@ public with sharing class RI_AgencyPulseReportController {
             if (isAgencyMode(branchName, agencyName)) {
                 List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getBranchMetricsByAgencyAndDateRangeDesc(agencyName, overallStart, overallEnd);
                 List<Branch_Metric__c> aggregated = RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+                applyAgencyRetention(agencyName, aggregated);
                 aggregated.sort(new SnapshotDateComparatorDesc());
                 return pickOnePerWindow(aggregated, windows);
             }
@@ -383,7 +386,9 @@ public with sharing class RI_AgencyPulseReportController {
             Date startDate = Date.today().addMonths(-months);
             if (isAgencyMode(branchName, agencyName)) {
                 List<Branch_Metric__c> allRecords = RI_AgencyPulseReportBranchQueryService.getTrendDataByAgency(agencyName, startDate);
-                return RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+                List<Branch_Metric__c> aggregated = RI_AgencyPulseReportAggregationService.aggregateByDate(allRecords);
+                applyAgencyRetention(agencyName, aggregated);
+                return aggregated;
             }
             return RI_AgencyPulseReportBranchQueryService.getTrendData(branchName, startDate);
         } catch (Exception e) {
@@ -404,7 +409,9 @@ public with sharing class RI_AgencyPulseReportController {
             if (isAgencyMode(branchName, agencyName)) {
                 List<Branch_Metric__c> records = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetricsByAgency(agencyName);
                 if (records.isEmpty()) { return null; }
-                return RI_AgencyPulseReportAggregationService.aggregateSingle(records);
+                Branch_Metric__c aggregated = RI_AgencyPulseReportAggregationService.aggregateSingle(records);
+                applyAgencyRetention(agencyName, new List<Branch_Metric__c>{ aggregated });
+                return aggregated;
             }
             List<Branch_Metric__c> records = RI_AgencyPulseReportBranchQueryService.getLatestBranchMetric(branchName);
             return records.isEmpty() ? null : records[0];
@@ -481,5 +488,27 @@ public with sharing class RI_AgencyPulseReportController {
      */
     private static Boolean isAgencyMode(String branchName, String agencyName) {
         return String.isNotBlank(agencyName) && String.isBlank(branchName);
+    }
+
+    /**
+     * @description Applies the pipeline retention formula to aggregated agency records.
+     * Queries end-of-month-before-last snapshots to get TotalActivePoliciesLastMonthEnd,
+     * then calculates annualized retention rate for each aggregated record.
+     * @param agencyName Agency name to query end-of-month data for
+     * @param aggregatedRecords List of aggregated Branch_Metric__c records to update
+     */
+    private static void applyAgencyRetention(String agencyName, List<Branch_Metric__c> aggregatedRecords) {
+        List<Branch_Metric__c> endOfMonthRecs =
+            RI_AgencyPulseReportBranchQueryService.getEndOfMonthBeforeLastByAgency(agencyName);
+        Decimal totalActivePoliciesLastMonthEnd = 0;
+        for (Branch_Metric__c rec : endOfMonthRecs) {
+            totalActivePoliciesLastMonthEnd += (rec.Total_Active_Policies__c != null ? rec.Total_Active_Policies__c : 0);
+        }
+        for (Branch_Metric__c agg : aggregatedRecords) {
+            Decimal lostLastMonth = agg.LostPoliciesLastMonth__c != null ? agg.LostPoliciesLastMonth__c : 0;
+            RI_AgencyPulseReportAggregationService.calculateAgencyRetention(
+                totalActivePoliciesLastMonthEnd, lostLastMonth, agg
+            );
+        }
     }
 }
