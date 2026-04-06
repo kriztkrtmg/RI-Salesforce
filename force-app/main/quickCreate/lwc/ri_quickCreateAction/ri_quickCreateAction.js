@@ -461,19 +461,15 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         this.dispatchEvent(new CustomEvent('saveandexit'));
     }
 
-    handleSubmissionSaveAndExit(event) {
-        const policyId = event.detail?.policyId;
+    handleProposalComplete() {
+        this.showProposalView = false;
+        this._showTitle = false;
+        this._selectedProposalPolicyIds.clear();
+        this.refreshPolicySelections();
+    }
+
+    handleSubmissionSaveAndExit() {
         this.dispatchEvent(new CustomEvent('saveandexit'));
-        if (policyId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: policyId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view'
-                }
-            });
-        }
     }
 
     // ============================================================

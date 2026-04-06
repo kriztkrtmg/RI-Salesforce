@@ -187,6 +187,10 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     box-sizing: border-box;
 }
 
+.quick-create-content--search-only {
+    padding-bottom: 24px;
+}
+
 /* ============================================================================
    FORM SECTION
    ============================================================================ */
@@ -203,6 +207,13 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     line-height: 20px;
     color: #000000;
     margin: 0;
+}
+
+.section-help-text {
+    margin: -8px 0 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5a5f70;
 }
 
 .form-field {

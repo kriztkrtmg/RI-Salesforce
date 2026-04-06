@@ -207,7 +207,6 @@ public with sharing class RI_QuickCreateController {
             FROM Account
             WHERE Id IN :matchingAccountIds AND RecordType.DeveloperName IN :ELIGIBLE_RECORD_TYPES
             WITH USER_MODE
-            ORDER BY Name ASC
         ];
 
         List<Account> rankedAccounts = rankAccountsBySearchRelevance(accounts, searchTerm);
@@ -246,14 +245,12 @@ public with sharing class RI_QuickCreateController {
     private class AccountSearchRankItem implements Comparable {
         public Account accountRecord;
         private Integer rankBucket;
-        private Integer nameMatchIndex;
         private String nameSortValue;
 
         AccountSearchRankItem(Account acc, String term, String termDigits) {
             this.accountRecord = acc;
-            this.nameSortValue = String.isBlank(acc.Name) ? '' : acc.Name.toLowerCase();
-            this.nameMatchIndex = getNameMatchIndex(this.nameSortValue, term);
-            this.rankBucket = calculateRankBucket(acc, this.nameSortValue, term, termDigits, this.nameMatchIndex);
+            this.nameSortValue = normalizeForNameMatching(acc.Name);
+            this.rankBucket = calculateRankBucket(acc, this.nameSortValue, term, termDigits);
         }
 
         /**
@@ -266,49 +263,35 @@ public with sharing class RI_QuickCreateController {
             if (this.rankBucket != that.rankBucket) {
                 return this.rankBucket < that.rankBucket ? -1 : 1;
             }
-            if (this.nameMatchIndex != that.nameMatchIndex) {
-                return this.nameMatchIndex < that.nameMatchIndex ? -1 : 1;
-            }
             return this.nameSortValue.compareTo(that.nameSortValue);
         }
 
-        private Integer calculateRankBucket(
-            Account acc,
-            String nameValue,
-            String term,
-            String termDigits,
-            Integer matchIndex
-        ) {
-            if (String.isNotBlank(term)) {
-                if (nameValue == term)
+        private Integer calculateRankBucket(Account acc, String nameValue, String term, String termDigits) {
+            String normalizedName = normalizeForNameMatching(nameValue);
+            String normalizedTerm = normalizeForNameMatching(term);
+
+            if (String.isNotBlank(normalizedTerm)) {
+                if (normalizedName.startsWith(normalizedTerm))
                     return 0;
-                if (nameValue.startsWith(term))
+                if (startsWithAnyWord(normalizedName, normalizedTerm))
                     return 1;
-                if (startsWithAnyWord(nameValue, term))
+                if (normalizedName.contains(normalizedTerm))
                     return 2;
-                if (matchIndex >= 0)
-                    return 3;
+                if (containsAllWords(normalizedName, normalizedTerm))
+                    return 2;
             }
 
             String phoneDigits = RI_PhoneUtility.stripFormatting(acc.Phone == null ? '' : acc.Phone);
             if (String.isNotBlank(termDigits) && String.isNotBlank(phoneDigits) && phoneDigits.contains(termDigits)) {
-                return 4;
+                return 3;
             }
 
             String email = acc.VRNA__Email__c == null ? '' : acc.VRNA__Email__c.toLowerCase();
             if (String.isNotBlank(term) && String.isNotBlank(email) && email.contains(term)) {
-                return 5;
+                return 4;
             }
 
-            return 6;
-        }
-
-        private Integer getNameMatchIndex(String nameValue, String term) {
-            if (String.isBlank(nameValue) || String.isBlank(term)) {
-                return 9999;
-            }
-            Integer idx = nameValue.indexOf(term);
-            return idx >= 0 ? idx : 9999;
+            return 5;
         }
 
         private Boolean startsWithAnyWord(String nameValue, String term) {
@@ -321,6 +304,29 @@ public with sharing class RI_QuickCreateController {
                 }
             }
             return false;
+        }
+
+        private Boolean containsAllWords(String nameValue, String term) {
+            if (String.isBlank(nameValue) || String.isBlank(term)) {
+                return false;
+            }
+            List<String> termWords = term.split('\\s+');
+            for (String termWord : termWords) {
+                if (String.isBlank(termWord)) {
+                    continue;
+                }
+                if (!nameValue.contains(termWord)) {
+                    return false;
+                }
+            }
+            return termWords.size() > 1;
+        }
+
+        private String normalizeForNameMatching(String value) {
+            if (String.isBlank(value)) {
+                return '';
+            }
+            return value.toLowerCase().replaceAll('[^a-z0-9]+', ' ').replaceAll('\\s+', ' ').trim();
         }
     }
 
@@ -654,6 +660,101 @@ public with sharing class RI_QuickCreateController {
     }
 
     /**
+     * @description Creates child LOB policies linked to a parent package policy.
+     *              Marks the parent as Package Parent and creates each child with
+     *              inherited fields from the parent.
+     * @param parentPolicyId The Id of the parent policy to link children to (required)
+     * @param childrenJson   JSON array of ChildPolicyData objects (required)
+     * @return Comma-separated list of newly created child policy Ids
+     */
+    @AuraEnabled
+    public static String createChildPolicies(String parentPolicyId, String childrenJson) {
+        if (String.isBlank(parentPolicyId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Parent Policy ID is required');
+        }
+        if (String.isBlank(childrenJson)) {
+            RI_ExceptionUtils.throwAuraHandledException('Child opportunities data is required');
+        }
+
+        List<ChildPolicyData> children = (List<ChildPolicyData>) JSON.deserialize(
+            childrenJson,
+            List<ChildPolicyData>.class
+        );
+        if (children.isEmpty()) {
+            RI_ExceptionUtils.throwAuraHandledException('At least one child opportunity is required');
+        }
+
+        try {
+            VRNA__Policy__c parent = [
+                SELECT
+                    Id,
+                    VRNA__Account__c,
+                    VRNA__Department__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Account_Manager__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Status__c,
+                    VRNA__NAICS_Code__c
+                FROM VRNA__Policy__c
+                WHERE Id = :parentPolicyId
+                WITH USER_MODE
+                LIMIT 1
+            ];
+
+            parent.VRNA__Package_Type__c = 'Package Parent';
+            update as user parent;
+
+            Boolean isCommercial = parent.VRNA__Department__c == 'Commercial';
+            String lobRtDevName = isCommercial ? 'Prospective_P_C_LOB' : 'Prospective_PL_LOB';
+            Id lobRecordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', lobRtDevName);
+
+            List<VRNA__Policy__c> childPolicies = new List<VRNA__Policy__c>();
+            for (ChildPolicyData child : children) {
+                if (String.isBlank(child.policyCoverageType)) {
+                    RI_ExceptionUtils.throwAuraHandledException(
+                        'All child opportunities must have a Policy / Coverage Type'
+                    );
+                }
+                VRNA__Policy__c lob = new VRNA__Policy__c();
+                lob.VRNA__LOBs_Parent_Policy__c = parentPolicyId;
+                lob.VRNA__Package_Type__c = 'Package LOB';
+                lob.RecordTypeId = lobRecordTypeId;
+                lob.VRNA__Policy_Type__c = child.policyCoverageType;
+                lob.VRNA__Target_Premium__c = child.targetPremium;
+                if (child.premiumAmount != null) {
+                    lob.VRNA__Initial_Premium_Amount__c = child.premiumAmount;
+                }
+                lob.VRNA__Account__c = parent.VRNA__Account__c;
+                lob.VRNA__Department__c = parent.VRNA__Department__c;
+                lob.VRNA__Effective_Date__c = parent.VRNA__Effective_Date__c;
+                lob.VRNA__Expiration_Date__c = parent.VRNA__Expiration_Date__c;
+                lob.VRNA__Primary_Producer__c = parent.VRNA__Primary_Producer__c;
+                lob.VRNA__Account_Manager__c = parent.VRNA__Account_Manager__c;
+                lob.VRNA__Policy_Issuing_State_picklist__c = parent.VRNA__Policy_Issuing_State_picklist__c;
+                lob.VRNA__Status__c = parent.VRNA__Status__c;
+                lob.VRNA__NAICS_Code__c = parent.VRNA__NAICS_Code__c;
+                lob.Creation_Source__c = 'QuickCreate';
+                childPolicies.add(lob);
+            }
+
+            insert as user childPolicies;
+
+            List<String> childIds = new List<String>();
+            for (VRNA__Policy__c cp : childPolicies) {
+                childIds.add(cp.Id);
+            }
+            return String.join(childIds, ',');
+        } catch (AuraHandledException ahe) {
+            throw ahe;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating child policies: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * @description Checks for duplicate accounts using the same fuzzy matching logic
      *              as Quick Submission. Delegates to RI_QuickSubmissionDuplicateAccountHelper.
      * @param firstName First name (Personal accounts)
@@ -685,6 +786,132 @@ public with sharing class RI_QuickCreateController {
             );
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error checking for duplicates: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Checks for existing active policies on the same account with the same policy type.
+     *              Mirrors the Check_Existing_Policy logic from the Veruna_Personal_Track flow.
+     * @param accountId The Account ID to check policies for
+     * @param policyType The Policy Type picklist value to match
+     * @return DuplicatePolicyCheckResult with duplicate details if found
+     */
+    @AuraEnabled
+    public static DuplicatePolicyCheckResult checkDuplicatePolicy(String accountId, String policyType) {
+        try {
+            if (String.isBlank(accountId) || String.isBlank(policyType)) {
+                return new DuplicatePolicyCheckResult(false, null);
+            }
+
+            List<VRNA__Policy__c> existingPolicies = [
+                SELECT
+                    Id,
+                    VRNA__Account__r.Name,
+                    VRNA__Policy_Type__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Status__c,
+                    RecordType.Name
+                FROM VRNA__Policy__c
+                WHERE
+                    VRNA__Account__c = :accountId
+                    AND VRNA__Policy_Type__c = :policyType
+                    AND VRNA__Status__c != 'Expired'
+                    AND VRNA__Status__c != 'Cancelled'
+                    AND VRNA__Status__c != 'Pending Cancellation'
+                    AND (NOT RecordType.Name LIKE '%Written%')
+                WITH USER_MODE
+                ORDER BY LastModifiedDate DESC
+                LIMIT 1
+            ];
+
+            if (existingPolicies.isEmpty()) {
+                return new DuplicatePolicyCheckResult(false, null);
+            }
+
+            VRNA__Policy__c policy = existingPolicies[0];
+            DuplicatePolicyCheckResult result = new DuplicatePolicyCheckResult(true, policy);
+            result.policyId = policy.Id;
+            result.accountName = policy.VRNA__Account__r?.Name;
+            result.policyType = policy.VRNA__Policy_Type__c;
+            result.effectiveDate = policy.VRNA__Effective_Date__c != null
+                ? String.valueOf(policy.VRNA__Effective_Date__c)
+                : null;
+            result.stage = policy.VRNA__Status__c;
+            return result;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error checking for duplicate policy: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Updates an existing policy record with new form values instead of creating a duplicate.
+     * @param policyId The Id of the existing policy to update
+     * @param effectiveDate ISO date string for VRNA__Effective_Date__c (optional)
+     * @param expirationDate ISO date string for VRNA__Expiration_Date__c (optional)
+     * @param targetPremium Decimal for VRNA__Target_Premium__c (optional)
+     * @param premiumAmount Decimal for VRNA__Initial_Premium_Amount__c (optional)
+     * @param carrierId Account Id for VRNA__Issuing_Carrier__c (optional)
+     * @param policyNumber VRNA__Policy_Number__c value (optional)
+     * @param policyBoundDate ISO date string for Date_Bound__c (optional)
+     * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
+     * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @return Id of the updated policy
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String updateExistingPolicy(
+        String policyId,
+        String effectiveDate,
+        String expirationDate,
+        Decimal targetPremium,
+        Decimal premiumAmount,
+        String carrierId,
+        String policyNumber,
+        String policyBoundDate,
+        String primaryProducerId,
+        String accountManagerId
+    ) {
+        if (String.isBlank(policyId)) {
+            RI_ExceptionUtils.throwAuraHandledException('Policy ID is required');
+        }
+
+        try {
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE Id = :policyId WITH USER_MODE LIMIT 1];
+
+            if (String.isNotBlank(effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(effectiveDate);
+            }
+            if (String.isNotBlank(expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(expirationDate);
+            }
+            if (targetPremium != null) {
+                policy.VRNA__Target_Premium__c = targetPremium;
+            }
+            if (premiumAmount != null) {
+                policy.VRNA__Initial_Premium_Amount__c = premiumAmount;
+            }
+            if (String.isNotBlank(carrierId)) {
+                policy.VRNA__Issuing_Carrier__c = carrierId;
+            }
+            if (String.isNotBlank(policyNumber)) {
+                policy.VRNA__Policy_Number__c = policyNumber;
+            }
+            if (String.isNotBlank(policyBoundDate)) {
+                policy.Date_Bound__c = Date.valueOf(policyBoundDate);
+            }
+            if (String.isNotBlank(primaryProducerId)) {
+                policy.VRNA__Primary_Producer__c = primaryProducerId;
+            }
+            if (String.isNotBlank(accountManagerId)) {
+                policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+
+            update as user policy;
+            return policy.Id;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error updating existing policy: ' + e.getMessage());
             return null;
         }
     }
@@ -777,6 +1004,41 @@ public with sharing class RI_QuickCreateController {
         public Boolean hasDuplicate;
         @AuraEnabled
         public Account duplicateAccount;
+    }
+
+    /**
+     * @description Result wrapper for duplicate policy check
+     */
+    public class DuplicatePolicyCheckResult {
+        @AuraEnabled
+        public Boolean hasDuplicate;
+        @AuraEnabled
+        public String policyId;
+        @AuraEnabled
+        public String accountName;
+        @AuraEnabled
+        public String policyType;
+        @AuraEnabled
+        public String effectiveDate;
+        @AuraEnabled
+        public String stage;
+
+        /** @description Constructs a duplicate policy check result */
+        public DuplicatePolicyCheckResult(Boolean hasDuplicate, VRNA__Policy__c policy) {
+            this.hasDuplicate = hasDuplicate;
+        }
+    }
+
+    /**
+     * @description DTO for child opportunity data passed from LWC as JSON
+     */
+    public class ChildPolicyData {
+        @AuraEnabled
+        public String policyCoverageType;
+        @AuraEnabled
+        public Decimal targetPremium;
+        @AuraEnabled
+        public Decimal premiumAmount;
     }
 
     @SuppressWarnings('PMD.ApexCRUDViolation')

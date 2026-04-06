@@ -153,12 +153,18 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         return this.currentStep === STEP_ACCOUNT_ACTION;
     }
 
+    get quickCreateContentClass() {
+        return this.selectedAccount
+            ? 'quick-create-content'
+            : 'quick-create-content quick-create-content--search-only';
+    }
+
     get selectedAccountId() {
         return this.selectedAccount?.id || null;
     }
 
     get isContinueDisabled() {
-        return !this.selectedAccount || this._isCheckingPolicies;
+        return !this.selectedAccount || this._isCheckingPolicies || !this._accountHasPolicies;
     }
 
     get accountPolicies() {
@@ -634,21 +640,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     handleChildSaveAndExit() {
-        this._pendingReset = true;
+        this.resetState();
     }
 
     handleContinue() {
         if (this.isContinueDisabled) return;
-        if (!this._accountHasPolicies) {
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: 'No Opportunity',
-                    message: 'There is no opportunity for this account.',
-                    variant: 'warning',
-                })
-            );
-            return;
-        }
         this.currentStep = STEP_ACCOUNT_ACTION;
     }
 

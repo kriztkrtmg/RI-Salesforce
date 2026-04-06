@@ -326,9 +326,36 @@ export function getInputClass(
     hasAttemptedSave,
     errors,
     field,
-    baseClass = 'form-input'
+    baseClass = 'form-input',
+    prefilled = false
 ) {
-    return hasAttemptedSave && errors[field] ? `${baseClass} error` : baseClass;
+    let cls = baseClass;
+    if (prefilled) cls += ' prefilled';
+    if (hasAttemptedSave && errors[field]) cls += ' error';
+    return cls;
+}
+
+// =========================================================================
+// COUNTRY CODE MAPPING
+// =========================================================================
+
+const COUNTRY_CODE_MAP = {
+    US: 'United States',
+    CA: 'Canada',
+    MX: 'Mexico',
+    UK: 'United Kingdom',
+};
+
+/**
+ * Converts a country code (e.g. "US") to its full name (e.g. "United States").
+ * Returns the original value if no mapping is found.
+ * @param {string} country
+ * @returns {string}
+ */
+export function normalizeCountry(country) {
+    if (!country) return '';
+    const upper = country.trim().toUpperCase();
+    return COUNTRY_CODE_MAP[upper] || country;
 }
 
 // =========================================================================
