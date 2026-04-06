@@ -1,0 +1,38 @@
+<template>
+    <div class="container">
+        <!-- First Question: Period Type -->
+        <div class="question-container">
+            <div>
+                <div class="question-label">
+                    {periodTypeLabel}
+                </div>
+                <lightning-radio-group
+                    name="periodType"
+                    options={periodTypeOptions}
+                    value={internalPeriodType}
+                    onchange={handlePeriodTypeChange}
+                    type="button"
+                    variant="label-hidden">
+                </lightning-radio-group>
+            </div>
+            <template if:true={showPeriodValueQuestion}>
+                <lightning-combobox
+                    name="periodValue"
+                    label={periodValueLabel}
+                    placeholder="Select an option"
+                    options={periodValueOptions}
+                    value={internalPeriodValue}
+                    onchange={handlePeriodValueChange}>
+                </lightning-combobox>
+            </template>
+        </div>
+        <div class="action-buttons">
+            <button class="slds-button slds-button_neutral" onclick={handleClose}>
+                Cancel
+            </button>
+            <button class="slds-button slds-button_brand" onclick={handleApply}>
+                Apply
+            </button>
+        </div>
+    </div>
+</template>

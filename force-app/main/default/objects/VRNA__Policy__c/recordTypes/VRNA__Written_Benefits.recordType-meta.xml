@@ -803,6 +803,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured No Longer Requires Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Insured Passed Away</fullName>
             <default>false</default>
         </values>
