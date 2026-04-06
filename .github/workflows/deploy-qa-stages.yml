@@ -38,13 +38,13 @@ jobs:
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
       CONSUMERKEY_QA_STAGE_A: ${{ secrets.CONSUMERKEY_QA_STAGE_A }}
-      USERNAME_QA_STAGE_A: ${{ secrets.USERNAME_QA_STAGE_A }}
+      USERNAME_QA_STAGE_A: ${{ vars.USERNAME_QA_STAGE_A }}
       CONSUMERKEY_QA_STAGE_B: ${{ secrets.CONSUMERKEY_QA_STAGE_B }}
-      USERNAME_QA_STAGE_B: ${{ secrets.USERNAME_QA_STAGE_B }}
+      USERNAME_QA_STAGE_B: ${{ vars.USERNAME_QA_STAGE_B }}
       CONSUMERKEY_QA_STAGE_D: ${{ secrets.CONSUMERKEY_QA_STAGE_D }}
-      USERNAME_QA_STAGE_D: ${{ secrets.USERNAME_QA_STAGE_D }}
+      USERNAME_QA_STAGE_D: ${{ vars.USERNAME_QA_STAGE_D }}
       CONSUMERKEY_QA_STAGE_M: ${{ secrets.CONSUMERKEY_QA_STAGE_M }}
-      USERNAME_QA_STAGE_M: ${{ secrets.USERNAME_QA_STAGE_M }}
+      USERNAME_QA_STAGE_M: ${{ vars.USERNAME_QA_STAGE_M }}
       DEPLOY_ALL_FILES_QA: ${{ vars.DEPLOY_ALL_FILES_QA }}
     steps:
       - uses: actions/checkout@v4

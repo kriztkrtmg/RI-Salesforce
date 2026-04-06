@@ -34,7 +34,7 @@ jobs:
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
-      USERNAME_PROD: ${{ secrets.USERNAME_PROD }}
+      USERNAME_PROD: ${{ vars.USERNAME_PROD }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,7 +84,7 @@ jobs:
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
       CONSUMERKEY_QA: ${{ secrets.CONSUMERKEY_QA }}
-      USERNAME_QA: ${{ secrets.USERNAME_QA }}
+      USERNAME_QA: ${{ vars.USERNAME_QA }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -132,7 +132,7 @@ jobs:
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
-      USERNAME_PROD: ${{ secrets.USERNAME_PROD }}
+      USERNAME_PROD: ${{ vars.USERNAME_PROD }}
     steps:
       - uses: actions/checkout@v4
         with:

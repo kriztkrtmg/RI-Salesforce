@@ -115,13 +115,13 @@ jobs:
         env:
           SERVER_KEY: ${{ secrets.SERVER_KEY }}
           CONSUMERKEY_VAL: ${{ secrets.CONSUMERKEY_VAL }}
-          USERNAME_VAL: ${{ secrets.USERNAME_VAL }}
+          USERNAME_VAL: ${{ vars.USERNAME_VAL }}
           CONSUMERKEY_VAL2: ${{ secrets.CONSUMERKEY_VAL2 }}
-          USERNAME_VAL2: ${{ secrets.USERNAME_VAL2 }}
+          USERNAME_VAL2: ${{ vars.USERNAME_VAL2 }}
           CONSUMERKEY_VAL3: ${{ secrets.CONSUMERKEY_VAL3 }}
-          USERNAME_VAL3: ${{ secrets.USERNAME_VAL3 }}
+          USERNAME_VAL3: ${{ vars.USERNAME_VAL3 }}
           CONSUMERKEY_VAL4: ${{ secrets.CONSUMERKEY_VAL4 }}
-          USERNAME_VAL4: ${{ secrets.USERNAME_VAL4 }}
+          USERNAME_VAL4: ${{ vars.USERNAME_VAL4 }}
           DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
         run: |
           set -e
