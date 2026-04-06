@@ -65,6 +65,8 @@ public class RI_RMQuestionWrapper {
     public List<String> dependentQuestionIds { get; set; }
     @AuraEnabled
     public Boolean hasDependentQuestion { get; set; }
+    @AuraEnabled
+    public String directDependentQuestionId { get; set; }
 
     // Form Details
     @AuraEnabled
@@ -152,6 +154,9 @@ public class RI_RMQuestionWrapper {
         this.isTypeAhead =
             question.choiceDetail.choiceType == 'TYPEHEAD' ||
             question.choiceDetail.choiceType == 'TYPEAHEAD';
+
+        // Sequential visibility: which question to show AFTER this one is answered
+        this.directDependentQuestionId = question.directDependentQuestionId;
 
         // Validation Flags
         this.isEmailAddress = question.presentation.inputType == 'EMAIL';

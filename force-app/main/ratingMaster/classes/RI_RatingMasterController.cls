@@ -274,4 +274,58 @@ public with sharing class RI_RatingMasterController {
             throw new AuraHandledException(e.getMessage());
         }
     }
+
+    // ── Asset Integration ──
+
+    /**
+     * Lists all vehicle or driver assets for the account tied to this quote request.
+     */
+    @AuraEnabled
+    public static List<sObject> getAllAssetsByType(Id quoteRequestId, String assetType) {
+        try {
+            return RI_RMAssetService.getAllAssetsByType(quoteRequestId, assetType);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Prepopulates form questions with data from a specific Vehicle or Driver asset.
+     */
+    @AuraEnabled
+    public static RI_RMAssetService.PopulatedQuestionWrapper populateQuestionsWithAsset(
+        Id quoteRequestId,
+        String assetId,
+        List<RI_RMQuestionWrapper> questions
+    ) {
+        try {
+            return RI_RMAssetService.populateQuestionsWithAsset(quoteRequestId, assetId, questions);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Gets policy ID and Fenris lookup status for asset lookup.
+     */
+    @AuraEnabled
+    public static Map<String, String> getPolicyData(Id quoteRequestId) {
+        try {
+            return RI_RMAssetService.getPolicyData(quoteRequestId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Runs Fenris lookup to discover vehicles/drivers for the policy's account.
+     */
+    @AuraEnabled
+    public static Boolean lookupAssetDetails(String policyId) {
+        try {
+            return RI_Lookup_Service.lookupDetails(policyId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
 }

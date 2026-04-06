@@ -1,0 +1,1047 @@
+/**
+ * Form question component for ratingMaster — inline accordion UI.
+ * Manages multi-entry form questions (vehicles, drivers, accident violations).
+ * Entries render as expandable accordion rows with inline question forms.
+ * Cloned logic from platformQuote/quoteQuestionForm with custom UI.
+ */
+import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { configureForRatingMaster } from 'c/ri_ratingMasterQuestionUtils';
+import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions';
+import getChoicesForDependentQuestion from '@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion';
+import getChoicesForTypeahead from '@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead';
+import getAllAssetsByType from '@salesforce/apex/RI_RatingMasterController.getAllAssetsByType';
+import populateQuestionsWithAsset from '@salesforce/apex/RI_RatingMasterController.populateQuestionsWithAsset';
+import getPolicyData from '@salesforce/apex/RI_RatingMasterController.getPolicyData';
+import lookupAssetDetails from '@salesforce/apex/RI_RatingMasterController.lookupAssetDetails';
+
+const PHONE_INPUT_TYPE = 'phone';
+const YEAR_INPUT_TYPE = 'year';
+const NUMBER_INPUT_TYPES = ['currency', 'integer'];
+const TYPEAHEAD_DELAY = 500;
+const TYPEAHEAD_MIN_CHARS = 3;
+
+const VEHICLE_QUESTION_ID = 'SAGE_PLAUTO_00001';
+const DRIVER_QUESTION_ID = 'SAGE_PLAUTO_00007';
+const ACCIDENT_QUESTION_ID = 'SAGE_PLAUTO_00018';
+
+const ASSET_TYPE_CONFIG = {
+    [VEHICLE_QUESTION_ID]: {
+        assetType: 'Vehicle',
+        addLabel: 'Vehicle',
+        lookupLabel: 'Lookup Vehicle',
+    },
+    [DRIVER_QUESTION_ID]: {
+        assetType: 'Driver',
+        addLabel: 'Driver',
+        lookupLabel: 'Lookup Driver',
+    },
+    [ACCIDENT_QUESTION_ID]: {
+        assetType: 'Accident_Violation',
+        addLabel: 'Violation',
+        lookupLabel: '',
+    },
+};
+
+export default class Ri_ratingMasterFormQuestion extends LightningElement {
+    @api quoteRequestId;
+    @api headerApiName;
+
+    _question;
+    _initialQuestionList = [];
+    _formEntries = new Map(); // Active entries (for quote)
+    _manuallyAddedData = new Map(); // Persistence (survives deselect)
+    _entryCounter = 0;
+
+    @track entries = []; // Array of entry metadata objects for rendering
+    @track activeQuestions = []; // Questions for the currently expanded entry
+    @track _expandedEntryId = null;
+    @track _followUpLoadingMap = {};
+    @track _typeaheadResultsMap = {};
+    @track isLoadingAssets = false;
+    @track lookupEnabled = true;
+
+    _assetTypeConfig = null;
+    _fetchedAssets = [];
+    _policyId = null;
+    _typeaheadTimeout;
+    _newBlankEntryId = null; // Track if expanded entry is a fresh "Add New" with no saves
+
+    // ── Public API ──
+
+    @api
+    set question(value) {
+        if (!value) return;
+        this._question = JSON.parse(JSON.stringify(value));
+        this._initialQuestionList = (this._question.formQuestions || []).map(
+            (q) => JSON.parse(JSON.stringify(q))
+        );
+        this._assetTypeConfig =
+            ASSET_TYPE_CONFIG[this._question.questionId] || null;
+        this._initEntries(this._question);
+        if (this.showAssetCards) {
+            this._loadAssets();
+            this._loadPolicyData();
+        }
+    }
+
+    get question() {
+        return this._question;
+    }
+
+    @api
+    get response() {
+        this._question.formEntries = [...this._formEntries.values()];
+        return this._question;
+    }
+
+    @api
+    get formEntryMap() {
+        return Object.fromEntries(this._formEntries);
+    }
+
+    @api
+    checkValidity() {
+        return this._formEntries.size > 0;
+    }
+
+    @api
+    reportValidity() {
+        if (!this.checkValidity()) {
+            const btn = this.template.querySelector('.add-new-btn');
+            if (btn) btn.classList.add('invalid');
+            return false;
+        }
+        return true;
+    }
+
+    // ── Computed ──
+
+    get hasEntries() {
+        return this.entries.length > 0;
+    }
+
+    get addLabel() {
+        return this._assetTypeConfig?.addLabel || 'Entry';
+    }
+
+    get showAssetCards() {
+        return (
+            this._assetTypeConfig != null &&
+            this._assetTypeConfig.assetType !== 'Accident_Violation'
+        );
+    }
+
+    get showLookupButton() {
+        return this.showAssetCards && this.lookupEnabled;
+    }
+
+    get lookupButtonLabel() {
+        return this._assetTypeConfig?.lookupLabel || 'Lookup';
+    }
+
+    get isVehicle() {
+        return this._assetTypeConfig?.assetType === 'Vehicle';
+    }
+
+    get displayActiveQuestions() {
+        return this.activeQuestions.map((q) => {
+            const mapped = JSON.parse(JSON.stringify(q));
+            configureForRatingMaster(mapped);
+            this._injectTypeaheadResults(mapped);
+            this._injectFollowUpLoading(mapped);
+
+            // Filter follow-ups by sequential visibility using directDependentQuestionId.
+            // A follow-up is visible if no sibling has directDependentQuestionId pointing to it,
+            // OR if the sibling pointing to it has been answered.
+            if (mapped.followUps && mapped.followUps.length > 0) {
+                mapped.followUps = this._filterVisibleFollowUps(
+                    mapped.followUps
+                );
+                mapped.displayFollowUps = mapped.followUps;
+                mapped.hasFollowUps = mapped.followUps.length > 0;
+            }
+
+            return mapped;
+        });
+    }
+
+    /**
+     * Filters follow-up questions for sequential visibility.
+     * Uses directDependentQuestionId: Year(->Make) means Make only shows after Year is answered.
+     * Questions without any parent pointing to them are always visible.
+     */
+    _filterVisibleFollowUps(followUps) {
+        // Build set of question IDs that are "gated" by directDependentQuestionId
+        const gatedQuestionIds = new Set();
+        const gateParentMap = new Map(); // childId -> parentQuestion
+        for (const q of followUps) {
+            if (q.directDependentQuestionId) {
+                gatedQuestionIds.add(q.directDependentQuestionId);
+                gateParentMap.set(q.directDependentQuestionId, q);
+            }
+        }
+
+        // A question is visible if it's NOT gated, or its gate-parent has an answer
+        const visible = followUps.filter((q) => {
+            if (!gatedQuestionIds.has(q.questionId)) return true;
+            const parent = gateParentMap.get(q.questionId);
+            return parent && parent.answer != null && parent.answer !== '';
+        });
+
+        // Recursively apply to nested follow-ups
+        for (const q of visible) {
+            if (q.followUps && q.followUps.length > 0) {
+                q.followUps = this._filterVisibleFollowUps(q.followUps);
+                q.displayFollowUps = q.followUps;
+                q.hasFollowUps = q.followUps.length > 0;
+            }
+        }
+
+        return visible;
+    }
+
+    /**
+     * Enriches entry list with computed display properties.
+     */
+    get displayEntries() {
+        return this.entries.map((e) => {
+            const isExpanded = this._expandedEntryId === e.id;
+            const status = this._getEntryStatus(e.id);
+            return {
+                ...e,
+                isExpanded,
+                status,
+                statusLabel:
+                    status === 'complete'
+                        ? 'Complete'
+                        : status === 'incomplete'
+                          ? 'Incomplete'
+                          : '',
+                statusClass:
+                    'status-badge ' +
+                    (status === 'complete'
+                        ? 'complete'
+                        : status === 'incomplete'
+                          ? 'incomplete'
+                          : ''),
+                showStatus: status === 'complete' || status === 'incomplete',
+                isNew: status === 'new',
+                hasData: status !== 'new',
+                chevronClass: 'chevron' + (isExpanded ? ' expanded' : ''),
+                rowClass: 'entry-row' + (isExpanded ? ' expanded' : ''),
+            };
+        });
+    }
+
+    // ── Init / Resume ──
+
+    _initEntries(question) {
+        this.entries = [];
+        this._formEntries = new Map();
+        this._manuallyAddedData = new Map();
+        this._expandedEntryId = null;
+        this._entryCounter = 0;
+
+        if (
+            question.formEntryMap != null &&
+            typeof question.formEntryMap === 'object'
+        ) {
+            const keys = Array.isArray(question.formEntryMap)
+                ? []
+                : Object.keys(question.formEntryMap);
+            for (const key of keys) {
+                const value = question.formEntryMap[key];
+                const cloned = JSON.parse(JSON.stringify(value));
+                this._formEntries.set(key, cloned);
+                this._manuallyAddedData.set(key, cloned);
+                this._entryCounter++;
+                this._addEntryRow(key, cloned);
+            }
+        }
+    }
+
+    _addEntryRow(id, questions) {
+        const label =
+            this._buildDisplayLabel(questions) || `New ${this.addLabel}`;
+        const subtitle = this._buildSubtitle(questions);
+        this.entries = [...this.entries, { id, label, subtitle }];
+    }
+
+    _updateEntryRow(id, questions) {
+        const label =
+            this._buildDisplayLabel(questions) || `New ${this.addLabel}`;
+        const subtitle = this._buildSubtitle(questions);
+        this.entries = this.entries.map((e) =>
+            e.id === id ? { ...e, label, subtitle } : e
+        );
+    }
+
+    _removeEntryRow(id) {
+        this.entries = this.entries.filter((e) => e.id !== id);
+    }
+
+    _getEntryStatus(entryId) {
+        if (!this._formEntries.has(entryId)) return 'new';
+        const questions = this._formEntries.get(entryId);
+        const hasAnyAnswer = questions.some(
+            (q) => q.answer != null && q.answer !== ''
+        );
+        if (!hasAnyAnswer) return 'new';
+        const requiredMissing = questions.some(
+            (q) => q.isRequired && (q.answer == null || q.answer === '')
+        );
+        return requiredMissing ? 'incomplete' : 'complete';
+    }
+
+    _buildDisplayLabel(questions) {
+        if (!Array.isArray(questions) || questions.length === 0) return null;
+        const cat = questions[0]?.category || '';
+        if (cat.includes('DRIVER')) {
+            const first = questions.find(
+                (q) => q.label === 'First Name'
+            )?.answer;
+            const last = questions.find((q) => q.label === 'Last Name')?.answer;
+            if (first && last) return `${last}, ${first}`;
+        }
+        const make = questions.find((q) => q.label === 'Make')?.answer;
+        const model = questions.find((q) => q.label === 'Model')?.answer;
+        if (make && model) return `${make} ${model}`;
+        const vin = questions.find((q) => q.label?.includes('VIN'))?.answer;
+        if (vin) return vin;
+        return null;
+    }
+
+    _buildSubtitle(questions) {
+        if (!Array.isArray(questions)) return '';
+        const vin = questions.find((q) => q.label?.includes('VIN'))?.answer;
+        if (vin) return `VIN: ${vin}`;
+        return `Add details to this ${(this.addLabel || 'entry').toLowerCase()}`;
+    }
+
+    _cleanDisplayName(name) {
+        if (!name || typeof name !== 'string') return name || '';
+        return name
+            .replace(/VIN:\s*/i, '')
+            .replace(/\b\d{4},\s*/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    // ── Asset Loading ──
+
+    async _loadAssets() {
+        if (!this._assetTypeConfig || !this.quoteRequestId) return;
+        this.isLoadingAssets = true;
+        try {
+            const assets = await getAllAssetsByType({
+                quoteRequestId: this.quoteRequestId,
+                assetType: this._assetTypeConfig.assetType,
+            });
+            this._fetchedAssets = assets || [];
+            // Don't auto-create entry rows for fetched assets — user adds them via lookup chips (deferred)
+        } catch (e) {
+            console.error('[FormQuestion] Error loading assets:', e);
+        } finally {
+            this.isLoadingAssets = false;
+        }
+    }
+
+    async _loadPolicyData() {
+        try {
+            const data = await getPolicyData({
+                quoteRequestId: this.quoteRequestId,
+            });
+            if (data?.policyId) this._policyId = data.policyId;
+            if (data?.lookupStatus === 'YES') this.lookupEnabled = false;
+        } catch (e) {
+            console.error('[FormQuestion] Error loading policy data:', e);
+        }
+    }
+
+    // ── Entry Actions ──
+
+    handleAddNew() {
+        // Collapse current if any
+        if (this._expandedEntryId) {
+            this._collapseCurrentEntry();
+        }
+        this._entryCounter++;
+        const id = `${this.addLabel} ${this._entryCounter}`;
+        const blankQuestions = JSON.parse(
+            JSON.stringify(this._initialQuestionList)
+        );
+        this._formEntries.set(id, blankQuestions);
+        this._manuallyAddedData.set(id, blankQuestions);
+        this._addEntryRow(id, blankQuestions);
+        this._newBlankEntryId = id;
+        this._expandEntry(id);
+    }
+
+    handleToggleExpand(event) {
+        const entryId = event.currentTarget.dataset.id;
+        if (this._expandedEntryId === entryId) {
+            this._collapseCurrentEntry();
+        } else {
+            if (this._expandedEntryId) this._collapseCurrentEntry();
+            this._expandEntry(entryId);
+        }
+    }
+
+    handleAddDetails(event) {
+        const entryId = event.currentTarget.dataset.id;
+        if (this._expandedEntryId) this._collapseCurrentEntry();
+        this._expandEntry(entryId);
+    }
+
+    handleEditEntry(event) {
+        const entryId = event.currentTarget.dataset.id;
+        if (this._expandedEntryId) this._collapseCurrentEntry();
+        this._expandEntry(entryId);
+    }
+
+    handleDeleteEntry(event) {
+        const entryId = event.currentTarget.dataset.id;
+        if (this._expandedEntryId === entryId) {
+            this._expandedEntryId = null;
+            this.activeQuestions = [];
+        }
+        this._formEntries.delete(entryId);
+        this._manuallyAddedData.delete(entryId);
+        this._removeEntryRow(entryId);
+        this._newBlankEntryId = null;
+    }
+
+    saveEntryDetails() {
+        // Validate required questions
+        const missingLabels = [];
+        for (const q of this.activeQuestions) {
+            if (q.isRequired && (q.answer == null || q.answer === '')) {
+                missingLabels.push(q.label);
+            }
+        }
+        if (missingLabels.length > 0) {
+            this._showToast(
+                'Missing Fields',
+                'Please answer: ' + missingLabels.join(', '),
+                'warning'
+            );
+            return;
+        }
+
+        const entryId = this._expandedEntryId;
+        const answeredQuestions = this._collectActiveAnswers(
+            this.activeQuestions
+        );
+        const formData = JSON.parse(JSON.stringify(answeredQuestions));
+
+        this._formEntries.set(entryId, formData);
+        this._manuallyAddedData.set(entryId, formData);
+        this._updateEntryRow(entryId, formData);
+        this._newBlankEntryId = null;
+
+        this._expandedEntryId = null;
+        this.activeQuestions = [];
+        this._followUpLoadingMap = {};
+        this._typeaheadResultsMap = {};
+    }
+
+    cancelEntry() {
+        const entryId = this._expandedEntryId;
+        // If it was a brand new blank entry with no saved data, remove it
+        if (this._newBlankEntryId === entryId) {
+            this._formEntries.delete(entryId);
+            this._manuallyAddedData.delete(entryId);
+            this._removeEntryRow(entryId);
+            this._newBlankEntryId = null;
+        }
+        this._expandedEntryId = null;
+        this.activeQuestions = [];
+        this._followUpLoadingMap = {};
+        this._typeaheadResultsMap = {};
+    }
+
+    // ── Expand / Collapse Helpers ──
+
+    _expandEntry(entryId) {
+        this._expandedEntryId = entryId;
+        this._followUpLoadingMap = {};
+        this._typeaheadResultsMap = {};
+
+        if (this._formEntries.has(entryId)) {
+            const stored = this._formEntries.get(entryId);
+            this.activeQuestions = JSON.parse(JSON.stringify(stored))
+                .filter((q) =>
+                    this._initialQuestionList.some(
+                        (iq) => iq.questionId === q.questionId
+                    )
+                )
+                .sort(
+                    (a, b) =>
+                        (a.questionDisplayOrder || 1) -
+                        (b.questionDisplayOrder || 1)
+                );
+        } else {
+            this.activeQuestions = JSON.parse(
+                JSON.stringify(this._initialQuestionList)
+            );
+        }
+
+        this._autoLoadActiveFollowUps();
+    }
+
+    /**
+     * Pre-loads choices for dependent questions in a list that already have
+     * a controlling parent with an answer (edit/resume scenario).
+     * Mirrors quoteFollowupQuestion._preloadFollowupChoices.
+     */
+    /**
+     * Fetches choices from the dedicated choices API for list-type follow-up questions
+     * that arrived from the follow-up API with empty choices.
+     * Year (root of chain) gets choices with no parent answers.
+     * Questions with existing answers get choices based on parent chain.
+     */
+    async _fetchMissingChoices(questions) {
+        if (!questions || questions.length === 0) return;
+
+        for (const q of questions) {
+            // Skip non-list questions, questions that already have choices, and typeahead
+            const isList =
+                q.inputType === 'list' ||
+                (q.inputType && q.inputType.toLowerCase() === 'list');
+            if (!isList || q.isTypeAhead) continue;
+            if (q.choices && q.choices.length > 0) continue;
+
+            // ONLY fetch for questions with NO dependencies (true root questions like Year).
+            // Dependent questions (Make, Model, SubModel) get their choices via the journey
+            // mechanism when the user selects their parent's value.
+            const hasDependencies =
+                q.dependentQuestionIds && q.dependentQuestionIds.length > 0;
+            if (hasDependencies) continue;
+
+            try {
+                const choices = await getChoicesForDependentQuestion({
+                    quoteRequestId: this.quoteRequestId,
+                    questionToGetChoicesFor: q.questionId,
+                    answeredQuestions: [],
+                });
+                if (choices && choices.length > 0) {
+                    q.choices = choices.map((c) => ({
+                        code: c.code,
+                        name: c.name,
+                    }));
+                }
+            } catch (e) {
+                console.error(
+                    '[FormQuestion] Fetch missing choices error for',
+                    q.questionId,
+                    e
+                );
+            }
+        }
+    }
+
+    _collapseCurrentEntry() {
+        // Auto-save active questions to preserve partial progress
+        if (this._expandedEntryId && this.activeQuestions.length > 0) {
+            const formData = JSON.parse(
+                JSON.stringify(this._collectActiveAnswers(this.activeQuestions))
+            );
+            this._formEntries.set(this._expandedEntryId, formData);
+            this._manuallyAddedData.set(this._expandedEntryId, formData);
+            this._updateEntryRow(this._expandedEntryId, formData);
+            this._newBlankEntryId = null;
+        }
+        this._expandedEntryId = null;
+        this.activeQuestions = [];
+    }
+
+    _collectActiveAnswers(questions) {
+        const answers = [];
+        for (const q of questions) {
+            answers.push(q);
+            if (q.followUps?.length > 0) {
+                answers.push(...this._collectActiveAnswers(q.followUps));
+            }
+        }
+        return answers;
+    }
+
+    // ── Fenris Lookup ──
+
+    async handleLookup() {
+        this.isLoadingAssets = true;
+        try {
+            let policyId = this._policyId;
+            if (!policyId) {
+                const data = await getPolicyData({
+                    quoteRequestId: this.quoteRequestId,
+                });
+                policyId = data?.policyId;
+                if (data?.lookupStatus === 'YES') {
+                    this.lookupEnabled = false;
+                    this.isLoadingAssets = false;
+                    return;
+                }
+            }
+            if (policyId) {
+                const success = await lookupAssetDetails({ policyId });
+                if (success) {
+                    await this._loadAssets();
+                    this._showToast(
+                        'Success',
+                        'Lookup completed successfully.',
+                        'success'
+                    );
+                } else {
+                    this._showToast(
+                        'Notice',
+                        'No data found on lookup.',
+                        'info'
+                    );
+                }
+            }
+        } catch (e) {
+            console.error('[FormQuestion] Lookup error:', e);
+            this._showToast('Error', 'Lookup failed.', 'error');
+        } finally {
+            this.lookupEnabled = false;
+            this.isLoadingAssets = false;
+        }
+    }
+
+    // ── Question Input Handlers (inside expanded entry) ──
+
+    handleEntryAnswerChange(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const value = event.detail?.value ?? event.target.value;
+        const question = this._findActiveQuestion(questionId);
+        if (question && question.inputType === PHONE_INPUT_TYPE) {
+            event.target.value = this._formatPhoneNumber(value);
+        }
+        if (question && question.inputType === YEAR_INPUT_TYPE) {
+            if (!isFinite(value)) {
+                event.target.value = value.toString().slice(0, -1);
+                return;
+            }
+        }
+        let answer = value;
+        if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
+            answer = parseFloat(value);
+        }
+        this._updateActiveQuestionAnswer(questionId, answer);
+    }
+
+    stopPropagation(event) {
+        event.stopPropagation();
+    }
+
+    handleEntryBooleanClick(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const value = event.currentTarget.dataset.value;
+        this._updateActiveQuestionAnswer(questionId, value === 'true');
+    }
+
+    handleEntrySelectChange(event) {
+        const questionId = event.currentTarget.dataset.id;
+        this._updateActiveQuestionAnswer(questionId, event.target.value);
+    }
+
+    handleEntryBlur(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const value = event.target.value;
+        const question = this._findActiveQuestion(questionId);
+        if (question && question.hasFollowUp && value) {
+            this._fetchActiveFollowUps(questionId);
+        }
+    }
+
+    handleEntryTypeaheadInput(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const value = event.target.value;
+        clearTimeout(this._typeaheadTimeout);
+        if (!value || value.length < TYPEAHEAD_MIN_CHARS) {
+            this._typeaheadResultsMap = {
+                ...this._typeaheadResultsMap,
+                [questionId]: [],
+            };
+            return;
+        }
+        this._typeaheadTimeout = setTimeout(async () => {
+            try {
+                const choices = await getChoicesForTypeahead({
+                    quoteRequestId: this.quoteRequestId,
+                    questionId,
+                    valueTyped: value,
+                    useCode: false,
+                });
+                this._typeaheadResultsMap = {
+                    ...this._typeaheadResultsMap,
+                    [questionId]: (choices || []).map((c) => ({
+                        value: c.code,
+                        label: c.name,
+                    })),
+                };
+            } catch (e) {
+                console.error('[FormQuestion] Typeahead error:', e);
+            }
+        }, TYPEAHEAD_DELAY);
+    }
+
+    handleEntryTypeaheadSelect(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const value = event.currentTarget.dataset.value;
+        const label = event.currentTarget.dataset.label;
+        this._typeaheadResultsMap = {
+            ...this._typeaheadResultsMap,
+            [questionId]: [],
+        };
+        const input = this.template.querySelector(
+            `input.qs-typeahead-input[data-id="${questionId}"]`
+        );
+        if (input) input.value = label;
+        this._updateActiveQuestionAnswer(questionId, value);
+    }
+
+    // ── Active Question State Management ──
+
+    async _updateActiveQuestionAnswer(questionId, value) {
+        let parentWithFollowUp = null;
+
+        this.activeQuestions = this.activeQuestions.map((q) => {
+            if (q.questionId === questionId) {
+                const updated = q.hasFollowUp
+                    ? { ...q, answer: value, followUps: [] }
+                    : { ...q, answer: value };
+                if (q.hasFollowUp) parentWithFollowUp = updated;
+                return updated;
+            }
+            if (q.followUps?.length > 0) {
+                let fParent = null;
+                const updatedFollowUps = q.followUps.map((fq) => {
+                    if (fq.questionId === questionId) {
+                        const updated = fq.hasFollowUp
+                            ? { ...fq, answer: value, followUps: [] }
+                            : { ...fq, answer: value };
+                        if (fq.hasFollowUp) fParent = updated;
+                        return updated;
+                    }
+                    if (fq.followUps?.length > 0) {
+                        return {
+                            ...fq,
+                            followUps: fq.followUps.map((fq2) =>
+                                fq2.questionId === questionId
+                                    ? { ...fq2, answer: value }
+                                    : fq2
+                            ),
+                        };
+                    }
+                    return fq;
+                });
+                if (fParent) parentWithFollowUp = fParent;
+                return { ...q, followUps: updatedFollowUps };
+            }
+            return q;
+        });
+
+        // Run follow-up fetch and journey choice fetch SEQUENTIALLY.
+        // Both modify this.activeQuestions — running them concurrently causes a race condition.
+        if (parentWithFollowUp && value != null && value !== '') {
+            await this._fetchActiveFollowUps(parentWithFollowUp.questionId);
+        }
+        // Always check for journey dependents — uses dependentQuestionIds lookup, not flags
+        if (value != null && value !== '') {
+            await this._handleActiveJourneyAnswer(questionId);
+        }
+    }
+
+    _findActiveQuestion(questionId) {
+        return this._findInList(this.activeQuestions, questionId);
+    }
+
+    _findInList(questions, questionId) {
+        for (const q of questions) {
+            if (q.questionId === questionId) return q;
+            if (q.followUps?.length > 0) {
+                const found = this._findInList(q.followUps, questionId);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    // ── Follow-up Fetching ──
+
+    async _fetchActiveFollowUps(parentQuestionId) {
+        const parent = this._findActiveQuestion(parentQuestionId);
+        if (!parent) return;
+        this._followUpLoadingMap = {
+            ...this._followUpLoadingMap,
+            [parentQuestionId]: true,
+        };
+        try {
+            const triggeringQuestion = {
+                questionId: parent.questionId,
+                answer: parent.answer,
+                acordPath: parent.acordPath,
+                inputType: parent.inputType,
+                hasFormQuestions: false,
+                isMultiSelect: parent.isMultiSelect || false,
+            };
+            const followUps = await getFollowUpQuestions({
+                quoteRequestId: this.quoteRequestId,
+                category: this.headerApiName,
+                triggeringQuestionsJson: JSON.stringify([triggeringQuestion]),
+            });
+
+            // Sort follow-ups by display order
+            const sorted = (followUps || []).sort(
+                (a, b) =>
+                    (a.questionDisplayOrder || 1) -
+                    (b.questionDisplayOrder || 1)
+            );
+
+            // Fetch missing choices for root-only questions (no dependencies, like Year)
+            await this._fetchMissingChoices(sorted);
+
+            // Attach follow-ups with choices populated
+            this.activeQuestions = this._attachFollowUps(
+                this.activeQuestions,
+                parentQuestionId,
+                sorted
+            );
+            this._followUpLoadingMap = {
+                ...this._followUpLoadingMap,
+                [parentQuestionId]: false,
+            };
+
+            if (sorted.length > 0) {
+                const preAnswered = sorted.filter(
+                    (fq) =>
+                        fq.hasFollowUp && fq.answer != null && fq.answer !== ''
+                );
+                for (const pa of preAnswered) {
+                    await this._fetchActiveFollowUps(pa.questionId);
+                }
+            }
+        } catch (e) {
+            console.error('[FormQuestion] Follow-up fetch failed:', e);
+            this._followUpLoadingMap = {
+                ...this._followUpLoadingMap,
+                [parentQuestionId]: false,
+            };
+        }
+    }
+
+    _attachFollowUps(questions, parentId, followUps) {
+        return questions.map((q) => {
+            if (q.questionId === parentId) return { ...q, followUps };
+            if (q.followUps?.length > 0)
+                return {
+                    ...q,
+                    followUps: this._attachFollowUps(
+                        q.followUps,
+                        parentId,
+                        followUps
+                    ),
+                };
+            return q;
+        });
+    }
+
+    async _autoLoadActiveFollowUps() {
+        const parentsWithAnswers = this.activeQuestions.filter(
+            (q) =>
+                q.hasFollowUp &&
+                q.answer != null &&
+                q.answer !== '' &&
+                (!q.followUps || q.followUps.length === 0)
+        );
+        for (const parent of parentsWithAnswers) {
+            await this._fetchActiveFollowUps(parent.questionId);
+        }
+    }
+
+    // ── Journey / Dependent Questions (directDependentQuestionId) ──
+
+    /**
+     * When a question with directDependentQuestionId is answered, fetches choices
+     * for the NEXT question in the sequence from the choices API.
+     *
+     * Flow: Year answered → fetch Make choices. Make answered → fetch Model choices. etc.
+     *
+     * Also clears all downstream questions when a parent answer changes (re-select Year
+     * clears Make, Model, SubModel).
+     */
+    async _handleActiveJourneyAnswer(questionId) {
+        const allQuestions = this._flattenAllQuestions(this.activeQuestions);
+        const changedQuestion = allQuestions.find(
+            (q) => q.questionId === questionId
+        );
+        if (!changedQuestion || !changedQuestion.directDependentQuestionId)
+            return;
+
+        const childId = changedQuestion.directDependentQuestionId;
+
+        // Clear child and all downstream (follow the directDependentQuestionId chain)
+        const idsToClear = new Set();
+        let walkId = childId;
+        while (walkId) {
+            const q = allQuestions.find((aq) => aq.questionId === walkId);
+            if (!q || idsToClear.has(walkId)) break;
+            idsToClear.add(walkId);
+            walkId = q.directDependentQuestionId;
+        }
+        if (idsToClear.size > 0) {
+            this.activeQuestions = this._updateQuestionsDeep(
+                this.activeQuestions,
+                idsToClear,
+                (q) => ({ ...q, answer: null, choices: [] })
+            );
+        }
+
+        // Build answered parents from dependentQuestionIds of the CHILD question.
+        // The child's dependentQuestionIds tells us which parent answers the API needs.
+        const childQuestion = allQuestions.find(
+            (q) => q.questionId === childId
+        );
+        const answeredParents = [];
+        if (childQuestion?.dependentQuestionIds) {
+            for (const depId of childQuestion.dependentQuestionIds) {
+                const depQ = allQuestions.find((q) => q.questionId === depId);
+                if (depQ && depQ.answer != null && depQ.answer !== '') {
+                    answeredParents.push({
+                        questionId: depQ.questionId,
+                        answer: depQ.answer,
+                        acordPath: depQ.acordPath,
+                        inputType: depQ.inputType,
+                    });
+                }
+            }
+        }
+        // Also include the changed question itself if not already in the list
+        if (!answeredParents.some((p) => p.questionId === questionId)) {
+            answeredParents.push({
+                questionId: changedQuestion.questionId,
+                answer: changedQuestion.answer,
+                acordPath: changedQuestion.acordPath,
+                inputType: changedQuestion.inputType,
+            });
+        }
+
+        // Fetch choices for the direct child
+        try {
+            const choices = await getChoicesForDependentQuestion({
+                quoteRequestId: this.quoteRequestId,
+                questionToGetChoicesFor: childId,
+                answeredQuestions: answeredParents,
+            });
+            const newChoices = (choices || []).map((c) => ({
+                code: c.code,
+                name: c.name,
+            }));
+            this.activeQuestions = this._updateQuestionDeep(
+                this.activeQuestions,
+                childId,
+                (q) => ({ ...q, choices: newChoices })
+            );
+        } catch (e) {
+            console.error(
+                '[FormQuestion] Journey choices error for',
+                childId,
+                e
+            );
+        }
+    }
+
+    /**
+     * Flattens the entire question tree (active questions + all nested follow-ups)
+     * into a single flat array for dependency lookups.
+     */
+    _flattenAllQuestions(questions) {
+        const result = [];
+        const walk = (list) => {
+            for (const q of list) {
+                result.push(q);
+                if (q.followUps?.length > 0) walk(q.followUps);
+            }
+        };
+        walk(questions);
+        return result;
+    }
+
+    /**
+     * Recursively updates a single question at any depth (top-level or follow-up).
+     */
+    _updateQuestionDeep(questions, targetId, updater) {
+        return questions.map((q) => {
+            if (q.questionId === targetId) return updater(q);
+            if (q.followUps?.length > 0) {
+                return {
+                    ...q,
+                    followUps: this._updateQuestionDeep(
+                        q.followUps,
+                        targetId,
+                        updater
+                    ),
+                };
+            }
+            return q;
+        });
+    }
+
+    /**
+     * Recursively updates multiple questions by ID set at any depth.
+     */
+    _updateQuestionsDeep(questions, targetIds, updater) {
+        return questions.map((q) => {
+            const updated = targetIds.has(q.questionId) ? updater(q) : q;
+            if (updated.followUps?.length > 0) {
+                return {
+                    ...updated,
+                    followUps: this._updateQuestionsDeep(
+                        updated.followUps,
+                        targetIds,
+                        updater
+                    ),
+                };
+            }
+            return updated;
+        });
+    }
+
+    // ── Helpers ──
+
+    _injectTypeaheadResults(q) {
+        if (q.isTypeaheadQuestion && this._typeaheadResultsMap[q.questionId]) {
+            q.typeaheadResults = this._typeaheadResultsMap[q.questionId];
+        }
+        if (q.displayFollowUps) {
+            q.displayFollowUps.forEach((fq) =>
+                this._injectTypeaheadResults(fq)
+            );
+        }
+    }
+
+    _injectFollowUpLoading(q) {
+        q.isFollowUpLoading = !!this._followUpLoadingMap[q.questionId];
+        if (q.displayFollowUps) {
+            q.displayFollowUps.forEach((fq) => this._injectFollowUpLoading(fq));
+        }
+    }
+
+    _formatPhoneNumber(phoneNumberString) {
+        if (!phoneNumberString || typeof phoneNumberString !== 'string')
+            return phoneNumberString || '';
+        const x = phoneNumberString
+            .replace(/\D+/g, '')
+            .match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+        return !x[2] ? x[1] : `(${x[1]}) ${x[2]}` + (x[3] ? `-${x[3]}` : ``);
+    }
+
+    _showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({ title, message, variant, mode: 'dismissable' })
+        );
+    }
+}

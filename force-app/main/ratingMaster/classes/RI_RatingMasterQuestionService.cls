@@ -37,6 +37,9 @@ public with sharing class RI_RatingMasterQuestionService {
             );
 
             payload.put('policyData', policyData);
+
+            // Store form entry metadata for resume (lightweight: nickname → questions with answers)
+            storeFormEntryMetadata(answeredQuestions, payload);
         }
 
         qr.JSON_Payload__c = JSON.serialize(payload);
@@ -120,17 +123,31 @@ public with sharing class RI_RatingMasterQuestionService {
         if (String.isBlank(payloadJson)) {
             return;
         }
-        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
-        if (payload.containsKey('policyData') && payload.get('policyData') instanceof Map<String, Object>) {
-            payload = (Map<String, Object>) payload.get('policyData');
+        Map<String, Object> fullPayload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
+        Map<String, Object> payload;
+        if (fullPayload.containsKey('policyData') && fullPayload.get('policyData') instanceof Map<String, Object>) {
+            payload = (Map<String, Object>) fullPayload.get('policyData');
         } else {
             return;
         }
 
         Double dwellingLimit = getDwellingLimitFromPayload(questions, payload);
 
+        // Restore form entry metadata for form questions
+        Map<String, Object> formEntryData = null;
+        if (
+            fullPayload.containsKey('_formEntryData') &&
+            fullPayload.get('_formEntryData') instanceof Map<String, Object>
+        ) {
+            formEntryData = (Map<String, Object>) fullPayload.get('_formEntryData');
+        }
+
         for (RI_RMQuestionWrapper q : questions) {
-            overrideSingleAnswer(q, payload, dwellingLimit);
+            if (q.hasFormQuestions && formEntryData != null) {
+                restoreFormEntryMap(q, formEntryData);
+            } else {
+                overrideSingleAnswer(q, payload, dwellingLimit);
+            }
             if (q.followUps != null) {
                 for (RI_RMQuestionWrapper fq : q.followUps) {
                     overrideSingleAnswer(fq, payload, dwellingLimit);
@@ -193,6 +210,50 @@ public with sharing class RI_RatingMasterQuestionService {
             q.answer = percentage.stripTrailingZeros().toPlainString();
         } else {
             q.answer = String.valueOf(storedValue);
+        }
+    }
+
+    /**
+     * Stores form entry metadata under _formEntryData in the root payload.
+     * Each form question's entries are stored as Map<nickname, List<{questionId, answer, ...}>>.
+     * This lightweight data enables resume without reversing the processed payload.
+     */
+    private static void storeFormEntryMetadata(
+        List<RI_RMQuestionWrapper> answeredQuestions,
+        Map<String, Object> payload
+    ) {
+        Map<String, Object> formEntryData = new Map<String, Object>();
+        if (payload.containsKey('_formEntryData') && payload.get('_formEntryData') instanceof Map<String, Object>) {
+            formEntryData = (Map<String, Object>) payload.get('_formEntryData');
+        }
+
+        for (RI_RMQuestionWrapper q : answeredQuestions) {
+            if (q.hasFormQuestions && q.formEntryMap != null && !q.formEntryMap.isEmpty()) {
+                // Serialize the formEntryMap for this question
+                formEntryData.put(q.questionId, q.formEntryMap);
+            }
+        }
+
+        if (!formEntryData.isEmpty()) {
+            payload.put('_formEntryData', formEntryData);
+        }
+    }
+
+    /**
+     * Restores formEntryMap on a form question from stored _formEntryData.
+     */
+    private static void restoreFormEntryMap(RI_RMQuestionWrapper q, Map<String, Object> formEntryData) {
+        if (!formEntryData.containsKey(q.questionId)) {
+            return;
+        }
+        Object stored = formEntryData.get(q.questionId);
+        if (stored instanceof Map<String, Object>) {
+            // Deserialize back into the wrapper's formEntryMap
+            String serialized = JSON.serialize(stored);
+            q.formEntryMap = (Map<String, List<RI_RMQuestionWrapper>>) JSON.deserialize(
+                serialized,
+                Map<String, List<RI_RMQuestionWrapper>>.class
+            );
         }
     }
 
