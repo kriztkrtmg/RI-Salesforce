@@ -3,15 +3,16 @@
  * This class handles sending email notifications to account managers and contacts
  * for policies that are approaching their renewal date. Different notification periods
  * are used for Personal (60 days) and Commercial (90 days) policies.
+ * Platform branch policies are excluded from automated reminders.
  */
 public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SObject>, Schedulable {
-    // Store account manager IDs for notification tracking
     Set<Id> notificationToAccountManagerIds = new Set<Id>();
 
     /**
      * @description Start method for the batch process. Queries policies that are approaching renewal.
      * Personal policies: 60 days before expiration
      * Commercial policies: 90 days before expiration
+     * Platform branch policies are excluded.
      *
      * @param context The batch context
      * @return Database.QueryLocator for the policies to process
@@ -32,7 +33,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
                 'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Email, VRNA__House__c, ' +
                 'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Email, VRNA__Department__c ' +
                 'FROM VRNA__Policy__c ' +
-                'WHERE {0} AND {1} AND {2} AND {3} AND {4} AND {5} AND {6} AND {7}',
+                'WHERE {0} AND {1} AND {2} AND {3} AND {4} AND {5} AND {6} AND {7} AND {8}',
             new List<String>{
                 buildExpirationDateCondition(criteria),
                 buildStatusCondition(criteria),
@@ -41,7 +42,8 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
                 'CCV_Policy__c = FALSE',
                 'VRNA__Account__r.Automated_Insured_Communication__c = TRUE',
                 'Related_Branch__r.Insured_Communication__c = TRUE',
-                'Pay_Mode__c NOT IN (\'Autopay\')'
+                'Pay_Mode__c NOT IN (\'Autopay\')',
+                'VRNA__Branch__c != \'Platform\''
             }
         );
     }

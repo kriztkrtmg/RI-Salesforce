@@ -1,0 +1,54 @@
+<template>
+    <div id="customerDemographics" class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">Customer Demographics</h2>
+        </div>
+        <template if:true={latestData}>
+            <div class="demographics-content">
+                <!-- Customer Metrics Table -->
+                <div class="table-card">
+                    <div class="card-body">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-metric">Metric</th>
+                                    <template if:true={hasTwoPeriodsAgoData}>
+                                        <th class="col-data">{twoPeriodsAgoLabel}</th>
+                                    </template>
+                                    <template if:true={hasComparisonData}>
+                                        <th class="col-data">{previousPeriodLabel}</th>
+                                    </template>
+                                    <th class="col-data">{currentPeriodLabel}</th>
+                                    <template if:true={hasComparisonData}>
+                                        <th class="col-change">Change</th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={tableRows} for:item="row">
+                                    <tr key={row.label}>
+                                        <td class="col-metric">{row.label}</td>
+                                        <template if:true={hasTwoPeriodsAgoData}>
+                                            <td class="col-data col-data--muted">{row.twoPeriodsAgoValue}</td>
+                                        </template>
+                                        <template if:true={hasComparisonData}>
+                                            <td class="col-data col-data--muted">{row.previousValue}</td>
+                                        </template>
+                                        <td class="col-data col-data--current">{row.currentValue}</td>
+                                        <template if:true={hasComparisonData}>
+                                            <td class="col-change">
+                                                <div class="change-wrapper">
+                                                    <span class={row.trendClass}>{row.changeValue} {row.trendIcon}</span>
+                                                </div>
+                                            </td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
