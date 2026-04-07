@@ -3,10 +3,7 @@
 # =============================================================================
 # Two modes:
 #   1. Push to master  → auto build only (diff, manifest, cleanup)
-#   2. Run workflow     → build + deploy to selected target (UAT or Production)
-#
-# After a PR merges, the build runs automatically. Then click "Run workflow"
-# on the same page to deploy to UAT or Production.
+#   2. Run workflow     → deploy only (uses artifacts from latest build)
 # =============================================================================
 
 name: Build & Deploy (Master)
@@ -33,10 +30,11 @@ env:
 
 jobs:
   # =========================================================================
-  # Build & Prepare (always runs)
+  # Build & Prepare (only on push to master)
   # =========================================================================
   build-prepare:
     name: Build & Prepare
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
@@ -82,7 +80,6 @@ jobs:
           retention-days: 7
 
       - name: Deploy links
-        if: github.event_name == 'push'
         run: |
           WORKFLOW_URL="${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy-master.yml"
           echo "## Ready to deploy" >> "$GITHUB_STEP_SUMMARY"
@@ -100,7 +97,6 @@ jobs:
   # =========================================================================
   deploy-uat:
     name: Deploy to UAT
-    needs: build-prepare
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'UAT'
     runs-on: ubuntu-latest
     container:
@@ -118,10 +114,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - name: Download manifest from latest build
+        uses: dawidd6/action-download-artifact@v6
         with:
+          workflow: deploy-master.yml
+          workflow_conclusion: success
           name: master-manifest
           path: manifest/
+          if_no_artifact_found: warn
 
       - name: Deploy to UAT
         run: |
@@ -151,7 +151,6 @@ jobs:
   # =========================================================================
   deploy-production:
     name: Deploy to Production
-    needs: build-prepare
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'Production'
     runs-on: ubuntu-latest
     container:
@@ -169,10 +168,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - name: Download manifest from latest build
+        uses: dawidd6/action-download-artifact@v6
         with:
+          workflow: deploy-master.yml
+          workflow_conclusion: success
           name: master-manifest
           path: manifest/
+          if_no_artifact_found: warn
 
       - name: Validate deployment to Production
         run: |
