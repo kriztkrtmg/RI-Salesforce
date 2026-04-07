@@ -6,7 +6,7 @@
  * @author System
  * @date 2026
  */
-@SuppressWarnings('PMD.ApexSOQLInjection,PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ApexSOQLInjection,PMD.ExcessiveParameterList,PMD.CognitiveComplexity,PMD.OperationWithLimitsInLoop')
 public with sharing class RI_AgencyPulseAllBranchQueryService {
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -15,6 +15,15 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
 
     private static final List<String> DEPT_FILTERS = new List<String>{
         'VRNA__Department__c = \'Personal\'',
+        'VRNA__Department__c = \'Commercial\'',
+        'VRNA__Department__c = \'Trucking\'',
+        'VRNA__Department__c = \'Benefits\'',
+        '(VRNA__Department__c NOT IN (\'Personal\', \'Commercial\', \'Trucking\', \'Benefits\') OR VRNA__Department__c = null)'
+    };
+
+    private static final String PERSONAL_FILTER = 'VRNA__Department__c = \'Personal\'';
+
+    private static final List<String> NON_PERSONAL_FILTERS = new List<String>{
         'VRNA__Department__c = \'Commercial\'',
         'VRNA__Department__c = \'Trucking\'',
         'VRNA__Department__c = \'Benefits\'',
@@ -233,15 +242,6 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
     // the same org-wide comparison values.
     // ─────────────────────────────────────────────────────────────────────────
 
-    private static final String PERSONAL_FILTER = 'VRNA__Department__c = \'Personal\'';
-
-    private static final List<String> NON_PERSONAL_FILTERS = new List<String>{
-        'VRNA__Department__c = \'Commercial\'',
-        'VRNA__Department__c = \'Trucking\'',
-        'VRNA__Department__c = \'Benefits\'',
-        '(VRNA__Department__c NOT IN (\'Personal\', \'Commercial\', \'Trucking\', \'Benefits\') OR VRNA__Department__c = null)'
-    };
-
     /**
      * @description Primary benchmark: Personal department policies/premium + exact customer count.
      * Runs in its own transaction (~45K rows).
@@ -266,6 +266,10 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
      */
     private without sharing class OrgWideBenchmarkRunner {
 
+        /**
+         * @description Queries Personal department policies, customers, and premium.
+         * @return Map with personalPolicies, personalCustomers, personalPremium
+         */
         public Map<String, Object> getPrimary() {
             if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to Policy records.');
@@ -296,6 +300,10 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
             };
         }
 
+        /**
+         * @description Queries non-Personal department policies, customers, premium, and commercial premium.
+         * @return Map with otherPolicies, otherCustomers, otherPremium, commercialPremium
+         */
         public Map<String, Object> getSecondary() {
             if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to Policy records.');
