@@ -41,7 +41,7 @@ export default class RiAgencyHealth extends LightningElement {
                 totalCustomers,
                 totalCustomersFormatted: this.formatNumber(totalCustomers),
                 totalActivePremium: value.totalActivePremium ?? 0,
-                totalActivePremiumFormatted: this.formatCurrency(value.totalActivePremium ?? 0),
+                totalActivePremiumFormatted: this.formatAbbreviatedCurrency(value.totalActivePremium ?? 0),
                 avgPolicyDensity,
                 avgPolicyDensityFormatted: avgPolicyDensity.toFixed(2),
                 totalActiveBranches: value.totalActiveBranches ?? 0,
@@ -657,6 +657,13 @@ export default class RiAgencyHealth extends LightningElement {
             currency: 'USD',
             minimumFractionDigits: 0
         }).format(value);
+    }
+
+    formatAbbreviatedCurrency(value) {
+        if (!value) return '$0';
+        if (value >= 1000000) return '$' + (value / 1000000).toFixed(2) + 'M';
+        if (value >= 1000) return '$' + (value / 1000).toFixed(1) + 'K';
+        return '$' + value.toFixed(0);
     }
 
     formatNumberAbbreviated(value) {
