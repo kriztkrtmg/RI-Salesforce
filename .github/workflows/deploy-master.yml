@@ -1,0 +1,188 @@
+# =============================================================================
+# Build & Deploy (Master)
+# =============================================================================
+# Two modes:
+#   1. Push to master  → auto build only (diff, manifest, cleanup)
+#   2. Run workflow     → build + deploy to selected target (UAT or Production)
+#
+# After a PR merges, the build runs automatically. Then click "Run workflow"
+# on the same page to deploy to UAT or Production.
+# =============================================================================
+
+name: Build & Deploy (Master)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target"
+        type: choice
+        required: true
+        options:
+          - UAT
+          - Production
+
+concurrency:
+  group: deploy-master-${{ github.event.inputs.target || 'build' }}
+  cancel-in-progress: false
+
+env:
+  CI_BASE_SHA: ${{ github.event.before }}
+
+jobs:
+  # =========================================================================
+  # Build & Prepare (always runs)
+  # =========================================================================
+  build-prepare:
+    name: Build & Prepare
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ vars.USERNAME_PROD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate diffs
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      - name: Cleanup old flow versions
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+          ./scripts/pipeline/cleanupOldFlows.sh production
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-manifest
+          path: manifest/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # =========================================================================
+  # Deploy to UAT (only on manual trigger with target=UAT)
+  # =========================================================================
+  deploy-uat:
+    name: Deploy to UAT
+    needs: build-prepare
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'UAT'
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_QA: ${{ secrets.CONSUMERKEY_QA }}
+      USERNAME_QA: ${{ vars.USERNAME_QA }}
+      DEPLOY_ALL_FILES_UAT: ${{ vars.DEPLOY_ALL_FILES_UAT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-manifest
+          path: manifest/
+
+      - name: Deploy to UAT
+        run: |
+          set -e
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_UAT" != "true" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 Deploying all files"
+          fi
+
+          echo "✅ Skipping tests for UAT deployment."
+
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMERKEY_QA" \
+            --jwt-key-file server.key \
+            --username "$USERNAME_QA" \
+            --alias qa
+
+          sf project deploy start --target-org qa --ignore-conflicts ${DEPLOY[@]} -w 180
+
+  # =========================================================================
+  # Deploy to Production (only on manual trigger with target=Production)
+  # =========================================================================
+  deploy-production:
+    name: Deploy to Production
+    needs: build-prepare
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'Production'
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ vars.USERNAME_PROD }}
+      DEPLOY_ALL_FILES_PROD: ${{ vars.DEPLOY_ALL_FILES_PROD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-manifest
+          path: manifest/
+
+      - name: Validate deployment to Production
+        run: |
+          set -e
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PROD" != "true" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 Deploying all files"
+          fi
+
+          echo "🧪 Running RunLocalTests for production validation."
+
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMERKEY_PROD" \
+            --jwt-key-file server.key \
+            --username "$USERNAME_PROD" \
+            --alias PROD
+
+          sf project deploy validate \
+            --target-org PROD \
+            ${DEPLOY[@]} \
+            -l RunLocalTests \
+            -w 180
