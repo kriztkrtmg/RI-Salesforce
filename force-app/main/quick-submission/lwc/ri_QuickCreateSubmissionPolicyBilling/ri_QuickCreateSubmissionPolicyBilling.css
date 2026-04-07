@@ -596,45 +596,56 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     font-weight: 600;
     font-size: 14px;
     height: 40px;
-    min-width: 280px;
-    padding: 0 1rem;
-    border-radius: 8px;
+    min-width: auto;
+    padding: 0 1.25rem;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all 0.15s ease;
     outline: none;
-    border: none;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
 }
 
-/* Save and Exit – filled neutral */
-.save-exit-button {
-    background-color: #e6e9f0;
-    color: #232a40;
+.nav-button-icon {
+    flex-shrink: 0;
 }
 
-.save-exit-button:hover:not(:disabled) {
-    background-color: #d8dce5;
+.save-exit-button .nav-button-icon,
+.back-button .nav-button-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
 }
 
-/* Back – filled neutral */
+/* Back & Save and Exit – outlined (white fill, dark border) */
+.save-exit-button,
 .back-button {
-    background-color: #e6e9f0;
+    background-color: #ffffff;
     color: #232a40;
-    min-width: 150px;
+    border: 1px solid #232a40;
 }
 
+.save-exit-button:hover:not(:disabled),
 .back-button:hover:not(:disabled) {
-    background-color: #d8dce5;
+    background-color: #f5f7fc;
 }
 
-/* Save and Continue – dark navy filled (CTA) */
+.back-button {
+    min-width: 7rem;
+}
+
+/* Save & Continue – dark navy filled (CTA) */
 .continue-button {
     background-color: #232a40;
     color: #ffffff;
+    border: 1px solid #232a40;
 }
 
 .continue-button:hover:not(:disabled) {
     background-color: #1a1f30;
+    border-color: #1a1f30;
 }
 
 .save-exit-button:disabled,
@@ -645,6 +656,7 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 
 .continue-button:disabled {
     background-color: #c9c9c9;
+    border-color: #c9c9c9;
     color: #ffffff;
     cursor: not-allowed;
     opacity: 0.7;

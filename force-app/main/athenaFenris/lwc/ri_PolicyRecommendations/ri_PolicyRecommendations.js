@@ -957,14 +957,14 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	/** Quick Create only: "Add [Product] Policy" for every product; Policy page keeps Start Quoting / View Details. */
 	_getQuickCreateActionLabel(product) {
 		const p = String(product || '').toLowerCase();
-		if (p === 'auto') return 'Add Auto Policy';
-		if (p === 'home') return 'Add Homeowners Policy';
-		if (p === 'flood') return 'Add Flood Policy';
-		if (p === 'umbrella') return 'Add Umbrella Policy';
-		if (p === 'life') return 'Add Life Policy';
-		if (p === 'renters') return 'Add Renters Policy';
-		const name = (product && this.capitalizeProduct(product)) || 'Policy';
-		return `Add ${name} Policy`;
+		if (p === 'auto') return 'Add Auto Opportunity';
+		if (p === 'home') return 'Add Homeowners Opportunity';
+		if (p === 'flood') return 'Add Flood Opportunity';
+		if (p === 'umbrella') return 'Add Umbrella Opportunity';
+		if (p === 'life') return 'Add Life Opportunity';
+		if (p === 'renters') return 'Add Renters Opportunity';
+		const name = (product && this.capitalizeProduct(product)) || 'Opportunity';
+		return `Add ${name} Opportunity`;
 	}
 
 	handleTogglePanel(event) {

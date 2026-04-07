@@ -712,30 +712,60 @@
             <template lwc:else>
                 <div class="page-footer">
                     <div class="footer-inner">
-                        <button class="footer-btn footer-btn-secondary" onclick={handleSaveAndExit}>
-                            Save and Exit
-                        </button>
-                        <div class="footer-btn-group">
-                            <button class="footer-btn footer-btn-outline" onclick={handleBack}>
+                        <div class="footer-nav-left">
+                            <button type="button" class="footer-btn footer-btn-outline" onclick={handleBack}>
                                 Back
                             </button>
+                        </div>
+                        <div class="footer-nav-right">
+                            <button type="button" class="footer-btn footer-btn-outline" onclick={handleSaveAndExit}>
+                                <lightning-icon
+                                    icon-name="utility:save"
+                                    size="x-small"
+                                    alternative-text="Save"
+                                    class="footer-nav-icon"
+                                ></lightning-icon>
+                                <span>Save & Exit</span>
+                            </button>
                             <template lwc:if={showEmailStep}>
-                                <button class="footer-btn footer-btn-primary" onclick={handleSendProposal}>
-                                    Send Proposal
+                                <button type="button" class="footer-btn footer-btn-primary" onclick={handleSendProposal}>
+                                    <span>Send Proposal</span>
+                                    <lightning-icon
+                                        icon-name="utility:forward"
+                                        size="x-small"
+                                        alternative-text="Send"
+                                        variant="inverse"
+                                        class="footer-nav-icon"
+                                    ></lightning-icon>
                                 </button>
                             </template>
                             <template lwc:elseif={showPreviewStep}>
-                                <button class="footer-btn footer-btn-primary" onclick={handleCreateProposal}>
-                                    Create Proposal
+                                <button type="button" class="footer-btn footer-btn-primary" onclick={handleCreateProposal}>
+                                    <span>Create Proposal</span>
+                                    <lightning-icon
+                                        icon-name="utility:forward"
+                                        size="x-small"
+                                        alternative-text="Continue"
+                                        variant="inverse"
+                                        class="footer-nav-icon"
+                                    ></lightning-icon>
                                 </button>
                             </template>
                             <template lwc:else>
                                 <button
+                                    type="button"
                                     class="footer-btn footer-btn-primary"
                                     onclick={handleCreateProposal}
                                     disabled={isContinueDisabled}
                                 >
-                                    Continue
+                                    <span>Save &amp; Continue</span>
+                                    <lightning-icon
+                                        icon-name="utility:forward"
+                                        size="x-small"
+                                        alternative-text="Continue"
+                                        variant="inverse"
+                                        class="footer-nav-icon"
+                                    ></lightning-icon>
                                 </button>
                             </template>
                         </div>
