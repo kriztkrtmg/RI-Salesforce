@@ -503,7 +503,12 @@ public with sharing class RI_AgencyPulseReportController {
     }
 
     /**
-     * @description Get list of branch/agency names accessible to a given user via Agency_Member__c.
+     * @description Get list of branch names accessible to a given user via Agency_Member__c.
+     * Maps agency membership to actual branch names based on Agency_Type__c:
+     * - Retail/Franchise → agency name = branch name
+     * - Platform/Hive → branch is always "Platform"
+     * Same pattern as Goal Setting (RI_GoalSettingController / RI_GoalActualsScheduler).
+     * Also checks Branch_Metric__c for matching branches under the agency name.
      * @param userId Id of the user to look up
      * @return List of branch name strings
      */
@@ -511,13 +516,34 @@ public with sharing class RI_AgencyPulseReportController {
     public static List<String> getBranchForUser(String userId) {
         Set<String> branches = new Set<String>();
         try {
-            for (
-                Agency_Member__c agencyMember : RI_AgencyPulseReportBranchQueryService.getAgencyMembersForUser(userId)
-            ) {
-                if (agencyMember.Agency__c != null) {
-                    branches.add(agencyMember.Agency__r.Name);
+            Set<String> agencyNames = new Set<String>();
+            for (Agency_Member__c agencyMember : RI_AgencyPulseReportBranchQueryService.getAgencyMembersForUser(userId)) {
+                if (agencyMember.Agency__c == null) { continue; }
+
+                String agencyType = agencyMember.Agency__r.Agency_Type__c;
+                String agencyName = agencyMember.Agency__r.Name;
+
+                // Retail/Franchise → Agency Name is the Branch Name
+                // Platform/Hive → Branch is always "Platform"
+                if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+                    agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE) {
+                    branches.add(agencyName);
+                } else {
+                    branches.add('Platform');
+                }
+                agencyNames.add(agencyName);
+            }
+
+            // Also find branches from Branch_Metric__c where Agency__c matches
+            if (!agencyNames.isEmpty()) {
+                Map<String, List<String>> agencyBranchMap = getAgencyBranchMap();
+                for (String agencyName : agencyNames) {
+                    if (agencyBranchMap.containsKey(agencyName)) {
+                        branches.addAll(agencyBranchMap.get(agencyName));
+                    }
                 }
             }
+
             return new List<String>(branches);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch for user: ' + e.getMessage());

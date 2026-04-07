@@ -122,7 +122,11 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
      */
     public static List<Agency_Member__c> getAgencyMembersForUser(String userId) {
         checkAgencyMemberAccess();
-        return [SELECT Agency__c, Agency__r.Name FROM Agency_Member__c WHERE User__c = :userId];
+        return [SELECT Agency__c, Agency__r.Name, Agency__r.Agency_Type__c
+                FROM Agency_Member__c
+                WHERE User__c = :userId
+                  AND Active_Status__c = 'Active'
+                  AND Agency__r.Agency_Status__c = 'Active'];
     }
 
     /**

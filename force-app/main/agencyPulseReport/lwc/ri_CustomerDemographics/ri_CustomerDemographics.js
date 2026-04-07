@@ -219,9 +219,13 @@ export default class RiCustomerDemographics extends LightningElement {
             this.createTableRow('Average Premium Per Policy',        latest.premiumPerPolicy,     previous?.premiumPerPolicy,     twoBack?.premiumPerPolicy,     'currency', hasPrevious, hasTwoBack),
             this.createTableRow('Customer Longevity (years)',        latest.customerLongevity,    previous?.customerLongevity,    twoBack?.customerLongevity,    'decimal',  hasPrevious, hasTwoBack),
             this.createTableRow('Customers With Email Addresses',    latest.customersWithEmail,   previous?.customersWithEmail,   twoBack?.customersWithEmail,   'number',   hasPrevious, hasTwoBack),
+            this.createTableRow('Total Customers',                   latest.totalCustomers,       previous?.totalCustomers,       twoBack?.totalCustomers,       'number',   hasPrevious, hasTwoBack),
             this.createTableRow('New Customers',                     latest.added,                previous?.added,                twoBack?.added,                'number',   hasPrevious, hasTwoBack),
             this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack),
             this.createTableRow('Retention Rate',                    latest.retentionRate,        previous?.retentionRate,        twoBack?.retentionRate,        'percent',  hasPrevious, hasTwoBack),
+            this.createTableRow('Customers With Personal Policies',  latest.personalCustomers,    previous?.personalCustomers,    twoBack?.personalCustomers,    'number',   hasPrevious, hasTwoBack),
+            this.createTableRow('Customers With Commercial Policies',latest.commercialCustomers,  previous?.commercialCustomers,  twoBack?.commercialCustomers,  'number',   hasPrevious, hasTwoBack),
+            this.createTableRow('Customers With Trucking Policies',  latest.truckingCustomers,    previous?.truckingCustomers,    twoBack?.truckingCustomers,    'number',   hasPrevious, hasTwoBack),
             this.createTableRow('Customers With Benefits Policies',  latest.benefitsCustomers,    previous?.benefitsCustomers,    twoBack?.benefitsCustomers,    'number',   hasPrevious, hasTwoBack)
         ].filter(row => !row.allZero);
     }
