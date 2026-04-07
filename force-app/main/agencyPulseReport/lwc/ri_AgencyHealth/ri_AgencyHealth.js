@@ -572,8 +572,7 @@ export default class RiAgencyHealth extends LightningElement {
         if (totalPremium === 0) return '0/0';
         const personalPct = (personalPremium / totalPremium) * 100;
         const commercialPct = (commercialPremium / totalPremium) * 100;
-        const personalFormatted = personalPct % 1 === 0 ? personalPct.toFixed(0) : personalPct.toFixed(1);
-        return `${personalFormatted}/${commercialPct.toFixed(2)}`;
+        return `${Math.round(personalPct)}/${Math.round(commercialPct)}`;
     }
 
     buildPoliciesPerCustomerItem(value) {
@@ -598,8 +597,8 @@ export default class RiAgencyHealth extends LightningElement {
         return {
             key: 'premiumPerCustomer',
             title: 'Premium Per Customer',
-            currentValue: this.formatCurrency(value),
-            benchmarkValue: this.formatCurrency(benchmark),
+            currentValue: this.formatCurrency(Math.round(value)),
+            benchmarkValue: this.formatCurrency(Math.round(benchmark)),
             status: isAbove ? 'ABOVE' : 'BELOW',
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
@@ -611,7 +610,7 @@ export default class RiAgencyHealth extends LightningElement {
     buildPersonalCommercialSplitItem(value) {
         const orgPersonalPct   = this._orgBenchmarks?.personalPct   ?? 0;
         const orgCommercialPct = this._orgBenchmarks?.commercialPct ?? 0;
-        const benchmark = `${Number(orgPersonalPct).toFixed(1)}/${Number(orgCommercialPct).toFixed(1)}`;
+        const benchmark = `${Math.round(orgPersonalPct)}/${Math.round(orgCommercialPct)}`;
         const personalPercent = parseFloat(value.split('/')[0]) || 0;
         const isAbove = personalPercent >= orgPersonalPct;
         return {
