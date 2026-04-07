@@ -6,7 +6,7 @@
 #   2. Run workflow     → deploy only (uses artifacts from latest build)
 # =============================================================================
 
-name: Build & Deploy (Master)
+name: Deploy to UAT or Production (Master)
 
 on:
   push:

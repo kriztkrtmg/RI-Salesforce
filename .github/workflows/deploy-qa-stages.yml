@@ -20,6 +20,7 @@ on:
       - "release/qa-bijaya/**"
       - "release/qa-dipika/**"
       - "release/qa-monika/**"
+  workflow_dispatch:
 
 concurrency:
   group: deploy-qa-${{ github.ref_name }}
