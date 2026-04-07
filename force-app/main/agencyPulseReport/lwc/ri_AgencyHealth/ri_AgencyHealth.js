@@ -246,7 +246,7 @@ export default class RiAgencyHealth extends LightningElement {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'right' },
+                    legend: { position: canvas.parentElement.offsetWidth < 500 ? 'bottom' : 'right' },
                     tooltip: {
                         callbacks: {
                             label: (context) => {
@@ -289,8 +289,8 @@ export default class RiAgencyHealth extends LightningElement {
                         ctx.font = 'bold 10px sans-serif';
                         ctx.fillStyle = '#000000';
                         ctx.textAlign = 'center';
-                        ctx.textBaseline = 'top';
-                        ctx.fillText(label, bar.x, bar.y + 6);
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(label, bar.x, bar.y - 4);
                         ctx.restore();
                     });
                 });
