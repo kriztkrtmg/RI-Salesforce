@@ -18,7 +18,7 @@ public without sharing class RI_LeadBankPipelineQueryService {
      */
     public static void validatePolicyAccess() {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Policy records.');
+            throw new RI_ServiceException('You do not have permission to access Policy records.');
         }
     }
 

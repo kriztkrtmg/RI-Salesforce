@@ -32,7 +32,7 @@ public with sharing class RI_TwilioService {
         ) {
             accountId = recordId;
         } else {
-            throw new AuraHandledException('Invalid record type');
+            throw new RI_ServiceException('Invalid record type');
         }
         // Initialize list to hold SMS details
         List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
@@ -45,7 +45,7 @@ public with sharing class RI_TwilioService {
                 createTwilioEvent(recordId, messageBody, 'SMS Sent to Phone: ' + toNumber);
             } catch (Exception e) {
                 createTwilioEvent(recordId, messageBody, 'SMS Failed to send to Phone: ' + toNumber);
-                throw new AuraHandledException('Failed to send SMS: ' + e.getMessage());
+                throw new RI_ServiceException('Failed to send SMS: ' + e.getMessage());
             }
         }
     }
@@ -62,7 +62,7 @@ public with sharing class RI_TwilioService {
     @TestVisible
     private static Event createTwilioEvent(Id whatId, String messageBody, String subject) {
         if (!Schema.sObjectType.Event.isCreateable()) {
-            throw new AuraHandledException('You do not have access to Event records');
+            throw new RI_ServiceException('You do not have access to Event records');
         }
         // Create new Event record
         Event event = new Event();

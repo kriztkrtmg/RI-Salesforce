@@ -78,11 +78,18 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         document.addEventListener('drop', this.handleGlobalDrop);
     }
 
+    getMergeFieldRecipientType() {
+        if (this.isUserRecipientType(this.recipientType)) {
+            return 'User';
+        }
+        return 'Contact';
+    }
+
     loadMergeFields() {
         this.isLoading = true;
-        getMergeFields({ 
-            recipientType: this.recipientType,
-            targetObjectType: this.targetObjectType 
+        getMergeFields({
+            recipientType: this.getMergeFieldRecipientType(),
+            targetObjectType: this.targetObjectType
         })
         .then(result => {
             this.mergeFields = result;
@@ -216,13 +223,49 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         }
         
         // Add recipient type category
-        if (this.recipientType === 'Primary Contact' || this.recipientType === 'Contact') {
-            allowedCategories.push('Contact');
-        } else if (this.recipientType === 'User') {
+        // SMS recipients are always contacts unless explicitly a User type
+        if (this.isUserRecipientType(this.recipientType)) {
             allowedCategories.push('User');
+        } else {
+            allowedCategories.push('Contact');
         }
-        
+
         return allowedCategories;
+    }
+
+    isUserRecipientType(recipientType) {
+        if (!recipientType) {
+            return false;
+        }
+
+        const userRecipientTypes = [
+            'User',
+            'Primary Producer',
+            'Account Manager',
+            'Owner',
+            'Producer',
+            'Sub-Producer',
+            'Customer Service Representative',
+            'CSR'
+        ];
+
+        return userRecipientTypes.includes(recipientType);
+    }
+
+    isContactRecipientType(recipientType) {
+        if (!recipientType) {
+            return false;
+        }
+
+        const contactRecipientTypes = [
+            'Contact',
+            'Primary Contact',
+            'Insured',
+            'Client',
+            'Customer'
+        ];
+
+        return contactRecipientTypes.includes(recipientType);
     }
 
     getCategoryTitle(type) {
@@ -260,13 +303,25 @@ export default class RiSmsTemplateBuilder extends LightningElement {
 
     handleCategoryToggle(event) {
         const categoryType = event.currentTarget.dataset.category;
+        const newCollapsedCategories = new Set();
+
+        // If the clicked category is currently collapsed, expand it and collapse all others
         if (this.collapsedCategories.has(categoryType)) {
-            this.collapsedCategories.delete(categoryType);
+            // Expand only this category, keep all others collapsed
+            // Don't add this category to the collapsed set
         } else {
-            this.collapsedCategories.add(categoryType);
+            // Collapse this category and keep all others collapsed
+            newCollapsedCategories.add(categoryType);
         }
-        // Force re-render by creating a new Set
-        this.collapsedCategories = new Set(this.collapsedCategories);
+
+        // Add all other categories to collapsed set
+        this.mergeFields.forEach(field => {
+            if (field.type !== categoryType) {
+                newCollapsedCategories.add(field.type);
+            }
+        });
+
+        this.collapsedCategories = newCollapsedCategories;
     }
 
     // Drag and Drop functionality
