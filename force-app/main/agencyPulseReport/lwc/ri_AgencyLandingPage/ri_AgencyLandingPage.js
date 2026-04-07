@@ -20,7 +20,8 @@ import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportControlle
 import getLivePolicyMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getLivePolicyMetrics';
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getLatestBranchMetric from '@salesforce/apex/RI_AgencyPulseReportController.getLatestBranchMetric';
-import getOrgWideBenchmarks from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarks';
+import getOrgWideBenchmarksPrimary from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarksPrimary';
+import getOrgWideBenchmarksSecondary from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarksSecondary';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -263,8 +264,19 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     async loadOrgBenchmarks() {
         try {
-            const result = await getOrgWideBenchmarks();
-            this.orgBenchmarks = result;
+            const [primary, secondary] = await Promise.all([
+                getOrgWideBenchmarksPrimary(),
+                getOrgWideBenchmarksSecondary()
+            ]);
+            const totalPolicies = (primary.personalPolicies || 0) + (secondary.otherPolicies || 0);
+            const totalPremium = (primary.personalPremium || 0) + (secondary.otherPremium || 0);
+            const totalCustomers = (primary.personalCustomers || 0) + (secondary.otherCustomers || 0);
+            this.orgBenchmarks = {
+                policiesPerCustomer: totalCustomers > 0 ? totalPolicies / totalCustomers : 0,
+                premiumPerCustomer: totalCustomers > 0 ? totalPremium / totalCustomers : 0,
+                personalPct: totalPremium > 0 ? (primary.personalPremium / totalPremium) * 100 : 0,
+                commercialPct: totalPremium > 0 ? (secondary.commercialPremium / totalPremium) * 100 : 0
+            };
         } catch (error) {
             console.error('[OrgBenchmarks] error:', error);
             this.showError('Error loading org benchmarks', error.body?.message || error.message);

@@ -39,6 +39,10 @@
     <description>This permission set is used to grant additional permissions for the System
         Administrator that we can &apos; t assign with the standard profile.</description>
     <classAccesses>
+        <apexClass>RI_AgencyPulseAllBranchQueryService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AgencyPulseBenchmarkService</apexClass>
         <enabled>true</enabled>
     </classAccesses>

@@ -217,38 +217,50 @@ public with sharing class RI_AgencyPulseReportController {
     ) {
         try {
             Map<String, Object> result = new Map<String, Object>();
-            String bn = isAgencyMode(branchName, agencyName) ? null : branchName;
-            String an = isAgencyMode(branchName, agencyName) ? agencyName : null;
-
-            result.put(
-                'newPoliciesCount',
-                sumAggregateCount(RI_AgencyPulseReportQueryService.getNewPolicies(bn, an), 'NewPolicies')
-            );
-            result.put(
-                'lostPoliciesCount',
-                sumAggregateCount(RI_AgencyPulseReportQueryService.getLostPolicies(bn, an), 'LostPolicies')
-            );
-
-            buildActivePoliciesMetrics(result, bn, an);
-
-            List<Map<String, Object>> lobBreakdown = buildBreakdown(
-                RI_AgencyPulseReportQueryService.getLobBreakdown(bn, an),
-                'lob',
-                'LineofBusiness'
-            );
-            List<Map<String, Object>> carrierBreakdown = buildBreakdown(
-                RI_AgencyPulseReportQueryService.getCarrierBreakdown(bn, an),
-                'carrier',
-                'BillingCarrier'
-            );
 
             if (isAgencyMode(branchName, agencyName)) {
-                lobBreakdown = consolidateBreakdown(lobBreakdown, 'lob', 10);
-                carrierBreakdown = consolidateBreakdown(carrierBreakdown, 'carrier', 10);
-            }
+                // All Branches — split queries by department to stay under 50K row limit
+                result.put('newPoliciesCount', RI_AgencyPulseAllBranchQueryService.getNewPoliciesCount(agencyName));
+                result.put('lostPoliciesCount', RI_AgencyPulseAllBranchQueryService.getLostPoliciesCount(agencyName));
+                result.putAll(RI_AgencyPulseAllBranchQueryService.getActivePoliciesMetrics(agencyName));
 
-            result.put('lobBreakdown', lobBreakdown);
-            result.put('carrierBreakdown', carrierBreakdown);
+                List<Map<String, Object>> lobBreakdown = buildBreakdown(
+                    RI_AgencyPulseAllBranchQueryService.getLobBreakdown(agencyName),
+                    'lob',
+                    'LineofBusiness'
+                );
+                List<Map<String, Object>> carrierBreakdown = buildBreakdown(
+                    RI_AgencyPulseAllBranchQueryService.getCarrierBreakdown(agencyName),
+                    'carrier',
+                    'BillingCarrier'
+                );
+                result.put('lobBreakdown', consolidateBreakdown(lobBreakdown, 'lob', 10));
+                result.put('carrierBreakdown', consolidateBreakdown(carrierBreakdown, 'carrier', 10));
+            } else {
+                // Single branch — use existing direct queries
+                result.put(
+                    'newPoliciesCount',
+                    sumAggregateCount(RI_AgencyPulseReportQueryService.getNewPolicies(branchName, null), 'NewPolicies')
+                );
+                result.put(
+                    'lostPoliciesCount',
+                    sumAggregateCount(RI_AgencyPulseReportQueryService.getLostPolicies(branchName, null), 'LostPolicies')
+                );
+                buildActivePoliciesMetrics(result, branchName, null);
+
+                List<Map<String, Object>> lobBreakdown = buildBreakdown(
+                    RI_AgencyPulseReportQueryService.getLobBreakdown(branchName, null),
+                    'lob',
+                    'LineofBusiness'
+                );
+                List<Map<String, Object>> carrierBreakdown = buildBreakdown(
+                    RI_AgencyPulseReportQueryService.getCarrierBreakdown(branchName, null),
+                    'carrier',
+                    'BillingCarrier'
+                );
+                result.put('lobBreakdown', lobBreakdown);
+                result.put('carrierBreakdown', carrierBreakdown);
+            }
 
             return result;
         } catch (Exception e) {
@@ -463,42 +475,31 @@ public with sharing class RI_AgencyPulseReportController {
      * Returns Policies Per Customer, Premium Per Customer, and Personal/Commercial split.
      * @return Map with keys: policiesPerCustomer, premiumPerCustomer, personalPct, commercialPct
      */
+    /**
+     * @description Primary org-wide benchmark: Personal department + customer count.
+     * Runs in its own transaction to stay under 50K row limit.
+     * @return Map with keys: personalPolicies, personalPremium, totalCustomers
+     */
     @AuraEnabled(cacheable=false)
-    public static Map<String, Object> getOrgWideBenchmarks() {
+    public static Map<String, Object> getOrgWideBenchmarksPrimary() {
         try {
-            Map<String, Object> result = new Map<String, Object>();
-
-            List<AggregateResult> summary = RI_AgencyPulseBenchmarkService.getOrgWidePoliciesAndPremium();
-            if (!summary.isEmpty()) {
-                AggregateResult row = summary[0];
-                Integer policyCount = row.get('policyCount') != null ? (Integer) row.get('policyCount') : 0;
-                Integer customerCount = row.get('customerCount') != null ? (Integer) row.get('customerCount') : 0;
-                Decimal totalPremium = row.get('totalPremium') != null ? (Decimal) row.get('totalPremium') : 0;
-                result.put('policiesPerCustomer', customerCount > 0 ? (Decimal) policyCount / customerCount : 0);
-                result.put('premiumPerCustomer', customerCount > 0 ? totalPremium / customerCount : 0);
-            }
-
-            List<AggregateResult> deptRows = RI_AgencyPulseBenchmarkService.getOrgWideDepartmentPremium();
-            Decimal totalDeptPremium = 0;
-            Decimal personalPremium = 0;
-            Decimal commercialPremium = 0;
-            for (AggregateResult dr : deptRows) {
-                String dept = (String) dr.get('dept');
-                Decimal prem = dr.get('deptPremium') != null ? (Decimal) dr.get('deptPremium') : 0;
-                totalDeptPremium += prem;
-                if (dept == 'Personal') {
-                    personalPremium = prem;
-                }
-                if (dept == 'Commercial') {
-                    commercialPremium = prem;
-                }
-            }
-            result.put('personalPct', totalDeptPremium > 0 ? (personalPremium / totalDeptPremium) * 100 : 0);
-            result.put('commercialPct', totalDeptPremium > 0 ? (commercialPremium / totalDeptPremium) * 100 : 0);
-
-            return result;
+            return RI_AgencyPulseAllBranchQueryService.getOrgWideBenchmarksPrimary();
         } catch (Exception e) {
-            throw new AuraHandledException('Error fetching org-wide benchmarks: ' + e.getMessage());
+            throw new AuraHandledException('Error fetching primary benchmarks: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Secondary org-wide benchmark: all non-Personal departments.
+     * Runs in its own transaction to stay under 50K row limit.
+     * @return Map with keys: otherPolicies, otherPremium, commercialPremium
+     */
+    @AuraEnabled(cacheable=false)
+    public static Map<String, Object> getOrgWideBenchmarksSecondary() {
+        try {
+            return RI_AgencyPulseAllBranchQueryService.getOrgWideBenchmarksSecondary();
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching secondary benchmarks: ' + e.getMessage());
         }
     }
 

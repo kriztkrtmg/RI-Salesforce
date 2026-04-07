@@ -566,7 +566,7 @@ export default class RiAgencyHealth extends LightningElement {
     }
 
     calculatePersonalCommercialSplit(value) {
-        const totalPremium = value.Total_Premium__c || 0;
+        const totalPremium = value.Total_Annualized_Premium__c || 0;
         const personalPremium = value.Personal_Premium__c || 0;
         const commercialPremium = value.Commercial_Premium__c || 0;
         if (totalPremium === 0) return '0/0';
@@ -593,7 +593,7 @@ export default class RiAgencyHealth extends LightningElement {
     }
 
     buildPremiumPerCustomerItem(value) {
-        const benchmark = this._orgBenchmarks?.premiumPerCustomer ?? 2400;
+        const benchmark = this._orgBenchmarks?.premiumPerCustomer ?? 0;
         const isAbove = value >= benchmark;
         return {
             key: 'premiumPerCustomer',
@@ -609,8 +609,8 @@ export default class RiAgencyHealth extends LightningElement {
     }
 
     buildPersonalCommercialSplitItem(value) {
-        const orgPersonalPct   = this._orgBenchmarks?.personalPct   ?? 80.9;
-        const orgCommercialPct = this._orgBenchmarks?.commercialPct ?? 19.1;
+        const orgPersonalPct   = this._orgBenchmarks?.personalPct   ?? 0;
+        const orgCommercialPct = this._orgBenchmarks?.commercialPct ?? 0;
         const benchmark = `${Number(orgPersonalPct).toFixed(1)}/${Number(orgCommercialPct).toFixed(1)}`;
         const personalPercent = parseFloat(value.split('/')[0]) || 0;
         const isAbove = personalPercent >= orgPersonalPct;

@@ -36,7 +36,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     private static final String PEER_BENCHMARK_FIELDS =
         'Id, Branch_Name__c, Snapshot_Date__c, Policies_Per_Customer__c, ' +
         'Premium_Per_Customer__c, Customer_Longevity__c, Personal_Premium__c, ' +
-        'Commercial_Premium__c, Total_Premium__c';
+        'Commercial_Premium__c, Total_Premium__c, Total_Annualized_Premium__c';
 
     private static final String TREND_FIELDS =
         'Id, Snapshot_Date__c, Total_Customers__c, Lost_Customers_Count__c, ' +

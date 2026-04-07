@@ -288,14 +288,19 @@ private class RI_AgencyPulseReportController_TEST {
         User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
         System.runAs(currentUser) {
             Test.startTest();
-            Map<String, Object> result = RI_AgencyPulseReportController.getOrgWideBenchmarks();
+            Map<String, Object> primary = RI_AgencyPulseReportController.getOrgWideBenchmarksPrimary();
+            Map<String, Object> secondary = RI_AgencyPulseReportController.getOrgWideBenchmarksSecondary();
             Test.stopTest();
 
-            System.assertNotEquals(null, result, 'Should return benchmarks');
-            System.assert(result.containsKey('policiesPerCustomer'), 'Should contain policiesPerCustomer');
-            System.assert(result.containsKey('premiumPerCustomer'), 'Should contain premiumPerCustomer');
-            System.assert(result.containsKey('personalPct'), 'Should contain personalPct');
-            System.assert(result.containsKey('commercialPct'), 'Should contain commercialPct');
+            System.assertNotEquals(null, primary, 'Primary should return map');
+            System.assert(primary.containsKey('personalPolicies'), 'Should contain personalPolicies');
+            System.assert(primary.containsKey('personalCustomers'), 'Should contain personalCustomers');
+            System.assert(primary.containsKey('personalPremium'), 'Should contain personalPremium');
+
+            System.assertNotEquals(null, secondary, 'Secondary should return map');
+            System.assert(secondary.containsKey('otherPolicies'), 'Should contain otherPolicies');
+            System.assert(secondary.containsKey('otherPremium'), 'Should contain otherPremium');
+            System.assert(secondary.containsKey('commercialPremium'), 'Should contain commercialPremium');
         }
     }
 
