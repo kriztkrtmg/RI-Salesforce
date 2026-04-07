@@ -623,6 +623,27 @@
                                                         {policy.policyMeta}
                                                     </span>
                                                 </div>
+                                                <template lwc:if={policy.isEligibleForIntakeForm}>
+                                                    <div class="opp-policy-actions">
+                                                        <template lwc:if={policy.intakeFormSent}>
+                                                            <span class="opp-intake-sent-badge">
+                                                                Intake Form Sent
+                                                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path d="M5.25 9.1L2.8 6.65L2 7.45L5.25 10.7L12 3.95L11.2 3.15L5.25 9.1Z" fill="currentColor"/>
+                                                                </svg>
+                                                            </span>
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <button
+                                                                class="opp-send-intake-btn"
+                                                                data-policy-id={policy.id}
+                                                                onclick={handleSendIntakeForm}
+                                                            >
+                                                                Send Intake Form
+                                                            </button>
+                                                        </template>
+                                                    </div>
+                                                </template>
                                             </div>
                                         </template>
                                     </div>
@@ -732,6 +753,15 @@
                         ></c-ri_-send-email>
                     </div>
                 </c-popup-modal>
+
+                <!-- Send Intake Form Modal -->
+                <c-ri_-send-outreach-modal
+                    is-open={isIntakeFormModalOpen}
+                    policy-id={intakeFormPolicyId}
+                    account-id={selectedAccountId}
+                    onclose={handleCloseIntakeFormModal}
+                    onsuccess={handleIntakeFormSuccess}
+                ></c-ri_-send-outreach-modal>
             </template>
         </div>
     </template>
