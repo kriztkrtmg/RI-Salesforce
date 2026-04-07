@@ -81,6 +81,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Deploy links
+        if: github.event_name == 'push'
+        run: |
+          WORKFLOW_URL="${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy-master.yml"
+          echo "## Ready to deploy" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Build complete. To deploy, click the link below and select your target:" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### [>> Run Deploy Workflow](${WORKFLOW_URL})" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "1. Click **Run workflow**" >> "$GITHUB_STEP_SUMMARY"
+          echo "2. Select **UAT** or **Production**" >> "$GITHUB_STEP_SUMMARY"
+          echo "3. Click **Run workflow**" >> "$GITHUB_STEP_SUMMARY"
+
   # =========================================================================
   # Deploy to UAT (only on manual trigger with target=UAT)
   # =========================================================================
