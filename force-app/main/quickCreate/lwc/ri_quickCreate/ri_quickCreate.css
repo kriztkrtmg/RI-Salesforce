@@ -822,6 +822,47 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     background-color: #f5f7fc;
 }
 
+.opp-policy-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.opp-send-intake-btn {
+    padding: 6px 16px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    font-family: inherit;
+}
+
+.opp-send-intake-btn:hover {
+    background-color: #f5f7fc;
+    border-color: #232a40;
+}
+
+.opp-intake-sent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: default;
+}
+
 .opp-policy-meta {
     font-size: 0.75rem;
     color: #5a5f70;
