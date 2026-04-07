@@ -8,6 +8,11 @@ export default class RiQuickCreateSubmissionDocuments extends LightningElement {
 
     @track isSubmitting = false;
 
+    /** Primary footer label on the document manager (matches Policy Billing step). */
+    get documentsContinueLabel() {
+        return 'Save & Continue';
+    }
+
     handleDocumentsComplete() {
         try {
             this.isSubmitting = true;
@@ -37,6 +42,10 @@ export default class RiQuickCreateSubmissionDocuments extends LightningElement {
 
     handleBackClick() {
         this.dispatchEvent(new CustomEvent('backclick', { detail: {} }));
+    }
+
+    handleSaveAndExit() {
+        this.dispatchEvent(new CustomEvent('saveandexit', { detail: {} }));
     }
 
     handleCompleteSubmission() {
