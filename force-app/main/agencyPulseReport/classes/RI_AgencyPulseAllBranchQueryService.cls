@@ -321,7 +321,7 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
                     otherPolicies += cnt;
                     otherCustomers += cust;
                     otherPremium += prem;
-                    if (deptFilter.contains('Commercial')) {
+                    if (deptFilter == 'VRNA__Department__c = \'Commercial\'') {
                         commercialPremium = prem;
                     }
                 }
