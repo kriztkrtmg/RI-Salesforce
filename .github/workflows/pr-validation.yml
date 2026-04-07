@@ -29,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +70,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -90,6 +96,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:

@@ -31,6 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
@@ -80,6 +83,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     environment: UAT
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
@@ -128,6 +134,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     environment: Production
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
