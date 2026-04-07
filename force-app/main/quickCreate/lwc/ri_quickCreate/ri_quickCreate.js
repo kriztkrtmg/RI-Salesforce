@@ -662,6 +662,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     // Footer Handlers
+    /** Returns to account search from the account-selected step (footer Back). */
+    handleAccountSelectedBack() {
+        this.clearSelection();
+    }
+
     handleSaveAndExit() {
         this.resetState();
     }

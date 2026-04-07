@@ -193,10 +193,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
         return !this.isParsing;
     }
 
-    get todayDate() {
-        return new Date().toISOString().split('T')[0];
-    }
-
     get dropzoneClass() {
         return this.isDragOver
             ? 'upload-dropzone drag-over'
@@ -221,7 +217,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     get dateBusinessStartedInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'dateBusinessStarted', 'form-input with-icon', this.prefilledFields.has('dateBusinessStarted'));
+        return this.prefilledFields.has('dateBusinessStarted') ? 'prefilled' : '';
     }
 
     get businessPhoneInputClass() {
@@ -400,14 +396,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // FORM FIELD HANDLERS
     // =========================================================================
 
-    handleDateClick(event) {
-        event.target.showPicker();
-    }
-
-    handleDateKeydown(event) {
-        event.preventDefault();
-    }
-
     handleInputChange(event) {
         const field = event.target.dataset.field;
         const value = event.target.value;
@@ -415,6 +403,15 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.prefilledFields.delete(field);
         if (this.errors[field]) {
             this.errors = { ...this.errors, [field]: '' };
+        }
+    }
+
+    handleDateBusinessStartedChange(event) {
+        const value = event.detail.value || '';
+        this.formData = { ...this.formData, dateBusinessStarted: value };
+        this.prefilledFields.delete('dateBusinessStarted');
+        if (this.errors.dateBusinessStarted) {
+            this.errors = { ...this.errors, dateBusinessStarted: '' };
         }
     }
 
@@ -562,11 +559,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
             country: country || '',
         };
         this.prefilledFields.delete('address');
-        const newErrors = { ...this.errors };
-        ['streetAddress', 'city', 'state', 'zipCode', 'country'].forEach(
-            (f) => delete newErrors[f]
-        );
-        this.errors = newErrors;
     }
 
     handleRiskAddressToggle(event) {
@@ -580,11 +572,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
                 riskZipCode: '',
                 riskCountry: '',
             };
-            const newErrors = { ...this.errors };
-            ['riskStreetAddress', 'riskCity', 'riskState', 'riskZipCode', 'riskCountry'].forEach(
-                (f) => delete newErrors[f]
-            );
-            this.errors = newErrors;
         }
     }
 
@@ -598,11 +585,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
             riskZipCode: postalCode || '',
             riskCountry: country || '',
         };
-        const newErrors = { ...this.errors };
-        ['riskStreetAddress', 'riskCity', 'riskState', 'riskZipCode', 'riskCountry'].forEach(
-            (f) => delete newErrors[f]
-        );
-        this.errors = newErrors;
     }
 
     // =========================================================================
@@ -701,14 +683,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // DUPLICATE MODAL HANDLERS
     // =========================================================================
 
-    handleConfirmCreateDespiteDuplicates() {
-        this.showDuplicateWarning = false;
-        this.duplicateAccounts = [];
-        this._skipDuplicateCheck = true;
-        this._allowDuplicates = true;
-        this.handleAddAccount();
-    }
-
     handleDuplicateModalClose() {
         this.showDuplicateWarning = false;
         this.duplicateAccounts = [];
@@ -757,25 +731,11 @@ export default class Ri_commercialAccountForm extends LightningElement {
                 message: 'Business phone number is required',
             },
             { field: 'naicsCode', message: 'Please select a NAICS code' },
-            { field: 'streetAddress', message: 'Street address is required' },
-            { field: 'city', message: 'City is required' },
-            { field: 'state', message: 'State/province is required' },
-            { field: 'zipCode', message: 'ZIP code is required' },
-            { field: 'country', message: 'Country is required' },
             { field: 'email', message: 'Email address is required' },
             { field: 'phone', message: 'Phone number is required' },
             { field: 'firstName', message: 'First name is required' },
             { field: 'lastName', message: 'Last name is required' },
         ];
-        if (!this.riskAddressSameAsBilling) {
-            requiredFields.push(
-                { field: 'riskStreetAddress', message: 'Risk street address is required' },
-                { field: 'riskCity', message: 'Risk city is required' },
-                { field: 'riskState', message: 'Risk state/province is required' },
-                { field: 'riskZipCode', message: 'Risk ZIP code is required' },
-                { field: 'riskCountry', message: 'Risk country is required' }
-            );
-        }
         const requiredResult = validateRequired(this.formData, requiredFields);
         if (!requiredResult.isValid) {
             Object.assign(this.errors, requiredResult.errors);
@@ -825,18 +785,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
             this.errors.businessPhone =
                 'Enter a valid 10-digit phone number (e.g., 212-555-1234)';
             isValid = false;
-        }
-
-        // Date validation
-        if (this.formData.dateBusinessStarted) {
-            const selectedDate = new Date(this.formData.dateBusinessStarted);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selectedDate > today) {
-                this.errors.dateBusinessStarted =
-                    'Date cannot be in the future';
-                isValid = false;
-            }
         }
 
         // Validate address via lightning-input-address

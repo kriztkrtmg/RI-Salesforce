@@ -435,11 +435,6 @@ export default class Ri_personalAccountForm extends LightningElement {
             country: country || '',
         };
         this.prefilledFields.delete('address');
-        const newErrors = { ...this.errors };
-        ['streetAddress', 'city', 'state', 'zipCode', 'country'].forEach(
-            (f) => delete newErrors[f]
-        );
-        this.errors = newErrors;
     }
 
     handleRiskAddressToggle(event) {
@@ -453,11 +448,6 @@ export default class Ri_personalAccountForm extends LightningElement {
                 riskZipCode: '',
                 riskCountry: '',
             };
-            const newErrors = { ...this.errors };
-            ['riskStreetAddress', 'riskCity', 'riskState', 'riskZipCode', 'riskCountry'].forEach(
-                (f) => delete newErrors[f]
-            );
-            this.errors = newErrors;
         }
     }
 
@@ -471,11 +461,6 @@ export default class Ri_personalAccountForm extends LightningElement {
             riskZipCode: postalCode || '',
             riskCountry: country || '',
         };
-        const newErrors = { ...this.errors };
-        ['riskStreetAddress', 'riskCity', 'riskState', 'riskZipCode', 'riskCountry'].forEach(
-            (f) => delete newErrors[f]
-        );
-        this.errors = newErrors;
     }
 
     // =========================================================================
@@ -569,14 +554,6 @@ export default class Ri_personalAccountForm extends LightningElement {
     // DUPLICATE MODAL HANDLERS
     // =========================================================================
 
-    handleConfirmCreateDespiteDuplicates() {
-        this.showDuplicateWarning = false;
-        this.duplicateAccounts = [];
-        this._skipDuplicateCheck = true;
-        this._allowDuplicates = true;
-        this.handleAddAccount();
-    }
-
     handleDuplicateModalClose() {
         this.showDuplicateWarning = false;
         this.duplicateAccounts = [];
@@ -615,25 +592,11 @@ export default class Ri_personalAccountForm extends LightningElement {
         const requiredFields = [
             { field: 'leadSource', message: 'Please select a lead source' },
             { field: 'insuredName', message: 'Insured name is required' },
-            { field: 'streetAddress', message: 'Street address is required' },
-            { field: 'city', message: 'City is required' },
-            { field: 'state', message: 'State/province is required' },
-            { field: 'zipCode', message: 'ZIP code is required' },
-            { field: 'country', message: 'Country is required' },
             { field: 'email', message: 'Email address is required' },
             { field: 'phone', message: 'Phone number is required' },
             { field: 'firstName', message: 'First name is required' },
             { field: 'lastName', message: 'Last name is required' },
         ];
-        if (!this.riskAddressSameAsBilling) {
-            requiredFields.push(
-                { field: 'riskStreetAddress', message: 'Risk street address is required' },
-                { field: 'riskCity', message: 'Risk city is required' },
-                { field: 'riskState', message: 'Risk state/province is required' },
-                { field: 'riskZipCode', message: 'Risk ZIP code is required' },
-                { field: 'riskCountry', message: 'Risk country is required' }
-            );
-        }
         const requiredResult = validateRequired(this.formData, requiredFields);
         if (!requiredResult.isValid) {
             Object.assign(this.errors, requiredResult.errors);

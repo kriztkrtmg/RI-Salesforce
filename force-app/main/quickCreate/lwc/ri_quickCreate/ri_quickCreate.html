@@ -580,7 +580,7 @@
 
                             <template lwc:else>
                                 <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
-                                    + Add Opportunity
+                                    + Add New Opportunity
                                 </button>
                                 <template lwc:if={hasAccountPolicies}>
                                     <div class="opp-policy-list">
@@ -685,19 +685,45 @@
             <template lwc:if={selectedAccount}>
                 <div class="qc-page-footer">
                     <div class="qc-footer-inner">
-                        <button
-                            class="qc-footer-btn qc-footer-btn-secondary"
-                            onclick={handleSaveAndExit}
-                        >
-                            Save and Exit
-                        </button>
-                        <button
-                            class="qc-footer-btn qc-footer-btn-primary"
-                            onclick={handleContinue}
-                            disabled={isContinueDisabled}
-                        >
-                            Continue
-                        </button>
+                        <div class="qc-footer-left">
+                            <button
+                                type="button"
+                                class="qc-footer-btn qc-footer-btn-outline"
+                                onclick={handleAccountSelectedBack}
+                            >
+                                Back
+                            </button>
+                        </div>
+                        <div class="qc-footer-right">
+                            <button
+                                type="button"
+                                class="qc-footer-btn qc-footer-btn-outline"
+                                onclick={handleSaveAndExit}
+                            >
+                                <lightning-icon
+                                    icon-name="utility:save"
+                                    size="x-small"
+                                    alternative-text="Save"
+                                    class="qc-footer-nav-icon"
+                                ></lightning-icon>
+                                <span>Save & Exit</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="qc-footer-btn qc-footer-btn-primary"
+                                onclick={handleContinue}
+                                disabled={isContinueDisabled}
+                            >
+                                <span>Continue</span>
+                                <lightning-icon
+                                    icon-name="utility:forward"
+                                    size="x-small"
+                                    alternative-text="Continue"
+                                    variant="inverse"
+                                    class="qc-footer-nav-icon"
+                                ></lightning-icon>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
