@@ -523,20 +523,10 @@
 
         </div>
 
-        <!-- Bottom Navigation -->
+        <!-- Bottom Navigation: Back left; Save & Exit + Save & Continue right (outlined secondaries + primary CTA) -->
         <div class="bottom-navigation">
             <div class="nav-content-wrapper">
                 <div class="nav-left">
-                    <button
-                        type="button"
-                        onclick={handleSaveAndExit}
-                        class="save-exit-button"
-                        disabled={isLoading}>
-                        Save and Exit
-                    </button>
-                </div>
-                
-                <div class="nav-right">
                     <button
                         type="button"
                         onclick={handleBackClick}
@@ -544,16 +534,39 @@
                         disabled={isLoading}>
                         Back
                     </button>
-                    
+                </div>
+
+                <div class="nav-right">
+                    <button
+                        type="button"
+                        onclick={handleSaveAndExit}
+                        class="save-exit-button"
+                        disabled={isLoading}>
+                        <lightning-icon
+                            icon-name="utility:save"
+                            size="x-small"
+                            alternative-text="Save"
+                            class="nav-button-icon">
+                        </lightning-icon>
+                        <span>Save & Exit</span>
+                    </button>
+
                     <template if:false={isLoading}>
                         <button
                             type="button"
                             onclick={handleSaveAndContinue}
                             class="continue-button">
-                            Save and Continue
+                            <span>Save &amp; Continue</span>
+                            <lightning-icon
+                                icon-name="utility:forward"
+                                size="x-small"
+                                alternative-text="Continue"
+                                variant="inverse"
+                                class="nav-button-icon">
+                            </lightning-icon>
                         </button>
                     </template>
-                    
+
                     <template if:true={isLoading}>
                         <button
                             type="button"
