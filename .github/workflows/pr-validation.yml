@@ -12,7 +12,6 @@ name: PR Validation
 on:
   pull_request:
     branches: ["**"]
-  workflow_dispatch:
 
 concurrency:
   group: pr-${{ github.event.pull_request.number }}

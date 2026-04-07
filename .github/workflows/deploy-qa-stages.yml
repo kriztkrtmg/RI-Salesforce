@@ -1,14 +1,15 @@
 # =============================================================================
 # Deploy to QA Stage Orgs
 # =============================================================================
-# Triggers when a PR is merged (push) to release/qa-{name}/** branches.
-# Maps branch to QA org:
+# Two modes:
+#   1. Push to release/qa-{name}/** → auto resolve org from branch name
+#   2. Run workflow                 → select branch + target org from dropdown
+#
+# Branch-to-org mapping:
 #   release/qa-amardeep/**  → QA Stage A (qastagea)
 #   release/qa-bijaya/**    → QA Stage B (qastageb)
 #   release/qa-dipika/**    → QA Stage D (qastaged)
 #   release/qa-monika/**    → QA Stage M (qastagem)
-#
-# Steps: diff → manifest → cleanup flows → deploy
 # =============================================================================
 
 name: Deploy to QA
@@ -21,6 +22,16 @@ on:
       - "release/qa-dipika/**"
       - "release/qa-monika/**"
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Target QA org"
+        type: choice
+        required: true
+        options:
+          - "QA Stage A (qastagea)"
+          - "QA Stage B (qastageb)"
+          - "QA Stage D (qastaged)"
+          - "QA Stage M (qastagem)"
 
 concurrency:
   group: deploy-qa-${{ github.ref_name }}
@@ -55,38 +66,68 @@ jobs:
         with:
           fetch-depth: 0
 
-      # ── Resolve QA stage from branch name ──
+      # ── Resolve QA stage ──
       - name: Resolve QA stage
         id: qa
         run: |
           BRANCH="${{ github.ref_name }}"
-          echo "Branch: $BRANCH"
-          case "$BRANCH" in
-            release/qa-amardeep/*)
-              echo "alias=qastagea"   >> "$GITHUB_OUTPUT"
-              echo "key_var=CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
-              echo "user_var=USERNAME_QA_STAGE_A"   >> "$GITHUB_OUTPUT"
-              ;;
-            release/qa-bijaya/*)
-              echo "alias=qastageb"   >> "$GITHUB_OUTPUT"
-              echo "key_var=CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
-              echo "user_var=USERNAME_QA_STAGE_B"   >> "$GITHUB_OUTPUT"
-              ;;
-            release/qa-dipika/*)
-              echo "alias=qastaged"   >> "$GITHUB_OUTPUT"
-              echo "key_var=CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
-              echo "user_var=USERNAME_QA_STAGE_D"   >> "$GITHUB_OUTPUT"
-              ;;
-            release/qa-monika/*)
-              echo "alias=qastagem"   >> "$GITHUB_OUTPUT"
-              echo "key_var=CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
-              echo "user_var=USERNAME_QA_STAGE_M"   >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "❌ Unknown QA branch: $BRANCH"
-              exit 1
-              ;;
-          esac
+          TARGET="${{ inputs.target }}"
+
+          # Manual trigger: resolve from dropdown
+          if [ -n "$TARGET" ]; then
+            case "$TARGET" in
+              *qastagea*)
+                echo "alias=qastagea"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_A"   >> "$GITHUB_OUTPUT"
+                ;;
+              *qastageb*)
+                echo "alias=qastageb"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_B"   >> "$GITHUB_OUTPUT"
+                ;;
+              *qastaged*)
+                echo "alias=qastaged"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_D"   >> "$GITHUB_OUTPUT"
+                ;;
+              *qastagem*)
+                echo "alias=qastagem"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_M"   >> "$GITHUB_OUTPUT"
+                ;;
+            esac
+            echo "Resolved from dropdown: $TARGET"
+          # Auto trigger: resolve from branch name
+          else
+            case "$BRANCH" in
+              release/qa-amardeep/*)
+                echo "alias=qastagea"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_A"   >> "$GITHUB_OUTPUT"
+                ;;
+              release/qa-bijaya/*)
+                echo "alias=qastageb"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_B"   >> "$GITHUB_OUTPUT"
+                ;;
+              release/qa-dipika/*)
+                echo "alias=qastaged"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_D"   >> "$GITHUB_OUTPUT"
+                ;;
+              release/qa-monika/*)
+                echo "alias=qastagem"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_M"   >> "$GITHUB_OUTPUT"
+                ;;
+              *)
+                echo "❌ Unknown QA branch: $BRANCH"
+                exit 1
+                ;;
+            esac
+            echo "Resolved from branch: $BRANCH"
+          fi
 
       # ── Check for code difference ──
       - name: Generate diffs
