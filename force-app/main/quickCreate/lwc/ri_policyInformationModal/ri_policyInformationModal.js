@@ -12,6 +12,7 @@ import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import ACCOUNT_PRIMARY_PRODUCER_FIELD from '@salesforce/schema/Account.VRNA__Primary_Producer__c';
 import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/Account.VRNA__Account_Manager__c';
+import ACCOUNT_SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingStateCode';
 import USER_ID from '@salesforce/user/Id';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
 import createWonPolicy from '@salesforce/apex/RI_QuickCreateController.createWonPolicy';
@@ -48,8 +49,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         expirationDate: '',
         targetPremium: '',
         primaryProducerId: '',
-        accountManagerId: '',
-        house: false
+        accountManagerId: ''
     };
     @track wonPolicy = {
         policyCoverageType: '',
@@ -60,8 +60,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         policyNumber: '',
         policyBoundDate: '',
         primaryProducerId: '',
-        accountManagerId: '',
-        house: false
+        accountManagerId: ''
     };
 
     _accountType;
@@ -69,6 +68,7 @@ export default class Ri_policyInformationModal extends LightningElement {
     _policyRecordTypeId;
     _accountPrimaryProducerId;
     _accountManagerId;
+    _accountShippingState;
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredPolicyObjectInfo({ data }) {
@@ -91,11 +91,12 @@ export default class Ri_policyInformationModal extends LightningElement {
         }
     }
 
-    @wire(getRecord, { recordId: '$accountId', fields: [ACCOUNT_PRIMARY_PRODUCER_FIELD, ACCOUNT_MANAGER_FIELD] })
+    @wire(getRecord, { recordId: '$accountId', fields: [ACCOUNT_PRIMARY_PRODUCER_FIELD, ACCOUNT_MANAGER_FIELD, ACCOUNT_SHIPPING_STATE_FIELD] })
     wiredAccount({ data }) {
         if (data) {
             this._accountPrimaryProducerId = getFieldValue(data, ACCOUNT_PRIMARY_PRODUCER_FIELD) || '';
             this._accountManagerId = getFieldValue(data, ACCOUNT_MANAGER_FIELD) || '';
+            this._accountShippingState = getFieldValue(data, ACCOUNT_SHIPPING_STATE_FIELD) || '';
         }
     }
 
@@ -242,10 +243,6 @@ export default class Ri_policyInformationModal extends LightningElement {
         this.wonPolicy = { ...this.wonPolicy, accountManagerId: recordId };
     }
 
-    handleWonPolicyToggleChange(event) {
-        this.wonPolicy = { ...this.wonPolicy, house: event.target.checked };
-    }
-
     handleWonPolicyFieldChange(event) {
         const name = event.target.name;
         const value = event.target.value || '';
@@ -320,8 +317,8 @@ export default class Ri_policyInformationModal extends LightningElement {
                 targetPremium: targetPremiumNum,
                 primaryProducerId: this.newPolicy.primaryProducerId || this.primaryProducerId || null,
                 accountManagerId: this.newPolicy.accountManagerId || this.accountManagerId || null,
-                house: this.newPolicy.house === true,
-                isCommercial: this.isCommercial
+                isCommercial: this.isCommercial,
+                riskState: this._accountShippingState || null
             });
             this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId } }));
         } catch (error) {
@@ -386,8 +383,8 @@ export default class Ri_policyInformationModal extends LightningElement {
                 policyBoundDate: this.wonPolicy.policyBoundDate || null,
                 primaryProducerId: this.wonPolicy.primaryProducerId || this.primaryProducerId || null,
                 accountManagerId: this.wonPolicy.accountManagerId || this.accountManagerId || null,
-                house: this.wonPolicy.house === true,
-                isCommercial: this.isCommercial
+                isCommercial: this.isCommercial,
+                riskState: this._accountShippingState || null
             });
             this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId } }));
         } catch (error) {

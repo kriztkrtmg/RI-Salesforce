@@ -1,0 +1,50 @@
+<template>
+    <div id="trends" class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">Trends</h2>
+        </div>
+        <template if:true={hasTrendsData}>
+            <div class="charts-grid">
+                <!-- Total Customers Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Total Customers</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="totalCustomersChart" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- Lost Customers Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Lost Customers</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="lostCustomersChart" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- Total Policies Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Total Policies</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="totalPoliciesChart" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- Total Premium Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Total Annualized Premium</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="totalPremiumChart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

@@ -1,104 +1,198 @@
 <template>
     <div class="page-container">
+        <!-- Error/Pending Screen -->
         <template lwc:if={isStatusPending}>
-            <div class="status-pending-warning" role="alert">
-                <div class="status-pending-warning-content">
-                    <lightning-icon icon-name="utility:warning" size="x-small" class="warning-icon"></lightning-icon>
-                    <span>Due to some failure, this policy has been changed to 'Pending' status. Make sure to complete the submission later.</span>
+            <div class="error-card">
+                <!-- Illustration -->
+                <div class="illustration-area error-illustration">
+                    <!-- Document cards -->
+                    <div class="doc-stack">
+                        <div class="doc-card doc-left error-doc-card error-doc-faded">
+                            <div class="doc-bar bar-title"></div>
+                            <div class="doc-bar bar-subtitle"></div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-bar bar-long"></div>
+                            <div class="doc-bar bar-full"></div>
+                        </div>
+
+                        <div class="doc-card doc-center error-doc-card">
+                            <div class="doc-header">
+                                <div class="doc-bar bar-title"></div>
+                                <div class="warning-badge">
+                                    <lightning-icon
+                                        icon-name="utility:warning"
+                                        size="xx-small"
+                                        class="warning-badge-icon">
+                                    </lightning-icon>
+                                </div>
+                            </div>
+                            <div class="doc-bar bar-subtitle"></div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-bar bar-long"></div>
+                            <div class="doc-bar bar-full"></div>
+                        </div>
+
+                        <div class="doc-card doc-right error-doc-card error-doc-faded">
+                            <div class="doc-bar bar-title"></div>
+                            <div class="doc-bar bar-subtitle"></div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-bar bar-long"></div>
+                            <div class="doc-bar bar-full"></div>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Text -->
+                <div class="error-text">
+                    <h1 class="error-heading">Oops! Submission Incomplete.</h1>
+                    <!-- prettier-ignore -->
+                    <p class="error-subtitle">The policy has been moved to <strong>Pending</strong> stage. Resolve the issues below to resubmit and make sure to complete the submission later.</p>
+                </div>
+
+                <!-- Failure Reasons -->
                 <template lwc:if={pendingMessage}>
-                    <div class="status-pending-error-detail">{pendingMessage}</div>
+                    <div class="failure-reasons-box">
+                        <p class="failure-reasons-title">FAILURE REASONS</p>
+                        <ul class="failure-reasons-list">
+                            <template for:each={failureReasons} for:item="reason">
+                                <li key={reason}>{reason}</li>
+                            </template>
+                        </ul>
+                    </div>
                 </template>
+
+                <!-- Buttons -->
+                <div class="error-buttons">
+                    <button class="save-exit-outlined-button" onclick={handleSaveAndExit}>
+                        Save &amp; Exit
+                    </button>
+                </div>
             </div>
         </template>
-        <div class="success-card">
 
-            <!-- Illustration -->
-            <div class="illustration-area">
-                <!-- Confetti dots -->
-                <div class="confetti confetti-1"></div>
-                <div class="confetti confetti-2"></div>
-                <div class="confetti confetti-3"></div>
-                <div class="confetti confetti-4"></div>
-                <div class="confetti confetti-5"></div>
-                <div class="confetti confetti-6"></div>
-                <div class="confetti confetti-7"></div>
-                <div class="confetti confetti-8"></div>
+        <!-- Success Screen -->
+        <template lwc:else>
+            <!-- Falling confetti particles -->
+            <template for:each={confettiParticles} for:item="particle">
+                <div key={particle.id} class="confetti-particle" style={particle.styleString}></div>
+            </template>
 
-                <!-- Document cards -->
-                <div class="doc-stack">
-                    <div class="doc-card doc-left">
-                        <div class="doc-bar bar-title"></div>
-                        <div class="doc-bar bar-subtitle"></div>
-                        <div class="doc-row">
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                        </div>
-                        <div class="doc-row">
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                        </div>
-                        <div class="doc-bar bar-long"></div>
-                        <div class="doc-bar bar-full"></div>
-                    </div>
+            <div class="success-card">
 
-                    <div class="doc-card doc-center">
-                        <div class="doc-header">
+                <!-- Illustration -->
+                <div class="illustration-area">
+                    <!-- Confetti dots -->
+                    <div class="confetti confetti-1"></div>
+                    <div class="confetti confetti-2"></div>
+                    <div class="confetti confetti-3"></div>
+                    <div class="confetti confetti-4"></div>
+                    <div class="confetti confetti-5"></div>
+                    <div class="confetti confetti-6"></div>
+                    <div class="confetti confetti-7"></div>
+                    <div class="confetti confetti-8"></div>
+
+                    <!-- Document cards -->
+                    <div class="doc-stack">
+                        <div class="doc-card doc-left">
                             <div class="doc-bar bar-title"></div>
-                            <div class="check-badge">
-                                <lightning-icon
-                                    icon-name="utility:check"
-                                    size="xx-small"
-                                    class="check-icon">
-                                </lightning-icon>
+                            <div class="doc-bar bar-subtitle"></div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
                             </div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-bar bar-long"></div>
+                            <div class="doc-bar bar-full"></div>
                         </div>
-                        <div class="doc-bar bar-subtitle"></div>
-                        <div class="doc-row">
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                        </div>
-                        <div class="doc-row">
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                        </div>
-                        <div class="doc-bar bar-long"></div>
-                        <div class="doc-bar bar-full"></div>
-                    </div>
 
-                    <div class="doc-card doc-right">
-                        <div class="doc-bar bar-title"></div>
-                        <div class="doc-bar bar-subtitle"></div>
-                        <div class="doc-row">
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
+                        <div class="doc-card doc-center">
+                            <div class="doc-header">
+                                <div class="doc-bar bar-title"></div>
+                                <div class="check-badge">
+                                    <lightning-icon
+                                        icon-name="utility:check"
+                                        size="xx-small"
+                                        class="check-icon">
+                                    </lightning-icon>
+                                </div>
+                            </div>
+                            <div class="doc-bar bar-subtitle"></div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-bar bar-long"></div>
+                            <div class="doc-bar bar-full"></div>
                         </div>
-                        <div class="doc-row">
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
-                            <div class="doc-bar bar-cell"></div>
+
+                        <div class="doc-card doc-right">
+                            <div class="doc-bar bar-title"></div>
+                            <div class="doc-bar bar-subtitle"></div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-row">
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                                <div class="doc-bar bar-cell"></div>
+                            </div>
+                            <div class="doc-bar bar-long"></div>
+                            <div class="doc-bar bar-full"></div>
                         </div>
-                        <div class="doc-bar bar-long"></div>
-                        <div class="doc-bar bar-full"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Text -->
-            <div class="success-text">
-                <h1 class="success-heading">Congratulations!</h1>
-                <p class="success-subtitle">The policy has been submitted.</p>
-            </div>
+                <!-- Text -->
+                <div class="success-text">
+                    <h1 class="success-heading">Congratulations!</h1>
+                    <p class="success-subtitle">The policy has been submitted.</p>
+                </div>
 
-            <!-- Button -->
-            <button class="save-exit-button" onclick={handleSaveAndExit}>
-                Save and Exit
-            </button>
-        </div>
+                <!-- Button -->
+                <button class="save-exit-button" onclick={handleSaveAndExit}>
+                    Save and Exit
+                </button>
+            </div>
+        </template>
     </div>
 </template>

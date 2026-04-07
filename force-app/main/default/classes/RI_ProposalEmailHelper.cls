@@ -12,12 +12,252 @@ public with sharing class RI_ProposalEmailHelper {
     private static final String QUOTES_PLACEHOLDER = 'proposed-quotes';
     private static final String INTRO_PLACEHOLDER = 'introductory-placeholder-text';
     private static final String RECOMMENDATION_PLACEHOLDER = 'recommendation-placeholder-text';
+    /** Visualforce template literal; replaced after render (button + fallback anchor). */
+    private static final String PROPOSAL_CTA_PLACEHOLDER = 'proposal-cta-href';
     private static final String RECOMMENDATION_HEADER = '<p><b>Recommendation Summary</b></p>';
     private static final String COMMENT_HEADER = '<b>Comment:</b>';
     private static final String DEFAULT_INTRO_TEXT =
         'Thank you for trusting us with your insurance needs. ' +
-        'I`m pleased to share the tailored insurance quote' +
-        '  we`ve prepared for you, offering excellent coverage and value.';
+        'I\'m pleased to share the tailored insurance quote' +
+        '  we\'ve prepared for you, offering excellent coverage and value.';
+
+    /** Document icon (#7F5832) for quote download links in email HTML */
+    private static final String SVG_DOCUMENT_LINK_ICON =
+        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M12.6441 12.0531V13.6831H3.35742V2.31641H9.67409L12.6441 5.31974V5.73307V10.9097" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '<path d="M9.67383 2.31641V5.39974H12.6438" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '<path d="M4.82031 9.44336H11.1803" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '<path d="M4.82031 10.9062H11.1803" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '</svg>';
+    /** Speech-bubble icon (#7F5832) for proposal notes/comments in email HTML */
+    private static final String SVG_NOTES_ICON =
+        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M2.06055 5.48961V3.09961H13.9305V10.9696H12.0005L8.93055 13.9396V10.9696H2.06055V7.48961" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '<path d="M3.94922 5.49023H10.9492" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '<path d="M3.94922 7.49023H8.85922" stroke="#7F5832" stroke-width="0.85" stroke-miterlimit="10"/>' +
+        '</svg>';
+
+    /**
+     * Full-width rounded bar with icon + content (table layout for email clients).
+     * @param bottomMargin When false, omits bottom margin (e.g. last block before row end).
+     */
+    private static String wrapEmailInfoBar(String svgMarkup, String innerHtml, Boolean bottomMargin) {
+        String margin = bottomMargin ? 'margin:0 0 8px 0;' : 'margin:0;';
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F7FC;border-radius:8px;' +
+            margin +
+            'border-collapse:separate;">' +
+            '<tr><td style="padding:12px;">' +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+            '<td style="padding:0 12px 0 0;vertical-align:middle;width:16px;line-height:0;font-size:0;">' +
+            svgMarkup +
+            '</td>' +
+            '<td style="vertical-align:middle;font-size:12px;line-height:16px;color:#232A40;">' +
+            innerHtml +
+            '</td>' +
+            '</tr></table></td></tr></table>';
+    }
+
+    private static String wrapEmailInfoBar(String svgMarkup, String innerHtml) {
+        return wrapEmailInfoBar(svgMarkup, innerHtml, true);
+    }
+
+    /** True when Comments__c is present and not blank (whitespace-only counts as no comment). */
+    private static Boolean proposalHasComments(Map<String, String> proposal) {
+        return proposal != null && proposal.containsKey('Comments__c') && !String.isBlank(proposal.get('Comments__c'));
+    }
+
+    /**
+     * Premium cell: $1,234.56/12 mo when Policy_Term__c is set; otherwise $1,234.56 only.
+     */
+    private static String formatPremiumWithTerm(Map<String, String> proposal) {
+        if (proposal == null || !proposal.containsKey('Premium__c') || String.isBlank(proposal.get('Premium__c'))) {
+            return '';
+        }
+        String premRaw = String.valueOf(proposal.get('Premium__c')).trim().replace(',', '');
+        while (premRaw.startsWith('$')) {
+            premRaw = premRaw.substring(1).trim();
+        }
+        String termRaw = proposal.containsKey('Policy_Term__c') && !String.isBlank(proposal.get('Policy_Term__c'))
+            ? String.valueOf(proposal.get('Policy_Term__c')).trim()
+            : '';
+        if (termRaw == '-') {
+            termRaw = '';
+        }
+
+        Decimal amount;
+        try {
+            amount = Decimal.valueOf(premRaw);
+        } catch (Exception e) {
+            String suffix = String.isBlank(termRaw) ? '' : '/' + termRaw + ' mo';
+            return '$' + premRaw + suffix;
+        }
+
+        String dollars = '$' + amount.setScale(2).format();
+        if (String.isBlank(termRaw)) {
+            return dollars;
+        }
+        return dollars + '/' + termRaw + ' mo';
+    }
+
+    /**
+     * Per-policy card: title (Frame spec), full-bleed divider, stacked quote rows (no inner data table).
+     */
+    private static String generatePolicyQuoteCard(String policyDisplayName, String innerQuoteHtml) {
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E6E9F0;border-radius:12px;border-collapse:separate;margin:0 0 20px 0;background-color:#FFFFFF;">' +
+            '<tr><td style="padding:16px 20px 0 20px;font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;line-height:20px;color:#232A40;">' +
+            '<strong style="font-weight:700;">' +
+            policyDisplayName +
+            '</strong></td></tr>' +
+            '<tr><td style="padding:0;height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>' +
+            '<tr><td style="height:1px;padding:0;line-height:0;font-size:0;background-color:#E6E9F0;">&nbsp;</td></tr>' +
+            '<tr><td style="padding:16px 20px 20px 20px;">' +
+            innerQuoteHtml +
+            '</td></tr>' +
+            '</table>';
+    }
+
+    private static Boolean proposalIsRecommended(Map<String, String> proposal) {
+        if (proposal == null || !proposal.containsKey('Competitive_Quote_Flag__c')) {
+            return false;
+        }
+        String v = String.valueOf(proposal.get('Competitive_Quote_Flag__c')).toLowerCase();
+        return v == 'true' || v == '1';
+    }
+
+    /** 64px circle: carrier logo image or first initial on #F5F7FC (email-safe table cell). */
+    private static String buildCarrierAvatarCell(Map<String, String> proposal, String carrierName) {
+        String logoUrl = '';
+        if (proposal.containsKey('CarrierLogoUrl') && !String.isBlank(proposal.get('CarrierLogoUrl'))) {
+            logoUrl = String.valueOf(proposal.get('CarrierLogoUrl')).trim();
+        }
+        String circleStyle = 'width:64px;height:64px;border-radius:50%;background-color:#F5F7FC;text-align:center;overflow:hidden;';
+        String tdStyle = 'width:64px;vertical-align:middle;padding:0 16px 0 0;';
+        if (String.isNotBlank(logoUrl)) {
+            return '<td style="' +
+                tdStyle +
+                '"><div style="' +
+                circleStyle +
+                'line-height:64px;">' +
+                '<img src="' +
+                logoUrl +
+                '" alt="" width="56" height="56" style="display:inline-block;vertical-align:middle;max-width:56px;max-height:56px;object-fit:contain;" />' +
+                '</div></td>';
+        }
+        String initial = '?';
+        if (String.isNotBlank(carrierName)) {
+            initial = carrierName.substring(0, 1).toUpperCase();
+        }
+        return '<td style="' +
+            tdStyle +
+            '"><div style="' +
+            circleStyle +
+            'line-height:64px;font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:22px;font-weight:600;color:#232A40;">' +
+            initial +
+            '</div></td>';
+    }
+
+    /** Document link bars only; empty string when there are no files (nothing rendered). */
+    private static String buildDocumentsSectionHtml(Map<String, String> proposal, Map<String, List<String>> docIds) {
+        if (
+            docIds != null &&
+            proposal.containsKey('Id') &&
+            proposal.get('Id') != null &&
+            docIds.containsKey(proposal.get('Id')) &&
+            !docIds.get(proposal.get('Id')).isEmpty()
+        ) {
+            return getDocumentDownloadUrls(
+                docIds.get(proposal.get('Id')),
+                proposal.containsKey('CarrierShortName') && proposal.get('CarrierShortName') != null
+                    ? String.valueOf(proposal.get('CarrierShortName'))
+                    : 'Carrier'
+            );
+        }
+        return '';
+    }
+
+    /**
+     * Separator between quote rows: full-width rule under the content area (flush left with card padding).
+     */
+    private static String buildQuoteItemSeparator() {
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+            '<tr><td style="padding:0;height:20px;line-height:20px;font-size:0;">&nbsp;</td></tr>' +
+            '<tr><td style="padding:0;border-top:1px solid #E6E9F0;line-height:0;font-size:0;height:1px;">&nbsp;</td></tr>' +
+            '<tr><td style="padding:0;height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>' +
+            '</table>';
+    }
+
+    /**
+     * One carrier block: optional Recommended ribbon, avatar row, optional documents, optional notes.
+     * Separators between items are appended after each block in generateQuoteCardInnerHtml (not here).
+     */
+    private static String buildProposalQuoteBlock(Map<String, String> proposal, Map<String, List<String>> docIds) {
+        String html = '';
+        String carrierName = proposal.containsKey('CarrierName') && proposal.get('CarrierName') != null
+            ? String.valueOf(proposal.get('CarrierName'))
+            : '';
+        String premiumLine = formatPremiumWithTerm(proposal);
+        String coverageHtml = proposal.containsKey('Id') && proposal.get('Id') != null
+            ? getCoverageOptionDetails(String.valueOf(proposal.get('Id')))
+            : '';
+
+        if (proposalIsRecommended(proposal)) {
+            html +=
+                '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px 0;"><tr><td style="padding:0;">' +
+                '<span style="display:inline-block;background-color:#58C070;color:#FFFFFF;font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:12px;font-weight:600;line-height:16px;padding:4px 12px 4px 8px;border-radius:0 8px 8px 0;box-shadow:2px 2px 8px rgba(0,0,0,0.25);">Recommended</span>' +
+                '</td></tr></table>';
+        }
+
+        html +=
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
+            buildCarrierAvatarCell(proposal, carrierName) +
+            '<td style="vertical-align:middle;padding:0;">' +
+            '<div style="font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;color:#5A5F70;">' +
+            carrierName +
+            '</div>' +
+            '<div style="font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;font-weight:600;color:#232A40;margin-top:6px;">' +
+            premiumLine +
+            '</div>';
+
+        if (String.isNotBlank(coverageHtml)) {
+            html +=
+                '<div style="margin-top:8px;font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;color:#5A5F70;">' +
+                coverageHtml +
+                '</div>';
+        }
+        html += '</td></tr></table>';
+
+        String docsHtml = buildDocumentsSectionHtml(proposal, docIds);
+        if (String.isNotBlank(docsHtml)) {
+            html += '<div style="margin:8px 0 0 0;">' + docsHtml + '</div>';
+        }
+
+        if (proposalHasComments(proposal)) {
+            String notesPad = String.isNotBlank(docsHtml) ? 'padding:4px 0 0 0;' : 'padding:8px 0 0 0;';
+            html +=
+                '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="' +
+                notesPad +
+                '">' +
+                wrapEmailInfoBar(SVG_NOTES_ICON, String.valueOf(proposal.get('Comments__c')).trim(), false) +
+                '</td></tr></table>';
+        }
+
+        return html;
+    }
+
+    private static String generateQuoteCardInnerHtml(
+        List<Map<String, String>> proposals,
+        Map<String, List<String>> docIds
+    ) {
+        String html = '';
+        Integer n = proposals.size();
+        for (Integer i = 0; i < n; i++) {
+            html += buildProposalQuoteBlock(proposals[i], docIds);
+            if (i < n - 1) {
+                html += buildQuoteItemSeparator();
+            }
+        }
+        return html;
+    }
 
     /**
      * Generates email preview for proposals grouped by policy.
@@ -57,11 +297,12 @@ public with sharing class RI_ProposalEmailHelper {
             return null;
         }
 
-        // Determine the oldest policy (by CreatedDate) for email template merge
-        Id primaryPolicyId = getOldestPolicyId(policiesAndProposals.keySet());
-        if (primaryPolicyId == null) {
+        VRNA__Policy__c primaryPolicy = getOldestPolicyForProposalEmail(policiesAndProposals.keySet());
+        if (primaryPolicy == null) {
             return null;
         }
+        Id primaryPolicyId = primaryPolicy.Id;
+        String proposalCtaUrl = resolveProposalPortalCtaFromPolicy(primaryPolicy);
 
         EmailMessage emailMessage = new EmailMessage();
         try {
@@ -78,19 +319,23 @@ public with sharing class RI_ProposalEmailHelper {
                     selectedProposals,
                     additionalParams,
                     policiesAndProposals,
-                    docIds
+                    docIds,
+                    proposalCtaUrl
                 );
             }
 
             EmailTemplate defaultPlainTemplate = fetchEmailTemplate(DEFAULT_PLAIN_TEXT_TEMPLATE_NAME);
 
             if (defaultPlainTemplate != null) {
-                Messaging.SingleEmailMessage plainRemplateResult = Messaging.renderStoredEmailTemplate(
+                Messaging.SingleEmailMessage plainTemplateResult = Messaging.renderStoredEmailTemplate(
                     defaultPlainTemplate.Id,
                     contactId,
                     primaryPolicyId
                 );
-                emailMessage.plainBody = plainRemplateResult.getPlainTextBody();
+                emailMessage.plainBody = plainTemplateResult.getPlainTextBody();
+                if (String.isNotBlank(proposalCtaUrl)) {
+                    emailMessage.plainBody += '\n\nView your proposal: ' + proposalCtaUrl;
+                }
             }
 
             return emailMessage;
@@ -100,22 +345,47 @@ public with sharing class RI_ProposalEmailHelper {
     }
 
     /**
-     * Returns the oldest policy ID (by CreatedDate) from a set of policy IDs.
-     * @param policyIds Set of policy IDs
-     * @return Id of the oldest policy
+     * Oldest policy (by CreatedDate) used for template merge, with account insured link for CTA (same row as merge field relatedTo.VRNA__Account__r.Insured_App_Link__c).
      */
-    private static Id getOldestPolicyId(Set<String> policyIds) {
+    private static VRNA__Policy__c getOldestPolicyForProposalEmail(Set<String> policyIds) {
         if (policyIds == null || policyIds.isEmpty()) {
             return null;
         }
         List<VRNA__Policy__c> policies = [
-            SELECT Id
+            SELECT Id, VRNA__Account__r.Insured_App_Link__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
             ORDER BY CreatedDate ASC
             LIMIT 1
         ];
-        return policies.isEmpty() ? null : policies[0].Id;
+        return policies.isEmpty() ? null : policies[0];
+    }
+
+    /** Insured portal base from Label.Insured_App_Base_URL (trailing slashes stripped). Fallback when account link is blank. */
+    private static String normalizedInsuredAppBaseUrl() {
+        String base = Label.Insured_App_Base_URL;
+        return String.isNotBlank(base) ? base.replaceAll('/+$', '') : '';
+    }
+
+    /**
+     * CTA href: VRNA__Account__r.Insured_App_Link__c when set; otherwise normalized Insured_App_Base_URL label.
+     */
+    private static String resolveProposalPortalCtaFromPolicy(VRNA__Policy__c policy) {
+        String labelBase = normalizedInsuredAppBaseUrl();
+        if (policy == null) {
+            return labelBase;
+        }
+        if (policy.VRNA__Account__r != null && String.isNotBlank(policy.VRNA__Account__r.Insured_App_Link__c)) {
+            return policy.VRNA__Account__r.Insured_App_Link__c;
+        }
+        return labelBase;
+    }
+
+    private static String escapeHrefAttribute(String url) {
+        if (String.isBlank(url)) {
+            return '';
+        }
+        return url.replace('&', '&amp;');
     }
 
     /**
@@ -144,20 +414,15 @@ public with sharing class RI_ProposalEmailHelper {
         Map<String, List<String>> policiesAndProposals,
         Map<String, List<String>> docIds
     ) {
-        Boolean isMultiPolicy = policiesAndProposals.size() > 1;
-
-        // Query policy names for table headers (only needed for multi-policy)
         Map<String, String> policyNames = new Map<String, String>();
-        if (isMultiPolicy) {
-            for (VRNA__Policy__c p : [
-                SELECT Id, Name, VRNA__Policy_Type__c
-                FROM VRNA__Policy__c
-                WHERE Id IN :policiesAndProposals.keySet()
-                ORDER BY CreatedDate ASC
-            ]) {
-                String displayName = p.VRNA__Policy_Type__c != null ? p.VRNA__Policy_Type__c : p.Name;
-                policyNames.put(p.Id, displayName);
-            }
+        for (VRNA__Policy__c p : [
+            SELECT Id, Name, VRNA__Policy_Type__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policiesAndProposals.keySet()
+            ORDER BY CreatedDate ASC
+        ]) {
+            String displayName = p.VRNA__Policy_Type__c != null ? p.VRNA__Policy_Type__c : p.Name;
+            policyNames.put(p.Id, displayName);
         }
 
         // Build a lookup: proposalId -> proposal row map
@@ -190,137 +455,29 @@ public with sharing class RI_ProposalEmailHelper {
                 continue;
             }
 
-            // Add policy name header for multi-policy
-            if (isMultiPolicy) {
-                String policyName = policyNames.containsKey(policyId) ? policyNames.get(policyId) : 'Policy';
-                result +=
-                    '<h3 style="margin-top:20px;margin-bottom:10px;color:#24293f;font-size:16px;">' +
-                    policyName +
-                    '</h3>';
-            }
-
-            result += generateQuoteTable(policyProposals, docIds);
+            String policyName = policyNames.containsKey(policyId) ? policyNames.get(policyId) : 'Policy';
+            result += generatePolicyQuoteCard(policyName, generateQuoteCardInnerHtml(policyProposals, docIds));
         }
 
         return result;
     }
 
-    /**
-     * Generate HTML table for quotes
-     * @param proposals containing proposal details
-     * @return HTML table string
-     */
-    private static String generateQuoteTable(List<Map<String, String>> proposals, Map<String, List<String>> docIds) {
-        // Table header
-        String tableHeader =
-            '<table role="presentation" style="background:#ffffff;width:100%;padding:10px;">' +
-            '<thead>' +
-            '<tr>' +
-            '<th style="padding:10px;width:30%">Issuing Carrier</th>' +
-            '<th style="padding:10px;text-align:center;width:15%">Premium</th>' +
-            //'<th style="padding:10px;text-align:center;width:15%">Term (in months)</th>' +
-            '<th style="padding:10px;text-align:center;width:45%">Coverage Details</th>' +
-            '</tr>' +
-            '</thead>' +
-            '<tbody>';
-
-        // Generate table rows
-        String tableRows = generateTableRows(proposals, docIds);
-
-        // Close table
-        String tableFooter = '</tbody></table>';
-
-        return tableHeader + tableRows + tableFooter;
-    }
-
-    /**
-     * Generate table rows for quotes
-     * @param proposals List of proposal objects
-     * @return HTML table rows string
-     */
-    private static String generateTableRows(List<Map<String, String>> proposals, Map<String, List<String>> docIds) {
-        String tableRows = '';
-        Integer totalCols = 3;
-        Integer totalRows = 3;
-        String tdStyle = 'style="border:1px solid #ddd;padding:10px;font-size:14px;text-align:left;"';
-        String tdCenterStyle = 'style="border:1px solid #ddd;padding:10px;font-size:14px;text-align:center;"';
-
-        for (Map<String, String> proposal : proposals) {
-            tableRows +=
-                '<tr>' +
-                '<td ' +
-                tdStyle +
-                ' rowspan="' +
-                String.valueOf(totalRows) +
-                '">' +
-                (proposal.containsKey('CarrierName') && proposal.get('CarrierName') != null
-                    ? String.valueOf(proposal.get('CarrierName'))
-                    : '') +
-                '</td><td ' +
-                tdCenterStyle +
-                '>' +
-                (proposal.containsKey('Premium__c') && proposal.get('Premium__c') != null
-                    ? String.valueOf(proposal.get('Premium__c'))
-                    : '') +
-                '</td><td ' +
-                tdStyle +
-                '>' +
-                (proposal.containsKey('Id') && proposal.get('Id') != null
-                    ? getCoverageOptionDetails(String.valueOf(proposal.get('Id')))
-                    : '') +
-                '</td></tr>' +
-                '<tr><td ' +
-                tdStyle +
-                ' colspan="' +
-                String.valueOf(totalCols - 1) +
-                '">' +
-                (proposal.containsKey('Comments__c') && proposal.get('Comments__c') != null
-                    ? (proposal.get('Comments__c') != null
-                          ? '<i>Comments: </i><br/>' + String.valueOf(proposal.get('Comments__c'))
-                          : '')
-                    : '') +
-                '</td></tr>' +
-                '<tr><td ' +
-                tdStyle +
-                'colspan="' +
-                String.valueOf(totalCols - 1) +
-                '">' +
-                ((docIds != null &&
-                    proposal.containsKey('Id') &&
-                    proposal.get('Id') != null &&
-                    docIds.containsKey(proposal.get('Id')) &&
-                    !docIds.get(proposal.get('Id')).isEmpty())
-                    ? getDocumentDownloadUrls(
-                          docIds.get(proposal.get('Id')),
-                          proposal.containsKey('CarrierShortName') && proposal.get('CarrierShortName') != null
-                              ? String.valueOf(proposal.get('CarrierShortName'))
-                              : 'Carrier'
-                      )
-                    : 'No documents attached') +
-                '</td></tr>' +
-                '<tr><td colspan="' +
-                String.valueOf(totalCols) +
-                '" style="padding:5px"></td></tr>';
-        }
-        return tableRows;
-    }
-
     private static String getDocumentDownloadUrls(List<String> docIds, String carrierShortName) {
         try {
-            // Initialize the HTML string
-            String htmlString = '<ul style="list-style-type: disc; margin: 0; padding-left: 20px;">';
-            for (String docId : docIds) {
-                // Integer count = docIds.indexOf(docId) + 1;
-                htmlString +=
-                    '<li><a href="' +
+            String htmlString = '';
+            Integer total = docIds.size();
+            for (Integer i = 0; i < total; i++) {
+                String docId = docIds[i];
+                Boolean addBottomMargin = i < total - 1;
+                String linkLabel = carrierShortName + ' - Quote';
+                String linkHtml =
+                    '<a href="' +
                     getDocumentDownloadUrl(docId) +
-                    '" target="_blank">' +
-                    carrierShortName +
-                    ' - Quote' +
-                    //count++ +
-                    '</a></li>';
+                    '" target="_blank" style="font-family:NoirNo1,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;color:#232A40;text-decoration:underline;">' +
+                    linkLabel +
+                    '</a>';
+                htmlString += wrapEmailInfoBar(SVG_DOCUMENT_LINK_ICON, linkHtml, addBottomMargin);
             }
-            htmlString += '</ul>';
             return htmlString;
         } catch (Exception e) {
             // System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
@@ -394,7 +551,7 @@ public with sharing class RI_ProposalEmailHelper {
         }
 
         // Initialize the HTML string
-        String htmlString = '<ul style="list-style-type: disc; margin: 0; padding-left: 20px;">';
+        String htmlString = '<ul style="list-style-type:disc;margin:0;padding-left:18px;font-size:11px;line-height:16px;color:#5A5F70;">';
 
         // Iterate through the coverages and build the list items
         for (Proposed_Coverage__c coverage : coverages) {
@@ -420,6 +577,7 @@ public with sharing class RI_ProposalEmailHelper {
      * @param additionalParams Map containing intro/recommendation text
      * @param policiesAndProposals Map of policyId -> list of proposalIds for grouping
      * @param docIds Map of proposalId -> list of document IDs
+     * @param proposalCtaUrl Insured portal href (stored link, computed from label, or label base)
      * @return Prepared EmailMessage
      */
     private static EmailMessage prepareEmailMessage(
@@ -427,7 +585,8 @@ public with sharing class RI_ProposalEmailHelper {
         List<Map<String, String>> selectedProposals,
         List<Map<String, String>> additionalParams,
         Map<String, List<String>> policiesAndProposals,
-        Map<String, List<String>> docIds
+        Map<String, List<String>> docIds,
+        String proposalCtaUrl
     ) {
         EmailMessage emailMessage = new EmailMessage();
 
@@ -441,15 +600,24 @@ public with sharing class RI_ProposalEmailHelper {
         String introText = getIntroText(additionalParams);
         String recommendationText = getRecommendationText(additionalParams);
 
+        String hrefForAttribute = escapeHrefAttribute(
+            String.isNotBlank(proposalCtaUrl) ? proposalCtaUrl : normalizedInsuredAppBaseUrl()
+        );
+
+        String recommendationBlock = String.isNotBlank(recommendationText)
+            ? '<div style="padding:16px 0 24px 0;">' + recommendationText + '</div>'
+            : '';
+
         // Replace placeholders
         formattedEmail = formattedEmail
             .replace(QUOTES_PLACEHOLDER, quoteTable)
             .replace(INTRO_PLACEHOLDER, introText)
-            .replace(RECOMMENDATION_PLACEHOLDER, recommendationText);
+            .replace(RECOMMENDATION_PLACEHOLDER, recommendationBlock)
+            .replace(PROPOSAL_CTA_PLACEHOLDER, hrefForAttribute);
 
         // Set email message properties
         emailMessage.body = formattedEmail;
-        emailMessage.subject = templateResult.getSubject();
+        emailMessage.subject = 'Your Quotes Are Ready - Check Them Now';
 
         return emailMessage;
     }

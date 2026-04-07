@@ -523,7 +523,7 @@
         <connector>
             <targetReference>Is_Valid_Policy</targetReference>
         </connector>
-        <filterLogic>1 AND (2 OR 3 OR 4) AND 5 AND 6 AND 7 AND (8 OR 9 OR 10 OR 11 OR 12 OR 13)</filterLogic>
+        <filterLogic>1 AND (2 OR 3 OR 4) AND 5 AND 6 AND 7 AND (8 OR 9 OR 10 OR 11 OR 12 OR 13) AND 14</filterLogic>
         <filters>
             <field>CCV_Policy__c</field>
             <operator>EqualTo</operator>
@@ -613,6 +613,13 @@
             <operator>EqualTo</operator>
             <value>
                 <numberValue>1.0</numberValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Branch__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Platform</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>

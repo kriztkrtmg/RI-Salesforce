@@ -58,8 +58,25 @@ public without sharing class RI_LeadBankPipelineController {
         String category,
         Boolean leadAdmin
     ) {
+        try {
+            return getLeadBankPipelineDataInternal(params, category, leadAdmin);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description REST-safe internal method for pipeline data retrieval
+     */
+    public static List<VRNA__Policy__c> getLeadBankPipelineDataInternal(
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
+        Boolean leadAdmin
+    ) {
         if (params == null) {
-            throw new AuraHandledException(
+            throw new RI_ServiceException(
                 'No parameters provided to getLeadBankPipelineData. Please contact your administrator.'
             );
         }
@@ -91,6 +108,23 @@ public without sharing class RI_LeadBankPipelineController {
         String category,
         Boolean leadAdmin
     ) {
+        try {
+            return getLeadBankPipelineCountsInternal(params, category, leadAdmin);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description REST-safe internal method for pipeline count retrieval
+     */
+    public static Integer getLeadBankPipelineCountsInternal(
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
+        Boolean leadAdmin
+    ) {
         RI_LeadBankPipelineQueryService.validatePolicyAccess();
 
         Integer totalCount = RI_LeadBankPipelineQueryService.executePipelineCountQuery(params, category, leadAdmin);
@@ -105,21 +139,27 @@ public without sharing class RI_LeadBankPipelineController {
      */
     @AuraEnabled
     public static Boolean assignLead(AssignLeadParams params) {
-        if (params == null) {
-            throw new AuraHandledException('Assignment parameters are required.');
+        try {
+            return assignLeadInternal(params);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
         }
-        return assignLeadInternal(params);
     }
 
     /**
      * @description
-     *   Internal method to assign a lead using wrapper parameters.
+     *   REST-safe internal method to assign a lead using wrapper parameters.
      * @param params AssignLeadParams containing assignment details
      * @return Boolean indicating success.
      */
-    private static Boolean assignLeadInternal(AssignLeadParams params) {
+    public static Boolean assignLeadInternal(AssignLeadParams params) {
+        if (params == null) {
+            throw new RI_ServiceException('Assignment parameters are required.');
+        }
         if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Policy records.');
+            throw new RI_ServiceException('You do not have permission to update Policy records.');
         }
 
         RI_LeadBankAssignmentService.validatePolicyUpdateAccess();
@@ -140,8 +180,10 @@ public without sharing class RI_LeadBankPipelineController {
             update policy;
 
             return true;
+        } catch (RI_ServiceException e) {
+            throw e;
         } catch (Exception e) {
-            throw new AuraHandledException('Error assigning lead: ' + e.getMessage());
+            throw new RI_ServiceException('Error assigning lead: ' + e.getMessage());
         }
     }
 
@@ -154,6 +196,19 @@ public without sharing class RI_LeadBankPipelineController {
      */
     @AuraEnabled
     public static Boolean claimLead(Id policyId) {
+        try {
+            return claimLeadInternal(policyId);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description REST-safe internal method for claiming a lead
+     */
+    public static Boolean claimLeadInternal(Id policyId) {
         RI_LeadBankAssignmentService.validatePolicyUpdateAccess();
         RI_LeadBankAssignmentService.validateLeadAssignedToFieldAccess();
         RI_LeadBankClaimService.validateOwnerFieldAccess();
@@ -167,8 +222,10 @@ public without sharing class RI_LeadBankPipelineController {
             RI_LeadBankClaimService.updatePolicyOwnership(policy, currentUserId);
 
             return true;
+        } catch (RI_ServiceException e) {
+            throw e;
         } catch (Exception e) {
-            throw new AuraHandledException('Error claiming lead: ' + e.getMessage());
+            throw new RI_ServiceException('Error claiming lead: ' + e.getMessage());
         }
     }
 }

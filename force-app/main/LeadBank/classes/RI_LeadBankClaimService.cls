@@ -9,7 +9,7 @@ public without sharing class RI_LeadBankClaimService {
      */
     public static void validateOwnerFieldAccess() {
         if (!Schema.sObjectType.VRNA__Policy__c.fields.OwnerId.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Owner field.');
+            throw new RI_ServiceException('You do not have permission to update Owner field.');
         }
     }
 
@@ -21,7 +21,7 @@ public without sharing class RI_LeadBankClaimService {
     public static VRNA__Policy__c getPolicyForClaim(Id policyId) {
         // CRUD check before SOQL query
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Policy records.');
+            throw new RI_ServiceException('You do not have permission to access Policy records.');
         }
 
         return [
@@ -39,7 +39,7 @@ public without sharing class RI_LeadBankClaimService {
      */
     public static void verifyLeadAssignedToUser(VRNA__Policy__c policy, Id currentUserId) {
         if (policy.Lead_Assigned_To__c != currentUserId) {
-            throw new AuraHandledException('This lead is not assigned to you.');
+            throw new RI_ServiceException('This lead is not assigned to you.');
         }
     }
 
@@ -51,7 +51,7 @@ public without sharing class RI_LeadBankClaimService {
     public static void updatePolicyOwnership(VRNA__Policy__c policy, Id currentUserId) {
         // CRUD check before DML operation
         if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Policy records.');
+            throw new RI_ServiceException('You do not have permission to update Policy records.');
         }
 
         policy.Lead_Assigned_To__c = currentUserId;

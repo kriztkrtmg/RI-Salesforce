@@ -1,0 +1,186 @@
+.section-container {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+}
+
+.section-header {
+    margin-bottom: 1rem;
+}
+
+.section-title {
+    text-align: center;
+    color: #080707;
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.demographics-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Chart Card */
+.chart-card,
+.table-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.card-header {
+    background: #f3f4f6;
+    padding: 16px 20px;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.card-title {
+    text-align: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #080707;
+    margin: 0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.chart-container {
+    height: 250px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.chart-container canvas {
+    margin: 0 auto;
+}
+
+/* Table Card */
+.table-card .card-body {
+    padding: 0;
+    overflow-x: auto;
+}
+
+/* Table Styles */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    table-layout: fixed;
+}
+
+.custom-table thead {
+    background: #fafafa;
+    border-bottom: 2px solid #d8dde6;
+}
+
+.custom-table thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #d8dde6;
+}
+
+/* Column widths — up to 5 cols: metric + 3 data + change */
+.custom-table .col-metric {
+    width: 30%;
+}
+
+.custom-table .col-data {
+    width: 16%;
+    text-align: right;
+}
+
+.custom-table .col-data--muted {
+    color: #888;
+}
+
+.custom-table .col-data--current {
+    font-weight: 600;
+    color: #080707;
+}
+
+.custom-table .col-change {
+    width: 14%;
+    text-align: left;
+}
+
+.custom-table tbody tr {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.custom-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.custom-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+.custom-table tbody td {
+    padding: 12px 16px;
+    text-align: left;
+    color: #555;
+}
+
+/* Change Indicator */
+.change-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Trend Indicators */
+.trend-up {
+    color: #2e844a;
+    font-weight: 600;
+    --lwc-colorTextIconDefault: #2e844a;
+}
+
+.trend-down {
+    color: #ea001e;
+    font-weight: 600;
+    --lwc-colorTextIconDefault: #ea001e;
+}
+
+.trend-neutral {
+    color: #706e6b;
+    font-weight: 600;
+    --lwc-colorTextIconDefault: #706e6b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .demographics-container {
+        padding: 12px;
+    }
+    
+    .demographics-content {
+        gap: 16px;
+    }
+    
+    .card-header {
+        padding: 12px 16px;
+    }
+    
+    .card-body {
+        padding: 16px;
+    }
+    
+    .custom-table thead th,
+    .custom-table tbody td {
+        padding: 10px 12px;
+        font-size: 0.8125rem;
+    }
+    
+    .chart-container {
+        height: 200px;
+    }
+}

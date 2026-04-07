@@ -819,6 +819,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured No Longer Requires Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Insured Passed Away</fullName>
             <default>false</default>
         </values>
@@ -3012,6 +3016,10 @@
         </values>
         <values>
             <fullName>Union Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unladen Liability</fullName>
             <default>false</default>
         </values>
         <values>

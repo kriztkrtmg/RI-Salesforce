@@ -6,6 +6,20 @@
  * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineQueryFilters {
+    /**
+     * @description AND conditions on the superseding policy so "Renewed" counts match Goal Setting /
+     *              renewal-rate logic (non-CCV shell; no test users on creator / producer / AM / CSR).
+     */
+    public static List<String> getRenewedSupersedingShellQualityConditions() {
+        return new List<String>{
+            'VRNA__Superseded_By__r.CCV_Policy__c = false',
+            'VRNA__Superseded_By__r.CreatedBy.Is_Test_User__c = false',
+            'VRNA__Superseded_By__r.VRNA__Primary_Producer__r.Is_Test_User__c = false',
+            'VRNA__Superseded_By__r.VRNA__Account_Manager__r.Is_Test_User__c = false',
+            'VRNA__Superseded_By__r.Customer_Service_Representative__r.Is_Test_User__c = false'
+        };
+    }
+
     // Constants for risk flag filters
     private static final String CARRIER_NON_RENEWAL = 'Carrier Non Renewal';
     private static final String DEPOPULATION = 'Carrier De-Population';
@@ -67,6 +81,9 @@ public class RI_RenewalPipelineQueryFilters {
             List<String> recordTypesList = getRecordTypesForStages(otherStages);
 
             List<String> supersedingConditions = new List<String>{ supersedingCondition };
+
+            // CCV shells belong in the "CCV Renewal Shell" stage, not in any status-based stage
+            supersedingConditions.add('VRNA__Superseded_By__r.CCV_Policy__c = false');
 
             // Filter on Superseding Policy status, but current policy record type
             if (!recordTypesList.isEmpty()) {
@@ -298,7 +315,9 @@ public class RI_RenewalPipelineQueryFilters {
                 quotedRenewedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
             statusConditions.add(
-                'VRNA__Superseded_By__r.VRNA__Status__c IN (' + String.join(quotedRenewedStatuses, ',') + ')'
+                '(VRNA__Superseded_By__r.VRNA__Status__c IN (' +
+                    String.join(quotedRenewedStatuses, ',') +
+                    ') AND VRNA__Superseded_By__r.CCV_Policy__c = false)'
             );
         }
 

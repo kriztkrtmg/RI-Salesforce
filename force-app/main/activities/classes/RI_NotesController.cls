@@ -102,6 +102,19 @@ public with sharing class RI_NotesController {
      */
     @AuraEnabled
     public static RI_Notes__c saveNoteRecord(Map<String, Object> params) {
+        try {
+            return saveNoteRecordInternal(params);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description REST-safe internal method for saving a note record
+     */
+    public static RI_Notes__c saveNoteRecordInternal(Map<String, Object> params) {
         if (!validateNoteData(params)) {
             return null;
         }
@@ -172,7 +185,7 @@ public with sharing class RI_NotesController {
         try {
             insert note;
         } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
+            throw new RI_ServiceException(e.getMessage());
         }
     }
 
