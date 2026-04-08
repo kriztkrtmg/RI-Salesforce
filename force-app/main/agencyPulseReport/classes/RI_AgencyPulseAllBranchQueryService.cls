@@ -95,7 +95,6 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
                 ' WHERE ' + baseWhere +
                 ' AND ' + deptFilter +
                 ' AND Days_Effective__c > 0' +
-                ' AND VRNA__Expiration_Date__c >= TODAY' +
                 ' AND VRNA__Effective_Date__c = THIS_MONTH' +
                 ' AND VRNA__Agency_Business_Type__c = \'New Business\'' +
                 ' AND RecordType.DeveloperName LIKE \'Written%\'' +

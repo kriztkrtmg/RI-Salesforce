@@ -28,3 +28,10 @@
     padding-top: 1.25rem;
     gap: 1rem;
 }
+
+.spinner-container {
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

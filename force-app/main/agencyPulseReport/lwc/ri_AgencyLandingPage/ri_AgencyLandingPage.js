@@ -50,7 +50,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track trendData = [];
 
     // Live policy data for Agency Highlights
-    @track liveAgencyData = {};
+    @track liveAgencyData = null;
     @track branchTrendData = [];
 
     // Processed data for child components
@@ -58,6 +58,11 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track peerBenchmarksData = {};
     @track orgBenchmarks = {};
     @track comparisonData = [];
+
+    // Per-section loading flags
+    @track loadingHighlights = false;
+    @track loadingComparison = false;
+    @track loadingTrends = false;
 
     userId = USER_ID;
     userProfile = '';
@@ -208,7 +213,14 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     async loadData() {
         if ((!this.selectedBranch && !this.selectedAgency) || !this.selectedPeriodType || !this.selectedPeriodValue) return;
-        this.loading = true;
+
+        // Reset data and set per-section loading flags
+        this.liveAgencyData = null;
+        this.comparisonData = [];
+        this.branchTrendData = [];
+        this.loadingHighlights = true;
+        this.loadingComparison = true;
+        this.loadingTrends = true;
 
         try {
             await Promise.all([
@@ -221,8 +233,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             ]);
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
-        } finally {
-            this.loading = false;
         }
     }
 
@@ -236,6 +246,8 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.liveAgencyData = Object.assign({}, result, { totalActiveBranches: this.branchOptions.length - (this.adminMode ? 1 : 0) });
         } catch (error) {
             this.showError('Error loading live policy metrics', error.body?.message || error.message);
+        } finally {
+            this.loadingHighlights = false;
         }
     }
 
@@ -246,6 +258,8 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.branchTrendData = await getTrendData({ branchName, agencyName, monthsBack: 12 });
         } catch (error) {
             this.showError('Error loading branch trend', error.body?.message || error.message);
+        } finally {
+            this.loadingTrends = false;
         }
     }
 
@@ -303,8 +317,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             }
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
-        } finally {
-            this.loading = false;
         }
     }
 
@@ -318,6 +330,8 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.comparisonData = comparisonMetrics;
         } catch (error) {
             this.showError('Error loading demo graphics', error.body?.message || error.message);
+        } finally {
+            this.loadingComparison = false;
         }
     }
 

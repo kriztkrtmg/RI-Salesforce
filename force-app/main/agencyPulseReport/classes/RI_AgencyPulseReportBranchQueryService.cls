@@ -15,7 +15,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     private static final String BRANCH_METRIC_FIELDS =
         'Id, Name, Agency__c, Branch_Name__c, Snapshot_Date__c, ' +
         'Benefits_Customer__c, Benefits_Policies_Count__c, Benefits_Premium__c, Benefits_Split_Percentage__c, ' +
-        'Cancelled_Policies__c, Commercial_Customer__c, Commercial_Policies_Count__c, ' +
+        'Cancelled_Policies__c, Cancelled_Policies_This_Month__c, Commercial_Customer__c, Commercial_Policies_Count__c, ' +
         'Commercial_Premium__c, Commercial_Split_Percentage__c, Customer_Longevity__c, ' +
         'Customer_Retention_Rate__c, Customers_With_Email__c, Daily_Cancelled_Policies__c, ' +
         'Daily_Lost_Customers__c, Daily_New_Customers__c, Daily_New_Policies__c, ' +
