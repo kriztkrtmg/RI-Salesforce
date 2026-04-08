@@ -25,6 +25,10 @@ concurrency:
   group: deploy-master-${{ github.event.inputs.target || 'build' }}
   cancel-in-progress: false
 
+permissions:
+  actions: read
+  contents: read
+
 env:
   CI_BASE_SHA: ${{ github.event.before }}
 
