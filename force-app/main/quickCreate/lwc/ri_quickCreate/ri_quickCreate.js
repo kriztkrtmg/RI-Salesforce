@@ -868,6 +868,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     .catch(() => ({ id: p.id, outreaches: [] }))
             )
         );
+        console.log('results', results);
         const sentMap = new Map();
         for (const { id, outreaches } of results) {
             if (Array.isArray(outreaches) && outreaches.length > 0) {
