@@ -22,7 +22,11 @@ public class RI_RMChoiceCalloutService {
             questionToGetChoicesFor,
             JSON.serialize(requestPayload)
         );
-        return (List<RI_RMChoiceWrapper>) JSON.deserialize(responseRaw, List<RI_RMChoiceWrapper>.class);
+        List<RI_RMChoiceWrapper> returnChoices = new List<RI_RMChoiceWrapper>();
+        if (String.isNotBlank(responseRaw)) {
+            returnChoices = (List<RI_RMChoiceWrapper>) JSON.deserialize(responseRaw, List<RI_RMChoiceWrapper>.class);
+        }
+        return returnChoices;
     }
 
     /**
