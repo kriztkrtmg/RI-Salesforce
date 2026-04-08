@@ -14,7 +14,7 @@ public without sharing class RI_LeadBankPolicyOwnershipService {
 
         // Get Policy to check Department
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Policy records.');
+            throw new RI_ServiceException('You do not have permission to access Policy records.');
         }
 
         VRNA__Policy__c policy = [
@@ -27,7 +27,7 @@ public without sharing class RI_LeadBankPolicyOwnershipService {
         EmployeeAccountInfo empInfo = getEmployeeAccountInfo(userId, policy.VRNA__Department__c);
 
         if (empInfo == null) {
-            throw new AuraHandledException(
+            throw new RI_ServiceException(
                 'Unable to claim lead: Employee Account not found. Please contact your administrator to set up your Employee Account.'
             );
         }
@@ -49,7 +49,7 @@ public without sharing class RI_LeadBankPolicyOwnershipService {
         EmployeeAccountInfo empInfo = getEmployeeAccountInfo(userId, policy.VRNA__Department__c);
 
         if (empInfo == null) {
-            throw new AuraHandledException(
+            throw new RI_ServiceException(
                 'Unable to claim lead: Employee Account not found. Please contact your administrator to set up your Employee Account.'
             );
         }
@@ -102,10 +102,10 @@ public without sharing class RI_LeadBankPolicyOwnershipService {
      */
     private static void validatePermissions() {
         if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Policy records.');
+            throw new RI_ServiceException('You do not have permission to update Policy records.');
         }
         if (!Schema.sObjectType.VRNA__Policy__c.fields.OwnerId.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Owner field.');
+            throw new RI_ServiceException('You do not have permission to update Owner field.');
         }
     }
 

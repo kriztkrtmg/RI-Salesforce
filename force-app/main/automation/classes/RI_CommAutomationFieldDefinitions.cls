@@ -51,7 +51,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Issuing_Carrier__r.Name' => 'Issuing Carrier',
         'VRNA__Issuing_Carrier__c' => 'Issuing Carrier ID',
         'OwnerId' => 'Owner ID',
-        'VRNA__Billing_Company__r.Payment_Link__c' => 'Payment Link',
+        'VRNA__Billing_Company__r.Insured_Short_Payment_Link__c' => 'Payment Link',
         'Payment_Type__c' => 'Payment Type',
         'VRNA__Policy_Issuing_State_picklist__c' => 'Policy Issuing State',
         'Name' => 'Policy Name',

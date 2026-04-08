@@ -308,7 +308,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         try {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(followUpDto);
             System.assert(false, 'Should have thrown an exception for invalid Policy Id');
-        } catch (AuraHandledException e) {
+        } catch (RI_ServiceException e) {
             System.assert(true, 'Exception was thrown as expected');
         }
         Test.stopTest();
@@ -355,7 +355,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         try {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(noDate);
             System.assert(false, 'Should have thrown an exception for missing date');
-        } catch (AuraHandledException e) {
+        } catch (RI_ServiceException e) {
             System.assert(true, 'Exception was thrown as expected for missing date');
         }
 
@@ -370,7 +370,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         try {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(noPriority);
             System.assert(false, 'Should have thrown an exception for missing priority');
-        } catch (AuraHandledException e) {
+        } catch (RI_ServiceException e) {
             System.assert(true, 'Exception was thrown as expected for missing priority');
         }
 
@@ -385,7 +385,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         try {
             RI_PolicyPipelineBulkActionService.createFollowUpTasks(noPolicyIds);
             System.assert(false, 'Should have thrown an exception for missing policy IDs');
-        } catch (AuraHandledException e) {
+        } catch (RI_ServiceException e) {
             System.assert(true, 'Exception was thrown as expected for missing policy IDs');
         }
 
