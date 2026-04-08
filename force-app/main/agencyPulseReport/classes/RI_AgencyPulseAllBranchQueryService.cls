@@ -3,7 +3,7 @@
  * Splits VRNA__Policy__c aggregate queries by VRNA__Department__c (Personal, Commercial,
  * then everything else) so each query stays under the 50 000-row governor limit.
  * Results are summed across departments and returned in the same shape the controller expects.
- * @author System
+ * @author  Agency Analytics Team
  * @date 2026
  */
 @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ExcessiveParameterList,PMD.CognitiveComplexity,PMD.OperationWithLimitsInLoop')
