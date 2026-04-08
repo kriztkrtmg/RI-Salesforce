@@ -112,8 +112,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.questions = [];
         } finally {
             this.isLoading = false;
-            this.autoLoadFollowUps();
-            this._setTypeaheadDisplayValues();
+            this.autoLoadFollowUps().then(() => this._resolveTypeaheadLabels());
         }
     }
 
@@ -130,6 +129,40 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 }
             });
         }, 0);
+    }
+
+    async _resolveTypeaheadLabels() {
+        const allQuestions = this._getAllQuestions(this.questions);
+        for (const q of allQuestions) {
+            if (q.isTypeAhead && q.answer && !q.answerLabel) {
+                try {
+                    const choices = await getChoicesForTypeahead({
+                        quoteRequestId: this.quoteRequestId,
+                        questionId: q.questionId,
+                        valueTyped: q.answer,
+                        useCode: true,
+                    });
+                    if (choices && choices.length > 0) {
+                        q.answerLabel = choices[0].name;
+                        q.typeaheadDisplay = choices[0].name;
+                    }
+                } catch (e) {
+                    console.error('[QuestionStep] Failed to resolve typeahead label for', q.questionId, e);
+                }
+            }
+        }
+        this._setTypeaheadDisplayValues();
+    }
+
+    _getAllQuestions(questions) {
+        const result = [];
+        for (const q of questions) {
+            result.push(q);
+            if (q.followUps?.length > 0) {
+                result.push(...this._getAllQuestions(q.followUps));
+            }
+        }
+        return result;
     }
 
     async autoLoadFollowUps() {
@@ -490,19 +523,14 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const answers = [];
         for (const q of questions) {
             if (q.answer != null && q.answer !== '') {
-                const entry = {
+                answers.push({
                     questionId: q.questionId,
                     answer: q.answer,
                     acordPath: q.acordPath,
                     inputType: q.inputType,
                     hasFormQuestions: false,
                     isMultiSelect: q.isMultiSelect || false,
-                };
-                if (q.isTypeAhead && q.answerLabel) {
-                    entry.isTypeAhead = true;
-                    entry.answerLabel = q.answerLabel;
-                }
-                answers.push(entry);
+                });
             }
             if (q.followUps?.length > 0) {
                 answers.push(...this._collectAnswersFromList(q.followUps));
@@ -566,8 +594,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         } finally {
             this.isLoading = false;
-            this.autoLoadFollowUps();
-            this._setTypeaheadDisplayValues();
+            this.autoLoadFollowUps().then(() => this._resolveTypeaheadLabels());
         }
     }
 
@@ -599,8 +626,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         } finally {
             this.isLoading = false;
-            this.autoLoadFollowUps();
-            this._setTypeaheadDisplayValues();
+            this.autoLoadFollowUps().then(() => this._resolveTypeaheadLabels());
         }
     }
 
@@ -625,21 +651,20 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 currentHeaderApiName: this.currentHeader.apiName,
             });
 
-            // Validate all headers have required questions answered
-            const allApiNames = this.headers.map(h => h.apiName);
-            const incompleteHeaders = await validateAllHeaders({
-                quoteRequestId: this.quoteRequestId,
-                headerApiNamesJson: JSON.stringify(allApiNames),
-            });
-
-            if (incompleteHeaders && incompleteHeaders.length > 0) {
-                // Find labels for incomplete headers
-                const headerMap = {};
-                this.headers.forEach(h => { headerMap[h.apiName] = h.label; });
-                const labels = incompleteHeaders.map(api => headerMap[api] || api);
-                this.error = 'Please complete all required questions in: ' + labels.join(', ');
-                return;
-            }
+            // TODO: Re-enable all-headers validation after testing
+            // const allApiNames = this.headers.map(h => h.apiName);
+            // const incompleteHeaders = await validateAllHeaders({
+            //     quoteRequestId: this.quoteRequestId,
+            //     headerApiNamesJson: JSON.stringify(allApiNames),
+            // });
+            //
+            // if (incompleteHeaders && incompleteHeaders.length > 0) {
+            //     const headerMap = {};
+            //     this.headers.forEach(h => { headerMap[h.apiName] = h.label; });
+            //     const labels = incompleteHeaders.map(api => headerMap[api] || api);
+            //     this.error = 'Please complete all required questions in: ' + labels.join(', ');
+            //     return;
+            // }
 
             // Dispatch submit event — parent will handle Prism API call
             this.dispatchEvent(

@@ -87,7 +87,6 @@ public class RI_RMPayloadGenerator {
         }
 
         // Strip internal metadata keys before sending to external APIs
-        objectPayload.remove('_typeaheadLabels');
         objectPayload.remove('_formEntryData');
 
         // Carrier Data
