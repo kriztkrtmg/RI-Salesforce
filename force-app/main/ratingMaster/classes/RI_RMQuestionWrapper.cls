@@ -81,6 +81,8 @@ public class RI_RMQuestionWrapper {
     // Answer — String for JSON deserialization from LWC; type conversion happens in PayloadBuilderHelper
     @AuraEnabled
     public String answer { get; set; }
+    @AuraEnabled
+    public String answerLabel { get; set; }
 
     // Global Flags
     @AuraEnabled
