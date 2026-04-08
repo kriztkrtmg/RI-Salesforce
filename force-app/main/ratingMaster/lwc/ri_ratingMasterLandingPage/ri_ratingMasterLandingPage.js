@@ -31,6 +31,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     _policyIds = DEV_POLICY_IDS;
     _initialized = false;
+    @track _navLoading = false;
 
     @track policies = [];
     @track selectedPolicyId;
@@ -166,10 +167,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         if (idx < 0) return;
         const isOnCarriers = this.currentView === 'carriers';
         const navItems = [
-            { id: 'nav-carriers', label: 'Select Carriers', isActive: isOnCarriers, isCompleted: !isOnCarriers && this.activeHeaderIndex >= 0 },
+            { id: 'nav-carriers', label: 'Select Carriers', navIndex: -1, isActive: isOnCarriers, isCompleted: !isOnCarriers && this.activeHeaderIndex >= 0 },
             ...this.questionHeaders.map((h, i) => ({
                 id: 'nav-' + h.apiName,
                 label: h.label,
+                navIndex: i,
                 isActive: i === this.activeHeaderIndex,
                 isCompleted: i < this.activeHeaderIndex
             }))
@@ -184,23 +186,62 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.updateSelectedPolicyNavItems();
     }
 
+    handleNavItemClick(event) {
+        event.stopPropagation();
+        if (this.isLoading || this._navLoading) return;
+        const navIndex = parseInt(event.currentTarget.dataset.navIndex, 10);
+
+        if (navIndex === -1) {
+            // "Select Carriers" clicked
+            if (this.currentView !== 'carriers') {
+                this.handleBackToCarriers();
+            }
+            return;
+        }
+
+        // Header clicked — tell question step to navigate without validation
+        if (this.currentView === 'carriers') {
+            this.currentView = 'questions';
+            this.resumeHeaderIndex = navIndex;
+            this.activeHeaderIndex = navIndex;
+            this.updateSelectedPolicyNavItems();
+        } else if (this.currentView === 'questions' && navIndex !== this.activeHeaderIndex) {
+            // Immediately update sidebar highlight
+            this.activeHeaderIndex = navIndex;
+            this.updateSelectedPolicyNavItems();
+
+            const questionStep = this.template.querySelector('c-ri_rating-master-question-step');
+            if (questionStep) {
+                this._navLoading = true;
+                questionStep.navigateToHeader(navIndex).finally(() => {
+                    this._navLoading = false;
+                });
+            }
+        }
+    }
+
     buildPolicyLabel(policy) {
         return policy.name || policy.policyType || 'Policy';
     }
 
     // ── Computed: Sidebar ──
 
+    get navListClass() {
+        return 'nav-list' + (this._navLoading ? ' loading' : '');
+    }
+
     get displayPolicies() {
         return this.policies.map(p => ({
             ...p,
             accordionClass: 'policy-accordion' + (p.isSelected ? ' selected' : ''),
-            lobIconClass: 'lob-icon lob-icon-' + (p.lob || '').toLowerCase(),
+            lob: p.lob,
             progressLabel: p.progress + '%',
             progressBadgeClass: 'progress-badge' + (p.isSelected ? ' progress-badge-active' : ' progress-badge-default'),
             displayNavItems: (p.navItems || []).map(n => ({
                 ...n,
                 itemClass: 'nav-item' + (n.isActive ? ' active' : '') + (n.isCompleted ? ' completed' : ''),
-                dotClass: 'nav-dot'
+                dotClass: 'nav-dot',
+                navIndex: String(n.navIndex)
             }))
         }));
     }

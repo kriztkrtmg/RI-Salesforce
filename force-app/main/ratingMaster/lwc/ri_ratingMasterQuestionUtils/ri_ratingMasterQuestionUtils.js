@@ -199,7 +199,7 @@ const configureForRatingMaster = (q) => {
         !q.isTypeaheadQuestion &&
         !q.isList &&
         !q.isForm;
-    q.typeaheadDisplay = val || '';
+    q.typeaheadDisplay = (q.isTypeAhead && q.answerLabel) ? q.answerLabel : (val || '');
     q.typeaheadResults = [];
     q.isJourney = !!q.isJourneyQuestion;
 

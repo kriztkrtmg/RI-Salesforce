@@ -6,6 +6,7 @@ import saveAnswers from '@salesforce/apex/RI_RatingMasterController.saveAnswers'
 import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions';
 import getChoicesForDependentQuestion from '@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion';
 import getChoicesForTypeahead from '@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead';
+import validateAllHeaders from '@salesforce/apex/RI_RatingMasterController.validateAllHeaders';
 
 const TYPEAHEAD_DELAY = 500;
 const TYPEAHEAD_MIN_CHARS = 3;
@@ -112,7 +113,23 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         } finally {
             this.isLoading = false;
             this.autoLoadFollowUps();
+            this._setTypeaheadDisplayValues();
         }
+    }
+
+    _setTypeaheadDisplayValues() {
+        // Run after DOM renders to set initial typeahead input values imperatively
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => {
+            const inputs = this.template.querySelectorAll('input.qs-typeahead-input');
+            inputs.forEach(input => {
+                const qId = input.dataset.id;
+                const question = this._findQuestion(qId);
+                if (question && question.typeaheadDisplay) {
+                    input.value = question.typeaheadDisplay;
+                }
+            });
+        }, 0);
     }
 
     async autoLoadFollowUps() {
@@ -176,6 +193,15 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const questionId = event.currentTarget.dataset.id;
         const value = event.target.value;
 
+        // Clear answer when input is emptied
+        if (!value) {
+            this._updateQuestionAnswer(questionId, '');
+            const question = this._findQuestion(questionId);
+            if (question) {
+                question.answerLabel = '';
+            }
+        }
+
         clearTimeout(this._typeaheadTimeout);
         if (!value || value.length < TYPEAHEAD_MIN_CHARS) {
             this._typeaheadResultsMap = {
@@ -224,6 +250,12 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             input.value = label;
         }
         this._updateQuestionAnswer(questionId, value);
+        // Store the display label for typeahead persistence
+        const question = this._findQuestion(questionId);
+        if (question) {
+            question.answerLabel = label;
+            question.typeaheadDisplay = label;
+        }
     }
 
     /**
@@ -458,14 +490,19 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const answers = [];
         for (const q of questions) {
             if (q.answer != null && q.answer !== '') {
-                answers.push({
+                const entry = {
                     questionId: q.questionId,
                     answer: q.answer,
                     acordPath: q.acordPath,
                     inputType: q.inputType,
                     hasFormQuestions: false,
                     isMultiSelect: q.isMultiSelect || false,
-                });
+                };
+                if (q.isTypeAhead && q.answerLabel) {
+                    entry.isTypeAhead = true;
+                    entry.answerLabel = q.answerLabel;
+                }
+                answers.push(entry);
             }
             if (q.followUps?.length > 0) {
                 answers.push(...this._collectAnswersFromList(q.followUps));
@@ -477,7 +514,6 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     // ── Navigation ──
 
     async handleNext() {
-        if (!this.validateRequired()) return;
         if (this.hasNext) {
             const nextIndex = this.currentHeaderIndex + 1;
             await this.saveAndNavigate(
@@ -490,14 +526,25 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     async handlePrevious() {
         if (this.hasPrevious) {
             const prevIndex = this.currentHeaderIndex - 1;
-            await this.saveAndNavigate(
+            await this.saveAndNavigateWithoutValidation(
                 this.headers[prevIndex]?.apiName,
                 prevIndex
             );
         }
     }
 
-    async saveAndNavigate(nextCategory, nextIndex) {
+    @api
+    async navigateToHeader(targetIndex) {
+        if (this.isLoading || targetIndex < 0 || targetIndex >= this.headers.length || targetIndex === this.currentHeaderIndex) return;
+        const isForward = targetIndex > this.currentHeaderIndex;
+        if (isForward) {
+            await this.saveAndNavigate(this.headers[targetIndex].apiName, targetIndex);
+        } else {
+            await this.saveAndNavigateWithoutValidation(this.headers[targetIndex].apiName, targetIndex);
+        }
+    }
+
+    async saveAndNavigateWithoutValidation(nextCategory, nextIndex) {
         this.isLoading = true;
         this.error = null;
         try {
@@ -516,9 +563,44 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: nextIndex } }));
         } catch (e) {
             this.error = e.body?.message || e.message;
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         } finally {
             this.isLoading = false;
             this.autoLoadFollowUps();
+            this._setTypeaheadDisplayValues();
+        }
+    }
+
+    async saveAndNavigate(nextCategory, nextIndex) {
+        if (!this.validateRequired()) {
+            // Revert sidebar to current header
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
+            return;
+        }
+        this.isLoading = true;
+        this.error = null;
+        try {
+            const answeredQuestions = this._collectAllCurrentAnswers();
+            await saveAnswers({
+                quoteRequestId: this.quoteRequestId,
+                answeredQuestionsJson: JSON.stringify(answeredQuestions),
+                currentHeaderApiName: nextCategory,
+            });
+            const result = await getQuestionsForCategory({
+                quoteRequestId: this.quoteRequestId,
+                category: nextCategory,
+            });
+            this.currentHeaderIndex = nextIndex;
+            this.questions = result || [];
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: nextIndex } }));
+        } catch (e) {
+            this.error = e.body?.message || e.message;
+            // Revert sidebar on error
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
+        } finally {
+            this.isLoading = false;
+            this.autoLoadFollowUps();
+            this._setTypeaheadDisplayValues();
         }
     }
 
@@ -542,6 +624,23 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 answeredQuestionsJson: JSON.stringify(answeredQuestions),
                 currentHeaderApiName: this.currentHeader.apiName,
             });
+
+            // Validate all headers have required questions answered
+            const allApiNames = this.headers.map(h => h.apiName);
+            const incompleteHeaders = await validateAllHeaders({
+                quoteRequestId: this.quoteRequestId,
+                headerApiNamesJson: JSON.stringify(allApiNames),
+            });
+
+            if (incompleteHeaders && incompleteHeaders.length > 0) {
+                // Find labels for incomplete headers
+                const headerMap = {};
+                this.headers.forEach(h => { headerMap[h.apiName] = h.label; });
+                const labels = incompleteHeaders.map(api => headerMap[api] || api);
+                this.error = 'Please complete all required questions in: ' + labels.join(', ');
+                return;
+            }
+
             // Dispatch submit event — parent will handle Prism API call
             this.dispatchEvent(
                 new CustomEvent('submit', {

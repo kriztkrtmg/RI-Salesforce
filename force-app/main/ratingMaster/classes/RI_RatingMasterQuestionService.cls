@@ -40,6 +40,9 @@ public with sharing class RI_RatingMasterQuestionService {
 
             // Store form entry metadata for resume (lightweight: nickname → questions with answers)
             storeFormEntryMetadata(answeredQuestions, payload);
+
+            // Store typeahead display labels for resume
+            storeTypeaheadLabels(answeredQuestions, payload);
         }
 
         qr.JSON_Payload__c = JSON.serialize(payload);
@@ -108,9 +111,41 @@ public with sharing class RI_RatingMasterQuestionService {
         // Override with stored answers from JSON_Payload__c
         if (!questions.isEmpty() && String.isNotBlank(qr.JSON_Payload__c)) {
             overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
+            Map<String, Object> fullPayload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
+            restoreTypeaheadLabels(questions, fullPayload);
         }
 
         return questions;
+    }
+
+    /**
+     * Validates all headers have their required questions answered.
+     * Returns a list of header labels that have unanswered required questions.
+     */
+    public static List<String> validateAllHeaders(String quoteRequestId, List<String> headerApiNames) {
+        Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+        if (qr == null) {
+            throw new AuraHandledException('Quote Request not found: ' + quoteRequestId);
+        }
+
+        List<String> incompleteHeaders = new List<String>();
+        for (String category : headerApiNames) {
+            RI_RMQuestionApiResponse apiResponse = RI_RMQuestionCalloutService.getQuestionsByCategory(qr, category);
+            List<RI_RMQuestionWrapper> questions = new List<RI_RMQuestionWrapper>();
+            if (!apiResponse.hasErrored() && apiResponse.questions != null) {
+                questions = apiResponse.questions;
+            }
+            if (!questions.isEmpty() && String.isNotBlank(qr.JSON_Payload__c)) {
+                overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
+            }
+            for (RI_RMQuestionWrapper q : questions) {
+                if (q.isRequired && String.isBlank(q.answer)) {
+                    incompleteHeaders.add(category);
+                    break;
+                }
+            }
+        }
+        return incompleteHeaders;
     }
 
     // ── Private Helpers ──
@@ -284,5 +319,53 @@ public with sharing class RI_RatingMasterQuestionService {
             }
         }
         return current;
+    }
+
+    /**
+     * Stores typeahead display labels in the root payload under _typeaheadLabels.
+     * Maps questionId → answerLabel for typeahead questions that have a label set.
+     */
+    private static void storeTypeaheadLabels(List<RI_RMQuestionWrapper> answeredQuestions, Map<String, Object> payload) {
+        Map<String, Object> labels = new Map<String, Object>();
+        if (payload.containsKey('_typeaheadLabels') && payload.get('_typeaheadLabels') instanceof Map<String, Object>) {
+            labels = (Map<String, Object>) payload.get('_typeaheadLabels');
+        }
+        for (RI_RMQuestionWrapper q : answeredQuestions) {
+            if (q.isTypeAhead == true && String.isNotBlank(q.answerLabel)) {
+                labels.put(q.questionId, q.answerLabel);
+            }
+            if (q.followUps != null) {
+                for (RI_RMQuestionWrapper fq : q.followUps) {
+                    if (fq.isTypeAhead == true && String.isNotBlank(fq.answerLabel)) {
+                        labels.put(fq.questionId, fq.answerLabel);
+                    }
+                }
+            }
+        }
+        if (!labels.isEmpty()) {
+            payload.put('_typeaheadLabels', labels);
+        }
+    }
+
+    /**
+     * Restores typeahead answerLabel from stored _typeaheadLabels in the payload.
+     */
+    private static void restoreTypeaheadLabels(List<RI_RMQuestionWrapper> questions, Map<String, Object> fullPayload) {
+        if (!fullPayload.containsKey('_typeaheadLabels') || !(fullPayload.get('_typeaheadLabels') instanceof Map<String, Object>)) {
+            return;
+        }
+        Map<String, Object> labels = (Map<String, Object>) fullPayload.get('_typeaheadLabels');
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q.isTypeAhead == true && labels.containsKey(q.questionId)) {
+                q.answerLabel = String.valueOf(labels.get(q.questionId));
+            }
+            if (q.followUps != null) {
+                for (RI_RMQuestionWrapper fq : q.followUps) {
+                    if (fq.isTypeAhead == true && labels.containsKey(fq.questionId)) {
+                        fq.answerLabel = String.valueOf(labels.get(fq.questionId));
+                    }
+                }
+            }
+        }
     }
 }

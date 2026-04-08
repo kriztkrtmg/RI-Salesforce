@@ -198,6 +198,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 0 8px;
 }
 
 .policy-info {
@@ -208,30 +209,13 @@
     flex: 1;
 }
 
-/* LOB Icons */
+/* Sidebar Icons */
 
-.lob-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 48px;
+.sidebar-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-}
-
-.policy-icon-svg {
-    width: 14px;
-    height: 14px;
-}
-
-.lob-icon-auto {
-    background: #ff5d2d;
-}
-
-.lob-icon-home {
-    background: #ff5d2d;
 }
 
 .policy-label {
@@ -276,19 +260,19 @@
 
 .nav-line {
     position: absolute;
-    left: 11px;
-    top: 20px;
-    bottom: 20px;
-    width: 0;
-    border-left: 1px solid #c9c9c9;
+    left: 17px;
+    top: 17px;
+    bottom: 17px;
+    width: 1px;
+    background: #c9c9c9;
     z-index: 0;
 }
 
 .nav-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
+    padding: 8px 8px;
+    padding-left: 14px;
     font-size: 13px;
     font-weight: 400;
     color: #5c5c5c;
@@ -297,14 +281,25 @@
     position: relative;
     z-index: 1;
     line-height: 18px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.nav-list.loading .nav-item {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.nav-list.loading .nav-item.active {
+    opacity: 1;
 }
 
 .nav-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 9999px;
     background: #c9c9c9;
     flex-shrink: 0;
+    margin-right: 8px;
 }
 
 .nav-item.active {
@@ -314,6 +309,8 @@
 }
 
 .nav-item.active .nav-dot {
+    width: 8px;
+    height: 8px;
     background: #2f2cb7;
 }
 
@@ -354,30 +351,6 @@
 
 .static-item:hover {
     background-color: var(--color-gray-50);
-}
-
-.static-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 48px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-}
-
-.static-icon-svg {
-    width: 14px;
-    height: 14px;
-}
-
-.static-icon-quotes {
-    background: #3ba755;
-}
-
-.static-icon-proposals {
-    background: #5867e8;
 }
 
 .static-label {

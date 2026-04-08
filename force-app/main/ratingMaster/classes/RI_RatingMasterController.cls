@@ -318,6 +318,19 @@ public with sharing class RI_RatingMasterController {
     }
 
     /**
+     * Validates all headers have required questions answered. Returns list of incomplete header API names.
+     */
+    @AuraEnabled
+    public static List<String> validateAllHeaders(String quoteRequestId, String headerApiNamesJson) {
+        try {
+            List<String> headerApiNames = (List<String>) JSON.deserialize(headerApiNamesJson, List<String>.class);
+            return RI_RatingMasterQuestionService.validateAllHeaders(quoteRequestId, headerApiNames);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
      * Runs Fenris lookup to discover vehicles/drivers for the policy's account.
      */
     @AuraEnabled
