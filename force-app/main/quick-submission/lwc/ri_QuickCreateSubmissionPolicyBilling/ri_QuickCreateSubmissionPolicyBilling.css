@@ -679,6 +679,8 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     .nav-right {
         width: 100%;
         justify-content: center;
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .save-exit-button,
