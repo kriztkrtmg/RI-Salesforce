@@ -99,6 +99,7 @@ jobs:
     name: Deploy to UAT
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'UAT'
     runs-on: ubuntu-latest
+    environment: UAT
     container:
       image: salesforce/cli:latest-full
     defaults:
@@ -153,6 +154,7 @@ jobs:
     name: Deploy to Production
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'Production'
     runs-on: ubuntu-latest
+    environment: Production
     container:
       image: salesforce/cli:latest-full
     defaults:

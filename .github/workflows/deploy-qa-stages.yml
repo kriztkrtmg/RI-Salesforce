@@ -45,6 +45,13 @@ jobs:
   deploy-qa:
     name: Deploy to QA
     runs-on: ubuntu-latest
+    environment: >-
+      ${{
+        (contains(inputs.target || '', 'qastagea') || startsWith(github.ref_name, 'release/qa-amardeep/')) && 'QA-Stage-A' ||
+        (contains(inputs.target || '', 'qastageb') || startsWith(github.ref_name, 'release/qa-bijaya/')) && 'QA-Stage-B' ||
+        (contains(inputs.target || '', 'qastaged') || startsWith(github.ref_name, 'release/qa-dipika/')) && 'QA-Stage-D' ||
+        (contains(inputs.target || '', 'qastagem') || startsWith(github.ref_name, 'release/qa-monika/')) && 'QA-Stage-M'
+      }}
     container:
       image: salesforce/cli:latest-full
     defaults:

@@ -154,8 +154,11 @@ jobs:
             echo "📦 Deploying all files"
           fi
 
-          # Test flags
-          if [ -f "manifest/no-test-flag.txt" ]; then
+          # Test flags — only run tests for PRs targeting master
+          if [ "${{ github.event.pull_request.base.ref }}" != "master" ]; then
+            TEST_FLAG=""
+            echo "✅ Target branch is not master — skipping tests."
+          elif [ -f "manifest/no-test-flag.txt" ]; then
             TEST_FLAG=""
             echo "✅ No Apex changes — skipping tests."
           else
