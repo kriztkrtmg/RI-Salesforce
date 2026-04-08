@@ -21,6 +21,12 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Lifecycle stage for the automation */
         @AuraEnabled
         public String lifecycleStage { get; set; }
+        /** @description Period within the lifecycle stage */
+        @AuraEnabled
+        public String period { get; set; }
+        /** @description Sub-menu within the period */
+        @AuraEnabled
+        public String subMenu { get; set; }
         /** @description Schedule frequency for the automation */
         @AuraEnabled
         public String scheduleFrequency { get; set; }

@@ -3468,6 +3468,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Communication_Automation__c.Period__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Automation__c.Sub_Menu__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Communication_Automation__c.Where_Clause__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8134,6 +8144,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Automation__c.Next_Execution_Time__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Automation__c.Period__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Automation__c.Sub_Menu__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -19,6 +19,8 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Name,
                     Target_Object__c,
                     Lifecycle_Stage__c,
+                    Period__c,
+                    Sub_Menu__c,
                     Schedule_Frequency__c,
                     Execution_Time__c,
                     Is_Active__c,
@@ -137,6 +139,8 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.automationName = automation.Name;
         data.targetObject = automation.Target_Object__c;
         data.lifecycleStage = automation.Lifecycle_Stage__c;
+        data.period = automation.Period__c;
+        data.subMenu = automation.Sub_Menu__c;
         data.scheduleFrequency = automation.Schedule_Frequency__c;
         data.executionTime = automation.Execution_Time__c != null
             ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', UserInfo.getTimeZone().getID())
@@ -258,7 +262,7 @@ public with sharing class RI_CommAutomationLoadHelper {
 
             String query =
                 'SELECT ' +
-                'Id, Name, Target_Object__c, Lifecycle_Stage__c, Schedule_Frequency__c, ' +
+                'Id, Name, Target_Object__c, Lifecycle_Stage__c, Period__c, Sub_Menu__c, Schedule_Frequency__c, ' +
                 'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, Type__c, Job_Id__c, ' +
                 'Target_Agencies__c, Target_Producers__c, OwnerId, Owner.Name, Owner.Profile.Name, ' +
                 'Last_Execution_Time__c, Next_Execution_Time__c, Is_Reschedule__c, Reschedule_Reason__c, ' +

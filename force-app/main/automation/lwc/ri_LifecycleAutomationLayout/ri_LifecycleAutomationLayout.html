@@ -2,182 +2,280 @@
     <div class="automation-layout">
         <!-- Left Sidebar -->
         <div class="sidebar">
-            <div class="sidebar-header">
-                <h2 class="sidebar-title">Lifecycle Automation</h2>
-            </div>
+            <div class="sidebar-inner">
+                <span class="sidebar-label">LIFECYCLES</span>
 
-            <nav class="sidebar-nav">
-                <!-- Dynamic Lifecycle Stages -->
-                <template for:each={lifecycleStages} for:item="stage">
-                    <div key={stage.value} class="nav-item-group">
-                        <template if:true={stage.isActive}>
+                <nav class="sidebar-tree">
+                    <template for:each={lifecycleStages} for:item="stage">
+                        <div key={stage.value} class="tree-group">
+                            <!-- Level 1: Lifecycle -->
                             <div
-                                class="nav-item active"
+                                class={stage.itemClass}
                                 onclick={handleLifecycleClick}
                                 data-lifecycle={stage.value}
                             >
-                                <span class="nav-item-label">{stage.label}</span>
-                                <span class="nav-item-count">{stage.count}</span>
+                                <svg class={stage.chevronClass} width="10" height="10" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.9847 5.10751L7.25393 9.88444C7.11547 10.0229 6.8847 10.0229 6.74624 9.88444L2.01547 5.10751C1.87701 4.96905 1.87701 4.73828 2.01547 4.59982L2.52316 4.09213C2.66162 3.95367 2.89239 3.95367 3.03085 4.09213L6.74624 7.85367C6.8847 7.99213 7.11547 7.99213 7.25393 7.85367L10.9693 4.1152C11.1078 3.97674 11.3385 3.97674 11.477 4.1152L11.9847 4.6229C12.1001 4.76136 12.1001 4.96905 11.9847 5.10751Z" fill="#232A40"></path>
+                                </svg>
+                                <!-- Sales icon -->
+                                <template if:true={stage.isSales}>
+                                    <svg class="tree-icon-svg" width="17" height="17" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M5.51917 2.44968C5.57302 2.61123 5.73456 2.692 5.89609 2.692H8.07686C8.2384 2.692 8.39994 2.61123 8.45379 2.44968L9.31532 0.861173C9.36917 0.69963 9.26148 0.538086 9.09994 0.538086H4.89994C4.7384 0.538086 4.63071 0.69963 4.71148 0.834249L5.51917 2.44968ZM8.26529 3.95698H5.73452C3.6076 3.95698 1.88452 5.70703 1.88452 7.86095V12.1688C1.88452 12.8688 2.44991 13.4611 3.17683 13.4611H10.823C11.523 13.4611 12.1153 12.8688 12.1153 12.1688V7.86095C12.1153 5.70703 10.3653 3.95698 8.26529 3.95698ZM7.64597 11.2271V11.954C7.64597 12.0886 7.51136 12.1694 7.37674 12.1694H6.5152C6.38059 12.1694 6.35366 12.0886 6.35366 11.954V11.254C5.70751 11.1194 5.16905 10.8501 5.03443 10.7155C4.87289 10.554 4.81905 10.4194 4.95366 10.2309L5.22289 9.80011C5.27674 9.69241 5.41136 9.63856 5.54597 9.63856C5.62674 9.63856 5.70751 9.66549 5.76136 9.69241H5.78828C6.21905 9.96165 6.59597 10.0693 6.8652 10.0693C7.16136 10.0693 7.40366 9.9078 7.40366 9.74626C7.40366 9.61164 7.32289 9.39625 6.5152 9.12701C5.78828 8.85777 4.89982 8.42699 4.89982 7.4308C4.89982 6.83848 5.27674 6.16538 6.35366 5.94999V5.30381C6.35366 5.16919 6.40751 5.08842 6.5152 5.08842H7.37674C7.51136 5.08842 7.64597 5.16919 7.64597 5.30381V5.92306C8.07674 6.03076 8.53443 6.24615 8.69597 6.35384C8.77674 6.40769 8.83059 6.51539 8.85751 6.62308C8.88443 6.73078 8.83059 6.83848 8.77674 6.89232L8.39982 7.26926C8.31905 7.37695 8.15751 7.45773 8.04982 7.45773C7.99597 7.45773 7.9152 7.4308 7.86136 7.40388C7.43059 7.16156 7.08059 7.02694 6.83828 7.02694C6.48828 7.02694 6.32674 7.18849 6.32674 7.29618C6.32674 7.45773 6.40751 7.61927 7.13443 7.88851C8.02289 8.18467 9.01905 8.6693 9.01905 9.69241C9.04597 10.3924 8.48059 11.0117 7.64597 11.2271Z" fill="#45C65A"></path>
+                                    </svg>
+                                </template>
+                                <!-- New Business icon -->
+                                <template if:true={stage.isNewBusiness}>
+                                    <svg class="tree-icon-svg" width="17" height="17" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect width="14" height="14" rx="7" fill="#FF5D2D"></rect>
+                                        <path d="M5.22305 4.90014H5.8692C5.96612 4.90014 6.03074 4.83552 6.03074 4.7386V4.41552H7.9692V4.7386C7.9692 4.83552 8.03382 4.90014 8.13074 4.90014H8.77689C8.87382 4.90014 8.93843 4.83552 8.93843 4.7386V4.33475C8.93843 3.85014 8.53459 3.44629 8.04997 3.44629H5.93382C5.4492 3.44629 5.06151 3.83398 5.06151 4.3186V4.7386C5.06151 4.83552 5.12612 4.90014 5.22305 4.90014ZM10.2307 5.54629H3.7692C3.41382 5.54629 3.12305 5.83706 3.12305 6.19244V9.90783C3.12305 10.2632 3.41382 10.554 3.7692 10.554H10.2307C10.5861 10.554 10.8769 10.2632 10.8769 9.90783V6.19244C10.8769 5.83706 10.5861 5.54629 10.2307 5.54629Z" fill="white"></path>
+                                    </svg>
+                                </template>
+                                <!-- Retention icon -->
+                                <template if:true={stage.isRetention}>
+                                    <svg class="tree-icon-svg" width="17" height="17" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect width="14" height="14" rx="7" fill="#107CAD"></rect>
+                                        <path d="M10.3115 3.44629H9.82692C9.69769 3.44629 9.58461 3.55937 9.58461 3.6886V4.81937C9.58461 4.96475 9.50384 5.02937 9.39076 4.93244C9.3423 4.86783 9.29384 4.81937 9.22923 4.7709C8.42153 3.96321 7.29076 3.62398 6.12769 3.85014C5.72384 3.9309 5.33615 4.09244 4.99692 4.3186C4.01153 4.96475 3.44615 6.01475 3.43 7.14552C3.41384 8.01783 3.75307 8.89014 4.36692 9.52014C5.01307 10.1986 5.88538 10.5701 6.8223 10.5701C7.64615 10.5701 8.42153 10.2794 9.03538 9.76244C9.14846 9.66552 9.14846 9.50398 9.05153 9.40706L8.7123 9.06783C8.63153 8.98706 8.48615 8.9709 8.38923 9.05167C7.80769 9.53629 7.01615 9.73014 6.22461 9.53629C6.01461 9.48783 5.80461 9.39091 5.61076 9.27783C4.69 8.71244 4.25384 7.64629 4.5123 6.58014C4.56076 6.37014 4.65769 6.16014 4.77076 5.96629C5.22307 5.17475 6.01461 4.7386 6.85461 4.7386C7.50076 4.7386 8.11461 4.99706 8.56692 5.44937C8.64769 5.51398 8.7123 5.59475 8.76076 5.67552C8.80923 5.80475 8.69615 5.86937 8.55076 5.86937H7.41999C7.29076 5.86937 7.17769 5.98244 7.17769 6.11167V6.61244C7.17769 6.74167 7.27461 6.8386 7.40384 6.8386H10.36C10.4731 6.8386 10.57 6.74167 10.57 6.6286V3.6886C10.5538 3.55937 10.4408 3.44629 10.3115 3.44629Z" fill="white"></path>
+                                    </svg>
+                                </template>
+                                <!-- Renewed icon -->
+                                <template if:true={stage.isRenewed}>
+                                    <svg class="tree-icon-svg" width="17" height="17" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect width="14" height="14" rx="7" fill="#06A59A"></rect>
+                                        <path d="M5.86918 9.84292L3.2038 7.16138C3.10687 7.06445 3.10687 6.90291 3.2038 6.80599L3.55918 6.45061C3.6561 6.35368 3.81764 6.35368 3.91457 6.45061L5.91764 8.46984C5.98226 8.53445 6.09533 8.53445 6.15995 8.46984L10.0853 4.51215C10.1823 4.41522 10.3438 4.41522 10.4407 4.51215L10.7961 4.86753C10.893 4.96445 10.893 5.12599 10.7961 5.22291L6.22457 9.84292C6.12764 9.95599 5.9661 9.95599 5.86918 9.84292Z" fill="white"></path>
+                                    </svg>
+                                </template>
+                                <!-- Service icon -->
+                                <template if:true={stage.isService}>
+                                    <svg class="tree-icon-svg" width="17" height="17" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect width="14" height="14" rx="7" fill="#06A59A"></rect>
+                                        <path d="M7 3.77L3.77 4.74v2.58c0 2.1 1.29 4.07 3.23 4.68 1.94-.61 3.23-2.58 3.23-4.68V4.74L7 3.77zm0 3.56h2.26c-.19 1.47-1.05 2.82-2.26 3.38V7.34H4.74V5.24L7 4.56v2.77z" fill="white"></path>
+                                    </svg>
+                                </template>
+                                <!-- Events icon -->
+                                <template if:true={stage.isEvents}>
+                                    <svg class="tree-icon-svg" width="17" height="17" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect width="14" height="14" rx="7" fill="#FF538A"></rect>
+                                        <path d="M9.86538 5.90769H3.24231C3.11308 5.90769 3 6.02077 3 6.15V10.1077C3 10.4631 3.29077 10.7538 3.64615 10.7538H9.46154C9.81692 10.7538 10.1077 10.4631 10.1077 10.1077V6.15C10.1077 6.02077 9.99462 5.90769 9.86538 5.90769ZM5.42308 9.46154C5.42308 9.55846 5.35846 9.62308 5.26154 9.62308H4.61538C4.51846 9.62308 4.45385 9.55846 4.45385 9.46154V8.81538C4.45385 8.71846 4.51846 8.65385 4.61538 8.65385H5.26154C5.35846 8.65385 5.42308 8.71846 5.42308 8.81538V9.46154ZM5.42308 7.84615C5.42308 7.94308 5.35846 8.00769 5.26154 8.00769H4.61538C4.51846 8.00769 4.45385 7.94308 4.45385 7.84615V7.2C4.45385 7.10308 4.51846 7.03846 4.61538 7.03846H5.26154C5.35846 7.03846 5.42308 7.10308 5.42308 7.2V7.84615ZM7.03846 9.46154C7.03846 9.55846 6.97385 9.62308 6.87692 9.62308H6.23077C6.13385 9.62308 6.06923 9.55846 6.06923 9.46154V8.81538C6.06923 8.71846 6.13385 8.65385 6.23077 8.65385H6.87692C6.97385 8.65385 7.03846 8.71846 7.03846 8.81538V9.46154ZM7.03846 7.84615C7.03846 7.94308 6.97385 8.00769 6.87692 8.00769H6.23077C6.13385 8.00769 6.06923 7.94308 6.06923 7.84615V7.2C6.06923 7.10308 6.13385 7.03846 6.23077 7.03846H6.87692C6.97385 7.03846 7.03846 7.10308 7.03846 7.2V7.84615ZM8.65385 9.46154C8.65385 9.55846 8.58923 9.62308 8.49231 9.62308H7.84615C7.74923 9.62308 7.68462 9.55846 7.68462 9.46154V8.81538C7.68462 8.71846 7.74923 8.65385 7.84615 8.65385H8.49231C8.58923 8.65385 8.65385 8.71846 8.65385 8.81538V9.46154ZM8.65385 7.84615C8.65385 7.94308 8.58923 8.00769 8.49231 8.00769H7.84615C7.74923 8.00769 7.68462 7.94308 7.68462 7.84615V7.2C7.68462 7.10308 7.74923 7.03846 7.84615 7.03846H8.49231C8.58923 7.03846 8.65385 7.10308 8.65385 7.2V7.84615ZM9.46154 3.80769H8.65385V3.48462C8.65385 3.22615 8.44385 3 8.16923 3C7.91077 3 7.68462 3.21 7.68462 3.48462V3.80769H5.42308V3.48462C5.42308 3.22615 5.21308 3 4.93846 3C4.68 3 4.45385 3.21 4.45385 3.48462V3.80769H3.64615C3.29077 3.80769 3 4.09846 3 4.45385V4.85769C3 4.98692 3.11308 5.1 3.24231 5.1H9.86538C9.99462 5.1 10.1077 4.98692 10.1077 4.85769V4.45385C10.1077 4.09846 9.81692 3.80769 9.46154 3.80769Z" fill="white"></path>
+                                    </svg>
+                                </template>
+                                <span class="tree-item-label">{stage.label}</span>
                             </div>
-                        </template>
-                        <template if:false={stage.isActive}>
-                            <div
-                                class="nav-item"
-                                onclick={handleLifecycleClick}
-                                data-lifecycle={stage.value}
-                            >
-                                <span class="nav-item-label">{stage.label}</span>
-                                <span class="nav-item-count">{stage.count}</span>
-                            </div>
-                        </template>
 
-                        <!-- Target Object Sub-items (shown when lifecycle is active) -->
-                        <template if:true={stage.isActive}>
-                            <template if:true={stage.targetObjects.length}>
-                                <div class="nav-subitems">
-                                    <template for:each={stage.targetObjects} for:item="targetObj">
-                                        <template if:true={targetObj.isActive}>
+                            <!-- Level 2: Periods -->
+                            <template if:true={stage.isExpanded}>
+                                <div class="tree-subitems">
+                                    <template for:each={stage.periods} for:item="period">
+                                        <div key={period.value} class="tree-period-group">
                                             <div
-                                                key={targetObj.label}
-                                                class="nav-subitem active"
-                                                onclick={handleTargetObjectClick}
-                                                data-targetobject={targetObj.label}
+                                                class={period.itemClass}
+                                                onclick={handlePeriodClick}
+                                                data-period={period.value}
+                                                data-lifecycle={stage.value}
                                             >
-                                                <span class="nav-subitem-label">
-                                                    {targetObj.label}
-                                                </span>
-                                                <span class="nav-subitem-count">
-                                                    ({targetObj.count})
-                                                </span>
+                                                <template if:true={period.hasSubMenus}>
+                                                    <svg class={period.chevronClass} width="10" height="10" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M11.9847 5.10751L7.25393 9.88444C7.11547 10.0229 6.8847 10.0229 6.74624 9.88444L2.01547 5.10751C1.87701 4.96905 1.87701 4.73828 2.01547 4.59982L2.52316 4.09213C2.66162 3.95367 2.89239 3.95367 3.03085 4.09213L6.74624 7.85367C6.8847 7.99213 7.11547 7.99213 7.25393 7.85367L10.9693 4.1152C11.1078 3.97674 11.3385 3.97674 11.477 4.1152L11.9847 4.6229C12.1001 4.76136 12.1001 4.96905 11.9847 5.10751Z" fill="#232A40"></path>
+                                                    </svg>
+                                                </template>
+                                                <span class="tree-period-label">{period.label}</span>
                                             </div>
-                                        </template>
-                                        <template if:false={targetObj.isActive}>
-                                            <div
-                                                key={targetObj.label}
-                                                class="nav-subitem"
-                                                onclick={handleTargetObjectClick}
-                                                data-targetobject={targetObj.label}
-                                            >
-                                                <span class="nav-subitem-label">
-                                                    {targetObj.label}
-                                                </span>
-                                                <span class="nav-subitem-count">
-                                                    ({targetObj.count})
-                                                </span>
-                                            </div>
-                                        </template>
+
+                                            <!-- Level 3: Sub-Menus -->
+                                            <template if:true={period.isExpanded}>
+                                                <template if:true={period.hasSubMenus}>
+                                                    <div class="tree-submenuitems">
+                                                        <template for:each={period.subMenus} for:item="subMenu">
+                                                            <div
+                                                                key={subMenu.value}
+                                                                class={subMenu.itemClass}
+                                                                onclick={handleSubMenuClick}
+                                                                data-submenu={subMenu.value}
+                                                                data-period={period.value}
+                                                                data-lifecycle={stage.value}
+                                                            >
+                                                                <span class="tree-submenu-label">{subMenu.label}</span>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                        </div>
                                     </template>
                                 </div>
                             </template>
-                        </template>
-                    </div>
-                </template>
-            </nav>
+
+                            <div class="tree-divider"></div>
+                        </div>
+                    </template>
+                </nav>
+            </div>
         </div>
 
         <!-- Main Content Area -->
         <div class="main-content">
-            <!-- Top Header Bar -->
-            <div class="header-bar">
-                <div class="header-left">
-                    <h1 class="page-title">
-                        Automated Sequence for "{selectedCategory}"
-                        <template if:true={selectedTargetObject}>
-                            <span class="page-subtitle">- {selectedTargetObject}</span>
-                        </template>
-                    </h1>
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="page-header-content">
+                    <div class="page-header-left">
+                        <div class="page-header-icon-wrapper">
+                            <template if:true={isSalesCategory}>
+                                <svg class="header-icon-svg" width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M5.51917 2.44968C5.57302 2.61123 5.73456 2.692 5.89609 2.692H8.07686C8.2384 2.692 8.39994 2.61123 8.45379 2.44968L9.31532 0.861173C9.36917 0.69963 9.26148 0.538086 9.09994 0.538086H4.89994C4.7384 0.538086 4.63071 0.69963 4.71148 0.834249L5.51917 2.44968ZM8.26529 3.95698H5.73452C3.6076 3.95698 1.88452 5.70703 1.88452 7.86095V12.1688C1.88452 12.8688 2.44991 13.4611 3.17683 13.4611H10.823C11.523 13.4611 12.1153 12.8688 12.1153 12.1688V7.86095C12.1153 5.70703 10.3653 3.95698 8.26529 3.95698ZM7.64597 11.2271V11.954C7.64597 12.0886 7.51136 12.1694 7.37674 12.1694H6.5152C6.38059 12.1694 6.35366 12.0886 6.35366 11.954V11.254C5.70751 11.1194 5.16905 10.8501 5.03443 10.7155C4.87289 10.554 4.81905 10.4194 4.95366 10.2309L5.22289 9.80011C5.27674 9.69241 5.41136 9.63856 5.54597 9.63856C5.62674 9.63856 5.70751 9.66549 5.76136 9.69241H5.78828C6.21905 9.96165 6.59597 10.0693 6.8652 10.0693C7.16136 10.0693 7.40366 9.9078 7.40366 9.74626C7.40366 9.61164 7.32289 9.39625 6.5152 9.12701C5.78828 8.85777 4.89982 8.42699 4.89982 7.4308C4.89982 6.83848 5.27674 6.16538 6.35366 5.94999V5.30381C6.35366 5.16919 6.40751 5.08842 6.5152 5.08842H7.37674C7.51136 5.08842 7.64597 5.16919 7.64597 5.30381V5.92306C8.07674 6.03076 8.53443 6.24615 8.69597 6.35384C8.77674 6.40769 8.83059 6.51539 8.85751 6.62308C8.88443 6.73078 8.83059 6.83848 8.77674 6.89232L8.39982 7.26926C8.31905 7.37695 8.15751 7.45773 8.04982 7.45773C7.99597 7.45773 7.9152 7.4308 7.86136 7.40388C7.43059 7.16156 7.08059 7.02694 6.83828 7.02694C6.48828 7.02694 6.32674 7.18849 6.32674 7.29618C6.32674 7.45773 6.40751 7.61927 7.13443 7.88851C8.02289 8.18467 9.01905 8.6693 9.01905 9.69241C9.04597 10.3924 8.48059 11.0117 7.64597 11.2271Z" fill="#45C65A"></path>
+                                </svg>
+                            </template>
+                            <template if:true={isNewBusinessCategory}>
+                                <svg class="header-icon-svg" width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="14" height="14" rx="7" fill="#FF5D2D"></rect>
+                                    <path d="M5.22305 4.90014H5.8692C5.96612 4.90014 6.03074 4.83552 6.03074 4.7386V4.41552H7.9692V4.7386C7.9692 4.83552 8.03382 4.90014 8.13074 4.90014H8.77689C8.87382 4.90014 8.93843 4.83552 8.93843 4.7386V4.33475C8.93843 3.85014 8.53459 3.44629 8.04997 3.44629H5.93382C5.4492 3.44629 5.06151 3.83398 5.06151 4.3186V4.7386C5.06151 4.83552 5.12612 4.90014 5.22305 4.90014ZM10.2307 5.54629H3.7692C3.41382 5.54629 3.12305 5.83706 3.12305 6.19244V9.90783C3.12305 10.2632 3.41382 10.554 3.7692 10.554H10.2307C10.5861 10.554 10.8769 10.2632 10.8769 9.90783V6.19244C10.8769 5.83706 10.5861 5.54629 10.2307 5.54629Z" fill="white"></path>
+                                </svg>
+                            </template>
+                            <template if:true={isRetentionCategory}>
+                                <svg class="header-icon-svg" width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="14" height="14" rx="7" fill="#107CAD"></rect>
+                                    <path d="M10.3115 3.44629H9.82692C9.69769 3.44629 9.58461 3.55937 9.58461 3.6886V4.81937C9.58461 4.96475 9.50384 5.02937 9.39076 4.93244C9.3423 4.86783 9.29384 4.81937 9.22923 4.7709C8.42153 3.96321 7.29076 3.62398 6.12769 3.85014C5.72384 3.9309 5.33615 4.09244 4.99692 4.3186C4.01153 4.96475 3.44615 6.01475 3.43 7.14552C3.41384 8.01783 3.75307 8.89014 4.36692 9.52014C5.01307 10.1986 5.88538 10.5701 6.8223 10.5701C7.64615 10.5701 8.42153 10.2794 9.03538 9.76244C9.14846 9.66552 9.14846 9.50398 9.05153 9.40706L8.7123 9.06783C8.63153 8.98706 8.48615 8.9709 8.38923 9.05167C7.80769 9.53629 7.01615 9.73014 6.22461 9.53629C6.01461 9.48783 5.80461 9.39091 5.61076 9.27783C4.69 8.71244 4.25384 7.64629 4.5123 6.58014C4.56076 6.37014 4.65769 6.16014 4.77076 5.96629C5.22307 5.17475 6.01461 4.7386 6.85461 4.7386C7.50076 4.7386 8.11461 4.99706 8.56692 5.44937C8.64769 5.51398 8.7123 5.59475 8.76076 5.67552C8.80923 5.80475 8.69615 5.86937 8.55076 5.86937H7.41999C7.29076 5.86937 7.17769 5.98244 7.17769 6.11167V6.61244C7.17769 6.74167 7.27461 6.8386 7.40384 6.8386H10.36C10.4731 6.8386 10.57 6.74167 10.57 6.6286V3.6886C10.5538 3.55937 10.4408 3.44629 10.3115 3.44629Z" fill="white"></path>
+                                </svg>
+                            </template>
+                            <template if:true={isRenewedCategory}>
+                                <svg class="header-icon-svg" width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="14" height="14" rx="7" fill="#06A59A"></rect>
+                                    <path d="M5.86918 9.84292L3.2038 7.16138C3.10687 7.06445 3.10687 6.90291 3.2038 6.80599L3.55918 6.45061C3.6561 6.35368 3.81764 6.35368 3.91457 6.45061L5.91764 8.46984C5.98226 8.53445 6.09533 8.53445 6.15995 8.46984L10.0853 4.51215C10.1823 4.41522 10.3438 4.41522 10.4407 4.51215L10.7961 4.86753C10.893 4.96445 10.893 5.12599 10.7961 5.22291L6.22457 9.84292C6.12764 9.95599 5.9661 9.95599 5.86918 9.84292Z" fill="white"></path>
+                                </svg>
+                            </template>
+                            <template if:true={isServiceCategory}>
+                                <svg class="header-icon-svg" width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="14" height="14" rx="7" fill="#06A59A"></rect>
+                                    <path d="M7 3.77L3.77 4.74v2.58c0 2.1 1.29 4.07 3.23 4.68 1.94-.61 3.23-2.58 3.23-4.68V4.74L7 3.77zm0 3.56h2.26c-.19 1.47-1.05 2.82-2.26 3.38V7.34H4.74V5.24L7 4.56v2.77z" fill="white"></path>
+                                </svg>
+                            </template>
+                            <template if:true={isEventsCategory}>
+                                <svg class="header-icon-svg" width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="14" height="14" rx="7" fill="#FF538A"></rect>
+                                    <path d="M9.86538 5.90769H3.24231C3.11308 5.90769 3 6.02077 3 6.15V10.1077C3 10.4631 3.29077 10.7538 3.64615 10.7538H9.46154C9.81692 10.7538 10.1077 10.4631 10.1077 10.1077V6.15C10.1077 6.02077 9.99462 5.90769 9.86538 5.90769ZM5.42308 9.46154C5.42308 9.55846 5.35846 9.62308 5.26154 9.62308H4.61538C4.51846 9.62308 4.45385 9.55846 4.45385 9.46154V8.81538C4.45385 8.71846 4.51846 8.65385 4.61538 8.65385H5.26154C5.35846 8.65385 5.42308 8.71846 5.42308 8.81538V9.46154ZM5.42308 7.84615C5.42308 7.94308 5.35846 8.00769 5.26154 8.00769H4.61538C4.51846 8.00769 4.45385 7.94308 4.45385 7.84615V7.2C4.45385 7.10308 4.51846 7.03846 4.61538 7.03846H5.26154C5.35846 7.03846 5.42308 7.10308 5.42308 7.2V7.84615ZM7.03846 9.46154C7.03846 9.55846 6.97385 9.62308 6.87692 9.62308H6.23077C6.13385 9.62308 6.06923 9.55846 6.06923 9.46154V8.81538C6.06923 8.71846 6.13385 8.65385 6.23077 8.65385H6.87692C6.97385 8.65385 7.03846 8.71846 7.03846 8.81538V9.46154ZM7.03846 7.84615C7.03846 7.94308 6.97385 8.00769 6.87692 8.00769H6.23077C6.13385 8.00769 6.06923 7.94308 6.06923 7.84615V7.2C6.06923 7.10308 6.13385 7.03846 6.23077 7.03846H6.87692C6.97385 7.03846 7.03846 7.10308 7.03846 7.2V7.84615ZM8.65385 9.46154C8.65385 9.55846 8.58923 9.62308 8.49231 9.62308H7.84615C7.74923 9.62308 7.68462 9.55846 7.68462 9.46154V8.81538C7.68462 8.71846 7.74923 8.65385 7.84615 8.65385H8.49231C8.58923 8.65385 8.65385 8.71846 8.65385 8.81538V9.46154ZM8.65385 7.84615C8.65385 7.94308 8.58923 8.00769 8.49231 8.00769H7.84615C7.74923 8.00769 7.68462 7.94308 7.68462 7.84615V7.2C7.68462 7.10308 7.74923 7.03846 7.84615 7.03846H8.49231C8.58923 7.03846 8.65385 7.10308 8.65385 7.2V7.84615ZM9.46154 3.80769H8.65385V3.48462C8.65385 3.22615 8.44385 3 8.16923 3C7.91077 3 7.68462 3.21 7.68462 3.48462V3.80769H5.42308V3.48462C5.42308 3.22615 5.21308 3 4.93846 3C4.68 3 4.45385 3.21 4.45385 3.48462V3.80769H3.64615C3.29077 3.80769 3 4.09846 3 4.45385V4.85769C3 4.98692 3.11308 5.1 3.24231 5.1H9.86538C9.99462 5.1 10.1077 4.98692 10.1077 4.85769V4.45385C10.1077 4.09846 9.81692 3.80769 9.46154 3.80769Z" fill="white"></path>
+                                </svg>
+                            </template>
+                        </div>
+                        <div class="page-header-text">
+                            <div class="page-header-breadcrumb">
+                                <span class="breadcrumb-link">{selectedCategory}</span>
+                                <template if:true={selectedPeriod}>
+                                    <svg class="breadcrumb-arrow" width="10" height="10" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M11.9847 5.10751L7.25393 9.88444C7.11547 10.0229 6.8847 10.0229 6.74624 9.88444L2.01547 5.10751C1.87701 4.96905 1.87701 4.73828 2.01547 4.59982L2.52316 4.09213C2.66162 3.95367 2.89239 3.95367 3.03085 4.09213L6.74624 7.85367C6.8847 7.99213 7.11547 7.99213 7.25393 7.85367L10.9693 4.1152C11.1078 3.97674 11.3385 3.97674 11.477 4.1152L11.9847 4.6229C12.1001 4.76136 12.1001 4.96905 11.9847 5.10751Z" fill="#232A40"></path>
+                                    </svg>
+                                    <span class="breadcrumb-link">{selectedPeriod}</span>
+                                </template>
+                                <template if:true={selectedSubMenu}>
+                                    <svg class="breadcrumb-arrow" width="10" height="10" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M11.9847 5.10751L7.25393 9.88444C7.11547 10.0229 6.8847 10.0229 6.74624 9.88444L2.01547 5.10751C1.87701 4.96905 1.87701 4.73828 2.01547 4.59982L2.52316 4.09213C2.66162 3.95367 2.89239 3.95367 3.03085 4.09213L6.74624 7.85367C6.8847 7.99213 7.11547 7.99213 7.25393 7.85367L10.9693 4.1152C11.1078 3.97674 11.3385 3.97674 11.477 4.1152L11.9847 4.6229C12.1001 4.76136 12.1001 4.96905 11.9847 5.10751Z" fill="#232A40"></path>
+                                    </svg>
+                                    <span class="breadcrumb-link">{selectedSubMenu}</span>
+                                </template>
+                            </div>
+                            <h1 class="page-header-title">{displayTitle}</h1>
+                            <div class="page-header-meta">
+                                Anchor Date <span class="meta-highlight">Added Date</span>
+                            </div>
+                        </div>
+                    </div>
 
-                    <div class="filter-section">
+                    <div class="page-header-actions">
+                        <lightning-input
+                            type="search"
+                            value={searchQuery}
+                            onchange={handleSearchChange}
+                            placeholder="Search automations..."
+                            label="Search"
+                            variant="label-hidden"
+                            class="search-input header-action-pill"
+                        ></lightning-input>
+
+                        <!-- Filter button — commented out for now, will use later -->
+                        <!--
                         <lightning-button-menu
                             alternative-text="Filter"
                             variant="border-filled"
                             onselect={handleFilterSelect}
                             icon-name="utility:filterList"
                             label={selectedFilterLabel}
-                            class="filter-dropdown"
+                            class="filter-dropdown header-action-pill"
                         >
-                            <lightning-menu-item
-                                value="all"
-                                label={allFilterLabel}
-                                checked={isAllFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="my-automations"
-                                label={myAutomationsFilterLabel}
-                                checked={isMyAutomationsFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="custom"
-                                label={customFilterLabel}
-                                checked={isCustomFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="library"
-                                label={libraryFilterLabel}
-                                checked={isLibraryFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="standard"
-                                label={standardFilterLabel}
-                                checked={isStandardFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="triggering-today"
-                                label={triggeringTodayFilterLabel}
-                                checked={isTodayFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="active"
-                                label={activeFilterLabel}
-                                checked={isActiveFilter}
-                            ></lightning-menu-item>
-                            <lightning-menu-item
-                                value="inactive"
-                                label={inactiveFilterLabel}
-                                checked={isInactiveFilter}
-                            ></lightning-menu-item>
+                            <lightning-menu-item value="all" label={allFilterLabel} checked={isAllFilter}></lightning-menu-item>
+                            <lightning-menu-item value="my-automations" label={myAutomationsFilterLabel} checked={isMyAutomationsFilter}></lightning-menu-item>
+                            <lightning-menu-item value="custom" label={customFilterLabel} checked={isCustomFilter}></lightning-menu-item>
+                            <lightning-menu-item value="library" label={libraryFilterLabel} checked={isLibraryFilter}></lightning-menu-item>
+                            <lightning-menu-item value="standard" label={standardFilterLabel} checked={isStandardFilter}></lightning-menu-item>
+                            <lightning-menu-item value="triggering-today" label={triggeringTodayFilterLabel} checked={isTodayFilter}></lightning-menu-item>
+                            <lightning-menu-item value="active" label={activeFilterLabel} checked={isActiveFilter}></lightning-menu-item>
+                            <lightning-menu-item value="inactive" label={inactiveFilterLabel} checked={isInactiveFilter}></lightning-menu-item>
                         </lightning-button-menu>
+                        -->
+
+                        <lightning-button-icon
+                            icon-name="utility:refresh"
+                            variant="border-filled"
+                            title="Refresh"
+                            alternative-text="Refresh"
+                            onclick={handleRefresh}
+                            class="refresh-button header-action-pill"
+                        ></lightning-button-icon>
+
+                        <template if:true={isAdmin}>
+                            <lightning-button
+                                label="Stop All"
+                                variant="neutral"
+                                icon-name="utility:stop"
+                                onclick={handleStopAll}
+                                disabled={isStoppingAll}
+                                class="stop-all-button header-action-pill"
+                            ></lightning-button>
+                        </template>
+
+                        <template if:true={canAddAutomation}>
+                            <div class="new-automation-wrapper">
+                                <div class="split-button-group">
+                                    <button class="split-button-main" type="button" onclick={handleAddAutomation}>
+                                        New Automation
+                                    </button>
+                                    <button class="split-button-trigger" type="button" onclick={handleToggleNewAutomationDropdown}>
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <template if:true={showNewAutomationDropdown}>
+                                    <div class="dropdown-backdrop" onclick={handleDropdownBackdropClick}></div>
+                                    <div class="new-automation-dropdown">
+                                        <div class="dropdown-item" onclick={handleSelectEmailAutomation}>
+                                            <svg class="dropdown-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="24" height="24" rx="12" fill="#CB65FF"></rect>
+                                                <path d="M11.7232 13.2738C11.8893 13.44 12.1386 13.44 12.3324 13.2738L18.5909 7.56923C18.7016 7.34769 18.674 7.01538 18.2309 7.01538H5.82473C5.49242 7.01538 5.2155 7.34769 5.46473 7.59692L11.7232 13.2738ZM18.6463 10.0061C18.6463 9.72923 18.2863 9.56307 18.0924 9.75692L13.2186 14.2154C12.8955 14.5171 12.4699 14.6849 12.0278 14.6849C11.5857 14.6849 11.1601 14.5171 10.837 14.2154L5.9355 9.78461C5.71396 9.59077 5.38165 9.72923 5.38165 10.0338V15.6831C5.38165 16.4031 5.99088 16.9846 6.71088 16.9846H17.3447C18.0647 16.9846 18.674 16.4031 18.674 15.6831L18.6463 10.0061Z" fill="white"></path>
+                                            </svg>
+                                            <span class="dropdown-label">Email Automation</span>
+                                        </div>
+                                        <div class="dropdown-item" onclick={handleSelectSmsAutomation}>
+                                            <svg class="dropdown-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="24" height="24" rx="12" fill="#1B96FF"></rect>
+                                                <path d="M11.9999 5.90771C8.31684 5.90771 5.35376 8.62156 5.35376 12C5.35376 13.08 5.65838 14.0769 6.18453 14.9908C6.23991 15.1016 6.26761 15.24 6.23991 15.3508L5.63068 17.2616C5.51991 17.6216 5.85222 17.9262 6.21222 17.8154L8.15068 17.1508C8.28914 17.0954 8.42761 17.1231 8.53838 17.2062C9.56299 17.7877 10.7538 18.12 12.0276 18.12C15.7107 18.12 18.6738 15.4062 18.6738 12.0277C18.5907 8.62156 15.6276 5.90771 11.9999 5.90771Z" fill="white"></path>
+                                            </svg>
+                                            <span class="dropdown-label">SMS Automation</span>
+                                        </div>
+                                        <div class="dropdown-item" onclick={handleSelectTaskAutomation}>
+                                            <svg class="dropdown-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="24" height="24" rx="12" fill="#06A59A"></rect>
+                                                <path d="M18.2307 15.2678L16.5415 13.9109C16.3547 13.7587 16.1225 13.6733 15.8816 13.6683C15.6407 13.6632 15.4051 13.7389 15.2122 13.8832L13.7722 14.9355C13.6061 15.074 13.3568 15.0463 13.1907 14.8801L11.0307 12.9417L9.09222 10.7817C8.92607 10.6155 8.92607 10.394 9.03684 10.2001L10.0891 8.76011C10.3938 8.37242 10.3661 7.81857 10.0615 7.43088L8.70453 5.74165C8.60664 5.62286 8.48507 5.52577 8.34757 5.45658C8.21007 5.3874 8.05966 5.34762 7.90593 5.33981C7.7522 5.33199 7.59853 5.3563 7.45472 5.41118C7.31091 5.46607 7.18012 5.55032 7.07068 5.65857L5.68607 7.09857C5.46453 7.32011 5.35376 7.65242 5.35376 7.95704C5.49222 10.7817 6.76607 13.4678 8.64914 15.3509C10.5322 17.234 13.2184 18.5078 16.043 18.6463C16.3476 18.674 16.6522 18.5355 16.8738 18.314L18.3138 16.874C18.7845 16.4309 18.7568 15.6555 18.2307 15.2678Z" fill="white"></path>
+                                            </svg>
+                                            <span class="dropdown-label">Task Automation</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
                     </div>
-                    <template if:true={isAdmin}>
-                        <lightning-button
-                            label="Stop All"
-                            variant="neutral"
-                            icon-name="utility:stop"
-                            onclick={handleStopAll}
-                            disabled={isStoppingAll}
-                            class="stop-all-button"
-                        ></lightning-button>
-                    </template>
-                    <lightning-button
-                        icon-name="utility:refresh"
-                        variant="border-filled"
-                        title="Refresh"
-                        onclick={handleRefresh}
-                        class="refresh-button"
-                    ></lightning-button>
-                    <lightning-input
-                        type="search"
-                        value={searchQuery}
-                        onchange={handleSearchChange}
-                        placeholder="Search automations..."
-                        label="Search"
-                        variant="label-hidden"
-                        class="search-input"
-                    ></lightning-input>
-                </div>
-                <div class="header-right">
-                    <template if:true={canAddAutomation}>
-                        <lightning-button
-                            label="+ Automation"
-                            variant="brand"
-                            onclick={handleAddAutomation}
-                        ></lightning-button>
-                    </template>
                 </div>
             </div>
 
-            <!-- Content Wrapper (Timeline + Workflow) -->
-            <div class="content-wrapper">
+            <!-- Lifecycle Container -->
+            <div class="lifecycle-container">
                 <!-- Loading Spinner -->
                 <template if:true={isLoadingAutomations}>
                     <div class="slds-spinner_container">
@@ -188,348 +286,264 @@
                     </div>
                 </template>
 
-                <!-- Timeline Section -->
-                <div class="timeline-section">
-                    <div class="timeline-line"></div>
-
-                    <!-- Dynamic Timeline Steps -->
-                    <template for:each={currentAutomations} for:item="automation" for:index="index">
-                        <div key={automation.Id} class="timeline-step-marker">
-                            <template if:true={automation.timelineDate}>
-                                <div class="bizday-label">
-                                    <div class="date-month">{automation.timelineDate.month}</div>
-                                    <div class="date-day">{automation.timelineDate.day}</div>
-                                </div>
+                <template if:false={isLoadingAutomations}>
+                    <!-- Automation Cards -->
+                    <template if:true={hasCurrentAutomations}>
+                        <div class="workflow-content">
+                            <template if:true={isLoadingCounts}>
+                                <lightning-spinner
+                                    size="small"
+                                    alternative-text="Loading automation counts"
+                                    variant="brand"
+                                ></lightning-spinner>
                             </template>
-                            <template if:false={automation.timelineDate}>
-                                <div class="bizday-label">{automation.formattedNextExecution}</div>
-                            </template>
-                        </div>
-                    </template>
-                </div>
-
-                <!-- Workflow Content -->
-                <div class="workflow-content">
-                    <template if:true={isLoadingCounts}>
-                        <lightning-spinner
-                            size="small"
-                            alternative-text="Loading automation counts"
-                            variant="brand"
-                        ></lightning-spinner>
-                    </template>
-                    <!-- Dynamic Automation Cards -->
-                    <template for:each={currentAutomations} for:item="automation">
-                        <div key={automation.Id} class="automation-card">
-                            <!-- Left: Date Section -->
-                            <div class="card-date-section">
-                                <template if:true={automation.timelineDate}>
-                                    <div class="date-month">{automation.timelineDate.month}</div>
-                                    <div class="date-day">{automation.timelineDate.day}</div>
-                                </template>
-                                <template if:false={automation.timelineDate}>
-                                    <div class="date-fallback">N/A</div>
-                                </template>
-                            </div>
-
-                            <!-- Vertical Divider -->
-                            <div class="card-divider"></div>
-
-                            <!-- Right: Automation Details -->
-                            <div class="card-details-section">
-                                <!-- Status Icon -->
-                                <div class={automation.statusIconCssClass}>
-                                    <lightning-icon
-                                        icon-name={automation.statusIconName}
-                                        size="x-small"
-                                    ></lightning-icon>
-                                </div>
-
-                                <!-- Title -->
-                                <div class="card-info">
-                                    <h4 class="card-title" title={automation.Description__c}>
-                                        {automation.Name}
-                                    </h4>
-                                    <template if:true={automation.Owner}>
-                                        <p class="card-owner">Owner: {automation.Owner.Name}</p>
-                                    </template>
-                                </div>
-
-                                <!-- Channels - Combined Pill -->
-                                <div class="card-channels">
-                                    <div class="channel-pill-combined">
-                                        <template if:true={automation.hasEmail}>
-                                            <div
-                                                class="channel-item clickable-channel"
-                                                data-id={automation.Id}
-                                                data-channel="email"
-                                                onclick={handleChannelClick}
-                                                title="Preview email template for this automation"
-                                            >
-                                                <lightning-icon
-                                                    icon-name="utility:email"
-                                                    size="xx-small"
-                                                    class="channel-icon"
-                                                ></lightning-icon>
-                                                <span class="channel-text">Email</span>
-                                            </div>
-                                            <template if:true={automation.hasSMS}>
-                                                <span class="channel-separator">|</span>
-                                            </template>
-                                            <template if:false={automation.hasSMS}>
-                                                <template if:true={automation.hasTask}>
-                                                    <span class="channel-separator">|</span>
-                                                </template>
-                                            </template>
+                            <template for:each={currentAutomations} for:item="automation">
+                                <div key={automation.Id} class="automation-card">
+                                    <div class="card-date-section">
+                                        <template if:true={automation.timelineDate}>
+                                            <div class="date-month">{automation.timelineDate.month}</div>
+                                            <div class="date-day">{automation.timelineDate.day}</div>
                                         </template>
-                                        <template if:true={automation.hasSMS}>
-                                            <div
-                                                class="channel-item clickable-channel"
-                                                data-id={automation.Id}
-                                                data-channel="sms"
-                                                onclick={handleChannelClick}
-                                                title="Preview SMS template for this automation"
-                                            >
-                                                <lightning-icon
-                                                    icon-name="utility:sms"
-                                                    size="xx-small"
-                                                    class="channel-icon"
-                                                ></lightning-icon>
-                                                <span class="channel-text">SMS</span>
-                                            </div>
-                                            <template if:true={automation.hasTask}>
-                                                <span class="channel-separator">|</span>
-                                            </template>
-                                        </template>
-                                        <template if:true={automation.hasTask}>
-                                            <div
-                                                class="channel-item clickable-channel"
-                                                data-id={automation.Id}
-                                                data-channel="task"
-                                                onclick={handleChannelClick}
-                                                title="Preview task details for this automation"
-                                            >
-                                                <lightning-icon
-                                                    icon-name="utility:task"
-                                                    size="xx-small"
-                                                    class="channel-icon"
-                                                ></lightning-icon>
-                                                <span class="channel-text">Task</span>
-                                            </div>
+                                        <template if:false={automation.timelineDate}>
+                                            <div class="date-fallback">N/A</div>
                                         </template>
                                     </div>
-                                </div>
-
-                                <!-- Pills Container -->
-                                <div class="pills-container">
-                                    <!-- Record Count Pill - Clickable -->
-                                    <template if:true={automation.Is_Active__c}>
-                                        <template if:true={automation.disableRecordList}>
-                                            <div
-                                                class="info-pill"
-                                                data-id={automation.Id}
-                                                data-name={automation.Name}
-                                                data-target-object={automation.Target_Object__c}
-                                                title="You do not have permission to view records for System Automations"
-                                            >
-                                                <template if:true={automation.recordCountLoaded}>
-                                                    <lightning-icon
-                                                        icon-name="utility:database"
-                                                        size="xx-small"
-                                                        class="pill-icon"
-                                                    ></lightning-icon>
-                                                    <span class="pill-text">{automation.recordCount}</span>
-                                                </template>
-                                                <template if:false={automation.recordCountLoaded}>
-                                                    <lightning-icon
-                                                        icon-name="utility:refresh"
-                                                        size="xx-small"
-                                                        class="pill-icon pill-loading-icon"
-                                                    ></lightning-icon>
-                                                </template>
-                                            </div>
-                                        </template>
-                                        <template if:false={automation.disableRecordList}>
-                                            <div
-                                                class="info-pill clickable"
-                                                data-id={automation.Id}
-                                                data-name={automation.Name}
-                                                data-target-object={automation.Target_Object__c}
-                                                onclick={handleOpenRecordsModal}
-                                                title="View records that currently match this automation"
-                                            >
-                                                <template if:true={automation.recordCountLoaded}>
-                                                    <lightning-icon
-                                                        icon-name="utility:database"
-                                                        size="xx-small"
-                                                        class="pill-icon"
-                                                    ></lightning-icon>
-                                                    <span class="pill-text">{automation.recordCount}</span>
-                                                </template>
-                                                <template if:false={automation.recordCountLoaded}>
-                                                    <lightning-icon
-                                                        icon-name="utility:refresh"
-                                                        size="xx-small"
-                                                        class="pill-icon pill-loading-icon"
-                                                    ></lightning-icon>
-                                                </template>
-                                            </div>
-                                        </template>
-                                    </template>
-                                    <template if:true={automation.showSubscriptionPill}>
-                                        <div
-                                            class="info-pill clickable"
-                                            data-id={automation.Id}
-                                            data-name={automation.Name}
-                                            onclick={handleOpenSubscribersModal}
-                                            title="Active user subscriptions"
-                                        >
+                                    <div class="card-divider"></div>
+                                    <div class="card-details-section">
+                                        <div class={automation.statusIconCssClass}>
                                             <lightning-icon
-                                                icon-name="utility:groups"
-                                                size="xx-small"
-                                                class="pill-icon"
-                                            ></lightning-icon>
-                                            <span class="pill-text">{automation.subscriptionCount}</span>
-                                        </div>
-                                    </template>
-                                    <!-- History Pill (Admins and Agency Managers only) -->
-                                    <template if:true={canViewHistory}>
-                                        <div
-                                            class="info-pill clickable"
-                                            data-id={automation.Id}
-                                            data-name={automation.Name}
-                                            onclick={handleOpenLogHistoryModal}
-                                            title="View execution history"
-                                        >
-                                            <template if:true={automation.runCountLoaded}>
-                                                <lightning-icon
-                                                    icon-name="utility:send_log"
-                                                    size="xx-small"
-                                                    class="pill-icon"
-                                                ></lightning-icon>
-                                                <span class="pill-text">
-                                                    {automation.runCount}
-                                                </span>
-                                            </template>
-                                            <template if:false={automation.runCountLoaded}>
-                                                <lightning-icon
-                                                    icon-name="utility:refresh"
-                                                    size="xx-small"
-                                                    class="pill-icon pill-loading-icon"
-                                                ></lightning-icon>
-                                            </template>
-                                        </div>
-                                    </template>
-                                    <!-- Target Object Pill -->
-                                    <div class="info-pill target-pill" title="Primary target object for this automation">
-                                        <lightning-icon
-                                            icon-name="utility:campaign"
-                                            size="xx-small"
-                                            class="pill-icon"
-                                        ></lightning-icon>
-                                        <span class="pill-text">
-                                            {automation.targetObjectLabel}
-                                        </span>
-                                    </div>
-                                    <template if:true={automation.scheduleFrequencyLabel}>
-                                        <div class="info-pill" title="How often this automation is scheduled to run">
-                                            <lightning-icon
-                                                icon-name={automation.scheduleFrequencyIcon}
+                                                icon-name={automation.statusIconName}
                                                 size="x-small"
-                                                class="pill-icon"
                                             ></lightning-icon>
-                                            <span class="pill-text">
-                                                {automation.scheduleFrequencyLabel}
-                                            </span>
                                         </div>
-                                    </template>
-                                    <template if:true={automation.automationTypeLabel}>
-                                        <div class="info-pill" title="Automation type (System Automation, Custom, or Library)">
-                                            <lightning-icon
-                                                icon-name={automation.automationTypeIcon}
-                                                size="xx-small"
-                                                class="pill-icon"
-                                            ></lightning-icon>
-                                            <span class="pill-text">
-                                                {automation.automationTypeLabel}
-                                            </span>
+                                        <div class="card-info">
+                                            <h4 class="card-title" title={automation.Description__c}>
+                                                {automation.Name}
+                                            </h4>
+                                            <template if:true={automation.Owner}>
+                                                <p class="card-owner">Owner: {automation.Owner.Name}</p>
+                                            </template>
                                         </div>
-                                    </template>
-                                </div>
-
-                                <!-- Schedule Date/Time -->
-                                <div class="card-schedule">
-                                    <template if:true={automation.formattedNextExecution}>
-                                        <div class="schedule-label">
-                                            <span class="schedule-label-full">{automation.scheduleLabel}</span>
-                                            <span class="schedule-label-short">{automation.scheduleLabelShort}</span>
+                                        <div class="card-channels">
+                                            <div class="channel-pill-combined">
+                                                <template if:true={automation.hasEmail}>
+                                                    <div
+                                                        class="channel-item clickable-channel"
+                                                        data-id={automation.Id}
+                                                        data-channel="email"
+                                                        onclick={handleChannelClick}
+                                                        title="Preview email template for this automation"
+                                                    >
+                                                        <lightning-icon icon-name="utility:email" size="xx-small" class="channel-icon"></lightning-icon>
+                                                        <span class="channel-text">Email</span>
+                                                    </div>
+                                                    <template if:true={automation.hasSMS}>
+                                                        <span class="channel-separator">|</span>
+                                                    </template>
+                                                    <template if:false={automation.hasSMS}>
+                                                        <template if:true={automation.hasTask}>
+                                                            <span class="channel-separator">|</span>
+                                                        </template>
+                                                    </template>
+                                                </template>
+                                                <template if:true={automation.hasSMS}>
+                                                    <div
+                                                        class="channel-item clickable-channel"
+                                                        data-id={automation.Id}
+                                                        data-channel="sms"
+                                                        onclick={handleChannelClick}
+                                                        title="Preview SMS template for this automation"
+                                                    >
+                                                        <lightning-icon icon-name="utility:sms" size="xx-small" class="channel-icon"></lightning-icon>
+                                                        <span class="channel-text">SMS</span>
+                                                    </div>
+                                                    <template if:true={automation.hasTask}>
+                                                        <span class="channel-separator">|</span>
+                                                    </template>
+                                                </template>
+                                                <template if:true={automation.hasTask}>
+                                                    <div
+                                                        class="channel-item clickable-channel"
+                                                        data-id={automation.Id}
+                                                        data-channel="task"
+                                                        onclick={handleChannelClick}
+                                                        title="Preview task details for this automation"
+                                                    >
+                                                        <lightning-icon icon-name="utility:task" size="xx-small" class="channel-icon"></lightning-icon>
+                                                        <span class="channel-text">Task</span>
+                                                    </div>
+                                                </template>
+                                            </div>
                                         </div>
-                                        <div class="schedule-time">
-                                            {automation.formattedNextExecution}
+                                        <div class="pills-container">
+                                            <template if:true={automation.Is_Active__c}>
+                                                <template if:true={automation.disableRecordList}>
+                                                    <div class="info-pill" data-id={automation.Id} data-name={automation.Name} data-target-object={automation.Target_Object__c} title="You do not have permission to view records for System Automations">
+                                                        <template if:true={automation.recordCountLoaded}>
+                                                            <lightning-icon icon-name="utility:database" size="xx-small" class="pill-icon"></lightning-icon>
+                                                            <span class="pill-text">{automation.recordCount}</span>
+                                                        </template>
+                                                        <template if:false={automation.recordCountLoaded}>
+                                                            <lightning-icon icon-name="utility:refresh" size="xx-small" class="pill-icon pill-loading-icon"></lightning-icon>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                                <template if:false={automation.disableRecordList}>
+                                                    <div class="info-pill clickable" data-id={automation.Id} data-name={automation.Name} data-target-object={automation.Target_Object__c} onclick={handleOpenRecordsModal} title="View records that currently match this automation">
+                                                        <template if:true={automation.recordCountLoaded}>
+                                                            <lightning-icon icon-name="utility:database" size="xx-small" class="pill-icon"></lightning-icon>
+                                                            <span class="pill-text">{automation.recordCount}</span>
+                                                        </template>
+                                                        <template if:false={automation.recordCountLoaded}>
+                                                            <lightning-icon icon-name="utility:refresh" size="xx-small" class="pill-icon pill-loading-icon"></lightning-icon>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                            <template if:true={automation.showSubscriptionPill}>
+                                                <div class="info-pill clickable" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenSubscribersModal} title="Active user subscriptions">
+                                                    <lightning-icon icon-name="utility:groups" size="xx-small" class="pill-icon"></lightning-icon>
+                                                    <span class="pill-text">{automation.subscriptionCount}</span>
+                                                </div>
+                                            </template>
+                                            <template if:true={canViewHistory}>
+                                                <div class="info-pill clickable" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenLogHistoryModal} title="View execution history">
+                                                    <template if:true={automation.runCountLoaded}>
+                                                        <lightning-icon icon-name="utility:send_log" size="xx-small" class="pill-icon"></lightning-icon>
+                                                        <span class="pill-text">{automation.runCount}</span>
+                                                    </template>
+                                                    <template if:false={automation.runCountLoaded}>
+                                                        <lightning-icon icon-name="utility:refresh" size="xx-small" class="pill-icon pill-loading-icon"></lightning-icon>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                            <div class="info-pill target-pill" title="Primary target object for this automation">
+                                                <lightning-icon icon-name="utility:campaign" size="xx-small" class="pill-icon"></lightning-icon>
+                                                <span class="pill-text">{automation.targetObjectLabel}</span>
+                                            </div>
+                                            <template if:true={automation.scheduleFrequencyLabel}>
+                                                <div class="info-pill" title="How often this automation is scheduled to run">
+                                                    <lightning-icon icon-name={automation.scheduleFrequencyIcon} size="x-small" class="pill-icon"></lightning-icon>
+                                                    <span class="pill-text">{automation.scheduleFrequencyLabel}</span>
+                                                </div>
+                                            </template>
+                                            <template if:true={automation.automationTypeLabel}>
+                                                <div class="info-pill" title="Automation type (System Automation, Custom, or Library)">
+                                                    <lightning-icon icon-name={automation.automationTypeIcon} size="xx-small" class="pill-icon"></lightning-icon>
+                                                    <span class="pill-text">{automation.automationTypeLabel}</span>
+                                                </div>
+                                            </template>
                                         </div>
-                                    </template>
-                                    <template if:false={automation.formattedNextExecution}>
-                                        <div class="schedule-label">Schedule</div>
-                                        <div class="schedule-time">Not scheduled</div>
-                                    </template>
-                                </div>
-
-                                <!-- Toggle and Actions -->
-                                <div class="card-toggle actions-group">
-                                    <c-ri-_-custom-toggle
-                                        checked={automation.Is_Active__c}
-                                        data-id={automation.Id}
-                                        onchange={handleToggleAutomation}
-                                        disabled={automation.disableToggle}
-                                        tooltip={automation.toggleTooltip}
-                                    ></c-ri-_-custom-toggle>
-                                    <div class="automation-menu-wrapper">
-                                        <lightning-button-menu
-                                            alternative-text="Automation Actions"
-                                            icon-name="utility:threedots_vertical"
-                                            menu-alignment="right"
-                                            class="automation-action-menu"
-                                            onselect={handleAutomationMenuSelect}
-                                            data-id={automation.Id}
-                                        >
-                                            <lightning-menu-item
-                                                value="view"
-                                                label="View"
-                                            ></lightning-menu-item>
-                                            <lightning-menu-item
-                                                value="edit"
-                                                label="Edit"
-                                                disabled={automation.disableEdit}
-                                            ></lightning-menu-item>
-                                            <lightning-menu-item
-                                                value="clone"
-                                                label="Clone"
-                                                disabled={automation.disableClone}
-                                            ></lightning-menu-item>
-                                            <lightning-menu-item
-                                                value="delete"
-                                                label="Delete"
-                                                disabled={automation.disableDelete}
-                                            ></lightning-menu-item>
-                                        </lightning-button-menu>
+                                        <div class="card-schedule">
+                                            <template if:true={automation.formattedNextExecution}>
+                                                <div class="schedule-label">
+                                                    <span class="schedule-label-full">{automation.scheduleLabel}</span>
+                                                    <span class="schedule-label-short">{automation.scheduleLabelShort}</span>
+                                                </div>
+                                                <div class="schedule-time">{automation.formattedNextExecution}</div>
+                                            </template>
+                                            <template if:false={automation.formattedNextExecution}>
+                                                <div class="schedule-label">Schedule</div>
+                                                <div class="schedule-time">Not scheduled</div>
+                                            </template>
+                                        </div>
+                                        <div class="card-toggle actions-group">
+                                            <c-ri-_-custom-toggle
+                                                checked={automation.Is_Active__c}
+                                                data-id={automation.Id}
+                                                onchange={handleToggleAutomation}
+                                                disabled={automation.disableToggle}
+                                                tooltip={automation.toggleTooltip}
+                                            ></c-ri-_-custom-toggle>
+                                            <div class="automation-menu-wrapper">
+                                                <lightning-button-menu
+                                                    alternative-text="Automation Actions"
+                                                    icon-name="utility:threedots_vertical"
+                                                    menu-alignment="right"
+                                                    class="automation-action-menu"
+                                                    onselect={handleAutomationMenuSelect}
+                                                    data-id={automation.Id}
+                                                >
+                                                    <lightning-menu-item value="view" label="View"></lightning-menu-item>
+                                                    <lightning-menu-item value="edit" label="Edit" disabled={automation.disableEdit}></lightning-menu-item>
+                                                    <lightning-menu-item value="clone" label="Clone" disabled={automation.disableClone}></lightning-menu-item>
+                                                    <lightning-menu-item value="delete" label="Delete" disabled={automation.disableDelete}></lightning-menu-item>
+                                                </lightning-button-menu>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Empty State -->
+                    <template if:false={hasCurrentAutomations}>
+                        <div class="empty-state-card">
+                            <!-- Illustration -->
+                            <div class="empty-illustration">
+                                <svg width="300" height="162" viewBox="0 0 300 162" fill="none" xmlns="http://www.w3.org/2000/svg" class="illustration-svg">
+                                    <g>
+                                        <path d="M142.918 92.2365H155.15C154.686 88.7258 155.846 85.7889 158.632 83.4257C161.83 80.7906 165.627 81.3813 167.666 82.2906C169.705 83.1999 171.219 84.4492 172.269 86.8066C172.714 87.7991 173.016 88.6389 173.176 89.3258" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M168.026 94.177C168.705 91.8136 170.1 90.2684 172.211 89.5413C175.376 88.4507 178.378 89.9031 179.577 91.3645C180.775 92.8258 181.155 93.9998 181.382 95.2249C181.533 96.0417 181.587 96.986 181.545 98.0579H184.225C186.719 98.7232 187.975 100.206 187.993 102.506C188.024 106.613 185.016 107.635 183.476 107.635H132.618" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M126.18 99.9099H168.026" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M114.592 99.9099H119.742" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M79.8284 57.4724H92.0601C91.5959 53.9617 92.7564 51.0247 95.5415 48.6616C98.7396 46.0264 102.537 46.6172 104.576 47.5265C106.615 48.4357 108.129 49.685 109.179 52.0424C109.624 53.035 109.926 53.8747 110.086 54.5617" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M104.936 59.4128C105.615 57.0494 107.01 55.5042 109.121 54.7772C112.286 53.6866 115.288 55.139 116.486 56.6003C117.685 58.0617 118.065 59.2356 118.292 60.4608C118.443 61.2775 118.497 62.2218 118.455 63.2938H121.135C123.629 63.9591 124.885 65.4419 124.903 67.7423C124.934 71.8492 121.925 72.8711 120.386 72.8711H69.5278" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M63.0901 65.1458H104.936" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M51.5022 65.1458H56.6524" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M10.3005 141.112H300" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M0 141.112H3.86266" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M152.253 140.425L180.901 117.139L202.79 133.957" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path d="M180.901 117.786V139.778" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M203.112 124.254C203.112 130.557 203.112 133.791 203.112 133.957C203.112 133.791 203.112 130.557 203.112 124.254Z" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path d="M196.674 128.136L203.112 122.961L225 140.425" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M67.5965 110.21V78.665C67.5965 74.3984 71.0553 70.9397 75.3218 70.9397C79.5884 70.9397 83.0472 74.3984 83.0472 78.665V98.6221H93.3476V89.9479C93.3476 87.1035 95.6534 84.7977 98.4978 84.7977C101.342 84.7977 103.648 87.1035 103.648 89.9479V105.06C103.648 107.193 101.919 108.923 99.7854 108.923H83.0472V147.549C83.0472 148.26 82.4707 148.837 81.7596 148.837H68.8841C68.173 148.837 67.5965 148.26 67.5965 147.549V120.511H52.1459C50.0126 120.511 48.2832 118.781 48.2832 116.648V97.7098C48.2832 94.8654 50.589 92.5596 53.4334 92.5596C56.2778 92.5596 58.5836 94.8654 58.5836 97.7098V110.21H67.5965Z" fill="#C2E8FF"></path>
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M79.1846 124.373H89.485V119.058C89.485 116.569 91.5026 114.552 93.9914 114.552C96.4803 114.552 98.4979 116.569 98.4979 119.058V129.523C98.4979 131.657 96.7685 133.386 94.6352 133.386H79.1846" fill="#C2E8FF"></path>
+                                        <path d="M29.6138 148.837H258.798" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M265.558 148.837H271.708" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M79.8284 124.368H86.2661" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M79.8284 133.381H86.2661" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M83.0472 124.373V108.923H99.7853C101.919 108.923 103.648 107.193 103.648 105.06V89.9479C103.648 87.1035 101.342 84.7977 98.4978 84.7977C95.6534 84.7977 93.3476 87.1035 93.3476 89.9479V98.6221H83.0472V78.665C83.0472 74.3984 79.5884 70.9397 75.3218 70.9397C71.0553 70.9397 67.5965 74.3984 67.5965 78.665V110.21H58.5836V97.7098C58.5836 94.8654 56.2778 92.5596 53.4334 92.5596C50.589 92.5596 48.2832 94.8654 48.2832 97.7098V116.648C48.2832 118.781 50.0126 120.511 52.1459 120.511H67.5965V147.549C67.5965 148.26 68.173 148.837 68.8841 148.837H81.7596C82.4707 148.837 83.0472 148.26 83.0472 147.549V133.386H94.6351C96.7684 133.386 98.4978 131.657 98.4978 129.523V119.058C98.4978 116.569 96.4802 114.552 93.9914 114.552C91.5025 114.552 89.4849 116.569 89.4849 119.058V124.373H83.0472Z" stroke="#8CD3F8" stroke-width="3"></path>
+                                        <path d="M80.4722 71.6514L84.1139 67.9924" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M69.9507 71.6514L66.3089 67.9924" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M75.3218 64.7583V69.9329" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M98.4978 79.623V84.7977" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M102.361 85.2288L106.002 81.5698" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M53.4336 87.385V92.5596" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M57.9399 94.2782L61.5817 90.6191" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M49.3499 94.2782L45.7081 90.6191" stroke="#8CD3F8" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M241.416 110.671V140.425" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round"></path>
+                                        <path d="M240.129 120.511H233.691V108.279" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path d="M242.06 124.373H249.142V113.429" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path d="M234.979 128.236V133.386H240.129" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M230.598 35.1924C220.314 22.9359 201.994 21.3767 189.679 31.7099C177.365 42.043 175.719 60.3555 186.003 72.6119C196.288 84.8684 214.608 86.4275 226.922 76.0944C239.237 65.7613 240.883 47.4488 230.598 35.1924Z" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="67.5 0.5 0.5 9"></path>
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M197.368 35.2102C187.207 41.0768 183.748 54.1088 189.642 64.3181C195.537 74.5274 208.552 78.0479 218.713 72.1814C228.875 66.3149 232.334 53.2828 226.439 43.0735C220.545 32.8642 207.529 29.3437 197.368 35.2102Z" stroke="#C2E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="53.5 5"></path>
+                                        <path d="M207.94 67.8735C215.762 67.8735 222.103 61.4983 222.103 53.6341C222.103 45.77 215.762 39.3948 207.94 39.3948C200.118 39.3948 193.777 45.77 193.777 53.6341C193.777 61.4983 200.118 67.8735 207.94 67.8735Z" fill="#C2E8FF" stroke="#8CD3F8" stroke-width="3"></path>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Empty State Content -->
+                            <div class="empty-content">
+                                <h2 class="empty-title">No automations configured!</h2>
+                                <p class="empty-description">
+                                    Add automations that will trigger from the <strong>Added Date</strong>.
+                                </p>
+                            </div>
+
+                            <!-- CTA -->
+                            <div class="empty-cta">
+                                <button class="cta-button" type="button" onclick={handleAddAutomation}>
+                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M7 1.75V12.25M1.75 7H12.25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                    <span>Add New Automation</span>
+                                </button>
                             </div>
                         </div>
                     </template>
-
-                    <!-- No Automations Message -->
-                    <template if:false={currentAutomations.length}>
-                        <div class="slds-text-align_center slds-p-around_large">
-                            <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
-                            <p class="slds-text-heading_small slds-m-top_medium">
-                                No automations found for this lifecycle stage
-                            </p>
-                            <p class="slds-text-body_small slds-m-top_small">
-                                Create your first automation to get started
-                            </p>
-                        </div>
-                    </template>
-                </div>
+                </template>
             </div>
         </div>
     </div>
@@ -541,7 +555,9 @@
         is-view-mode={isViewMode}
         editing-automation-id={editingAutomationId}
         default-lifecycle-stage={selectedCategory}
-        default-target-object={selectedTargetObject}
+        default-period={selectedPeriod}
+        default-sub-menu={selectedSubMenu}
+        default-communication-type={defaultCommunicationType}
         onclose={handleCloseAddAutomationModal}
         onautomationcreated={handleAutomationCreated}
     ></c-ri-_-add-automation-modal>

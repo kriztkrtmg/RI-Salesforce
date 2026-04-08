@@ -247,6 +247,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 Name,
                 Target_Object__c,
                 Lifecycle_Stage__c,
+                Period__c,
+                Sub_Menu__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
                 Is_Active__c,
