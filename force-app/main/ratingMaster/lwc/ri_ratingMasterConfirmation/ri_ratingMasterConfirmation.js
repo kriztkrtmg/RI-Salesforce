@@ -156,7 +156,7 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
             } else {
                 // Existing session — update carriers and full quote flag in case user changed selection
                 console.log('[Confirmation] Updating existing Quote Request:', quoteRequestId);
-                await updateQuoteRequestCarriers({
+                headers = await updateQuoteRequestCarriers({
                     quoteRequestId: quoteRequestId,
                     carrierCodes: this.carrierCodes,
                     isFullQuote: this.isFullQuote

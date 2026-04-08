@@ -15,20 +15,7 @@ const LOB_MAP = {
     'Flood': 'FLOOD'
 };
 
-// Default nav items per LOB — will be dynamic later
-const NAV_ITEMS_BY_LOB = {
-    AUTO: [
-        { id: 'nav-carriers', label: 'Select Carriers', isActive: true },
-        { id: 'nav-vehicles', label: 'Vehicles', isActive: false },
-        { id: 'nav-drivers', label: 'Drivers', isActive: false },
-        { id: 'nav-additional', label: 'Additional Information', isActive: false }
-    ],
-    HOME: [
-        { id: 'nav-carriers', label: 'Select Carriers', isActive: true },
-        { id: 'nav-property', label: 'Property', isActive: false },
-        { id: 'nav-additional', label: 'Additional Information', isActive: false }
-    ]
-};
+const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
 
 export default class Ri_ratingMasterLandingPage extends LightningElement {
     @api
@@ -89,7 +76,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 progress: 0,
                 isSelected: index === 0,
                 isExpanded: index === 0,
-                navItems: NAV_ITEMS_BY_LOB[p.lob || LOB_MAP[p.policyType]] || []
+                navItems: [{ ...DEFAULT_NAV_ITEM }]
             }));
             this.selectedPolicyId = this.policies[0]?.id;
             console.log('[RatingMaster] Selected policy:', this.selectedPolicyId);
@@ -147,6 +134,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 this.questionHeaders = session.headers || [];
                 this.hasExistingSession = true;
                 this.isFullQuote = session.isFullQuote !== false;
+                this.updateSelectedPolicyNavItems();
 
                 if (session.resumeHeaderIndex >= 0) {
                     // Resume at the question header where user left off
@@ -163,11 +151,37 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 this.quoteRequestId = null;
                 this.questionHeaders = [];
                 this.resumeHeaderIndex = 0;
+                this.updateSelectedPolicyNavItems();
             }
         } catch (e) {
             console.error('[RatingMaster] Session check failed:', e);
             this.hasExistingSession = false;
         }
+    }
+
+    @track activeHeaderIndex = -1;
+
+    updateSelectedPolicyNavItems() {
+        const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
+        if (idx < 0) return;
+        const isOnCarriers = this.currentView === 'carriers';
+        const navItems = [
+            { id: 'nav-carriers', label: 'Select Carriers', isActive: isOnCarriers, isCompleted: !isOnCarriers && this.activeHeaderIndex >= 0 },
+            ...this.questionHeaders.map((h, i) => ({
+                id: 'nav-' + h.apiName,
+                label: h.label,
+                isActive: i === this.activeHeaderIndex,
+                isCompleted: i < this.activeHeaderIndex
+            }))
+        ];
+        this.policies = this.policies.map((p, i) =>
+            i === idx ? { ...p, navItems } : p
+        );
+    }
+
+    handleHeaderChange(event) {
+        this.activeHeaderIndex = event.detail.index;
+        this.updateSelectedPolicyNavItems();
     }
 
     buildPolicyLabel(policy) {
@@ -180,11 +194,13 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.policies.map(p => ({
             ...p,
             accordionClass: 'policy-accordion' + (p.isSelected ? ' selected' : ''),
-            lobDotClass: 'lob-dot lob-' + (p.lob || '').toLowerCase(),
+            lobIconClass: 'lob-icon lob-icon-' + (p.lob || '').toLowerCase(),
             progressLabel: p.progress + '%',
+            progressBadgeClass: 'progress-badge' + (p.isSelected ? ' progress-badge-active' : ' progress-badge-default'),
             displayNavItems: (p.navItems || []).map(n => ({
                 ...n,
-                itemClass: 'nav-item' + (n.isActive ? ' active' : '')
+                itemClass: 'nav-item' + (n.isActive ? ' active' : '') + (n.isCompleted ? ' completed' : ''),
+                dotClass: 'nav-dot'
             }))
         }));
     }
@@ -346,6 +362,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.resumeHeaderIndex = 0;
         this.showConfirmationModal = false;
         this.currentView = 'questions';
+        this.updateSelectedPolicyNavItems();
         console.log('[RatingMaster] Confirmation complete — QR:', this.quoteRequestId, ', headers:', this.questionHeaders.length);
     }
 
@@ -385,6 +402,8 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     handleBackToCarriers() {
         this.currentView = 'carriers';
+        this.activeHeaderIndex = -1;
+        this.updateSelectedPolicyNavItems();
         // Keep session data (quoteRequestId, questionHeaders, hasExistingSession)
         // Reload carriers and pre-select the ones from the existing QR
         this.loadCarrierDataWithSelection();
