@@ -1,0 +1,4560 @@
+openapi: 3.0.3
+
+info:
+  title: Renegade Insurance MCP API
+  version: 4.0.0
+  description: |
+    REST API layer for the Renegade Insurance MCP Server (Phase 1 + 2 + 3).
+
+    Exposes customer lookup, policy search, full customer context, pipeline
+    management, policy actions, communication (SMS), and activity/task management.
+    All endpoints are backed
+    by Salesforce Apex REST resources and consumed by the TypeScript MCP server,
+    the Prixa AI agent, and internal BI tooling.
+
+    **Salesforce object prefixes used throughout:**
+    - `VRNA__` — managed-package fields and objects (Veruna)
+    - `RI_` — Renegade custom fields and classes
+    - Standard Salesforce objects (Account, Task, EmailMessage, Event) use
+      their native field names
+
+    **Response envelope:** Every response — success or error — is wrapped in the
+    common `ApiResponse` schema. The `data` key is present on success and absent
+    on error.
+
+    **Rate limits:** Subject to Salesforce governor limits. Callers should cache
+    pipeline data where possible and avoid polling at intervals shorter than
+    30 seconds.
+  contact:
+    name: Renegade Engineering
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://{instance}.salesforce.com/services/apexrest
+    description: Salesforce Apex REST base URL
+    variables:
+      instance:
+        default: renegade-insurance
+        description: Your Salesforce instance subdomain (e.g. renegade-insurance.my)
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Accounts
+    description: |
+      Account lookup and account-scoped policy retrieval.
+      Apex class: `RI_MCP_AccountAPI` — urlMapping `/api/v2/mcp/accounts/*`
+  - name: Policies
+    description: |
+      Policy detail lookup and policy-centric search.
+      Apex class: `RI_MCP_PolicyAPI` — urlMapping `/api/v2/mcp/policies/*`
+  - name: Context
+    description: |
+      Full customer context assembled from an Account, Policy, or Task ID.
+      Includes account info, all policies, recent call logs, open tasks,
+      recent emails, and recent SMS events (all within the last 7 days where
+      applicable).
+      Apex class: `RI_MCP_ContextAPI` — urlMapping `/api/v2/mcp/context/*`
+  - name: Renewal Pipeline
+    description: |
+      Renewal pipeline data, record counts, and summary counters.
+      Apex class: `RI_MCP_RenewalPipelineAPI` — urlMapping `/api/v2/mcp/pipelines/renewals/*`
+  - name: Policy Pipeline
+    description: |
+      New business / prospective policy pipeline data, record counts, and
+      opportunity summary counters.
+      Apex class: `RI_MCP_PolicyPipelineAPI` — urlMapping `/api/v2/mcp/pipelines/policies/*`
+  - name: Cancellation Pipeline
+    description: |
+      Cancellation pipeline data, record counts, and save-rate summary counters.
+      Apex class: `RI_MCP_CancellationPipelineAPI` — urlMapping `/api/v2/mcp/pipelines/cancellations/*`
+  - name: Policy Actions
+    description: |
+      Write operations on policies: create follow-ups, mark as lost, update
+      follow-up dates, and send portal links to insureds.
+      Apex class: `RI_MCP_PolicyActionAPI` — urlMapping `/api/v2/mcp/policies/actions/*`
+  - name: Communication
+    description: |
+      SMS messaging via Twilio, contact lookup, and SMS template retrieval.
+      Apex class: `RI_MCP_CommunicationAPI` — urlMapping `/api/v2/mcp/communication/*`
+  - name: Activities
+    description: |
+      Activity timeline (tasks, emails, calls, notes, quotes, endorsements),
+      note management, and general-purpose task creation.
+      Apex class: `RI_MCP_ActivityAPI` — urlMapping `/api/v2/mcp/activities/*`
+  - name: Documents
+    description: |
+      Document item management: get items, create requests, update status.
+      Apex class: `RI_MCP_DocumentAPI` — urlMapping `/api/v2/mcp/documents/*`
+  - name: Carriers
+    description: |
+      Carrier library search, carrier appointments lookup, and state picklist.
+      Apex class: `RI_MCP_CarrierAPI` — urlMapping `/api/v2/mcp/carriers/*`
+  - name: Leads
+    description: |
+      Lead bank pipeline data, counts, assignment, and claiming.
+      Apex class: `RI_MCP_LeadAPI` — urlMapping `/api/v2/mcp/leads/*`
+  - name: AI Receptionist
+    description: |
+      Phone-based caller identification for ElevenLabs/Vapi AI receptionist.
+      Progressive lookup by phone, email, policy number, name, DOB, zip, LOB.
+      Returns account, policies, rep details, and pre-computed transfer targets.
+      Apex class: `RI_MCP_ReceptionistAPI` — urlMapping `/api/v2/mcp/receptionist/*`
+  - name: Policy Changes (Prixa)
+    description: |
+      Create and manage policy change/endorsement records (Non-Renewal,
+      Reinstatement, Cancellation). Prixa-specific operations.
+      Apex class: `RI_MCP_PolicyChangeAPI` — urlMapping `/api/v2/mcp/policies/changes/*`
+  - name: Quotes (Prixa)
+    description: |
+      Attach quote records to policies and retrieve existing quotes.
+      Prixa-specific operations.
+      Apex class: `RI_MCP_QuoteAPI` — urlMapping `/api/v2/mcp/policies/quotes/*`
+
+# =============================================================================
+# PATHS
+# =============================================================================
+
+paths:
+
+  # ---------------------------------------------------------------------------
+  # ACCOUNTS
+  # ---------------------------------------------------------------------------
+
+  /api/v2/mcp/accounts/{accountId}:
+    get:
+      tags: [Accounts]
+      operationId: getAccountById
+      summary: Get account details by ID
+      description: |
+        Returns a single Salesforce Account record with all fields queried by
+        `RI_AccountSelector.getAccountsByAccountIds`. Includes related-record
+        lookups for Owner, VRNA__Primary_Producer__r, and VRNA__Account_Manager__r.
+      parameters:
+        - $ref: '#/components/parameters/AccountIdPath'
+      responses:
+        '200':
+          description: Account found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAccount'
+              example:
+                message: Account found.
+                statusCode: 200
+                data:
+                  Id: 0015f00000AbCdEfAA1
+                  Name: Smith, John
+                  VRNA__First_Name__c: John
+                  VRNA__Last_Name__c: Smith
+                  VRNA__Email__c: john.smith@example.com
+                  Phone: "+15551234567"
+                  Agency__c: Main Street Agency
+                  Branch__c: North Branch
+                  BillingStreet: 123 Main St
+                  BillingCity: Tampa
+                  BillingState: FL
+                  BillingPostalCode: "33601"
+                  ShippingStreet: 123 Main St
+                  ShippingCity: Tampa
+                  ShippingState: FL
+                  ShippingPostalCode: "33601"
+                  RecordTypeId: 0125f000000AbCdAA0
+                  Record_Type_Initial__c: PL
+                  Customer_Service_Rep__c: Sarah Johnson
+                  VRNA__Referral_Source__c: Google
+                  VRNA__Total_In_Force_PL_Policies__c: 2
+                  VRNA__Total_In_Force_CL_Policies__c: 0
+                  VRNA__Primary_Producer__r:
+                    Name: Alice Producer
+                    Email: alice@renegade.com
+                    Phone: "+15559876543"
+                  VRNA__Account_Manager__r:
+                    Name: Bob Manager
+                    Email: bob@renegade.com
+                    Phone: "+15555550001"
+                  Owner:
+                    Name: Carol Owner
+                    Email: carol@renegade.com
+                    Phone: "+15555550002"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/accounts/{accountId}/policies:
+    get:
+      tags: [Accounts]
+      operationId: getPoliciesByAccountId
+      summary: Get all policies for an account
+      description: |
+        Returns all `VRNA__Policy__c` records associated with the given Account ID.
+        Uses the full `fieldListForPolicy` field set from `RI_PolicySelector`
+        (approximately 60 fields including related-record lookups for carrier,
+        billing company, producer, account manager, and CSR).
+      parameters:
+        - $ref: '#/components/parameters/AccountIdPath'
+      responses:
+        '200':
+          description: Policies found for the account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyArray'
+              example:
+                message: "Policies found for account ID: 0015f00000AbCdEfAA1"
+                statusCode: 200
+                data:
+                  - Id: a0B5f000003XyZaEAI
+                    Name: POL-0001234
+                    VRNA__Policy_Number__c: POL-0001234
+                    VRNA__Status__c: In Force
+                    VRNA__Policy_Type__c: Personal Auto
+                    VRNA__Effective_Date__c: "2024-01-15"
+                    VRNA__Expiration_Date__c: "2025-01-15"
+                    VRNA__Initial_Premium_Amount__c: 1850.00
+                    VRNA__Account__c: 0015f00000AbCdEfAA1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/accounts/search:
+    post:
+      tags: [Accounts]
+      operationId: searchAccounts
+      summary: Search accounts by phone, email, name+zip, policy number, or VIN
+      description: |
+        Multi-mode search entry point. The `searchType` field determines which
+        search strategy is used; the corresponding field(s) are required.
+
+        | searchType     | Required fields             | Behavior |
+        |----------------|-----------------------------|---------|
+        | `phone`        | `phone`                     | Matches `VRNA__Account__r.Phone` on policies; resolves accounts from matching policies |
+        | `email`        | `email`                     | Matches `VRNA__Email__c` on Account directly |
+        | `name_zip`     | `lastName`, `zipCode`       | Matches first/last name + billing or shipping zip on policies |
+        | `policy_number`| `policyNumber`              | Exact match on `VRNA__Policy_Number__c` |
+        | `vin`          | `vin`                       | Matches `VRNA__Vehicle_VINIdentifier__c` on related vehicles |
+
+        The `data` payload is a `SearchResult` object containing matched accounts
+        and any associated policy details (vehicles + schedules where applicable).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+            examples:
+              byPhone:
+                summary: Search by phone number
+                value:
+                  searchType: phone
+                  phone: "+15551234567"
+              byEmail:
+                summary: Search by email address
+                value:
+                  searchType: email
+                  email: john.smith@example.com
+              byNameZip:
+                summary: Search by last name and zip code
+                value:
+                  searchType: name_zip
+                  firstName: John
+                  lastName: Smith
+                  zipCode: "33601"
+              byPolicyNumber:
+                summary: Search by policy number
+                value:
+                  searchType: policy_number
+                  policyNumber: POL-0001234
+              byVin:
+                summary: Search by VIN
+                value:
+                  searchType: vin
+                  vin: 1HGBH41JXMN109186
+      responses:
+        '200':
+          description: Search completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseSearchResult'
+              example:
+                message: "Search completed for searchType: phone"
+                statusCode: 200
+                data:
+                  searchType: phone
+                  accounts:
+                    - Id: 0015f00000AbCdEfAA1
+                      Name: Smith, John
+                      VRNA__Email__c: john.smith@example.com
+                      Phone: "+15551234567"
+                  policyResults:
+                    policies:
+                      - Id: a0B5f000003XyZaEAI
+                        VRNA__Policy_Number__c: POL-0001234
+                        VRNA__Status__c: In Force
+                    vehicles:
+                      - VRNA__Policy__c: a0B5f000003XyZaEAI
+                        VRNA__Vehicle_VINIdentifier__c: 1HGBH41JXMN109186
+                    schedules: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ---------------------------------------------------------------------------
+  # POLICIES
+  # ---------------------------------------------------------------------------
+
+  /api/v2/mcp/policies/{policyId}:
+    get:
+      tags: [Policies]
+      operationId: getPolicyById
+      summary: Get comprehensive policy details by ID
+      description: |
+        Returns a `PolicyDetailsResponse` containing the policy record plus
+        conditionally populated child collections:
+
+        - `vehicles` — populated when `VRNA__Policy_Type__c = 'Personal Auto'`
+        - `schedules` (additional interests) and `coverages` — populated when
+          schedule records exist for the policy
+        - `policyChanges` — endorsements / change requests (not returned from
+          this endpoint; use `GET /api/v2/mcp/policies/{policyId}` via the
+          policy-by-number path for endorsements)
+
+        The `policy` field is the full `VRNA__Policy__c` record using
+        `fieldListForPolicy` from `RI_PolicySelector`.
+      parameters:
+        - $ref: '#/components/parameters/PolicyIdPath'
+      responses:
+        '200':
+          description: Policy details found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyDetails'
+              example:
+                message: "Policy details found for ID: a0B5f000003XyZaEAI"
+                statusCode: 200
+                data:
+                  policy:
+                    Id: a0B5f000003XyZaEAI
+                    Name: POL-0001234
+                    VRNA__Policy_Number__c: POL-0001234
+                    VRNA__Status__c: In Force
+                    VRNA__Policy_Type__c: Personal Auto
+                    VRNA__Effective_Date__c: "2024-01-15"
+                    VRNA__Expiration_Date__c: "2025-01-15"
+                    VRNA__Initial_Premium_Amount__c: 1850.00
+                    VRNA__Annualized_Premium__c: 1850.00
+                    VRNA__Account__c: 0015f00000AbCdEfAA1
+                  vehicles:
+                    - VRNA__Policy__c: a0B5f000003XyZaEAI
+                      VRNA__Vehicle_VINIdentifier__c: 1HGBH41JXMN109186
+                      VRNA__Vehicle_ModelYear__c: "2021"
+                      VRNA__Vehicle_ManufacturersName__c: Honda
+                      VRNA__Vehicle_ModelName__c: Civic
+                  schedules: []
+                  coverages: []
+                  policyChanges: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/policies/search:
+    post:
+      tags: [Policies]
+      operationId: searchPolicies
+      summary: Search policies by phone, email, name+zip, policy number, or VIN
+      description: |
+        Identical search mechanics to `POST /api/v2/mcp/accounts/search` but
+        returns only the `policyResults` portion of the search result
+        (`PolicyDetailsResponse` with `policies`, `vehicles`, and `schedules`).
+
+        Use this endpoint when you need policy-centric data without the full
+        account context. Use the accounts search endpoint when you need both.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+            examples:
+              byPolicyNumber:
+                summary: Search by policy number
+                value:
+                  searchType: policy_number
+                  policyNumber: POL-0001234
+              byVin:
+                summary: Search by VIN
+                value:
+                  searchType: vin
+                  vin: 1HGBH41JXMN109186
+      responses:
+        '200':
+          description: Policy search completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyDetails'
+              example:
+                message: "Search completed for searchType: policy_number"
+                statusCode: 200
+                data:
+                  policies:
+                    - Id: a0B5f000003XyZaEAI
+                      VRNA__Policy_Number__c: POL-0001234
+                      VRNA__Status__c: In Force
+                  vehicles: []
+                  schedules: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ---------------------------------------------------------------------------
+  # CONTEXT
+  # ---------------------------------------------------------------------------
+
+  /api/v2/mcp/context/{recordId}:
+    get:
+      tags: [Context]
+      operationId: getContextByRecordId
+      summary: Get full customer context for an Account, Policy, or Task record
+      description: |
+        Assembles a comprehensive 360-degree view of a customer. Pass any of:
+
+        - **Account ID** — context is built directly from the account and all
+          its associated policies
+        - **Policy ID** (`VRNA__Policy__c`) — the owning account is resolved
+          automatically; context covers the full account
+        - **Task ID** — the `WhatId` of the task is resolved (must be an Account
+          or Policy); context is then built as above
+
+        **What is included (each key is only present when data exists):**
+
+        | Key | Source | Window |
+        |-----|--------|--------|
+        | `account` | Account (80+ fields) | — |
+        | `policies` | VRNA__Policy__c (all account policies) | — |
+        | `callLogs` | Call_Log__c via Call_Log_Junction__c | Last 7 days, max 50 |
+        | `openTasks` | Task (IsClosed = false) | All open, max 50 |
+        | `emails` | EmailMessage | Last 7 days, max 50 |
+        | `smsEvents` | Event (Type = 'SMS') | Last 7 days, max 50 |
+
+        Keys not present in the response indicate no data was found for that
+        category — they are omitted, not returned as null or empty arrays.
+
+        Returns `404` only when **no** context data was found for any category.
+      parameters:
+        - $ref: '#/components/parameters/RecordIdPath'
+      responses:
+        '200':
+          description: Context data retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseContext'
+              example:
+                message: "Context data retrieved for record ID: 0015f00000AbCdEfAA1"
+                statusCode: 200
+                data:
+                  account:
+                    Id: 0015f00000AbCdEfAA1
+                    Name: Smith, John
+                    VRNA__First_Name__c: John
+                    VRNA__Last_Name__c: Smith
+                    VRNA__Email__c: john.smith@example.com
+                    Phone: "+15551234567"
+                    VRNA__Total_In_Force_PL_Policies__c: 2
+                    Customer_Status__c: Active
+                  policies:
+                    - Id: a0B5f000003XyZaEAI
+                      VRNA__Policy_Number__c: POL-0001234
+                      VRNA__Status__c: In Force
+                      VRNA__Policy_Type__c: Personal Auto
+                      VRNA__Expiration_Date__c: "2025-01-15"
+                  callLogs:
+                    - Id: a1C5f000001CallAAA
+                      Direction__c: Inbound
+                      Media_Type__c: Voice
+                      Summary__c: Customer called to update payment method
+                      Duration_In_Seconds__c: 320
+                      Interaction_Creation_Time__c: "2026-03-20T14:30:00.000Z"
+                  openTasks:
+                    - Id: 00T5f000004TskAAA
+                      Subject: Follow up on renewal quote
+                      ActivityDate: "2026-03-25"
+                      Status: Not Started
+                      Type: Follow Up
+                  emails:
+                    - Id: 02s5f000001EmlAAA
+                      Subject: Your renewal quote is ready
+                      FromAddress: agent@renegade.com
+                      ToAddress: john.smith@example.com
+                      CreatedDate: "2026-03-21T09:00:00.000Z"
+                  smsEvents:
+                    - Id: 00U5f000003SmsAAA
+                      Subject: SMS sent
+                      Description: "Renewal reminder sent to +15551234567"
+                      ActivityDate: "2026-03-22"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ---------------------------------------------------------------------------
+  # RENEWAL PIPELINE
+  # ---------------------------------------------------------------------------
+
+  /api/v2/mcp/pipelines/renewals:
+    post:
+      tags: [Renewal Pipeline]
+      operationId: getRenewalPipelineData
+      summary: Get renewal pipeline policy records
+      description: |
+        Returns paginated `VRNA__Policy__c` records matching the renewal pipeline
+        criteria. The default sort is `VRNA__Expiration_Date__c ASC NULLS LAST`.
+
+        Renewal pipeline records are policies in an active renewal workflow
+        (current policy records approaching expiration, matched to their
+        prospective renewal policy via `VRNA__Superseded_By__c`).
+
+        Supply `limitSize` and `offsetSize` for pagination. The total record count
+        for a given filter set should be retrieved separately via
+        `POST /api/v2/mcp/pipelines/renewals/count`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewalPipelineFilter'
+            examples:
+              paginated:
+                summary: First page, filtered by stage
+                value:
+                  limitSize: 50
+                  offsetSize: 0
+                  quickFilters:
+                    Stage:
+                      - Renewal Prep
+                      - Quoting
+                  sortBy: VRNA__Expiration_Date__c
+                  sortDirection: ASC
+              withDateRange:
+                summary: Expiration date range filter
+                value:
+                  limitSize: 25
+                  offsetSize: 0
+                  expirationDateFromFilter: "2026-04-01"
+                  expirationDateToFilter: "2026-04-30"
+      responses:
+        '200':
+          description: Renewal pipeline records returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyArray'
+              example:
+                message: Success
+                statusCode: 200
+                data:
+                  - Id: a0B5f000003RnwEAI
+                    Name: POL-0001234
+                    VRNA__Status__c: In Force
+                    VRNA__Expiration_Date__c: "2026-04-15"
+                    VRNA__Policy_Type__c: Homeowners
+                    VRNA__Initial_Premium_Amount__c: 2200.00
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/pipelines/renewals/count:
+    post:
+      tags: [Renewal Pipeline]
+      operationId: getRenewalPipelineCount
+      summary: Get count of renewal pipeline records matching filters
+      description: |
+        Returns the total number of `VRNA__Policy__c` records that match the
+        given filter parameters. Use this alongside the data endpoint to drive
+        pagination UI.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewalPipelineFilter'
+            example:
+              quickFilters:
+                Stage:
+                  - Renewal Prep
+      responses:
+        '200':
+          description: Count of matching renewal pipeline records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseInteger'
+              example:
+                message: Success
+                statusCode: 200
+                data: 142
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/pipelines/renewals/counters:
+    post:
+      tags: [Renewal Pipeline]
+      operationId: getRenewalPipelineCounters
+      summary: Get renewal pipeline summary counters
+      description: |
+        Returns aggregate statistics for the renewal pipeline banner/counter bar.
+
+        **Response `data` fields:**
+
+        | Field | Type | Description |
+        |-------|------|-------------|
+        | `savedPercentage` | number | Percentage of policies renewed (1 d.p.) |
+        | `totalPolicies` | integer | Total policies in the pipeline |
+        | `renewedPolicies` | integer | Policies with a renewed superseding policy |
+        | `expiringLobs` | integer | Sum of renewed + pending + lost counts |
+        | `expiringPremium` | number | Total annualized premium of expiring policies |
+        | `needsAttention` | integer | Policies in a pending/needs-attention state |
+        | `renewed` | integer | Renewed policy count (status-mapping based) |
+        | `lost` | integer | Lost/not-renewed policy count |
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewalPipelineFilter'
+            example: {}
+      responses:
+        '200':
+          description: Renewal pipeline counter summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseRenewalCounters'
+              example:
+                message: Success
+                statusCode: 200
+                data:
+                  savedPercentage: 68.4
+                  totalPolicies: 310
+                  renewedPolicies: 212
+                  expiringLobs: 295
+                  expiringPremium: 682400.00
+                  needsAttention: 45
+                  renewed: 212
+                  lost: 38
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ---------------------------------------------------------------------------
+  # POLICY PIPELINE
+  # ---------------------------------------------------------------------------
+
+  /api/v2/mcp/pipelines/policies:
+    post:
+      tags: [Policy Pipeline]
+      operationId: getPolicyPipelineData
+      summary: Get new business policy pipeline records
+      description: |
+        Returns paginated `VRNA__Policy__c` records in the new business /
+        prospective policy pipeline. The default sort is `Tag_Priority__c ASC`.
+
+        These are typically policies with a prospective or quoted status that
+        have not yet been bound.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyPipelineFilter'
+            examples:
+              basic:
+                summary: Basic paginated request
+                value:
+                  limitSize: 50
+                  offsetSize: 0
+                  sortBy: Tag_Priority__c
+                  sortDirection: ASC
+              withFilters:
+                summary: Filter by LOB and status
+                value:
+                  limitSize: 25
+                  offsetSize: 0
+                  lobFilter:
+                    - Personal Auto
+                    - Homeowners
+                  statusFilter:
+                    - Quoted
+                    - Applied
+      responses:
+        '200':
+          description: Policy pipeline records returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyArray'
+              example:
+                message: Success
+                statusCode: 200
+                data:
+                  - Id: a0B5f000003NwBsEAI
+                    Name: PROP-0009876
+                    VRNA__Status__c: Quoted
+                    VRNA__Policy_Type__c: Homeowners
+                    VRNA__Initial_Premium_Amount__c: 1700.00
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/pipelines/policies/count:
+    post:
+      tags: [Policy Pipeline]
+      operationId: getPolicyPipelineCount
+      summary: Get count of policy pipeline records matching filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyPipelineFilter'
+            example:
+              statusFilter:
+                - Quoted
+      responses:
+        '200':
+          description: Count of matching policy pipeline records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseInteger'
+              example:
+                message: Success
+                statusCode: 200
+                data: 87
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/pipelines/policies/counters:
+    post:
+      tags: [Policy Pipeline]
+      operationId: getPolicyPipelineCounters
+      summary: Get policy pipeline opportunity summary counters
+      description: |
+        Returns aggregate opportunity statistics for the policy pipeline header.
+
+        **Response `data` fields:**
+
+        | Field | Type | Description |
+        |-------|------|-------------|
+        | `totalPremium` | number | Total premium of written (New) policies (2 d.p.) |
+        | `totalOpportunities` | integer | Count of opportunity-stage policies |
+        | `totalOpportunitiesExceeded` | boolean | True when Salesforce query limit was hit |
+        | `tagCounts.written` | integer | Count of written (New status) policies |
+        | `tagCounts.writtenExceeded` | boolean | True when written query limit was hit |
+        | `tagCounts.lost` | integer | Count of Not Written (Not Sold) policies |
+        | `tagCounts.lostExceeded` | boolean | True when lost query limit was hit |
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyPipelineFilter'
+            example:
+              statusFilter:
+                - New
+                - Quoted
+                - Not Written (Not Sold)
+      responses:
+        '200':
+          description: Policy pipeline opportunity summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyPipelineCounters'
+              example:
+                message: Success
+                statusCode: 200
+                data:
+                  totalPremium: 325000.00
+                  totalOpportunities: 87
+                  totalOpportunitiesExceeded: false
+                  tagCounts:
+                    written: 34
+                    writtenExceeded: false
+                    lost: 12
+                    lostExceeded: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ---------------------------------------------------------------------------
+  # CANCELLATION PIPELINE
+  # ---------------------------------------------------------------------------
+
+  /api/v2/mcp/pipelines/cancellations:
+    post:
+      tags: [Cancellation Pipeline]
+      operationId: getCancellationPipelineData
+      summary: Get cancellation pipeline policy records
+      description: |
+        Returns paginated `VRNA__Policy__c` records in the cancellation pipeline.
+        The default sort is `VRNA__Cancellation_Date__c ASC`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationPipelineFilter'
+            examples:
+              basic:
+                summary: Basic paginated request
+                value:
+                  limitSize: 50
+                  offsetSize: 0
+                  sortBy: VRNA__Cancellation_Date__c
+                  sortDirection: ASC
+              withDateRange:
+                summary: Cancellation date range filter
+                value:
+                  limitSize: 25
+                  offsetSize: 0
+                  cancellationDateFromFilter: "2026-04-01"
+                  cancellationDateToFilter: "2026-04-30"
+      responses:
+        '200':
+          description: Cancellation pipeline records returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponsePolicyArray'
+              example:
+                message: Success
+                statusCode: 200
+                data:
+                  - Id: a0B5f000003CnlEAI
+                    Name: POL-0007777
+                    VRNA__Status__c: Pending Cancellation
+                    VRNA__Cancellation_Date__c: "2026-04-10"
+                    VRNA__Cancellation_Reason__c: Non-Payment
+                    VRNA__Initial_Premium_Amount__c: 1450.00
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/pipelines/cancellations/count:
+    post:
+      tags: [Cancellation Pipeline]
+      operationId: getCancellationPipelineCount
+      summary: Get count of cancellation pipeline records matching filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationPipelineFilter'
+            example:
+              lobFilter:
+                - Personal Auto
+      responses:
+        '200':
+          description: Count of matching cancellation pipeline records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseInteger'
+              example:
+                message: Success
+                statusCode: 200
+                data: 63
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/mcp/pipelines/cancellations/counters:
+    post:
+      tags: [Cancellation Pipeline]
+      operationId: getCancellationPipelineCounters
+      summary: Get cancellation pipeline summary counters
+      description: |
+        Returns aggregate premium and count statistics for the cancellation
+        pipeline banner.
+
+        **Response `data` fields:**
+
+        | Field | Type | Description |
+        |-------|------|-------------|
+        | `pendingCancellationPolicyCount` | integer | Policies pending cancellation |
+        | `pendingCancellationPremiumTotal` | number | Premium at risk from pending cancellations |
+        | `flatCancelledPolicyCount` | integer | Flat-cancelled policies |
+        | `flatCancelledPremiumTotal` | number | Premium of flat-cancelled policies |
+        | `cancelledPolicyCount` | integer | Fully cancelled policies |
+        | `cancelledPremiumTotal` | number | Premium of cancelled policies |
+        | `totalPremium` | number | Sum of all premium categories above |
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationPipelineFilter'
+            example: {}
+      responses:
+        '200':
+          description: Cancellation pipeline counter summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseCancellationCounters'
+              example:
+                message: Success
+                statusCode: 200
+                data:
+                  pendingCancellationPolicyCount: 41
+                  pendingCancellationPremiumTotal: 68200.00
+                  flatCancelledPolicyCount: 8
+                  flatCancelledPremiumTotal: 12400.00
+                  cancelledPolicyCount: 14
+                  cancelledPremiumTotal: 21800.00
+                  totalPremium: 102400.00
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ===========================================================================
+  # PHASE 2 — Policy Actions
+  # ===========================================================================
+
+  /api/v2/mcp/policies/actions/follow-up:
+    post:
+      operationId: createFollowUp
+      summary: Create follow-up tasks for policies
+      tags: [Policy Actions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowUpTaskRequest'
+            example:
+              policyIds: ["a0Bxx0000001234AAA"]
+              followUpDate: "2026-04-15"
+              priority: Normal
+              subject: Call
+              description: Follow up on renewal options
+      responses:
+        '200':
+          description: Follow-up tasks created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                message: Follow-up tasks created successfully.
+                statusCode: 200
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/actions/mark-lost:
+    post:
+      operationId: markPoliciesAsLost
+      summary: Mark policies as lost with reason
+      tags: [Policy Actions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/MarkAsLostRequest'
+            example:
+              - policyId: "a0Bxx0000001234AAA"
+                lostReason: Price
+                detailedLostReason: Found cheaper with competitor
+                pipelineType: policy
+      responses:
+        '200':
+          description: Policies marked as lost
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                message: Policies marked as lost successfully.
+                statusCode: 200
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/actions/update-follow-up:
+    post:
+      operationId: updateFollowUp
+      summary: Update follow-up date and reason on policies
+      tags: [Policy Actions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/UpdateFollowUpRequest'
+            example:
+              - policyId: "a0Bxx0000001234AAA"
+                newFollowUpDate: "2026-04-20"
+                newFollowUpReason: Pending docs
+                newFollowUpNote: Need to collect signed application
+                currentFollowUpNote: Previous note text
+      responses:
+        '200':
+          description: Follow-up records updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                message: Follow-up records updated successfully.
+                statusCode: 200
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/actions/send-portal-links:
+    post:
+      operationId: sendPortalLinks
+      summary: Send portal link emails to insured contacts
+      tags: [Policy Actions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+              description: Array of policy IDs
+            example: ["a0Bxx0000001234AAA", "a0Bxx0000005678AAA"]
+      responses:
+        '200':
+          description: Portal links sent
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/BulkActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ===========================================================================
+  # PHASE 2 — Communication
+  # ===========================================================================
+
+  /api/v2/mcp/communication/messages/{recordId}:
+    get:
+      operationId: getRecentMessages
+      summary: Get recent SMS messages for a record
+      tags: [Communication]
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Salesforce Policy or Account ID
+      responses:
+        '200':
+          description: List of recent SMS Event records
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SMSEvent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/communication/contacts/{recordId}:
+    get:
+      operationId: getContactsForMessaging
+      summary: Get contacts with phone numbers for a record
+      tags: [Communication]
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Salesforce Policy, Account, or Contact ID
+      responses:
+        '200':
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ContactSummary'
+
+  /api/v2/mcp/communication/templates:
+    get:
+      operationId: getSMSTemplates
+      summary: Get available SMS templates
+      tags: [Communication]
+      responses:
+        '200':
+          description: List of active SMS templates
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SMSTemplate'
+
+  /api/v2/mcp/communication/sms:
+    post:
+      operationId: sendSMS
+      summary: Send SMS via Twilio
+      tags: [Communication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SMSRequest'
+            example:
+              toNumber: "5551234567"
+              messageBody: Your policy is due for renewal. Please contact us.
+              recordId: "a0Bxx0000001234AAA"
+      responses:
+        '200':
+          description: SMS sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                message: SMS sent successfully.
+                statusCode: 200
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ===========================================================================
+  # PHASE 2 — Activities
+  # ===========================================================================
+
+  /api/v2/mcp/activities/timeline/{recordId}:
+    get:
+      operationId: getActivityTimeline
+      summary: Get full activity timeline for a record
+      description: |
+        Returns a combined list of Tasks, Events, Emails, Notes, Quotes, and
+        Endorsements for the given Account or Policy ID. Automatically resolves
+        related records.
+      tags: [Activities]
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Salesforce Account or Policy ID
+      responses:
+        '200':
+          description: Activity timeline
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ActivityWrapper'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/mcp/activities/timeline/{policyId}/prior:
+    get:
+      operationId: getPriorPolicyActivities
+      summary: Get activity timeline from prior policy terms
+      tags: [Activities]
+      parameters:
+        - name: policyId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Salesforce Policy ID
+      responses:
+        '200':
+          description: Prior policy activities
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ActivityWrapper'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/mcp/activities/notes/{recordId}:
+    get:
+      operationId: getNotes
+      summary: Get all notes for a record
+      tags: [Activities]
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Salesforce Policy or Account ID
+      responses:
+        '200':
+          description: Notes list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Note'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/mcp/activities/tasks:
+    post:
+      operationId: createTask
+      summary: Create a new task
+      tags: [Activities]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskRequest'
+            example:
+              whatId: "a0Bxx0000001234AAA"
+              subject: Follow up call
+              description: Call insured about renewal options
+              activityDate: "2026-04-01"
+              priority: Normal
+              type: Call
+      responses:
+        '200':
+          description: Task created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TaskResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/activities/notes:
+    post:
+      operationId: createNote
+      summary: Create a new note
+      tags: [Activities]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+            example:
+              parentId: "a0Bxx0000001234AAA"
+              title: Renewal discussion
+              content: Customer wants to review options before renewal
+              priority: Normal
+              isHighlight: false
+      responses:
+        '200':
+          description: Note created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ===========================================================================
+  # PHASE 3 — Documents
+  # ===========================================================================
+
+  /api/v2/mcp/documents/items/{parentId}:
+    get:
+      operationId: getDocumentItems
+      summary: Get document items for a record
+      tags: [Documents]
+      parameters:
+        - name: parentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Policy, Account, or Submission ID
+        - name: parentType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Policy, Account, Submission]
+            default: Policy
+      responses:
+        '200':
+          description: List of document items
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/DocumentItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/documents/request:
+    post:
+      operationId: createDocumentRequest
+      summary: Create document requests for a customer
+      tags: [Documents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequestBody'
+            example:
+              parentId: "a0Bxx0000001234AAA"
+              parentType: Policy
+              documentTypes:
+                DL: Driver License
+                VR: Vehicle Registration
+              otherDocuments: Proof of address
+      responses:
+        '201':
+          description: Documents created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/DocumentItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/documents/update-status:
+    post:
+      operationId: updateDocumentStatus
+      summary: Update document item status
+      tags: [Documents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDocumentStatusBody'
+            example:
+              itemId: "a1Bxx0000001234AAA"
+              action: mark_cancelled
+              reason: Customer no longer needs this document
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ===========================================================================
+  # PHASE 3 — Carriers
+  # ===========================================================================
+
+  /api/v2/mcp/carriers/library:
+    get:
+      operationId: getCarrierLibrary
+      summary: Search carrier library by state, LOB, name, and rater availability
+      tags: [Carriers]
+      parameters:
+        - name: states
+          in: query
+          schema:
+            type: string
+          description: Comma-separated state codes (e.g., "TX,FL")
+        - name: lobs
+          in: query
+          schema:
+            type: string
+          description: Comma-separated LOBs (e.g., "HOME,AUTOP")
+        - name: carrierName
+          in: query
+          schema:
+            type: string
+          description: Carrier name search term
+        - name: raterAvailabilities
+          in: query
+          schema:
+            type: string
+          description: Comma-separated rater availability values
+      responses:
+        '200':
+          description: Carrier library results
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CarrierLibraryEntry'
+
+  /api/v2/mcp/carriers/appointments:
+    get:
+      operationId: getCarrierAppointments
+      summary: Search carrier appointments
+      tags: [Carriers]
+      parameters:
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: carrier
+          in: query
+          schema:
+            type: string
+        - name: carrierCode
+          in: query
+          schema:
+            type: string
+        - name: agent
+          in: query
+          schema:
+            type: string
+        - name: agentRole
+          in: query
+          schema:
+            type: string
+          description: "Producer or Account Manager"
+      responses:
+        '200':
+          description: Appointment list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Appointment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/carriers/appointments/states:
+    get:
+      operationId: getAppointmentStates
+      summary: Get available state picklist values for appointments
+      tags: [Carriers]
+      responses:
+        '200':
+          description: State list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: string
+
+  # ===========================================================================
+  # PHASE 3 — Leads
+  # ===========================================================================
+
+  /api/v2/mcp/leads/pipeline:
+    post:
+      operationId: getLeadPipeline
+      summary: Get lead bank pipeline data with filters
+      tags: [Leads]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadPipelineRequest'
+      responses:
+        '200':
+          description: Lead pipeline data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/leads/pipeline/count:
+    post:
+      operationId: getLeadPipelineCount
+      summary: Get count of lead pipeline records
+      tags: [Leads]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadPipelineRequest'
+      responses:
+        '200':
+          description: Count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: integer
+
+  /api/v2/mcp/leads/assign:
+    post:
+      operationId: assignLead
+      summary: Assign a lead to a user
+      tags: [Leads]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignLeadRequest'
+            example:
+              policyId: "a0Bxx0000001234AAA"
+              assignedToUserId: "005xx0000001234AAA"
+              assignWindowDate: "2026-04-01"
+              assignType: assign
+      responses:
+        '200':
+          description: Lead assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/leads/claim:
+    post:
+      operationId: claimLead
+      summary: Claim an assigned lead
+      tags: [Leads]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [leadId]
+              properties:
+                leadId:
+                  type: string
+            example:
+              leadId: "a0Cxx0000001234AAA"
+      responses:
+        '200':
+          description: Lead claimed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          success:
+                            type: boolean
+                          message:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ===========================================================================
+  # PHASE 3 — AI Receptionist
+  # ===========================================================================
+
+  /api/v2/mcp/receptionist/lookup:
+    post:
+      operationId: receptionistLookup
+      summary: AI Receptionist caller lookup
+      description: |
+        Identifies an inbound caller from phone number and optional progressive
+        parameters. Returns account info, all policies with rep details (AM, CSR,
+        Producer — including phone, email, 8x8 Agent ID), and pre-computed
+        transfer targets based on call purpose.
+
+        **Progressive narrowing:** Start with just `phone` (caller ID). If multiple
+        matches, the AI can ask for name, DOB, policy number, etc. to narrow down.
+      tags: [AI Receptionist]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceptionistLookupRequest'
+            examples:
+              phoneOnly:
+                summary: Caller ID only
+                value:
+                  phone: "5551234567"
+              withName:
+                summary: Phone + name disambiguation
+                value:
+                  phone: "5551234567"
+                  firstName: John
+                  lastName: Smith
+                  callPurpose: service
+              directHit:
+                summary: Policy number direct hit
+                value:
+                  phone: "5551234567"
+                  policyNumber: "POL-12345"
+                  callPurpose: billing
+      responses:
+        '200':
+          description: Lookup result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ReceptionistLookupResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ===========================================================================
+  # PRIXA — Policy Changes
+  # ===========================================================================
+
+  /api/v2/mcp/policies/changes:
+    post:
+      operationId: createPolicyChange
+      summary: Create a policy change record (Non-Renewal, Cancellation, etc.)
+      tags: [Policy Changes (Prixa)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePolicyChangeRequest'
+            example:
+              policyId: "a0BOv00000Pl1234"
+              type: Non-Renewal
+              effectiveDate: "2026-07-01"
+              reason: "Underwriting Reasons"
+              detailedReason: "Failed Inspection"
+              cancellationMethod: "Carrier Initiated"
+              premiumAmount: 2847.00
+              notes: "Carrier non-renewed due to roof age exceeding 20 years"
+      responses:
+        '201':
+          description: Policy change created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PolicyChangeResult'
+              example:
+                message: "Policy change created successfully."
+                statusCode: 201
+                data:
+                  id: "a1EOv00000Ec9999"
+                  policyId: "a0BOv00000Pl1234"
+                  type: "Non-Renewal"
+                  status: "Started"
+                  effectiveDate: "2026-07-01"
+                  reason: "Underwriting Reasons"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/changes/update-status:
+    post:
+      operationId: updatePolicyChangeStatus
+      summary: Update status on a policy change record
+      tags: [Policy Changes (Prixa)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePolicyChangeRequest'
+            example:
+              policyChangeId: "a1EOv00000Ec9999"
+              status: "Finished"
+              notes: "Customer accepted new carrier quote. Policy reinstated with Travelers."
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PolicyChangeResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/changes/reinstatement:
+    post:
+      operationId: createReinstatement
+      summary: Create a reinstatement policy change record
+      tags: [Policy Changes (Prixa)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePolicyChangeRequest'
+            example:
+              policyId: "a0BOv00000Pl1234"
+              type: Reinstatement
+              effectiveDate: "2026-07-01"
+              notes: "Payment received. Reinstating policy with no lapse."
+      responses:
+        '201':
+          description: Reinstatement created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PolicyChangeResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/changes/check-duplicate/{policyId}:
+    get:
+      operationId: checkDuplicateNonRenewal
+      summary: Check if a Non-Renewal policy change already exists
+      tags: [Policy Changes (Prixa)]
+      parameters:
+        - name: policyId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: VRNA__Policy__c ID
+      responses:
+        '200':
+          description: Duplicate check result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          exists:
+                            type: boolean
+              example:
+                message: "Duplicate check completed."
+                statusCode: 200
+                data:
+                  exists: false
+
+  # ===========================================================================
+  # PRIXA — Quotes
+  # ===========================================================================
+
+  /api/v2/mcp/policies/quotes:
+    post:
+      operationId: addQuotesToPolicy
+      summary: Attach quote records to a policy
+      tags: [Quotes (Prixa)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AddQuoteRequest'
+            example:
+              - policyId: "a0BOv00000Pl1234"
+                carrierCode: "TRV001"
+                carrierName: "Travelers"
+                expectedPremium: 2650.00
+                policyTerm: "12 Months"
+                status: "Needs Review"
+                coverageSummary: "HO-3 policy, $350K dwelling, $100K personal property, $300K liability"
+                transactionId: "TXN-2026-001"
+              - policyId: "a0BOv00000Pl1234"
+                carrierCode: "PRG001"
+                carrierName: "Progressive Insurance"
+                expectedPremium: 2920.00
+                policyTerm: "12 Months"
+                status: "Draft"
+                coverageSummary: "HO-3 policy, $350K dwelling, $100K personal property, $300K liability"
+      responses:
+        '201':
+          description: Quotes created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/QuoteRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/mcp/policies/quotes/{policyId}:
+    get:
+      operationId: getQuotesForPolicy
+      summary: Get all quotes for a policy
+      tags: [Quotes (Prixa)]
+      parameters:
+        - name: policyId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: VRNA__Policy__c ID
+      responses:
+        '200':
+          description: Quote list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/QuoteRecord'
+              example:
+                message: "Success"
+                statusCode: 200
+                data:
+                  - Id: "a5BOv00000Qt1234"
+                    Policy__c: "a0BOv00000Pl1234"
+                    Carrier_Code__c: "TRV001"
+                    Quoting_with__c: "Travelers"
+                    Expected_Premium__c: 2650.00
+                    Policy_Term__c: "12 Months"
+                    Status__c: "Needs Review"
+                    Quote_Number__c: "0000000042"
+
+# =============================================================================
+# COMPONENTS
+# =============================================================================
+
+components:
+
+  # ---------------------------------------------------------------------------
+  # SECURITY SCHEMES
+  # ---------------------------------------------------------------------------
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Salesforce OAuth 2.0 Connected App access token. Obtain via the
+        `client_credentials` flow using your Connected App's Consumer Key and
+        Consumer Secret.
+
+        ```
+        POST https://{instance}.salesforce.com/services/oauth2/token
+        Content-Type: application/x-www-form-urlencoded
+
+        grant_type=client_credentials
+        &client_id={consumer_key}
+        &client_secret={consumer_secret}
+        ```
+
+        Include the returned `access_token` as:
+        `Authorization: Bearer {access_token}`
+
+  # ---------------------------------------------------------------------------
+  # PARAMETERS
+  # ---------------------------------------------------------------------------
+
+  parameters:
+    AccountIdPath:
+      name: accountId
+      in: path
+      required: true
+      description: Salesforce Account record ID (15 or 18-character Salesforce ID)
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9]{15,18}$'
+      example: 0015f00000AbCdEfAA1
+
+    PolicyIdPath:
+      name: policyId
+      in: path
+      required: true
+      description: Salesforce VRNA__Policy__c record ID (15 or 18-character Salesforce ID)
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9]{15,18}$'
+      example: a0B5f000003XyZaEAI
+
+    RecordIdPath:
+      name: recordId
+      in: path
+      required: true
+      description: |
+        Salesforce record ID. Must be one of:
+        - Account ID
+        - VRNA__Policy__c ID
+        - Task ID (resolved to its WhatId, which must be an Account or Policy)
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9]{15,18}$'
+      example: 0015f00000AbCdEfAA1
+
+  # ---------------------------------------------------------------------------
+  # SCHEMAS
+  # ---------------------------------------------------------------------------
+
+  schemas:
+
+    # ---- Common envelope -------------------------------------------------------
+
+    ApiResponse:
+      type: object
+      description: |
+        Common response envelope wrapping all API responses. The `data` property
+        is present on success (status 200) and absent on error responses.
+      required:
+        - message
+        - statusCode
+      properties:
+        message:
+          type: string
+          description: Human-readable status message or error description
+          example: Success
+        statusCode:
+          type: integer
+          description: HTTP-equivalent status code mirroring the HTTP response status
+          example: 200
+        data:
+          description: Response payload. Type varies by endpoint (see individual endpoint schemas).
+
+    SuccessResponse:
+      type: object
+      description: Success response envelope. Same structure as ApiResponse.
+      required:
+        - message
+        - statusCode
+      properties:
+        message:
+          type: string
+          example: Success
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          description: Response payload (type varies by endpoint)
+
+    ErrorResponse:
+      type: object
+      description: Response envelope returned on error. No `data` key is present.
+      required:
+        - message
+        - statusCode
+      properties:
+        message:
+          type: string
+          description: Description of the error
+          example: Account ID is required.
+        statusCode:
+          type: integer
+          description: HTTP-equivalent error code
+          example: 400
+
+    # ---- Typed response wrappers -----------------------------------------------
+
+    ApiResponseAccount:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Account'
+
+    ApiResponsePolicyArray:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Policy'
+
+    ApiResponsePolicyDetails:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PolicyDetailsResponse'
+
+    ApiResponseSearchResult:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/SearchResult'
+
+    ApiResponseContext:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/ContextResponse'
+
+    ApiResponseInteger:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: integer
+              description: Count of records matching the filter criteria
+              example: 142
+
+    ApiResponseRenewalCounters:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/RenewalCounters'
+
+    ApiResponsePolicyPipelineCounters:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PolicyPipelineCounters'
+
+    ApiResponseCancellationCounters:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/CancellationCounters'
+
+    # ---- Domain objects --------------------------------------------------------
+
+    Account:
+      type: object
+      description: |
+        Salesforce Account record as returned by `RI_AccountSelector.getAccountsByAccountIds`.
+        All fields from `fieldList` are included. Related-record lookups are
+        returned as nested objects.
+      properties:
+        Id:
+          type: string
+          description: Salesforce Account ID
+          example: 0015f00000AbCdEfAA1
+        Name:
+          type: string
+          description: Full display name (Veruna-formatted)
+          example: Smith, John
+        VRNA__First_Name__c:
+          type: string
+          example: John
+        VRNA__Last_Name__c:
+          type: string
+          example: Smith
+        VRNA__Email__c:
+          type: string
+          format: email
+          example: john.smith@example.com
+        VRNA__Birthdate__c:
+          type: string
+          format: date
+          example: "1980-06-15"
+        Phone:
+          type: string
+          example: "+15551234567"
+        OwnerId:
+          type: string
+          description: Salesforce User ID of the record owner
+          example: 0055f000003UzAbAAK
+        RecordTypeId:
+          type: string
+          example: 0125f000000AbCdAA0
+        Record_Type_Initial__c:
+          type: string
+          description: Short code for the record type (e.g. PL, CL, EB)
+          example: PL
+        Agency__c:
+          type: string
+          example: Main Street Agency
+        Branch__c:
+          type: string
+          example: North Branch
+        BillingStreet:
+          type: string
+          example: 123 Main St
+        BillingCity:
+          type: string
+          example: Tampa
+        BillingState:
+          type: string
+          example: FL
+        BillingPostalCode:
+          type: string
+          example: "33601"
+        ShippingStreet:
+          type: string
+          example: 123 Main St
+        ShippingCity:
+          type: string
+          example: Tampa
+        ShippingState:
+          type: string
+          example: FL
+        ShippingStateCode:
+          type: string
+          example: FL
+        ShippingPostalCode:
+          type: string
+          example: "33601"
+        ShippingCountry:
+          type: string
+          example: US
+        ShippingCountryCode:
+          type: string
+          example: US
+        Customer_Service_Rep__c:
+          type: string
+          description: Name of the assigned Customer Service Representative
+          example: Sarah Johnson
+        VRNA__Primary_Producer__c:
+          type: string
+          description: Salesforce User ID of the primary producer
+          example: 0055f000003PrdAAA
+        VRNA__Account_Manager__c:
+          type: string
+          description: Salesforce User ID of the account manager
+          example: 0055f000003MgrAAA
+        VRNA__Total_In_Force_PL_Policies__c:
+          type: number
+          description: Count of in-force personal lines policies
+          example: 2
+        VRNA__Total_In_Force_CL_Policies__c:
+          type: number
+          description: Count of in-force commercial lines policies
+          example: 0
+        VRNA__Referral_Source__c:
+          type: string
+          example: Google
+        VRAS__Payment_Preference__c:
+          type: string
+          example: Monthly
+        VRNA__Primary_Producer__r:
+          $ref: '#/components/schemas/UserRef'
+        VRNA__Account_Manager__r:
+          $ref: '#/components/schemas/UserRef'
+        Owner:
+          $ref: '#/components/schemas/UserRef'
+
+    AccountContext:
+      type: object
+      description: |
+        Extended Account record returned by the Context API.
+        Uses the comprehensive field set from `RI_ContextBuilder.getAccountData`
+        (80+ fields including all VRNA__ custom fields and standard account fields).
+      properties:
+        Id:
+          type: string
+          example: 0015f00000AbCdEfAA1
+        Name:
+          type: string
+          example: Smith, John
+        Type:
+          type: string
+          example: Personal
+        VRNA__First_Name__c:
+          type: string
+          example: John
+        VRNA__Last_Name__c:
+          type: string
+          example: Smith
+        VRNA__Email__c:
+          type: string
+          format: email
+          example: john.smith@example.com
+        VRNA__Middle_Name__c:
+          type: string
+          example: A
+        VRNA__Prefix__c:
+          type: string
+          example: Mr
+        VRNA__Birthdate__c:
+          type: string
+          format: date
+          example: "1980-06-15"
+        VRNA__Gender__c:
+          type: string
+          example: Male
+        VRNA__Cell_Phone__c:
+          type: string
+          example: "+15559998888"
+        Phone:
+          type: string
+          example: "+15551234567"
+        BillingStreet:
+          type: string
+          example: 123 Main St
+        BillingCity:
+          type: string
+          example: Tampa
+        BillingState:
+          type: string
+          example: FL
+        BillingPostalCode:
+          type: string
+          example: "33601"
+        BillingCountry:
+          type: string
+          example: US
+        Agency__c:
+          type: string
+          example: Main Street Agency
+        Branch__c:
+          type: string
+          example: North Branch
+        Customer_Status__c:
+          type: string
+          example: Active
+        VRNA__Total_In_Force_PL_Policies__c:
+          type: number
+          example: 2
+        VRNA__Total_In_Force_CL_Policies__c:
+          type: number
+          example: 0
+        VRNA__Total_Policies__c:
+          type: number
+          example: 3
+        VRNA__Total_Cancelled_Non_Renewed_Policies__c:
+          type: number
+          example: 1
+        VRNA__Next_Renewal_Date__c:
+          type: string
+          format: date
+          example: "2026-06-15"
+        VRNA__Referral_Source__c:
+          type: string
+          example: Google
+        VRNA__House_Account__c:
+          type: boolean
+          example: false
+        VRNA__Pop_up_Alert__c:
+          type: string
+          example: Preferred customer — offer loyalty discount
+        VRNA__Notes__c:
+          type: string
+          example: Customer prefers email communication
+        Language_Preference__c:
+          type: string
+          example: English
+        Automated_Insured_Communication__c:
+          type: boolean
+          example: true
+        Partner__r:
+          type: object
+          description: Related referral partner Account
+          properties:
+            Name:
+              type: string
+              example: ABC Realty Group
+
+    Policy:
+      type: object
+      description: |
+        `VRNA__Policy__c` record as returned by the policy field set in
+        `RI_PolicySelector.fieldListForPolicy`. All monetary fields are in USD.
+        Date fields use `YYYY-MM-DD` format. Related-record lookups are nested objects.
+      properties:
+        Id:
+          type: string
+          description: Salesforce VRNA__Policy__c record ID
+          example: a0B5f000003XyZaEAI
+        Name:
+          type: string
+          description: Policy display name / identifier
+          example: POL-0001234
+        VRNA__Policy_Number__c:
+          type: string
+          description: Carrier-assigned policy number
+          example: POL-0001234
+        VRNA__Account__c:
+          type: string
+          description: Parent Account record ID
+          example: 0015f00000AbCdEfAA1
+        VRNA__Status__c:
+          type: string
+          description: Current policy status
+          example: In Force
+          enum:
+            - In Force
+            - Pending Cancellation
+            - Cancelled
+            - Flat Cancelled
+            - Expired
+            - Quoted
+            - Applied
+            - New
+            - Not Written (Not Sold)
+        VRNA__Policy_Type__c:
+          type: string
+          description: Line of business / policy type
+          example: Personal Auto
+          enum:
+            - Personal Auto
+            - Homeowners
+            - Renters
+            - Umbrella
+            - Commercial Auto
+            - General Liability
+            - Workers Compensation
+            - BOP
+        VRNA__Effective_Date__c:
+          type: string
+          format: date
+          example: "2024-01-15"
+        VRNA__Expiration_Date__c:
+          type: string
+          format: date
+          example: "2025-01-15"
+        VRNA__Cancellation_Date__c:
+          type: string
+          format: date
+          example: "2025-03-01"
+        VRNA__Cancellation_Reason__c:
+          type: string
+          example: Non-Payment
+        VRNA__Initial_Premium_Amount__c:
+          type: number
+          format: float
+          description: Initial written premium amount in USD
+          example: 1850.00
+        VRNA__Annualized_Premium__c:
+          type: number
+          format: float
+          description: Annualized premium amount in USD
+          example: 1850.00
+        VRNA__Target_Premium__c:
+          type: number
+          format: float
+          example: 1900.00
+        VRNA__Billing_Frequency__c:
+          type: string
+          example: Monthly
+        VRNA__Billing_Type__c:
+          type: string
+          example: Agency Bill
+        VRNA__Department__c:
+          type: string
+          example: Personal Lines
+        VRNA__Agency_Code__c:
+          type: string
+          example: AGC-001
+        VRNA__House__c:
+          type: boolean
+          description: True if this is a house/direct-bill policy
+          example: false
+        CCV_Policy__c:
+          type: string
+          description: Cross-carrier verification policy reference
+          example: CCV-123456
+        Date_Bound__c:
+          type: string
+          format: date
+          example: "2024-01-10"
+        Pay_Mode__c:
+          type: string
+          example: EFT
+        Payment_Type__c:
+          type: string
+          example: Auto Pay
+        Policy_Term__c:
+          type: string
+          example: "12"
+        RecordType:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Personal Lines Policy
+            DeveloperName:
+              type: string
+              example: Personal_Lines_Policy
+        VRNA__Issuing_Carrier__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: State Farm
+        VRNA__Billing_Company__r:
+          $ref: '#/components/schemas/BillingCompanyRef'
+        VRNA__Primary_Producer__r:
+          $ref: '#/components/schemas/UserRef'
+        VRNA__Account_Manager__r:
+          $ref: '#/components/schemas/UserRef'
+        Customer_Service_Representative__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Sarah Johnson
+            IsActive:
+              type: boolean
+              example: true
+        Owner:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Alice Producer
+        VRNA__Account__r:
+          type: object
+          description: Parent account lookup fields
+          properties:
+            VRNA__First_Name__c:
+              type: string
+              example: John
+            VRNA__Last_Name__c:
+              type: string
+              example: Smith
+            BillingStreet:
+              type: string
+              example: 123 Main St
+            BillingCity:
+              type: string
+              example: Tampa
+            BillingState:
+              type: string
+              example: FL
+            BillingPostalCode:
+              type: string
+              example: "33601"
+        VRNA__Superseded_By__c:
+          type: string
+          description: Record ID of the renewal policy that supersedes this one
+          example: a0B5f000003RnwEAI
+        VRNA__Prior_Expired_Policy__c:
+          type: string
+          description: Record ID of the prior expired policy
+          example: a0B5f000003PrvEAI
+        Renewal_Summary__c:
+          type: string
+          description: AI-generated renewal summary text
+        Comparison_Summary__c:
+          type: string
+          description: AI-generated comparison summary text
+        Policy_Summary__c:
+          type: string
+          description: AI-generated policy summary text
+        VRNA__Address_1__c:
+          type: string
+          example: 456 Oak Ave
+        VRNA__Address_2__c:
+          type: string
+          example: Apt 2B
+        VRNA__City__c:
+          type: string
+          example: Tampa
+        VRNA__State_txt__c:
+          type: string
+          example: FL
+        VRNA__Postal_Code__c:
+          type: string
+          example: "33601"
+
+    PolicyContextEntry:
+      type: object
+      description: |
+        Extended `VRNA__Policy__c` record returned in the Context API response.
+        Uses the comprehensive field set from `RI_ContextBuilder.getPolicyData`.
+      properties:
+        Id:
+          type: string
+          example: a0B5f000003XyZaEAI
+        VRNA__Policy_Number__c:
+          type: string
+          example: POL-0001234
+        VRNA__Status__c:
+          type: string
+          example: In Force
+        VRNA__Policy_Type__c:
+          type: string
+          example: Personal Auto
+        VRNA__Effective_Date__c:
+          type: string
+          format: date
+          example: "2024-01-15"
+        VRNA__Expiration_Date__c:
+          type: string
+          format: date
+          example: "2025-01-15"
+        VRNA__Cancellation_Date__c:
+          type: string
+          format: date
+          example: "2025-03-01"
+        VRNA__Cancellation_Reason__c:
+          type: string
+          example: Non-Payment
+        VRNA__Initial_Premium_Amount__c:
+          type: number
+          example: 1850.00
+        VRNA__Target_Premium__c:
+          type: number
+          example: 1900.00
+        VRNA__Billing_Frequency__c:
+          type: string
+          example: Monthly
+        VRNA__Billing_Type__c:
+          type: string
+          example: Agency Bill
+        VRNA__Department__c:
+          type: string
+          example: Personal Lines
+        VRNA__House__c:
+          type: boolean
+          example: false
+        VRNA__Agency_Business_Type__c:
+          type: string
+          example: New Business
+        VRNA__Carrier_Business_Type__c:
+          type: string
+          example: New Business
+        VRNA__Coverage_Type__c:
+          type: string
+          example: Full Coverage
+        VRNA__Pop_up_Alert__c:
+          type: string
+          example: Payment issue on file
+        Policy_Notes__c:
+          type: string
+          example: Customer requested paper documents
+        Risk_Category__c:
+          type: string
+          example: Medium
+        Lost_Reason__c:
+          type: string
+          example: Price — went to competitor
+        VRNA__Account_Manager__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Bob Manager
+        VRNA__Primary_Producer__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Alice Producer
+        VRNA__Billing_Company__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Travelers Insurance
+        VRNA__Issuing_Carrier__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Travelers Insurance
+        Customer_Service_Representative__r:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Sarah Johnson
+
+    PolicyDetailsResponse:
+      type: object
+      description: |
+        Apex class `RI_PolicyDetailsResponse`. Returned by the Policy detail
+        and policy search endpoints. All child collections are optional and
+        only populated when data exists.
+      properties:
+        policy:
+          $ref: '#/components/schemas/Policy'
+          description: The primary policy record (present on single-policy lookup only)
+        policies:
+          type: array
+          description: Array of policy records (present on search results)
+          items:
+            $ref: '#/components/schemas/Policy'
+        vehicles:
+          type: array
+          description: |
+            `VRNA__PL_Vehicle__c` records. Populated only for Personal Auto policies.
+          items:
+            $ref: '#/components/schemas/Vehicle'
+        schedules:
+          type: array
+          description: |
+            `VRNA__PL_Schedule__c` records (additional interests: mortgagees,
+            lienholders, loss payees, etc.). Populated for Homeowners policies.
+          items:
+            $ref: '#/components/schemas/Schedule'
+        coverages:
+          type: array
+          description: |
+            `VRNA__PL_Coverage_Options__c` records. Populated when schedule
+            records exist for the policy.
+          items:
+            $ref: '#/components/schemas/Coverage'
+        policyChanges:
+          type: array
+          description: |
+            `VRNA__Change_Request_Endorsement__c` records. Populated on
+            policy-by-number lookup.
+          items:
+            $ref: '#/components/schemas/PolicyChange'
+
+    Vehicle:
+      type: object
+      description: |
+        `VRNA__PL_Vehicle__c` record. Subset of fields from
+        `RI_PolicySelector.fieldListToGetVehicleDetails`.
+      properties:
+        Id:
+          type: string
+          example: a0C5f000001VhcAAA
+        VRNA__Policy__c:
+          type: string
+          description: Parent policy record ID
+          example: a0B5f000003XyZaEAI
+        VRNA__Vehicle_VINIdentifier__c:
+          type: string
+          example: 1HGBH41JXMN109186
+        VRNA__Vehicle_ModelYear__c:
+          type: string
+          example: "2021"
+        VRNA__Vehicle_ManufacturersName__c:
+          type: string
+          example: Honda
+        VRNA__Vehicle_ModelName__c:
+          type: string
+          example: Civic
+        VRNA__Vehicle_UseCode__c:
+          type: string
+          example: Pleasure
+        VRNA__Vehicle_PurchaseDate__c:
+          type: string
+          format: date
+          example: "2021-03-10"
+        VRNA__Vehicle_CostNewAmount__c:
+          type: number
+          example: 24000.00
+        VRNA__Vehicle_Collision_DeductibleAmount__c:
+          type: number
+          example: 500.00
+        VRNA__Vehicle_Comprehensive_DeductibleAmount__c:
+          type: number
+          example: 250.00
+        VRNA__Vehicle_ProducerIdentifier__c:
+          type: string
+          example: VEH-001
+        IsDeleted:
+          type: boolean
+          example: false
+        CreatedDate:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:00:00.000Z"
+
+    Schedule:
+      type: object
+      description: |
+        `VRNA__PL_Schedule__c` record representing an additional interest
+        (mortgagee, lienholder, loss payee, etc.). Fields from
+        `RI_PolicySelector.fieldListToGetPolicyDetails`.
+      properties:
+        Id:
+          type: string
+          example: a0D5f000002SchAAA
+        Name:
+          type: string
+          example: SCH-0000123
+        VRNA__Policy__c:
+          type: string
+          description: Parent policy record ID
+          example: a0B5f000003XyZaEAI
+        VRNA__Full_Name__c:
+          type: string
+          example: Bank of America NA
+        VRNA__Reference_Loan__c:
+          type: string
+          description: Loan / reference number
+          example: "123456789"
+        VRNA__Mortgagee__c:
+          type: boolean
+          example: true
+        VRNA__Lienholder__c:
+          type: boolean
+          example: false
+        VRNA__Loss_Payee__c:
+          type: boolean
+          example: false
+        VRNA__Additional_Insured__c:
+          type: boolean
+          example: false
+        VRNA__Address_Line_1__c:
+          type: string
+          example: 100 Bank Plaza
+        VRNA__City__c:
+          type: string
+          example: Charlotte
+        VRNA__State__c:
+          type: string
+          example: NC
+        VRNA__Zip_Code__c:
+          type: string
+          example: "28255"
+        RecordType:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Mortgage
+
+    Coverage:
+      type: object
+      description: |
+        `VRNA__PL_Coverage_Options__c` record. Contains coverage limits,
+        deductibles, and endorsements. Includes 80+ VRNA__ prefixed fields from
+        `RI_PolicySelector.fieldListToGetLocationCoverage`. Only fields with
+        non-null values are present in the response.
+      properties:
+        Id:
+          type: string
+          example: a0E5f000003CovAAA
+        VRNA__Bodily_Injury_Liability_Each_Person__c:
+          type: string
+          example: "100000"
+        VRNA__Bodily_Injury_Liability_Each_Accident__c:
+          type: string
+          example: "300000"
+        VRNA__Property_Damage_Liability__c:
+          type: string
+          example: "100000"
+        VRNA__Personal_Injury_Protection__c:
+          type: string
+          example: "10000"
+        VRNA__Dwelling_LimitAmount__c:
+          type: number
+          example: 350000.00
+        VRNA__PersonalProperty_LimitAmount__c:
+          type: number
+          example: 140000.00
+        VRNA__Personal_Liability_Each_Occurrence__c:
+          type: string
+          example: "300000"
+        VRNA__Base_Deductible__c:
+          type: string
+          example: "1000"
+        VRNA__Wind_Hail_Deductible__c:
+          type: string
+          example: "2%"
+        VRNA__Annual_Hurricane_Deductible__c:
+          type: string
+          example: "2%"
+
+    PolicyChange:
+      type: object
+      description: |
+        `VRNA__Change_Request_Endorsement__c` record representing an endorsement
+        or mid-term policy change request.
+      properties:
+        Id:
+          type: string
+          example: a0F5f000001EndAAA
+        Name:
+          type: string
+          example: END-0000456
+
+    SearchRequest:
+      type: object
+      description: |
+        Request body for account and policy search endpoints. The `searchType`
+        field determines which additional fields are required.
+      required:
+        - searchType
+      properties:
+        searchType:
+          type: string
+          description: |
+            Determines the search strategy and which additional fields are required.
+          enum:
+            - phone
+            - email
+            - name_zip
+            - policy_number
+            - vin
+          example: phone
+        phone:
+          type: string
+          description: Required when `searchType = phone`. Phone number to match against Account.Phone.
+          example: "+15551234567"
+        email:
+          type: string
+          format: email
+          description: Required when `searchType = email`. Email to match against VRNA__Email__c.
+          example: john.smith@example.com
+        firstName:
+          type: string
+          description: Optional when `searchType = name_zip`. Matched against VRNA__First_Name__c.
+          example: John
+        lastName:
+          type: string
+          description: Required when `searchType = name_zip`. Matched against VRNA__Last_Name__c.
+          example: Smith
+        zipCode:
+          type: string
+          description: Required when `searchType = name_zip`. Matched against billing or shipping postal code.
+          example: "33601"
+        policyNumber:
+          type: string
+          description: Required when `searchType = policy_number`. Exact match on VRNA__Policy_Number__c.
+          example: POL-0001234
+        vin:
+          type: string
+          description: Required when `searchType = vin`. Matched against VRNA__Vehicle_VINIdentifier__c on related vehicles.
+          example: 1HGBH41JXMN109186
+
+    SearchResult:
+      type: object
+      description: Returned by the account search endpoint.
+      properties:
+        searchType:
+          type: string
+          description: Echoes the searchType from the request
+          example: phone
+        accounts:
+          type: array
+          description: Matching Account records. May be empty if no accounts were resolved.
+          items:
+            $ref: '#/components/schemas/Account'
+        policyResults:
+          $ref: '#/components/schemas/PolicyDetailsResponse'
+
+    ContextResponse:
+      type: object
+      description: |
+        Full customer context map. Each key is only present if data was found.
+        No key is returned as null or an empty array — absent keys mean no data.
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountContext'
+        policies:
+          type: array
+          description: All policies associated with the resolved account
+          items:
+            $ref: '#/components/schemas/PolicyContextEntry'
+        callLogs:
+          type: array
+          description: Call logs from the last 7 days (max 50), ordered by creation time DESC
+          items:
+            $ref: '#/components/schemas/CallLog'
+        openTasks:
+          type: array
+          description: Open (IsClosed = false) tasks related to the account or its policies (max 50), ordered by ActivityDate ASC, Priority DESC
+          items:
+            $ref: '#/components/schemas/OpenTask'
+        emails:
+          type: array
+          description: Email messages from the last 7 days (max 50), ordered by CreatedDate DESC
+          items:
+            $ref: '#/components/schemas/Email'
+        smsEvents:
+          type: array
+          description: SMS events (Event.Type = 'SMS') from the last 7 days (max 50), ordered by ActivityDate DESC
+          items:
+            $ref: '#/components/schemas/SmsEvent'
+
+    CallLog:
+      type: object
+      description: |
+        `Call_Log__c` record. Retrieved via junction object `Call_Log_Junction__c`
+        filtered to the resolved Account. Limited to records within the last 7 days.
+      properties:
+        Id:
+          type: string
+          example: a1C5f000001CallAAA
+        Direction__c:
+          type: string
+          description: Call direction
+          enum: [Inbound, Outbound]
+          example: Inbound
+        Media_Type__c:
+          type: string
+          example: Voice
+        Agent_Names__c:
+          type: string
+          description: Comma-separated list of agent names on the call
+          example: Alice Producer, Bob Manager
+        Agent_Notes__c:
+          type: string
+          description: Free-text notes entered by the agent
+          example: Customer requested policy documents via email
+        CSAT_Score__c:
+          type: number
+          description: Customer satisfaction score (0–5)
+          example: 4.5
+        Channel_Id__c:
+          type: string
+          example: CH-12345
+        Customer_Name__c:
+          type: string
+          example: John Smith
+        Customer_Number__c:
+          type: string
+          example: "+15551234567"
+        Interaction_Creation_Time__c:
+          type: string
+          format: date-time
+          example: "2026-03-20T14:30:00.000Z"
+        Interaction_Finished_Time__c:
+          type: string
+          format: date-time
+          example: "2026-03-20T14:35:20.000Z"
+        Interaction_Type__c:
+          type: string
+          example: Customer Service
+        Offer_Action__c:
+          type: string
+          example: Retention Offer Accepted
+        Outcome__c:
+          type: string
+          example: Resolved
+        Summary__c:
+          type: string
+          description: AI-generated or agent-written call summary
+          example: Customer called to update payment method. Issue resolved.
+        Resolution__c:
+          type: string
+          example: Payment method updated
+        Call_Reason_Automated__c:
+          type: string
+          description: Automated call reason classification
+          example: Billing Inquiry
+        Duration_In_Seconds__c:
+          type: number
+          description: Total call duration in seconds
+          example: 320
+        Call_Purpose__c:
+          type: string
+          example: Policy Change
+        Call_Status__c:
+          type: string
+          example: Completed
+
+    OpenTask:
+      type: object
+      description: |
+        Salesforce `Task` record (TaskSubtype = 'Task', IsClosed = false).
+        Related to the account or any of its associated policy records via WhatId.
+      properties:
+        Id:
+          type: string
+          example: 00T5f000004TskAAA
+        WhatId:
+          type: string
+          description: Related record ID (Account or VRNA__Policy__c)
+          example: 0015f00000AbCdEfAA1
+        Subject:
+          type: string
+          example: Follow up on renewal quote
+        ActivityDate:
+          type: string
+          format: date
+          description: Task due date
+          example: "2026-03-25"
+        Status:
+          type: string
+          example: Not Started
+          enum:
+            - Not Started
+            - In Progress
+            - Waiting on someone else
+            - Deferred
+        Type:
+          type: string
+          example: Follow Up
+        VRNA__Enter_Notes__c:
+          type: string
+          description: Agent notes on the task
+          example: Customer confirmed they received the quote
+        Service_Request_Type__c:
+          type: string
+          example: Policy Change
+        Sub_Type__c:
+          type: string
+          example: Add Vehicle
+        Response_to_Insured__c:
+          type: string
+          example: Awaiting signed application
+        Additional_Details__c:
+          type: string
+          example: Customer wants changes effective next billing cycle
+        Owner:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Alice Producer
+
+    Email:
+      type: object
+      description: |
+        Salesforce `EmailMessage` record related to the account or its policies.
+        Limited to the last 7 days.
+      properties:
+        Id:
+          type: string
+          example: 02s5f000001EmlAAA
+        CreatedDate:
+          type: string
+          format: date-time
+          example: "2026-03-21T09:00:00.000Z"
+        Subject:
+          type: string
+          example: Your renewal quote is ready
+        TextBody:
+          type: string
+          description: Plain-text body of the email
+          example: "Dear John, your renewal quote has been prepared..."
+        FromAddress:
+          type: string
+          format: email
+          example: agent@renegade.com
+        FromName:
+          type: string
+          example: Alice Producer
+        ToAddress:
+          type: string
+          description: Semicolon-separated recipient email addresses
+          example: john.smith@example.com
+        CcAddress:
+          type: string
+          description: Semicolon-separated CC addresses
+          example: ""
+        RelatedToId:
+          type: string
+          description: ID of the related Salesforce record (Account or Policy)
+          example: 0015f00000AbCdEfAA1
+        FirstOpenedDate:
+          type: string
+          format: date-time
+          example: "2026-03-21T11:30:00.000Z"
+        LastOpenedDate:
+          type: string
+          format: date-time
+          example: "2026-03-21T14:00:00.000Z"
+
+    SmsEvent:
+      type: object
+      description: |
+        Salesforce `Event` record with `Type = 'SMS'`. Represents an outbound or
+        inbound SMS message. Limited to the last 7 days.
+      properties:
+        Id:
+          type: string
+          example: 00U5f000003SmsAAA
+        Subject:
+          type: string
+          example: SMS sent
+        Description:
+          type: string
+          description: SMS message body or description
+          example: "Renewal reminder sent to +15551234567"
+        ActivityDate:
+          type: string
+          format: date
+          example: "2026-03-22"
+        Owner:
+          type: object
+          properties:
+            Name:
+              type: string
+              example: Automation Bot
+
+    # ---- Pipeline filter schemas -----------------------------------------------
+
+    NameIdFilter:
+      type: object
+      description: A {id, name} tuple used to filter by a related Salesforce record.
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: Salesforce record ID
+          example: 0055f000003UzAbAAK
+        name:
+          type: string
+          description: Display name of the record
+          example: Alice Producer
+
+    ValueLabelFilter:
+      type: object
+      description: A {value, label} tuple used for picklist-based filters.
+      required:
+        - value
+        - label
+      properties:
+        value:
+          type: string
+          description: The picklist API value
+          example: North Branch
+        label:
+          type: string
+          description: The display label for the value
+          example: North Branch
+
+    RenewalPipelineFilter:
+      type: object
+      description: |
+        Request body for all renewal pipeline endpoints. All fields are optional;
+        omitting a field means no filter is applied for that dimension.
+
+        Default sort: `VRNA__Expiration_Date__c ASC NULLS LAST`
+      properties:
+        limitSize:
+          type: integer
+          description: Maximum number of records to return (pagination)
+          example: 50
+        offsetSize:
+          type: integer
+          description: Number of records to skip (pagination offset)
+          example: 0
+        searchTerm:
+          type: string
+          description: Free-text search across policy name, account name, and policy number
+          example: Smith
+        quickFilters:
+          type: object
+          description: |
+            Map of filter category to selected values. Supported categories:
+            `Stage`, `Tag`, `Risk Flag`, `Risk Category`.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            Stage:
+              - Renewal Prep
+              - Quoting
+            Tag:
+              - Priority
+        billingCompanyFilter:
+          type: array
+          description: Filter by billing company Account(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        primaryProducerFilter:
+          type: array
+          description: Filter by primary producer User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        accountManagerFilter:
+          type: array
+          description: Filter by account manager User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        csrFilter:
+          type: array
+          description: Filter by customer service representative User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        houseFilter:
+          type: boolean
+          description: |
+            Filter by house account flag. `true` = house accounts only,
+            `false` = non-house only, omit = no filter.
+          example: false
+        lobFilter:
+          type: array
+          description: Filter by line of business (VRNA__Policy_Type__c)
+          items:
+            type: string
+          example:
+            - Personal Auto
+            - Homeowners
+        expirationDateFromFilter:
+          type: string
+          format: date
+          description: Start of expiration date range filter (inclusive, YYYY-MM-DD)
+          example: "2026-04-01"
+        expirationDateToFilter:
+          type: string
+          format: date
+          description: End of expiration date range filter (inclusive, YYYY-MM-DD)
+          example: "2026-04-30"
+        followUpDateFromFilter:
+          type: string
+          format: date
+          description: Start of follow-up date range filter (inclusive, YYYY-MM-DD)
+          example: "2026-03-01"
+        followUpDateToFilter:
+          type: string
+          format: date
+          description: End of follow-up date range filter (inclusive, YYYY-MM-DD)
+          example: "2026-03-31"
+        branchFilter:
+          type: array
+          description: Filter by branch picklist value
+          items:
+            $ref: '#/components/schemas/ValueLabelFilter'
+        departmentFilter:
+          type: array
+          description: Filter by department picklist value
+          items:
+            $ref: '#/components/schemas/ValueLabelFilter'
+        sortBy:
+          type: string
+          description: Salesforce field API name to sort by
+          default: VRNA__Expiration_Date__c
+          example: VRNA__Expiration_Date__c
+        sortDirection:
+          type: string
+          description: Sort direction
+          enum: [ASC, DESC]
+          default: ASC
+          example: ASC
+
+    PolicyPipelineFilter:
+      type: object
+      description: |
+        Request body for all policy pipeline (new business) endpoints.
+        All fields are optional.
+
+        Default sort: `Tag_Priority__c ASC`
+      properties:
+        limitSize:
+          type: integer
+          description: Maximum number of records to return (pagination)
+          example: 50
+        offsetSize:
+          type: integer
+          description: Number of records to skip (pagination offset)
+          example: 0
+        searchTerm:
+          type: string
+          description: Free-text search across policy name, account name, and policy number
+          example: Smith
+        tagFilter:
+          type: array
+          description: Filter by tag values
+          items:
+            type: string
+          example:
+            - Hot Lead
+            - Pending
+        statusFilter:
+          type: array
+          description: Filter by policy status values
+          items:
+            type: string
+          example:
+            - Quoted
+            - Applied
+        agencyBusinessTypeFilter:
+          type: array
+          description: Filter by VRNA__Agency_Business_Type__c picklist values
+          items:
+            type: string
+          example:
+            - New Business
+        leadSourceFilter:
+          type: array
+          description: Filter by VRNA__Account__r.VRNA__Referral_Source__c values
+          items:
+            type: string
+          example:
+            - Google
+            - Referral
+        referralPartnerFilter:
+          type: array
+          description: Filter by referral partner Account(s) (VRNA__Account__r.Partner__c)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        billingCompanyFilter:
+          type: array
+          description: Filter by billing company Account(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        primaryProducerFilter:
+          type: array
+          description: Filter by primary producer User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        accountManagerFilter:
+          type: array
+          description: Filter by account manager User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        csrFilter:
+          type: array
+          description: Filter by customer service representative User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        houseFilter:
+          type: boolean
+          description: Filter by house account flag
+          example: false
+        lobFilter:
+          type: array
+          description: Filter by line of business (VRNA__Policy_Type__c)
+          items:
+            type: string
+          example:
+            - Homeowners
+        branchFilter:
+          type: array
+          description: Filter by branch picklist value
+          items:
+            $ref: '#/components/schemas/ValueLabelFilter'
+        departmentFilter:
+          type: array
+          description: Filter by department picklist value
+          items:
+            $ref: '#/components/schemas/ValueLabelFilter'
+        addedDateFromFilter:
+          type: string
+          format: date
+          description: Start of added/created date range filter (YYYY-MM-DD)
+          example: "2026-01-01"
+        addedDateToFilter:
+          type: string
+          format: date
+          description: End of added/created date range filter (YYYY-MM-DD)
+          example: "2026-01-31"
+        expirationDateFromFilter:
+          type: string
+          format: date
+          description: Start of expiration date range filter (YYYY-MM-DD)
+          example: "2026-06-01"
+        expirationDateToFilter:
+          type: string
+          format: date
+          description: End of expiration date range filter (YYYY-MM-DD)
+          example: "2026-06-30"
+        effectiveDateFromFilter:
+          type: string
+          format: date
+          description: Start of effective date range filter (YYYY-MM-DD)
+          example: "2026-03-01"
+        effectiveDateToFilter:
+          type: string
+          format: date
+          description: End of effective date range filter (YYYY-MM-DD)
+          example: "2026-03-31"
+        initialPremiumMinimumFilter:
+          type: string
+          description: Minimum initial premium filter (string to allow decimal precision)
+          example: "500"
+        initialPremiumMaximumFilter:
+          type: string
+          description: Maximum initial premium filter (string to allow decimal precision)
+          example: "5000"
+        sortBy:
+          type: string
+          description: Salesforce field API name to sort by
+          default: Tag_Priority__c
+          example: Tag_Priority__c
+        sortDirection:
+          type: string
+          description: Sort direction
+          enum: [ASC, DESC]
+          default: ASC
+          example: ASC
+
+    CancellationPipelineFilter:
+      type: object
+      description: |
+        Request body for all cancellation pipeline endpoints.
+        All fields are optional.
+
+        Default sort: `VRNA__Cancellation_Date__c ASC`
+      properties:
+        limitSize:
+          type: integer
+          description: Maximum number of records to return (pagination)
+          example: 50
+        offsetSize:
+          type: integer
+          description: Number of records to skip (pagination offset)
+          example: 0
+        searchTerm:
+          type: string
+          description: Free-text search across policy name, account name, and policy number
+          example: Smith
+        quickFilters:
+          type: object
+          description: |
+            Map of filter category to selected values. Supported categories:
+            `Type`, `Tag`, `Client Tier`, `Billing Type`, `Cancellation Date`.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            Type:
+              - Non-Payment
+            "Client Tier":
+              - VIP
+        billingCompanyFilter:
+          type: array
+          description: Filter by billing company Account(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        primaryProducerFilter:
+          type: array
+          description: Filter by primary producer User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        accountManagerFilter:
+          type: array
+          description: Filter by account manager User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        csrFilter:
+          type: array
+          description: Filter by customer service representative User(s)
+          items:
+            $ref: '#/components/schemas/NameIdFilter'
+        houseFilter:
+          type: boolean
+          description: Filter by house account flag
+          example: false
+        lobFilter:
+          type: array
+          description: Filter by line of business (VRNA__Policy_Type__c)
+          items:
+            type: string
+          example:
+            - Personal Auto
+        branchFilter:
+          type: array
+          description: Filter by branch picklist value
+          items:
+            $ref: '#/components/schemas/ValueLabelFilter'
+        departmentFilter:
+          type: array
+          description: Filter by department picklist value
+          items:
+            $ref: '#/components/schemas/ValueLabelFilter'
+        expirationDateFromFilter:
+          type: string
+          format: date
+          description: Start of expiration date range filter (YYYY-MM-DD)
+          example: "2026-04-01"
+        expirationDateToFilter:
+          type: string
+          format: date
+          description: End of expiration date range filter (YYYY-MM-DD)
+          example: "2026-04-30"
+        cancellationDateFromFilter:
+          type: string
+          format: date
+          description: Start of cancellation date range filter (YYYY-MM-DD)
+          example: "2026-04-01"
+        cancellationDateToFilter:
+          type: string
+          format: date
+          description: End of cancellation date range filter (YYYY-MM-DD)
+          example: "2026-04-30"
+        noticeReceivedDateFromFilter:
+          type: string
+          format: date
+          description: Start of notice received date range filter (YYYY-MM-DD)
+          example: "2026-03-15"
+        noticeReceivedDateToFilter:
+          type: string
+          format: date
+          description: End of notice received date range filter (YYYY-MM-DD)
+          example: "2026-03-31"
+        sortBy:
+          type: string
+          description: Salesforce field API name to sort by
+          default: VRNA__Cancellation_Date__c
+          example: VRNA__Cancellation_Date__c
+        sortDirection:
+          type: string
+          description: Sort direction
+          enum: [ASC, DESC]
+          default: ASC
+          example: ASC
+
+    # ---- Counter / summary schemas ---------------------------------------------
+
+    RenewalCounters:
+      type: object
+      description: Aggregate statistics for the renewal pipeline counter bar.
+      properties:
+        savedPercentage:
+          type: number
+          format: float
+          description: Percentage of pipeline policies that have been renewed (1 decimal place)
+          example: 68.4
+        totalPolicies:
+          type: integer
+          description: Total number of policies in the renewal pipeline
+          example: 310
+        renewedPolicies:
+          type: integer
+          description: Number of policies with a renewed superseding policy
+          example: 212
+        expiringLobs:
+          type: integer
+          description: Sum of renewed + pending (needsAttention) + lost counts
+          example: 295
+        expiringPremium:
+          type: number
+          format: float
+          description: Total annualized premium of expiring policies in USD
+          example: 682400.00
+        needsAttention:
+          type: integer
+          description: Count of policies in a pending/needs-attention renewal state
+          example: 45
+        renewed:
+          type: integer
+          description: Count of successfully renewed policies (status-mapping based)
+          example: 212
+        lost:
+          type: integer
+          description: Count of policies that were not renewed / lost
+          example: 38
+
+    PolicyPipelineCounters:
+      type: object
+      description: Aggregate opportunity statistics for the policy pipeline header.
+      properties:
+        totalPremium:
+          type: number
+          format: float
+          description: Total written premium of New (bound) policies in USD (2 decimal places)
+          example: 325000.00
+        totalOpportunities:
+          type: integer
+          description: Count of opportunity-stage policies (excludes New status)
+          example: 87
+        totalOpportunitiesExceeded:
+          type: boolean
+          description: True when the Salesforce query limit was reached and the count is a floor value
+          example: false
+        tagCounts:
+          type: object
+          properties:
+            written:
+              type: integer
+              description: Count of written (New status) policies
+              example: 34
+            writtenExceeded:
+              type: boolean
+              description: True when written query limit was hit
+              example: false
+            lost:
+              type: integer
+              description: Count of Not Written (Not Sold) policies
+              example: 12
+            lostExceeded:
+              type: boolean
+              description: True when lost query limit was hit
+              example: false
+
+    CancellationCounters:
+      type: object
+      description: Aggregate premium and count statistics for the cancellation pipeline banner.
+      properties:
+        pendingCancellationPolicyCount:
+          type: integer
+          description: Number of policies in Pending Cancellation status
+          example: 41
+        pendingCancellationPremiumTotal:
+          type: number
+          format: float
+          description: Total premium at risk from pending cancellations in USD
+          example: 68200.00
+        flatCancelledPolicyCount:
+          type: integer
+          description: Number of flat-cancelled policies
+          example: 8
+        flatCancelledPremiumTotal:
+          type: number
+          format: float
+          description: Total premium of flat-cancelled policies in USD
+          example: 12400.00
+        cancelledPolicyCount:
+          type: integer
+          description: Number of fully cancelled policies
+          example: 14
+        cancelledPremiumTotal:
+          type: number
+          format: float
+          description: Total premium of cancelled policies in USD
+          example: 21800.00
+        totalPremium:
+          type: number
+          format: float
+          description: Sum of all premium categories (pending + flat + cancelled) in USD
+          example: 102400.00
+
+    # ---- Shared sub-schemas ----------------------------------------------------
+
+    UserRef:
+      type: object
+      description: Lightweight Salesforce User reference returned by related-record lookups.
+      properties:
+        Name:
+          type: string
+          example: Alice Producer
+        Email:
+          type: string
+          format: email
+          example: alice@renegade.com
+        Phone:
+          type: string
+          example: "+15559876543"
+        IsActive:
+          type: boolean
+          example: true
+
+    BillingCompanyRef:
+      type: object
+      description: Billing company Account reference returned via VRNA__Billing_Company__r lookup.
+      properties:
+        Name:
+          type: string
+          example: Travelers Insurance
+        BillingStreet:
+          type: string
+          example: One Tower Square
+        BillingCity:
+          type: string
+          example: Hartford
+        BillingState:
+          type: string
+          example: CT
+        BillingPostalCode:
+          type: string
+          example: "06183"
+        Payment_Link__c:
+          type: string
+          description: URL for the carrier payment portal
+          example: https://pay.travelers.com
+
+  # ===========================================================================
+  # Phase 2 Schemas
+  # ===========================================================================
+
+    # --- Policy Actions ---
+
+    FollowUpTaskRequest:
+      type: object
+      required: [policyIds, followUpDate, subject]
+      properties:
+        policyIds:
+          type: array
+          items:
+            type: string
+          description: Policy IDs to create follow-up tasks for
+        followUpDate:
+          type: string
+          format: date
+          description: Due date (YYYY-MM-DD)
+        priority:
+          type: string
+          enum: [High, Normal, Low]
+          default: Normal
+        subject:
+          type: string
+          description: Task subject (e.g., Call, Email, Review)
+        description:
+          type: string
+          description: Detailed description / audit trail
+
+    MarkAsLostRequest:
+      type: object
+      required: [policyId, lostReason]
+      properties:
+        policyId:
+          type: string
+        lostReason:
+          type: string
+          description: Loss reason from picklist
+        detailedLostReason:
+          type: string
+        nextXDate:
+          type: string
+          format: date
+          description: Win-back pipeline target date
+        pipelineType:
+          type: string
+          enum: [policy, renewal]
+
+    UpdateFollowUpRequest:
+      type: object
+      required: [policyId]
+      properties:
+        policyId:
+          type: string
+        newFollowUpDate:
+          type: string
+          format: date
+        newFollowUpReason:
+          type: string
+        newFollowUpNote:
+          type: string
+        currentFollowUpNote:
+          type: string
+
+    BulkActionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        totalSelected:
+          type: integer
+        successful:
+          type: integer
+        failed:
+          type: integer
+        policyResults:
+          type: array
+          items:
+            type: object
+            properties:
+              policyId:
+                type: string
+              success:
+                type: boolean
+              errorMessage:
+                type: string
+        errors:
+          type: array
+          items:
+            type: string
+
+    # --- Communication ---
+
+    SMSRequest:
+      type: object
+      required: [toNumber, messageBody, recordId]
+      properties:
+        toNumber:
+          type: string
+          description: Recipient phone number
+        messageBody:
+          type: string
+          description: SMS text content
+        recordId:
+          type: string
+          description: Policy or Account ID to associate the SMS with
+
+    SMSEvent:
+      type: object
+      properties:
+        Id:
+          type: string
+        Subject:
+          type: string
+        Description:
+          type: string
+        ActivityDate:
+          type: string
+          format: date
+        Owner:
+          type: object
+          properties:
+            Name:
+              type: string
+
+    ContactSummary:
+      type: object
+      properties:
+        Id:
+          type: string
+        FirstName:
+          type: string
+        LastName:
+          type: string
+        Phone:
+          type: string
+        MobilePhone:
+          type: string
+        Email:
+          type: string
+        AccountId:
+          type: string
+
+    SMSTemplate:
+      type: object
+      properties:
+        Id:
+          type: string
+        Name:
+          type: string
+        Body__c:
+          type: string
+        Category__c:
+          type: string
+        Is_Active__c:
+          type: boolean
+
+    # --- Activities ---
+
+    ActivityWrapper:
+      type: object
+      description: Unified activity record (Task, Event, Email, Note, Quote, Endorsement)
+      properties:
+        id:
+          type: string
+        activityType:
+          type: string
+          description: "Type: Task, Event, Email, Note, ProposedCarrier, Endorsement"
+        subject:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        startDateTime:
+          type: string
+          format: date-time
+        endDateTime:
+          type: string
+          format: date-time
+        createdDate:
+          type: string
+          format: date-time
+        assignedTo:
+          type: string
+        assignedToId:
+          type: string
+        relatedToName:
+          type: string
+        fromName:
+          type: string
+        toName:
+          type: string
+        carrierName:
+          type: string
+        premium:
+          type: number
+        term:
+          type: string
+        docLink:
+          type: string
+
+    TaskRequest:
+      type: object
+      required: [subject, activityDate]
+      properties:
+        whatId:
+          type: string
+          description: Policy or Account ID
+        whoId:
+          type: string
+          description: Contact ID (optional)
+        subject:
+          type: string
+        description:
+          type: string
+        activityDate:
+          type: string
+          format: date
+          description: Due date (YYYY-MM-DD)
+        priority:
+          type: string
+          enum: [High, Normal, Low]
+          default: Normal
+        type:
+          type: string
+          description: "Task type (e.g., Call, Email, Follow-up)"
+        status:
+          type: string
+          default: Not Started
+
+    TaskResponse:
+      type: object
+      properties:
+        Id:
+          type: string
+        WhatId:
+          type: string
+        WhoId:
+          type: string
+        Subject:
+          type: string
+        Description:
+          type: string
+        ActivityDate:
+          type: string
+          format: date
+        Priority:
+          type: string
+        Type:
+          type: string
+        Status:
+          type: string
+
+    NoteRequest:
+      type: object
+      required: [parentId, title, content]
+      properties:
+        parentId:
+          type: string
+          description: Policy, Account, or Contact ID
+        title:
+          type: string
+        content:
+          type: string
+        priority:
+          type: string
+        isHighlight:
+          type: boolean
+          default: false
+
+    Note:
+      type: object
+      properties:
+        Id:
+          type: string
+        Name:
+          type: string
+          description: Note title
+        Content__c:
+          type: string
+        Priority__c:
+          type: string
+        Show_In_Highlight__c:
+          type: boolean
+        CreatedDate:
+          type: string
+          format: date-time
+
+    # --- Phase 3: Documents ---
+
+    DocumentItem:
+      type: object
+      properties:
+        Id:
+          type: string
+        Document_Type__c:
+          type: string
+        Status__c:
+          type: string
+        VDocs_Gen_Code__c:
+          type: string
+        Agent_Label__c:
+          type: string
+        Customer_Label__c:
+          type: string
+        VDocs_Doc_Id__c:
+          type: string
+        File_Name__c:
+          type: string
+        ESign_Submission_Id__c:
+          type: string
+        CreatedDate:
+          type: string
+          format: date-time
+
+    DocumentRequestBody:
+      type: object
+      required: [parentId]
+      properties:
+        parentId:
+          type: string
+          description: Policy, Account, or Submission ID
+        parentType:
+          type: string
+          enum: [Policy, Account, Submission]
+          default: Policy
+        documentTypes:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Map of GenCode to label (e.g., {\"DL\": \"Driver License\"})"
+        otherDocuments:
+          type: string
+          description: Comma-separated additional document names
+
+    UpdateDocumentStatusBody:
+      type: object
+      required: [itemId, action]
+      properties:
+        itemId:
+          type: string
+        action:
+          type: string
+          enum: [mark_uploaded, mark_requested, mark_cancelled, mark_cancelled_with_reason, mark_esign_requested, mark_waiver_requested]
+        vdocsDocId:
+          type: string
+          description: Required for mark_uploaded
+        fileName:
+          type: string
+          description: Required for mark_uploaded
+        reason:
+          type: string
+          description: Required for mark_cancelled_with_reason
+        eSignSubmissionId:
+          type: string
+          description: Required for mark_esign_requested
+        waiverSubmissionId:
+          type: string
+          description: Required for mark_waiver_requested
+
+    # --- Phase 3: Carriers ---
+
+    CarrierLibraryEntry:
+      type: object
+      properties:
+        Id:
+          type: string
+        State__c:
+          type: string
+        LOB__c:
+          type: string
+        Carrier__c:
+          type: string
+        Renegade_Appointment__c:
+          type: string
+        Rater_Availability__c:
+          type: string
+        Remarks__c:
+          type: string
+        Link__c:
+          type: string
+
+    Appointment:
+      type: object
+      properties:
+        Id:
+          type: string
+        Carrier_Name__c:
+          type: string
+        Carrier_Code__c:
+          type: string
+        Carrier_Code_Type__c:
+          type: string
+        State__c:
+          type: string
+        Status__c:
+          type: string
+
+    # --- Phase 3: Leads ---
+
+    LeadPipelineRequest:
+      type: object
+      required: [params]
+      properties:
+        params:
+          type: object
+          description: RI_LeadBankPipelineExtractorDto fields (search, filters, pagination)
+        category:
+          type: string
+          default: ""
+        leadAdmin:
+          type: boolean
+          default: false
+
+    AssignLeadRequest:
+      type: object
+      required: [policyId, assignType]
+      properties:
+        policyId:
+          type: string
+        assignedToUserId:
+          type: string
+        assignWindowDate:
+          type: string
+          format: date
+        assignType:
+          type: string
+          enum: [assign, re-assign]
+
+    # --- Phase 3: AI Receptionist ---
+
+    ReceptionistLookupRequest:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          description: Caller phone number (any format — auto-normalized to 10 digits)
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          description: Strong identifier — direct account match
+        policyNumber:
+          type: string
+          description: Direct policy hit
+        lob:
+          type: string
+          enum: [auto, home, commercial, trucking, benefits]
+          description: "Mapped from caller speech: auto→Personal Auto, home→Homeowners, etc."
+        dateOfBirth:
+          type: string
+          format: date
+          description: Identity verification (YYYY-MM-DD)
+        zipCode:
+          type: string
+          description: Disambiguation filter
+        carrierName:
+          type: string
+          description: Narrows to specific carrier's policy
+        vin:
+          type: string
+          description: Direct vehicle/policy match
+        callPurpose:
+          type: string
+          enum: [sales, service, claims, billing, unknown]
+          description: Determines transfer target routing
+
+    ReceptionistLookupResponse:
+      type: object
+      properties:
+        matchCount:
+          type: integer
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceptionistAccountMatch'
+        ambiguous:
+          type: boolean
+          description: "true when matchCount > 1"
+        disambiguationHint:
+          type: string
+          description: Suggestion for the AI to narrow results (e.g., "Ask for policy number or DOB")
+
+    ReceptionistAccountMatch:
+      type: object
+      properties:
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+            phone:
+              type: string
+            email:
+              type: string
+            dateOfBirth:
+              type: string
+            agency:
+              type: string
+            branch:
+              type: string
+            branchPhone:
+              type: string
+            customerStatus:
+              type: string
+        policies:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              policyNumber:
+                type: string
+              status:
+                type: string
+              policyType:
+                type: string
+              department:
+                type: string
+              lob:
+                type: string
+              carrier:
+                type: string
+              effectiveDate:
+                type: string
+              expirationDate:
+                type: string
+              premium:
+                type: number
+              accountManager:
+                $ref: '#/components/schemas/RepInfo'
+              csr:
+                $ref: '#/components/schemas/RepInfo'
+              producer:
+                $ref: '#/components/schemas/RepInfo'
+        transferTargets:
+          type: object
+          properties:
+            service:
+              $ref: '#/components/schemas/TransferTarget'
+            sales:
+              $ref: '#/components/schemas/TransferTarget'
+            accountManager:
+              $ref: '#/components/schemas/TransferTarget'
+            branchFallback:
+              type: object
+              properties:
+                phone:
+                  type: string
+                branch:
+                  type: string
+
+    RepInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        eightByEightAgentId:
+          type: string
+          description: 8x8 phone system agent ID for call transfer
+        isActive:
+          type: boolean
+
+    TransferTarget:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        eightByEightAgentId:
+          type: string
+        role:
+          type: string
+          description: "CSR, Producer, Account Manager"
+
+    # --- Prixa: Policy Changes ---
+
+    CreatePolicyChangeRequest:
+      type: object
+      required: [policyId, type]
+      properties:
+        policyId:
+          type: string
+          description: "(Required) VRNA__Policy__c ID"
+        type:
+          type: string
+          enum: [Audit, Cancellation, Change Request, Endorsement, Non-Renewal, Reinstatement, Other]
+          description: "(Required) Type of policy change"
+        effectiveDate:
+          type: string
+          format: date
+          description: "(Optional) Effective date YYYY-MM-DD"
+        reason:
+          type: string
+          description: "(Optional) Cancellation reason from picklist (e.g., Underwriting Reasons, Non-Payment, Insured's Request)"
+        detailedReason:
+          type: string
+          description: "(Optional) Detailed cancellation reason (e.g., Price, Failed Inspection, Agent Errors)"
+        cancellationMethod:
+          type: string
+          description: "(Optional) Method of cancellation"
+        premiumAmount:
+          type: number
+          description: "(Optional) Premium amount"
+        notes:
+          type: string
+          description: "(Optional) Free-text notes"
+
+    UpdatePolicyChangeRequest:
+      type: object
+      required: [policyChangeId, status]
+      properties:
+        policyChangeId:
+          type: string
+          description: "(Required) VRNA__Change_Request_Endorsement__c ID"
+        status:
+          type: string
+          enum: [Started, Finished, Completed by System]
+          description: "(Required) New status"
+        notes:
+          type: string
+          description: "(Optional) Status update notes"
+
+    PolicyChangeResult:
+      type: object
+      properties:
+        id:
+          type: string
+        policyId:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        effectiveDate:
+          type: string
+        reason:
+          type: string
+
+    # --- Prixa: Quotes ---
+
+    AddQuoteRequest:
+      type: object
+      required: [policyId, carrierCode, carrierName]
+      properties:
+        policyId:
+          type: string
+          description: "(Required) VRNA__Policy__c ID"
+        quoteRequestId:
+          type: string
+          description: "(Optional) Quote_Request__c ID"
+        carrierCode:
+          type: string
+          description: "(Required) Carrier code (e.g., TRV001, SAF001)"
+        carrierName:
+          type: string
+          description: "(Required) Carrier display name (e.g., Travelers, Safeco Insurance)"
+        expectedPremium:
+          type: number
+          description: "(Optional) Expected premium amount"
+        policyTerm:
+          type: string
+          description: "(Optional) e.g., 12 Months, 6 Months"
+        status:
+          type: string
+          enum: [Draft, Needs Review, In Review, Approved, Rejected, Presented, Accepted, Denied]
+          default: Draft
+          description: "(Optional) Quote status, default: Draft"
+        coverageSummary:
+          type: string
+          description: "(Optional) Coverage summary text, stored in Carrier_Response__c"
+        transactionId:
+          type: string
+          description: "(Optional) External transaction ID"
+
+    QuoteRecord:
+      type: object
+      properties:
+        Id:
+          type: string
+        Policy__c:
+          type: string
+        Quote_Request__c:
+          type: string
+        Carrier_Code__c:
+          type: string
+        Quoting_with__c:
+          type: string
+        Quote_Number__c:
+          type: string
+          description: "Auto-generated number"
+        Expected_Premium__c:
+          type: number
+        TotalPrice__c:
+          type: number
+          description: "Roll-up summary from Quote Line Items (read-only)"
+        Subtotal__c:
+          type: number
+        Policy_Term__c:
+          type: string
+        Status__c:
+          type: string
+        Carrier_Response__c:
+          type: string
+        Transaction_Id__c:
+          type: string
+
+  # ---------------------------------------------------------------------------
+  # RESPONSES
+  # ---------------------------------------------------------------------------
+
+  responses:
+    BadRequest:
+      description: Bad request — missing or invalid parameter
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            missingId:
+              value:
+                message: Account ID is required.
+                statusCode: 400
+            invalidSearchType:
+              value:
+                message: "Unsupported searchType: unknown. Valid values: phone, email, name_zip, policy_number, vin."
+                statusCode: 400
+            missingBody:
+              value:
+                message: Request body is required.
+                statusCode: 400
+
+    NotFound:
+      description: Record not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: "No account found for ID: 0015f00000INVALID"
+            statusCode: 404
+
+    ServerError:
+      description: Unexpected server-side error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: An unexpected error occurred. Please try again later.
+            statusCode: 500

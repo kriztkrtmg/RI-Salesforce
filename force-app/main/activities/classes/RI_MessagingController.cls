@@ -14,8 +14,21 @@ public with sharing class RI_MessagingController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Event> getRecentMessages(Id recordId) {
+        try {
+            return getRecentMessagesInternal(recordId);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description REST-safe internal method for fetching recent messages
+     */
+    public static List<Event> getRecentMessagesInternal(Id recordId) {
         if (!Schema.sObjectType.Event.isAccessible()) {
-            throw new AuraHandledException('You do not have access to Event records');
+            throw new RI_ServiceException('You do not have access to Event records');
         }
         return [
             SELECT Id, Subject, Description, Policy__c, Policy__r.VRNA__Account__c, AccountId, CreatedDate, Type
@@ -41,7 +54,13 @@ public with sharing class RI_MessagingController {
      */
     @AuraEnabled
     public static void sendTwilioSMS(String toNumber, String messageBody, Id recordId) {
-        RI_TwilioService.sendSMS(toNumber, messageBody, recordId);
+        try {
+            RI_TwilioService.sendSMS(toNumber, messageBody, recordId);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
     }
 
     /**
@@ -117,8 +136,21 @@ public with sharing class RI_MessagingController {
      */
     @AuraEnabled(cacheable=true)
     public static List<SMS_Template__c> getSMSTemplates() {
+        try {
+            return getSMSTemplatesInternal();
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
+        }
+    }
+
+    /**
+     * @description REST-safe internal method for fetching SMS templates
+     */
+    public static List<SMS_Template__c> getSMSTemplatesInternal() {
         if (!Schema.sObjectType.SMS_Template__c.isAccessible()) {
-            throw new AuraHandledException('You do not have access to SMS Template records');
+            throw new RI_ServiceException('You do not have access to SMS Template records');
         }
         return [
             SELECT Id, Name, Body__c, Category__c, Version__c, IsActive__c

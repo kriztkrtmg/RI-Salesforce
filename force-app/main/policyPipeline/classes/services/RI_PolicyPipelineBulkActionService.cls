@@ -42,7 +42,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             }
             insert tasks;
         } catch (Exception e) {
-            throw new AuraHandledException('Error creating follow-up tasks: ' + e.getMessage());
+            throw new RI_ServiceException('Error creating follow-up tasks: ' + e.getMessage());
         }
     }
 
@@ -126,9 +126,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                     errorMsg += ((DmlException) e).getDmlMessage(i);
                 }
             }
-            AuraHandledException ahe = new AuraHandledException(errorMsg);
-            ahe.setMessage(errorMsg);
-            throw ahe;
+            throw new RI_ServiceException(errorMsg);
         }
     }
 
@@ -177,9 +175,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             if (e instanceof DmlException) {
                 errorMsg = ((DmlException) e).getDmlMessage(0);
             }
-            AuraHandledException ahe = new AuraHandledException(errorMsg);
-            ahe.setMessage(errorMsg);
-            throw ahe;
+            throw new RI_ServiceException(errorMsg);
         }
     }
 
@@ -379,7 +375,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             }
             update policies;
         } catch (Exception e) {
-            throw new AuraHandledException('Error updating follow up: ' + e.getMessage());
+            throw new RI_ServiceException('Error updating follow up: ' + e.getMessage());
         }
     }
 
@@ -490,7 +486,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
             try {
                 policyIdList.add(Id.valueOf(policyId));
             } catch (Exception e) {
-                throw new AuraHandledException('Invalid policy ID: ' + policyId);
+                throw new RI_ServiceException('Invalid policy ID: ' + policyId);
             }
         }
 

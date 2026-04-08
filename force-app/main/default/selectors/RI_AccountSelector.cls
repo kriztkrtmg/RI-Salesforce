@@ -51,7 +51,9 @@ public without sharing class RI_AccountSelector {
         'Business_NAICS_Code__c',
         'Business_NAICS_Code__r.NAICS_Code__c',
         'Business_NAICS_Code__r.NAICS_Description__c',
-        'Business_NAICS_Code__r.Industry_Title__c'
+        'Business_NAICS_Code__r.Industry_Title__c',
+        'Branch_Phones__c',
+        'Customer_Status__c'
     };
 
     /**

@@ -15,33 +15,43 @@ public without sharing class RI_LeadClaimController {
     @AuraEnabled
     public static Map<String, Object> claimLead(Id leadId) {
         try {
-            validateInput(leadId);
-            Id currentUserId = UserInfo.getUserId();
-            Lead_Bank__c leadBankRecord = retrieveLeadBankRecord(leadId);
-            validateLeadAssignment(leadBankRecord, currentUserId);
-            validateLeadBankPermissions();
-
-            updateLeadBankRecord(leadBankRecord, currentUserId);
-
-            return new Map<String, Object>{
-                'success' => true,
-                'message' => 'Lead claimed successfully',
-                'leadId' => leadBankRecord.Id
-            };
-        } catch (AuraHandledException e) {
-            throw e;
+            return claimLeadInternal(leadId);
+        } catch (RI_ServiceException e) {
+            AuraHandledException ahe = new AuraHandledException(e.getMessage());
+            ahe.setMessage(e.getMessage());
+            throw ahe;
         } catch (Exception e) {
-            throwError('Error claiming lead: ' + e.getMessage());
-            return null; // Unreachable, but required by compiler
+            AuraHandledException ahe = new AuraHandledException('Error claiming lead: ' + e.getMessage());
+            ahe.setMessage('Error claiming lead: ' + e.getMessage());
+            throw ahe;
         }
     }
 
     /**
-     * @description Helper method to throw AuraHandledException
+     * @description REST-safe internal method for claiming a Lead_Bank__c record
+     */
+    public static Map<String, Object> claimLeadInternal(Id leadId) {
+        validateInput(leadId);
+        Id currentUserId = UserInfo.getUserId();
+        Lead_Bank__c leadBankRecord = retrieveLeadBankRecord(leadId);
+        validateLeadAssignment(leadBankRecord, currentUserId);
+        validateLeadBankPermissions();
+
+        updateLeadBankRecord(leadBankRecord, currentUserId);
+
+        return new Map<String, Object>{
+            'success' => true,
+            'message' => 'Lead claimed successfully',
+            'leadId' => leadBankRecord.Id
+        };
+    }
+
+    /**
+     * @description Helper method to throw RI_ServiceException (REST-safe)
      * @param message The error message
      */
     private static void throwError(String message) {
-        throw new AuraHandledException(message);
+        throw new RI_ServiceException(message);
     }
 
     /**

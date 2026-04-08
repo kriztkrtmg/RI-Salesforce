@@ -1,0 +1,183 @@
+# =============================================================================
+# Deploy to QA Stage Orgs
+# =============================================================================
+# Two modes:
+#   1. Push to release/qa-{name}/** → auto resolve org from branch name
+#   2. Run workflow                 → select branch + target org from dropdown
+#
+# Branch-to-org mapping:
+#   release/qa-amardeep/**  → QA Stage A (qastagea)
+#   release/qa-bijaya/**    → QA Stage B (qastageb)
+#   release/qa-dipika/**    → QA Stage D (qastaged)
+#   release/qa-monika/**    → QA Stage M (qastagem)
+# =============================================================================
+
+name: Deploy to QA
+
+on:
+  push:
+    branches:
+      - "release/qa-amardeep/**"
+      - "release/qa-bijaya/**"
+      - "release/qa-dipika/**"
+      - "release/qa-monika/**"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target QA org"
+        type: choice
+        required: true
+        options:
+          - "QA Stage A (qastagea)"
+          - "QA Stage B (qastageb)"
+          - "QA Stage D (qastaged)"
+          - "QA Stage M (qastagem)"
+
+concurrency:
+  group: deploy-qa-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CI_BASE_SHA: ${{ github.event.before }}
+  CI_DEPLOY_ALL: "true"
+
+jobs:
+  deploy-qa:
+    name: Deploy to QA
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_QA_STAGE_A: ${{ secrets.CONSUMERKEY_QA_STAGE_A }}
+      USERNAME_QA_STAGE_A: ${{ vars.USERNAME_QA_STAGE_A }}
+      CONSUMERKEY_QA_STAGE_B: ${{ secrets.CONSUMERKEY_QA_STAGE_B }}
+      USERNAME_QA_STAGE_B: ${{ vars.USERNAME_QA_STAGE_B }}
+      CONSUMERKEY_QA_STAGE_D: ${{ secrets.CONSUMERKEY_QA_STAGE_D }}
+      USERNAME_QA_STAGE_D: ${{ vars.USERNAME_QA_STAGE_D }}
+      CONSUMERKEY_QA_STAGE_M: ${{ secrets.CONSUMERKEY_QA_STAGE_M }}
+      USERNAME_QA_STAGE_M: ${{ vars.USERNAME_QA_STAGE_M }}
+      DEPLOY_ALL_FILES_QA: ${{ vars.DEPLOY_ALL_FILES_QA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ── Resolve QA stage ──
+      - name: Resolve QA stage
+        id: qa
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          TARGET="${{ inputs.target }}"
+
+          # Manual trigger: resolve from dropdown
+          if [ -n "$TARGET" ]; then
+            case "$TARGET" in
+              *qastagea*)
+                echo "alias=qastagea"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_A"   >> "$GITHUB_OUTPUT"
+                ;;
+              *qastageb*)
+                echo "alias=qastageb"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_B"   >> "$GITHUB_OUTPUT"
+                ;;
+              *qastaged*)
+                echo "alias=qastaged"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_D"   >> "$GITHUB_OUTPUT"
+                ;;
+              *qastagem*)
+                echo "alias=qastagem"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_M"   >> "$GITHUB_OUTPUT"
+                ;;
+            esac
+            echo "Resolved from dropdown: $TARGET"
+          # Auto trigger: resolve from branch name
+          else
+            case "$BRANCH" in
+              release/qa-amardeep/*)
+                echo "alias=qastagea"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_A" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_A"   >> "$GITHUB_OUTPUT"
+                ;;
+              release/qa-bijaya/*)
+                echo "alias=qastageb"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_B" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_B"   >> "$GITHUB_OUTPUT"
+                ;;
+              release/qa-dipika/*)
+                echo "alias=qastaged"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_D" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_D"   >> "$GITHUB_OUTPUT"
+                ;;
+              release/qa-monika/*)
+                echo "alias=qastagem"   >> "$GITHUB_OUTPUT"
+                echo "key_var=CONSUMERKEY_QA_STAGE_M" >> "$GITHUB_OUTPUT"
+                echo "user_var=USERNAME_QA_STAGE_M"   >> "$GITHUB_OUTPUT"
+                ;;
+              *)
+                echo "❌ Unknown QA branch: $BRANCH"
+                exit 1
+                ;;
+            esac
+            echo "Resolved from branch: $BRANCH"
+          fi
+
+      # ── Check for code difference ──
+      - name: Generate diffs
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      # ── Cleanup flows ──
+      - name: Cleanup old flow versions
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+          ./scripts/pipeline/cleanupOldFlows.sh "${{ github.ref_name }}"
+
+      # ── Deploy to QA stage ──
+      - name: Deploy to ${{ steps.qa.outputs.alias }}
+        run: |
+          set -e
+          ORG_ALIAS="${{ steps.qa.outputs.alias }}"
+          CONSUMER_KEY=$(printenv "${{ steps.qa.outputs.key_var }}")
+          USERNAME=$(printenv "${{ steps.qa.outputs.user_var }}")
+
+          # Authenticate
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMER_KEY" \
+            --jwt-key-file server.key \
+            --username "$USERNAME" \
+            --alias "$ORG_ALIAS"
+
+          # Deployment source
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 Deploying all files"
+          fi
+
+          echo "✅ Skipping tests for QA deployment."
+          sf project deploy start --target-org "$ORG_ALIAS" --ignore-conflicts ${DEPLOY[@]} -w 180

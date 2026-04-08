@@ -1,0 +1,6 @@
+# Default reviewers
+* @renegade-org/salesforce-team
+
+# CI/CD changes
+.github/ @renegade-org/devops-team
+scripts/pipeline/ @renegade-org/devops-team
