@@ -176,28 +176,22 @@
 
 .sidebar-card {
     background: var(--color-white);
-    border-radius: var(--radius-lg);
+    border-radius: 20px;
     box-shadow: var(--shadow-sm);
-    padding: 16px;
+    padding: 20px;
     position: sticky;
     top: 20px;
     overflow: hidden;
 }
 
 .policy-accordion {
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
+    padding: 8px 0;
     cursor: pointer;
-    transition: background-color 0.15s;
-    margin-bottom: 2px;
-}
-
-.policy-accordion:hover {
-    background-color: var(--color-gray-50);
+    margin-bottom: 4px;
 }
 
 .policy-accordion.selected {
-    background-color: var(--color-blue-light);
+    background-color: transparent;
 }
 
 .policy-header {
@@ -209,102 +203,188 @@
 .policy-info {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
     flex: 1;
 }
 
-/* LOB Dots */
+/* LOB Icons */
 
-.lob-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-full);
+.lob-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 48px;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
 }
 
-.lob-auto {
-    background-color: var(--color-red);
+.policy-icon-svg {
+    width: 14px;
+    height: 14px;
 }
 
-.lob-home {
-    background-color: var(--color-teal);
+.lob-icon-auto {
+    background: #ff5d2d;
 }
 
-.lob-quotes {
-    background-color: var(--color-green);
-}
-
-.lob-proposals {
-    background-color: var(--color-green);
+.lob-icon-home {
+    background: #ff5d2d;
 }
 
 .policy-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-gray-800);
+    font-size: 16px;
+    font-weight: 590;
+    color: #5c5c5c;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    line-height: 22px;
 }
 
 .progress-badge {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 590;
     padding: 2px 8px;
-    border-radius: var(--radius-full);
-    background-color: var(--color-gray-100);
-    color: var(--color-gray-500);
+    border-radius: 9999px;
+    line-height: 17px;
+    flex-shrink: 0;
+}
+
+.progress-badge-active {
+    background: #7f8ced;
+    color: #ffffff;
+}
+
+.progress-badge-default {
+    background: #f3f3f3;
+    color: #5c5c5c;
 }
 
 /* Nav List */
 
 .nav-list {
-    list-style: none;
-    margin: 8px 0 0 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0 0 0;
     padding: 0;
 }
 
+.nav-line {
+    position: absolute;
+    left: 11px;
+    top: 20px;
+    bottom: 20px;
+    width: 0;
+    border-left: 1px solid #c9c9c9;
+    z-index: 0;
+}
+
 .nav-item {
-    padding: 6px 0 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
     font-size: 13px;
-    color: var(--color-gray-500);
-    border-left: 2px solid var(--color-gray-200);
+    font-weight: 400;
+    color: #5c5c5c;
+    border-radius: 12px;
     cursor: pointer;
+    position: relative;
+    z-index: 1;
+    line-height: 18px;
+}
+
+.nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #c9c9c9;
+    flex-shrink: 0;
 }
 
 .nav-item.active {
-    color: var(--color-blue);
-    font-weight: 600;
-    border-left-color: var(--color-blue);
+    background: #e0e5f8;
+    font-weight: 590;
+    color: #2f2cb7;
 }
 
-.sidebar-divider {
-    height: 1px;
-    background: var(--color-gray-200);
-    margin: 12px 0;
+.nav-item.active .nav-dot {
+    background: #2f2cb7;
 }
+
+.nav-item.completed {
+    color: #5c5c5c;
+    font-weight: 400;
+}
+
+.nav-item.completed .nav-dot {
+    background: #3ba755;
+}
+
+.nav-label {
+    flex: 1;
+}
+
+/* Static Items */
 
 .sidebar-static-items {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
+    margin-top: 12px;
 }
 
 .static-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-gray-700);
-    border-radius: var(--radius-md);
+    gap: 8px;
+    padding: 8px;
+    font-size: 16px;
+    font-weight: 590;
+    color: #5c5c5c;
+    border-radius: 8px;
     cursor: pointer;
+    line-height: 22px;
 }
 
 .static-item:hover {
     background-color: var(--color-gray-50);
+}
+
+.static-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+.static-icon-svg {
+    width: 14px;
+    height: 14px;
+}
+
+.static-icon-quotes {
+    background: #3ba755;
+}
+
+.static-icon-proposals {
+    background: #5867e8;
+}
+
+.static-label {
+    font-size: 16px;
+    font-weight: 590;
+    color: #5c5c5c;
+    line-height: 22px;
 }
 
 /* ── Column 2: Main Content ── */

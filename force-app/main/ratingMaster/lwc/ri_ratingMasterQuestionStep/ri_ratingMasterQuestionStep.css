@@ -79,35 +79,6 @@
 
 /* Header Steps Indicator */
 
-.header-steps-bar {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 24px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-}
-
-.header-step {
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-gray-400);
-    background: var(--color-gray-100);
-    border-radius: var(--radius-full);
-    white-space: nowrap;
-    cursor: default;
-}
-
-.header-step.active {
-    color: var(--color-white);
-    background: var(--color-primary-dark);
-}
-
-.header-step.completed {
-    color: var(--color-green);
-    background: var(--color-gray-100);
-}
-
 /* Header */
 
 .qs-header {

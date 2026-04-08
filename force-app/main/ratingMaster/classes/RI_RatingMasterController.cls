@@ -76,13 +76,13 @@ public with sharing class RI_RatingMasterController {
     }
 
     @AuraEnabled
-    public static void updateQuoteRequestCarriers(
+    public static List<RI_RatingMasterDTO.QuestionHeaderWrapper> updateQuoteRequestCarriers(
         String quoteRequestId,
         List<String> carrierCodes,
         Boolean isFullQuote
     ) {
         try {
-            RI_RatingMasterService.updateQuoteRequestCarriers(quoteRequestId, carrierCodes, isFullQuote);
+            return RI_RatingMasterService.updateQuoteRequestCarriers(quoteRequestId, carrierCodes, isFullQuote);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }

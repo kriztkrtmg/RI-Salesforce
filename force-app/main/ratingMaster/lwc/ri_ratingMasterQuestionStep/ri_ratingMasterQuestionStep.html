@@ -15,15 +15,6 @@
             <div class="qs-error">{error}</div>
         </template>
 
-        <!-- Header Steps Indicator -->
-        <div class="header-steps-bar">
-            <template for:each={headerSteps} for:item="step">
-                <div key={step.apiName} class={step.stepClass}>
-                    <span class="step-label">{step.label}</span>
-                </div>
-            </template>
-        </div>
-
         <!-- Current Header Title -->
         <div class="qs-header">
             <h2 class="qs-title">{headerLabel}</h2>

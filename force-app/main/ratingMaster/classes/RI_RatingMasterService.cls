@@ -101,7 +101,7 @@ public with sharing class RI_RatingMasterService {
      * Updates carrier codes and full quote flag on an existing Quote_Request__c.
      * Also updates the carriers array in JSON_Payload__c.
      */
-    public static void updateQuoteRequestCarriers(
+    public static List<RI_RatingMasterDTO.QuestionHeaderWrapper> updateQuoteRequestCarriers(
         String quoteRequestId,
         List<String> carrierCodes,
         Boolean isFullQuote
@@ -128,6 +128,19 @@ public with sharing class RI_RatingMasterService {
 
         update qr;
         System.debug('[RatingMaster] Updated QR carriers: ' + carrierCodesStr + ', fullQuote: ' + isFullQuote);
+
+        // Return refreshed headers based on current isFullQuote flag
+        String lobCode = qr.Line_of_Business_Type__c;
+        List<Question_Display_Screen__mdt> headerRecords = RI_RatingMasterSelector.queryQuestionHeaders(lobCode, isFullQuote);
+        List<RI_RatingMasterDTO.QuestionHeaderWrapper> refreshedHeaders = new List<RI_RatingMasterDTO.QuestionHeaderWrapper>();
+        for (Question_Display_Screen__mdt h : headerRecords) {
+            RI_RatingMasterDTO.QuestionHeaderWrapper hw = new RI_RatingMasterDTO.QuestionHeaderWrapper();
+            hw.apiName = h.API_Name__c;
+            hw.label = h.MasterLabel;
+            hw.priority = Integer.valueOf(h.Priority__c);
+            refreshedHeaders.add(hw);
+        }
+        return refreshedHeaders;
     }
 
     /**

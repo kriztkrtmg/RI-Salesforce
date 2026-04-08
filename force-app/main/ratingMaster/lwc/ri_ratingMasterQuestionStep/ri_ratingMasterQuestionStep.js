@@ -31,6 +31,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         this.currentHeaderIndex = this.initialHeaderIndex || 0;
         if (this.currentHeader) {
             this.loadQuestions();
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         }
     }
 
@@ -89,17 +90,6 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 this._injectTypeaheadResults(fq)
             );
         }
-    }
-
-    get headerSteps() {
-        return this.headers.map((h, i) => ({
-            ...h,
-            index: i,
-            stepClass:
-                'header-step' +
-                (i === this.currentHeaderIndex ? ' active' : '') +
-                (i < this.currentHeaderIndex ? ' completed' : ''),
-        }));
     }
 
     // ── Data Loading ──
@@ -523,6 +513,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             });
             this.currentHeaderIndex = nextIndex;
             this.questions = result || [];
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: nextIndex } }));
         } catch (e) {
             this.error = e.body?.message || e.message;
         } finally {

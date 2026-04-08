@@ -63,31 +63,46 @@
 
                             <div class="policy-header">
                                 <div class="policy-info">
-                                    <span class={policy.lobDotClass}></span>
+                                    <span class={policy.lobIconClass}>
+                                        <svg class="policy-icon-svg" viewBox="0 0 16 16" fill="none">
+                                            <path d="M8 2l1.5 1.2H13v3.3L14.5 8 13 9.5v3.3H9.5L8 14l-1.5-1.2H3V9.5L1.5 8 3 6.5V3.2h3.5L8 2z" fill="currentColor"/>
+                                        </svg>
+                                    </span>
                                     <span class="policy-label">{policy.label}</span>
                                 </div>
-                                <span class="progress-badge">{policy.progressLabel}</span>
+                                <span class={policy.progressBadgeClass}>{policy.progressLabel}</span>
                             </div>
 
                             <template lwc:if={policy.isExpanded}>
-                                <ul class="nav-list">
+                                <div class="nav-list">
+                                    <div class="nav-line"></div>
                                     <template for:each={policy.displayNavItems} for:item="nav">
-                                        <li key={nav.id} class={nav.itemClass}>{nav.label}</li>
+                                        <div key={nav.id} class={nav.itemClass}>
+                                            <span class={nav.dotClass}></span>
+                                            <span class="nav-label">{nav.label}</span>
+                                        </div>
                                     </template>
-                                </ul>
+                                </div>
                             </template>
                         </div>
                     </template>
 
-                    <div class="sidebar-divider"></div>
                     <div class="sidebar-static-items">
                         <div class="static-item">
-                            <span class="lob-dot lob-quotes"></span>
-                            <span>Quotes</span>
+                            <span class="static-icon static-icon-quotes">
+                                <svg class="static-icon-svg" viewBox="0 0 16 16" fill="none">
+                                    <path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1zm1 3v1h8V5H4zm0 3v1h8V8H4zm0 3v1h5v-1H4z" fill="currentColor"/>
+                                </svg>
+                            </span>
+                            <span class="static-label">Quotes</span>
                         </div>
                         <div class="static-item">
-                            <span class="lob-dot lob-proposals"></span>
-                            <span>Proposals</span>
+                            <span class="static-icon static-icon-proposals">
+                                <svg class="static-icon-svg" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 1h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V3a2 2 0 012-2zm1 4v1.5h6V5H5zm0 3v1.5h6V8H5zm0 3v1.5h4V11H5z" fill="currentColor"/>
+                                </svg>
+                            </span>
+                            <span class="static-label">Proposals</span>
                         </div>
                     </div>
                 </div>
@@ -104,7 +119,8 @@
                             headers={questionHeaders}
                             initial-header-index={resumeHeaderIndex}
                             onback={handleBackToCarriers}
-                            onsubmit={handleQuestionSubmit}>
+                            onsubmit={handleQuestionSubmit}
+                            onheaderchange={handleHeaderChange}>
                         </c-ri_rating-master-question-step>
                     </section>
                 </template>
