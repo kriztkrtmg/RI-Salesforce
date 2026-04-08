@@ -1,0 +1,182 @@
+name: Validate Production (Async)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to validate from'
+        required: false
+        default: 'master'
+
+concurrency:
+  group: validate-prod
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+  statuses: write
+
+jobs:
+  trigger:
+    name: Fire Async Validation
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    environment: Production
+    env:
+      SERVER_KEY: ${{ secrets.SERVER_KEY }}
+      CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
+      USERNAME_PROD: ${{ vars.USERNAME_PROD }}
+      PROD_TESTS: ${{ vars.PROD_TESTS }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch || 'master' }}
+          fetch-depth: 0
+
+      - name: Diff Generator
+        run: |
+          set -e
+          echo "Generating file diffs..."
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate Manifest
+        id: manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "No Salesforce files changed. Skipping validation."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Generating manifest..."
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Fire Async Validation
+        if: steps.manifest.outputs.skip != 'true'
+        id: validate
+        run: |
+          set -e
+
+          # Determine deployment source
+          if [ -f "manifest/changed-components.xml" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "Validating specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "No manifest found. Validating all source files."
+          fi
+
+          # Resolve test level (preserve PROD_TESTS / RunSpecifiedTests logic)
+          if [ -z "$PROD_TESTS" ]; then
+            chmod +x ./scripts/pipeline/generateTestList.sh
+            PROD_TESTS=$(./scripts/pipeline/generateTestList.sh)
+          fi
+          echo "PROD_TESTS=${PROD_TESTS:-<empty>}"
+
+          if [ -n "$PROD_TESTS" ]; then
+            TEST_LEVEL="RunSpecifiedTests"
+            TESTS_FLAG="--tests $PROD_TESTS"
+            echo "Running specified tests: $PROD_TESTS"
+          else
+            TEST_LEVEL="RunLocalTests"
+            TESTS_FLAG=""
+            echo "No specific tests resolved. Running all local tests."
+          fi
+
+          # Auth
+          echo "$SERVER_KEY" | base64 -d > server.key
+          chmod 600 server.key
+          sf org login jwt --client-id "$CONSUMERKEY_PROD" --jwt-key-file server.key --username "$USERNAME_PROD" --alias PROD
+
+          # Fire async validation
+          RESULT=$(sf project deploy validate \
+            --target-org PROD \
+            ${DEPLOY[@]} \
+            -l "$TEST_LEVEL" \
+            $TESTS_FLAG \
+            --async \
+            --json 2>&1) || true
+
+          JOB_ID=$(echo "$RESULT" | jq -r '.result.id // empty')
+          if [ -z "$JOB_ID" ]; then
+            echo "Failed to get job ID from async validation:"
+            echo "$RESULT" | jq . 2>/dev/null || echo "$RESULT"
+            exit 1
+          fi
+
+          echo "Async validation fired. Job ID: $JOB_ID"
+          echo "job_id=$JOB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Set Commit Status — Pending
+        if: steps.manifest.outputs.skip != 'true'
+        run: |
+          PAYLOAD=$(jq -n \
+            --arg desc "${{ steps.validate.outputs.job_id }}" \
+            --arg url "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            '{state: "pending", context: "salesforce/production-validation", description: $desc, target_url: $url}')
+
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -d "$PAYLOAD")
+          echo "Commit status set (HTTP $HTTP_CODE)"
+
+      - name: Notify Teams — Validation Started
+        if: steps.manifest.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          [ -z "$TEAMS_WEBHOOK_URL" ] && echo "No Teams webhook configured. Skipping." && exit 0
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          curl -sS -o /dev/null -w "%{http_code}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"@type\": \"MessageCard\",
+              \"summary\": \"SF Validation Started\",
+              \"themeColor\": \"0078D7\",
+              \"title\": \"SF Production Validation Started\",
+              \"sections\": [{
+                \"facts\": [
+                  {\"name\": \"Commit\", \"value\": \"${SHORT_SHA}\"},
+                  {\"name\": \"Branch\", \"value\": \"${{ github.event.inputs.branch || 'master' }}\"},
+                  {\"name\": \"Job ID\", \"value\": \"${{ steps.validate.outputs.job_id }}\"},
+                  {\"name\": \"Triggered by\", \"value\": \"${{ github.actor }}\"}
+                ]
+              }],
+              \"potentialAction\": [{
+                \"@type\": \"OpenUri\",
+                \"name\": \"View Run\",
+                \"targets\": [{\"os\": \"default\", \"uri\": \"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}]
+              }]
+            }" \
+            "$TEAMS_WEBHOOK_URL"
+
+      - name: Dispatch Poller
+        if: steps.manifest.outputs.skip != 'true'
+        run: |
+          PAYLOAD=$(jq -n \
+            --arg ref "${{ github.event.inputs.branch || 'master' }}" \
+            --arg job_id "${{ steps.validate.outputs.job_id }}" \
+            --arg sha "${{ github.sha }}" \
+            --arg run_id "${{ github.run_id }}" \
+            '{ref: $ref, inputs: {job_id: $job_id, sha: $sha, run_id: $run_id, attempt: "1", skip_sleep: "true"}}')
+
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/validate-poller.yml/dispatches" \
+            -d "$PAYLOAD")
+
+          if [ "$HTTP_CODE" != "204" ]; then
+            echo "Failed to dispatch poller (HTTP $HTTP_CODE)."
+            exit 1
+          fi
+          echo "Poller dispatched. Trigger workflow complete."
