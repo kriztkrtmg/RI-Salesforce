@@ -1,0 +1,193 @@
+# =============================================================================
+# PR Validation
+# =============================================================================
+# Triggers on any pull request. Runs:
+#   1. Diff & Manifest — detect changed files, generate package.xml
+#   2. Code Scanner    — PMD / ESLint analysis (parallel)
+#   3. Validate PR     — check-only deploy to validation org (parallel)
+# =============================================================================
+
+name: PR Validation
+
+on:
+  pull_request:
+    branches: ["**"]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+jobs:
+  # -------------------------------------------------------------------------
+  # Job 1 — Diff & Manifest
+  # -------------------------------------------------------------------------
+  diff-and-manifest:
+    name: Diff & Manifest
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate diffs
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/diffGenerator.sh
+          ./scripts/pipeline/diffGenerator.sh
+
+      - name: Generate manifest
+        run: |
+          set -e
+          if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping manifest generation."
+            exit 0
+          fi
+          chmod +x ./scripts/pipeline/generateManifest.sh
+          ./scripts/pipeline/generateManifest.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pipeline-manifest
+          path: manifest/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # -------------------------------------------------------------------------
+  # Job 2 — Code Scanner (runs in parallel with validate-pr)
+  # -------------------------------------------------------------------------
+  code-scanner:
+    name: Code Scanner
+    needs: diff-and-manifest
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pipeline-manifest
+          path: manifest/
+
+      - name: Run code scanner
+        run: |
+          set -e
+          chmod +x ./scripts/pipeline/codeScanner.sh
+          ./scripts/pipeline/codeScanner.sh
+
+  # -------------------------------------------------------------------------
+  # Job 3 — Validate Pull Request (runs in parallel with code-scanner)
+  # -------------------------------------------------------------------------
+  validate-pr:
+    name: Validate Pull Request
+    needs: diff-and-manifest
+    runs-on: ubuntu-latest
+    container:
+      image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pipeline-manifest
+          path: manifest/
+
+      - name: Check if deployment needed
+        id: check
+        run: |
+          if [ -f "manifest/no-deployment-flag.txt" ]; then
+            echo "✅ No Salesforce files changed. Skipping validation."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate deployment
+        if: steps.check.outputs.skip != 'true'
+        env:
+          SERVER_KEY: ${{ secrets.SERVER_KEY }}
+          CONSUMERKEY_VAL: ${{ secrets.CONSUMERKEY_VAL }}
+          USERNAME_VAL: ${{ vars.USERNAME_VAL }}
+          CONSUMERKEY_VAL2: ${{ secrets.CONSUMERKEY_VAL2 }}
+          USERNAME_VAL2: ${{ vars.USERNAME_VAL2 }}
+          CONSUMERKEY_VAL3: ${{ secrets.CONSUMERKEY_VAL3 }}
+          USERNAME_VAL3: ${{ vars.USERNAME_VAL3 }}
+          CONSUMERKEY_VAL4: ${{ secrets.CONSUMERKEY_VAL4 }}
+          USERNAME_VAL4: ${{ vars.USERNAME_VAL4 }}
+          DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
+        run: |
+          set -e
+          apt-get update -qq > /dev/null && apt-get install -y -qq jq libxml2-utils > /dev/null
+
+          # Authenticate to primary validation org
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
+          sfdx force:auth:jwt:grant \
+            --client-id "$CONSUMERKEY_VAL" \
+            --jwt-key-file server.key \
+            --username "$USERNAME_VAL" \
+            --alias PR
+
+          # Deployment source
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
+            DEPLOY=(--manifest manifest/changed-components.xml)
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 Deploying all files"
+          fi
+
+          # Test flags
+          if [ -f "manifest/no-test-flag.txt" ]; then
+            TEST_FLAG=""
+            echo "✅ No Apex changes — skipping tests."
+          else
+            TEST_FLAG="-l RunLocalTests"
+            echo "🧪 Running RunLocalTests for PR validation."
+          fi
+
+          # Attempt check-only deploy
+          set +e
+          output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
+          rc=$?
+          set -e
+
+          echo "$output" > test_output1.txt
+
+          if [ $rc -ne 0 ]; then
+            echo "❌ Validation failed (exit $rc)"
+            cat test_output1.txt
+
+            # Fallback to other orgs if primary is busy
+            if grep -iq "This test is already in the execution queue." test_output1.txt; then
+              echo "⏳ Primary org busy. Trying fallback orgs..."
+              chmod +x ./scripts/pipeline/validatePullRequest.sh
+              ./scripts/pipeline/validatePullRequest.sh \
+                "$SERVER_KEY" \
+                "$CONSUMERKEY_VAL2" "$USERNAME_VAL2" \
+                "$CONSUMERKEY_VAL3" "$USERNAME_VAL3" \
+                "$CONSUMERKEY_VAL4" "$USERNAME_VAL4" \
+                "" ""
+            else
+              exit 1
+            fi
+          else
+            cat test_output1.txt
+          fi

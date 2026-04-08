@@ -42,7 +42,7 @@ BRANCH=$1
 
 # Map branch to org alias
 case "$BRANCH" in
-    develop)
+    master|develop)
         ORG_ALIAS="DEVORG"
         ;;
     release/qa-amardeep/*)
@@ -57,7 +57,7 @@ case "$BRANCH" in
     release/qa-monika/*)
         ORG_ALIAS="qastagem"
         ;;
-    master)
+    production)
         ORG_ALIAS="PROD"
         ;;
     *)
@@ -115,7 +115,7 @@ chmod 600 server.key
 # Authenticate to the org based on branch
 log_info "🔐 Authenticating to $ORG_ALIAS..."
 case "$BRANCH" in
-    develop)
+    master|develop)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias $ORG_ALIAS
         ;;
     release/qa-amardeep/*)
@@ -130,7 +130,7 @@ case "$BRANCH" in
     release/qa-monika/*)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA_STAGE_M --jwt-key-file server.key --username $USERNAME_QA_STAGE_M --alias $ORG_ALIAS
         ;;
-    master)
+    production)
         sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias $ORG_ALIAS
         ;;
     *)
