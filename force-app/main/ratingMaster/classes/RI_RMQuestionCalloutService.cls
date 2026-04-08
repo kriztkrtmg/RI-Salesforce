@@ -33,7 +33,6 @@ public class RI_RMQuestionCalloutService {
         if (String.isNotBlank(quoteRequest.JSON_Payload__c)) {
             // Strip internal metadata keys before sending to Phoenix
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(quoteRequest.JSON_Payload__c);
-            payload.remove('_typeaheadLabels');
             payload.remove('_formEntryData');
             return JSON.serialize(payload);
         }
