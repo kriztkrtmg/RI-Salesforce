@@ -463,7 +463,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     // ── Expand / Collapse Helpers ──
 
-    _expandEntry(entryId) {
+    async _expandEntry(entryId) {
         this._expandedEntryId = entryId;
         this._followUpLoadingMap = {};
         this._typeaheadResultsMap = {};
@@ -487,6 +487,11 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             );
         }
 
+        // Fetch choices for top-level list questions that arrived without inline choices
+        await this._fetchMissingChoices(this.activeQuestions);
+        // Re-assign to trigger reactivity after in-place choice mutations
+        this.activeQuestions = [...this.activeQuestions];
+
         this._autoLoadActiveFollowUps();
     }
 
@@ -504,27 +509,47 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     async _fetchMissingChoices(questions) {
         if (!questions || questions.length === 0) return;
 
+        // Build set of question IDs gated by directDependentQuestionId.
+        // If sibling A has directDependentQuestionId = B, then B is gated —
+        // B's choices are fetched via the journey mechanism when A is answered.
+        const gatedIds = new Set(
+            questions
+                .filter((q) => q.directDependentQuestionId)
+                .map((q) => q.directDependentQuestionId)
+        );
+
         for (const q of questions) {
             // Skip non-list questions, questions that already have choices, and typeahead
             const isList =
                 q.inputType === 'list' ||
                 (q.inputType && q.inputType.toLowerCase() === 'list');
-            if (!isList || q.isTypeAhead) continue;
-            if (q.choices && q.choices.length > 0) continue;
+            if (!isList || q.isTypeAhead) {
+                console.log('[FormQuestion] SKIP (not list or typeahead):', q.questionId, q.inputType);
+                continue;
+            }
+            if (q.choices && q.choices.length > 0 && !q.choicesRequireAPI) {
+                console.log('[FormQuestion] SKIP (has choices, no API needed):', q.questionId, q.choices.length);
+                continue;
+            }
 
-            // ONLY fetch for questions with NO dependencies (true root questions like Year).
-            // Dependent questions (Make, Model, SubModel) get their choices via the journey
-            // mechanism when the user selects their parent's value.
-            const hasDependencies =
-                q.dependentQuestionIds && q.dependentQuestionIds.length > 0;
-            if (hasDependencies) continue;
+            // Skip questions gated by directDependentQuestionId chain.
+            // e.g., Make is gated by Year (Year.directDependentQuestionId = Make),
+            // so Make's choices come via _handleActiveJourneyAnswer when Year is answered.
+            // Note: dependentQuestionIds is for Phoenix API context (carrier filtering),
+            // NOT for UI gating — it should not block fetching.
+            if (gatedIds.has(q.questionId)) {
+                console.log('[FormQuestion] SKIP (gated by directDependent):', q.questionId);
+                continue;
+            }
 
+            console.log('[FormQuestion] FETCHING choices for:', q.questionId, q.label);
             try {
                 const choices = await getChoicesForDependentQuestion({
                     quoteRequestId: this.quoteRequestId,
                     questionToGetChoicesFor: q.questionId,
                     answeredQuestions: [],
                 });
+                console.log('[FormQuestion] GOT choices for', q.questionId, ':', choices?.length, choices);
                 if (choices && choices.length > 0) {
                     q.choices = choices.map((c) => ({
                         code: c.code,
