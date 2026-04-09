@@ -34,7 +34,7 @@ public with sharing class RI_RatingMasterSelector {
 
     public static List<VRNA__Policy__c> queryPolicies(List<String> policyIds) {
         return [
-            SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c
+            SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c, VRNA__Account__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
         ];

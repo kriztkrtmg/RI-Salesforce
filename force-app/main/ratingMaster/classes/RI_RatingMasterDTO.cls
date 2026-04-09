@@ -18,6 +18,8 @@ public with sharing class RI_RatingMasterDTO {
         public String state; // ISO state code: GA, FL, TX
         @AuraEnabled
         public String department; // Personal, Commercial
+        @AuraEnabled
+        public String accountId;
     }
 
     // ── Carrier Data (returned to LWC) ──

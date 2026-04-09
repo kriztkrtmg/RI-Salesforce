@@ -1,8 +1,8 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
-import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
+import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
 
 const DEV_POLICY_IDS = ['a0WOu000002wHH3MAM', 'a0WOu000002wHIfMAM'];
 
@@ -51,6 +51,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track pollingError;
     @track _quotesSelectedCount = 0;
     @track _quotesSubmitOnLoad = false;
+
 
     connectedCallback() {
         this._initialized = true;
@@ -289,6 +290,18 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return !!this.error;
     }
 
+    get showFullPageLoading() {
+        return this.isLoading || this.proposalLoading;
+    }
+
+    get fullPageLoadingText() {
+        if (this.proposalLoading) {
+            if (this._proposalLoadingMessage) return this._proposalLoadingMessage;
+            return 'Loading...';
+        }
+        return 'Loading carriers...';
+    }
+
     get isCarrierMode() {
         return this.currentView === 'carriers';
     }
@@ -312,15 +325,20 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get contentGridClass() {
-        return this.currentView === 'quotes' ? 'content-grid content-grid-two-col' : 'content-grid';
+        const twoCol = this.currentView === 'quotes' || this.currentView === 'proposal';
+        return twoCol ? 'content-grid content-grid-two-col' : 'content-grid';
     }
 
     get showRightPanel() {
-        return this.currentView !== 'quotes';
+        return this.currentView !== 'quotes' && this.currentView !== 'proposal';
     }
 
     get quotesStaticItemClass() {
         return 'static-item' + (this.currentView === 'quotes' ? ' static-item-active' : '');
+    }
+
+    get quotesViewPolicies() {
+        return this.policies.map(p => ({ id: p.id, label: p.label }));
     }
 
     // ── Handlers: Sidebar ──
@@ -352,11 +370,15 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         }));
     }
 
-    handleRequote() {
+    handleRequote(event) {
+        const policyId = event.detail?.policyId || this.selectedPolicyId;
+        this.selectedPolicyId = policyId;
+        this._quotesSubmitOnLoad = false;
         this.currentView = 'carriers';
         this.policies = this.policies.map(p => ({
             ...p,
-            isExpanded: p.id === this.selectedPolicyId
+            isSelected: p.id === policyId,
+            isExpanded: p.id === policyId
         }));
         this.loadCarrierDataWithSelection();
     }
@@ -472,34 +494,143 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         }));
     }
 
-    async _saveSelectedQuotes() {
-        const selectedCodes = this.quoteResults
-            .filter(r => r.selected && r.quoteResultStatus === 'Quoted')
-            .map(r => r.carrierCode);
-        if (selectedCodes.length > 0) {
-            await saveQuotes({
-                quoteRequestId: this.quoteRequestId,
-                selectedCarrierCodes: selectedCodes
-            });
+    handleSaveAndExit() {
+        // TODO: Navigate away / close the tool
+        console.log('[RatingMaster] Save and Exit clicked');
+    }
+
+    // ── Proposal Inline View ──
+
+    @track proposalStep = 'preview'; // 'preview' | 'email' | 'success'
+    @track proposalPoliciesAndProposals = null;
+    @track proposalSelectedRows = [];
+    @track proposalSelectedSlides = [];
+    @track proposalContactId = null;
+    @track proposalLoading = false;
+    _proposalLoadingMessage = '';
+    _proposalLoadingLocked = false;
+
+    @wire(getContactsForRecord, { recordId: '$_anchorPolicyId' })
+    wiredContacts({ data }) {
+        if (data && data.length > 0) {
+            this.proposalContactId = data[0].Id;
         }
     }
 
-    async handleSaveAndExit(event) {
-        try {
-            await this._saveSelectedQuotes();
-            // TODO: Navigate away / close the tool
-        } catch (e) {
-            this.pollingError = e.body?.message || e.message;
+    get _anchorPolicyId() {
+        return this.policies[0]?.id || null;
+    }
+
+    get anchorPolicyName() {
+        return this.policies[0]?.label || '';
+    }
+
+    get anchorAccountId() {
+        return this.policies[0]?.accountId || '';
+    }
+
+    get isProposalMode() {
+        return this.currentView === 'proposal';
+    }
+
+    get isProposalPreviewStep() {
+        return this.currentView === 'proposal' && this.proposalStep === 'preview';
+    }
+
+    get isProposalEmailStep() {
+        return this.currentView === 'proposal' && this.proposalStep === 'email';
+    }
+
+    get proposalsStaticItemClass() {
+        return 'static-item' + (this.currentView === 'proposal' ? ' static-item-active' : '');
+    }
+
+    handleCreateProposal() {
+        const quotesView = this.template.querySelector('c-ri_rating-master-quotes-view');
+        if (!quotesView) return;
+
+        const { policiesAndProposals, selectedProposalRows } = quotesView.getSelectedProposalData();
+        if (Object.keys(policiesAndProposals).length === 0) {
+            this.pollingError = 'Please select at least one quote to create a proposal.';
+            return;
+        }
+
+        this.pollingError = null;
+        this.proposalPoliciesAndProposals = policiesAndProposals;
+        this.proposalSelectedRows = selectedProposalRows;
+        this._proposalLoadingMessage = 'Generating proposal preview...';
+        this._proposalLoadingLocked = true;
+        this.proposalStep = 'preview';
+        this.currentView = 'proposal';
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isExpanded: false
+        }));
+    }
+
+    handleProposalBack() {
+        if (this.proposalStep === 'email') {
+            this.proposalStep = 'preview';
+        } else {
+            this.currentView = 'quotes';
+            this._quotesSubmitOnLoad = false;
         }
     }
 
-    async handleCreateProposal(event) {
-        try {
-            await this._saveSelectedQuotes();
-            // TODO: Open quickCreateProposal flow
-        } catch (e) {
-            this.pollingError = e.body?.message || e.message;
+    handleProposalLoadingChange(event) {
+        const isLoading = event.detail?.isLoading || false;
+        const message = event.detail?.message || '';
+
+        if (isLoading) {
+            this.proposalLoading = true;
+            // Only override if we don't already have an explicit message set
+            if (message && !this._proposalLoadingLocked) {
+                this._proposalLoadingMessage = message;
+            }
+        } else {
+            this.proposalLoading = false;
+            this._proposalLoadingLocked = false;
         }
+    }
+
+    handleProposalContinueToEmail() {
+        const previewModal = this.template.querySelector('c-ri_quick-proposal-preview-modal');
+        this.proposalSelectedSlides = previewModal ? previewModal.getSelectedSlides() : [];
+        console.log('[RatingMaster] Proposal → Email step data:', {
+            policyId: this._anchorPolicyId,
+            policyName: this.anchorPolicyName,
+            accountId: this.anchorAccountId,
+            contactId: this.proposalContactId,
+            policiesAndProposals: this.proposalPoliciesAndProposals,
+            selectedRows: this.proposalSelectedRows,
+            selectedSlides: this.proposalSelectedSlides
+        });
+        this._proposalLoadingMessage = 'Creating proposal...';
+        this._proposalLoadingLocked = true;
+        this.proposalLoading = true;
+        this.proposalStep = 'email';
+    }
+
+    handleProposalSendEmail() {
+        this._proposalLoadingMessage = 'Sending proposal...';
+        this.proposalLoading = true;
+        const emailModal = this.template.querySelector('c-ri_quick-proposal-email-send-modal');
+        if (emailModal) {
+            emailModal.send();
+        }
+    }
+
+    handleProposalEmailSuccess() {
+        this.proposalLoading = false;
+
+        // Email component already shows its own toast — just reset and go back to Quotes
+        this.proposalStep = 'preview';
+        this.proposalPoliciesAndProposals = null;
+        this.proposalSelectedRows = [];
+        this.proposalSelectedSlides = [];
+        this._proposalLoadingMessage = '';
+        this._quotesSubmitOnLoad = false;
+        this.currentView = 'quotes';
     }
 
 
