@@ -28,6 +28,12 @@ const PACKAGE_TYPE_LABELS = new Set([
     'Agriculture Package',
     'Business Owners'
 ]);
+const PACKAGE_TYPE_CONFIG = {
+    'Personal Package': { autoChildren: [] },
+    'Commercial Package': { autoChildren: [] },
+    'Agriculture Package': { autoChildren: [] },
+    'Business Owners': { autoChildren: ['BOP Liability', 'BOP Property'] }
+};
 const MAX_STATE_DISPLAY = 10;
 
 export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElement {
@@ -974,13 +980,21 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return this._isPackagePolicyType(this.policyFormData.policyCoverageType);
     }
 
+    get _autoChildTypes() {
+        const opt = this.policyTypeOptions.find(o => o.value === this.policyFormData.policyCoverageType);
+        const config = opt ? PACKAGE_TYPE_CONFIG[opt.label] : null;
+        return config ? new Set(config.autoChildren) : new Set();
+    }
+
     get allChildPolicies() {
+        const autoTypes = this._autoChildTypes;
         return [
             ...this.existingChildPolicies.map((c, i) => ({
                 ...c,
                 key: c.id,
                 index: i,
                 isExisting: true,
+                isAutoChild: autoTypes.has(this._getPolicyTypeLabel(c.policyCoverageType)),
                 policyCoverageTypeLabel: this._getPolicyTypeLabel(c.policyCoverageType)
             })),
             ...this.newChildPolicies.map((c, i) => ({

@@ -151,15 +151,26 @@
                                     </div>
 
                                     <div class="field-wrapper child-premium-wrapper">
-                                        <lightning-input
-                                            label="Initial Premium"
-                                            type="number"
-                                            formatter="currency"
-                                            step="0.01"
-                                            value={child.premiumAmount}
-                                            data-index={child.index}
-                                            onchange={handleChildPremiumChange}>
-                                        </lightning-input>
+                                        <template lwc:if={child.isAutoChild}>
+                                            <lightning-input
+                                                label="Initial Premium"
+                                                value=""
+                                                read-only
+                                                disabled
+                                                class="readonly-field">
+                                            </lightning-input>
+                                        </template>
+                                        <template lwc:else>
+                                            <lightning-input
+                                                label="Initial Premium"
+                                                type="number"
+                                                formatter="currency"
+                                                step="0.01"
+                                                value={child.premiumAmount}
+                                                data-index={child.index}
+                                                onchange={handleChildPremiumChange}>
+                                            </lightning-input>
+                                        </template>
 
                                         <template lwc:if={child.isExisting}>
                                             <div class="child-delete-placeholder"></div>
