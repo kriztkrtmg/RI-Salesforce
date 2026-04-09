@@ -320,9 +320,10 @@
         <!-- Business Billing Address Section -->
         <section class="form-section">
             <div class="address-container" data-error-anchor="address">
+                <span class="address-title"><span class="required-asterisk">*</span> Business Billing Address</span>
                 <lightning-input-address
                     class={addressPrefilledClass}
-                    address-label="Business Billing Address"
+                    address-label=""
                     street-label="Street"
                     city-label="City"
                     province-label="State/Province"
@@ -335,6 +336,7 @@
                     postal-code={formData.zipCode}
                     onchange={handleAddressChange}
                     show-address-lookup
+                    address-lookup-label="Search for an address..."
                     required
                     message-when-value-missing="Address is required"
                 ></lightning-input-address>
@@ -355,8 +357,9 @@
         <template lwc:if={showRiskAddress}>
             <section class="form-section">
                 <div class="address-container" data-error-anchor="riskAddress">
+                    <span class="address-title"><span class="required-asterisk">*</span> Risk Address</span>
                     <lightning-input-address
-                        address-label="Risk Address"
+                        address-label=""
                         street-label="Street"
                         city-label="City"
                         province-label="State/Province"
@@ -369,6 +372,7 @@
                         postal-code={formData.riskZipCode}
                         onchange={handleRiskAddressChange}
                         show-address-lookup
+                        address-lookup-label="Search for an address..."
                         required
                         message-when-value-missing="Risk address is required"
                     ></lightning-input-address>

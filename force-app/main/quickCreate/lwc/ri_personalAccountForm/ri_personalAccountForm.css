@@ -636,7 +636,16 @@
    ========================================================================= */
 
 .address-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
+}
+
+.address-title {
+    font-size: 13px;
+    font-weight: 590;
+    color: #2e2e2e;
 }
 
 .address-container lightning-input-address {
