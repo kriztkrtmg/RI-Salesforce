@@ -80,6 +80,12 @@ public class RI_RenewalPipelineExtractorDto {
     public String followUpDateToFilter { get; set; }
 
     /**
+     * @description Support Type filter values ('Quote Assist', 'Referral Handoff')
+     */
+    @AuraEnabled
+    public List<String> supportTypeFilter { get; set; }
+
+    /**
      * @description List of selected lines of business for filtering
      */
     @AuraEnabled
