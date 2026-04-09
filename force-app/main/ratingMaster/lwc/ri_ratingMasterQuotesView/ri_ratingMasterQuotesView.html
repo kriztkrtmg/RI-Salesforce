@@ -1,0 +1,184 @@
+<template>
+    <div class="quotes-view">
+        <!-- Header -->
+        <div class="quotes-header-row">
+            <div class="quotes-header-left">
+                <h2 class="quotes-title">Your Quotes</h2>
+                <span class="quotes-subtitle">Select multiple quotes to create proposal</span>
+            </div>
+        </div>
+
+        <!-- Policy Card -->
+        <div class="quotes-policy-card">
+            <div class="quotes-policy-header">
+                <div class="quotes-policy-header-left">
+                    <span class="quotes-policy-name">{policyLabel}</span>
+                    <template lwc:if={hasQuotes}>
+                        <span class="quotes-count-badge">{quoteCountLabel}</span>
+                    </template>
+                </div>
+                <div class="quotes-policy-header-right">
+                    <template lwc:if={showPolicyHeaderButtons}>
+                        <button class="btn-sync" onclick={handleSyncFromQuoteRush}>
+                            Sync from QuoteRush
+                            <svg class="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M11.6667 2.33333V5.83333H8.16667" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M2.33333 11.6667V8.16667H5.83333" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M3.48 5.25C3.72793 4.55328 4.16278 3.93996 4.73672 3.47745C5.31066 3.01493 6.00168 2.72121 6.73301 2.62764C7.46434 2.53408 8.20812 2.64441 8.88126 2.94621C9.5544 3.24801 10.1311 3.72969 10.547 4.33917L11.667 5.83333M2.33366 8.16667L3.45366 9.66083C3.86958 10.2703 4.44627 10.752 5.11941 11.0538C5.79255 11.3556 6.53633 11.4659 7.26766 11.3724C7.99899 11.2788 8.69001 10.9851 9.26395 10.5226C9.83789 10.06 10.2727 9.44672 10.5207 8.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button class="btn-requote" onclick={handleRequote}>
+                            Requote
+                            <svg class="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M11.6667 2.33333V5.83333H8.16667" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M10.547 4.33917C10.1311 3.72969 9.5544 3.24801 8.88126 2.94621C8.20812 2.64441 7.46434 2.53408 6.73301 2.62764C6.00168 2.72121 5.31066 3.01493 4.73672 3.47745C4.16278 3.93996 3.72793 4.55328 3.48 5.25L2.33333 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </template>
+                    <button class="btn-add-quote" onclick={handleOpenAddQuote} title="Add Quote">+</button>
+                </div>
+            </div>
+
+            <!-- Loading State: Fetching quotes from Prism -->
+            <template lwc:if={isFetchingQuotes}>
+                <div class="quotes-fetching-state">
+                    <div class="quotes-fetching-row">
+                        <div class="quotes-fetching-spinner"></div>
+                        <span class="quotes-fetching-badge">Getting Quotes</span>
+                        <span class="quotes-fetching-text">{fetchingStatusText}</span>
+                    </div>
+                    <!-- Skeleton rows -->
+                    <div class="quotes-skeleton-row">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-line long"></div>
+                            <div class="skeleton-line short"></div>
+                        </div>
+                        <div class="skeleton-block"></div>
+                        <div class="skeleton-block"></div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Error from submission -->
+            <template lwc:if={submitError}>
+                <div class="quotes-submit-error">
+                    <span class="quotes-error-text">{submitError}</span>
+                </div>
+            </template>
+
+            <!-- Quote Rows -->
+            <template lwc:if={showQuoteRows}>
+                <div class="quotes-results-table">
+                    <template for:each={displayQuotes} for:item="quote">
+                        <div key={quote.id} class="quotes-result-row">
+                            <div class="quotes-result-checkbox">
+                                <input
+                                    type="checkbox"
+                                    checked={quote.selected}
+                                    data-id={quote.id}
+                                    onchange={handleQuoteCheckbox}
+                                />
+                            </div>
+                            <div class="quotes-result-logo">
+                                <template lwc:if={quote.hasLogo}>
+                                    <img src={quote.carrierLogoUrl} alt={quote.carrierName} class="quotes-carrier-logo" />
+                                </template>
+                                <template lwc:else>
+                                    <div class="quotes-carrier-logo-placeholder"></div>
+                                </template>
+                            </div>
+                            <div class="quotes-result-carrier">
+                                <div class="quotes-carrier-info-row">
+                                    <span class="quotes-carrier-name">{quote.carrierName}</span>
+                                    <span class={quote.statusBadgeClass}>{quote.status}</span>
+                                </div>
+                                <span class="quotes-carrier-date">Added date: {quote.addedDate}</span>
+                            </div>
+                            <div class="quotes-result-premium">
+                                <template lwc:if={quote.premiumDisplay}>
+                                    <span class="quotes-premium-amount">{quote.premiumDisplay}</span>
+                                    <span class="quotes-premium-term">{quote.termDisplay}</span>
+                                </template>
+                                <template lwc:if={quote.isFailedOrNoQuote}>
+                                    <span class="quotes-premium-dash">&mdash;</span>
+                                </template>
+                            </div>
+                            <div class="quotes-result-action">
+                                <template lwc:if={quote.showBridge}>
+                                    <button class="btn-bridge" data-code={quote.carrierCode} onclick={handleBridgeClick}>
+                                        Bridge
+                                    </button>
+                                </template>
+                                <template lwc:if={quote.showVisitCarrier}>
+                                    <button class="btn-visit-carrier" data-code={quote.carrierCode} onclick={handleVisitCarrier}>
+                                        Visit Carrier
+                                    </button>
+                                </template>
+                            </div>
+                            <div class="quotes-result-dropdown">
+                                <button class="btn-dropdown" data-code={quote.carrierCode} onclick={handleDropdownClick}>
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 6L8 10L12 6" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Error row for failed quotes -->
+                        <template lwc:if={quote.hasError}>
+                            <div key={quote.statusText} class="quotes-error-row">
+                                <svg class="quotes-error-icon-svg" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="8" cy="8" r="7" fill="#DC2626"/>
+                                    <path d="M8 4.5V8.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="8" cy="11" r="0.75" fill="white"/>
+                                </svg>
+                                <span class="quotes-error-text">Error: {quote.statusText}</span>
+                                <span class="quotes-error-fix">Fix The Error</span>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Empty State -->
+            <template lwc:if={showEmptyState}>
+                <div class="quotes-empty-state">
+                    <div class="quotes-empty-icon">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14.0596 20.14V7.25H28.1196L34.7296 13.93V14.85V20.14" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                            <path d="M28.1201 7.25V14.11H34.7301" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                            <path d="M39.7004 37.8599V40.7499H10.4004" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                            <path d="M12.5098 22.2197H39.6998V36.1697" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                            <path d="M36.69 18.17H39.7V22.21H12.5V38.64C12.5 39.8 11.56 40.75 10.39 40.75C9.22004 40.75 8.29004 39.8 8.29004 38.64V16.54H12.12" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                            <path d="M30.9698 35.1601H28.8498L26.2198 32.5301L25.1698 31.4701L21.5098 27.8101H23.6098L26.2198 30.4201L27.2798 31.4701L30.9698 35.1601Z" fill="#24293D"/>
+                            <path d="M24.6598 32.04L25.6898 33.08L23.6098 35.16H21.5098L24.6398 32.02L24.6598 32.04Z" fill="#24293D"/>
+                            <path d="M30.9695 27.8101L26.7495 32.0201L25.7095 30.9901L25.6895 30.9801L28.8595 27.8101H30.9695Z" fill="#24293D"/>
+                            <path d="M16.6494 14.1099H24.3994" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                            <path d="M16.6494 17.4199H27.3394" stroke="#24293D" stroke-width="1.55" stroke-miterlimit="10"/>
+                        </svg>
+                    </div>
+                    <h3 class="quotes-empty-title">No Quotes Found!</h3>
+                    <p class="quotes-empty-text">Please re-quote or add new quotes</p>
+                    <div class="quotes-empty-actions">
+                        <button class="btn-empty-requote" onclick={handleRequote}>Re-Quote</button>
+                        <button class="btn-empty-add" onclick={handleOpenAddQuote}>Add Quotes</button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Add Quote Modal -->
+    <template lwc:if={isAddQuoteModalOpen}>
+        <c-popup-modal is-open={isAddQuoteModalOpen} size="large" onclosemodal={handleCloseAddQuote}>
+            <c-ri_quick-create-quote
+                policy-id={policyId}
+                policy-name={policyLabel}
+                oncancel={handleCloseAddQuote}
+                onquotecreated={handleQuoteCreated}
+                onfilecleared={handleFileCleared}
+            ></c-ri_quick-create-quote>
+        </c-popup-modal>
+    </template>
+</template>

@@ -50,7 +50,7 @@
         </header>
 
         <!-- 3-Column Layout -->
-        <div class="content-grid">
+        <div class={contentGridClass}>
 
             <!-- Column 1: Policy Sidebar -->
             <aside class="sidebar">
@@ -90,7 +90,7 @@
                     </template>
 
                     <div class="sidebar-static-items">
-                        <div class="static-item">
+                        <div class={quotesStaticItemClass} onclick={handleQuotesNavClick}>
                             <svg class="sidebar-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect width="20" height="20" rx="10" fill="#3BA755"/>
                                 <path d="M8.01516 6.67681H12.0075C12.2152 6.67681 12.3767 6.51527 12.3767 6.30758V5.56912C12.3767 4.96912 11.8921 4.46143 11.2921 4.46143H8.75362C8.15362 4.46143 7.66901 4.96912 7.66901 5.56912V6.30758C7.64593 6.51527 7.80747 6.67681 8.01516 6.67681ZM13.9921 5.3845H13.6229C13.5075 5.3845 13.4382 5.45373 13.4382 5.56912V6.30758C13.4382 7.11527 12.7921 7.7845 11.9844 7.7845H8.01516C7.20747 7.7845 6.56131 7.11527 6.56131 6.30758V5.56912C6.56131 5.45373 6.49208 5.3845 6.3767 5.3845H6.00747C5.40747 5.3845 4.92285 5.8922 4.92285 6.4922V14.4307C4.92285 15.0307 5.40747 15.5383 6.00747 15.5383H13.9921C14.5921 15.5383 15.0767 15.0307 15.0767 14.4307V6.4922C15.0767 5.8922 14.5921 5.3845 13.9921 5.3845ZM8.01516 13.323C8.01516 13.5307 7.85362 13.6922 7.64593 13.6922H7.2767C7.06901 13.6922 6.90747 13.5307 6.90747 13.323V12.9537C6.90747 12.746 7.06901 12.5845 7.2767 12.5845H7.64593C7.85362 12.5845 8.01516 12.746 8.01516 12.9537V13.323ZM8.01516 11.4768C8.01516 11.6845 7.85362 11.846 7.64593 11.846H7.2767C7.06901 11.846 6.90747 11.6845 6.90747 11.4768V11.1076C6.90747 10.8999 7.06901 10.7383 7.2767 10.7383H7.64593C7.85362 10.7383 8.01516 10.8999 8.01516 11.1076V11.4768ZM8.01516 9.63066C8.01516 9.83835 7.85362 9.99989 7.64593 9.99989H7.2767C7.06901 9.99989 6.90747 9.83835 6.90747 9.63066V9.26143C6.90747 9.05373 7.06901 8.8922 7.2767 8.8922H7.64593C7.85362 8.8922 8.01516 9.05373 8.01516 9.26143V9.63066ZM13.0921 13.323C13.0921 13.5307 12.9305 13.6922 12.7229 13.6922H9.09977C8.89208 13.6922 8.73054 13.5307 8.73054 13.323V12.9537C8.73054 12.746 8.89208 12.5845 9.09977 12.5845H12.7229C12.9305 12.5845 13.0921 12.746 13.0921 12.9537V13.323ZM13.0921 11.4768C13.0921 11.6845 12.9305 11.846 12.7229 11.846H9.09977C8.89208 11.846 8.73054 11.6845 8.73054 11.4768V11.1076C8.73054 10.8999 8.89208 10.7383 9.09977 10.7383H12.7229C12.9305 10.7383 13.0921 10.8999 13.0921 11.1076V11.4768ZM13.0921 9.63066C13.0921 9.83835 12.9305 9.99989 12.7229 9.99989H9.09977C8.89208 9.99989 8.73054 9.83835 8.73054 9.63066V9.26143C8.73054 9.05373 8.89208 8.8922 9.09977 8.8922H12.7229C12.9305 8.8922 13.0921 9.05373 13.0921 9.26143V9.63066Z" fill="white"/>
@@ -125,108 +125,26 @@
                     </section>
                 </template>
 
-                <!-- ═══ SUBMITTING ═══ -->
-                <template lwc:if={isSubmittingView}>
-                    <section class="section-card quotes-loading-section">
-                        <div class="quotes-loading-container">
-                            <div class="quotes-loading-spinner"></div>
-                            <h3 class="quotes-loading-title">Submitting your quote...</h3>
-                            <p class="quotes-loading-subtitle">This may take a moment</p>
-                        </div>
-                    </section>
-                </template>
-
-                <!-- ═══ POLLING ═══ -->
-                <template lwc:if={isPollingView}>
-                    <section class="section-card quotes-loading-section">
-                        <div class="quotes-loading-container">
-                            <div class="quotes-loading-spinner"></div>
-                            <h3 class="quotes-loading-title">Getting Quotes</h3>
-                            <p class="quotes-loading-subtitle">Fetching the carrier details...</p>
-                        </div>
-                    </section>
-                </template>
-
-                <!-- ═══ QUOTES VIEW: Results Table ═══ -->
+                <!-- ═══ QUOTES VIEW ═══ -->
                 <template lwc:if={isQuotesMode}>
-                    <div class="quotes-view">
-                        <!-- Header outside card -->
-                        <div class="quotes-header-row">
-                            <div class="quotes-header-left">
-                                <h2 class="quotes-title">Your Quotes</h2>
-                                <span class="quotes-subtitle">Select multiple quotes to create proposal</span>
-                            </div>
-                        </div>
+                    <c-ri_rating-master-quotes-view
+                        policy-id={selectedPolicyId}
+                        policy-label={selectedPolicyLabel}
+                        quote-request-id={quoteRequestId}
+                        submit-on-load={_quotesSubmitOnLoad}
+                        onrequote={handleRequote}
+                        onselectionchange={handleQuoteSelectionChange}>
+                    </c-ri_rating-master-quotes-view>
 
-                        <!-- Policy group card -->
-                        <div class="quotes-policy-card">
-                            <div class="quotes-policy-header">
-                                <div class="quotes-policy-header-left">
-                                    <span class="quotes-policy-name">{selectedPolicyLabel}</span>
-                                    <span class="quotes-count-badge">{quotedCount} Quotes</span>
-                                </div>
-                                <div class="quotes-policy-header-right">
-                                    <button class="btn-add-quote">+</button>
-                                </div>
-                            </div>
-
-                            <!-- Results rows -->
-                            <template lwc:if={hasQuoteResults}>
-                                <div class="quotes-results-table">
-                                    <template for:each={quoteResults} for:item="result">
-                                        <div key={result.carrierCode} class="quotes-result-row">
-                                            <div class="quotes-result-checkbox">
-                                                <input type="checkbox" checked={result.selected}
-                                                       data-code={result.carrierCode}
-                                                       onchange={handleQuoteCheckbox} />
-                                            </div>
-                                            <div class="quotes-result-carrier">
-                                                <span class="quotes-carrier-name">{result.carrierName}</span>
-                                                <span class="quotes-carrier-date">Added date: {todayDate}</span>
-                                            </div>
-                                            <div class="quotes-result-status">
-                                                <span class={result.statusBadgeClass}>{result.quoteResultStatus}</span>
-                                            </div>
-                                            <div class="quotes-result-premium">
-                                                <template lwc:if={result.amountPremiumTotal}>
-                                                    <span class="quotes-premium-amount">${result.amountPremiumTotal}</span>
-                                                    <span class="quotes-premium-term">/ {result.policyTerm}</span>
-                                                </template>
-                                                <template lwc:if={result.isFailedOrNoQuote}>
-                                                    <span class="quotes-premium-dash">—</span>
-                                                </template>
-                                            </div>
-                                            <div class="quotes-result-action">
-                                                <template lwc:if={result.bridgeURL}>
-                                                    <a href={result.bridgeURL} target="_blank" class="btn-bridge">Bridge</a>
-                                                </template>
-                                                <template lwc:if={result.isFailedOrNoQuote}>
-                                                    <span class="btn-visit-carrier">Visit Carrier</span>
-                                                </template>
-                                            </div>
-                                        </div>
-                                        <!-- Error message row -->
-                                        <template lwc:if={result.statusText}>
-                                            <div key={result.transactionId} class="quotes-error-row">
-                                                <span class="quotes-error-icon">&#9888;</span>
-                                                <span class="quotes-error-text">{result.statusText}</span>
-                                            </div>
-                                        </template>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-
-                        <template lwc:if={pollingError}>
-                            <div class="quotes-error-banner">{pollingError}</div>
-                        </template>
-                    </div>
+                    <template lwc:if={pollingError}>
+                        <div class="quotes-error-banner">{pollingError}</div>
+                    </template>
 
                     <!-- Fixed Bottom Footer -->
                     <div class="bottom-navigation">
                         <div class="nav-content-wrapper">
                             <div class="nav-left">
-                                <button type="button" class="back-button" onclick={handleQuotesBack}>
+                                <button type="button" class="back-button" onclick={handleRequote}>
                                     &larr; Back
                                 </button>
                             </div>
@@ -439,60 +357,62 @@
 
             </main>
 
-            <!-- Column 3: Insights & Activities -->
-            <aside class="right-panel">
-                <div class="right-panel-card">
-                    <!-- Tabs -->
-                    <div class="rp-tabs">
-                        <button class="rp-tab active">Insights</button>
-                        <button class="rp-tab">Activities</button>
-                    </div>
-
-                    <!-- Notes / Documents sub-tabs -->
-                    <div class="rp-subtabs">
-                        <button class="rp-subtab active">Notes</button>
-                        <button class="rp-subtab">Documents</button>
-                    </div>
-
-                    <!-- Notes input -->
-                    <div class="rp-notes">
-                        <textarea class="rp-textarea" placeholder="Add your notes here..." rows="4"></textarea>
-                        <div class="rp-notes-actions">
-                            <button class="btn btn-outline-sm">Cancel</button>
-                            <button class="btn btn-outline-sm">Add Note</button>
+            <!-- Column 3: Insights & Activities (hidden on Quotes view) -->
+            <template lwc:if={showRightPanel}>
+                <aside class="right-panel">
+                    <div class="right-panel-card">
+                        <!-- Tabs -->
+                        <div class="rp-tabs">
+                            <button class="rp-tab active">Insights</button>
+                            <button class="rp-tab">Activities</button>
                         </div>
-                    </div>
 
-                    <!-- Activity Feed -->
-                    <div class="rp-activity-header">All activities</div>
-                    <div class="rp-activity-feed">
-                        <div class="rp-activity-item">
-                            <span class="activity-dot blue"></span>
-                            <div class="activity-content">
-                                <p class="activity-meta"><strong>Mark Angel</strong> added a note on 12 Jan 2022, 5:45 PM</p>
-                                <div class="activity-note">Client is more interested in standard coverage.</div>
+                        <!-- Notes / Documents sub-tabs -->
+                        <div class="rp-subtabs">
+                            <button class="rp-subtab active">Notes</button>
+                            <button class="rp-subtab">Documents</button>
+                        </div>
+
+                        <!-- Notes input -->
+                        <div class="rp-notes">
+                            <textarea class="rp-textarea" placeholder="Add your notes here..." rows="4"></textarea>
+                            <div class="rp-notes-actions">
+                                <button class="btn btn-outline-sm">Cancel</button>
+                                <button class="btn btn-outline-sm">Add Note</button>
                             </div>
                         </div>
-                        <div class="rp-activity-item">
-                            <span class="activity-dot gray"></span>
-                            <div class="activity-content">
-                                <p class="activity-meta"><strong>Mark Angel</strong> added a note on 12 Jan 2022, 5:45 PM</p>
-                                <div class="activity-note">Client is more interested in standard coverage.</div>
+
+                        <!-- Activity Feed -->
+                        <div class="rp-activity-header">All activities</div>
+                        <div class="rp-activity-feed">
+                            <div class="rp-activity-item">
+                                <span class="activity-dot blue"></span>
+                                <div class="activity-content">
+                                    <p class="activity-meta"><strong>Mark Angel</strong> added a note on 12 Jan 2022, 5:45 PM</p>
+                                    <div class="activity-note">Client is more interested in standard coverage.</div>
+                                </div>
+                            </div>
+                            <div class="rp-activity-item">
+                                <span class="activity-dot gray"></span>
+                                <div class="activity-content">
+                                    <p class="activity-meta"><strong>Mark Angel</strong> added a note on 12 Jan 2022, 5:45 PM</p>
+                                    <div class="activity-note">Client is more interested in standard coverage.</div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Client Card -->
-                <div class="client-card">
-                    <div class="client-avatar"></div>
-                    <div class="client-info">
-                        <span class="client-label">Your Client</span>
-                        <span class="client-name">Johnson Manson</span>
+                    <!-- Client Card -->
+                    <div class="client-card">
+                        <div class="client-avatar"></div>
+                        <div class="client-info">
+                            <span class="client-label">Your Client</span>
+                            <span class="client-name">Johnson Manson</span>
+                        </div>
+                        <button class="btn btn-outline-sm client-intake-btn">Send Intake</button>
                     </div>
-                    <button class="btn btn-outline-sm client-intake-btn">Send Intake</button>
-                </div>
-            </aside>
+                </aside>
+            </template>
 
         </div>
     </div>

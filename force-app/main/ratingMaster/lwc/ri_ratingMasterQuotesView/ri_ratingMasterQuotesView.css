@@ -1,0 +1,499 @@
+/* ── Quotes View ── */
+
+.quotes-view {
+    padding: 0;
+}
+
+.quotes-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 0 16px;
+}
+
+.quotes-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+
+.quotes-subtitle {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* ── Policy Card ── */
+
+.quotes-policy-card {
+    background: #ffffff;
+    box-shadow: 0px 8px 16px rgba(236, 236, 236, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.quotes-policy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.quotes-policy-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quotes-policy-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quotes-policy-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.quotes-count-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    background: #e2e8f0;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+/* ── Header Action Buttons ── */
+
+.btn-sync,
+.btn-requote {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-sync:hover,
+.btn-requote:hover {
+    background: #f1f5f9;
+}
+
+.btn-icon {
+    flex-shrink: 0;
+}
+
+.btn-add-quote {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid #5c5c5c;
+    background: #ffffff;
+    font-size: 16px;
+    color: #232a40;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.btn-add-quote:hover {
+    background: #f1f5f9;
+}
+
+/* ── Fetching / Loading State ── */
+
+.quotes-fetching-state {
+    padding: 16px 24px 24px;
+}
+
+.quotes-fetching-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.quotes-fetching-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid #e2e8f0;
+    border-top: 2.5px solid #3b82f6;
+    border-radius: 50%;
+    animation: quotesSpin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes quotesSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.quotes-fetching-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #3b82f6;
+    background: #eff6ff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.quotes-fetching-text {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* Skeleton rows */
+.quotes-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+}
+
+.skeleton-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    flex-shrink: 0;
+}
+
+.skeleton-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.skeleton-line {
+    height: 12px;
+    border-radius: 6px;
+    background: #e2e8f0;
+}
+
+.skeleton-line.long {
+    width: 60%;
+}
+
+.skeleton-line.short {
+    width: 35%;
+}
+
+.skeleton-block {
+    width: 80px;
+    height: 32px;
+    border-radius: 6px;
+    background: #e2e8f0;
+}
+
+/* Submit error */
+.quotes-submit-error {
+    padding: 10px 24px;
+    background: #fef2f2;
+    border-bottom: 1px solid #fecaca;
+}
+
+/* ── Results Table ── */
+
+.quotes-results-table {
+    border-top: 1px solid #e2e8f0;
+}
+
+.quotes-result-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 16px;
+}
+
+.quotes-result-row:hover {
+    background: #f8fafc;
+}
+
+/* Checkbox */
+.quotes-result-checkbox {
+    flex: 0 0 24px;
+}
+
+.quotes-result-checkbox input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: #1e293b;
+    cursor: pointer;
+}
+
+/* Carrier Logo */
+.quotes-result-logo {
+    flex: 0 0 36px;
+}
+
+.quotes-carrier-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.quotes-carrier-logo-placeholder {
+    width: 36px;
+    height: 36px;
+    background: #e2e8f0;
+    border-radius: 6px;
+}
+
+/* Carrier Info */
+.quotes-result-carrier {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.quotes-carrier-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quotes-carrier-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.quotes-carrier-date {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* Status Badges */
+.quotes-status-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.status-quoted {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.status-failed {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.status-manual {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.status-other {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+/* Premium */
+.quotes-result-premium {
+    flex: 0 0 120px;
+    text-align: right;
+}
+
+.quotes-premium-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.quotes-premium-term {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-left: 4px;
+}
+
+.quotes-premium-dash {
+    font-size: 16px;
+    color: #cbd5e1;
+}
+
+/* Actions */
+.quotes-result-action {
+    flex: 0 0 100px;
+    text-align: right;
+}
+
+.btn-bridge {
+    display: inline-block;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-bridge:hover {
+    background: #cbd5e1;
+}
+
+.btn-visit-carrier {
+    display: inline-block;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-visit-carrier:hover {
+    background: #cbd5e1;
+}
+
+/* Dropdown */
+.quotes-result-dropdown {
+    flex: 0 0 32px;
+}
+
+.btn-dropdown {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #ffffff;
+    cursor: pointer;
+    padding: 0;
+}
+
+.btn-dropdown:hover {
+    background: #f1f5f9;
+}
+
+/* ── Error Row ── */
+
+.quotes-error-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 24px 10px 76px;
+    background: #fef2f2;
+    border-bottom: 1px solid #fecaca;
+}
+
+.quotes-error-icon-svg {
+    flex-shrink: 0;
+}
+
+.quotes-error-text {
+    font-size: 12px;
+    color: #991b1b;
+}
+
+.quotes-error-fix {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 4px;
+}
+
+/* ── Empty State ── */
+
+.quotes-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 8px;
+    text-align: center;
+}
+
+.quotes-empty-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.quotes-empty-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    color: #000000;
+}
+
+.quotes-empty-text {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #000000;
+}
+
+.quotes-empty-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    width: 100%;
+    max-width: 375px;
+}
+
+.btn-empty-requote,
+.btn-empty-add {
+    flex: 1;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 590;
+    line-height: 19px;
+    text-align: center;
+    color: #232a40;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    padding: 1px 16px;
+}
+
+.btn-empty-requote:hover,
+.btn-empty-add:hover {
+    background: #f1f5f9;
+}
+
+/* ── Error Banner ── */
+
+.quotes-error-banner {
+    padding: 12px 24px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 13px;
+    border-radius: 6px;
+    margin: 12px 24px;
+}
