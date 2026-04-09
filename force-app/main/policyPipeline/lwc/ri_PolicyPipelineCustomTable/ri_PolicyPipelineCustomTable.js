@@ -29,8 +29,8 @@ const MIN_COLUMN_WIDTHS = {
     targetPremium: 140,
     effectiveDate: 130,
     followUp: 185,
-    producer: 140,
-    actions: 100,
+    producer: 180,
+    actions: 100
 };
 
 export default class Ri_PolicyPipelineCustomTable extends LightningElement {

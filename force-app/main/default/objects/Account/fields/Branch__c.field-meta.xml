@@ -44,6 +44,11 @@
                 <label>ApexShield</label>
             </value>
             <value>
+                <fullName>Barbara Mack Insurance Agency</fullName>
+                <default>false</default>
+                <label>Barbara Mack Insurance Agency</label>
+            </value>
+            <value>
                 <fullName>Bellwether Risk Management, LLC</fullName>
                 <default>false</default>
                 <label>Bellwether Risk Management, LLC</label>
@@ -405,6 +410,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>ApexShield</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Barbara Mack Insurance Agency</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

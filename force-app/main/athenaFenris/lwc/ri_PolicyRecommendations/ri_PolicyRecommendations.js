@@ -3,6 +3,7 @@ import { NavigationMixin } from 'lightning/navigation';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import getRecommendations from '@salesforce/apex/RI_AthenaRecommendationController.getRecommendations';
 import saveFenrisAssetsToAccount from '@salesforce/apex/RI_AthenaQuotingController.saveFenrisAssetsToAccount';
+import saveCrossSellHomeProperty from '@salesforce/apex/RI_AthenaQuotingController.saveCrossSellHomeProperty';
 import createAccountOrPolicy from '@salesforce/apex/RI_QuickProposal.createAccountOrPolicy';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
@@ -10,6 +11,53 @@ import POLICY_ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Accou
 const MODAL_LOADING_DELAY_MS = 1800;
 
 const CONFIDENCE_THRESHOLDS = { high: 75, medium: 50 };
+
+/**
+ * Single source of truth for HOME/Flood details: each row’s `rowKey` matches _buildHomeDetail output;
+ * `sourceKeys` are raw `property` JSON keys merged into that row — extras renderer skips them (no duplicate labels).
+ */
+const HOME_DETAIL_FIELD_SPECS = [
+	{
+		rowKey: 'property_type',
+		label: 'Property Type',
+		sourceKeys: ['property_type', 'propertyType', 'use_type', 'useType']
+	},
+	{ rowKey: 'year_built', label: 'Year Built', sourceKeys: ['year_built', 'yearBuilt'] },
+	{
+		rowKey: 'square_footage',
+		label: 'Square Footage',
+		sourceKeys: ['living_area_sqft', 'livingAreaSqft', 'total_area', 'totalArea', 'square_footage', 'squareFootage', 'sqft']
+	},
+	{ rowKey: 'lot_size', label: 'Lot Size (sq ft)', sourceKeys: ['lot_size', 'lotSize'] },
+	{ rowKey: 'bedrooms', label: 'Bedrooms', sourceKeys: ['bedrooms'] },
+	{
+		rowKey: 'bathrooms',
+		label: 'Bathrooms',
+		sourceKeys: ['bathrooms', 'partial_bathrooms', 'half_bathrooms', 'full_bathrooms']
+	},
+	{ rowKey: 'total_rooms', label: 'Total rooms', sourceKeys: ['total_rooms'] },
+	{ rowKey: 'building_condition', label: 'Building Condition', sourceKeys: ['building_condition', 'buildingCondition'] },
+	{ rowKey: 'building_quality', label: 'Building Quality', sourceKeys: ['building_quality', 'buildingQuality'] },
+	{ rowKey: 'construction_type', label: 'Construction', sourceKeys: ['construction_type', 'constructionType'] },
+	{ rowKey: 'roof_type', label: 'Roof Type', sourceKeys: ['roof_type', 'roofType'] },
+	{ rowKey: 'roof_covering', label: 'Roof Covering', sourceKeys: ['roof_covering', 'roofCovering'] },
+	{ rowKey: 'air_conditioning', label: 'Air Conditioning', sourceKeys: ['air_conditioning', 'airConditioning'] },
+	{ rowKey: 'heating_type', label: 'Heating', sourceKeys: ['heating_type', 'heatingType'] },
+	{ rowKey: 'garage_type', label: 'Garage', sourceKeys: ['garage_type', 'garageType'] },
+	{ rowKey: 'garage_num_cars', label: 'Garage spaces', sourceKeys: ['garage_num_cars', 'garageNumCars'] },
+	{ rowKey: 'owner_name', label: 'Owner of record', sourceKeys: ['owner_name', 'ownerName'] },
+	{ rowKey: 'buildings', label: 'Buildings', sourceKeys: ['buildings'] },
+	{ rowKey: 'basement', label: 'Basement', sourceKeys: ['basement'] },
+	{ rowKey: 'owner_occupied', label: 'Owner Occupied', sourceKeys: ['owner_occupied', 'ownerOccupied'] },
+	{ rowKey: 'units', label: 'Units', sourceKeys: ['units'] },
+	{ rowKey: 'stories', label: 'Stories', sourceKeys: ['stories'] },
+	{ rowKey: 'pool', label: 'Pool', sourceKeys: ['pool'] },
+	{ rowKey: 'flood_zone', label: 'Flood Zone', sourceKeys: ['flood_zone', 'floodZone'] },
+	{ rowKey: 'estimated_value', label: 'Est. Value', sourceKeys: ['estimated_value', 'estimatedValue', 'value'] }
+];
+
+const HOME_DETAIL_FIELD_ORDER = HOME_DETAIL_FIELD_SPECS.map((s) => [s.rowKey, s.label]);
+const HOME_DETAIL_CONSUMED_SOURCE_KEYS = new Set(HOME_DETAIL_FIELD_SPECS.flatMap((s) => s.sourceKeys));
 
 const OPEN_QUOTING_SESSION_KEY = 'VRNA_crossSellOpenQuotingPolicyId';
 
@@ -452,8 +500,13 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	get hasHomeDetails() {
-		const h = this.modalHomeDetails || {};
-		return Object.values(h).some((v) => v != null && v !== '');
+		return this.modalHomeDetailRows.length > 0;
+	}
+
+	get modalHomeDetailRows() {
+		if (!this._modalRecId) return [];
+		const rec = this.recommendations.find((r) => r.id === this._modalRecId);
+		return rec ? this._buildHomeDetailRowsForRec(rec) : [];
 	}
 
 	get hasRenterDetails() {
@@ -603,19 +656,84 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	_populateHomeData(rec) {
+		this.modalHomeDetails = this._buildHomeDetail(rec);
+		this.genericSections = this._buildHomeSupportingSections(rec);
+	}
+
+	/** Valuation + mortgage blocks from Athena/Fenris supporting_details (not part of flat property grid). */
+	_buildHomeSupportingSections(rec) {
 		const sd = rec._sd || {};
-		const home = sd.home_details || sd.property || sd.home || {};
-		this.modalHomeDetails = {
-			property_type: this._normalizeDisplayValue(home.property_type || home.propertyType || null),
-			year_built: this._normalizeDisplayValue(home.year_built || home.yearBuilt || null),
-			square_footage: this._normalizeDisplayValue(home.square_footage || home.squareFootage || home.sqft || null),
-			roof_type: this._normalizeDisplayValue(home.roof_type || home.roofType || null),
-			construction_type: this._normalizeDisplayValue(home.construction_type || home.constructionType || null),
-			estimated_value: this._normalizeDisplayValue(home.estimated_value || home.estimatedValue || home.value || null),
-			flood_zone: this._normalizeDisplayValue(home.flood_zone || home.floodZone || null),
-			pool: this._normalizeDisplayValue(home.pool != null ? String(home.pool) : null),
-			stories: this._normalizeDisplayValue(home.stories != null ? String(home.stories) : null)
-		};
+		const sections = [];
+		if (sd.valuation && typeof sd.valuation === 'object') {
+			const s = this._buildObjectSection('valuation', sd.valuation);
+			if (s.hasItems) sections.push(s);
+		}
+		if (sd.mortgage && typeof sd.mortgage === 'object') {
+			const s = this._buildObjectSection('mortgage', sd.mortgage);
+			if (s.hasItems) sections.push(s);
+		}
+		return sections;
+	}
+
+	_homeDetailRowsFromObject(h) {
+		if (!h) return [];
+		const rows = [];
+		for (const [key, label] of HOME_DETAIL_FIELD_ORDER) {
+			const v = h[key];
+			if (v != null && v !== '') rows.push({ key, label, value: v });
+		}
+		return rows;
+	}
+
+	_getHomePropertySection(rec) {
+		const sd = rec?._sd || {};
+		return sd.home_details || sd.property || sd.home || {};
+	}
+
+	/** Skip nested objects in property payload; allow primitives and arrays of primitives (e.g. hobbies if ever on property). */
+	_homeDetailIsExtraValueDisplayable(val) {
+		if (val == null || val === '') return false;
+		if (typeof val === 'object' && !Array.isArray(val)) return false;
+		if (Array.isArray(val)) {
+			if (val.length === 0) return false;
+			return !val.some((x) => x != null && typeof x === 'object');
+		}
+		return true;
+	}
+
+	_buildHomeExtraPropertyRows(home) {
+		if (!home || typeof home !== 'object') return [];
+		const rows = [];
+		for (const key of Object.keys(home)) {
+			if (HOME_DETAIL_CONSUMED_SOURCE_KEYS.has(key)) continue;
+			const val = home[key];
+			if (!this._homeDetailIsExtraValueDisplayable(val)) continue;
+			const value = this._formatValue(val);
+			if (value === '') continue;
+			rows.push({ key: 'extra_' + key, label: this._formatLabel(key), value });
+		}
+		rows.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+		return rows;
+	}
+
+	/** Ordered known fields + any additional primitive fields from API property object. */
+	_buildHomeDetailRowsForRec(rec) {
+		if (!rec) return [];
+		const h = this._buildHomeDetail(rec);
+		const ordered = this._homeDetailRowsFromObject(h);
+		const home = this._getHomePropertySection(rec);
+		return [...ordered, ...this._buildHomeExtraPropertyRows(home)];
+	}
+
+	_formatBathrooms(home) {
+		if (!home) return null;
+		const full = home.bathrooms ?? home.full_bathrooms;
+		const partial = home.partial_bathrooms ?? home.half_bathrooms;
+		const parts = [];
+		if (full != null && full !== '') parts.push(`${full} full`);
+		if (partial != null && partial !== '' && Number(partial) > 0) parts.push(`${partial} half`);
+		if (!parts.length) return null;
+		return this._normalizeDisplayValue(parts.join(', '));
 	}
 
 	_populateRenterData(rec) {
@@ -710,7 +828,10 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			base.hasSupportingDetails = !!(rec.vehicle_count || rec.has_teen_driver != null || rec.net_worth);
 		} else if (product === 'home' || product === 'flood') {
 			base.homeDetails = this._buildHomeDetail(rec);
-			base.hasHomeDetails = Object.values(base.homeDetails || {}).some((v) => v != null && v !== '');
+			base.homeDetailRows = this._buildHomeDetailRowsForRec(rec);
+			base.hasHomeDetails = base.homeDetailRows.length > 0;
+			base.genericSections = this._buildHomeSupportingSections(rec);
+			base.hasGenericSections = (base.genericSections || []).length > 0;
 		} else if (product === 'renters') {
 			base.renterDetails = this._buildRenterDetail(rec);
 			base.hasRenterDetails = Object.values(base.renterDetails || {}).some((v) => v != null && v !== '');
@@ -761,13 +882,56 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	_buildHomeDetail(rec) {
 		const sd = rec._sd || {};
 		const home = sd.home_details || sd.property || sd.home || {};
+		const livingSq =
+			home.living_area_sqft ?? home.livingAreaSqft ?? home.total_area ?? home.totalArea ?? null;
+		const sqft = home.square_footage ?? home.squareFootage ?? home.sqft ?? livingSq;
+		const propType =
+			home.property_type || home.propertyType || home.use_type || home.useType || null;
 		return {
-			property_type: this._normalizeDisplayValue(home.property_type || home.propertyType || null),
-			year_built: this._normalizeDisplayValue(home.year_built || home.yearBuilt || null),
-			square_footage: this._normalizeDisplayValue(home.square_footage || home.squareFootage || home.sqft || null),
+			property_type: this._normalizeDisplayValue(propType),
+			year_built:
+				home.year_built != null || home.yearBuilt != null
+					? this._normalizeDisplayValue(String(home.year_built ?? home.yearBuilt))
+					: null,
+			square_footage: sqft != null && sqft !== '' ? this._normalizeDisplayValue(String(sqft)) : null,
+			lot_size:
+				home.lot_size != null || home.lotSize != null
+					? this._normalizeDisplayValue(String(home.lot_size ?? home.lotSize))
+					: null,
+			bedrooms:
+				home.bedrooms != null ? this._normalizeDisplayValue(String(home.bedrooms)) : null,
+			bathrooms: this._formatBathrooms(home),
+			total_rooms:
+				home.total_rooms != null ? this._normalizeDisplayValue(String(home.total_rooms)) : null,
+			building_condition: this._normalizeDisplayValue(
+				home.building_condition || home.buildingCondition || null
+			),
+			building_quality: this._normalizeDisplayValue(
+				home.building_quality || home.buildingQuality || null
+			),
 			roof_type: this._normalizeDisplayValue(home.roof_type || home.roofType || null),
-			construction_type: this._normalizeDisplayValue(home.construction_type || home.constructionType || null),
-			estimated_value: this._normalizeDisplayValue(home.estimated_value || home.estimatedValue || home.value || null),
+			roof_covering: this._normalizeDisplayValue(home.roof_covering || home.roofCovering || null),
+			construction_type: this._normalizeDisplayValue(
+				home.construction_type || home.constructionType || null
+			),
+			air_conditioning: this._normalizeDisplayValue(
+				home.air_conditioning || home.airConditioning || null
+			),
+			heating_type: this._normalizeDisplayValue(home.heating_type || home.heatingType || null),
+			garage_type: this._normalizeDisplayValue(home.garage_type || home.garageType || null),
+			garage_num_cars:
+				home.garage_num_cars != null || home.garageNumCars != null
+					? this._normalizeDisplayValue(String(home.garage_num_cars ?? home.garageNumCars))
+					: null,
+			owner_name: this._normalizeDisplayValue(home.owner_name || home.ownerName || null),
+			buildings:
+				home.buildings != null ? this._normalizeDisplayValue(String(home.buildings)) : null,
+			basement: this._normalizeDisplayValue(home.basement || null),
+			owner_occupied: this._normalizeDisplayValue(home.owner_occupied || home.ownerOccupied || null),
+			units: home.units != null ? this._normalizeDisplayValue(String(home.units)) : null,
+			estimated_value: this._normalizeDisplayValue(
+				home.estimated_value || home.estimatedValue || home.value || null
+			),
 			flood_zone: this._normalizeDisplayValue(home.flood_zone || home.floodZone || null),
 			pool: this._normalizeDisplayValue(home.pool != null ? String(home.pool) : null),
 			stories: this._normalizeDisplayValue(home.stories != null ? String(home.stories) : null)
@@ -957,14 +1121,14 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	/** Quick Create only: "Add [Product] Policy" for every product; Policy page keeps Start Quoting / View Details. */
 	_getQuickCreateActionLabel(product) {
 		const p = String(product || '').toLowerCase();
-		if (p === 'auto') return 'Add Auto Policy';
-		if (p === 'home') return 'Add Homeowners Policy';
-		if (p === 'flood') return 'Add Flood Policy';
-		if (p === 'umbrella') return 'Add Umbrella Policy';
-		if (p === 'life') return 'Add Life Policy';
-		if (p === 'renters') return 'Add Renters Policy';
-		const name = (product && this.capitalizeProduct(product)) || 'Policy';
-		return `Add ${name} Policy`;
+		if (p === 'auto') return 'Add Auto Opportunity';
+		if (p === 'home') return 'Add Homeowners Opportunity';
+		if (p === 'flood') return 'Add Flood Opportunity';
+		if (p === 'umbrella') return 'Add Umbrella Opportunity';
+		if (p === 'life') return 'Add Life Opportunity';
+		if (p === 'renters') return 'Add Renters Opportunity';
+		const name = (product && this.capitalizeProduct(product)) || 'Opportunity';
+		return `Add ${name} Opportunity`;
 	}
 
 	handleTogglePanel(event) {
@@ -1013,7 +1177,8 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			new CustomEvent('lobaddstart', { bubbles: true, composed: true, detail: { product } })
 		);
 		try {
-			const result = await this._createPolicyOnly(this._lastAccountId, product, vehicles, drivers);
+			const homeSd = product === 'home' || product === 'flood' ? sd : null;
+			const result = await this._createPolicyOnly(this._lastAccountId, product, vehicles, drivers, homeSd);
 			if (result && result.policyId) {
 				this.dispatchEvent(
 					new CustomEvent('lobadded', {
@@ -1048,7 +1213,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	 * Creates a cross-sell policy (and saves auto assets if needed). Returns { policyId, policyType } or null.
 	 * Does not navigate or set modal status.
 	 */
-	async _createPolicyOnly(accountId, product, vehicles, drivers) {
+	async _createPolicyOnly(accountId, product, vehicles, drivers, supportingDetails) {
 		if (!accountId) return null;
 		const policyType = PRODUCT_TO_POLICY_TYPE[product];
 		if (!policyType) return null;
@@ -1075,6 +1240,18 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 					accountId,
 					vehiclesJson: vehicles.length > 0 ? JSON.stringify(vehicles) : null,
 					driversJson: drivers.length > 0 ? JSON.stringify(drivers) : null
+				});
+			} catch (err) {
+				// Non-blocking: policy was created
+			}
+		}
+		const sd = supportingDetails && typeof supportingDetails === 'object' ? supportingDetails : null;
+		if ((product === 'home' || product === 'flood') && sd && Object.keys(sd).length > 0) {
+			try {
+				await saveCrossSellHomeProperty({
+					accountId,
+					policyId: newPolicyId,
+					supportingDetailsJson: JSON.stringify(sd)
 				});
 			} catch (err) {
 				// Non-blocking: policy was created
@@ -1110,7 +1287,7 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			return;
 		}
 		this._setModalStatus('Adding opportunity\u2026', 'info');
-		const result = await this._createPolicyOnly(accountId, product, vehicles, drivers);
+		const result = await this._createPolicyOnly(accountId, product, vehicles, drivers, null);
 		if (!result || !result.policyId) {
 			this._setModalStatus('Could not add opportunity.', 'warning');
 			return;
@@ -1137,10 +1314,13 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 			this._setModalStatus('Account is required to start quoting.', 'warning');
 			return;
 		}
-		this._setModalStatus('Creating policy\u2026', 'info');
-		const result = await this._createPolicyOnly(accountId, product, vehicles, drivers);
+		this._setModalStatus('Adding opportunity\u2026', 'info');
+		const modalRecFull = this.recommendations.find((r) => r.id === this._modalRecId);
+		const homeSupportingDetails =
+			modalRecFull && (product === 'home' || product === 'flood') ? modalRecFull._sd : null;
+		const result = await this._createPolicyOnly(accountId, product, vehicles, drivers, homeSupportingDetails);
 		if (!result || !result.policyId) {
-			this._setModalStatus('Could not create policy.', 'warning');
+			this._setModalStatus('Could not add opportunity.', 'warning');
 			return;
 		}
 		this._setModalStatus(
