@@ -5,7 +5,7 @@
  *              already handle deduplication, field mapping, and CRUD checks.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-12-2026
+ * @last modified on  : 04-08-2026
  * @last modified by  : Sumee
  * last modified reason: added mapMemberCode() to translate Fenris member code values
  *                      (e.g. "01", "02") to valid Member_Code__c picklist labels.
@@ -55,6 +55,24 @@ public with sharing class RI_AthenaQuotingController {
             throw e;
         } catch (Exception e) {
             throw new AuraHandledException('Failed to save Fenris assets: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Creates or updates a Property__c asset from Athena home/flood `supporting_details` JSON
+     *              (property, valuation, mortgage), keyed to the Account shipping address Unique_Key__c.
+     * @param accountId Account Id for the property master-detail.
+     * @param policyId Optional VRNA policy Id to associate (new cross-sell policy).
+     * @param supportingDetailsJson JSON object matching recommendation supporting_details for home/flood.
+     */
+    @AuraEnabled
+    public static void saveCrossSellHomeProperty(Id accountId, Id policyId, String supportingDetailsJson) {
+        try {
+            RI_AthenaCrossSellPropertyService.upsertFromSupportingDetails(accountId, policyId, supportingDetailsJson);
+        } catch (IllegalArgumentException e) {
+            throw new AuraHandledException(e.getMessage());
+        } catch (Exception e) {
+            throw new AuraHandledException('Failed to save property from recommendations: ' + e.getMessage());
         }
     }
 

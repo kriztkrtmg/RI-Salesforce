@@ -116,7 +116,14 @@ public with sharing class RI_QuickCreateAccountHelper {
         mapReferralFields(acc, details);
 
         if (details.address != null) {
-            mapAddressFields(acc, details.address);
+            mapBillingAddressFields(acc, details.address);
+        }
+        if (details.riskAddressSameAsBilling == true || details.riskAddress == null) {
+            if (details.address != null) {
+                mapRiskAddressFields(acc, details.address);
+            }
+        } else {
+            mapRiskAddressFields(acc, details.riskAddress);
         }
 
         acc.Creation_Source__c = 'QuickCreate';
@@ -176,26 +183,39 @@ public with sharing class RI_QuickCreateAccountHelper {
         }
     }
 
-    private static void mapAddressFields(Account acc, RI_QuickCreatePayload.AddressDetails address) {
+    private static void mapBillingAddressFields(Account acc, RI_QuickCreatePayload.AddressDetails address) {
         if (String.isNotBlank(address.street)) {
-            acc.ShippingStreet = address.street.trim();
             acc.BillingStreet = address.street.trim();
         }
         if (String.isNotBlank(address.city)) {
-            acc.ShippingCity = address.city.trim();
             acc.BillingCity = address.city.trim();
         }
         if (String.isNotBlank(address.state)) {
-            acc.ShippingStateCode = address.state.trim();
             acc.BillingStateCode = address.state.trim();
         }
         if (String.isNotBlank(address.postalCode)) {
-            acc.ShippingPostalCode = address.postalCode.trim();
             acc.BillingPostalCode = address.postalCode.trim();
         }
         if (String.isNotBlank(address.country)) {
-            acc.ShippingCountry = address.country.trim();
             acc.BillingCountry = address.country.trim();
+        }
+    }
+
+    private static void mapRiskAddressFields(Account acc, RI_QuickCreatePayload.AddressDetails address) {
+        if (String.isNotBlank(address.street)) {
+            acc.ShippingStreet = address.street.trim();
+        }
+        if (String.isNotBlank(address.city)) {
+            acc.ShippingCity = address.city.trim();
+        }
+        if (String.isNotBlank(address.state)) {
+            acc.ShippingStateCode = address.state.trim();
+        }
+        if (String.isNotBlank(address.postalCode)) {
+            acc.ShippingPostalCode = address.postalCode.trim();
+        }
+        if (String.isNotBlank(address.country)) {
+            acc.ShippingCountry = address.country.trim();
         }
     }
 

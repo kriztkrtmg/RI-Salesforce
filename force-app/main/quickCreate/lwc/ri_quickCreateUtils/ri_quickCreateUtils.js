@@ -159,13 +159,38 @@ export function validateFileFormat(file) {
  */
 export function formatPhone(value) {
     const digits = value.replace(/\D/g, '').slice(0, 10);
-    if (digits.length >= 7) {
+    if (digits.length === 10) {
         return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
     }
-    if (digits.length >= 4) {
-        return `${digits.slice(0, 3)}-${digits.slice(3)}`;
-    }
     return digits;
+}
+
+/**
+ * Returns the cursor position in the formatted phone string that corresponds
+ * to the same digit offset the cursor had in the previous value.
+ * @param {string} prevValue - value before formatting
+ * @param {string} formatted - value after formatting
+ * @param {number} cursorPos - cursor position in prevValue
+ * @returns {number}
+ */
+export function getPhoneCursorPosition(prevValue, formatted, cursorPos) {
+    // Count digits before cursor in the old value
+    let digitCount = 0;
+    for (let i = 0; i < cursorPos && i < prevValue.length; i++) {
+        if (/\d/.test(prevValue[i])) {
+            digitCount++;
+        }
+    }
+    // Find the position in the formatted string where the same number of digits have passed
+    let pos = 0;
+    let found = 0;
+    for (pos = 0; pos < formatted.length; pos++) {
+        if (found === digitCount) break;
+        if (/\d/.test(formatted[pos])) {
+            found++;
+        }
+    }
+    return pos;
 }
 
 /**
@@ -174,9 +199,9 @@ export function formatPhone(value) {
  * @returns {string}
  */
 export function formatFein(value) {
-    const digitsOnly = value.replace(/\D/g, '');
-    if (digitsOnly.length >= 2) {
-        return digitsOnly.slice(0, 2) + '-' + digitsOnly.slice(2, 9);
+    const digitsOnly = value.replace(/\D/g, '').slice(0, 9);
+    if (digitsOnly.length === 9) {
+        return digitsOnly.slice(0, 2) + '-' + digitsOnly.slice(2);
     }
     return digitsOnly;
 }
@@ -301,9 +326,36 @@ export function getInputClass(
     hasAttemptedSave,
     errors,
     field,
-    baseClass = 'form-input'
+    baseClass = 'form-input',
+    prefilled = false
 ) {
-    return hasAttemptedSave && errors[field] ? `${baseClass} error` : baseClass;
+    let cls = baseClass;
+    if (prefilled) cls += ' prefilled';
+    if (hasAttemptedSave && errors[field]) cls += ' error';
+    return cls;
+}
+
+// =========================================================================
+// COUNTRY CODE MAPPING
+// =========================================================================
+
+const COUNTRY_CODE_MAP = {
+    US: 'United States',
+    CA: 'Canada',
+    MX: 'Mexico',
+    UK: 'United Kingdom',
+};
+
+/**
+ * Converts a country code (e.g. "US") to its full name (e.g. "United States").
+ * Returns the original value if no mapping is found.
+ * @param {string} country
+ * @returns {string}
+ */
+export function normalizeCountry(country) {
+    if (!country) return '';
+    const upper = country.trim().toUpperCase();
+    return COUNTRY_CODE_MAP[upper] || country;
 }
 
 // =========================================================================

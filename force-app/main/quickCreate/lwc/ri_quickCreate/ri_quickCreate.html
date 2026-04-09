@@ -24,11 +24,14 @@
                     <h1 class="header-title">Quick Create</h1>
                 </header>
 
-                <main class="quick-create-content">
+                <main class={quickCreateContentClass}>
                     <!-- Account Search -->
                     <template lwc:if={isAccountSearchStep}>
                         <section class="form-section">
                             <h2 class="section-title">Account Information</h2>
+                            <p class="section-help-text">
+                                Search for an existing account or create a new account by typing the account name below
+                            </p>
 
                             <template lwc:if={errorMessage}>
                                 <div class="submit-banner submit-banner-error" role="alert">
@@ -45,7 +48,7 @@
                             <div class="form-field">
                                 <label class="field-label">
                                     <span class="required-indicator">*</span>
-                                    Select an account
+                                    Search or add an account
                                 </label>
 
                                 <div
@@ -55,7 +58,7 @@
                                     <input
                                         type="text"
                                         class="search-input"
-                                        placeholder="Search by account name, first/last name, phone, or email..."
+                                        placeholder="Search by Account Name, First/Last Name, Phone, or Email..."
                                         value={searchValue}
                                         oninput={handleSearchInput}
                                         onfocus={handleInputFocus}
@@ -577,7 +580,7 @@
 
                             <template lwc:else>
                                 <button class="opp-add-lob-btn" onclick={handleAddNewLob}>
-                                    + Add Opportunity
+                                    + Add New Opportunity
                                 </button>
                                 <template lwc:if={hasAccountPolicies}>
                                     <div class="opp-policy-list">
@@ -620,6 +623,27 @@
                                                         {policy.policyMeta}
                                                     </span>
                                                 </div>
+                                                <template lwc:if={policy.isEligibleForIntakeForm}>
+                                                    <div class="opp-policy-actions">
+                                                        <template lwc:if={policy.intakeFormSent}>
+                                                            <span class="opp-intake-sent-badge">
+                                                                Intake Form Sent
+                                                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path d="M5.25 9.1L2.8 6.65L2 7.45L5.25 10.7L12 3.95L11.2 3.15L5.25 9.1Z" fill="currentColor"/>
+                                                                </svg>
+                                                            </span>
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <button
+                                                                class="opp-send-intake-btn"
+                                                                data-policy-id={policy.id}
+                                                                onclick={handleSendIntakeForm}
+                                                            >
+                                                                Send Intake Form
+                                                            </button>
+                                                        </template>
+                                                    </div>
+                                                </template>
                                             </div>
                                         </template>
                                     </div>
@@ -661,19 +685,45 @@
             <template lwc:if={selectedAccount}>
                 <div class="qc-page-footer">
                     <div class="qc-footer-inner">
-                        <button
-                            class="qc-footer-btn qc-footer-btn-secondary"
-                            onclick={handleSaveAndExit}
-                        >
-                            Save and Exit
-                        </button>
-                        <button
-                            class="qc-footer-btn qc-footer-btn-primary"
-                            onclick={handleContinue}
-                            disabled={isContinueDisabled}
-                        >
-                            Continue
-                        </button>
+                        <div class="qc-footer-left">
+                            <button
+                                type="button"
+                                class="qc-footer-btn qc-footer-btn-outline"
+                                onclick={handleAccountSelectedBack}
+                            >
+                                Back
+                            </button>
+                        </div>
+                        <div class="qc-footer-right">
+                            <button
+                                type="button"
+                                class="qc-footer-btn qc-footer-btn-outline"
+                                onclick={handleSaveAndExit}
+                            >
+                                <lightning-icon
+                                    icon-name="utility:save"
+                                    size="x-small"
+                                    alternative-text="Save"
+                                    class="qc-footer-nav-icon"
+                                ></lightning-icon>
+                                <span>Save & Exit</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="qc-footer-btn qc-footer-btn-primary"
+                                onclick={handleContinue}
+                                disabled={isContinueDisabled}
+                            >
+                                <span>Continue</span>
+                                <lightning-icon
+                                    icon-name="utility:forward"
+                                    size="x-small"
+                                    alternative-text="Continue"
+                                    variant="inverse"
+                                    class="qc-footer-nav-icon"
+                                ></lightning-icon>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -729,6 +779,15 @@
                         ></c-ri_-send-email>
                     </div>
                 </c-popup-modal>
+
+                <!-- Send Intake Form Modal -->
+                <c-ri_-send-outreach-modal
+                    is-open={isIntakeFormModalOpen}
+                    policy-id={intakeFormPolicyId}
+                    account-id={selectedAccountId}
+                    onclose={handleCloseIntakeFormModal}
+                    onsuccess={handleIntakeFormSuccess}
+                ></c-ri_-send-outreach-modal>
             </template>
         </div>
     </template>

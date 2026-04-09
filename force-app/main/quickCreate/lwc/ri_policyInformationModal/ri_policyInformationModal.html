@@ -1,5 +1,5 @@
 <!--
-  @description Policy Information modal (New Policy / Won Policy tabs) per Figma design
+  @description Policy Information modal (New Opportunity / Won Policy tabs) per Figma design
   @author      Renegade Engineering
 -->
 <template>
@@ -24,7 +24,7 @@
                                     class={newPolicyTabClass}
                                     onclick={handleTabNewPolicy}
                                 >
-                                    New Policy
+                                    New Opportunity
                                 </button>
                                 <button
                                     type="button"
@@ -35,196 +35,356 @@
                                 </button>
                                 <div class="policy-modal-tab-spacer"></div>
                             </div>
-                            <!-- New Policy tab -->
+                            <!-- New Opportunity tab -->
                                 <div class={newPolicyFormClass}>
-                                    <!-- Row 1: Policy / Coverage Type | Effective Date -->
-                                    <div class="policy-modal-field">
-                                        <lightning-combobox
-                                            name="policyCoverageType"
-                                            label="Policy / Coverage Type"
-                                            value={newPolicy.policyCoverageType}
-                                            options={policyTypeOptions}
-                                            onchange={handleNewPolicyFieldChange}
-                                            required
-                                            class="policy-modal-input"
-                                        ></lightning-combobox>
+                                    <div class="policy-modal-form policy-modal-form--two-col">
+                                        <!-- Row 1: Policy / Coverage Type | Effective Date -->
+                                        <div class="policy-modal-field">
+                                            <lightning-combobox
+                                                name="policyCoverageType"
+                                                label="Policy / Coverage Type"
+                                                value={newPolicy.policyCoverageType}
+                                                options={policyTypeOptions}
+                                                onchange={handleNewPolicyFieldChange}
+                                                required
+                                                class="policy-modal-input"
+                                            ></lightning-combobox>
+                                        </div>
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="date"
+                                                name="effectiveDate"
+                                                label="Effective Date"
+                                                value={newPolicy.effectiveDate}
+                                                onchange={handleNewPolicyFieldChange}
+                                                required
+                                                class="policy-modal-input"
+                                                data-id="newEffectiveDate"
+                                            ></lightning-input>
+                                        </div>
+                                        <!-- Row 2: Expiration Date | Target Premium -->
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="date"
+                                                name="expirationDate"
+                                                label="Expiration Date"
+                                                value={newPolicy.expirationDate}
+                                                min={newPolicy.effectiveDate}
+                                                onchange={handleNewPolicyFieldChange}
+                                                class="policy-modal-input"
+                                                data-id="newExpirationDate"
+                                            ></lightning-input>
+                                        </div>
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                name="targetPremium"
+                                                label="Target Premium"
+                                                value={newPolicy.targetPremium}
+                                                type="number"
+                                                formatter="currency"
+                                                step="0.01"
+                                                min="0.1"
+                                                onchange={handleNewPolicyFieldChange}
+                                                required
+                                                class="policy-modal-input"
+                                            ></lightning-input>
+                                        </div>
+                                        <!-- Row 3: Primary Producer | Account Manager -->
+                                        <div class="policy-modal-field slds-form-element">
+                                            <lightning-record-picker
+                                                label="Primary Producer"
+                                                object-api-name="User"
+                                                value={newPolicy.primaryProducerId}
+                                                onchange={handlePrimaryProducerChange}
+                                                filter={primaryProducerFilter}
+                                                class="policy-modal-input"
+                                                data-id="primaryProducerPicker"
+                                            ></lightning-record-picker>
+                                        </div>
+                                        <div class="policy-modal-field slds-form-element">
+                                            <lightning-record-picker
+                                                label="Account Manager"
+                                                object-api-name="User"
+                                                value={newPolicy.accountManagerId}
+                                                onchange={handleAccountManagerChange}
+                                                filter={accountManagerFilter}
+                                                required
+                                                class="policy-modal-input"
+                                                data-id="accountManagerPicker"
+                                            ></lightning-record-picker>
+                                        </div>
                                     </div>
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="date"
-                                            name="effectiveDate"
-                                            label="Effective Date"
-                                            value={newPolicy.effectiveDate}
-                                            onchange={handleNewPolicyFieldChange}
-                                            required
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <!-- Row 2: Expiration Date | Target Premium -->
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="date"
-                                            name="expirationDate"
-                                            label="Expiration Date"
-                                            value={newPolicy.expirationDate}
-                                            min={newPolicy.effectiveDate}
-                                            onchange={handleNewPolicyFieldChange}
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            name="targetPremium"
-                                            label="Target Premium"
-                                            value={newPolicy.targetPremium}
-                                            type="number"
-                                            formatter="currency"
-                                            step="0.01"
-                                            min="0.1"
-                                            onchange={handleNewPolicyFieldChange}
-                                            required
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <!-- Row 3: Primary Producer | Account Manager -->
-                                    <div class="policy-modal-field slds-form-element">
-                                        <lightning-record-picker
-                                            label="Primary Producer"
-                                            object-api-name="User"
-                                            value={newPolicy.primaryProducerId}
-                                            onchange={handlePrimaryProducerChange}
-                                            filter={primaryProducerFilter}
-                                            class="policy-modal-input"
-                                            data-id="primaryProducerPicker"
-                                        ></lightning-record-picker>
-                                    </div>
-                                    <div class="policy-modal-field slds-form-element">
-                                        <lightning-record-picker
-                                            label="Account Manager"
-                                            object-api-name="User"
-                                            value={newPolicy.accountManagerId}
-                                            onchange={handleAccountManagerChange}
-                                            filter={accountManagerFilter}
-                                            required
-                                            class="policy-modal-input"
-                                            data-id="accountManagerPicker"
-                                        ></lightning-record-picker>
-                                    </div>
+                                    <!-- Child Opportunities (Package only) -->
+                                    <template lwc:if={isNewPolicyPackageType}>
+                                        <div class="child-opportunity-section">
+                                            <div class="child-opportunity-divider"></div>
+                                            <!-- Auto-created children (read-only) -->
+                                            <template for:each={newPolicyAutoChildRows} for:item="autoChild">
+                                                <div key={autoChild.policyCoverageType} class="child-opportunity-row child-opportunity-row--readonly">
+                                                    <div class="child-opportunity-fields">
+                                                        <div class="child-opportunity-field">
+                                                            <lightning-input
+                                                                label="Line of Business"
+                                                                value={autoChild.policyCoverageType}
+                                                                read-only
+                                                                class="policy-modal-input"
+                                                            ></lightning-input>
+                                                        </div>
+                                                        <div class="child-opportunity-field">
+                                                            <lightning-input
+                                                                label="Target Premium"
+                                                                value=""
+                                                                read-only
+                                                                disabled
+                                                                class="policy-modal-input"
+                                                            ></lightning-input>
+                                                        </div>
+                                                    </div>
+                                                    <div class="child-opportunity-divider"></div>
+                                                </div>
+                                            </template>
+                                            <!-- Manual children -->
+                                            <template for:each={newPolicyChildren} for:item="child">
+                                                <div key={child.id} class="child-opportunity-row">
+                                                    <div class="child-opportunity-fields">
+                                                        <div class="child-opportunity-field">
+                                                            <lightning-combobox
+                                                                name="policyCoverageType"
+                                                                label="Line of Business"
+                                                                value={child.policyCoverageType}
+                                                                options={newPolicyChildTypeOptions}
+                                                                data-child-id={child.id}
+                                                                onchange={handleNewPolicyChildChange}
+                                                                required
+                                                                class="policy-modal-input"
+                                                            ></lightning-combobox>
+                                                        </div>
+                                                        <div class="child-opportunity-field child-opportunity-field--with-delete">
+                                                            <lightning-input
+                                                                name="targetPremium"
+                                                                label="Target Premium"
+                                                                value={child.targetPremium}
+                                                                type="number"
+                                                                formatter="currency"
+                                                                step="0.01"
+                                                                data-child-id={child.id}
+                                                                onchange={handleNewPolicyChildChange}
+                                                                class="policy-modal-input"
+                                                            ></lightning-input>
+                                                            <button
+                                                                type="button"
+                                                                class="child-opportunity-delete-btn"
+                                                                data-child-id={child.id}
+                                                                onclick={handleRemoveNewPolicyChild}
+                                                                aria-label="Remove line of business"
+                                                            >
+                                                                <lightning-icon icon-name="utility:delete" alternative-text="Delete" size="x-small"></lightning-icon>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="child-opportunity-divider"></div>
+                                                </div>
+                                            </template>
+                                            <button type="button" class="child-opportunity-add-btn" onclick={handleAddNewPolicyChild}>
+                                                + Add Line of Business
+                                            </button>
+                                        </div>
+                                    </template>
                                 </div>
 
                             <!-- Won Policy tab -->
                                 <div class={wonPolicyFormClass}>
-                                    <!-- Row 1: Policy / Coverage Type | Effective Date -->
-                                    <div class="policy-modal-field">
-                                        <lightning-combobox
-                                            name="policyCoverageType"
-                                            label="Policy / Coverage Type"
-                                            value={wonPolicy.policyCoverageType}
-                                            placeholder="Select..."
-                                            options={policyTypeOptions}
-                                            onchange={handleWonPolicyFieldChange}
-                                            required
-                                            class="policy-modal-input"
-                                        ></lightning-combobox>
+                                    <div class="policy-modal-form policy-modal-form--two-col">
+                                        <!-- Row 1: Policy / Coverage Type | Effective Date -->
+                                        <div class="policy-modal-field">
+                                            <lightning-combobox
+                                                name="policyCoverageType"
+                                                label="Policy / Coverage Type"
+                                                value={wonPolicy.policyCoverageType}
+                                                placeholder="Select..."
+                                                options={policyTypeOptions}
+                                                onchange={handleWonPolicyFieldChange}
+                                                required
+                                                class="policy-modal-input"
+                                            ></lightning-combobox>
+                                        </div>
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="date"
+                                                name="effectiveDate"
+                                                label="Effective Date"
+                                                value={wonPolicy.effectiveDate}
+                                                onchange={handleWonPolicyFieldChange}
+                                                required
+                                                class="policy-modal-input"
+                                                data-id="wonEffectiveDate"
+                                            ></lightning-input>
+                                        </div>
+                                        <!-- Row 2: Policy Bound Date | Expiration Date -->
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="date"
+                                                name="policyBoundDate"
+                                                label="Policy Bound Date"
+                                                value={wonPolicy.policyBoundDate}
+                                                onchange={handleWonPolicyFieldChange}
+                                                class="policy-modal-input"
+                                                data-id="wonPolicyBoundDate"
+                                            ></lightning-input>
+                                        </div>
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="date"
+                                                name="expirationDate"
+                                                label="Expiration Date"
+                                                value={wonPolicy.expirationDate}
+                                                min={wonPolicy.effectiveDate}
+                                                onchange={handleWonPolicyFieldChange}
+                                                class="policy-modal-input"
+                                                data-id="wonExpirationDate"
+                                            ></lightning-input>
+                                        </div>
+                                        <!-- Row 3: Primary Producer | Account Manager -->
+                                        <div class="policy-modal-field slds-form-element">
+                                            <lightning-record-picker
+                                                label="Primary Producer"
+                                                object-api-name="User"
+                                                value={wonPolicy.primaryProducerId}
+                                                placeholder="Search Primary Producers..."
+                                                onchange={handleWonPrimaryProducerChange}
+                                                filter={primaryProducerFilter}
+                                                class="policy-modal-input"
+                                                data-id="wonPrimaryProducerPicker"
+                                            ></lightning-record-picker>
+                                        </div>
+                                        <div class="policy-modal-field slds-form-element">
+                                            <lightning-record-picker
+                                                label="Account Manager"
+                                                object-api-name="User"
+                                                value={wonPolicy.accountManagerId}
+                                                placeholder="Search Account Managers..."
+                                                onchange={handleWonAccountManagerChange}
+                                                filter={accountManagerFilter}
+                                                required
+                                                class="policy-modal-input"
+                                                data-id="wonAccountManagerPicker"
+                                            ></lightning-record-picker>
+                                        </div>
+                                        <!-- Row 4: Issuing Carrier -->
+                                        <div class="policy-modal-field slds-form-element">
+                                            <lightning-record-picker
+                                                label="Issuing Carrier"
+                                                object-api-name="Account"
+                                                value={wonPolicy.carrierId}
+                                                onchange={handleCarrierChange}
+                                                filter={carrierFilter}
+                                                display-info={carrierDisplayInfo}
+                                                matching-info={carrierMatchingInfo}
+                                                class="policy-modal-input"
+                                                data-id="carrierPicker"
+                                            ></lightning-record-picker>
+                                        </div>
+                                        <!-- Row 5: Premium Amount | Policy Number -->
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="number"
+                                                formatter="currency"
+                                                step="0.01"
+                                                min="0.1"
+                                                name="premiumAmount"
+                                                label="Initial Premium Amount"
+                                                value={wonPolicy.premiumAmount}
+                                                onchange={handleWonPolicyFieldChange}
+                                                class="policy-modal-input"
+                                            ></lightning-input>
+                                        </div>
+                                        <div class="policy-modal-field">
+                                            <lightning-input
+                                                type="text"
+                                                name="policyNumber"
+                                                label="Policy Number"
+                                                value={wonPolicy.policyNumber}
+                                                onchange={handleWonPolicyFieldChange}
+                                                class="policy-modal-input"
+                                            ></lightning-input>
+                                        </div>
                                     </div>
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="date"
-                                            name="effectiveDate"
-                                            label="Effective Date"
-                                            value={wonPolicy.effectiveDate}
-                                            onchange={handleWonPolicyFieldChange}
-                                            required
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <!-- Row 2: Policy Bound Date | Expiration Date -->
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="date"
-                                            name="policyBoundDate"
-                                            label="Policy Bound Date"
-                                            value={wonPolicy.policyBoundDate}
-                                            min={wonPolicy.effectiveDate}
-                                            onchange={handleWonPolicyFieldChange}
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="date"
-                                            name="expirationDate"
-                                            label="Expiration Date"
-                                            value={wonPolicy.expirationDate}
-                                            min={wonPolicy.effectiveDate}
-                                            onchange={handleWonPolicyFieldChange}
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <!-- Row 3: Primary Producer | Account Manager -->
-                                    <div class="policy-modal-field slds-form-element">
-                                        <lightning-record-picker
-                                            label="Primary Producer"
-                                            object-api-name="User"
-                                            value={wonPolicy.primaryProducerId}
-                                            placeholder="Search Primary Producers..."
-                                            onchange={handleWonPrimaryProducerChange}
-                                            filter={primaryProducerFilter}
-                                            class="policy-modal-input"
-                                            data-id="wonPrimaryProducerPicker"
-                                        ></lightning-record-picker>
-                                    </div>
-                                    <div class="policy-modal-field slds-form-element">
-                                        <lightning-record-picker
-                                            label="Account Manager"
-                                            object-api-name="User"
-                                            value={wonPolicy.accountManagerId}
-                                            placeholder="Search Account Managers..."
-                                            onchange={handleWonAccountManagerChange}
-                                            filter={accountManagerFilter}
-                                            required
-                                            class="policy-modal-input"
-                                            data-id="wonAccountManagerPicker"
-                                        ></lightning-record-picker>
-                                    </div>
-                                    <!-- Row 4: Issuing Carrier -->
-                                    <div class="policy-modal-field slds-form-element">
-                                        <lightning-record-picker
-                                            label="Issuing Carrier"
-                                            object-api-name="Account"
-                                            value={wonPolicy.carrierId}
-                                            onchange={handleCarrierChange}
-                                            filter={carrierFilter}
-                                            display-info={carrierDisplayInfo}
-                                            matching-info={carrierMatchingInfo}
-                                            class="policy-modal-input"
-                                            data-id="carrierPicker"
-                                        ></lightning-record-picker>
-                                    </div>
-                                    <!-- Row 5: Premium Amount | Policy Number -->
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="number"
-                                            formatter="currency"
-                                            step="0.01"
-                                            min="0.1"
-                                            name="premiumAmount"
-                                            label="Initial Premium Amount"
-                                            value={wonPolicy.premiumAmount}
-                                            onchange={handleWonPolicyFieldChange}
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
-                                    <div class="policy-modal-field">
-                                        <lightning-input
-                                            type="text"
-                                            name="policyNumber"
-                                            label="Policy Number"
-                                            value={wonPolicy.policyNumber}
-                                            onchange={handleWonPolicyFieldChange}
-                                            class="policy-modal-input"
-                                        ></lightning-input>
-                                    </div>
+                                    <!-- Child Policies (Package only) -->
+                                    <template lwc:if={isWonPolicyPackageType}>
+                                        <div class="child-opportunity-section">
+                                            <div class="child-opportunity-divider"></div>
+                                            <!-- Auto-created children (read-only) -->
+                                            <template for:each={wonPolicyAutoChildRows} for:item="autoChild">
+                                                <div key={autoChild.policyCoverageType} class="child-opportunity-row child-opportunity-row--readonly">
+                                                    <div class="child-opportunity-fields">
+                                                        <div class="child-opportunity-field">
+                                                            <lightning-input
+                                                                label="Line of Business"
+                                                                value={autoChild.policyCoverageType}
+                                                                read-only
+                                                                class="policy-modal-input"
+                                                            ></lightning-input>
+                                                        </div>
+                                                        <div class="child-opportunity-field">
+                                                            <lightning-input
+                                                                label="Initial Premium Amount"
+                                                                value=""
+                                                                read-only
+                                                                disabled
+                                                                class="policy-modal-input"
+                                                            ></lightning-input>
+                                                        </div>
+                                                    </div>
+                                                    <div class="child-opportunity-divider"></div>
+                                                </div>
+                                            </template>
+                                            <!-- Manual children -->
+                                            <template for:each={wonPolicyChildren} for:item="child">
+                                                <div key={child.id} class="child-opportunity-row">
+                                                    <div class="child-opportunity-fields">
+                                                        <div class="child-opportunity-field">
+                                                            <lightning-combobox
+                                                                name="policyCoverageType"
+                                                                label="Line of Business"
+                                                                value={child.policyCoverageType}
+                                                                options={wonPolicyChildTypeOptions}
+                                                                data-child-id={child.id}
+                                                                onchange={handleWonPolicyChildChange}
+                                                                required
+                                                                class="policy-modal-input"
+                                                            ></lightning-combobox>
+                                                        </div>
+                                                        <div class="child-opportunity-field child-opportunity-field--with-delete">
+                                                            <lightning-input
+                                                                name="premiumAmount"
+                                                                label="Initial Premium Amount"
+                                                                value={child.premiumAmount}
+                                                                type="number"
+                                                                formatter="currency"
+                                                                step="0.01"
+                                                                data-child-id={child.id}
+                                                                onchange={handleWonPolicyChildChange}
+                                                                class="policy-modal-input"
+                                                            ></lightning-input>
+                                                            <button
+                                                                type="button"
+                                                                class="child-opportunity-delete-btn"
+                                                                data-child-id={child.id}
+                                                                onclick={handleRemoveWonPolicyChild}
+                                                                aria-label="Remove line of business"
+                                                            >
+                                                                <lightning-icon icon-name="utility:delete" alternative-text="Delete" size="x-small"></lightning-icon>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="child-opportunity-divider"></div>
+                                                </div>
+                                            </template>
+                                            <button type="button" class="child-opportunity-add-btn" onclick={handleAddWonPolicyChild}>
+                                                + Add Line of Business
+                                            </button>
+                                        </div>
+                                    </template>
                                 </div>
                         </div>
 
@@ -251,5 +411,14 @@
                 </div>
             </div>
         </section>
+
+        <!-- Duplicate Policy Warning Modal -->
+        <c-ri-_duplicate-policy-modal
+            show={showDuplicatePolicyWarning}
+            policy={duplicatePolicy}
+            onclose={handleDuplicatePolicyClose}
+            oncreatenew={handleDuplicatePolicyCreateNew}
+            onupdateexisting={handleDuplicatePolicyUpdateExisting}
+        ></c-ri-_duplicate-policy-modal>
     </template>
 </template>

@@ -147,11 +147,36 @@ jobs:
             --alias PR
 
           # Deployment source — PR validation only checks changed files
+          if [ ! -f "manifest/changed-files-deploy.txt" ] && [ ! -f "manifest/changed-components.xml" ]; then
+            echo "✅ No changed components found. Skipping validation."
+            exit 0
+          fi
+
+          # Regenerate manifest from only the changed files (no wildcard Apex)
+          if [ -f "manifest/changed-files-deploy.txt" ]; then
+            CHANGED_SRC=$(cat manifest/changed-files-deploy.txt)
+            if [ -n "$CHANGED_SRC" ]; then
+              TEMP_DIR="./temp-pr-validation"
+              mkdir -p "$TEMP_DIR"
+              for file in $CHANGED_SRC; do
+                if [ -f "$file" ]; then
+                  target_dir="$TEMP_DIR/$(dirname "$file")"
+                  mkdir -p "$target_dir"
+                  cp "$file" "$target_dir/"
+                fi
+              done
+              sf project generate manifest --source-dir "$TEMP_DIR" --output-dir manifest --name changed-components > /dev/null
+              rm -rf "$TEMP_DIR"
+              echo "📝 Manifest regenerated with only changed components (no wildcard Apex)"
+            fi
+          fi
+
           if [ -f "manifest/changed-components.xml" ]; then
             DEPLOY=(--manifest manifest/changed-components.xml)
             echo "📦 Deploying changed components only"
+            cat manifest/changed-components.xml
           else
-            echo "✅ No changed components manifest found. Skipping validation."
+            echo "✅ No deployable components. Skipping validation."
             exit 0
           fi
 
@@ -198,17 +223,14 @@ jobs:
             fi
           fi
 
-          # Attempt check-only deploy
+          # Attempt check-only deploy (stream output for real-time progress)
           set +e
-          output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
-          rc=$?
+          sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1 | tee test_output1.txt
+          rc=${PIPESTATUS[0]}
           set -e
-
-          echo "$output" > test_output1.txt
 
           if [ $rc -ne 0 ]; then
             echo "❌ Validation failed (exit $rc)"
-            cat test_output1.txt
 
             # Fallback to other orgs if primary is busy
             if grep -iq "This test is already in the execution queue." test_output1.txt; then
