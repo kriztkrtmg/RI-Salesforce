@@ -69,7 +69,7 @@ jobs:
       USERNAME_QA_STAGE_M: ${{ vars.USERNAME_QA_STAGE_M }}
       DEPLOY_ALL_FILES_QA: ${{ vars.DEPLOY_ALL_FILES_QA }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
