@@ -1,95 +1,111 @@
 /* ── Quotes View ── */
 
 .quotes-view {
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-.quotes-header-row {
+/* ── Header ── */
+
+.quotes-header-section {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 0 0 16px;
+    flex-direction: column;
 }
 
 .quotes-title {
     font-size: 20px;
     font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 4px;
+    line-height: 28px;
+    color: #191919;
+    margin: 0;
 }
 
 .quotes-subtitle {
-    font-size: 13px;
-    color: #64748b;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #757575;
 }
 
 /* ── Policy Card ── */
 
-.quotes-policy-card {
+.policy-card {
+    display: flex;
+    flex-direction: column;
     background: #ffffff;
     box-shadow: 0px 8px 16px rgba(236, 236, 236, 0.45);
     border-radius: 12px;
     overflow: hidden;
-    margin-bottom: 16px;
 }
 
-.quotes-policy-header {
+/* ── Card Header ── */
+
+.policy-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 24px;
+    padding: 20px 24px;
+    background: #ffffff;
     border-bottom: 1px solid #e5e5e5;
+    border-radius: 12px 12px 0 0;
+    min-height: 32px;
 }
 
-.quotes-policy-header-left {
+.policy-card-header-left {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.quotes-policy-header-right {
+.policy-card-header-right {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 12px;
 }
 
-.quotes-policy-name {
-    font-size: 16px;
-    font-weight: 700;
-    color: #1e293b;
+.policy-card-name {
+    font-size: 20px;
+    font-weight: 590;
+    line-height: 28px;
+    color: #191919;
 }
 
-.quotes-count-badge {
-    font-size: 12px;
-    font-weight: 600;
-    color: #475569;
-    background: #e2e8f0;
-    padding: 2px 10px;
-    border-radius: 999px;
-}
-
-/* ── Header Action Buttons ── */
-
-.btn-sync,
-.btn-requote {
+.policy-count-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-family: 'Archivo', Arial, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: #1e293b;
-    background: #ffffff;
-    border: 1px solid #5c5c5c;
-    border-radius: 8px;
-    padding: 6px 14px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-    white-space: nowrap;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #5c5c5c;
+    background: #e5e5e5;
+    border-radius: 4px;
 }
 
-.btn-sync:hover,
-.btn-requote:hover {
+/* ── Pill Buttons ── */
+
+.btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    padding: 1px 16px;
+    font-size: 14px;
+    font-weight: 590;
+    line-height: 19px;
+    color: #232a40;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.btn-pill:hover {
     background: #f1f5f9;
 }
 
@@ -97,82 +113,326 @@
     flex-shrink: 0;
 }
 
-.btn-add-quote {
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
-    border-radius: 9999px;
-    border: 1px solid #5c5c5c;
-    background: #ffffff;
-    font-size: 16px;
-    color: #232a40;
-    cursor: pointer;
+.btn-icon-circle {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
     padding: 0;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
 }
 
-.btn-add-quote:hover {
+.btn-icon-circle:hover {
     background: #f1f5f9;
 }
 
-/* ── Fetching / Loading State ── */
+/* ── Quote Rows Container ── */
 
-.quotes-fetching-state {
-    padding: 16px 24px 24px;
+.quote-rows-container {
+    display: flex;
+    flex-direction: column;
+    padding: 0 24px 24px;
 }
 
-.quotes-fetching-row {
+/* ── Quote Row ── */
+
+.quote-row {
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    gap: 12px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.quote-row:last-child {
+    border-bottom: none;
+}
+
+/* Checkbox */
+.quote-checkbox {
+    flex: 0 0 16px;
+}
+
+.quote-checkbox input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    accent-color: #232a40;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+/* Logo */
+.quote-logo {
+    flex: 0 0 48px;
+}
+
+.carrier-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 24px;
+    border: 0.65px solid #e5e5e5;
+    background: #ffffff;
+}
+
+.carrier-logo-placeholder {
+    width: 48px;
+    height: 48px;
+    background: #e5e5e5;
+    border-radius: 24px;
+    border: 0.65px solid #e5e5e5;
+}
+
+/* Carrier Info */
+.quote-carrier-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.carrier-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.carrier-name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    color: #000000;
+}
+
+.carrier-date {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #757575;
+}
+
+/* ── Status Badges ── */
+
+.quote-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    border-radius: 4px;
+}
+
+.badge-quoted {
+    background: #acf3e4;
+    color: #056764;
+}
+
+.badge-failed {
+    background: #fecdd3;
+    color: #be123c;
+}
+
+.badge-manual {
+    background: #e5e5e5;
+    color: #5c5c5c;
+}
+
+.badge-other {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+/* Pricing */
+.quote-pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: 0 0 auto;
+    min-width: 80px;
+}
+
+.price-amount {
+    font-size: 20px;
+    font-weight: 590;
+    line-height: 28px;
+    color: #000000;
+    text-align: right;
+}
+
+.price-term {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #757575;
+    text-align: right;
+}
+
+.price-dash {
+    font-size: 20px;
+    font-weight: 590;
+    line-height: 28px;
+    color: #cbd5e1;
+}
+
+/* Actions */
+.quote-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.btn-pill-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 1px 16px;
+    font-size: 14px;
+    font-weight: 590;
+    line-height: 19px;
+    color: #232a40;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.btn-pill-sm:hover {
+    background: #f1f5f9;
+}
+
+.btn-icon-circle-sm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-icon-circle-sm:hover {
+    background: #f1f5f9;
+}
+
+/* ── Error Row ── */
+
+.quote-error-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 8px 76px;
+    background: #fef2f2;
+    margin: -1px 0 0;
+    border-bottom: 1px solid #fecaca;
+}
+
+.error-icon {
+    flex-shrink: 0;
+}
+
+.error-msg {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #991b1b;
+}
+
+.error-fix {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 17px;
+    color: #000000;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 4px;
+}
+
+/* ── Submit Error ── */
+
+.submit-error-banner {
+    padding: 10px 24px;
+    background: #fef2f2;
+    border-bottom: 1px solid #fecaca;
+}
+
+.error-text {
+    font-size: 12px;
+    color: #991b1b;
+}
+
+/* ── Fetching / Skeleton ── */
+
+.fetching-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 20px;
+    padding: 16px 0;
 }
 
-.quotes-fetching-spinner {
+.fetching-spinner {
     width: 20px;
     height: 20px;
     border: 2.5px solid #e2e8f0;
     border-top: 2.5px solid #3b82f6;
     border-radius: 50%;
-    animation: quotesSpin 0.8s linear infinite;
+    animation: spin 0.8s linear infinite;
     flex-shrink: 0;
 }
 
-@keyframes quotesSpin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
-.quotes-fetching-badge {
+.fetching-badge {
     font-size: 12px;
     font-weight: 600;
     color: #3b82f6;
     background: #eff6ff;
-    padding: 3px 10px;
-    border-radius: 999px;
+    padding: 4px 8px;
+    border-radius: 4px;
     white-space: nowrap;
 }
 
-.quotes-fetching-text {
+.fetching-text {
     font-size: 13px;
-    color: #64748b;
+    font-weight: 400;
+    color: #757575;
 }
 
-/* Skeleton rows */
-.quotes-skeleton-row {
+.skeleton-row {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 8px 0;
+    gap: 12px;
+    padding: 16px 0;
 }
 
 .skeleton-circle {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #e2e8f0;
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    background: #e5e5e5;
     flex-shrink: 0;
 }
 
@@ -180,13 +440,13 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .skeleton-line {
     height: 12px;
     border-radius: 6px;
-    background: #e2e8f0;
+    background: #e5e5e5;
 }
 
 .skeleton-line.long {
@@ -201,234 +461,12 @@
     width: 80px;
     height: 32px;
     border-radius: 6px;
-    background: #e2e8f0;
-}
-
-/* Submit error */
-.quotes-submit-error {
-    padding: 10px 24px;
-    background: #fef2f2;
-    border-bottom: 1px solid #fecaca;
-}
-
-/* ── Results Table ── */
-
-.quotes-results-table {
-    border-top: 1px solid #e2e8f0;
-}
-
-.quotes-result-row {
-    display: flex;
-    align-items: center;
-    padding: 14px 24px;
-    border-bottom: 1px solid #f1f5f9;
-    gap: 16px;
-}
-
-.quotes-result-row:hover {
-    background: #f8fafc;
-}
-
-/* Checkbox */
-.quotes-result-checkbox {
-    flex: 0 0 24px;
-}
-
-.quotes-result-checkbox input[type='checkbox'] {
-    width: 18px;
-    height: 18px;
-    accent-color: #1e293b;
-    cursor: pointer;
-}
-
-/* Carrier Logo */
-.quotes-result-logo {
-    flex: 0 0 36px;
-}
-
-.quotes-carrier-logo {
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-    border-radius: 6px;
-}
-
-.quotes-carrier-logo-placeholder {
-    width: 36px;
-    height: 36px;
-    background: #e2e8f0;
-    border-radius: 6px;
-}
-
-/* Carrier Info */
-.quotes-result-carrier {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.quotes-carrier-info-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.quotes-carrier-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1e293b;
-}
-
-.quotes-carrier-date {
-    font-size: 12px;
-    color: #94a3b8;
-}
-
-/* Status Badges */
-.quotes-status-badge {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-}
-
-.status-quoted {
-    background: #dcfce7;
-    color: #16a34a;
-}
-
-.status-failed {
-    background: #fee2e2;
-    color: #dc2626;
-}
-
-.status-manual {
-    background: #f1f5f9;
-    color: #475569;
-}
-
-.status-other {
-    background: #fef3c7;
-    color: #d97706;
-}
-
-/* Premium */
-.quotes-result-premium {
-    flex: 0 0 120px;
-    text-align: right;
-}
-
-.quotes-premium-amount {
-    font-size: 16px;
-    font-weight: 700;
-    color: #1e293b;
-}
-
-.quotes-premium-term {
-    font-size: 12px;
-    color: #94a3b8;
-    margin-left: 4px;
-}
-
-.quotes-premium-dash {
-    font-size: 16px;
-    color: #cbd5e1;
-}
-
-/* Actions */
-.quotes-result-action {
-    flex: 0 0 100px;
-    text-align: right;
-}
-
-.btn-bridge {
-    display: inline-block;
-    padding: 6px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #1e293b;
-    background: #e2e8f0;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.btn-bridge:hover {
-    background: #cbd5e1;
-}
-
-.btn-visit-carrier {
-    display: inline-block;
-    padding: 6px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #475569;
-    background: #e2e8f0;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.btn-visit-carrier:hover {
-    background: #cbd5e1;
-}
-
-/* Dropdown */
-.quotes-result-dropdown {
-    flex: 0 0 32px;
-}
-
-.btn-dropdown {
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    background: #ffffff;
-    cursor: pointer;
-    padding: 0;
-}
-
-.btn-dropdown:hover {
-    background: #f1f5f9;
-}
-
-/* ── Error Row ── */
-
-.quotes-error-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 24px 10px 76px;
-    background: #fef2f2;
-    border-bottom: 1px solid #fecaca;
-}
-
-.quotes-error-icon-svg {
-    flex-shrink: 0;
-}
-
-.quotes-error-text {
-    font-size: 12px;
-    color: #991b1b;
-}
-
-.quotes-error-fix {
-    font-size: 12px;
-    font-weight: 600;
-    color: #1e293b;
-    cursor: pointer;
-    text-decoration: underline;
-    margin-left: 4px;
+    background: #e5e5e5;
 }
 
 /* ── Empty State ── */
 
-.quotes-empty-state {
+.empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -438,26 +476,28 @@
     text-align: center;
 }
 
-.quotes-empty-icon {
+.empty-icon {
     width: 48px;
     height: 48px;
 }
 
-.quotes-empty-title {
+.empty-title {
     font-size: 16px;
     font-weight: 700;
     line-height: 22px;
     color: #000000;
+    margin: 0;
 }
 
-.quotes-empty-text {
+.empty-text {
     font-size: 12px;
     font-weight: 400;
     line-height: 17px;
     color: #000000;
+    margin: 0;
 }
 
-.quotes-empty-actions {
+.empty-actions {
     display: flex;
     gap: 4px;
     margin-top: 4px;
@@ -465,8 +505,7 @@
     max-width: 375px;
 }
 
-.btn-empty-requote,
-.btn-empty-add {
+.btn-empty {
     flex: 1;
     height: 32px;
     font-size: 14px;
@@ -482,18 +521,6 @@
     padding: 1px 16px;
 }
 
-.btn-empty-requote:hover,
-.btn-empty-add:hover {
+.btn-empty:hover {
     background: #f1f5f9;
-}
-
-/* ── Error Banner ── */
-
-.quotes-error-banner {
-    padding: 12px 24px;
-    background: #fee2e2;
-    color: #991b1b;
-    font-size: 13px;
-    border-radius: 6px;
-    margin: 12px 24px;
 }
