@@ -33,8 +33,20 @@ const PACKAGE_TYPE_CONFIG = {
 };
 
 export default class Ri_policyInformationModal extends LightningElement {
-    @api isOpen = false;
     @api accountId;
+
+    @api
+    get isOpen() {
+        return this._isOpen;
+    }
+    set isOpen(value) {
+        const wasOpen = this._isOpen;
+        this._isOpen = value;
+        if (value && !wasOpen) {
+            this._resetForm();
+        }
+    }
+    _isOpen = false;
 
     // Setter ensures _policyRecordTypeId is re-resolved if accountType arrives
     // after getObjectInfo has already fired.
@@ -718,6 +730,36 @@ export default class Ri_policyInformationModal extends LightningElement {
         } finally {
             this.isLoading = false;
         }
+    }
+
+    _resetForm() {
+        this.activeTab = TAB_NEW;
+        this.errorMessage = '';
+        this.isLoading = false;
+
+        const defaultProducerId = this.newPolicy.primaryProducerId || '';
+        const defaultManagerId = this.newPolicy.accountManagerId || '';
+
+        this.newPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            targetPremium: '',
+            primaryProducerId: defaultProducerId,
+            accountManagerId: defaultManagerId
+        };
+        this.wonPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            carrierId: '',
+            premiumAmount: '',
+            policyNumber: '',
+            policyBoundDate: '',
+            primaryProducerId: defaultProducerId,
+            accountManagerId: defaultManagerId
+        };
+
     }
 
     // ── Duplicate Policy Modal Handlers ──────
