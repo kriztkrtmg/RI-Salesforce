@@ -2055,7 +2055,6 @@ public class RI_TestUtility {
         smsAuto.SMS_Template__c = smsTemplateId;
         smsAuto.Recipient_Type__c = 'Contact Mobile';
         smsAuto.Custom_Message__c = 'Test SMS message';
-        smsAuto.Phone_Field__c = 'Phone';
         return smsAuto;
     }
 
