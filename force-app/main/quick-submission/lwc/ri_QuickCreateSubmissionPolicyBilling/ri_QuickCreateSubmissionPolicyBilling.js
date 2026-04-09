@@ -1013,29 +1013,15 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return this.getChildPolicyTypeOptionsFor('');
     }
 
-    get childPremiumSum() {
-        let sum = 0;
-        for (const c of this.existingChildPolicies) {
-            sum += parseFloat(c.premiumAmount) || 0;
-        }
-        for (const c of this.newChildPolicies) {
-            sum += parseFloat(c.premiumAmount) || 0;
-        }
-        return Math.round(sum * 100) / 100;
-    }
-
     get isInitialPremiumReadOnly() {
-        return this.isPackagePolicy;
+        return false;
     }
 
     get initialPremiumLabel() {
-        return this.isPackagePolicy
-            ? 'Initial Premium Amount (Sum of all child policies)'
-            : 'Initial Premium Amount';
+        return 'Initial Premium Amount';
     }
 
     get initialPremiumFieldClass() {
-        if (this.isPackagePolicy) return 'readonly-field';
         return this.billingFormData.initialPremiumAmount ? 'prefilled' : '';
     }
 
@@ -1058,7 +1044,6 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 policyCoverageType: c.policyCoverageType,
                 premiumAmount: c.premiumAmount || 0
             }));
-            this.recalculateParentPremium();
         } catch (error) {
             console.error('Failed to load child policies:', error);
         }
@@ -1103,23 +1088,12 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
                 i === newIndex ? { ...c, premiumAmount: value } : c
             );
         }
-        this.recalculateParentPremium();
     }
 
     handleRemoveChildPolicy(event) {
         const index = parseInt(event.currentTarget.dataset.index, 10);
         const newIndex = index - this.existingChildPolicies.length;
         this.newChildPolicies = this.newChildPolicies.filter((_, i) => i !== newIndex);
-        this.recalculateParentPremium();
-    }
-
-    recalculateParentPremium() {
-        if (this.isPackagePolicy) {
-            this.billingFormData = {
-                ...this.billingFormData,
-                initialPremiumAmount: this.childPremiumSum
-            };
-        }
     }
 
     async saveChildPolicyChanges() {
