@@ -875,26 +875,47 @@
         </template>
     </div>
 
-    <!-- Navigation Footer – same layout as Policy Billing: Save and Exit (left), Back + primary (right) -->
+    <!-- Navigation Footer: Back (left); Save & Exit + primary (right) — matches Quick Submission billing / Quick Create -->
     <template if:true={showNavigationFooter}>
         <div class={bottomNavigationClass}>
             <div class="nav-content-wrapper">
                 <div class="nav-left">
-                    <template if:true={showSaveAndExitButton}>
-                        <button type="button" onclick={handleSaveAndExit} class="save-exit-button">
-                            Save and Exit
+                    <template if:true={showBackButton}>
+                        <button
+                            type="button"
+                            onclick={handleBackClick}
+                            class="back-button"
+                            disabled={isSubmitting}>
+                            Back
                         </button>
                     </template>
                 </div>
                 <div class="nav-right">
-                    <template if:true={showBackButton}>
-                        <button type="button" onclick={handleBackClick} class="back-button">
-                            Back
+                    <template if:true={showSaveAndExitButton}>
+                        <button
+                            type="button"
+                            onclick={handleSaveAndExit}
+                            class="save-exit-button"
+                            disabled={isSubmitting}>
+                            <lightning-icon
+                                icon-name="utility:save"
+                                size="x-small"
+                                alternative-text="Save"
+                                class="nav-button-icon">
+                            </lightning-icon>
+                            <span>Save &amp; Exit</span>
                         </button>
                     </template>
                     <template if:false={isSubmitting}>
                         <button type="button" onclick={handleCompleteSubmission} class="next-button">
-                            {continueButtonLabel}
+                            <span>{continueButtonLabel}</span>
+                            <lightning-icon
+                                icon-name="utility:forward"
+                                size="x-small"
+                                alternative-text="Continue"
+                                variant="inverse"
+                                class="nav-button-icon">
+                            </lightning-icon>
                         </button>
                     </template>
                     <template if:true={isSubmitting}>

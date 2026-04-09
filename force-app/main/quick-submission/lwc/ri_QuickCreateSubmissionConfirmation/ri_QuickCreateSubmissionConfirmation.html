@@ -46,7 +46,7 @@
                             <span class="field-value">{policyType}</span>
                         </div>
                         <div class="summary-field">
-                            <span class="field-label">Carrier</span>
+                            <span class="field-label">Issuing Carrier</span>
                             <span class="field-value">{carrier}</span>
                         </div>
                         <div class="summary-field">
@@ -58,8 +58,8 @@
                             <span class="field-value">{expirationDate}</span>
                         </div>
                         <div class="summary-field">
-                            <span class="field-label">Premium Amount</span>
-                            <span class="field-value">{premiumAmount}</span>
+                            <span class="field-label">Policy Number</span>
+                            <span class="field-value">{policyNumber}</span>
                         </div>
                     </div>
                 </div>
@@ -94,12 +94,6 @@
                             <span class="field-value">{initialAmountCollected}</span>
                         </div>
                         <div class="summary-field">
-                            <span class="field-label">Billed Via Broker?</span>
-                            <span class="field-value">{billedViaBroker}</span>
-                        </div>
-                    </div>
-                    <div class="summary-fields">
-                        <div class="summary-field">
                             <span class="field-label">Billing Company</span>
                             <span class="field-value">{billingCompany}</span>
                         </div>
@@ -114,6 +108,10 @@
                         <div class="summary-field">
                             <span class="field-label">Underwriting Contact</span>
                             <span class="field-value">{uwContact}</span>
+                        </div>
+                        <div class="summary-field">
+                            <span class="field-label">Billed Via Broker?</span>
+                            <span class="field-value">{billedViaBroker}</span>
                         </div>
                         <div class="summary-field">
                             <span class="field-label">Post-Bind Inspection Required?</span>
@@ -207,20 +205,37 @@
         </div>
     </template>
 
-    <!-- ─── Footer ─── -->
+    <!-- ─── Footer: Back left; Save & Exit + Confirm Submission right ─── -->
     <div class="bottom-navigation">
         <div class="nav-content-wrapper">
             <div class="nav-left">
-                <button class="save-exit-button" onclick={handleSaveAndExit}>
-                    Save and Exit
+                <button type="button" class="back-button" onclick={handleBackClick}>
+                    Back
                 </button>
             </div>
             <div class="nav-right">
-                <button class="back-button" onclick={handleBackClick}>
-                    Back
+                <button type="button" class="save-exit-button" onclick={handleSaveAndExit}>
+                    <lightning-icon
+                        icon-name="utility:save"
+                        size="x-small"
+                        alternative-text="Save"
+                        class="nav-button-icon">
+                    </lightning-icon>
+                    <span>Save &amp; Exit</span>
                 </button>
-                <button class="confirm-button" onclick={handleConfirmSubmission} disabled={cannotConfirm}>
-                    Confirm Submission
+                <button
+                    type="button"
+                    class="confirm-button"
+                    onclick={handleConfirmSubmission}
+                    disabled={cannotConfirm}>
+                    <span>Confirm Submission</span>
+                    <lightning-icon
+                        icon-name="utility:forward"
+                        size="x-small"
+                        alternative-text="Confirm"
+                        variant="inverse"
+                        class="nav-button-icon">
+                    </lightning-icon>
                 </button>
             </div>
         </div>

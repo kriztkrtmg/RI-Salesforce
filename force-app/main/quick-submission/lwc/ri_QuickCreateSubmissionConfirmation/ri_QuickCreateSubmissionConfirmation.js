@@ -1,10 +1,12 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord, getFieldValue, updateRecord } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
 import BINDING_CONSENT_FIELD from '@salesforce/schema/VRNA__Policy__c.Binding_Consent_Provided__c';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+import POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
 import CARRIER_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__r.Name';
 import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
@@ -20,7 +22,7 @@ import UW_CONTACT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact
 import POST_BIND_FIELD from '@salesforce/schema/VRNA__Policy__c.Post_Bind_Inspection_Required__c';
 
 const POLICY_FIELDS = [
-    POLICY_TYPE_FIELD, CARRIER_NAME_FIELD, EFFECTIVE_DATE_FIELD,
+    STATUS_FIELD, POLICY_NUMBER_FIELD, POLICY_TYPE_FIELD, CARRIER_NAME_FIELD, EFFECTIVE_DATE_FIELD,
     EXPIRATION_DATE_FIELD, PREMIUM_AMOUNT_FIELD, BILLING_TYPE_FIELD,
     PAYMENT_METHOD_FIELD, PAY_MODE_FIELD, INITIAL_AMOUNT_FIELD,
     BILLED_VIA_BROKER_FIELD, BILLING_COMPANY_NAME_FIELD,
@@ -87,8 +89,8 @@ export default class Ri_QuickCreateSubmissionConfirmation extends LightningEleme
         return this._formatDate(this._field(EXPIRATION_DATE_FIELD));
     }
 
-    get premiumAmount() {
-        return this._formatCurrency(this._field(PREMIUM_AMOUNT_FIELD));
+    get policyNumber() {
+        return this._field(POLICY_NUMBER_FIELD) || EMPTY_VALUE;
     }
 
     // ── Billing Field Getters ───────────────────────────
@@ -259,6 +261,17 @@ export default class Ri_QuickCreateSubmissionConfirmation extends LightningEleme
                 [BINDING_CONSENT_FIELD.fieldApiName]: this.consentAgreed
             };
             await updateRecord({ fields });
+
+            // Re-fetch to detect silent status changes by triggers (e.g. RI_Policy_WrittenRestriction)
+            await refreshApex(this.wiredPolicyRecord);
+            const actualStatus = getFieldValue(this.wiredPolicyRecord.data, STATUS_FIELD);
+            if (actualStatus === 'Pending') {
+                return {
+                    status: 'Pending',
+                    errorMessage: 'Policy moved to Pending due to incomplete billing setup for Agency Annual policies.'
+                };
+            }
+
             return { status: 'Written (Sold)' };
         } catch (error) {
             const fallbackFields = {

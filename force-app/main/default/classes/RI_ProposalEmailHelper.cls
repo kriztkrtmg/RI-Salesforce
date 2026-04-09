@@ -617,7 +617,7 @@ public with sharing class RI_ProposalEmailHelper {
 
         // Set email message properties
         emailMessage.body = formattedEmail;
-        emailMessage.subject = 'Your Quotes Are Ready - Check Them Now';
+        emailMessage.subject = buildEmailSubject(policiesAndProposals);
 
         return emailMessage;
     }
@@ -629,6 +629,22 @@ public with sharing class RI_ProposalEmailHelper {
         public String subject { get; set; }
         @AuraEnabled
         public String plainBody { get; set; }
+    }
+
+    private static String buildEmailSubject(Map<String, List<String>> policiesAndProposals) {
+        if (policiesAndProposals.size() == 1) {
+            String policyId = new List<String>(policiesAndProposals.keySet())[0];
+            List<VRNA__Policy__c> policies = [
+                SELECT VRNA__Policy_Type__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+                LIMIT 1
+            ];
+            if (!policies.isEmpty() && String.isNotBlank(policies[0].VRNA__Policy_Type__c)) {
+                return 'Your ' + policies[0].VRNA__Policy_Type__c + ' Quotes Are Ready for You - Check Now';
+            }
+        }
+        return 'Your Quotes Are Ready - Check Them Now';
     }
 
     private static Boolean isNotNullOrEmpty(String value) {

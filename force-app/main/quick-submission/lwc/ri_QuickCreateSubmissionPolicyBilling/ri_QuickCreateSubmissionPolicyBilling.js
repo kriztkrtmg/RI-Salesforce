@@ -16,8 +16,18 @@ import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Poli
 import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodesForCarrier';
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
 import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
+import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
+import getChildPolicies from '@salesforce/apex/RI_QuickCreateController.getChildPolicies';
+import createChildPolicies from '@salesforce/apex/RI_QuickCreateController.createChildPolicies';
+import updateChildPolicyPremiums from '@salesforce/apex/RI_QuickCreateController.updateChildPolicyPremiums';
 
 const BLUR_DELAY = 300;
+const PACKAGE_TYPE_LABELS = new Set([
+    'Personal Package',
+    'Commercial Package',
+    'Agriculture Package',
+    'Business Owners'
+]);
 const MAX_STATE_DISPLAY = 10;
 
 export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElement {
@@ -56,6 +66,16 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     @track showCreateUWContactForm = false;
     @track isCreatingUWContact = false;
     @track newUWContact = { firstName: '', lastName: '', email: '', phone: '' };
+
+    // NAICS Code
+    @track naicsData = null;
+
+    // Child Policy section
+    @track childPoliciesExpanded = true;
+    @track existingChildPolicies = [];
+    @track newChildPolicies = [];
+    _childIdCounter = 0;
+    _childrenLoaded = false;
 
     @track recordTypeId;
     @track department;
@@ -108,6 +128,9 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
     policyTypePicklist({ data }) {
         if (data) {
             this.policyTypeOptions = data.values.map(item => ({ label: item.label, value: item.value }));
+            if (this.policy && !this._childrenLoaded && this._isPackagePolicyType(this.policyFormData.policyCoverageType)) {
+                this.loadChildPolicies();
+            }
         }
     }
 
@@ -195,6 +218,10 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         if (this.billingFormData.billingCompanyId) {
             this.loadAgencyCodesForBillingCompany(this.billingFormData.billingCompanyId);
             this.loadUWContactsForBillingCompany(this.billingFormData.billingCompanyId);
+        }
+
+        if (!this._childrenLoaded && this._isPackagePolicyType(this.policyFormData.policyCoverageType)) {
+            this.loadChildPolicies();
         }
     }
 
@@ -587,6 +614,26 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return this.department === 'Commercial' || this.department === 'Trucking';
     }
 
+    get showNaicsField() {
+        if (!this.isCommercialOrTrucking) return false;
+        const naicsRef = this.account?.Business_NAICS_Code__r;
+        return !naicsRef || !naicsRef.NAICS_Code__c;
+    }
+
+    handleNaicsSelected(event) {
+        const { naicsCode, description, sicCode, nationalIndustryTitle } = event.detail;
+        this.naicsData = {
+            naicsCode: naicsCode || '',
+            naicsDescription: description || '',
+            sicCode: sicCode || '',
+            nationalIndustryTitle: nationalIndustryTitle || ''
+        };
+    }
+
+    handleNaicsCleared() {
+        this.naicsData = null;
+    }
+
     get agencyCodeInputClass() {
         return this.agencyCodeSearchKey ? 'lookup-input lookup-input-filled' : 'lookup-input';
     }
@@ -831,11 +878,27 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
             }
         }
 
+        if (this.showNaicsField && !this.naicsData?.naicsCode) {
+            isValid = false;
+            missingFields.push('NAICS Code');
+        }
+
         // Premium amount cross-validation
         if (isValid) {
             const premiumValid = this.validatePremiumAmounts();
             if (!premiumValid) {
                 isValid = false;
+            }
+        }
+
+        // Child policy validation for package types
+        if (this.isPackagePolicy) {
+            for (const child of this.newChildPolicies) {
+                if (!child.policyCoverageType) {
+                    isValid = false;
+                    missingFields.push('Child Policy Type');
+                    break;
+                }
             }
         }
 
@@ -899,6 +962,166 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         return true;
     }
 
+    // ── Child Policy Section ──────────────────────────────
+
+    _isPackagePolicyType(typeValue) {
+        if (!typeValue || this.policyTypeOptions.length === 0) return false;
+        const opt = this.policyTypeOptions.find(o => o.value === typeValue);
+        return opt ? PACKAGE_TYPE_LABELS.has(opt.label) : false;
+    }
+
+    get isPackagePolicy() {
+        return this._isPackagePolicyType(this.policyFormData.policyCoverageType);
+    }
+
+    get allChildPolicies() {
+        return [
+            ...this.existingChildPolicies.map((c, i) => ({
+                ...c,
+                key: c.id,
+                index: i,
+                isExisting: true,
+                policyCoverageTypeLabel: this._getPolicyTypeLabel(c.policyCoverageType)
+            })),
+            ...this.newChildPolicies.map((c, i) => ({
+                ...c,
+                key: c.tempId,
+                index: this.existingChildPolicies.length + i,
+                isExisting: false,
+                typeOptions: this.getChildPolicyTypeOptionsFor(c.policyCoverageType)
+            }))
+        ];
+    }
+
+    get hasChildPolicies() {
+        return this.allChildPolicies.length > 0;
+    }
+
+    getChildPolicyTypeOptionsFor(currentValue) {
+        const usedTypes = new Set([
+            ...this.existingChildPolicies.map(c => c.policyCoverageType),
+            ...this.newChildPolicies.map(c => c.policyCoverageType).filter(Boolean)
+        ]);
+        return this.policyTypeOptions.filter(opt =>
+            opt.value !== '' &&
+            !PACKAGE_TYPE_LABELS.has(opt.label) &&
+            (!usedTypes.has(opt.value) || opt.value === currentValue)
+        );
+    }
+
+    get childPolicyTypeOptions() {
+        return this.getChildPolicyTypeOptionsFor('');
+    }
+
+    get isInitialPremiumReadOnly() {
+        return false;
+    }
+
+    get initialPremiumLabel() {
+        return 'Initial Premium Amount';
+    }
+
+    get initialPremiumFieldClass() {
+        return this.billingFormData.initialPremiumAmount ? 'prefilled' : '';
+    }
+
+    get childPoliciesChevronClass() {
+        return this.childPoliciesExpanded ? 'section-chevron' : 'section-chevron section-chevron-collapsed';
+    }
+
+    _getPolicyTypeLabel(value) {
+        const opt = this.policyTypeOptions.find(o => o.value === value);
+        return opt ? opt.label : value;
+    }
+
+    async loadChildPolicies() {
+        if (!this.policy?.Id || this._childrenLoaded) return;
+        this._childrenLoaded = true;
+        try {
+            const children = await getChildPolicies({ parentPolicyId: this.policy.Id });
+            this.existingChildPolicies = (children || []).map(c => ({
+                id: c.id,
+                policyCoverageType: c.policyCoverageType,
+                premiumAmount: c.premiumAmount || 0
+            }));
+        } catch (error) {
+            console.error('Failed to load child policies:', error);
+        }
+    }
+
+    toggleChildPoliciesSection() {
+        this.childPoliciesExpanded = !this.childPoliciesExpanded;
+    }
+
+    handleAddChildPolicy() {
+        this._childIdCounter++;
+        this.newChildPolicies = [
+            ...this.newChildPolicies,
+            {
+                tempId: 'new_' + this._childIdCounter,
+                policyCoverageType: '',
+                premiumAmount: 0
+            }
+        ];
+    }
+
+    handleChildPolicyTypeChange(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        const newIndex = index - this.existingChildPolicies.length;
+        const value = event.detail.value;
+        this.newChildPolicies = this.newChildPolicies.map((c, i) =>
+            i === newIndex ? { ...c, policyCoverageType: value } : c
+        );
+    }
+
+    handleChildPremiumChange(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        const value = event.target.value;
+
+        if (index < this.existingChildPolicies.length) {
+            this.existingChildPolicies = this.existingChildPolicies.map((c, i) =>
+                i === index ? { ...c, premiumAmount: value } : c
+            );
+        } else {
+            const newIndex = index - this.existingChildPolicies.length;
+            this.newChildPolicies = this.newChildPolicies.map((c, i) =>
+                i === newIndex ? { ...c, premiumAmount: value } : c
+            );
+        }
+    }
+
+    handleRemoveChildPolicy(event) {
+        const index = parseInt(event.currentTarget.dataset.index, 10);
+        const newIndex = index - this.existingChildPolicies.length;
+        this.newChildPolicies = this.newChildPolicies.filter((_, i) => i !== newIndex);
+    }
+
+    async saveChildPolicyChanges() {
+        if (!this.isPackagePolicy) return;
+
+        const premiumUpdates = this.existingChildPolicies.map(c => ({
+            id: c.id,
+            premiumAmount: parseFloat(c.premiumAmount) || 0
+        }));
+        if (premiumUpdates.length > 0) {
+            await updateChildPolicyPremiums({ childPremiumsJson: JSON.stringify(premiumUpdates) });
+        }
+
+        const newChildren = this.newChildPolicies
+            .filter(c => c.policyCoverageType)
+            .map(c => ({
+                policyCoverageType: c.policyCoverageType,
+                targetPremium: null,
+                premiumAmount: parseFloat(c.premiumAmount) || 0
+            }));
+        if (newChildren.length > 0) {
+            await createChildPolicies({
+                parentPolicyId: this.policy.Id,
+                childrenJson: JSON.stringify(newChildren)
+            });
+        }
+    }
+
     // ── Save & Navigation ──────────────────────────────
 
     async handleSaveAndContinue() {
@@ -941,10 +1164,47 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
 
             await updateRecord({ fields });
 
+            try {
+                await this.saveChildPolicyChanges();
+            } catch (childError) {
+                console.error('Child policy save failed:', childError);
+                this.dispatchEvent(new CustomEvent('showerror', {
+                    detail: { title: 'Error', message: 'Failed to save child policies: ' + this.extractErrorMessage(childError) }
+                }));
+                return false;
+            }
+
+            let updatedAccount = this.account;
+
+            if (this.showNaicsField && this.naicsData?.naicsCode) {
+                try {
+                    await updateAccountNaics({
+                        request: {
+                            recordId: this.account.Id,
+                            naicsCode: this.naicsData.naicsCode,
+                            naicsDescription: this.naicsData.naicsDescription || null,
+                            sicCode: this.naicsData.sicCode || null,
+                            nationalIndustryTitle: this.naicsData.nationalIndustryTitle || null
+                        }
+                    });
+                    updatedAccount = {
+                        ...this.account,
+                        Business_NAICS_Code__r: {
+                            NAICS_Code__c: this.naicsData.naicsCode,
+                            NAICS_Description__c: this.naicsData.naicsDescription || '',
+                            Industry_Title__c: this.naicsData.nationalIndustryTitle || ''
+                        }
+                    };
+                } catch (naicsError) {
+                    // Log but don't block save — NAICS update is supplementary
+                    console.error('NAICS update failed:', naicsError);
+                }
+            }
+
             this.policy = { ...this.policy, ...fields };
 
             this.dispatchEvent(new CustomEvent('policybillingcomplete', {
-                detail: { account: this.account, policy: this.policy }
+                detail: { account: updatedAccount, policy: this.policy }
             }));
             return true;
         } catch (error) {
@@ -957,13 +1217,56 @@ export default class Ri_QuickCreateSubmissionPolicyBilling extends LightningElem
         }
     }
 
-    handleSaveAndExit() {
+    async handleSaveAndExit() {
         if (this.isLoading) return;
-        this.handleSaveAndContinue().then((saved) => {
-            if (saved) {
-                this.dispatchEvent(new CustomEvent('saveandexit'));
+
+        if (!this.policy || !this.policy.Id) {
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+            return;
+        }
+
+        this.isLoading = true;
+
+        try {
+            const fields = {
+                Id: this.policy.Id,
+                VRNA__Policy_Type__c: this.policyFormData.policyCoverageType || null,
+                VRNA__Issuing_Carrier__c: this.policyFormData.carrier || null,
+                VRNA__Effective_Date__c: this.policyFormData.effectiveDate || null,
+                VRNA__Expiration_Date__c: this.policyFormData.expirationDate || null,
+                Date_Bound__c: this.policyFormData.policyBoundDate || null,
+                VRNA__Policy_Number__c: this.policyFormData.policyNumber || null,
+                VRNA__Initial_Premium_Amount__c: this.billingFormData.initialPremiumAmount || null,
+                VRNA__Billing_Type__c: this.billingFormData.billingType || null,
+                VRNA__Billing_Frequency__c: this.billingFormData.billingFrequency || null,
+                Payment_Type__c: this.billingFormData.paymentMethod || null,
+                Pay_Mode__c: this.billingFormData.payMode || null,
+                Initial_Amount_Collected__c: this.billingFormData.initialAmountCollected || null,
+                VRNA__Policy_Issuing_State_picklist__c: this.riskState || null,
+                Billed_Via_Broker__c: this.billingFormData.billedViaBroker,
+                Post_Bind_Inspection_Required__c: this.billingFormData.postBindInspectionRequired ? 'Yes' : 'No',
+                VRNA__Agency_Code__c: this.billingFormData.agencyCode || null,
+                UW_Contact__c: this.selectedUWContact?.id || this.billingFormData.uwContactId || null,
+                VRNA__Billing_Company__c: this.billingFormData.billingCompanyId || null,
+                [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.billingFormData.detailedOperationsDescription || null
+            };
+
+            await updateRecord({ fields });
+
+            try {
+                await this.saveChildPolicyChanges();
+            } catch (childError) {
+                console.error('Child policy save failed on exit:', childError);
             }
-        });
+
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+        } catch (error) {
+            this.dispatchEvent(new CustomEvent('showerror', {
+                detail: { title: 'Error', message: 'Failed to save: ' + this.extractErrorMessage(error) }
+            }));
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     handleBackClick() {

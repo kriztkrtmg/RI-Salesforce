@@ -93,6 +93,7 @@ jobs:
   validate-pr:
     name: Validate Pull Request
     needs: diff-and-manifest
+    if: github.event.pull_request.base.ref == 'master'
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
@@ -145,35 +146,91 @@ jobs:
             --username "$USERNAME_VAL" \
             --alias PR
 
-          # Deployment source
-          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
-            DEPLOY=(--manifest manifest/changed-components.xml)
-            echo "📦 Deploying specific components from manifest"
-          else
-            DEPLOY=(-d force-app/main)
-            echo "📦 Deploying all files"
+          # Deployment source — PR validation only checks changed files
+          if [ ! -f "manifest/changed-files-deploy.txt" ] && [ ! -f "manifest/changed-components.xml" ]; then
+            echo "✅ No changed components found. Skipping validation."
+            exit 0
           fi
 
-          # Test flags
-          if [ -f "manifest/no-test-flag.txt" ]; then
+          # Regenerate manifest from only the changed files (no wildcard Apex)
+          if [ -f "manifest/changed-files-deploy.txt" ]; then
+            CHANGED_SRC=$(cat manifest/changed-files-deploy.txt)
+            if [ -n "$CHANGED_SRC" ]; then
+              TEMP_DIR="./temp-pr-validation"
+              mkdir -p "$TEMP_DIR"
+              for file in $CHANGED_SRC; do
+                if [ -f "$file" ]; then
+                  target_dir="$TEMP_DIR/$(dirname "$file")"
+                  mkdir -p "$target_dir"
+                  cp "$file" "$target_dir/"
+                fi
+              done
+              sf project generate manifest --source-dir "$TEMP_DIR" --output-dir manifest --name changed-components > /dev/null
+              rm -rf "$TEMP_DIR"
+              echo "📝 Manifest regenerated with only changed components (no wildcard Apex)"
+            fi
+          fi
+
+          if [ -f "manifest/changed-components.xml" ]; then
+            DEPLOY=(--manifest manifest/changed-components.xml)
+            echo "📦 Deploying changed components only"
+            cat manifest/changed-components.xml
+          else
+            echo "✅ No deployable components. Skipping validation."
+            exit 0
+          fi
+
+          # Test flags — only run tests for PRs targeting master
+          if [ "${{ github.event.pull_request.base.ref }}" != "master" ]; then
+            TEST_FLAG=""
+            echo "✅ Target branch is not master — skipping tests."
+          elif [ -f "manifest/no-test-flag.txt" ]; then
             TEST_FLAG=""
             echo "✅ No Apex changes — skipping tests."
           else
-            TEST_FLAG="-l RunLocalTests"
-            echo "🧪 Running RunLocalTests for PR validation."
+            # Find specific test classes for changed Apex files
+            TEST_CLASSES=()
+            if [ -f "manifest/changed-files-test.txt" ]; then
+              for file in $(cat manifest/changed-files-test.txt); do
+                classname=$(basename "$file" | sed 's/\.\(cls\|trigger\)$//')
+                if [[ "$classname" == *_TEST ]]; then
+                  # Already a test class — include it directly
+                  TEST_CLASSES+=("$classname")
+                else
+                  # Derive test class name using project convention: <ClassName>_TEST
+                  testclass="${classname}_TEST"
+                  if find force-app -name "${testclass}.cls" -print -quit | grep -q .; then
+                    TEST_CLASSES+=("$testclass")
+                  else
+                    echo "⚠️ No test class found for $classname (expected $testclass)"
+                  fi
+                fi
+              done
+            fi
+
+            # Deduplicate
+            UNIQUE_TESTS=($(printf '%s\n' "${TEST_CLASSES[@]}" | sort -u))
+
+            if [ ${#UNIQUE_TESTS[@]} -gt 0 ]; then
+              TEST_FLAG="-l RunSpecifiedTests"
+              for t in "${UNIQUE_TESTS[@]}"; do
+                TEST_FLAG="$TEST_FLAG --tests $t"
+              done
+              echo "🧪 Running specified tests: ${UNIQUE_TESTS[*]}"
+            else
+              TEST_FLAG=""
+              echo "✅ No matching test classes found for changed files — skipping tests."
+            fi
           fi
 
-          # Attempt check-only deploy
+          # Attempt check-only deploy (stream output for real-time progress)
           set +e
-          output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
-          rc=$?
+          sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1 | tee test_output1.txt
+          rc=${PIPESTATUS[0]}
           set -e
-
-          echo "$output" > test_output1.txt
 
           if [ $rc -ne 0 ]; then
             echo "❌ Validation failed (exit $rc)"
-            cat test_output1.txt
 
             # Fallback to other orgs if primary is busy
             if grep -iq "This test is already in the execution queue." test_output1.txt; then

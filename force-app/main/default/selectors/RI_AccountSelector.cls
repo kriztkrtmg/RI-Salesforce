@@ -48,6 +48,10 @@ public without sharing class RI_AccountSelector {
         'VRNA__Total_In_Force_PL_Policies__c',
         'VRAS__Payment_Preference__c',
         'VRNA__Referral_Source__c',
+        'Business_NAICS_Code__c',
+        'Business_NAICS_Code__r.NAICS_Code__c',
+        'Business_NAICS_Code__r.NAICS_Description__c',
+        'Business_NAICS_Code__r.Industry_Title__c',
         'Branch_Phones__c',
         'Customer_Status__c'
     };

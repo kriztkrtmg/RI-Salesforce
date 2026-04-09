@@ -57,13 +57,29 @@
     padding: 0 2rem;
 }
 
+.qc-footer-left,
+.qc-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.qc-footer-nav-icon {
+    flex-shrink: 0;
+}
+
 .qc-footer-btn {
-    padding: 0 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    padding: 0 1.25rem;
     height: 40px;
-    min-width: 280px;
+    min-width: auto;
     font-size: 0.875rem;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
@@ -74,6 +90,24 @@
         "Segoe UI",
         Roboto,
         sans-serif;
+}
+
+.qc-footer-btn.qc-footer-btn-outline .qc-footer-nav-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
+}
+
+button.qc-footer-btn.qc-footer-btn-outline {
+    background-color: #ffffff;
+    color: #232a40;
+    border: 1px solid #232a40;
+}
+
+button.qc-footer-btn.qc-footer-btn-outline:hover {
+    background-color: #f5f7fc;
+}
+
+.qc-footer-left .qc-footer-btn.qc-footer-btn-outline {
+    min-width: 7rem;
 }
 
 .qc-recommendations-section {
@@ -98,31 +132,48 @@
     border-bottom: 1px solid #e5e7eb;
 }
 
-button.qc-footer-btn.qc-footer-btn-secondary {
-    background-color: #e6e9f0;
-    color: #232a40;
-    border: none;
-}
-
-button.qc-footer-btn.qc-footer-btn-secondary:hover {
-    background-color: #d8dce5;
-}
-
 button.qc-footer-btn.qc-footer-btn-primary {
     background-color: #232a40;
     color: #ffffff;
-    border: none;
+    border: 1px solid #232a40;
 }
 
 button.qc-footer-btn.qc-footer-btn-primary:hover:not(:disabled) {
     background-color: #1a1f30;
+    border-color: #1a1f30;
 }
 
 button.qc-footer-btn.qc-footer-btn-primary:disabled {
     background-color: #c9c9c9;
+    border-color: #c9c9c9;
     color: #ffffff;
     cursor: not-allowed;
     opacity: 0.7;
+}
+
+@media (max-width: 767px) {
+    .qc-footer-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        padding: 0 1rem;
+    }
+
+    .qc-footer-left,
+    .qc-footer-right {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .qc-footer-right .qc-footer-btn {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .qc-footer-left .qc-footer-btn.qc-footer-btn-outline {
+        width: 100%;
+    }
 }
 
 /* ============================================================================
@@ -187,6 +238,10 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     box-sizing: border-box;
 }
 
+.quick-create-content--search-only {
+    padding-bottom: 24px;
+}
+
 /* ============================================================================
    FORM SECTION
    ============================================================================ */
@@ -203,6 +258,13 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     line-height: 20px;
     color: #000000;
     margin: 0;
+}
+
+.section-help-text {
+    margin: -8px 0 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5a5f70;
 }
 
 .form-field {
@@ -758,6 +820,47 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
 
 .opp-add-lob-btn:hover {
     background-color: #f5f7fc;
+}
+
+.opp-policy-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.opp-send-intake-btn {
+    padding: 6px 16px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    font-family: inherit;
+}
+
+.opp-send-intake-btn:hover {
+    background-color: #f5f7fc;
+    border-color: #232a40;
+}
+
+.opp-intake-sent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #232a40;
+    background-color: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: default;
 }
 
 .opp-policy-meta {

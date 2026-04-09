@@ -25,6 +25,10 @@ concurrency:
   group: deploy-master-${{ github.event.inputs.target || 'build' }}
   cancel-in-progress: false
 
+permissions:
+  actions: read
+  contents: read
+
 env:
   CI_BASE_SHA: ${{ github.event.before }}
 
@@ -99,6 +103,7 @@ jobs:
     name: Deploy to UAT
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'UAT'
     runs-on: ubuntu-latest
+    environment: UAT
     container:
       image: salesforce/cli:latest-full
     defaults:
@@ -153,6 +158,7 @@ jobs:
     name: Deploy to Production
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'Production'
     runs-on: ubuntu-latest
+    environment: Production
     container:
       image: salesforce/cli:latest-full
     defaults:
