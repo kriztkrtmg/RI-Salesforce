@@ -390,16 +390,16 @@ export default class Ri_policyInformationModal extends LightningElement {
         this.wonPolicyChildren = this.wonPolicyChildren.filter((c) => c.id !== childId);
     }
 
-    _validateChildren(children, hasAutoChildren) {
-        if (children.length === 0 && !hasAutoChildren) {
-            return 'At least one child opportunity is required for a package policy.';
+    _validateChildren(children) {
+        if (children.length === 0) {
+            return null;
         }
         if (children.some((c) => !c.policyCoverageType)) {
-            return 'All child opportunities must have a Policy / Coverage Type selected.';
+            return 'All Lines of Business must have a Policy / Coverage Type selected.';
         }
         const types = children.map((c) => c.policyCoverageType);
         if (new Set(types).size !== types.length) {
-            return 'Duplicate child opportunity types are not allowed.';
+            return 'Duplicate Line of Business types are not allowed.';
         }
         return null;
     }
@@ -552,7 +552,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         }
 
         if (this.isNewPolicyPackageType) {
-            const childError = this._validateChildren(this.newPolicyChildren, this.hasNewPolicyAutoChildren);
+            const childError = this._validateChildren(this.newPolicyChildren);
             if (childError) {
                 this.errorMessage = childError;
                 this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
@@ -656,7 +656,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         }
 
         if (this.isWonPolicyPackageType) {
-            const childError = this._validateChildren(this.wonPolicyChildren, this.hasWonPolicyAutoChildren);
+            const childError = this._validateChildren(this.wonPolicyChildren);
             if (childError) {
                 this.errorMessage = childError;
                 this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));

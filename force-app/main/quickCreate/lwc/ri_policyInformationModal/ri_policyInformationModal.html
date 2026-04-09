@@ -124,7 +124,7 @@
                                                     <div class="child-opportunity-fields">
                                                         <div class="child-opportunity-field">
                                                             <lightning-input
-                                                                label="Child Opportunity"
+                                                                label="Line of Business"
                                                                 value={autoChild.policyCoverageType}
                                                                 read-only
                                                                 class="policy-modal-input"
@@ -150,7 +150,7 @@
                                                         <div class="child-opportunity-field">
                                                             <lightning-combobox
                                                                 name="policyCoverageType"
-                                                                label="Child Opportunity"
+                                                                label="Line of Business"
                                                                 value={child.policyCoverageType}
                                                                 options={newPolicyChildTypeOptions}
                                                                 data-child-id={child.id}
@@ -167,10 +167,8 @@
                                                                 type="number"
                                                                 formatter="currency"
                                                                 step="0.01"
-                                                                min="0.1"
                                                                 data-child-id={child.id}
                                                                 onchange={handleNewPolicyChildChange}
-                                                                required
                                                                 class="policy-modal-input"
                                                             ></lightning-input>
                                                             <button
@@ -178,7 +176,7 @@
                                                                 class="child-opportunity-delete-btn"
                                                                 data-child-id={child.id}
                                                                 onclick={handleRemoveNewPolicyChild}
-                                                                aria-label="Remove child opportunity"
+                                                                aria-label="Remove line of business"
                                                             >
                                                                 <lightning-icon icon-name="utility:delete" alternative-text="Delete" size="x-small"></lightning-icon>
                                                             </button>
@@ -188,7 +186,7 @@
                                                 </div>
                                             </template>
                                             <button type="button" class="child-opportunity-add-btn" onclick={handleAddNewPolicyChild}>
-                                                + Add child opportunity
+                                                + Add Line of Business
                                             </button>
                                         </div>
                                     </template>
@@ -321,7 +319,7 @@
                                                     <div class="child-opportunity-fields">
                                                         <div class="child-opportunity-field">
                                                             <lightning-input
-                                                                label="Child Policy"
+                                                                label="Line of Business"
                                                                 value={autoChild.policyCoverageType}
                                                                 read-only
                                                                 class="policy-modal-input"
@@ -347,7 +345,7 @@
                                                         <div class="child-opportunity-field">
                                                             <lightning-combobox
                                                                 name="policyCoverageType"
-                                                                label="Child Policy"
+                                                                label="Line of Business"
                                                                 value={child.policyCoverageType}
                                                                 options={wonPolicyChildTypeOptions}
                                                                 data-child-id={child.id}
@@ -364,10 +362,8 @@
                                                                 type="number"
                                                                 formatter="currency"
                                                                 step="0.01"
-                                                                min="0.1"
                                                                 data-child-id={child.id}
                                                                 onchange={handleWonPolicyChildChange}
-                                                                required
                                                                 class="policy-modal-input"
                                                             ></lightning-input>
                                                             <button
@@ -375,7 +371,7 @@
                                                                 class="child-opportunity-delete-btn"
                                                                 data-child-id={child.id}
                                                                 onclick={handleRemoveWonPolicyChild}
-                                                                aria-label="Remove child policy"
+                                                                aria-label="Remove line of business"
                                                             >
                                                                 <lightning-icon icon-name="utility:delete" alternative-text="Delete" size="x-small"></lightning-icon>
                                                             </button>
@@ -385,7 +381,7 @@
                                                 </div>
                                             </template>
                                             <button type="button" class="child-opportunity-add-btn" onclick={handleAddWonPolicyChild}>
-                                                + Add child policy
+                                                + Add Line of Business
                                             </button>
                                         </div>
                                     </template>
