@@ -374,12 +374,14 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         const policyId = event.detail?.policyId || this.selectedPolicyId;
         this.selectedPolicyId = policyId;
         this._quotesSubmitOnLoad = false;
+        this.activeHeaderIndex = -1;
         this.currentView = 'carriers';
         this.policies = this.policies.map(p => ({
             ...p,
             isSelected: p.id === policyId,
             isExpanded: p.id === policyId
         }));
+        this.updateSelectedPolicyNavItems();
         this.loadCarrierDataWithSelection();
     }
 
