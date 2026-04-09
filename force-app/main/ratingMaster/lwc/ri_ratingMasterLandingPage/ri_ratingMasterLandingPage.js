@@ -2,9 +2,6 @@ import { LightningElement, api, track } from 'lwc';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
-import submitQuote from '@salesforce/apex/RI_RatingMasterController.submitQuote';
-import checkQuoteStatus from '@salesforce/apex/RI_RatingMasterController.checkQuoteStatus';
-import getQuoteResults from '@salesforce/apex/RI_RatingMasterController.getQuoteResults';
 import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
 
 const DEV_POLICY_IDS = ['a0WOu000002wHH3MAM', 'a0WOu000002wHIfMAM'];
@@ -49,14 +46,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track resumeHeaderIndex = 0;
     @track hasExistingSession = false;
 
-    // Prism submission + results
+    // View state
     @track currentView = 'carriers'; // 'carriers' | 'questions' | 'quotes'
-    @track isSubmitting = false;
-    @track isPolling = false;
-    @track quoteResults = [];
     @track pollingError;
-    _retryCount = 0;
-    _retryTimer;
+    @track _quotesSelectedCount = 0;
+    @track _quotesSubmitOnLoad = false;
 
     connectedCallback() {
         this._initialized = true;
@@ -303,29 +297,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.currentView === 'quotes';
     }
 
-    get quotedCount() {
-        return this.quoteResults.filter(r => r.quoteResultStatus === 'Quoted').length;
-    }
-
-    get todayDate() {
-        return new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-    }
-
     get isQuestionsView() {
         return this.currentView === 'questions';
     }
 
-    get isSubmittingView() {
-        return this.currentView === 'submitting';
-    }
-
-    get isPollingView() {
-        return this.currentView === 'polling';
-    }
-
-    get hasQuoteResults() {
-        return this.quoteResults.length > 0;
-    }
 
     get selectedPolicyLabel() {
         const p = this.policies.find(p => p.id === this.selectedPolicyId);
@@ -333,7 +308,19 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get selectedQuoteCount() {
-        return this.quoteResults.filter(r => r.selected).length;
+        return this._quotesSelectedCount;
+    }
+
+    get contentGridClass() {
+        return this.currentView === 'quotes' ? 'content-grid content-grid-two-col' : 'content-grid';
+    }
+
+    get showRightPanel() {
+        return this.currentView !== 'quotes';
+    }
+
+    get quotesStaticItemClass() {
+        return 'static-item' + (this.currentView === 'quotes' ? ' static-item-active' : '');
     }
 
     // ── Handlers: Sidebar ──
@@ -354,6 +341,28 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         if (this.currentView === 'carriers') {
             this.loadCarrierData();
         }
+    }
+
+    handleQuotesNavClick() {
+        this._quotesSubmitOnLoad = false;
+        this.currentView = 'quotes';
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isExpanded: false
+        }));
+    }
+
+    handleRequote() {
+        this.currentView = 'carriers';
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isExpanded: p.id === this.selectedPolicyId
+        }));
+        this.loadCarrierDataWithSelection();
+    }
+
+    handleQuoteSelectionChange(event) {
+        this._quotesSelectedCount = event.detail.selectedCount;
     }
 
     // ── Handlers: Table 1 ──
@@ -450,106 +459,17 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.loadCarrierDataWithSelection();
     }
 
-    // ── Prism: Submit + Poll + Results ──
+    // ── Prism: Submit triggers Quotes tab ──
 
-    static RETRY_TIMES = [5000, 8000, 12000, 15000, 20000, 30000, 30000];
-
-    async handleQuestionSubmit(event) {
-        const qrId = event.detail.quoteRequestId;
-        this.isSubmitting = true;
-        this.currentView = 'submitting';
+    handleQuestionSubmit() {
+        // Navigate to Quotes tab and trigger Prism submission
+        this._quotesSubmitOnLoad = true;
+        this.currentView = 'quotes';
         this.pollingError = null;
-
-        try {
-            const transactionId = await submitQuote({ quoteRequestId: qrId });
-            if (!transactionId) {
-                this.pollingError = 'Quote submission failed — no transaction ID returned.';
-                this.isSubmitting = false;
-                this.currentView = 'quotes';
-                return;
-            }
-            // Start polling
-            this.isSubmitting = false;
-            this.isPolling = true;
-            this.currentView = 'polling';
-            this._retryCount = 0;
-            this._pollForResults();
-        } catch (e) {
-            this.isSubmitting = false;
-            this.isPolling = false;
-            this.pollingError = e.body?.message || e.message;
-            this.currentView = 'quotes';
-        }
-    }
-
-    async _pollForResults() {
-        try {
-            const statuses = await checkQuoteStatus({ quoteRequestId: this.quoteRequestId });
-
-            // If empty, transaction not persisted yet — retry
-            if (!statuses || statuses.length === 0) {
-                this._scheduleRetry();
-                return;
-            }
-
-            const hasPending = statuses.some(s => s.quoteResultStatus === 'PENDING');
-
-            if (!hasPending) {
-                // All carriers finished
-                await this._fetchAndDisplayResults();
-            } else if (this._retryCount < Ri_ratingMasterLandingPage.RETRY_TIMES.length) {
-                this._scheduleRetry();
-            } else {
-                // Max retries — show whatever we have
-                await this._fetchAndDisplayResults();
-            }
-        } catch (e) {
-            this.isPolling = false;
-            this.pollingError = e.body?.message || e.message;
-            this.currentView = 'quotes';
-        }
-    }
-
-    _scheduleRetry() {
-        const delay = Ri_ratingMasterLandingPage.RETRY_TIMES[this._retryCount] || 30000;
-        this._retryCount++;
-        this._retryTimer = setTimeout(() => this._pollForResults(), delay);
-    }
-
-    async _fetchAndDisplayResults() {
-        this.isPolling = false;
-        try {
-            const results = await getQuoteResults({
-                quoteRequestId: this.quoteRequestId,
-                makeCallout: true
-            });
-            this.quoteResults = (results || []).map(r => ({
-                ...r,
-                selected: r.quoteResultStatus === 'Quoted',
-                statusBadgeClass: 'quotes-status-badge ' +
-                    (r.quoteResultStatus === 'Quoted' ? 'status-quoted' :
-                     r.quoteResultStatus === 'Failed' ? 'status-failed' : 'status-other'),
-                isFailedOrNoQuote: r.quoteResultStatus !== 'Quoted'
-            }));
-
-            this.currentView = 'quotes';
-        } catch (e) {
-            this.pollingError = e.body?.message || e.message;
-            this.currentView = 'quotes';
-        }
-    }
-
-    handleQuoteCheckbox(event) {
-        const code = event.target.dataset.code;
-        const checked = event.target.checked;
-        this.quoteResults = this.quoteResults.map(r =>
-            r.carrierCode === code ? { ...r, selected: checked } : r
-        );
-    }
-
-    handleQuotesBack() {
-        this.currentView = 'carriers';
-        this.loadCarrierDataWithSelection();
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isExpanded: false
+        }));
     }
 
     async _saveSelectedQuotes() {
@@ -582,11 +502,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         }
     }
 
-    disconnectedCallback() {
-        if (this._retryTimer) {
-            clearTimeout(this._retryTimer);
-        }
-    }
 
     async loadCarrierDataWithSelection() {
         if (!this.selectedPolicyId) {

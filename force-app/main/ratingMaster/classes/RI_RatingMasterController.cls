@@ -275,6 +275,20 @@ public with sharing class RI_RatingMasterController {
         }
     }
 
+    // ── Proposed Carriers (Quotes View) ──
+
+    /**
+     * Returns Proposed_Carrier__c records for a policy (manual + saved quotes).
+     */
+    @AuraEnabled
+    public static List<Proposed_Carrier__c> getProposedCarriersForPolicy(String policyId) {
+        try {
+            return RI_RatingMasterSelector.queryProposedCarriersForPolicy(policyId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     // ── Asset Integration ──
 
     /**

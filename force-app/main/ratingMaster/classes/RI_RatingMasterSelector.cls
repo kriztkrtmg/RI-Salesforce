@@ -303,6 +303,30 @@ public with sharing class RI_RatingMasterSelector {
         return results.isEmpty() ? null : results[0];
     }
 
+    // ── Proposed Carriers ──
+
+    /**
+     * Returns Proposed_Carrier__c records for a given policy.
+     * Used by the Quotes view to display manual and saved quotes.
+     */
+    public static List<Proposed_Carrier__c> queryProposedCarriersForPolicy(String policyId) {
+        return [
+            SELECT
+                Id, Name, Policy__c,
+                Carrier_Name__c,
+                Carrier_Name__r.Name,
+                Carrier_Name__r.VRNA__Company_Logo_URL__c,
+                Carrier_Name__r.Carrier_Short_Name__c,
+                Billing_Company__c,
+                Billing_Company__r.Name,
+                Premium__c, Policy_Term__c, Status__c,
+                Comments__c, Competitive_Quote_Flag__c, CreatedDate
+            FROM Proposed_Carrier__c
+            WHERE Policy__c = :policyId
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
     /**
      * Maps carrier codes to Account IDs via Carrier_Attribute__c.
      * Used to populate Proposed_Carrier__c.Carrier_Name__c (Account lookup).
