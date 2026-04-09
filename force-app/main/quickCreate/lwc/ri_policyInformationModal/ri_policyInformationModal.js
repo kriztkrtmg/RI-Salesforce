@@ -16,16 +16,37 @@ import ACCOUNT_SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingSta
 import USER_ID from '@salesforce/user/Id';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
 import createWonPolicy from '@salesforce/apex/RI_QuickCreateController.createWonPolicy';
+import createChildPolicies from '@salesforce/apex/RI_QuickCreateController.createChildPolicies';
 import getLoggedInUserEmployeeInfo from '@salesforce/apex/RI_QuickCreateController.getLoggedInUserEmployeeInfo';
+import checkDuplicatePolicy from '@salesforce/apex/RI_QuickCreateController.checkDuplicatePolicy';
+import updateExistingPolicy from '@salesforce/apex/RI_QuickCreateController.updateExistingPolicy';
 
 const TAB_NEW = 'new';
 const TAB_WON = 'won';
 const PL_RT_LABEL = 'Prospective PL';
 const CL_RT_LABEL = 'Prospective CL';
+const PACKAGE_TYPE_CONFIG = {
+    'Personal Package': { autoChildren: [] },
+    'Commercial Package': { autoChildren: [] },
+    'Agriculture Package': { autoChildren: [] },
+    'Business Owners': { autoChildren: ['BOP Liability', 'BOP Property'] }
+};
 
 export default class Ri_policyInformationModal extends LightningElement {
-    @api isOpen = false;
     @api accountId;
+
+    @api
+    get isOpen() {
+        return this._isOpen;
+    }
+    set isOpen(value) {
+        const wasOpen = this._isOpen;
+        this._isOpen = value;
+        if (value && !wasOpen) {
+            this._resetForm();
+        }
+    }
+    _isOpen = false;
 
     // Setter ensures _policyRecordTypeId is re-resolved if accountType arrives
     // after getObjectInfo has already fired.
@@ -63,12 +84,23 @@ export default class Ri_policyInformationModal extends LightningElement {
         accountManagerId: ''
     };
 
+    @track showDuplicatePolicyWarning = false;
+    @track duplicatePolicy = null;
+
+    @track newPolicyChildren = [];
+    @track wonPolicyChildren = [];
+    _childIdCounter = 0;
+    _skipDuplicatePolicyCheck = false;
+    _pendingSaveTab = null;
+
     _accountType;
     _policyObjectInfoData;
     _policyRecordTypeId;
     _accountPrimaryProducerId;
     _accountManagerId;
     _accountShippingState;
+    _defaultProducerId = '';
+    _defaultManagerId = '';
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredPolicyObjectInfo({ data }) {
@@ -103,10 +135,10 @@ export default class Ri_policyInformationModal extends LightningElement {
     @wire(getLoggedInUserEmployeeInfo, { isCommercial: '$isCommercial' })
     wiredEmployeeInfo({ data }) {
         if (data) {
-            const producerId = data.primaryProducerId || '';
-            const managerId = data.accountManagerId || '';
-            this.newPolicy = { ...this.newPolicy, primaryProducerId: producerId, accountManagerId: managerId };
-            this.wonPolicy = { ...this.wonPolicy, primaryProducerId: producerId, accountManagerId: managerId };
+            this._defaultProducerId = data.primaryProducerId || '';
+            this._defaultManagerId = data.accountManagerId || '';
+            this.newPolicy = { ...this.newPolicy, primaryProducerId: this._defaultProducerId, accountManagerId: this._defaultManagerId };
+            this.wonPolicy = { ...this.wonPolicy, primaryProducerId: this._defaultProducerId, accountManagerId: this._defaultManagerId };
         }
     }
 
@@ -157,14 +189,72 @@ export default class Ri_policyInformationModal extends LightningElement {
 
     get newPolicyFormClass() {
         return this.activeTab === TAB_NEW
-            ? 'policy-modal-form policy-modal-form--two-col'
-            : 'policy-modal-form policy-modal-form--two-col policy-modal-form--hidden';
+            ? 'policy-modal-tab-content'
+            : 'policy-modal-tab-content policy-modal-form--hidden';
     }
 
     get wonPolicyFormClass() {
         return this.activeTab === TAB_WON
-            ? 'policy-modal-form policy-modal-form--two-col'
-            : 'policy-modal-form policy-modal-form--two-col policy-modal-form--hidden';
+            ? 'policy-modal-tab-content'
+            : 'policy-modal-tab-content policy-modal-form--hidden';
+    }
+
+    _getPackageConfig(value) {
+        if (!value) return null;
+        const opt = this.policyTypeOptions.find((o) => o.value === value);
+        return opt ? PACKAGE_TYPE_CONFIG[opt.label] || null : null;
+    }
+
+    _isPackageType(value) {
+        return this._getPackageConfig(value) !== null;
+    }
+
+    get isNewPolicyPackageType() {
+        return this._isPackageType(this.newPolicy.policyCoverageType);
+    }
+
+    get isWonPolicyPackageType() {
+        return this._isPackageType(this.wonPolicy.policyCoverageType);
+    }
+
+    get newPolicyAutoChildren() {
+        const config = this._getPackageConfig(this.newPolicy.policyCoverageType);
+        return config ? config.autoChildren : [];
+    }
+
+    get wonPolicyAutoChildren() {
+        const config = this._getPackageConfig(this.wonPolicy.policyCoverageType);
+        return config ? config.autoChildren : [];
+    }
+
+    get hasNewPolicyAutoChildren() {
+        return this.newPolicyAutoChildren.length > 0;
+    }
+
+    get hasWonPolicyAutoChildren() {
+        return this.wonPolicyAutoChildren.length > 0;
+    }
+
+    get newPolicyAutoChildRows() {
+        return this.newPolicyAutoChildren.map((type) => ({ policyCoverageType: type }));
+    }
+
+    get wonPolicyAutoChildRows() {
+        return this.wonPolicyAutoChildren.map((type) => ({ policyCoverageType: type }));
+    }
+
+    get newPolicyChildTypeOptions() {
+        const autoTypes = new Set(this.newPolicyAutoChildren);
+        return this.policyTypeOptions.filter(
+            (opt) => opt.value !== '' && !PACKAGE_TYPE_CONFIG[opt.label] && !autoTypes.has(opt.value)
+        );
+    }
+
+    get wonPolicyChildTypeOptions() {
+        const autoTypes = new Set(this.wonPolicyAutoChildren);
+        return this.policyTypeOptions.filter(
+            (opt) => opt.value !== '' && !PACKAGE_TYPE_CONFIG[opt.label] && !autoTypes.has(opt.value)
+        );
     }
 
     get carrierFilter() {
@@ -216,6 +306,14 @@ export default class Ri_policyInformationModal extends LightningElement {
                 ? event.target.checked
                 : (event.target.value || '');
         this.newPolicy = { ...this.newPolicy, [name]: value };
+
+        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
+            this.newPolicyChildren = [];
+        }
+
+        if (name === 'effectiveDate' || name === 'expirationDate') {
+            this.validateDateField('newExpirationDate', this.newPolicy.expirationDate, this.newPolicy.effectiveDate, null);
+        }
     }
 
     handlePrimaryProducerChange(event) {
@@ -247,6 +345,163 @@ export default class Ri_policyInformationModal extends LightningElement {
         const name = event.target.name;
         const value = event.target.value || '';
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
+
+        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
+            this.wonPolicyChildren = [];
+        }
+
+        if (name === 'effectiveDate' || name === 'expirationDate' || name === 'policyBoundDate') {
+            this.validateDateField('wonExpirationDate', this.wonPolicy.expirationDate, this.wonPolicy.effectiveDate, null);
+            this.validateDateField('wonPolicyBoundDate', this.wonPolicy.policyBoundDate, this.wonPolicy.effectiveDate, true);
+        }
+    }
+
+    // ── Child opportunity handlers (New Policy) ──────
+
+    handleAddNewPolicyChild() {
+        this.newPolicyChildren = [
+            ...this.newPolicyChildren,
+            { id: String(++this._childIdCounter), policyCoverageType: '', targetPremium: '' }
+        ];
+    }
+
+    handleNewPolicyChildChange(event) {
+        const childId = event.currentTarget.dataset.childId;
+        const name = event.target.name;
+        const value = event.target.value || '';
+        this.newPolicyChildren = this.newPolicyChildren.map((c) =>
+            c.id === childId ? { ...c, [name]: value } : c
+        );
+    }
+
+    handleRemoveNewPolicyChild(event) {
+        const childId = event.currentTarget.dataset.childId;
+        this.newPolicyChildren = this.newPolicyChildren.filter((c) => c.id !== childId);
+    }
+
+    // ── Child opportunity handlers (Won Policy) ───────
+
+    handleAddWonPolicyChild() {
+        this.wonPolicyChildren = [
+            ...this.wonPolicyChildren,
+            { id: String(++this._childIdCounter), policyCoverageType: '', premiumAmount: '' }
+        ];
+    }
+
+    handleWonPolicyChildChange(event) {
+        const childId = event.currentTarget.dataset.childId;
+        const name = event.target.name;
+        const value = event.target.value || '';
+        this.wonPolicyChildren = this.wonPolicyChildren.map((c) =>
+            c.id === childId ? { ...c, [name]: value } : c
+        );
+    }
+
+    handleRemoveWonPolicyChild(event) {
+        const childId = event.currentTarget.dataset.childId;
+        this.wonPolicyChildren = this.wonPolicyChildren.filter((c) => c.id !== childId);
+    }
+
+    _validateChildren(children) {
+        if (children.length === 0) {
+            return null;
+        }
+        if (children.some((c) => !c.policyCoverageType)) {
+            return 'All Lines of Business must have a Policy / Coverage Type selected.';
+        }
+        const types = children.map((c) => c.policyCoverageType);
+        if (new Set(types).size !== types.length) {
+            return 'Duplicate Line of Business types are not allowed.';
+        }
+        return null;
+    }
+
+    resetForm() {
+        this.activeTab = TAB_NEW;
+        this.errorMessage = '';
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = false;
+        this._pendingSaveTab = null;
+        this.newPolicyChildren = [];
+        this.wonPolicyChildren = [];
+        this.newPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            targetPremium: '',
+            primaryProducerId: this._defaultProducerId,
+            accountManagerId: this._defaultManagerId
+        };
+        this.wonPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            carrierId: '',
+            premiumAmount: '',
+            policyNumber: '',
+            policyBoundDate: '',
+            primaryProducerId: this._defaultProducerId,
+            accountManagerId: this._defaultManagerId
+        };
+    }
+
+    normalizeDate(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+
+    formatDateForDisplay(date) {
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    /**
+     * Validate a date field and show/clear inline errors.
+     * @param {string} dataId - The data-id attribute of the input element
+     * @param {string} dateValue - The date value to validate
+     * @param {string} effectiveDateValue - The effective date to compare against
+     * @param {boolean|null} checkFutureAndBound - If true, validates as a bound date (must be <= effective date and not in future). If null, validates as expiration date (must be > effective date).
+     * @returns {boolean} true if valid
+     */
+    validateDateField(dataId, dateValue, effectiveDateValue, checkFutureAndBound) {
+        const inputField = this.template.querySelector(`[data-id="${dataId}"]`);
+        if (!inputField || !dateValue) {
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
+            return true;
+        }
+
+        const fieldDate = this.normalizeDate(dateValue);
+        let errorMessage = '';
+
+        if (checkFutureAndBound) {
+            // Bound date validation: must not be after effective date
+            if (effectiveDateValue) {
+                const effective = this.normalizeDate(effectiveDateValue);
+                if (fieldDate > effective) {
+                    errorMessage = `Value must be ${this.formatDateForDisplay(effective)} or earlier.`;
+                }
+            }
+        } else {
+            // Expiration date validation: must be after effective date
+            if (effectiveDateValue) {
+                const effective = this.normalizeDate(effectiveDateValue);
+                if (fieldDate <= effective) {
+                    errorMessage = 'Expiration Date must be later than Effective Date';
+                }
+            }
+        }
+
+        inputField.setCustomValidity(errorMessage);
+        inputField.reportValidity();
+        return !errorMessage;
     }
 
     handleOverlayClick() {
@@ -288,11 +543,12 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
-        if (this.newPolicy.expirationDate && this.newPolicy.effectiveDate &&
-            new Date(this.newPolicy.expirationDate) < new Date(this.newPolicy.effectiveDate)) {
-            this.errorMessage = 'Expiration Date must be on or after Effective Date.';
-            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
-            return;
+        if (this.newPolicy.expirationDate && this.newPolicy.effectiveDate) {
+            const expirationValid = this.validateDateField('newExpirationDate', this.newPolicy.expirationDate, this.newPolicy.effectiveDate, null);
+            if (!expirationValid) {
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
         }
         if (!this.newPolicy.targetPremium) {
             this.errorMessage = 'Target Premium is required.';
@@ -305,6 +561,34 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.errorMessage = 'Target Premium must be a valid positive number.';
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
+        }
+
+        if (this.isNewPolicyPackageType) {
+            const childError = this._validateChildren(this.newPolicyChildren);
+            if (childError) {
+                this.errorMessage = childError;
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
+        }
+
+        if (!this._skipDuplicatePolicyCheck) {
+            try {
+                const dupResult = await checkDuplicatePolicy({
+                    accountId: this.accountId,
+                    policyType: this.newPolicy.policyCoverageType
+                });
+                if (dupResult?.hasDuplicate) {
+                    this.duplicatePolicy = dupResult;
+                    this.showDuplicatePolicyWarning = true;
+                    this._pendingSaveTab = TAB_NEW;
+                    this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                    return;
+                }
+            } catch (error) {
+                // Non-blocking: proceed with save if duplicate check fails
+                console.error('Duplicate policy check failed:', error);
+            }
         }
 
         this.isLoading = true;
@@ -320,7 +604,18 @@ export default class Ri_policyInformationModal extends LightningElement {
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
-            this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId } }));
+            let childPolicyIds = null;
+            if (this.isNewPolicyPackageType && this.newPolicyChildren.length > 0) {
+                const childrenJson = JSON.stringify(
+                    this.newPolicyChildren.map((c) => ({
+                        policyCoverageType: c.policyCoverageType,
+                        targetPremium: c.targetPremium ? parseFloat(c.targetPremium) : null
+                    }))
+                );
+                childPolicyIds = await createChildPolicies({ parentPolicyId: newPolicyId, childrenJson });
+            }
+            this.resetForm();
+            this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId, childPolicyIds } }));
         } catch (error) {
             this.errorMessage =
                 error?.body?.message || error?.message || 'An error occurred while saving the policy.';
@@ -348,17 +643,19 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
         }
-        if (this.wonPolicy.expirationDate && this.wonPolicy.effectiveDate &&
-            new Date(this.wonPolicy.expirationDate) < new Date(this.wonPolicy.effectiveDate)) {
-            this.errorMessage = 'Expiration Date must be on or after Effective Date.';
-            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
-            return;
+        if (this.wonPolicy.expirationDate && this.wonPolicy.effectiveDate) {
+            const expirationValid = this.validateDateField('wonExpirationDate', this.wonPolicy.expirationDate, this.wonPolicy.effectiveDate, null);
+            if (!expirationValid) {
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
         }
-        if (this.wonPolicy.policyBoundDate && this.wonPolicy.effectiveDate &&
-            new Date(this.wonPolicy.policyBoundDate) > new Date(this.wonPolicy.effectiveDate)) {
-            this.errorMessage = 'Policy Bound Date must be on or before Effective Date.';
-            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
-            return;
+        if (this.wonPolicy.policyBoundDate) {
+            const boundValid = this.validateDateField('wonPolicyBoundDate', this.wonPolicy.policyBoundDate, this.wonPolicy.effectiveDate, true);
+            if (!boundValid) {
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
         }
 
         const premiumNum = this.wonPolicy.premiumAmount
@@ -368,6 +665,34 @@ export default class Ri_policyInformationModal extends LightningElement {
             this.errorMessage = 'Premium Amount must be a valid positive number.';
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
             return;
+        }
+
+        if (this.isWonPolicyPackageType) {
+            const childError = this._validateChildren(this.wonPolicyChildren);
+            if (childError) {
+                this.errorMessage = childError;
+                this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                return;
+            }
+        }
+
+        if (!this._skipDuplicatePolicyCheck) {
+            try {
+                const dupResult = await checkDuplicatePolicy({
+                    accountId: this.accountId,
+                    policyType: this.wonPolicy.policyCoverageType
+                });
+                if (dupResult?.hasDuplicate) {
+                    this.duplicatePolicy = dupResult;
+                    this.showDuplicatePolicyWarning = true;
+                    this._pendingSaveTab = TAB_WON;
+                    this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+                    return;
+                }
+            } catch (error) {
+                // Non-blocking: proceed with save if duplicate check fails
+                console.error('Duplicate policy check failed:', error);
+            }
         }
 
         this.isLoading = true;
@@ -386,10 +711,110 @@ export default class Ri_policyInformationModal extends LightningElement {
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null
             });
-            this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId } }));
+            let childPolicyIds = null;
+            if (this.isWonPolicyPackageType && this.wonPolicyChildren.length > 0) {
+                const childrenJson = JSON.stringify(
+                    this.wonPolicyChildren.map((c) => ({
+                        policyCoverageType: c.policyCoverageType,
+                        premiumAmount: c.premiumAmount ? parseFloat(c.premiumAmount) : null
+                    }))
+                );
+                childPolicyIds = await createChildPolicies({ parentPolicyId: wonPolicyId, childrenJson });
+            }
+            this.resetForm();
+            this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId, childPolicyIds } }));
         } catch (error) {
             this.errorMessage =
                 error?.body?.message || error?.message || 'An error occurred while saving the policy.';
+            this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    _resetForm() {
+        this.activeTab = TAB_NEW;
+        this.errorMessage = '';
+        this.isLoading = false;
+
+        const defaultProducerId = this.newPolicy.primaryProducerId || '';
+        const defaultManagerId = this.newPolicy.accountManagerId || '';
+
+        this.newPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            targetPremium: '',
+            primaryProducerId: defaultProducerId,
+            accountManagerId: defaultManagerId
+        };
+        this.wonPolicy = {
+            policyCoverageType: '',
+            effectiveDate: '',
+            expirationDate: '',
+            carrierId: '',
+            premiumAmount: '',
+            policyNumber: '',
+            policyBoundDate: '',
+            primaryProducerId: defaultProducerId,
+            accountManagerId: defaultManagerId
+        };
+
+    }
+
+    // ── Duplicate Policy Modal Handlers ──────
+
+    handleDuplicatePolicyClose() {
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = false;
+        this._pendingSaveTab = null;
+    }
+
+    handleDuplicatePolicyCreateNew() {
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = true;
+        this.handleSaveInformation();
+    }
+
+    async handleDuplicatePolicyUpdateExisting(event) {
+        const { policyId } = event.detail;
+        const savedTab = this._pendingSaveTab;
+        this.showDuplicatePolicyWarning = false;
+        this.duplicatePolicy = null;
+        this._skipDuplicatePolicyCheck = false;
+        this._pendingSaveTab = null;
+
+        this.isLoading = true;
+        this.dispatchEvent(new CustomEvent('saving', { bubbles: true, composed: true }));
+        try {
+            const formValues = savedTab === TAB_WON ? this.wonPolicy : this.newPolicy;
+            const premiumNum = formValues.premiumAmount ? parseFloat(formValues.premiumAmount) : null;
+            const targetPremiumNum = formValues.targetPremium ? parseFloat(formValues.targetPremium) : null;
+
+            await updateExistingPolicy({
+                policyId,
+                effectiveDate: formValues.effectiveDate || null,
+                expirationDate: formValues.expirationDate || null,
+                targetPremium: targetPremiumNum,
+                premiumAmount: premiumNum,
+                carrierId: formValues.carrierId || null,
+                policyNumber: formValues.policyNumber || null,
+                policyBoundDate: formValues.policyBoundDate || null,
+                primaryProducerId: formValues.primaryProducerId || this.primaryProducerId || null,
+                accountManagerId: formValues.accountManagerId || this.accountManagerId || null
+            });
+
+            this.resetForm();
+            if (savedTab === TAB_WON) {
+                this.dispatchEvent(new CustomEvent('savewonpolicy', { detail: { wonPolicyId: policyId, childPolicyIds: null } }));
+            } else {
+                this.dispatchEvent(new CustomEvent('savenewpolicy', { detail: { newPolicyId: policyId, childPolicyIds: null } }));
+            }
+        } catch (error) {
+            this.errorMessage =
+                error?.body?.message || error?.message || 'An error occurred while updating the policy.';
             this.dispatchEvent(new CustomEvent('saveerror', { bubbles: true, composed: true }));
         } finally {
             this.isLoading = false;

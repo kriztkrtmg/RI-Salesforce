@@ -1,0 +1,96 @@
+<template>
+    <template lwc:if={show}>
+        <div class="dup-modal-backdrop" onclick={handleBackdropClick}>
+            <div class="dup-modal-wrapper" onclick={handleWrapperClick}>
+                <!-- Close button -->
+                <button
+                    class="dup-modal-close"
+                    onclick={handleClose}
+                    type="button"
+                    aria-label="Close"
+                >
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            fill-rule="evenodd"
+                            clip-rule="evenodd"
+                            d="M8.246 6.838L11.746 3.311C11.908 3.15 11.908 2.907 11.746 2.746L11.208 2.18C11.046 2.019 10.804 2.019 10.642 2.18L7.115 5.707C7.008 5.815 6.846 5.815 6.739 5.707L3.212 2.153C3.05 1.992 2.808 1.992 2.646 2.153L2.081 2.719C1.919 2.88 1.919 3.123 2.081 3.284L5.608 6.811C5.715 6.919 5.715 7.08 5.608 7.188L2.054 10.742C1.892 10.903 1.892 11.146 2.054 11.307L2.619 11.873C2.781 12.034 3.023 12.034 3.185 11.873L6.712 8.346C6.819 8.238 6.981 8.238 7.089 8.346L10.615 11.873C10.777 12.034 11.019 12.034 11.181 11.873L11.746 11.307C11.908 11.146 11.908 10.903 11.746 10.742L8.246 7.215C8.139 7.107 8.139 6.946 8.246 6.838Z"
+                            fill="#232A40"
+                        />
+                    </svg>
+                </button>
+
+                <!-- Modal card -->
+                <div class="dup-modal-container">
+                    <div class="dup-modal-header">
+                        <h3 class="dup-alert-title">Similar Policy Found!</h3>
+                    </div>
+
+                    <div class="dup-modal-body">
+                        <h5 class="dup-warning-message">
+                            <svg
+                                class="dup-warn-icon"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M12 2L22 20H2L12 2Z"
+                                    fill="#EB9B37"
+                                    stroke="#EB9B37"
+                                    stroke-width="1"
+                                    stroke-linejoin="round"
+                                />
+                                <path
+                                    d="M12 9.5V14"
+                                    stroke="#ffffff"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                />
+                                <circle cx="12" cy="16.5" r="0.75" fill="#ffffff" />
+                            </svg>
+                            Do you want to update the current policy or create a new one?
+                        </h5>
+
+                        <div class="dup-policy-card">
+                            <div class="dup-details-grid">
+                                <div class="dup-detail-item">
+                                    <span class="dup-detail-label">Account Name</span>
+                                    <span class="dup-detail-value">{accountName}</span>
+                                </div>
+                                <div class="dup-detail-item">
+                                    <span class="dup-detail-label">Policy Type</span>
+                                    <span class="dup-detail-value">{policyType}</span>
+                                </div>
+                                <div class="dup-detail-item">
+                                    <span class="dup-detail-label">Effective Date</span>
+                                    <span class="dup-detail-value">{formattedEffectiveDate}</span>
+                                </div>
+                                <div class="dup-detail-item">
+                                    <span class="dup-detail-label">Stage</span>
+                                    <span class="dup-detail-value">{stage}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dup-modal-footer">
+                        <button class="btn-neutral" onclick={handleCreateNew} type="button">
+                            Create New Policy Record
+                        </button>
+                        <button class="btn-brand" onclick={handleUpdateExisting} type="button">
+                            Update Existing Policy with New Information
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>

@@ -596,45 +596,56 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     font-weight: 600;
     font-size: 14px;
     height: 40px;
-    min-width: 280px;
-    padding: 0 1rem;
-    border-radius: 8px;
+    min-width: auto;
+    padding: 0 1.25rem;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all 0.15s ease;
     outline: none;
-    border: none;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
 }
 
-/* Save and Exit – filled neutral */
-.save-exit-button {
-    background-color: #e6e9f0;
-    color: #232a40;
+.nav-button-icon {
+    flex-shrink: 0;
 }
 
-.save-exit-button:hover:not(:disabled) {
-    background-color: #d8dce5;
+.save-exit-button .nav-button-icon,
+.back-button .nav-button-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
 }
 
-/* Back – filled neutral */
+/* Back & Save and Exit – outlined (white fill, dark border) */
+.save-exit-button,
 .back-button {
-    background-color: #e6e9f0;
+    background-color: #ffffff;
     color: #232a40;
-    min-width: 150px;
+    border: 1px solid #232a40;
 }
 
+.save-exit-button:hover:not(:disabled),
 .back-button:hover:not(:disabled) {
-    background-color: #d8dce5;
+    background-color: #f5f7fc;
 }
 
-/* Save and Continue – dark navy filled (CTA) */
+.back-button {
+    min-width: 7rem;
+}
+
+/* Save & Continue – dark navy filled (CTA) */
 .continue-button {
     background-color: #232a40;
     color: #ffffff;
+    border: 1px solid #232a40;
 }
 
 .continue-button:hover:not(:disabled) {
     background-color: #1a1f30;
+    border-color: #1a1f30;
 }
 
 .save-exit-button:disabled,
@@ -645,6 +656,7 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 
 .continue-button:disabled {
     background-color: #c9c9c9;
+    border-color: #c9c9c9;
     color: #ffffff;
     cursor: not-allowed;
     opacity: 0.7;
@@ -667,6 +679,8 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
     .nav-right {
         width: 100%;
         justify-content: center;
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .save-exit-button,
@@ -684,4 +698,128 @@ lightning-input[type="toggle"] .slds-is-selected .slds-checkbox_faux {
 .continue-button:focus {
     outline: 2px solid #88BAD9;
     outline-offset: 2px;
+}
+
+/* ──────────────────────────────────────────────────── */
+/* Child Policy Information                             */
+/* ──────────────────────────────────────────────────── */
+
+.child-policy-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+}
+
+.section-header-collapsible {
+    margin: 0;
+}
+
+.section-chevron {
+    --slds-c-icon-color-foreground-default: #232a40;
+    transition: transform 0.2s ease;
+}
+
+.section-chevron-collapsed {
+    transform: rotate(180deg);
+}
+
+.child-policy-list {
+    margin-top: 20px;
+}
+
+.child-policy-fields {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+.child-policy-fields > .field-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.child-premium-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.child-premium-wrapper lightning-input {
+    flex: 1;
+}
+
+.child-policy-separator {
+    height: 1px;
+    background: #e6e9f0;
+    margin: 16px 0;
+}
+
+.child-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border: 1px solid #5c5c5c;
+    background: #ffffff;
+    cursor: pointer;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background-color 0.15s ease;
+}
+
+.child-delete-btn:hover {
+    background: #f5f7fc;
+    border-color: #232a40;
+}
+
+.child-delete-btn lightning-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
+}
+
+.child-delete-placeholder {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.add-child-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #232a40;
+    padding: 8px 0;
+}
+
+.add-child-btn:hover {
+    color: #3a4259;
+}
+
+.add-child-btn lightning-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
+}
+
+.child-policy-card .field-wrapper lightning-input,
+.child-policy-card .field-wrapper lightning-combobox {
+    --slds-c-form-element-label-font-weight: 700;
 }
