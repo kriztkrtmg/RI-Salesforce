@@ -123,6 +123,7 @@ jobs:
       # ── Notify Teams: Started ──
       - name: Notify Teams — Deployment Started
         if: vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
         uses: ./.github/actions/teams-notify
         with:
           webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
@@ -165,6 +166,7 @@ jobs:
       # ── Notify Teams: Result ──
       - name: Notify Teams — Deployment Result
         if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
         uses: ./.github/actions/teams-notify
         with:
           webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
@@ -197,6 +199,7 @@ jobs:
       # ── Notify Teams: Started ──
       - name: Notify Teams — Deployment Started
         if: vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
         uses: ./.github/actions/teams-notify
         with:
           webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
@@ -259,6 +262,7 @@ jobs:
       # ── Notify Teams: Result ──
       - name: Notify Teams — Deployment Result
         if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
         uses: ./.github/actions/teams-notify
         with:
           webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
