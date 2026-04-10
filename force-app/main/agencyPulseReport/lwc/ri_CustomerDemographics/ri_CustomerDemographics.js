@@ -57,9 +57,11 @@ export default class RiCustomerDemographics extends LightningElement {
     }
 
     mapDemographicData(record) {
+        const snapshotDate = record.Snapshot_Date__c || '';
+        const isRetentionReliable = snapshotDate >= '2026-04-01';
         return {
             id: record.Id,
-            snapshotDate: record.Snapshot_Date__c,
+            snapshotDate: snapshotDate,
             totalCustomers: record.Total_Customers__c || 0,
             added: record.New_Customers_Count__c || 0,
             lost: record.Lost_Customers_Count__c || 0,
@@ -69,7 +71,7 @@ export default class RiCustomerDemographics extends LightningElement {
             premiumPerPolicy: record.Premium_Per_Policy__c || 0,
             customerLongevity: record.Customer_Longevity__c || 0,
             customersWithEmail: record.Customers_With_Email__c || 0,
-            retentionRate: record.Customer_Retention_Rate__c || 0,
+            retentionRate: isRetentionReliable ? (record.Customer_Retention_Rate__c || 0) : null,
             personalCustomers: record.Personal_Customer__c || 0,
             commercialCustomers: record.Commercial_Customer__c || 0,
             truckingCustomers: record.Trucking_Customer__c || 0,
@@ -231,18 +233,27 @@ export default class RiCustomerDemographics extends LightningElement {
     }
 
     createTableRow(label, currentValue, previousValue, twoPeriodsAgoValue, formatType, hasPrevious, hasTwoBack) {
-        const current = currentValue || 0;
-        const previous = previousValue || 0;
-        const twoBack = twoPeriodsAgoValue || 0;
+        const current = currentValue != null ? currentValue : 0;
+        const previous = previousValue != null ? previousValue : 0;
+        const twoBack = twoPeriodsAgoValue != null ? twoPeriodsAgoValue : 0;
         const allZero = current === 0 && previous === 0 && twoBack === 0;
+        const currentIsNull = currentValue === null || currentValue === undefined;
+        const previousIsNull = previousValue === null || previousValue === undefined;
+        const twoBackIsNull = twoPeriodsAgoValue === null || twoPeriodsAgoValue === undefined;
 
         let change = 0;
         let trendIcon = '';
         let trendClass = '';
+        let changeValue = null;
 
-        if (hasPrevious) {
+        if (hasPrevious && !currentIsNull && !previousIsNull) {
             change = current - previous;
-            if (change > 0) {
+            const formattedChange = change === 0 ? '0' : this.formatValue(Math.abs(change), formatType);
+            // If formatted change shows as 0, treat as neutral regardless of raw difference
+            if (formattedChange === '0' || formattedChange === '$0' || formattedChange === '0.00%') {
+                trendIcon = '';
+                trendClass = 'trend-neutral';
+            } else if (change > 0) {
                 trendIcon = '▲';
                 trendClass = 'trend-up';
             } else if (change < 0) {
@@ -252,14 +263,17 @@ export default class RiCustomerDemographics extends LightningElement {
                 trendIcon = '';
                 trendClass = 'trend-neutral';
             }
+            changeValue = formattedChange;
+        } else if (hasPrevious) {
+            changeValue = '-';
         }
 
         return {
             label,
-            twoPeriodsAgoValue: hasTwoBack ? this.formatValue(twoBack, formatType) : null,
-            previousValue: hasPrevious ? this.formatValue(previous, formatType) : null,
-            currentValue: this.formatValue(current, formatType),
-            changeValue: hasPrevious ? (change === 0 ? '0' : this.formatValue(Math.abs(change), formatType)) : null,
+            twoPeriodsAgoValue: hasTwoBack ? (twoBackIsNull ? '-' : this.formatValue(twoBack, formatType)) : null,
+            previousValue: hasPrevious ? (previousIsNull ? '-' : this.formatValue(previous, formatType)) : null,
+            currentValue: currentIsNull ? '-' : this.formatValue(current, formatType),
+            changeValue,
             trendIcon,
             trendClass,
             hasPrevious,

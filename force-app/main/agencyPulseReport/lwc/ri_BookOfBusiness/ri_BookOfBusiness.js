@@ -108,9 +108,11 @@ export default class RiBookOfBusiness extends LightningElement {
     }
 
     mapBranchMetricsData(record) {
+        const snapshotDate = record.Snapshot_Date__c || '';
+        const isWaterfallReliable = snapshotDate >= '2026-04-01';
         return {
             id: record.Id,
-            snapshotDate: record.Snapshot_Date__c,
+            snapshotDate: snapshotDate,
             totalActivePolicies: record.Total_Active_Policies__c || 0,
             personalPolicies: record.Personal_Policies_Count__c || 0,
             commercialPolicies: record.Commercial_Policies_Count__c || 0,
@@ -122,10 +124,10 @@ export default class RiBookOfBusiness extends LightningElement {
             truckingPremium: record.Trucking_Premium__c || 0,
             benefitsPremium: record.Benefits_Premium__c || 0,
             newPolicies: record.Daily_New_Policies__c || 0,
-            expiringPolicies: record.Daily_Cancelled_Policies__c || 0,
-            renewedPolicies: record.Daily_Renewed_Policies__c || 0,
-            cancelledPolicies: record.Cancelled_Policies_This_Month__c || 0,
-            cancelledSavedPolicies: record.Daily_Rewritten_Policies__c || 0,
+            expiringPolicies: isWaterfallReliable ? (record.Daily_Cancelled_Policies__c || 0) : null,
+            renewedPolicies: isWaterfallReliable ? (record.Daily_Renewed_Policies__c || 0) : null,
+            cancelledPolicies: isWaterfallReliable ? (record.Cancelled_Policies_This_Month__c || 0) : null,
+            cancelledSavedPolicies: isWaterfallReliable ? (record.Daily_Rewritten_Policies__c || 0) : null,
             rewrittenPolicies: record.Rewritten_Policies_Count__c || 0,
         };
     }
@@ -203,18 +205,26 @@ export default class RiBookOfBusiness extends LightningElement {
     }
 
     createTableRow(label, currentValue, previousValue, twoBackValue, formatType, hasPrevious, hasTwoBack, labelClass = '') {
-        const current = currentValue || 0;
-        const previous = previousValue || 0;
-        const twoBack = twoBackValue || 0;
+        const current = currentValue != null ? currentValue : 0;
+        const previous = previousValue != null ? previousValue : 0;
+        const twoBack = twoBackValue != null ? twoBackValue : 0;
         const allZero = current === 0 && previous === 0 && twoBack === 0;
+        const currentIsNull = currentValue === null || currentValue === undefined;
+        const previousIsNull = previousValue === null || previousValue === undefined;
+        const twoBackIsNull = twoBackValue === null || twoBackValue === undefined;
 
         let change = 0;
         let trendIcon = '';
         let trendClass = '';
+        let changeValue = null;
 
-        if (hasPrevious) {
+        if (hasPrevious && !currentIsNull && !previousIsNull) {
             change = current - previous;
-            if (change > 0) {
+            const formattedChange = this.formatValue(Math.abs(change), formatType);
+            if (formattedChange === '0' || formattedChange === '$0' || formattedChange === '$0.00') {
+                trendIcon = '';
+                trendClass = 'trend-neutral';
+            } else if (change > 0) {
                 trendIcon = '▲';
                 trendClass = 'trend-up';
             } else if (change < 0) {
@@ -224,14 +234,17 @@ export default class RiBookOfBusiness extends LightningElement {
                 trendIcon = '';
                 trendClass = 'trend-neutral';
             }
+            changeValue = formattedChange;
+        } else if (hasPrevious) {
+            changeValue = '-';
         }
 
         return {
             label,
-            twoPeriodsAgoValue: hasTwoBack ? this.formatValue(twoBackValue || 0, formatType) : null,
-            previousValue: hasPrevious ? this.formatValue(previous, formatType) : null,
-            currentValue: this.formatValue(current, formatType),
-            changeValue: hasPrevious ? this.formatValue(Math.abs(change), formatType) : null,
+            twoPeriodsAgoValue: hasTwoBack ? (twoBackIsNull ? '-' : this.formatValue(twoBack, formatType)) : null,
+            previousValue: hasPrevious ? (previousIsNull ? '-' : this.formatValue(previous, formatType)) : null,
+            currentValue: currentIsNull ? '-' : this.formatValue(current, formatType),
+            changeValue,
             trendIcon,
             trendClass,
             hasTwoBack,

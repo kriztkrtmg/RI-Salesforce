@@ -271,6 +271,11 @@ export default class RiAgencyHealth extends LightningElement {
         const labels = sorted.map(d => d.carrier || 'Unknown');
         const data = sorted.map(d => d.premium || 0);
 
+        // Set dynamic height based on number of carriers (40px per bar)
+        const container = canvas.parentElement;
+        const dynamicHeight = Math.max(350, labels.length * 40);
+        container.style.minHeight = dynamicHeight + 'px';
+
         const carrierBarLabelPlugin = {
             id: 'carrierBarLabels',
             afterDatasetsDraw(chart) {
@@ -286,11 +291,21 @@ export default class RiAgencyHealth extends LightningElement {
                         else if (v >= 1000) label = '$' + (v / 1000).toFixed(1) + 'K';
                         else label = '$' + v.toFixed(0);
                         ctx.save();
-                        ctx.font = 'bold 10px sans-serif';
-                        ctx.fillStyle = '#000000';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'bottom';
-                        ctx.fillText(label, bar.x, bar.y - 4);
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textBaseline = 'middle';
+                        const barWidth = bar.x - bar.base;
+                        const textWidth = ctx.measureText(label).width;
+                        if (barWidth > textWidth + 12) {
+                            // Label fits inside bar
+                            ctx.fillStyle = '#ffffff';
+                            ctx.textAlign = 'right';
+                            ctx.fillText(label, bar.x - 6, bar.y);
+                        } else {
+                            // Label outside bar
+                            ctx.fillStyle = '#000000';
+                            ctx.textAlign = 'left';
+                            ctx.fillText(label, bar.x + 4, bar.y);
+                        }
                         ctx.restore();
                     });
                 });
@@ -311,14 +326,18 @@ export default class RiAgencyHealth extends LightningElement {
             },
             plugins: [carrierBarLabelPlugin],
             options: {
+                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { right: 60 }
+                },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
                             label: (context) => {
-                                const v = context.parsed.y;
+                                const v = context.parsed.x;
                                 if (v >= 1000000) return `Premium: $${(v / 1000000).toFixed(2)}M`;
                                 if (v >= 1000) return `Premium: $${(v / 1000).toFixed(1)}K`;
                                 return `Premium: $${v.toFixed(0)}`;
@@ -327,15 +346,15 @@ export default class RiAgencyHealth extends LightningElement {
                     }
                 },
                 scales: {
-                    x: {
+                    y: {
                         ticks: {
-                            maxRotation: 45,
-                            minRotation: 45,
-                            font: { size: 11 }
+                            font: { size: 11 },
+                            color: '#000000',
+                            crossAlign: 'far'
                         },
                         grid: { display: false }
                     },
-                    y: {
+                    x: {
                         beginAtZero: true,
                         grid: { display: false },
                         ticks: {
