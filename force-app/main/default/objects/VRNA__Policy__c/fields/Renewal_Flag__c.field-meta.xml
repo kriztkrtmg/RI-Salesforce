@@ -22,7 +22,11 @@
     NOT(ISBLANK(VRNA__Prior_Expired_Policy__c)),
     ISPICKVAL(VRNA__Prior_Expired_Policy__r.VRNA__Status__c, "Expired"),
     ISPICKVAL(VRNA__Agency_Business_Type__c, "Renewal"),
-    NOT(CCV_Policy__c)
+    NOT(CCV_Policy__c),
+    NOT(VRNA__Account_Manager__r.Is_Test_User__c),
+    NOT(Customer_Service_Representative__r.Is_Test_User__c),
+    NOT(VRNA__Primary_Producer__r.Is_Test_User__c),
+    NOT(CreatedBy.Is_Test_User__c)
 )</formula>
     <label>Renewal Flag</label>
     <required>false</required>
