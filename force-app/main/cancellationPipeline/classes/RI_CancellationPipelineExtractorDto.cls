@@ -128,6 +128,12 @@ public class RI_CancellationPipelineExtractorDto {
     public List<CSRFilter> csrFilter { get; set; }
 
     /**
+     * @description Support Type filter values ('Quote Assist', 'Referral Handoff')
+     */
+    @AuraEnabled
+    public List<String> supportTypeFilter { get; set; }
+
+    /**
      * @description Due bucket filter values for follow-up date filtering (e.g., 'today', 'overdue', 'future')
      */
     @AuraEnabled

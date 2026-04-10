@@ -59,6 +59,9 @@ public class RI_RenewalPipelineFilterBuilder {
         // Add CSR filter
         addCSRCondition(params.csrFilter, conditions);
 
+        // Add support type filter
+        addSupportTypeCondition(params.supportTypeFilter, conditions);
+
         return conditions;
     }
 
@@ -268,6 +271,21 @@ public class RI_RenewalPipelineFilterBuilder {
                 quotedIds.add('\'' + csr.id + '\'');
             }
             conditions.add('Customer_Service_Representative__c IN (' + String.join(quotedIds, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds support type filter condition
+     * @param supportTypes List of selected support type values ('Quote Assist', 'Referral Handoff')
+     * @param conditions List to add the condition to
+     */
+    private static void addSupportTypeCondition(List<String> supportTypes, List<String> conditions) {
+        if (supportTypes != null && !supportTypes.isEmpty()) {
+            List<String> quoted = new List<String>();
+            for (String val : supportTypes) {
+                quoted.add('\'' + String.escapeSingleQuotes(val) + '\'');
+            }
+            conditions.add('Support_Type__c IN (' + String.join(quoted, ', ') + ')');
         }
     }
 }

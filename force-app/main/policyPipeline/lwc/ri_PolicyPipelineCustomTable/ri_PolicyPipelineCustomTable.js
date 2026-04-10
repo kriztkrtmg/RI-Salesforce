@@ -18,7 +18,7 @@ const DEFAULT_COLUMN_WIDTHS = {
     effectiveDate: 130,
     followUp: 185,
     producer: 180,
-    actions: 150
+    actions: 150,
 };
 
 // Minimum column widths to prevent columns from becoming too narrow
@@ -64,16 +64,16 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
 
     // Field mapping from UI column names to database field names
     fieldMapping = {
-        'policyName': 'VRNA__Policy_Type__c',
-        'accountName': 'VRNA__Account__r.Name',
-        'status': 'VRNA__Status__c',
-        'addedDate': 'CreatedDate',
-        'source': 'ReferralSource',
-        'targetPremium': 'VRNA__Target_Premium__c',
-        'effectiveDate': 'VRNA__Effective_Date__c',
-        'followUpDate': 'NB_Policy_Follow_Up_Date__c',
-        'producer': 'VRNA__Primary_Producer__r.Name',
-        'accountManager': 'VRNA__Account_Manager__r.Name'
+        policyName: 'VRNA__Policy_Type__c',
+        accountName: 'VRNA__Account__r.Name',
+        status: 'VRNA__Status__c',
+        addedDate: 'CreatedDate',
+        source: 'ReferralSource',
+        targetPremium: 'VRNA__Target_Premium__c',
+        effectiveDate: 'VRNA__Effective_Date__c',
+        followUpDate: 'NB_Policy_Follow_Up_Date__c',
+        producer: 'VRNA__Primary_Producer__r.Name',
+        accountManager: 'VRNA__Account_Manager__r.Name',
     };
 
     // Sortable columns configuration
@@ -83,13 +83,13 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         'targetPremium',
         'effectiveDate',
         'followUpDate',
-        'producer'
+        'producer',
     ]);
 
     // ==========================================
     // Lifecycle Hooks
     // ==========================================
-    
+
     connectedCallback() {
         this._boundHandleResizeMove = this.handleResizeMove.bind(this);
         this._boundHandleResizeEnd = this.handleResizeEnd.bind(this);
@@ -142,7 +142,9 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     }
 
     get tableContainerClass() {
-        return this.isResizing ? 'custom-table-container resizing' : 'custom-table-container';
+        return this.isResizing
+            ? 'custom-table-container resizing'
+            : 'custom-table-container';
     }
 
     /**
@@ -152,7 +154,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
      * @returns {string} CSS min-width style for the table content
      */
     get tableContentStyle() {
-        const totalWidth = Object.values(this.columnWidths).reduce((sum, width) => sum + width, 0);
+        const totalWidth = Object.values(this.columnWidths).reduce(
+            (sum, width) => sum + width,
+            0
+        );
         return `min-width: ${totalWidth}px; width: 100%;`;
     }
 
@@ -166,7 +171,9 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
      *              Called from renderedCallback since the DOM element may not exist on first render.
      */
     setupResizeObserver() {
-        const scrollContainer = this.template.querySelector('.table-scroll-container');
+        const scrollContainer = this.template.querySelector(
+            '.table-scroll-container'
+        );
 
         if (!scrollContainer) {
             // Container not in DOM yet (loading or no data) - tear down any stale observer
@@ -181,14 +188,19 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             for (const entry of entries) {
                 const newWidth = entry.contentRect.width;
                 // Only react to meaningful width changes (ignore sub-pixel jitter)
-                if (newWidth > 0 && Math.abs(newWidth - this._containerWidth) > 1) {
+                if (
+                    newWidth > 0 &&
+                    Math.abs(newWidth - this._containerWidth) > 1
+                ) {
                     this._containerWidth = newWidth;
                     if (!this._hasPersistedWidths) {
                         // No user-defined widths: always auto-fit
                         this.fitColumnsToContainer();
                     } else {
                         // User has custom widths: only expand to fill extra space, never shrink
-                        const totalColumnWidth = Object.values(this.columnWidths).reduce((sum, w) => sum + w, 0);
+                        const totalColumnWidth = Object.values(
+                            this.columnWidths
+                        ).reduce((sum, w) => sum + w, 0);
                         if (this._containerWidth > totalColumnWidth) {
                             this.fitColumnsToContainer();
                         }
@@ -219,7 +231,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         if (this._containerWidth <= 0 || this.isResizing) return;
 
         const columns = Object.keys(this.columnWidths);
-        const totalColumnWidth = columns.reduce((sum, col) => sum + this.columnWidths[col], 0);
+        const totalColumnWidth = columns.reduce(
+            (sum, col) => sum + this.columnWidths[col],
+            0
+        );
 
         if (totalColumnWidth <= 0) return;
 
@@ -233,7 +248,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         let totalNewWidth = 0;
 
         // First pass: scale each column proportionally, clamping to its minimum
-        columns.forEach(col => {
+        columns.forEach((col) => {
             const scaled = Math.round(this.columnWidths[col] * scaleFactor);
             const minWidth = MIN_COLUMN_WIDTHS[col] || 100;
             newWidths[col] = Math.max(minWidth, scaled);
@@ -246,7 +261,8 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         if (remainder !== 0) {
             const adjustableCol = columns.reduce((best, col) => {
                 const room = newWidths[col] - (MIN_COLUMN_WIDTHS[col] || 100);
-                const bestRoom = newWidths[best] - (MIN_COLUMN_WIDTHS[best] || 100);
+                const bestRoom =
+                    newWidths[best] - (MIN_COLUMN_WIDTHS[best] || 100);
                 return room > bestRoom ? col : best;
             });
             newWidths[adjustableCol] = Math.max(
@@ -269,19 +285,22 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleResizeStart(event) {
         event.preventDefault();
         event.stopPropagation();
-        
+
         const column = event.currentTarget.dataset.column;
         if (!column) return;
 
         this.isResizing = true;
         this._currentResizeColumn = column;
-        this._startX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+        this._startX =
+            event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
         this._startWidth = this.columnWidths[column];
 
         // Add document-level listeners for move and end events
         document.addEventListener('mousemove', this._boundHandleResizeMove);
         document.addEventListener('mouseup', this._boundHandleResizeEnd);
-        document.addEventListener('touchmove', this._boundHandleResizeMove, { passive: false });
+        document.addEventListener('touchmove', this._boundHandleResizeMove, {
+            passive: false,
+        });
         document.addEventListener('touchend', this._boundHandleResizeEnd);
     }
 
@@ -293,8 +312,9 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         if (!this.isResizing || !this._currentResizeColumn) return;
 
         event.preventDefault();
-        
-        const currentX = event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
+
+        const currentX =
+            event.clientX || (event.touches && event.touches[0]?.clientX) || 0;
         const diff = currentX - this._startX;
         const minWidth = MIN_COLUMN_WIDTHS[this._currentResizeColumn] || 100;
         const newWidth = Math.max(minWidth, this._startWidth + diff);
@@ -302,7 +322,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         // Update column width reactively
         this.columnWidths = {
             ...this.columnWidths,
-            [this._currentResizeColumn]: newWidth
+            [this._currentResizeColumn]: newWidth,
         };
     }
 
@@ -348,7 +368,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
      */
     saveColumnWidthsToStorage() {
         try {
-            localStorage.setItem(COLUMN_WIDTHS_STORAGE_KEY, JSON.stringify(this.columnWidths));
+            localStorage.setItem(
+                COLUMN_WIDTHS_STORAGE_KEY,
+                JSON.stringify(this.columnWidths)
+            );
             this._hasPersistedWidths = true;
         } catch (e) {
             // localStorage may not be available in some contexts
@@ -393,30 +416,33 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         if (!this.policies || this.policies.length === 0) {
             return [];
         }
-        return this.policies.map(policy => {
+        return this.policies.map((policy) => {
             // const tag = policy.tag || '';
             const status = policy.VRNA__Status__c || '';
             // const statusColor = statusColors[status] || { bg: '#d3d3d3', text: '#666666' };
-            
+
             // Format dates - CreatedDate needs formatting since it's DateTime
-            const addedDate = policy.CreatedDate 
+            const addedDate = policy.CreatedDate
                 ? this.formatDateOnly(new Date(policy.CreatedDate))
                 : '';
             const effectiveDate = policy.VRNA__Effective_Date__c || '';
             // const expirationDate = policy.VRNA__Expiration_Date__c || '';
-            
-            // Get producer and account manager names
-            const primaryProducer = policy.VRNA__Primary_Producer__r?.Name || 
-                                   policy.primaryProducer || 
-                                   '';
-            const accountManager = policy.VRNA__Account_Manager__r?.Name || 
-                                 policy.accountManager || 
-                                 '';
-            
-            // Generate links for producer and account manager
-            const producerLink = policy.VRNA__Primary_Producer__c ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view` : '';
-            const accountManagerLink = policy.VRNA__Account_Manager__c ? `/lightning/r/User/${policy.VRNA__Account_Manager__c}/view` : '';
-            
+
+            // Get producer and sub-producer names
+            const primaryProducer =
+                policy.VRNA__Primary_Producer__r?.Name ||
+                policy.primaryProducer ||
+                '';
+            const subProducer = policy.VRNA__Sub_Producer__r?.Name || '';
+
+            // Generate links for producer and sub-producer
+            const producerLink = policy.VRNA__Primary_Producer__c
+                ? `/lightning/r/User/${policy.VRNA__Primary_Producer__c}/view`
+                : '';
+            const subProducerLink = policy.VRNA__Sub_Producer__c
+                ? `/lightning/r/Account/${policy.VRNA__Sub_Producer__c}/view`
+                : '';
+
             // Get next best actions
             const displayStatus = status;
             // Format days in stage text
@@ -433,7 +459,10 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 let days = daysInStage;
                 if (days === null || days === undefined) {
                     if (policy.CreatedDate) {
-                        days = this.calculateDaysBetween(policy.CreatedDate, new Date());
+                        days = this.calculateDaysBetween(
+                            policy.CreatedDate,
+                            new Date()
+                        );
                     }
                 }
                 if (days === null || days === undefined || days < 0) {
@@ -483,24 +512,37 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
                 displayStatus: displayStatus,
                 displayAccountName: policy.accountName || '',
                 accountLink: policy.accountLink || '',
-                displayPolicyName: formatPolicyLabel(policy.VRNA__Policy_Type__c, policy.VRNA__Expiration_Date__c) || policy.Name || '',
+                displayPolicyName:
+                    formatPolicyLabel(
+                        policy.VRNA__Policy_Type__c,
+                        policy.VRNA__Expiration_Date__c
+                    ) ||
+                    policy.Name ||
+                    '',
                 policyLink: policy.policyLink || '',
                 displayIdentifierTag: identifierTag,
                 hasIdentifierTag: !!identifierTag,
                 displayAddedDate: addedDate,
                 displayEffectiveDate: effectiveDate,
-                formattedPremium: this.formatCurrency(policy.VRNA__Target_Premium__c),
+                formattedPremium: this.formatCurrency(
+                    policy.VRNA__Target_Premium__c
+                ),
                 displaySource: policy.ReferralSource || '',
                 displayPrimaryProducer: primaryProducer,
-                displayAccountManager: accountManager,
+                displaySubProducer: subProducer,
                 producerLink: producerLink,
-                accountManagerLink: accountManagerLink,
+                subProducerLink: subProducerLink,
                 hasDaysInStage: hasDaysInStage,
                 daysText: daysText,
                 displayFollowUpDate: policy.NB_Policy_Follow_Up_Date__c
-                    ? this.formatDateOnly(new Date(policy.NB_Policy_Follow_Up_Date__c + 'T00:00:00'))
+                    ? this.formatDateOnly(
+                          new Date(
+                              policy.NB_Policy_Follow_Up_Date__c + 'T00:00:00'
+                          )
+                      )
                     : '',
-                displayFollowUpReason: policy.NB_Policy_Follow_Up_Reason__c || ''
+                displayFollowUpReason:
+                    policy.NB_Policy_Follow_Up_Reason__c || '',
             };
         });
     }
@@ -525,7 +567,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
             style: 'currency',
             currency: 'USD',
             minimumFractionDigits: 2,
-            maximumFractionDigits: 2
+            maximumFractionDigits: 2,
         }).format(value);
     }
 
@@ -536,7 +578,6 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         const year = date.getFullYear();
         return `${month} ${day}, ${year}`;
     }
-
 
     get totalPages() {
         return Math.ceil(this.totalCount / this.pageSize) || 1;
@@ -552,7 +593,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
 
     get startRecord() {
         if (this.totalCount === 0) return 0;
-        return ((this.pageNumber - 1) * this.pageSize) + 1;
+        return (this.pageNumber - 1) * this.pageSize + 1;
     }
 
     get endRecord() {
@@ -570,7 +611,12 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     handleCloseDrawer() {
         this.showPolicyDrawer = false;
         this.policyIdForDrawer = null;
-        this.dispatchEvent(new CustomEvent('pipelinedatareload', { bubbles: true, composed: true }));
+        this.dispatchEvent(
+            new CustomEvent('pipelinedatareload', {
+                bubbles: true,
+                composed: true,
+            })
+        );
     }
 
     handleFollowUpUpdated() {
@@ -592,9 +638,11 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
     }
 
     dispatchPageNavigate() {
-        this.dispatchEvent(new CustomEvent('pagenavigate', {
-            detail: { pageNumber: this.pageNumber }
-        }));
+        this.dispatchEvent(
+            new CustomEvent('pagenavigate', {
+                detail: { pageNumber: this.pageNumber },
+            })
+        );
     }
 
     /**
@@ -608,7 +656,7 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         }
 
         const column = event.currentTarget.dataset.column;
-        
+
         // Only handle sortable columns
         if (!this.sortableColumns.has(column)) {
             return;
@@ -626,42 +674,58 @@ export default class Ri_PolicyPipelineCustomTable extends LightningElement {
         const dbField = this.fieldMapping[column] || column;
 
         // Dispatch sortchange event to parent
-        this.dispatchEvent(new CustomEvent('sortchange', {
-            detail: {
-                sortBy: dbField,
-                sortDirection: this.sortDirection,
-                sortFields: dbField
-            }
-        }));
+        this.dispatchEvent(
+            new CustomEvent('sortchange', {
+                detail: {
+                    sortBy: dbField,
+                    sortDirection: this.sortDirection,
+                    sortFields: dbField,
+                },
+            })
+        );
     }
 
     // Getters for template - header cell classes
     get policyNameHeaderClass() {
-        return this.sortableColumns.has('policyName') ? 'header-cell checkbox-cell sortable' : 'header-cell checkbox-cell';
+        return this.sortableColumns.has('policyName')
+            ? 'header-cell checkbox-cell sortable'
+            : 'header-cell checkbox-cell';
     }
 
     get statusHeaderClass() {
-        return this.sortableColumns.has('status') ? 'header-cell status-cell sortable' : 'header-cell status-cell';
+        return this.sortableColumns.has('status')
+            ? 'header-cell status-cell sortable'
+            : 'header-cell status-cell';
     }
 
     get addedDateHeaderClass() {
-        return this.sortableColumns.has('addedDate') ? 'header-cell added-date-source-cell sortable' : 'header-cell added-date-source-cell';
+        return this.sortableColumns.has('addedDate')
+            ? 'header-cell added-date-source-cell sortable'
+            : 'header-cell added-date-source-cell';
     }
 
     get premiumHeaderClass() {
-        return this.sortableColumns.has('targetPremium') ? 'header-cell premium-cell sortable' : 'header-cell premium-cell';
+        return this.sortableColumns.has('targetPremium')
+            ? 'header-cell premium-cell sortable'
+            : 'header-cell premium-cell';
     }
 
     get effectiveDateHeaderClass() {
-        return this.sortableColumns.has('effectiveDate') ? 'header-cell effective-date-cell sortable' : 'header-cell effective-date-cell';
+        return this.sortableColumns.has('effectiveDate')
+            ? 'header-cell effective-date-cell sortable'
+            : 'header-cell effective-date-cell';
     }
 
     get followUpHeaderClass() {
-        return this.sortableColumns.has('followUpDate') ? 'header-cell followup-cell sortable' : 'header-cell followup-cell';
+        return this.sortableColumns.has('followUpDate')
+            ? 'header-cell followup-cell sortable'
+            : 'header-cell followup-cell';
     }
 
     get producerHeaderClass() {
-        return this.sortableColumns.has('producer') ? 'header-cell producer-cell sortable' : 'header-cell producer-cell';
+        return this.sortableColumns.has('producer')
+            ? 'header-cell producer-cell sortable'
+            : 'header-cell producer-cell';
     }
 
     // Getters for sort icons visibility
