@@ -438,49 +438,126 @@
                                                 </div>
 
                                                 <div class="lifecycle-stats-bar">
-                                                    <div class="lifecycle-stat">
-                                                        <lightning-icon
-                                                            icon-name="utility:send"
-                                                            size="xx-small"
-                                                            class="lifecycle-stat-icon"
-                                                        ></lightning-icon>
-                                                        <span class="lifecycle-stat-text">
-                                                            Sent:
-                                                            <template if:true={it.value.runCountLoaded}>{it.value.runCount}</template>
-                                                            <template if:false={it.value.runCountLoaded}>—</template>
-                                                        </span>
-                                                    </div>
+                                                    <template if:false={it.value.disableRecordList}>
+                                                        <div
+                                                            class="lifecycle-stat lifecycle-stat--clickable"
+                                                            data-id={it.value.Id}
+                                                            data-name={it.value.Name}
+                                                            data-target-object={it.value.Target_Object__c}
+                                                            onclick={handleOpenRecordsModal}
+                                                            title="View records that currently match this automation"
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:database"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">
+                                                                Next target records: {it.value.nextTargetRecordsDisplay}
+                                                            </span>
+                                                        </div>
+                                                    </template>
+                                                    <template if:true={it.value.disableRecordList}>
+                                                        <div class="lifecycle-stat">
+                                                            <lightning-icon
+                                                                icon-name="utility:database"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">
+                                                                Next target records: {it.value.nextTargetRecordsDisplay}
+                                                            </span>
+                                                        </div>
+                                                    </template>
                                                     <span class="lifecycle-stat-divider" aria-hidden="true"></span>
-                                                    <div class="lifecycle-stat">
-                                                        <lightning-icon
-                                                            icon-name="utility:preview"
-                                                            size="xx-small"
-                                                            class="lifecycle-stat-icon"
-                                                        ></lightning-icon>
-                                                        <span class="lifecycle-stat-text">
-                                                            Viewed: {it.value.viewedStatDisplay}
-                                                        </span>
-                                                    </div>
+                                                    <template if:true={canViewHistory}>
+                                                        <div
+                                                            class="lifecycle-stat lifecycle-stat--clickable"
+                                                            data-id={it.value.Id}
+                                                            data-name={it.value.Name}
+                                                            onclick={handleOpenLogHistoryModal}
+                                                            title="View execution history and download logs"
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:send"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">
+                                                                Total Run: {it.value.totalRunDisplay}
+                                                            </span>
+                                                        </div>
+                                                    </template>
+                                                    <template if:false={canViewHistory}>
+                                                        <div class="lifecycle-stat">
+                                                            <lightning-icon
+                                                                icon-name="utility:send"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">
+                                                                Total Run: {it.value.totalRunDisplay}
+                                                            </span>
+                                                        </div>
+                                                    </template>
                                                     <span class="lifecycle-stat-divider" aria-hidden="true"></span>
-                                                    <div class="lifecycle-stat">
-                                                        <lightning-icon
-                                                            icon-name="utility:reply"
-                                                            size="xx-small"
-                                                            class="lifecycle-stat-icon"
-                                                        ></lightning-icon>
-                                                        <span class="lifecycle-stat-text">
-                                                            Responded: {it.value.respondedStatDisplay}
-                                                        </span>
-                                                    </div>
+                                                    <template if:true={canViewHistory}>
+                                                        <div
+                                                            class="lifecycle-stat lifecycle-stat--clickable"
+                                                            data-id={it.value.Id}
+                                                            data-name={it.value.Name}
+                                                            onclick={handleOpenLogHistoryModal}
+                                                            title="View execution history and download logs"
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:success"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">
+                                                                Total Success: {it.value.totalSuccessDisplay}
+                                                            </span>
+                                                        </div>
+                                                    </template>
+                                                    <template if:false={canViewHistory}>
+                                                        <div class="lifecycle-stat">
+                                                            <lightning-icon
+                                                                icon-name="utility:success"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">
+                                                                Total Success: {it.value.totalSuccessDisplay}
+                                                            </span>
+                                                        </div>
+                                                    </template>
                                                     <span class="lifecycle-stat-divider" aria-hidden="true"></span>
-                                                    <div class="lifecycle-stat">
-                                                        <lightning-icon
-                                                            icon-name="utility:opportunity"
-                                                            size="xx-small"
-                                                            class="lifecycle-stat-icon"
-                                                        ></lightning-icon>
-                                                        <span class="lifecycle-stat-text">Conversion: —</span>
-                                                    </div>
+                                                    <template if:true={canViewHistory}>
+                                                        <div
+                                                            class="lifecycle-stat lifecycle-stat--clickable"
+                                                            data-id={it.value.Id}
+                                                            data-name={it.value.Name}
+                                                            onclick={handleOpenLogHistoryModal}
+                                                            title="View execution history and download logs"
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:error"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">Total Failed: {it.value.totalFailedDisplay}</span>
+                                                        </div>
+                                                    </template>
+                                                    <template if:false={canViewHistory}>
+                                                        <div class="lifecycle-stat">
+                                                            <lightning-icon
+                                                                icon-name="utility:error"
+                                                                size="xx-small"
+                                                                class="lifecycle-stat-icon"
+                                                            ></lightning-icon>
+                                                            <span class="lifecycle-stat-text">Total Failed: {it.value.totalFailedDisplay}</span>
+                                                        </div>
+                                                    </template>
                                                 </div>
                                             </div>
                                         </div>

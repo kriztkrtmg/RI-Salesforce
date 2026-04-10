@@ -221,7 +221,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             periodFilterLabel: a.Period__c || 'All periods',
             subMenuFilterLabel: a.Sub_Menu__c || 'All types',
             viewedStatDisplay: this.formatLifecycleStatViewed(a),
-            respondedStatDisplay: this.formatLifecycleStatResponded(a)
+            respondedStatDisplay: this.formatLifecycleStatResponded(a),
+            nextTargetRecordsDisplay: this.formatLifecycleTargetRecords(a),
+            totalRunDisplay: this.formatLifecycleRunCount(a),
+            totalSuccessDisplay: this.formatLifecycleSuccessCount(a),
+            totalFailedDisplay: this.formatLifecycleFailedCount(a)
         }));
     }
 
@@ -256,6 +260,34 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return '—';
         }
         return automation.subscriptionCount != null ? String(automation.subscriptionCount) : '—';
+    }
+
+    formatLifecycleTargetRecords(automation) {
+        if (!automation.recordCountLoaded) {
+            return '—';
+        }
+        return automation.recordCount != null ? String(automation.recordCount) : '0';
+    }
+
+    formatLifecycleRunCount(automation) {
+        if (!automation.runCountLoaded) {
+            return '—';
+        }
+        return automation.runCount != null ? String(automation.runCount) : '0';
+    }
+
+    formatLifecycleSuccessCount(automation) {
+        if (!automation.logSummaryLoaded) {
+            return '—';
+        }
+        return automation.successCount != null ? String(automation.successCount) : '0';
+    }
+
+    formatLifecycleFailedCount(automation) {
+        if (!automation.logSummaryLoaded) {
+            return '—';
+        }
+        return automation.failedCount != null ? String(automation.failedCount) : '0';
     }
 
     // Get automations for current selected category with filters applied
@@ -607,6 +639,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     // history (run) counts are loaded lazily per lifecycle slice
                     runCount: 0,
                     runCountLoaded: false,
+                    successCount: 0,
+                    failedCount: 0,
+                    logSummaryLoaded: false,
                     lifecycleAccent,
                     timingBadgeText
                 };
@@ -651,18 +686,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 );
             }
 
-            // Only load record/subscriber counts for active automations
-            const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
-            const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
+            // Record counts for all scoped automations (used by Next target records metric)
+            const scopedAutomationIds = scopedAutomations.map(a => a.Id);
 
-            // Reset recordCountLoaded for active automations so pills show the loading state
-            activeScopedAutomations.forEach(a => {
+            scopedAutomations.forEach(a => {
                 a.recordCountLoaded = false;
             });
 
-            if (activeAutomationIds.length > 0) {
+            if (scopedAutomationIds.length > 0) {
                 // Record counts (per automation) for this lifecycle section
-                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
+                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: scopedAutomationIds });
                 if (Array.isArray(recordCounts)) {
                     recordCounts.forEach(countWrapper => {
                         this.updateAutomationRecordCount(
@@ -676,6 +709,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 // Subscriber counts are needed wherever a subscription pill is visible:
                 // - Admins for admin-owned Custom automations
                 // - Agency managers for their own Custom automations
+                const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
+                const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
                 const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
                 if (anyPills) {
                     const subscriptionCounts = await getSubscriptionCounts({ automationIds: activeAutomationIds });
@@ -704,6 +739,31 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                         this.updateAutomationRunCount(id, count, true);
                     });
                 }
+
+                // Load success/failed totals from existing log-history endpoint
+                scopedAutomations.forEach(a => {
+                    a.logSummaryLoaded = false;
+                });
+                const summaryResults = await Promise.all(
+                    runAutomationIds.map((automationId) =>
+                        getAutomationLogs({ automationId, maxRecords: 500 })
+                            .then((logs) => ({ automationId, logs: Array.isArray(logs) ? logs : [] }))
+                            .catch(() => ({ automationId, logs: [] }))
+                    )
+                );
+                summaryResults.forEach(({ automationId, logs }) => {
+                    let successCount = 0;
+                    let failedCount = 0;
+                    logs.forEach((entry) => {
+                        const normalized = (entry.status || '').toLowerCase();
+                        if (normalized === 'success') {
+                            successCount++;
+                        } else {
+                            failedCount++;
+                        }
+                    });
+                    this.updateAutomationLogSummary(automationId, successCount, failedCount, true);
+                });
             }
         } catch (error) {
             console.error('Error loading counts for lifecycle section:', error);
@@ -730,6 +790,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     a.runCount = a.runCount ?? 0;
                     a.runCountLoaded = true;
                 }
+                if (!a.logSummaryLoaded) {
+                    a.successCount = a.successCount ?? 0;
+                    a.failedCount = a.failedCount ?? 0;
+                    a.logSummaryLoaded = true;
+                }
             });
 
             this.isLoadingCounts = false;
@@ -749,6 +814,20 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (automation) {
             automation.runCount = runCount;
             automation.runCountLoaded = runCountLoaded;
+        }
+    }
+
+    updateAutomationLogSummary(
+        automationId,
+        successCount,
+        failedCount,
+        logSummaryLoaded = true
+    ) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.successCount = successCount;
+            automation.failedCount = failedCount;
+            automation.logSummaryLoaded = logSummaryLoaded;
         }
     }
 

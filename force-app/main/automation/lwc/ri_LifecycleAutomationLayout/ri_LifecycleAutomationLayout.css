@@ -514,7 +514,6 @@
     --timeline-axis-x: 58px;
     position: relative;
     width: 100%;
-    max-width: 1184px;
     isolation: isolate;
 }
 
@@ -606,8 +605,7 @@
     gap: 16px;
     position: relative;
     z-index: 2;
-    width: 1136px;
-    max-width: 100%;
+    width: 100%;
     box-sizing: border-box;
 }
 
@@ -616,8 +614,7 @@
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    width: 1122px;
-    max-width: 100%;
+    width: 100%;
     min-width: 0;
 }
 
@@ -661,8 +658,7 @@
     border: 1px solid #e8e8e8;
     border-left-width: 4px;
     border-left-style: solid;
-    width: 1070px;
-    max-width: 100%;
+    width: 100%;
 }
 
 .lifecycle-list--sms {
@@ -881,6 +877,15 @@
     gap: 5px;
 }
 
+.lifecycle-stat--clickable {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.lifecycle-stat--clickable:hover {
+    opacity: 0.7;
+}
+
 .lifecycle-stat-icon {
     --sds-c-icon-color-foreground: #747474;
 }
@@ -1090,6 +1095,7 @@
     background: #ffffff;
     border-radius: 8px;
     flex: 1;
+    width: 100%;
 }
 
 .empty-illustration {
