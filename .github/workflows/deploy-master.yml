@@ -120,6 +120,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      # ── Notify Teams: Started ──
+      - name: Notify Teams — Deployment Started
+        if: vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: started
+          environment: UAT
+          workflow-name: ${{ github.workflow }}
+
       - name: Download manifest from latest build
         uses: dawidd6/action-download-artifact@v6
         with:
@@ -152,6 +163,17 @@ jobs:
 
           sf project deploy start --target-org qa --ignore-conflicts ${DEPLOY[@]} -w 180
 
+      # ── Notify Teams: Result ──
+      - name: Notify Teams — Deployment Result
+        if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: ${{ job.status }}
+          environment: UAT
+          workflow-name: ${{ github.workflow }}
+
   # =========================================================================
   # Deploy to Production (only on manual trigger with target=Production)
   # =========================================================================
@@ -173,6 +195,17 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
+
+      # ── Notify Teams: Started ──
+      - name: Notify Teams — Deployment Started
+        if: vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: started
+          environment: Production
+          workflow-name: ${{ github.workflow }}
 
       - name: Check validation status
         env:
@@ -225,3 +258,14 @@ jobs:
 
           echo "Quick deploying with validated job ID: ${JOB_ID}"
           sf project deploy quick --job-id "$JOB_ID" --target-org PROD -w 60
+
+      # ── Notify Teams: Result ──
+      - name: Notify Teams — Deployment Result
+        if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: ${{ job.status }}
+          environment: Production
+          workflow-name: ${{ github.workflow }}
