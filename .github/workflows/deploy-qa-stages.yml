@@ -73,7 +73,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # ── Resolve QA stage ──
+      # ── Resolve QA stage ── (must run before notify so we know the target)
       - name: Resolve QA stage
         id: qa
         run: |
@@ -136,6 +136,16 @@ jobs:
             echo "Resolved from branch: $BRANCH"
           fi
 
+      # ── Notify Teams: Started ──
+      - name: Notify Teams — Deployment Started
+        if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: started
+          environment: "QA — ${{ steps.qa.outputs.alias }}"
+          workflow-name: ${{ github.workflow }}
+
       # ── Check for code difference ──
       - name: Generate diffs
         run: |
@@ -188,3 +198,13 @@ jobs:
 
           echo "✅ Skipping tests for QA deployment."
           sf project deploy start --target-org "$ORG_ALIAS" --ignore-conflicts ${DEPLOY[@]} -w 180
+
+      # ── Notify Teams: Result ──
+      - name: Notify Teams — Deployment Result
+        if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: ${{ job.status }}
+          environment: "QA — ${{ steps.qa.outputs.alias }}"
+          workflow-name: ${{ github.workflow }}
