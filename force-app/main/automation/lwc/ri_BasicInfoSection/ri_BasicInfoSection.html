@@ -38,6 +38,26 @@
                     </template>
 
                     <lightning-combobox
+                        label="Period"
+                        field-level-help="The period or phase within the lifecycle stage (e.g., Prospecting, Onboarding, Expiring)."
+                        placeholder="Select a Period"
+                        value={period}
+                        options={periodOptions}
+                        onchange={handlePeriodChange}
+                        disabled={isViewMode}
+                    ></lightning-combobox>
+
+                    <lightning-combobox
+                        label="Sub-Menu"
+                        field-level-help="Further classification within the period (e.g., Pre-Qualification, Personal, Commercial)."
+                        placeholder="Select a Sub-Menu"
+                        value={subMenu}
+                        options={subMenuOptions}
+                        onchange={handleSubMenuChange}
+                        disabled={isViewMode}
+                    ></lightning-combobox>
+
+                    <lightning-combobox
                         label="Schedule Frequency"
                         field-level-help="Controls how often this automation runs: Once, Daily, or on other supported schedules."
                         value={scheduleFrequency}

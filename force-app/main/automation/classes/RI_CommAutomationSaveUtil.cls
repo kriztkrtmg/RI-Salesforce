@@ -43,6 +43,8 @@ public with sharing class RI_CommAutomationSaveUtil {
             Name = automationData.automationName,
             Target_Object__c = automationData.targetObject,
             Lifecycle_Stage__c = automationData.lifecycleStage,
+            Period__c = automationData.period,
+            Sub_Menu__c = automationData.subMenu,
             Schedule_Frequency__c = automationData.scheduleFrequency,
             Execution_Time__c = parsedExecutionTime,
             Next_Execution_Time__c = parsedExecutionTime,
@@ -220,6 +222,8 @@ public with sharing class RI_CommAutomationSaveUtil {
         existingAutomation.Name = automationData.automationName;
         existingAutomation.Target_Object__c = automationData.targetObject;
         existingAutomation.Lifecycle_Stage__c = automationData.lifecycleStage;
+        existingAutomation.Period__c = automationData.period;
+        existingAutomation.Sub_Menu__c = automationData.subMenu;
         existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
         existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
             ? RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime)
