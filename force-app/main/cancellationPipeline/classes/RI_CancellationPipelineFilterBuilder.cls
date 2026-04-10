@@ -45,6 +45,9 @@ public class RI_CancellationPipelineFilterBuilder {
         // Add notice received date range filter
         addNoticeReceivedDateRangeCondition(params, conditions);
 
+        // Add support type filter
+        addSupportTypeCondition(params.supportTypeFilter, conditions);
+
         // Add due bucket filter (follow-up date buckets)
         addDueBucketCondition(params.dueBucketFilter, conditions);
 
@@ -330,5 +333,20 @@ public class RI_CancellationPipelineFilterBuilder {
         }
         // String.valueOf() on Date formats as YYYY-MM-DD which is correct for SOQL
         return String.valueOf(dt);
+    }
+
+    /**
+     * @description Adds support type filter condition
+     * @param supportTypes List of selected support type values ('Quote Assist', 'Referral Handoff')
+     * @param conditions List to add the condition to
+     */
+    private static void addSupportTypeCondition(List<String> supportTypes, List<String> conditions) {
+        if (supportTypes != null && !supportTypes.isEmpty()) {
+            List<String> quoted = new List<String>();
+            for (String val : supportTypes) {
+                quoted.add('\'' + String.escapeSingleQuotes(val) + '\'');
+            }
+            conditions.add('Support_Type__c IN (' + String.join(quoted, ', ') + ')');
+        }
     }
 }

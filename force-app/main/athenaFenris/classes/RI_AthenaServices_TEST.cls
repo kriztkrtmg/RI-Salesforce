@@ -55,6 +55,20 @@ private class RI_AthenaServices_TEST {
         '{"first_name":"Jane","last_name":"Smith","middle_name":"M",' +
         '"date_of_birth":"1985-03-22","gender":"Female","marital_status":"Single"}]';
 
+    private static final String MOCK_HOME_SUPPORTING_JSON =
+        '{' +
+        '"property":{' +
+        '"year_built":1996,"living_area_sqft":2345,"lot_size":7536,"bedrooms":4,"bathrooms":3,"partial_bathrooms":1,' +
+        '"use_type":"Single Family Residential","construction_type":"Frame","building_condition":"Good","building_quality":"C",' +
+        '"roof_type":"Gable","roof_covering":"Composition Shingle","air_conditioning":"Central","basement":"Unfinished Basement",' +
+        '"owner_occupied":"Owner-occupied property (SFR/Condo)","garage_num_cars":2' +
+        '},' +
+        '"valuation":{' +
+        '"apn":"12354678","market_value_min":558909,"market_value_max":657562,"last_sale_date":"2019-08-30"' +
+        '},' +
+        '"mortgage":{"loan_to_value":57.0058,"balance":351113,"lender":"THE MORTGAGE CO","title_company":"Test Title Co"}' +
+        '}';
+
     // ────────────────────────────────────────────────────
     // Mock implementations
     // ────────────────────────────────────────────────────
@@ -760,5 +774,64 @@ private class RI_AthenaServices_TEST {
 
         List<Driver__c> drivers = [SELECT Id FROM Driver__c WHERE Account__c = :acc.Id];
         System.assertEquals(1, drivers.size(), 'Should create driver even when date_of_birth is absent');
+    }
+
+    // ────────────────────────────────────────────────────
+    // Cross-sell Property__c from home supporting_details
+    // ────────────────────────────────────────────────────
+
+    @IsTest
+    static void saveCrossSellHomePropertyUpsertsPropertyAsset() {
+        Account acc = RI_TestUtility.createAccount('CrossSell Property Test');
+        acc.ShippingStreet = '18595 Old Aldrin Highway';
+        acc.ShippingCity = 'Highlands Ranch';
+        acc.ShippingStateCode = 'CO';
+        acc.ShippingPostalCode = '80126';
+        insert acc;
+
+        Test.startTest();
+        RI_AthenaQuotingController.saveCrossSellHomeProperty(acc.Id, null, MOCK_HOME_SUPPORTING_JSON);
+        Test.stopTest();
+
+        List<Property__c> props = [
+            SELECT
+                Id,
+                Year_Built__c,
+                Square_Footage__c,
+                Lot_Size__c,
+                Number_of_Bed_Rooms__c,
+                Number_of_Full_Baths__c,
+                Number_of_Half_Baths__c,
+                Lookup_Source__c,
+                Assessor_Parcel_Number__c,
+                Estimated_Minimum_Market_Value__c,
+                Mortgagee_Full_Name__c,
+                Mortgagee_Balance__c,
+                Number_of_Garage_Spaces__c
+            FROM Property__c
+            WHERE Account__c = :acc.Id
+        ];
+        System.assertEquals(1, props.size(), 'One property asset should be created');
+        Property__c p = props[0];
+        System.assertEquals('1996', p.Year_Built__c);
+        System.assertEquals(2, p.Number_of_Garage_Spaces__c);
+        System.assertEquals(2345, p.Square_Footage__c);
+        System.assertEquals(7536, p.Lot_Size__c);
+        System.assertEquals(4, p.Number_of_Bed_Rooms__c);
+        System.assertEquals(3, p.Number_of_Full_Baths__c);
+        System.assertEquals(1, p.Number_of_Half_Baths__c);
+        System.assertEquals('Cross-sell', p.Lookup_Source__c);
+        System.assertEquals('12354678', p.Assessor_Parcel_Number__c);
+        System.assertEquals(558909, p.Estimated_Minimum_Market_Value__c);
+        System.assertEquals('THE MORTGAGE CO', p.Mortgagee_Full_Name__c);
+        System.assertEquals(351113, p.Mortgagee_Balance__c);
+
+        RI_AthenaQuotingController.saveCrossSellHomeProperty(acc.Id, null, MOCK_HOME_SUPPORTING_JSON);
+
+        System.assertEquals(
+            1,
+            [SELECT COUNT() FROM Property__c WHERE Account__c = :acc.Id],
+            'Second save should update, not duplicate'
+        );
     }
 }

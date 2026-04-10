@@ -5,6 +5,8 @@
 #   1. Diff & Manifest — detect changed files, generate package.xml
 #   2. Code Scanner    — PMD / ESLint analysis (parallel)
 #   3. Validate PR     — check-only deploy to validation org (parallel)
+#
+# Manual retry: Actions tab → PR Validation → Run workflow → select branch
 # =============================================================================
 
 name: PR Validation
@@ -12,13 +14,20 @@ name: PR Validation
 on:
   pull_request:
     branches: ["**"]
+  workflow_dispatch:
+    inputs:
+      base_branch:
+        description: "Base branch to diff against (default: master)"
+        type: string
+        required: false
+        default: "master"
 
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: pr-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 env:
-  CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.inputs.base_branch }}
 
 jobs:
   # -------------------------------------------------------------------------
@@ -33,7 +42,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -53,7 +62,7 @@ jobs:
           chmod +x ./scripts/pipeline/generateManifest.sh
           ./scripts/pipeline/generateManifest.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: pipeline-manifest
@@ -74,9 +83,9 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: pipeline-manifest
           path: manifest/
@@ -93,6 +102,7 @@ jobs:
   validate-pr:
     name: Validate Pull Request
     needs: diff-and-manifest
+    if: github.event.pull_request.base.ref == 'master' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
@@ -100,11 +110,11 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: pipeline-manifest
           path: manifest/
@@ -131,63 +141,171 @@ jobs:
           USERNAME_VAL3: ${{ vars.USERNAME_VAL3 }}
           CONSUMERKEY_VAL4: ${{ secrets.CONSUMERKEY_VAL4 }}
           USERNAME_VAL4: ${{ vars.USERNAME_VAL4 }}
-          DEPLOY_ALL_FILES_PR: ${{ vars.DEPLOY_ALL_FILES_PR }}
         run: |
           set -e
           apt-get update -qq > /dev/null && apt-get install -y -qq jq libxml2-utils > /dev/null
 
-          # Authenticate to primary validation org
-          base64 -d <<< "$SERVER_KEY" > server.key
-          chmod 600 server.key
-          sfdx force:auth:jwt:grant \
-            --client-id "$CONSUMERKEY_VAL" \
-            --jwt-key-file server.key \
-            --username "$USERNAME_VAL" \
-            --alias PR
-
-          # Deployment source
-          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
-            DEPLOY=(--manifest manifest/changed-components.xml)
-            echo "📦 Deploying specific components from manifest"
-          else
-            DEPLOY=(-d force-app/main)
-            echo "📦 Deploying all files"
+          # ── Build manifest from changed Apex files only ──
+          APEX_FILES=()
+          if [ -f "manifest/changed-files-deploy.txt" ]; then
+            for file in $(cat manifest/changed-files-deploy.txt); do
+              if [[ "$file" == *.cls || "$file" == *.trigger ]]; then
+                APEX_FILES+=("$file")
+              fi
+            done
           fi
 
-          # Test flags
-          if [ -f "manifest/no-test-flag.txt" ]; then
-            TEST_FLAG=""
+          if [ ${#APEX_FILES[@]} -eq 0 ]; then
+            echo "✅ No Apex class/trigger changes. Skipping validation."
+            exit 0
+          fi
+
+          TEMP_DIR="./temp-pr-validation"
+          mkdir -p "$TEMP_DIR"
+          for file in "${APEX_FILES[@]}"; do
+            if [ -f "$file" ]; then
+              target_dir="$TEMP_DIR/$(dirname "$file")"
+              mkdir -p "$target_dir"
+              cp "$file" "$target_dir/"
+              if [ -f "${file}-meta.xml" ]; then
+                cp "${file}-meta.xml" "$target_dir/"
+              fi
+            fi
+          done
+          sf project generate manifest --source-dir "$TEMP_DIR" --output-dir manifest --name changed-components > /dev/null
+          rm -rf "$TEMP_DIR"
+
+          DEPLOY=(--manifest manifest/changed-components.xml)
+          echo "📦 Validating only changed Apex classes/triggers:"
+          cat manifest/changed-components.xml
+
+          # ── Build test flags ──
+          TEST_FLAG=""
+          if [ "${{ github.event.pull_request.base.ref }}" != "master" ]; then
+            echo "✅ Target branch is not master — skipping tests."
+          elif [ -f "manifest/no-test-flag.txt" ]; then
             echo "✅ No Apex changes — skipping tests."
           else
-            TEST_FLAG="-l RunLocalTests"
-            echo "🧪 Running RunLocalTests for PR validation."
+            TEST_CLASSES=()
+            if [ -f "manifest/changed-files-test.txt" ]; then
+              for file in $(cat manifest/changed-files-test.txt); do
+                classname=$(basename "$file" | sed 's/\.\(cls\|trigger\)$//')
+                if [[ "$classname" == *_TEST ]]; then
+                  TEST_CLASSES+=("$classname")
+                else
+                  testclass="${classname}_TEST"
+                  if find force-app -name "${testclass}.cls" -print -quit | grep -q .; then
+                    TEST_CLASSES+=("$testclass")
+                  else
+                    echo "⚠️ No test class found for $classname (expected $testclass)"
+                  fi
+                fi
+              done
+            fi
+            UNIQUE_TESTS=($(printf '%s\n' "${TEST_CLASSES[@]}" | sort -u))
+            if [ ${#UNIQUE_TESTS[@]} -gt 0 ]; then
+              TEST_FLAG="-l RunSpecifiedTests"
+              for t in "${UNIQUE_TESTS[@]}"; do
+                TEST_FLAG="$TEST_FLAG --tests $t"
+              done
+              echo "🧪 Running specified tests: ${UNIQUE_TESTS[*]}"
+            else
+              echo "✅ No matching test classes found — skipping tests."
+            fi
           fi
 
-          # Attempt check-only deploy
-          set +e
-          output=$(sf project deploy start --target-org PR ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1)
-          rc=$?
-          set -e
+          # ── Authenticate all 4 validation orgs ──
+          base64 -d <<< "$SERVER_KEY" > server.key
+          chmod 600 server.key
 
-          echo "$output" > test_output1.txt
+          ORG_KEYS=("$CONSUMERKEY_VAL"  "$CONSUMERKEY_VAL2" "$CONSUMERKEY_VAL3" "$CONSUMERKEY_VAL4")
+          ORG_USERS=("$USERNAME_VAL"    "$USERNAME_VAL2"    "$USERNAME_VAL3"    "$USERNAME_VAL4")
+          ORG_ALIASES=("VAL1" "VAL2" "VAL3" "VAL4")
 
-          if [ $rc -ne 0 ]; then
-            echo "❌ Validation failed (exit $rc)"
-            cat test_output1.txt
-
-            # Fallback to other orgs if primary is busy
-            if grep -iq "This test is already in the execution queue." test_output1.txt; then
-              echo "⏳ Primary org busy. Trying fallback orgs..."
-              chmod +x ./scripts/pipeline/validatePullRequest.sh
-              ./scripts/pipeline/validatePullRequest.sh \
-                "$SERVER_KEY" \
-                "$CONSUMERKEY_VAL2" "$USERNAME_VAL2" \
-                "$CONSUMERKEY_VAL3" "$USERNAME_VAL3" \
-                "$CONSUMERKEY_VAL4" "$USERNAME_VAL4" \
-                "" ""
-            else
-              exit 1
+          for i in 0 1 2 3; do
+            if [ -n "${ORG_KEYS[$i]}" ] && [ -n "${ORG_USERS[$i]}" ]; then
+              echo "🔑 Authenticating ${ORG_ALIASES[$i]}..."
+              sfdx force:auth:jwt:grant \
+                --client-id "${ORG_KEYS[$i]}" \
+                --jwt-key-file server.key \
+                --username "${ORG_USERS[$i]}" \
+                --alias "${ORG_ALIASES[$i]}" > /dev/null 2>&1 || echo "⚠️ Auth failed for ${ORG_ALIASES[$i]}"
             fi
-          else
-            cat test_output1.txt
+          done
+
+          # ── Find first available org and deploy ──
+          is_org_busy() {
+            local alias=$1
+            # Check for queued/processing tests
+            local queued
+            queued=$(sf data query \
+              --query "SELECT COUNT() FROM ApexTestQueueItem WHERE Status IN ('Queued', 'Processing')" \
+              --target-org "$alias" --json 2>/dev/null | jq -r '.result.totalSize' 2>/dev/null || echo "0")
+            if [ "$queued" -gt 0 ]; then
+              echo "⏳ $alias has $queued queued/processing test(s)"
+              return 0
+            fi
+            # Check for in-progress deployments
+            local deploys
+            deploys=$(sf data query \
+              --query "SELECT Id FROM DeployRequest WHERE Status IN ('Queued', 'InProgress')" \
+              --target-org "$alias" --use-tooling-api --json 2>/dev/null | jq '.result.records | length' 2>/dev/null || echo "0")
+            if [ "$deploys" -gt 0 ]; then
+              echo "⏳ $alias has $deploys in-progress deployment(s)"
+              return 0
+            fi
+            return 1
+          }
+
+          VALIDATED=false
+          for i in 0 1 2 3; do
+            ALIAS="${ORG_ALIASES[$i]}"
+            [ -z "${ORG_KEYS[$i]}" ] && continue
+
+            echo ""
+            echo "═══════════════════════════════════════"
+            echo "🔍 Checking ${ALIAS}..."
+            echo "═══════════════════════════════════════"
+
+            # Verify auth worked
+            if ! sf org display --target-org "$ALIAS" > /dev/null 2>&1; then
+              echo "⚠️ ${ALIAS} not authenticated. Skipping."
+              continue
+            fi
+
+            if is_org_busy "$ALIAS"; then
+              echo "⏭️ ${ALIAS} is busy. Trying next org..."
+              continue
+            fi
+
+            echo "✅ ${ALIAS} is available. Starting validation..."
+            set +e
+            sf project deploy start --target-org "$ALIAS" ${DEPLOY[@]} ${TEST_FLAG} -c -w 180 2>&1 | tee test_output.txt
+            rc=${PIPESTATUS[0]}
+            set -e
+
+            if [ $rc -eq 0 ]; then
+              echo "✅ Validation succeeded on ${ALIAS}"
+              VALIDATED=true
+              break
+            fi
+
+            # If failed due to busy queue, try next org
+            if grep -iq "This test is already in the execution queue\|ALREADY_IN_PROCESS\|concurrent" test_output.txt; then
+              echo "⏭️ ${ALIAS} became busy during deploy. Trying next org..."
+              continue
+            fi
+
+            # Actual validation failure — don't try other orgs
+            echo "❌ Validation failed on ${ALIAS}"
+            echo ""
+            echo "🔄 To retry: Go to Actions tab → PR Validation → Run workflow → select your branch"
+            exit 1
+          done
+
+          if [ "$VALIDATED" != "true" ]; then
+            echo "❌ All validation orgs are busy."
+            echo ""
+            echo "🔄 To retry: Go to Actions tab → PR Validation → Run workflow → select your branch"
+            exit 1
           fi

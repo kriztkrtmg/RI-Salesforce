@@ -68,6 +68,10 @@
                 <field>VRNA__Sub_Producer__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Support_Type__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Customer_Service_Representative__c</field>
             </layoutItems>

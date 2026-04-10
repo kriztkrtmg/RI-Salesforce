@@ -202,40 +202,10 @@
 											<div class="modal-supporting-section">
 												<h4 class="modal-section-heading">HOME DETAILS</h4>
 												<div class="modal-supporting-grid">
-													<template if:true={panel.homeDetails.property_type}>
-														<div class="modal-supporting-item">
-															<span class="modal-supporting-label">Property Type</span>
-															<span class="modal-supporting-value">{panel.homeDetails.property_type}</span>
-														</div>
-													</template>
-													<template if:true={panel.homeDetails.year_built}>
-														<div class="modal-supporting-item">
-															<span class="modal-supporting-label">Year Built</span>
-															<span class="modal-supporting-value">{panel.homeDetails.year_built}</span>
-														</div>
-													</template>
-													<template if:true={panel.homeDetails.square_footage}>
-														<div class="modal-supporting-item">
-															<span class="modal-supporting-label">Square Footage</span>
-															<span class="modal-supporting-value">{panel.homeDetails.square_footage}</span>
-														</div>
-													</template>
-													<template if:true={panel.homeDetails.roof_type}>
-														<div class="modal-supporting-item">
-															<span class="modal-supporting-label">Roof Type</span>
-															<span class="modal-supporting-value">{panel.homeDetails.roof_type}</span>
-														</div>
-													</template>
-													<template if:true={panel.homeDetails.estimated_value}>
-														<div class="modal-supporting-item">
-															<span class="modal-supporting-label">Est. Value</span>
-															<span class="modal-supporting-value">{panel.homeDetails.estimated_value}</span>
-														</div>
-													</template>
-													<template if:true={panel.homeDetails.flood_zone}>
-														<div class="modal-supporting-item">
-															<span class="modal-supporting-label">Flood Zone</span>
-															<span class="modal-supporting-value">{panel.homeDetails.flood_zone}</span>
+													<template for:each={panel.homeDetailRows} for:item="row">
+														<div key={row.key} class="modal-supporting-item">
+															<span class="modal-supporting-label">{row.label}</span>
+															<span class="modal-supporting-value">{row.value}</span>
 														</div>
 													</template>
 												</div>
@@ -611,58 +581,10 @@
 							<div class="modal-supporting-section">
 								<h4 class="modal-section-heading">HOME DETAILS</h4>
 								<div class="modal-supporting-grid">
-									<template if:true={modalHomeDetails.property_type}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Property Type</span>
-											<span class="modal-supporting-value">{modalHomeDetails.property_type}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.year_built}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Year Built</span>
-											<span class="modal-supporting-value">{modalHomeDetails.year_built}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.square_footage}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Square Footage</span>
-											<span class="modal-supporting-value">{modalHomeDetails.square_footage}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.roof_type}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Roof Type</span>
-											<span class="modal-supporting-value">{modalHomeDetails.roof_type}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.construction_type}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Construction</span>
-											<span class="modal-supporting-value">{modalHomeDetails.construction_type}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.estimated_value}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Est. Value</span>
-											<span class="modal-supporting-value">{modalHomeDetails.estimated_value}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.flood_zone}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Flood Zone</span>
-											<span class="modal-supporting-value">{modalHomeDetails.flood_zone}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.pool}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Pool</span>
-											<span class="modal-supporting-value">{modalHomeDetails.pool}</span>
-										</div>
-									</template>
-									<template if:true={modalHomeDetails.stories}>
-										<div class="modal-supporting-item">
-											<span class="modal-supporting-label">Stories</span>
-											<span class="modal-supporting-value">{modalHomeDetails.stories}</span>
+									<template for:each={modalHomeDetailRows} for:item="row">
+										<div key={row.key} class="modal-supporting-item">
+											<span class="modal-supporting-label">{row.label}</span>
+											<span class="modal-supporting-value">{row.value}</span>
 										</div>
 									</template>
 								</div>

@@ -45,6 +45,13 @@ jobs:
   deploy-qa:
     name: Deploy to QA
     runs-on: ubuntu-latest
+    environment: >-
+      ${{
+        (contains(inputs.target || '', 'qastagea') || startsWith(github.ref_name, 'release/qa-amardeep/')) && 'QA-Stage-A' ||
+        (contains(inputs.target || '', 'qastageb') || startsWith(github.ref_name, 'release/qa-bijaya/')) && 'QA-Stage-B' ||
+        (contains(inputs.target || '', 'qastaged') || startsWith(github.ref_name, 'release/qa-dipika/')) && 'QA-Stage-D' ||
+        (contains(inputs.target || '', 'qastagem') || startsWith(github.ref_name, 'release/qa-monika/')) && 'QA-Stage-M'
+      }}
     container:
       image: salesforce/cli:latest-full
     defaults:
@@ -62,11 +69,11 @@ jobs:
       USERNAME_QA_STAGE_M: ${{ vars.USERNAME_QA_STAGE_M }}
       DEPLOY_ALL_FILES_QA: ${{ vars.DEPLOY_ALL_FILES_QA }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      # ── Resolve QA stage ──
+      # ── Resolve QA stage ── (must run before notify so we know the target)
       - name: Resolve QA stage
         id: qa
         run: |
@@ -129,6 +136,17 @@ jobs:
             echo "Resolved from branch: $BRANCH"
           fi
 
+      # ── Notify Teams: Started ──
+      - name: Notify Teams — Deployment Started
+        if: vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: started
+          environment: "QA — ${{ steps.qa.outputs.alias }}"
+          workflow-name: ${{ github.workflow }}
+
       # ── Check for code difference ──
       - name: Generate diffs
         run: |
@@ -181,3 +199,14 @@ jobs:
 
           echo "✅ Skipping tests for QA deployment."
           sf project deploy start --target-org "$ORG_ALIAS" --ignore-conflicts ${DEPLOY[@]} -w 180
+
+      # ── Notify Teams: Result ──
+      - name: Notify Teams — Deployment Result
+        if: always() && vars.TEAMS_NOTIFICATIONS_ENABLED == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/teams-notify
+        with:
+          webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          status: ${{ job.status }}
+          environment: "QA — ${{ steps.qa.outputs.alias }}"
+          workflow-name: ${{ github.workflow }}

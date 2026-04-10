@@ -97,25 +97,40 @@
     padding: 0 2rem;
 }
 
-.footer-btn-group {
+.footer-nav-left,
+.footer-nav-right {
     display: flex;
-    gap: 1rem;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.footer-nav-icon {
+    flex-shrink: 0;
+}
+
+.footer-btn.footer-btn-outline .footer-nav-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
 }
 
 .footer-btn {
-    padding: 0 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    padding: 0 1.25rem;
     height: 40px;
-    min-width: 280px;
+    min-width: auto;
     font-size: 0.875rem;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
     font-family: 'Archivo', 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Save and Exit - Filled neutral */
+/* Modal / secondary actions – filled neutral (e.g. delete confirm Cancel) */
 button.footer-btn.footer-btn-secondary {
     background-color: #e6e9f0;
     color: #232a40;
@@ -126,31 +141,36 @@ button.footer-btn.footer-btn-secondary:hover {
     background-color: #d8dce5;
 }
 
-/* Back - Filled neutral */
+/* Back, Save and Exit – outlined pill */
 button.footer-btn.footer-btn-outline {
-    background-color: #e6e9f0;
+    background-color: #ffffff;
     color: #232a40;
-    border: none;
-    min-width: 150px;
+    border: 1px solid #232a40;
 }
 
 button.footer-btn.footer-btn-outline:hover {
-    background-color: #d8dce5;
+    background-color: #f5f7fc;
 }
 
-/* Continue - Dark navy filled */
+.footer-nav-left .footer-btn.footer-btn-outline {
+    min-width: 7rem;
+}
+
+/* Primary CTA – dark navy filled */
 button.footer-btn.footer-btn-primary {
     background-color: #232a40;
     color: #ffffff;
-    border: none;
+    border: 1px solid #232a40;
 }
 
 button.footer-btn.footer-btn-primary:hover:not(:disabled) {
     background-color: #1a1f30;
+    border-color: #1a1f30;
 }
 
 button.footer-btn.footer-btn-primary:disabled {
     background-color: #c9c9c9;
+    border-color: #c9c9c9;
     color: #ffffff;
     cursor: not-allowed;
     opacity: 0.7;
@@ -239,7 +259,7 @@ button.footer-btn.footer-btn-primary:disabled {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.25rem 0rem;
+    padding: 0.75rem 0;
     gap: 0.75rem;
 }
 
@@ -322,14 +342,18 @@ button.footer-btn.footer-btn-primary:disabled {
 }
 
 .quoting-button {
-    width: 229px;
-    height: 32px;
-    padding: 0 1.25rem;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 32px;
+    padding: 0.375rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 600;
     color: #232a40;
     background-color: #f5f7fc;
-    border: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    box-sizing: border-box;
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
@@ -758,31 +782,34 @@ button.footer-btn.footer-btn-delete:hover {
     }
 
     .footer-inner {
-        flex-direction: column-reverse;
+        flex-direction: column;
+        align-items: stretch;
         gap: 0.75rem;
         padding: 0 1rem;
     }
 
-    .footer-btn-group {
+    .footer-nav-left,
+    .footer-nav-right {
         width: 100%;
-        justify-content: stretch;
+        justify-content: center;
+        flex-wrap: wrap;
     }
 
-    .footer-btn-group .footer-btn {
+    .footer-nav-right .footer-btn {
         flex: 1;
+        min-width: 0;
     }
 
     .footer-btn {
         font-size: 0.8125rem;
     }
 
-    button.footer-btn.footer-btn-secondary {
+    .footer-nav-left .footer-btn.footer-btn-outline {
         width: 100%;
     }
 
     button.footer-btn.footer-btn-primary {
         min-width: auto;
-        flex: 1;
     }
 }
 
@@ -817,7 +844,7 @@ button.footer-btn.footer-btn-delete:hover {
         height: 24px;
     }
 
-    .footer-btn-group {
+    .footer-nav-right {
         gap: 0.5rem;
     }
 }

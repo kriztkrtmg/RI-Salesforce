@@ -25,6 +25,7 @@ import {
     validateConditionalFields,
     validateFileFormat,
     formatPhone,
+    getPhoneCursorPosition,
     formatFein,
     transformDuplicateAccount,
     scrollToFirstError,
@@ -32,6 +33,7 @@ import {
     extractAuraError,
     getInputClass,
     parseDocument,
+    normalizeCountry,
 } from 'c/ri_quickCreateUtils';
 
 export default class Ri_commercialAccountForm extends LightningElement {
@@ -71,6 +73,11 @@ export default class Ri_commercialAccountForm extends LightningElement {
         state: '',
         zipCode: '',
         country: '',
+        riskStreetAddress: '',
+        riskCity: '',
+        riskState: '',
+        riskZipCode: '',
+        riskCountry: '',
         firstName: '',
         lastName: '',
         email: '',
@@ -79,7 +86,13 @@ export default class Ri_commercialAccountForm extends LightningElement {
 
     @track errors = {};
     @track isProcessing = false;
+    @track riskAddressSameAsBilling = true;
+
+    get showRiskAddress() {
+        return !this.riskAddressSameAsBilling;
+    }
     @track hasAttemptedSave = false;
+    @track prefilledFields = new Set();
     @track isDragOver = false;
     @track isParsing = false;
     @track parsingError = null;
@@ -180,10 +193,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
         return !this.isParsing;
     }
 
-    get todayDate() {
-        return new Date().toISOString().split('T')[0];
-    }
-
     get dropzoneClass() {
         return this.isDragOver
             ? 'upload-dropzone drag-over'
@@ -204,28 +213,15 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     get businessNameInputClass() {
-        return getInputClass(
-            this.hasAttemptedSave,
-            this.errors,
-            'businessName'
-        );
+        return getInputClass(this.hasAttemptedSave, this.errors, 'businessName', 'form-input', this.prefilledFields.has('businessName'));
     }
 
     get dateBusinessStartedInputClass() {
-        return getInputClass(
-            this.hasAttemptedSave,
-            this.errors,
-            'dateBusinessStarted',
-            'form-input with-icon'
-        );
+        return this.prefilledFields.has('dateBusinessStarted') ? 'prefilled' : '';
     }
 
     get businessPhoneInputClass() {
-        return getInputClass(
-            this.hasAttemptedSave,
-            this.errors,
-            'businessPhone'
-        );
+        return getInputClass(this.hasAttemptedSave, this.errors, 'businessPhone', 'form-input', this.prefilledFields.has('businessPhone'));
     }
 
     get naicsInitialValue() {
@@ -241,15 +237,27 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     get feinInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'fein');
+        return getInputClass(this.hasAttemptedSave, this.errors, 'fein', 'form-input', this.prefilledFields.has('fein'));
+    }
+
+    get firstNameInputClass() {
+        return getInputClass(this.hasAttemptedSave, this.errors, 'firstName', 'form-input', this.prefilledFields.has('firstName'));
+    }
+
+    get lastNameInputClass() {
+        return getInputClass(this.hasAttemptedSave, this.errors, 'lastName', 'form-input', this.prefilledFields.has('lastName'));
     }
 
     get emailInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'email');
+        return getInputClass(this.hasAttemptedSave, this.errors, 'email', 'form-input', this.prefilledFields.has('email'));
     }
 
     get phoneInputClass() {
-        return getInputClass(this.hasAttemptedSave, this.errors, 'phone');
+        return getInputClass(this.hasAttemptedSave, this.errors, 'phone', 'form-input', this.prefilledFields.has('phone'));
+    }
+
+    get addressPrefilledClass() {
+        return this.prefilledFields.has('address') ? 'prefilled' : '';
     }
 
     // =========================================================================
@@ -335,39 +343,50 @@ export default class Ri_commercialAccountForm extends LightningElement {
 
     handlePreFillData(data) {
         if (data) {
+            this.prefilledFields = new Set();
             if (data.businessName) {
                 this.formData.businessName = data.businessName;
+                this.prefilledFields.add('businessName');
             }
             if (data.dateBusinessStarted) {
                 this.formData.dateBusinessStarted = data.dateBusinessStarted;
+                this.prefilledFields.add('dateBusinessStarted');
             }
             if (data.firstName) {
                 this.formData.firstName = data.firstName;
+                this.prefilledFields.add('firstName');
             }
             if (data.lastName) {
                 this.formData.lastName = data.lastName;
+                this.prefilledFields.add('lastName');
             }
             if (data.email) {
                 this.formData.email = data.email;
+                this.prefilledFields.add('email');
             }
             if (data.phone) {
                 this.formData.phone = data.phone;
+                this.prefilledFields.add('phone');
             }
             if (data.businessPhone) {
                 this.formData.businessPhone = data.businessPhone;
+                this.prefilledFields.add('businessPhone');
             }
             if (data.naicsCode) {
                 this.formData.naicsCode = data.naicsCode;
+                this.prefilledFields.add('naicsCode');
             }
             if (data.fein) {
                 this.formData.fein = data.fein;
+                this.prefilledFields.add('fein');
             }
             if (data.address) {
                 this.formData.streetAddress = data.address.street || '';
                 this.formData.city = data.address.city || '';
                 this.formData.state = data.address.state || '';
                 this.formData.zipCode = data.address.zipCode || '';
-                this.formData.country = data.address.country || '';
+                this.formData.country = normalizeCountry(data.address.country);
+                if (data.address.street) this.prefilledFields.add('address');
             }
             this.formData = { ...this.formData };
         }
@@ -381,24 +400,46 @@ export default class Ri_commercialAccountForm extends LightningElement {
         const field = event.target.dataset.field;
         const value = event.target.value;
         this.formData = { ...this.formData, [field]: value };
+        this.prefilledFields.delete(field);
         if (this.errors[field]) {
             this.errors = { ...this.errors, [field]: '' };
         }
     }
 
+    handleDateBusinessStartedChange(event) {
+        const value = event.detail.value || '';
+        this.formData = { ...this.formData, dateBusinessStarted: value };
+        this.prefilledFields.delete('dateBusinessStarted');
+        if (this.errors.dateBusinessStarted) {
+            this.errors = { ...this.errors, dateBusinessStarted: '' };
+        }
+    }
+
     handlePhoneInput(event) {
-        const formatted = formatPhone(event.target.value);
-        event.target.value = formatted;
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatPhone(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
         this.formData = { ...this.formData, phone: formatted };
+        this.prefilledFields.delete('phone');
         if (this.errors.phone) {
             this.errors = { ...this.errors, phone: '' };
         }
     }
 
     handleBusinessPhoneInput(event) {
-        const formatted = formatPhone(event.target.value);
-        event.target.value = formatted;
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatPhone(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
         this.formData = { ...this.formData, businessPhone: formatted };
+        this.prefilledFields.delete('businessPhone');
         if (this.errors.businessPhone) {
             this.errors = { ...this.errors, businessPhone: '' };
         }
@@ -468,8 +509,15 @@ export default class Ri_commercialAccountForm extends LightningElement {
     }
 
     handleFEINChange(event) {
-        const value = formatFein(event.target.value);
-        this.formData = { ...this.formData, fein: value };
+        const input = event.target;
+        const cursorPos = input.selectionStart;
+        const prevValue = input.value;
+        const formatted = formatFein(prevValue);
+        input.value = formatted;
+        const newPos = getPhoneCursorPosition(prevValue, formatted, cursorPos);
+        input.setSelectionRange(newPos, newPos);
+        this.formData = { ...this.formData, fein: formatted };
+        this.prefilledFields.delete('fein');
         if (this.errors.fein) {
             this.errors = { ...this.errors, fein: '' };
         }
@@ -510,11 +558,33 @@ export default class Ri_commercialAccountForm extends LightningElement {
             zipCode: postalCode || '',
             country: country || '',
         };
-        const newErrors = { ...this.errors };
-        ['streetAddress', 'city', 'state', 'zipCode', 'country'].forEach(
-            (f) => delete newErrors[f]
-        );
-        this.errors = newErrors;
+        this.prefilledFields.delete('address');
+    }
+
+    handleRiskAddressToggle(event) {
+        this.riskAddressSameAsBilling = event.target.checked;
+        if (this.riskAddressSameAsBilling) {
+            this.formData = {
+                ...this.formData,
+                riskStreetAddress: '',
+                riskCity: '',
+                riskState: '',
+                riskZipCode: '',
+                riskCountry: '',
+            };
+        }
+    }
+
+    handleRiskAddressChange(event) {
+        const { street, city, province, country, postalCode } = event.detail;
+        this.formData = {
+            ...this.formData,
+            riskStreetAddress: street || '',
+            riskCity: city || '',
+            riskState: province || '',
+            riskZipCode: postalCode || '',
+            riskCountry: country || '',
+        };
     }
 
     // =========================================================================
@@ -613,14 +683,6 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // DUPLICATE MODAL HANDLERS
     // =========================================================================
 
-    handleConfirmCreateDespiteDuplicates() {
-        this.showDuplicateWarning = false;
-        this.duplicateAccounts = [];
-        this._skipDuplicateCheck = true;
-        this._allowDuplicates = true;
-        this.handleAddAccount();
-    }
-
     handleDuplicateModalClose() {
         this.showDuplicateWarning = false;
         this.duplicateAccounts = [];
@@ -657,7 +719,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
         this.errors = {};
         let isValid = true;
 
-        const requiredResult = validateRequired(this.formData, [
+        const requiredFields = [
             { field: 'leadSource', message: 'Please select a lead source' },
             { field: 'businessName', message: 'Business name is required' },
             {
@@ -669,17 +731,12 @@ export default class Ri_commercialAccountForm extends LightningElement {
                 message: 'Business phone number is required',
             },
             { field: 'naicsCode', message: 'Please select a NAICS code' },
-            { field: 'fein', message: 'FEIN is required' },
-            { field: 'streetAddress', message: 'Street address is required' },
-            { field: 'city', message: 'City is required' },
-            { field: 'state', message: 'State/province is required' },
-            { field: 'zipCode', message: 'ZIP code is required' },
-            { field: 'country', message: 'Country is required' },
             { field: 'email', message: 'Email address is required' },
             { field: 'phone', message: 'Phone number is required' },
             { field: 'firstName', message: 'First name is required' },
             { field: 'lastName', message: 'Last name is required' },
-        ]);
+        ];
+        const requiredResult = validateRequired(this.formData, requiredFields);
         if (!requiredResult.isValid) {
             Object.assign(this.errors, requiredResult.errors);
             isValid = false;
@@ -730,25 +787,15 @@ export default class Ri_commercialAccountForm extends LightningElement {
             isValid = false;
         }
 
-        // Date validation
-        if (this.formData.dateBusinessStarted) {
-            const selectedDate = new Date(this.formData.dateBusinessStarted);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selectedDate > today) {
-                this.errors.dateBusinessStarted =
-                    'Date cannot be in the future';
-                isValid = false;
-            }
-        }
-
         // Validate address via lightning-input-address
-        const addressCmp = this.template.querySelector(
+        const addressCmps = this.template.querySelectorAll(
             'lightning-input-address'
         );
-        if (addressCmp && !addressCmp.checkValidity()) {
-            addressCmp.reportValidity();
-        }
+        addressCmps.forEach((cmp) => {
+            if (!cmp.checkValidity()) {
+                cmp.reportValidity();
+            }
+        });
         return isValid;
     }
 
@@ -757,7 +804,7 @@ export default class Ri_commercialAccountForm extends LightningElement {
     // =========================================================================
 
     preparePayload() {
-        return {
+        const payload = {
             department: 'Commercial',
             allowDuplicates: this._allowDuplicates || false,
             accountDetails: {
@@ -776,12 +823,23 @@ export default class Ri_commercialAccountForm extends LightningElement {
                     postalCode: this.formData.zipCode,
                     country: this.formData.country,
                 },
+                riskAddressSameAsBilling: this.riskAddressSameAsBilling,
                 firstName: this.formData.firstName,
                 lastName: this.formData.lastName,
                 email: this.formData.email,
                 phone: this.formData.phone,
             },
         };
+        if (!this.riskAddressSameAsBilling) {
+            payload.accountDetails.riskAddress = {
+                street: this.formData.riskStreetAddress,
+                city: this.formData.riskCity,
+                state: this.formData.riskState,
+                postalCode: this.formData.riskZipCode,
+                country: this.formData.riskCountry,
+            };
+        }
+        return payload;
     }
 
     // =========================================================================
@@ -828,6 +886,11 @@ export default class Ri_commercialAccountForm extends LightningElement {
             state: '',
             zipCode: '',
             country: '',
+            riskStreetAddress: '',
+            riskCity: '',
+            riskState: '',
+            riskZipCode: '',
+            riskCountry: '',
             firstName: '',
             lastName: '',
             email: '',
@@ -835,10 +898,12 @@ export default class Ri_commercialAccountForm extends LightningElement {
         };
         this.errors = {};
         this.hasAttemptedSave = false;
+        this.prefilledFields = new Set();
         this.duplicateAccounts = [];
         this.showDuplicateWarning = false;
         this._skipDuplicateCheck = false;
         this._allowDuplicates = false;
+        this.riskAddressSameAsBilling = true;
     }
 
     showFileError(message) {

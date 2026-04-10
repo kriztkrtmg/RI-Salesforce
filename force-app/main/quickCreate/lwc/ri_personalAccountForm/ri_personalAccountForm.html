@@ -2,7 +2,7 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-10-2026
+  @last modified on  : 04-06-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -242,12 +242,13 @@
             </div>
         </section>
 
-        <!-- Mailing Address Section -->
+        <!-- Billing Address Section -->
         <section class="form-section">
-            <h2 class="section-header">Mailing Address</h2>
             <div class="address-container" data-error-anchor="address">
+                <span class="address-title"><span class="required-asterisk">*</span> Billing Address</span>
                 <lightning-input-address
-                    address-label="Address"
+                    class={addressPrefilledClass}
+                    address-label=""
                     street-label="Street"
                     city-label="City"
                     province-label="State/Province"
@@ -260,11 +261,49 @@
                     postal-code={formData.zipCode}
                     onchange={handleAddressChange}
                     show-address-lookup
+                    address-lookup-label="Search for an address..."
                     required
                     message-when-value-missing="Address is required"
                 ></lightning-input-address>
             </div>
+            <div class="checkbox-row">
+                <label class="checkbox-label">
+                    <input
+                        type="checkbox"
+                        checked={riskAddressSameAsBilling}
+                        onchange={handleRiskAddressToggle}
+                    />
+                    <span class="checkbox-text">Risk Address same as Billing Address</span>
+                </label>
+            </div>
         </section>
+
+        <!-- Risk Address Section (when different from billing) -->
+        <template lwc:if={showRiskAddress}>
+            <section class="form-section">
+                <div class="address-container" data-error-anchor="riskAddress">
+                    <span class="address-title"><span class="required-asterisk">*</span> Risk Address</span>
+                    <lightning-input-address
+                        address-label=""
+                        street-label="Street"
+                        city-label="City"
+                        province-label="State/Province"
+                        country-label="Country"
+                        postal-code-label="ZIP Code"
+                        street={formData.riskStreetAddress}
+                        city={formData.riskCity}
+                        province={formData.riskState}
+                        country={formData.riskCountry}
+                        postal-code={formData.riskZipCode}
+                        onchange={handleRiskAddressChange}
+                        show-address-lookup
+                        address-lookup-label="Search for an address..."
+                        required
+                        message-when-value-missing="Risk address is required"
+                    ></lightning-input-address>
+                </div>
+            </section>
+        </template>
 
         <!-- Contact Information Section -->
         <section class="form-section">
@@ -279,7 +318,7 @@
                     </label>
                     <input
                         type="text"
-                        class="form-input"
+                        class={firstNameInputClass}
                         data-field="firstName"
                         placeholder="Enter first name..."
                         value={formData.firstName}
@@ -298,7 +337,7 @@
                     </label>
                     <input
                         type="text"
-                        class="form-input"
+                        class={lastNameInputClass}
                         data-field="lastName"
                         placeholder="Enter last name..."
                         value={formData.lastName}

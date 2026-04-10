@@ -5,6 +5,7 @@
             policies={proposalPolicyIds}
             onback={handleProposalBack}
             onsaveandexit={handleChildSaveAndExit}
+            onproposalcomplete={handleProposalComplete}
         ></c-ri_quick-create-proposal>
     </template>
 
@@ -34,15 +35,24 @@
             <!-- Header with layered checkmark rings -->
             <template lwc:if={showTitle}>
                 <div class="header-section">
-                    <div class="checkmark-rings">
-                        <div class="ring ring--glow"></div>
-                        <div class="ring ring--mid"></div>
-                        <div class="ring ring--inner"></div>
-                        <div class="ring ring--icon">
-                            <lightning-icon icon-name="utility:check" size="small" class="check-icon"></lightning-icon>
-                        </div>
+                    <div class="header-icon">
+                        <svg
+                            class="header-icon-svg"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="52"
+                            height="52"
+                            viewBox="0 0 52 52"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <rect width="52" height="52" rx="26" fill="#5867E8"></rect>
+                            <path
+                                d="M38.9601 35.12H13.0401C12.2601 35.12 11.6001 35.72 11.6001 36.56C11.6001 37.34 12.2001 38 13.0401 38H38.9601C39.7401 38 40.4001 37.4 40.4001 36.56C40.4001 35.72 39.8001 35.12 38.9601 35.12ZM13.5201 32.24H29.8401V30.32C29.8401 29.78 30.2601 29.36 30.8001 29.36H35.6001C36.1401 29.36 36.5601 29.78 36.5601 30.32V32.24H38.4801C39.0201 32.24 39.4401 31.82 39.4401 31.28V14.96C39.4401 14.42 39.0201 14 38.4801 14H13.5201C12.9801 14 12.5601 14.42 12.5601 14.96V31.28C12.5601 31.82 12.9801 32.24 13.5201 32.24ZM17.8401 19.76C17.8401 19.22 18.2601 18.8 18.8001 18.8H32.7201C33.2601 18.8 33.6801 19.22 33.6801 19.76V20.72C33.6801 21.26 33.2601 21.68 32.7201 21.68H18.8001C18.2601 21.68 17.8401 21.26 17.8401 20.72V19.76ZM17.8401 25.52C17.8401 24.98 18.2601 24.56 18.8001 24.56H27.9201C28.4601 24.56 28.8801 24.98 28.8801 25.52V26.48C28.8801 27.02 28.4601 27.44 27.9201 27.44H18.8001C18.2601 27.44 17.8401 27.02 17.8401 26.48V25.52Z"
+                                fill="white"
+                            ></path>
+                        </svg>
                     </div>
-                    <h1 class="header-title">Your opportunities has been saved!</h1>
+                    <h1 class="header-title">What action would you like to take next?</h1>
                     <p class="header-subtitle">Take the next best action for you</p>
                 </div>
             </template>
@@ -70,7 +80,7 @@
                         </div>
                         <div class="section-info">
                             <span class="section-title">Start Quoting</span>
-                            <span class="section-description">Generate quotes using salesforce rater</span>
+                            <span class="section-description">Generate quotes from multiple carriers using our rater engine</span>
                         </div>
                         <lightning-icon
                             icon-name={quotingToggleIcon}
@@ -128,7 +138,8 @@
                                     onclick={handleStartQuoting}
                                     disabled={isStartQuotingDisabled}
                                 >
-                                    Start Quoting
+                                    <span>Start Quoting</span>
+                                    <span class="action-btn-arrow" aria-hidden="true">→</span>
                                 </button>
                             </div>
                         </div>
@@ -147,7 +158,7 @@
                         </div>
                         <div class="section-info">
                             <span class="section-title">Create Proposal</span>
-                            <span class="section-description">Upload quotes and send to the insured</span>
+                            <span class="section-description">Add quotes and create a proposal for multiple policies</span>
                         </div>
                         <lightning-icon
                             icon-name={proposalToggleIcon}
@@ -204,7 +215,8 @@
                                     onclick={handleCreateProposal}
                                     disabled={isCreateProposalDisabled}
                                 >
-                                    Create Proposal
+                                    <span>Create Proposal</span>
+                                    <span class="action-btn-arrow" aria-hidden="true">→</span>
                                 </button>
                             </div>
                         </div>
@@ -281,7 +293,8 @@
                                     onclick={handleGotoSubmission}
                                     disabled={isGotoSubmissionDisabled}
                                 >
-                                    Go to Submission
+                                    <span>Go to Submission</span>
+                                    <span class="action-btn-arrow" aria-hidden="true">→</span>
                                 </button>
                             </div>
                         </div>

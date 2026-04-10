@@ -182,10 +182,23 @@ public class RI_PolicyPipelineExtractorDto {
     public List<CSRFilter> csrFilter { get; set; }
 
     /**
+     * @description List of selected sub-producer filters for filtering
+     */
+    @AuraEnabled
+    public List<SubProducerFilter> subProducerFilter { get; set; }
+
+    /**
      * @description List of selected lines of business for filtering
      */
     @AuraEnabled
     public List<String> lobFilter { get; set; }
+
+    /**
+     * @description Support Type filter values ('Quote Assist', 'Referral Handoff')
+     * filters by Support_Type__c
+     */
+    @AuraEnabled
+    public List<String> supportTypeFilter { get; set; }
 
     /**
      * @description Due bucket filter values ('Due Today', 'Overdue', 'Future Due')
@@ -309,6 +322,23 @@ public class RI_PolicyPipelineExtractorDto {
     }
 
     /**
+     * @description Inner class to represent sub-producer filter data
+     */
+    public class SubProducerFilter {
+        /**
+         * @description The Salesforce ID of the sub-producer Account
+         */
+        @AuraEnabled
+        public String id { get; set; }
+
+        /**
+         * @description The name of the sub-producer Account
+         */
+        @AuraEnabled
+        public String name { get; set; }
+    }
+
+    /**
      * @description Inner class to represent referral partner filter data
      */
     public class ReferralPartnerFilter {
@@ -337,6 +367,7 @@ public class RI_PolicyPipelineExtractorDto {
         this.branchFilter = new List<BranchFilter>();
         this.departmentFilter = new List<DepartmentFilter>();
         this.csrFilter = new List<CSRFilter>();
+        this.subProducerFilter = new List<SubProducerFilter>();
         this.lobFilter = new List<String>();
     }
 }

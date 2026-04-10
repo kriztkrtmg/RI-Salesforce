@@ -59,9 +59,17 @@ public with sharing class RI_QuickCreatePayload {
         @AuraEnabled
         public String newPartnerName { get; set; }
 
-        /** @description Address details */
+        /** @description Billing address details */
         @AuraEnabled
         public AddressDetails address { get; set; }
+
+        /** @description Risk/physical address details (when different from billing) */
+        @AuraEnabled
+        public AddressDetails riskAddress { get; set; }
+
+        /** @description Whether risk address is same as billing address */
+        @AuraEnabled
+        public Boolean riskAddressSameAsBilling { get; set; }
 
         /** @description Business/company name */
         @AuraEnabled
