@@ -4,7 +4,7 @@
  * @group             :
  * @last modified on  : 03-04-2026
  * @last modified by  : Ranjan Koirala
-**/
+ **/
 import { LightningElement, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
@@ -27,20 +27,25 @@ const DEFAULT_FILTERS = {
     offsetSize: null,
     searchTerm: '',
     quickFilters: {
-        Tag: ["Not Started", "In Progress"]
+        Tag: ['Not Started', 'In Progress'],
     },
     sortBy: 'Cancellation_Notice_Received_Date__c',
-    sortDirection: 'ASC'
+    sortDirection: 'ASC',
 };
 
-export default class CancellationPipelineLandingPage extends NavigationMixin(LightningElement) {
+export default class CancellationPipelineLandingPage extends NavigationMixin(
+    LightningElement
+) {
     // Create cache utilities for this pipeline
-    cacheUtils = createCacheUtils({
-        saveUserFilters,
-        loadUserFilters,
-        clearUserFilters,
-        getCacheStats
-    }, 'CancellationPipeline');
+    cacheUtils = createCacheUtils(
+        {
+            saveUserFilters,
+            loadUserFilters,
+            clearUserFilters,
+            getCacheStats,
+        },
+        'CancellationPipeline'
+    );
 
     policies = [];
     error;
@@ -66,13 +71,21 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
                 const rtDevName = rt.developerName || '';
 
                 // Match PL record types (starts with "PL" or contains "Personal")
-                if (rtName.startsWith('PL') || rtDevName.startsWith('PL') ||
-                    rtName.includes('Personal') || rtDevName.includes('Personal')) {
+                if (
+                    rtName.startsWith('PL') ||
+                    rtDevName.startsWith('PL') ||
+                    rtName.includes('Personal') ||
+                    rtDevName.includes('Personal')
+                ) {
                     this.changeRequestRecordTypeIds.pl = rt.recordTypeId;
                 }
                 // Match CL record types (starts with "CL" or contains "Commercial")
-                else if (rtName.startsWith('CL') || rtDevName.startsWith('CL') ||
-                         rtName.includes('Commercial') || rtDevName.includes('Commercial')) {
+                else if (
+                    rtName.startsWith('CL') ||
+                    rtDevName.startsWith('CL') ||
+                    rtName.includes('Commercial') ||
+                    rtDevName.includes('Commercial')
+                ) {
                     this.changeRequestRecordTypeIds.cl = rt.recordTypeId;
                 }
             }
@@ -87,7 +100,9 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
     }
 
     get mainContentClass() {
-        return this.isSidebarVisible ? 'main-content' : 'main-content main-content-full';
+        return this.isSidebarVisible
+            ? 'main-content'
+            : 'main-content main-content-full';
     }
 
     get hasActiveFilters() {
@@ -110,13 +125,21 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         const filters = this.filters;
 
         // Check searchTerm
-        if (filters.searchTerm && typeof filters.searchTerm === 'string' && filters.searchTerm.trim() !== '') {
+        if (
+            filters.searchTerm &&
+            typeof filters.searchTerm === 'string' &&
+            filters.searchTerm.trim() !== ''
+        ) {
             return true;
         }
 
         // Check quickFilters - must have at least one key with non-empty array
         // Compare against default quickFilters to exclude default Tag values
-        if (filters.quickFilters && typeof filters.quickFilters === 'object' && !Array.isArray(filters.quickFilters)) {
+        if (
+            filters.quickFilters &&
+            typeof filters.quickFilters === 'object' &&
+            !Array.isArray(filters.quickFilters)
+        ) {
             const defaultQuickFilters = DEFAULT_FILTERS.quickFilters || {};
             const quickFilterEntries = Object.entries(filters.quickFilters);
 
@@ -125,7 +148,10 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
                     if (Array.isArray(value) && value.length > 0) {
                         // Check if this filter differs from default
                         const defaultValue = defaultQuickFilters[key];
-                        if (!defaultValue || !this.arraysEqual(value, defaultValue)) {
+                        if (
+                            !defaultValue ||
+                            !this.arraysEqual(value, defaultValue)
+                        ) {
                             return true;
                         }
                     }
@@ -141,7 +167,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             'csrFilter',
             'lobFilter',
             'branchFilter',
-            'departmentFilter'
+            'departmentFilter',
         ];
 
         for (const filterKey of arrayFilters) {
@@ -157,34 +183,66 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         }
 
         // Check cancellation date filters - only return true if non-empty
-        if (filters.cancellationDateFromFilter && typeof filters.cancellationDateFromFilter === 'string' && filters.cancellationDateFromFilter.trim() !== '') {
+        if (
+            filters.cancellationDateFromFilter &&
+            typeof filters.cancellationDateFromFilter === 'string' &&
+            filters.cancellationDateFromFilter.trim() !== ''
+        ) {
             return true;
         }
-        if (filters.cancellationDateToFilter && typeof filters.cancellationDateToFilter === 'string' && filters.cancellationDateToFilter.trim() !== '') {
+        if (
+            filters.cancellationDateToFilter &&
+            typeof filters.cancellationDateToFilter === 'string' &&
+            filters.cancellationDateToFilter.trim() !== ''
+        ) {
             return true;
         }
 
         // Check notice received date filters
-        if (filters.noticeReceivedDateFromFilter && typeof filters.noticeReceivedDateFromFilter === 'string' && filters.noticeReceivedDateFromFilter.trim() !== '') {
+        if (
+            filters.noticeReceivedDateFromFilter &&
+            typeof filters.noticeReceivedDateFromFilter === 'string' &&
+            filters.noticeReceivedDateFromFilter.trim() !== ''
+        ) {
             return true;
         }
-        if (filters.noticeReceivedDateToFilter && typeof filters.noticeReceivedDateToFilter === 'string' && filters.noticeReceivedDateToFilter.trim() !== '') {
+        if (
+            filters.noticeReceivedDateToFilter &&
+            typeof filters.noticeReceivedDateToFilter === 'string' &&
+            filters.noticeReceivedDateToFilter.trim() !== ''
+        ) {
             return true;
         }
-        
+
         // Check effective date filters - only return true if non-empty
-        if (filters.effectiveDateFromFilter && typeof filters.effectiveDateFromFilter === 'string' && filters.effectiveDateFromFilter.trim() !== '') {
+        if (
+            filters.effectiveDateFromFilter &&
+            typeof filters.effectiveDateFromFilter === 'string' &&
+            filters.effectiveDateFromFilter.trim() !== ''
+        ) {
             return true;
         }
-        if (filters.effectiveDateToFilter && typeof filters.effectiveDateToFilter === 'string' && filters.effectiveDateToFilter.trim() !== '') {
+        if (
+            filters.effectiveDateToFilter &&
+            typeof filters.effectiveDateToFilter === 'string' &&
+            filters.effectiveDateToFilter.trim() !== ''
+        ) {
             return true;
         }
 
         // Check premium filters - only return true if non-empty
-        if (filters.initialPremiumMinimumFilter && typeof filters.initialPremiumMinimumFilter === 'string' && filters.initialPremiumMinimumFilter.trim() !== '') {
+        if (
+            filters.initialPremiumMinimumFilter &&
+            typeof filters.initialPremiumMinimumFilter === 'string' &&
+            filters.initialPremiumMinimumFilter.trim() !== ''
+        ) {
             return true;
         }
-        if (filters.initialPremiumMaximumFilter && typeof filters.initialPremiumMaximumFilter === 'string' && filters.initialPremiumMaximumFilter.trim() !== '') {
+        if (
+            filters.initialPremiumMaximumFilter &&
+            typeof filters.initialPremiumMaximumFilter === 'string' &&
+            filters.initialPremiumMaximumFilter.trim() !== ''
+        ) {
             return true;
         }
 
@@ -217,7 +275,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             await Promise.all([
                 this.fetchTotalCount(),
                 this.loadData(),
-                this.loadCounterData()
+                this.loadCounterData(),
             ]);
         } catch (err) {
             this.error = err;
@@ -236,7 +294,8 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             const userId = getCurrentUserId();
 
             // Load filters from different sources using cross-browser loading
-            const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
+            const crossBrowserFilters =
+                await this.cacheUtils.loadFiltersCrossBrowser(userId);
 
             // Remove sort params from cached filters so default sort always applies on page load
             if (crossBrowserFilters) {
@@ -245,8 +304,10 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             }
 
             // Merge filters with priority
-            this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
-
+            this.filters = this.cacheUtils.mergeFilters(
+                DEFAULT_FILTERS,
+                crossBrowserFilters
+            );
         } catch (error) {
             console.error('Error loading persisted filters:', error);
             // Fallback to default filters
@@ -257,13 +318,16 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
     async fetchTotalCount() {
         try {
             const countParams = this.buildApexParams(this.filters);
-            console.log('fetchTotalCount - params being sent to Apex:', JSON.stringify(countParams, null, 2));
+            console.log(
+                'fetchTotalCount - params being sent to Apex:',
+                JSON.stringify(countParams, null, 2)
+            );
 
             // Validate parameters before sending
             this.validateApexParams(countParams);
 
             const count = await getCancellationPipelineCount({
-                params: countParams
+                params: countParams,
             });
             this.totalRecords = count;
             console.log('fetchTotalCount - total records:', this.totalRecords);
@@ -289,13 +353,16 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         for (const [key, value] of Object.entries(quickFilters)) {
             if (value && Array.isArray(value)) {
                 // Ensure all array elements are strings
-                formattedQuickFilters[key] = value.map(item => String(item));
+                formattedQuickFilters[key] = value.map((item) => String(item));
             } else if (value) {
                 formattedQuickFilters[key] = [String(value)];
             } else {
                 formattedQuickFilters[key] = [];
             }
         }
+
+        // Remove Support Type from quickFilters (handled via supportTypeFilter on the DTO)
+        delete formattedQuickFilters['Support Type'];
 
         // If no quickFilters, ensure it's an empty object, not undefined
         if (Object.keys(formattedQuickFilters).length === 0) {
@@ -307,13 +374,16 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         if (Array.isArray(branchFilter) && branchFilter.length > 0) {
             if (typeof branchFilter[0] === 'string') {
                 // Convert string array to BranchFilter objects
-                branchFilter = branchFilter.map(branchValue => ({
+                branchFilter = branchFilter.map((branchValue) => ({
                     value: branchValue,
-                    label: branchValue
+                    label: branchValue,
                 }));
-            } else if (typeof branchFilter[0] === 'object' && branchFilter[0] !== null) {
+            } else if (
+                typeof branchFilter[0] === 'object' &&
+                branchFilter[0] !== null
+            ) {
                 // Ensure existing objects have correct structure
-                branchFilter = branchFilter.map(item => {
+                branchFilter = branchFilter.map((item) => {
                     if (item.value && item.label) {
                         return item; // Already correct structure
                     } else if (typeof item === 'string') {
@@ -330,13 +400,16 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         if (Array.isArray(departmentFilter) && departmentFilter.length > 0) {
             if (typeof departmentFilter[0] === 'string') {
                 // Convert string array to DepartmentFilter objects
-                departmentFilter = departmentFilter.map(deptValue => ({
+                departmentFilter = departmentFilter.map((deptValue) => ({
                     value: deptValue,
-                    label: deptValue
+                    label: deptValue,
                 }));
-            } else if (typeof departmentFilter[0] === 'object' && departmentFilter[0] !== null) {
+            } else if (
+                typeof departmentFilter[0] === 'object' &&
+                departmentFilter[0] !== null
+            ) {
                 // Ensure existing objects have correct structure
-                departmentFilter = departmentFilter.map(item => {
+                departmentFilter = departmentFilter.map((item) => {
                     if (item.value && item.label) {
                         return item; // Already correct structure
                     } else if (typeof item === 'string') {
@@ -349,8 +422,10 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         }
 
         const params = {
-            limitSize: additionalParams?.limitSize || filters?.limitSize || null,
-            offsetSize: additionalParams?.offsetSize || filters?.offsetSize || null,
+            limitSize:
+                additionalParams?.limitSize || filters?.limitSize || null,
+            offsetSize:
+                additionalParams?.offsetSize || filters?.offsetSize || null,
             searchTerm: filters?.searchTerm || '',
             quickFilters: formattedQuickFilters,
             expirationDateFromFilter: filters?.expirationDateFromFilter || '',
@@ -358,12 +433,15 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             // Add sorting parameters
             sortBy: filters?.sortBy || 'Cancellation_Notice_Received_Date__c',
             sortDirection: filters?.sortDirection || 'ASC',
-            cancellationDateFromFilter: filters?.cancellationDateFromFilter || '',
+            cancellationDateFromFilter:
+                filters?.cancellationDateFromFilter || '',
             cancellationDateToFilter: filters?.cancellationDateToFilter || '',
             followUpDateFromFilter: filters?.followUpDateFromFilter || '',
             followUpDateToFilter: filters?.followUpDateToFilter || '',
-            noticeReceivedDateFromFilter: filters?.noticeReceivedDateFromFilter || '',
-            noticeReceivedDateToFilter: filters?.noticeReceivedDateToFilter || '',
+            noticeReceivedDateFromFilter:
+                filters?.noticeReceivedDateFromFilter || '',
+            noticeReceivedDateToFilter:
+                filters?.noticeReceivedDateToFilter || '',
             billingCompanyFilter: filters?.billingCompanyFilter || [],
             houseFilter: filters?.houseFilter || false,
             lobFilter: filters?.lobFilter || [],
@@ -372,8 +450,9 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             branchFilter: branchFilter,
             departmentFilter: departmentFilter,
             csrFilter: filters?.csrFilter || [],
+            supportTypeFilter: filters?.supportTypeFilter || [],
             dueBucketFilter: filters?.dueBucketFilter || [],
-            ...additionalParams
+            ...additionalParams,
         };
 
         return params;
@@ -392,7 +471,11 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         Object.entries(params).forEach(([key, value]) => {
             if (value === undefined) {
                 problematicFields.push(`${key}: undefined`);
-            } else if (value === null && key !== 'limitSize' && key !== 'offsetSize') {
+            } else if (
+                value === null &&
+                key !== 'limitSize' &&
+                key !== 'offsetSize'
+            ) {
                 problematicFields.push(`${key}: null`);
             } else if (Array.isArray(value)) {
                 // Check for invalid array elements
@@ -403,7 +486,9 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
                         // Check object properties
                         Object.entries(item).forEach(([propKey, propValue]) => {
                             if (propValue === undefined) {
-                                problematicFields.push(`${key}[${index}].${propKey}: undefined`);
+                                problematicFields.push(
+                                    `${key}[${index}].${propKey}: undefined`
+                                );
                             }
                         });
                     }
@@ -419,7 +504,10 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         });
 
         if (problematicFields.length > 0) {
-            console.error('validateApexParams - Found problematic fields:', problematicFields);
+            console.error(
+                'validateApexParams - Found problematic fields:',
+                problematicFields
+            );
         } else {
             console.log('validateApexParams - All parameters look valid');
         }
@@ -429,60 +517,85 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         try {
             const params = this.buildApexParams(this.filters, {
                 limitSize: this.pageSize,
-                offsetSize: (this.pageNumber - 1) * this.pageSize
+                offsetSize: (this.pageNumber - 1) * this.pageSize,
             });
-            console.log('loadData - params being sent to Apex:', JSON.stringify(params, null, 2));
+            console.log(
+                'loadData - params being sent to Apex:',
+                JSON.stringify(params, null, 2)
+            );
 
             // Validate parameters before sending
             this.validateApexParams(params);
 
             const data = await getCancellationPipelineData({ params: params });
-            this.policies = data.map(policy => {
+            this.policies = data.map((policy) => {
                 return {
                     ...policy,
-                    policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
-                    accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+                    policyLink: policy?.Id
+                        ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view`
+                        : '',
+                    accountLink: policy?.VRNA__Account__c
+                        ? `/lightning/r/Account/${policy.VRNA__Account__c}/view`
+                        : '',
                     accountName: policy?.VRNA__Account__r?.Name || '',
-                    Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r &&
-                        !policy?.VRNA__Superseded_By__r?.CCV_Policy__c ?
-                        `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` :
-                        null,
-                    hasSupersededByLink: policy?.VRNA__Superseded_By__r &&
+                    Superseded_By_Deep_Link__c:
+                        policy?.VRNA__Superseded_By__r &&
+                        !policy?.VRNA__Superseded_By__r?.CCV_Policy__c
+                            ? `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view`
+                            : null,
+                    hasSupersededByLink:
+                        policy?.VRNA__Superseded_By__r &&
                         !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
-                        policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)',
+                        policy?.VRNA__Superseded_By__r?.VRNA__Status__c !==
+                            'Not Written (Not Sold)',
                     tag: policy?.Cancellation_Tag__c || '',
-                    supersededByStatus: policy?.VRNA__Superseded_By__r &&
+                    supersededByStatus:
+                        policy?.VRNA__Superseded_By__r &&
                         policy?.VRNA__Superseded_By__r?.VRNA__Status__c &&
                         !policy?.VRNA__Superseded_By__r?.CCV_Policy__c
-                        ? policy.VRNA__Superseded_By__r.VRNA__Status__c
-                        : '',
+                            ? policy.VRNA__Superseded_By__r.VRNA__Status__c
+                            : '',
                     Name: policy?.Name || '',
                     VRNA__Status__c: policy?.VRNA__Status__c || '',
                     VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c
-                        ? new Date(policy.VRNA__Effective_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: '2-digit'
-                        })
-                        : "",
-                    VRNA__Cancellation_Date__c: policy?.VRNA__Cancellation_Date__c
-                        ? new Date(policy.VRNA__Cancellation_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: '2-digit'
-                        })
-                        : "",
-                    cancellationType: policy?.Latest_Cancellation_Reason__c || '',
-                    primaryProducer: policy?.VRNA__Primary_Producer__r?.Name || "",
-                    billingCompany: policy?.VRNA__Billing_Company__r?.Name || "",
-                    remarketBillingCompany: policy?.VRNA__Superseded_By__r &&
+                        ? new Date(
+                              policy.VRNA__Effective_Date__c + 'T00:00:00'
+                          ).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: '2-digit',
+                          })
+                        : '',
+                    VRNA__Cancellation_Date__c:
+                        policy?.VRNA__Cancellation_Date__c
+                            ? new Date(
+                                  policy.VRNA__Cancellation_Date__c +
+                                      'T00:00:00'
+                              ).toLocaleDateString('en-US', {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: '2-digit',
+                              })
+                            : '',
+                    cancellationType:
+                        policy?.Latest_Cancellation_Reason__c || '',
+                    primaryProducer:
+                        policy?.VRNA__Primary_Producer__r?.Name || '',
+                    billingCompany:
+                        policy?.VRNA__Billing_Company__r?.Name || '',
+                    remarketBillingCompany:
+                        policy?.VRNA__Superseded_By__r &&
                         !policy.VRNA__Superseded_By__r.CCV_Policy__c
-                        ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
-                        : "",
-                    remarketEffectiveDate: policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c || '',
+                            ? policy.VRNA__Superseded_By__r
+                                  .VRNA__Billing_Company__r?.Name || ''
+                            : '',
+                    remarketEffectiveDate:
+                        policy?.VRNA__Superseded_By__r
+                            ?.VRNA__Effective_Date__c || '',
                     // Ensure Pay_Mode__c and VRNA__Initial_Premium_Amount__c are properly included
                     Pay_Mode__c: policy?.Pay_Mode__c || '',
-                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || '0'
+                    VRNA__Initial_Premium_Amount__c:
+                        policy?.VRNA__Initial_Premium_Amount__c || '0',
                 };
             });
         } catch (err) {
@@ -499,13 +612,19 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         try {
             // Use buildApexParams to ensure consistency with other queries and include all filters
             const counterParams = this.buildApexParams(this.filters);
-            console.log('loadCounterData - params being sent to Apex:', JSON.stringify(counterParams, null, 2));
+            console.log(
+                'loadCounterData - params being sent to Apex:',
+                JSON.stringify(counterParams, null, 2)
+            );
 
             const counterData = await getCancellationPipelineCounterData({
-                params: counterParams
+                params: counterParams,
             });
             this.counterData = counterData;
-            console.log('loadCounterData - counterData received:', JSON.stringify(counterData, null, 2));
+            console.log(
+                'loadCounterData - counterData received:',
+                JSON.stringify(counterData, null, 2)
+            );
         } catch (err) {
             console.error('Error loading counter data:', err);
             this.counterData = {};
@@ -519,7 +638,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         // Create a new filters object to trigger reactivity
         this.filters = {
             ...this.filters,
-            ...filterChanges
+            ...filterChanges,
         };
 
         // Persist filters
@@ -536,7 +655,9 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         await this.clearPersistedFilters();
 
         // Reset table sort state and column widths
-        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
+        const tableComponent = this.template.querySelector(
+            'c-ri-_custom-cancellation-table'
+        );
         if (tableComponent) {
             tableComponent.resetSortState();
             tableComponent.resetColumnWidths();
@@ -547,7 +668,9 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
     }
 
     handleResetColumnWidths() {
-        const tableComponent = this.template.querySelector('c-ri-_custom-cancellation-table');
+        const tableComponent = this.template.querySelector(
+            'c-ri-_custom-cancellation-table'
+        );
         if (tableComponent) {
             tableComponent.resetColumnWidths();
         }
@@ -556,7 +679,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
     async handleSearch(event) {
         this.filters = {
             ...this.filters,
-            searchTerm: event.detail.searchTerm
+            searchTerm: event.detail.searchTerm,
         };
         this.pageNumber = 1;
         await this.init();
@@ -592,7 +715,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         const policyId = event.detail.policyId;
 
         // Find the policy to get department information
-        const policy = this.policies.find(p => p.Id === policyId);
+        const policy = this.policies.find((p) => p.Id === policyId);
 
         if (!policy) {
             console.error('Policy not found for Reinstate');
@@ -609,12 +732,17 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             : this.changeRequestRecordTypeIds.cl;
 
         if (!recordTypeId) {
-            console.error('Unable to determine record type for Reinstate. Department:', department, 'Available RT IDs:', this.changeRequestRecordTypeIds);
+            console.error(
+                'Unable to determine record type for Reinstate. Department:',
+                department,
+                'Available RT IDs:',
+                this.changeRequestRecordTypeIds
+            );
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Error',
                     message: `Unable to determine Change Request record type for department: ${department || 'Not specified'}. Please try again.`,
-                    variant: 'error'
+                    variant: 'error',
                 })
             );
             return;
@@ -623,7 +751,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         const defaultValues = encodeDefaultFieldValues({
             VRNA__Policy__c: policyId,
             VRNA__Type__c: 'Reinstatement',
-            VRNA__Status__c: 'Finished'
+            VRNA__Status__c: 'Finished',
         });
 
         // Navigate to new Change Request Endorsement page
@@ -631,12 +759,12 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             type: 'standard__objectPage',
             attributes: {
                 objectApiName: 'VRNA__Change_Request_Endorsement__c',
-                actionName: 'new'
+                actionName: 'new',
             },
             state: {
                 defaultFieldValues: defaultValues,
-                recordTypeId: recordTypeId
-            }
+                recordTypeId: recordTypeId,
+            },
         });
     }
 
@@ -647,8 +775,8 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         this[NavigationMixin.Navigate]({
             type: 'standard__webPage',
             attributes: {
-                url: `/lightning/action/quick/VRNA__Policy__c.Remarket?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`
-            }
+                url: `/lightning/action/quick/VRNA__Policy__c.Remarket?objectApiName=VRNA__Policy__c&context=RECORD_DETAIL&recordId=${policyId}`,
+            },
         });
     }
 
@@ -661,7 +789,7 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
         this.filters = {
             ...this.filters,
             sortBy: event.detail.sortBy,
-            sortDirection: event.detail.sortDirection
+            sortDirection: event.detail.sortDirection,
         };
 
         // Reset to first page when sorting changes
@@ -684,11 +812,12 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(Lig
             const userId = getCurrentUserId();
 
             // Use cross-browser persistence (Platform Cache + localStorage)
-            await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
-
+            await this.cacheUtils.persistFiltersCrossBrowser(
+                this.filters,
+                userId
+            );
         } catch (error) {
             console.error('Error persisting filters:', error);
         }
     }
-
 }
