@@ -4,10 +4,7 @@
     <description>Auto-classifies policies as Cancelled when: Status = 'Flat Cancelled'/'Cancelled', Monoline/Package = 'Monoline'/'Package Parent', CCV = False</description>
     <externalId>false</externalId>
     <formula>AND(
-    OR(
-        ISPICKVAL(VRNA__Status__c, "Flat Cancelled"),
-        ISPICKVAL(VRNA__Status__c, "Cancelled")
-    ),
+    ISPICKVAL(VRNA__Status__c, "Cancelled"),
     OR(
         ISPICKVAL(VRNA__Package_Type__c, "Monoline"),
         ISPICKVAL(VRNA__Package_Type__c, "Package Parent")
