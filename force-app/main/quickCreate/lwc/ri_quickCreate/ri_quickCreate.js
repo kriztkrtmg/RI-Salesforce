@@ -13,6 +13,8 @@ import { refreshApex } from '@salesforce/apex';
 import searchAccounts from '@salesforce/apex/RI_QuickCreateController.searchAccounts';
 import getAccountById from '@salesforce/apex/RI_QuickCreateController.getAccountById';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
+import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
+import getChildPolicies from '@salesforce/apex/RI_QuickCreateController.getChildPolicies';
 
 // Constants
 const STEP_ACCOUNT_SEARCH = 'account_search';
@@ -94,6 +96,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track _hasSuggestedLobs = true;
     @track isCallModalOpen = false;
     @track isEmailModalOpen = false;
+    @track isIntakeFormModalOpen = false;
+    @track intakeFormPolicyId = null;
 
     // Private Properties
     _recordId = '';
@@ -124,10 +128,20 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Lifecycle Hooks
     connectedCallback() {
         this.resetState();
+        this._handlePageFocus = this._onPageFocus.bind(this);
+        window.addEventListener('focus', this._handlePageFocus);
     }
 
     disconnectedCallback() {
         this.clearAllTimers();
+        window.removeEventListener('focus', this._handlePageFocus);
+    }
+
+    _onPageFocus() {
+        if (this._pendingReset) {
+            this._pendingReset = false;
+            this.resetState();
+        }
     }
 
     // Computed Properties
@@ -143,12 +157,18 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         return this.currentStep === STEP_ACCOUNT_ACTION;
     }
 
+    get quickCreateContentClass() {
+        return this.selectedAccount
+            ? 'quick-create-content'
+            : 'quick-create-content quick-create-content--search-only';
+    }
+
     get selectedAccountId() {
         return this.selectedAccount?.id || null;
     }
 
     get isContinueDisabled() {
-        return !this.selectedAccount || this._isCheckingPolicies;
+        return !this.selectedAccount || this._isCheckingPolicies || !this._accountHasPolicies;
     }
 
     get accountPolicies() {
@@ -436,6 +456,27 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this.isEmailModalOpen = false;
     }
 
+    handleSendIntakeForm(event) {
+        this.intakeFormPolicyId = event.currentTarget.dataset.policyId;
+        this.isIntakeFormModalOpen = true;
+    }
+
+    handleCloseIntakeFormModal() {
+        this.isIntakeFormModalOpen = false;
+        this.intakeFormPolicyId = null;
+    }
+
+    handleIntakeFormSuccess() {
+        const sentPolicyId = this.intakeFormPolicyId;
+        this.isIntakeFormModalOpen = false;
+        this.intakeFormPolicyId = null;
+        if (sentPolicyId) {
+            this._accountPolicies = this._accountPolicies.map((p) =>
+                p.id === sentPolicyId ? { ...p, intakeFormSent: true } : p
+            );
+        }
+    }
+
     handleDropdownScroll(event) {
         event.stopPropagation();
         if (this.isLoadingMore || !this._hasMoreData || this.isSearching) {
@@ -534,6 +575,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     detail: event.detail,
                 })
             );
+            /* Child may mount after account id binds; refresh so Athena runs with a stable account context */
+            this._queuePolicyRecommendationsRefresh();
         });
     }
 
@@ -619,46 +662,21 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     // Footer Handlers
+    /** Returns to account search from the account-selected step (footer Back). */
+    handleAccountSelectedBack() {
+        this.clearSelection();
+    }
+
     handleSaveAndExit() {
-        if (this._anchorPolicyId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this._anchorPolicyId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view',
-                },
-            });
-            // eslint-disable-next-line @lwc/lwc/no-async-operation
-            setTimeout(() => this.resetState(), 500);
-        } else {
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: 'No Opportunity',
-                    message: 'There is no opportunity for this account.',
-                    variant: 'warning',
-                })
-            );
-        }
+        this.resetState();
     }
 
     handleChildSaveAndExit() {
-        // eslint-disable-next-line @lwc/lwc/no-async-operation
-        setTimeout(() => this.resetState(), 500);
+        this.resetState();
     }
 
     handleContinue() {
         if (this.isContinueDisabled) return;
-        if (!this._accountHasPolicies) {
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: 'No Opportunity',
-                    message: 'There is no opportunity for this account.',
-                    variant: 'warning',
-                })
-            );
-            return;
-        }
         this.currentStep = STEP_ACCOUNT_ACTION;
     }
 
@@ -689,6 +707,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         if (this._wiredPoliciesResult) {
             refreshApex(this._wiredPoliciesResult);
         }
+        /* First recommendations call may return empty (or section was hidden); after first LOB exists, show section and reload */
+        this._restoreSuggestedLobsSectionAndRefresh();
     }
 
     /** Show full-page loading overlay when "Add X Policy" is clicked from Suggested LOBs. */
@@ -710,11 +730,35 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._hasSuggestedLobs = event.detail.hasRecommendations === true;
     }
 
+    /**
+     * Re-show Suggested LOBs if it was hidden after an empty first load, then refresh recommendations (next paint).
+     */
+    _restoreSuggestedLobsSectionAndRefresh() {
+        this._hasSuggestedLobs = true;
+        this._queuePolicyRecommendationsRefresh();
+    }
+
+    /**
+     * Runs after the recommendations component is in the DOM (handles unmount when section was hidden).
+     */
+    _queuePolicyRecommendationsRefresh() {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        Promise.resolve().then(() => {
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector('c-ri_-policy-recommendations');
+                if (el && typeof el.refresh === 'function') {
+                    el.refresh();
+                }
+            });
+        });
+    }
+
     /** When a recommended LOB is added from Suggested LOBs (no redirect); refresh Opportunity Information. */
     handleLobAdded() {
         if (this._wiredPoliciesResult) {
             refreshApex(this._wiredPoliciesResult);
         }
+        this._queuePolicyRecommendationsRefresh();
         this.dispatchEvent(
             new ShowToastEvent({
                 title: 'Success',
@@ -742,15 +786,24 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 return dateA - dateB;
             });
             this._anchorPolicyId = sorted[0].Id;
-            this._accountPolicies = sorted.map((policy, index) => {
+            this._accountPolicies = sorted.map((policy) => {
                 const policyType = policy.VRNA__Policy_Type__c || '';
+                const department = policy.VRNA__Department__c || '';
+                const packageType = policy.VRNA__Package_Type__c || '';
+                const isPackageParent = packageType === 'Package Parent';
                 const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
                 const status = policy.VRNA__Status__c || '';
                 const isFromRecommended = (policy.Creation_Source__c || '') === 'Cross-sell';
                 const statusColor = STATUS_COLORS[status] || DEFAULT_STATUS_COLOR;
+                const isEligiblePolicyType =
+                    policyType === 'Personal Auto' || policyType === 'Homeowners' || department === 'Trucking';
+                const isEligibleStatus = status === 'Quoting' || status === 'Pre-Qualification';
+                const isEligibleForIntakeForm = isEligiblePolicyType && isEligibleStatus;
                 return {
                     id: policy.Id,
-                    policyName: policyType || policy.Name || 'Unknown Policy',
+                    policyName: isPackageParent
+                        ? `${policyType || policy.Name || 'Unknown Policy'}`
+                        : policyType || policy.Name || 'Unknown Policy',
                     policyType,
                     policyMeta: `Effective Date: ${effectiveDate}`,
                     status,
@@ -758,12 +811,75 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                     statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
                     identifierTag: policy.Policy_Identifier_Tag__c || '',
                     isFromRecommended,
+                    isEligibleForIntakeForm,
+                    intakeFormSent: false,
+                    isPackageParent,
+                    childLobLabel: '',
                 };
             });
+            this._loadChildLobLabels();
+            this._checkOutreachStatuses();
         } else {
             this._accountHasPolicies = false;
             this._anchorPolicyId = null;
             this._accountPolicies = [];
+        }
+    }
+
+    async _loadChildLobLabels() {
+        const packageParents = this._accountPolicies.filter((p) => p.isPackageParent);
+        if (packageParents.length === 0) return;
+        const results = await Promise.all(
+            packageParents.map((p) =>
+                getChildPolicies({ parentPolicyId: p.id })
+                    .then((children) => ({ id: p.id, children }))
+                    .catch(() => ({ id: p.id, children: [] }))
+            )
+        );
+        const lobMap = new Map();
+        for (const { id, children } of results) {
+            if (Array.isArray(children) && children.length > 0) {
+                const lobNames = children.map((c) => c.policyCoverageType || '').filter(Boolean);
+                lobMap.set(id, lobNames.join(', '));
+            }
+        }
+        if (lobMap.size > 0) {
+            this._accountPolicies = this._accountPolicies.map((p) => {
+                if (lobMap.has(p.id)) {
+                    const label = lobMap.get(p.id);
+                    return {
+                        ...p,
+                        childLobLabel: label,
+                        policyName: `${p.policyType || 'Package'} (${label})`,
+                    };
+                }
+                return p;
+            });
+        }
+    }
+
+    async _checkOutreachStatuses() {
+        const eligible = this._accountPolicies.filter((p) => p.isEligibleForIntakeForm);
+        if (eligible.length === 0) return;
+        const results = await Promise.all(
+            eligible.map((p) =>
+                getOutreachesForPolicy({ policyId: p.id })
+                    .then((outreaches) => ({ id: p.id, outreaches }))
+                    .catch(() => ({ id: p.id, outreaches: [] }))
+            )
+        );
+        const sentMap = new Map();
+        for (const { id, outreaches } of results) {
+            if (Array.isArray(outreaches) && outreaches.length > 0) {
+                const latest = outreaches[0];
+                const outreachStatus = (latest.status || '').toUpperCase();
+                sentMap.set(id, outreachStatus !== 'ERROR');
+            }
+        }
+        if (sentMap.size > 0) {
+            this._accountPolicies = this._accountPolicies.map((p) =>
+                sentMap.has(p.id) ? { ...p, intakeFormSent: sentMap.get(p.id) } : p
+            );
         }
     }
 
@@ -921,6 +1037,8 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this._wiredPoliciesResult = null;
         this.isCallModalOpen = false;
         this.isEmailModalOpen = false;
+        this.isIntakeFormModalOpen = false;
+        this.intakeFormPolicyId = null;
     }
 
     handleError(error, contextMessage) {

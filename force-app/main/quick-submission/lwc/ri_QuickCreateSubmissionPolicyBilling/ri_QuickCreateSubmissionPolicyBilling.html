@@ -19,7 +19,7 @@
             <h2 class="section-header">Policy Information</h2>
             
             <div class="form-fields-grid" data-section="policy">
-                <!-- Row 1: Policy Type & Expiration Date -->
+                <!-- Row 1: Policy Type & Effective Date -->
                 <div class="field-wrapper">
                     <lightning-combobox
                         data-id="policyCoverageType"
@@ -33,22 +33,22 @@
                         class={policyCoverageTypeClass}>
                     </lightning-combobox>
                 </div>
-                
+
                 <div class="field-wrapper">
                     <lightning-input
-                        data-id="expirationDate"
-                        label="Expiration Date"
-                        name="expirationDate"
-                        value={policyFormData.expirationDate}
+                        data-id="effectiveDate"
+                        label="Effective Date"
+                        name="effectiveDate"
+                        value={policyFormData.effectiveDate}
                         onchange={handlePolicyFieldChange}
                         type="date"
                         required
-                        message-when-value-missing="Expiration Date is required"
-                        class={expirationDateClass}>
+                        message-when-value-missing="Effective Date is required"
+                        class={effectiveDateClass}>
                     </lightning-input>
                 </div>
 
-                <!-- Row 2: Issuing Carrier & Effective Date -->
+                <!-- Row 2: Issuing Carrier & Expiration Date -->
                 <div class="field-wrapper">
                     <lightning-record-picker
                         data-id="carrier"
@@ -65,17 +65,17 @@
                     </lightning-record-picker>
                 </div>
                 
-                <div class="field-wrapper">
+                 <div class="field-wrapper">
                     <lightning-input
-                        data-id="effectiveDate"
-                        label="Effective Date"
-                        name="effectiveDate"
-                        value={policyFormData.effectiveDate}
+                        data-id="expirationDate"
+                        label="Expiration Date"
+                        name="expirationDate"
+                        value={policyFormData.expirationDate}
                         onchange={handlePolicyFieldChange}
                         type="date"
                         required
-                        message-when-value-missing="Effective Date is required"
-                        class={effectiveDateClass}>
+                        message-when-value-missing="Expiration Date is required"
+                        class={expirationDateClass}>
                     </lightning-input>
                 </div>
 
@@ -110,6 +110,88 @@
                 </div>
             </div>
         </div>
+
+        <!-- Child Policy Information Card (Package types only) -->
+        <template lwc:if={isPackagePolicy}>
+            <div class="child-policy-card">
+                <div class="section-header-row" onclick={toggleChildPoliciesSection}>
+                    <h2 class="section-header section-header-collapsible">LOBs Information</h2>
+                    <lightning-icon
+                        icon-name="utility:switch"
+                        size="xx-small"
+                        class={childPoliciesChevronClass}>
+                    </lightning-icon>
+                </div>
+
+                <template lwc:if={childPoliciesExpanded}>
+                    <div class="child-policy-list">
+                        <template for:each={allChildPolicies} for:item="child">
+                            <div key={child.key} class="child-policy-row">
+                                <div class="child-policy-fields">
+                                    <div class="field-wrapper">
+                                        <template lwc:if={child.isExisting}>
+                                            <lightning-input
+                                                label="Line of Business"
+                                                value={child.policyCoverageTypeLabel}
+                                                read-only
+                                                class="readonly-field">
+                                            </lightning-input>
+                                        </template>
+                                        <template lwc:else>
+                                            <lightning-combobox
+                                                label="Line of Business"
+                                                value={child.policyCoverageType}
+                                                options={child.typeOptions}
+                                                data-index={child.index}
+                                                onchange={handleChildPolicyTypeChange}
+                                                required
+                                                placeholder="Select Policy Type">
+                                            </lightning-combobox>
+                                        </template>
+                                    </div>
+
+                                    <div class="field-wrapper child-premium-wrapper">
+                                        <lightning-input
+                                            label="Initial Premium"
+                                            type="number"
+                                            formatter="currency"
+                                            step="0.01"
+                                            value={child.premiumAmount}
+                                            data-index={child.index}
+                                            onchange={handleChildPremiumChange}>
+                                        </lightning-input>
+
+                                        <template lwc:if={child.isExisting}>
+                                            <div class="child-delete-placeholder"></div>
+                                        </template>
+                                        <template lwc:else>
+                                            <button
+                                                type="button"
+                                                class="child-delete-btn"
+                                                data-index={child.index}
+                                                onclick={handleRemoveChildPolicy}
+                                                aria-label="Remove line of business">
+                                                <lightning-icon
+                                                    icon-name="utility:delete"
+                                                    size="xx-small">
+                                                </lightning-icon>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="child-policy-separator"></div>
+                            </div>
+                        </template>
+
+                        <button type="button" class="add-child-btn" onclick={handleAddChildPolicy}>
+                            <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                            Add Line of Business
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </template>
 
         <!-- Billing Information Card -->
         <div class="billing-card">
@@ -178,7 +260,7 @@
                 <div class="field-wrapper">
                     <lightning-input
                         data-id="initialPremiumAmount"
-                        label="Initial Premium Amount"
+                        label={initialPremiumLabel}
                         name="initialPremiumAmount"
                         value={billingFormData.initialPremiumAmount}
                         onchange={handleBillingFieldChange}
@@ -186,8 +268,10 @@
                         formatter="currency"
                         step="0.01"
                         required
+                        disabled={isInitialPremiumReadOnly}
                         placeholder="Enter Initial Premium Amount"
-                        message-when-value-missing="Initial Premium Amount is required">
+                        message-when-value-missing="Initial Premium Amount is required"
+                        class={initialPremiumFieldClass}>
                     </lightning-input>
                 </div>
 
@@ -402,41 +486,42 @@
                 <!-- Description of Operations (Commercial/Trucking only) -->
                 <template if:true={isCommercialOrTrucking}>
                     <div class="field-wrapper full-width">
-                        <div>
-                            <lightning-textarea
-                                label="Description of Operations"
-                                name="detailedOperationsDescription"
-                                value={billingFormData.detailedOperationsDescription}
-                                onchange={handleBillingFieldChange}
-                                data-id="detailedOperationsDescription"
-                                rows="4"
-                                required
-                                message-when-value-missing="Description of Operations is required">
-                            </lightning-textarea>
-                            <lightning-helptext
-                                content="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words.">
-                            </lightning-helptext>
-                        </div>
+                        <lightning-textarea
+                            label="Description of Operations"
+                            name="detailedOperationsDescription"
+                            value={billingFormData.detailedOperationsDescription}
+                            onchange={handleBillingFieldChange}
+                            data-id="detailedOperationsDescription"
+                            rows="4"
+                            required
+                            message-when-value-missing="Description of Operations is required"
+                            field-level-help="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words.">
+                        </lightning-textarea>
+                    </div>
+                </template>
+
+                <!-- NAICS Code (Commercial/Trucking only, when account has no NAICS) -->
+                <template if:true={showNaicsField}>
+                    <div class="field-wrapper full-width">
+                        <c-ri_-naics-input
+                            label="NAICS Code"
+                            placeholder="Search NAICS code..."
+                            name="naicsCode"
+                            required
+                            onnaicsselected={handleNaicsSelected}
+                            onclearsearch={handleNaicsCleared}
+                            data-id="naicsCode">
+                        </c-ri_-naics-input>
                     </div>
                 </template>
             </div>
 
         </div>
 
-        <!-- Bottom Navigation -->
+        <!-- Bottom Navigation: Back left; Save & Exit + Save & Continue right (outlined secondaries + primary CTA) -->
         <div class="bottom-navigation">
             <div class="nav-content-wrapper">
                 <div class="nav-left">
-                    <button
-                        type="button"
-                        onclick={handleSaveAndExit}
-                        class="save-exit-button"
-                        disabled={isLoading}>
-                        Save and Exit
-                    </button>
-                </div>
-                
-                <div class="nav-right">
                     <button
                         type="button"
                         onclick={handleBackClick}
@@ -444,16 +529,39 @@
                         disabled={isLoading}>
                         Back
                     </button>
-                    
+                </div>
+
+                <div class="nav-right">
+                    <button
+                        type="button"
+                        onclick={handleSaveAndExit}
+                        class="save-exit-button"
+                        disabled={isLoading}>
+                        <lightning-icon
+                            icon-name="utility:save"
+                            size="x-small"
+                            alternative-text="Save"
+                            class="nav-button-icon">
+                        </lightning-icon>
+                        <span>Save & Exit</span>
+                    </button>
+
                     <template if:false={isLoading}>
                         <button
                             type="button"
                             onclick={handleSaveAndContinue}
                             class="continue-button">
-                            Save and Continue
+                            <span>Save &amp; Continue</span>
+                            <lightning-icon
+                                icon-name="utility:forward"
+                                size="x-small"
+                                alternative-text="Continue"
+                                variant="inverse"
+                                class="nav-button-icon">
+                            </lightning-icon>
                         </button>
                     </template>
-                    
+
                     <template if:true={isLoading}>
                         <button
                             type="button"

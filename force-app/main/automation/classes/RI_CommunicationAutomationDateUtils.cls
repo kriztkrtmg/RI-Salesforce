@@ -404,18 +404,20 @@ public with sharing class RI_CommunicationAutomationDateUtils {
 
         String result = whereClause;
 
-        // 0. Normalize AFTER_N → PLUS_N and BEFORE_N → MINUS_N (semantic aliases)
-        Pattern afterP = Pattern.compile('(?<![a-zA-Z_])AFTER_(\\d+)');
-        Matcher afterM = afterP.matcher(result);
-        while (afterM.find()) {
-            result = afterM.replaceFirst('PLUS_' + afterM.group(1));
-            afterM = afterP.matcher(result);
-        }
+        // 0. Normalize BEFORE_N → PLUS_N and AFTER_N → MINUS_N (semantic aliases)
+        //    BEFORE_60 means "60 days before the anchor date" → anchor is 60 days in the future → TODAY + 60
+        //    AFTER_60  means "60 days after the anchor date"  → anchor was 60 days ago         → TODAY - 60
         Pattern beforeP = Pattern.compile('(?<![a-zA-Z_])BEFORE_(\\d+)');
         Matcher beforeM = beforeP.matcher(result);
         while (beforeM.find()) {
-            result = beforeM.replaceFirst('MINUS_' + beforeM.group(1));
+            result = beforeM.replaceFirst('PLUS_' + beforeM.group(1));
             beforeM = beforeP.matcher(result);
+        }
+        Pattern afterP = Pattern.compile('(?<![a-zA-Z_])AFTER_(\\d+)');
+        Matcher afterM = afterP.matcher(result);
+        while (afterM.find()) {
+            result = afterM.replaceFirst('MINUS_' + afterM.group(1));
+            afterM = afterP.matcher(result);
         }
 
         // 1. Normalize TOMORROW_PLUS_N, TOMORROW_MINUS_N

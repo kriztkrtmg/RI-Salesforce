@@ -147,7 +147,7 @@ function extractPrefillData(payload) {
     };
 
     // --- Commercial-specific fields from gpt_response ---
-    const contactName = gptGet(gpt, 'Contact Name');
+    const contactName = gptGet(gpt, 'Contact Name') || namedInsured;
     const contactParts = contactName.split(' ').filter(Boolean);
     const commercialFirst = contactParts[0] || '';
     const commercialLast = contactParts.slice(1).join(' ') || '';

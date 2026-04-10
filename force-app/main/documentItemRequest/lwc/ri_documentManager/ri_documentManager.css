@@ -1160,76 +1160,96 @@
   gap: 12px;
 }
 
-.save-exit-button {
+.nav-button-icon {
+  flex-shrink: 0;
+}
+
+.save-exit-button .nav-button-icon,
+.back-button .nav-button-icon {
+  --slds-c-icon-color-foreground-default: #232a40;
+}
+
+.save-exit-button,
+.back-button,
+.next-button {
   font-family: 'Archivo', Arial, sans-serif;
-  background-color: #EEF1F7;
-  color: #2E333D;
-  border: none;
-  padding: 10px 24px;
-  border-radius: 8px;
   font-weight: 600;
   font-size: 14px;
-  line-height: 20px;
+  height: 40px;
+  min-width: auto;
+  padding: 0 1.25rem;
+  border-radius: 9999px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: all 0.15s ease;
   outline: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
 }
 
-.save-exit-button:hover:not(:disabled) {
-  background-color: #E0E4EC;
+/* Back & Save & Exit – outlined pill */
+.save-exit-button,
+.back-button {
+  background-color: #ffffff;
+  color: #232a40;
+  border: 1px solid #232a40;
 }
 
-.save-exit-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.save-exit-button:hover:not(:disabled),
+.back-button:hover:not(:disabled) {
+  background-color: #f5f7fc;
 }
 
 .back-button {
-  font-family: 'Archivo', Arial, sans-serif;
-  background-color: #EEF1F7;
-  color: #2E333D;
-  border: none;
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 20px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  outline: none;
+  min-width: 7rem;
 }
 
-.back-button:hover:not(:disabled) {
-  background-color: #E0E4EC;
+.save-exit-button:disabled,
+.back-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
+/* Primary CTA */
 .next-button {
-  font-family: 'Archivo', Arial, sans-serif;
-  background-color: #2E333D;
-  color: #FFFFFF;
-  border: none;
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 20px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  outline: none;
+  background-color: #232a40;
+  color: #ffffff;
+  border: 1px solid #232a40;
 }
 
 .next-button:hover:not(:disabled) {
-  background-color: #232A40;
+  background-color: #1a1f30;
+  border-color: #1a1f30;
 }
 
-.back-button:disabled,
 .next-button:disabled {
-  opacity: 0.5;
+  background-color: #c9c9c9;
+  border-color: #c9c9c9;
+  color: #ffffff;
   cursor: not-allowed;
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .bottom-navigation .nav-content-wrapper {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bottom-navigation .nav-left,
+  .bottom-navigation .nav-right {
+    width: 100%;
+    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bottom-navigation .save-exit-button,
+  .bottom-navigation .back-button,
+  .bottom-navigation .next-button {
+    width: 100%;
+  }
 }

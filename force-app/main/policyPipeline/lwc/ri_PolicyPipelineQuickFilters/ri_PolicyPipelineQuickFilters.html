@@ -12,8 +12,17 @@
             <!-- Heading -->
             <div class="section-heading">
                 <div class="heading-icon">
-                    <svg width="18" height="28" viewBox="0 0 18 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M7.9125 18.65L11.7938 14H8.79375L9.3375 9.74375L5.86875 14.75H8.475L7.9125 18.65ZM6 21.5L6.75 16.25H3L9.75 6.5H11.25L10.5 12.5H15L7.5 21.5H6Z" fill="#5A5F70"/>
+                    <svg
+                        width="18"
+                        height="28"
+                        viewBox="0 0 18 28"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M7.9125 18.65L11.7938 14H8.79375L9.3375 9.74375L5.86875 14.75H8.475L7.9125 18.65ZM6 21.5L6.75 16.25H3L9.75 6.5H11.25L10.5 12.5H15L7.5 21.5H6Z"
+                            fill="#5A5F70"
+                        />
                     </svg>
                 </div>
                 <span class="heading-text">QUICK FILTERS</span>
@@ -22,7 +31,11 @@
                     <button class="filter-action-button reset-button" onclick={handleResetFilters}>
                         Reset
                     </button>
-                    <button class="filter-action-button apply-button" onclick={handleApplyFilters} disabled={isApplyButtonDisabled}>
+                    <button
+                        class="filter-action-button apply-button"
+                        onclick={handleApplyFilters}
+                        disabled={isApplyButtonDisabled}
+                    >
                         Apply Filters
                     </button>
                 </div>
@@ -51,14 +64,17 @@
                 <div class="filter-group">
                     <label class="filter-label">Status</label>
                     <div class="dropdown-container">
-                        <select 
+                        <select
                             name="statusFilter"
                             onchange={handleStatusChange}
                             value=""
-                            class="custom-select">
+                            class="custom-select"
+                        >
                             <option value="">Select Status</option>
                             <template for:each={availableStatusOptions} for:item="option">
-                                <option key={option.value} value={option.value}>{option.label}</option>
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
                             </template>
                         </select>
                     </div>
@@ -66,8 +82,8 @@
                         <lightning-pill-container
                             items={selectedStatusPills}
                             onitemremove={handleRemoveStatus}
-                            class="slds-m-top_x-small">
-                        </lightning-pill-container>
+                            class="slds-m-top_x-small"
+                        ></lightning-pill-container>
                     </template>
                 </div>
 
@@ -77,18 +93,58 @@
                     <div class="checkbox-group due-bucket-grid">
                         <div class="due-bucket-column">
                             <label class="checkbox-label">
-                                <input type="checkbox" class="checkbox-input" checked={isDueTodayChecked} onchange={handleDueTodayChange} />
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    checked={isDueTodayChecked}
+                                    onchange={handleDueTodayChange}
+                                />
                                 <span class="checkbox-text">Today</span>
                             </label>
                             <label class="checkbox-label">
-                                <input type="checkbox" class="checkbox-input" checked={isOverdueChecked} onchange={handleOverdueChange} />
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    checked={isOverdueChecked}
+                                    onchange={handleOverdueChange}
+                                />
                                 <span class="checkbox-text">Overdue</span>
                             </label>
                             <label class="checkbox-label">
-                                <input type="checkbox" class="checkbox-input" checked={isFutureDueChecked} onchange={handleFutureDueChange} />
+                                <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    checked={isFutureDueChecked}
+                                    onchange={handleFutureDueChange}
+                                />
                                 <span class="checkbox-text">Future</span>
                             </label>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Support Types -->
+                <div class="filter-group">
+                    <label class="filter-label">Support Types</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isQuoteAssistChecked}
+                                onchange={handleQuoteAssistChange}
+                            />
+                            <span class="checkbox-text">Quote Assist</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                checked={isReferralHandoffChecked}
+                                onchange={handleReferralHandoffChange}
+                            />
+                            <span class="checkbox-text">Referral Handoff</span>
+                        </label>
                     </div>
                 </div>
 
@@ -107,16 +163,19 @@
                                         data-id="effectiveDateFromFilter"
                                         value={localFilters.effectiveDateFromFilter}
                                         onchange={handleEffectiveDateFromChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                                 <div class="date-input-wrapper">
                                     <label class="date-input-label">To</label>
                                     <input
                                         type="date"
-                                        name="effectiveDateToFilter" data-id="effectiveDateToFilter"
+                                        name="effectiveDateToFilter"
+                                        data-id="effectiveDateToFilter"
                                         value={localFilters.effectiveDateToFilter}
                                         onchange={handleEffectiveDateToChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -131,19 +190,23 @@
                                     <label class="date-input-label">From</label>
                                     <input
                                         type="date"
-                                        name="expirationDateFromFilter" data-id="expirationDateFromFilter"
+                                        name="expirationDateFromFilter"
+                                        data-id="expirationDateFromFilter"
                                         value={localFilters.expirationDateFromFilter}
                                         onchange={handleExpirationDateFromChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                                 <div class="date-input-wrapper">
                                     <label class="date-input-label">To</label>
                                     <input
                                         type="date"
-                                        name="expirationDateToFilter" data-id="expirationDateToFilter"
+                                        name="expirationDateToFilter"
+                                        data-id="expirationDateToFilter"
                                         value={localFilters.expirationDateToFilter}
                                         onchange={handleExpirationDateToChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -162,7 +225,8 @@
                                         data-id="followUpDateFromFilter"
                                         value={localFilters.followUpDateFromFilter}
                                         onchange={handleFollowUpDateFromChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                                 <div class="date-input-wrapper">
                                     <label class="date-input-label">To</label>
@@ -172,7 +236,8 @@
                                         data-id="followUpDateToFilter"
                                         value={localFilters.followUpDateToFilter}
                                         onchange={handleFollowUpDateToChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -187,19 +252,23 @@
                                     <label class="date-input-label">From</label>
                                     <input
                                         type="date"
-                                        name="addedDateFromFilter" data-id="addedDateFromFilter"
+                                        name="addedDateFromFilter"
+                                        data-id="addedDateFromFilter"
                                         value={localFilters.addedDateFromFilter}
                                         onchange={handleAddedDateFromChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                                 <div class="date-input-wrapper">
                                     <label class="date-input-label">To</label>
                                     <input
                                         type="date"
-                                        name="addedDateToFilter" data-id="addedDateToFilter"
+                                        name="addedDateToFilter"
+                                        data-id="addedDateToFilter"
                                         value={localFilters.addedDateToFilter}
                                         onchange={handleAddedDateToChange}
-                                        class="date-input" />
+                                        class="date-input"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -213,22 +282,26 @@
                         <div class="premium-input-wrapper">
                             <input
                                 type="number"
-                                name="initialPremiumMinimumFilter" data-id="initialPremiumMinimumFilter"
+                                name="initialPremiumMinimumFilter"
+                                data-id="initialPremiumMinimumFilter"
                                 value={localFilters.initialPremiumMinimumFilter}
                                 onchange={handlePremiumMinChange}
                                 onkeyup={handlePremiumMinKeyUp}
-                                class="premium-input" 
-                                placeholder="Min." />
+                                class="premium-input"
+                                placeholder="Min."
+                            />
                         </div>
                         <div class="premium-input-wrapper">
                             <input
                                 type="number"
-                                name="initialPremiumMaximumFilter" data-id="initialPremiumMaximumFilter"
+                                name="initialPremiumMaximumFilter"
+                                data-id="initialPremiumMaximumFilter"
                                 value={localFilters.initialPremiumMaximumFilter}
                                 onchange={handlePremiumMaxChange}
                                 onkeyup={handlePremiumMaxKeyUp}
-                                class="premium-input" 
-                                placeholder="Max." />
+                                class="premium-input"
+                                placeholder="Max."
+                            />
                         </div>
                     </div>
                 </div>
@@ -242,36 +315,50 @@
                 <div class="more-filters-header" onclick={handleToggleMoreFilters}>
                     <div class="heading-left">
                         <div class="heading-icon">
-                            <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M8.25 17.75V13.25H9.75V14.75H15.75V16.25H9.75V17.75H8.25ZM2.25 16.25V14.75H6.75V16.25H2.25ZM5.25 13.25V11.75H2.25V10.25H5.25V8.75H6.75V13.25H5.25ZM8.25 11.75V10.25H15.75V11.75H8.25ZM11.25 8.75V4.25H12.75V5.75H15.75V7.25H12.75V8.75H11.25ZM2.25 7.25V5.75H9.75V7.25H2.25Z" fill="#5A5F70"/>
+                            <svg
+                                width="18"
+                                height="22"
+                                viewBox="0 0 18 22"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M8.25 17.75V13.25H9.75V14.75H15.75V16.25H9.75V17.75H8.25ZM2.25 16.25V14.75H6.75V16.25H2.25ZM5.25 13.25V11.75H2.25V10.25H5.25V8.75H6.75V13.25H5.25ZM8.25 11.75V10.25H15.75V11.75H8.25ZM11.25 8.75V4.25H12.75V5.75H15.75V7.25H12.75V8.75H11.25ZM2.25 7.25V5.75H9.75V7.25H2.25Z"
+                                    fill="#5A5F70"
+                                />
                             </svg>
                         </div>
                         <span class="heading-text">MORE FILTERS</span>
                     </div>
-                    <lightning-icon 
-                        icon-name={moreFiltersIconName} 
-                        size="x-small" 
-                        class="toggle-icon">
-                    </lightning-icon>
+                    <lightning-icon
+                        icon-name={moreFiltersIconName}
+                        size="x-small"
+                        class="toggle-icon"
+                    ></lightning-icon>
                 </div>
 
                 <template if:true={isMoreFiltersOpen}>
                     <div class="more-filters-content">
                         <!-- Lookup Fields -->
                         <div class="lookup-fields-group">
-
                             <!-- Branch -->
                             <div class="filter-group">
                                 <!-- <label class="filter-label">Branch</label> -->
                                 <div class="dropdown-container">
-                                    <select 
+                                    <select
                                         name="branchFilter"
                                         onchange={handleBranchChange}
                                         value=""
-                                        class="custom-select">
+                                        class="custom-select"
+                                    >
                                         <option value="">Select Branch</option>
-                                        <template for:each={availableBranchOptions} for:item="option">
-                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        <template
+                                            for:each={availableBranchOptions}
+                                            for:item="option"
+                                        >
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
                                         </template>
                                     </select>
                                 </div>
@@ -279,8 +366,8 @@
                                     <lightning-pill-container
                                         items={selectedBranchPills}
                                         onitemremove={handleRemoveBranch}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
@@ -288,14 +375,20 @@
                             <div class="filter-group">
                                 <!-- <label class="filter-label">Department</label> -->
                                 <div class="dropdown-container">
-                                    <select 
+                                    <select
                                         name="departmentFilter"
                                         onchange={handleDepartmentChange}
                                         value=""
-                                        class="custom-select">
+                                        class="custom-select"
+                                    >
                                         <option value="">Select Department</option>
-                                        <template for:each={availableDepartmentOptions} for:item="option">
-                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        <template
+                                            for:each={availableDepartmentOptions}
+                                            for:item="option"
+                                        >
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
                                         </template>
                                     </select>
                                 </div>
@@ -303,22 +396,25 @@
                                     <lightning-pill-container
                                         items={selectedDepartmentPills}
                                         onitemremove={handleRemoveDepartment}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
                             <!-- Line of Business -->
                             <div class="filter-group">
                                 <div class="dropdown-container">
-                                    <select 
+                                    <select
                                         name="lobFilter"
                                         onchange={handleLobChange}
                                         value=""
-                                        class="custom-select">
+                                        class="custom-select"
+                                    >
                                         <option value="">Select Line of Business</option>
                                         <template for:each={availableLobOptions} for:item="option">
-                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
                                         </template>
                                     </select>
                                 </div>
@@ -326,8 +422,8 @@
                                     <lightning-pill-container
                                         items={selectedLobPills}
                                         onitemremove={handleRemoveLob}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
@@ -338,10 +434,16 @@
                                         name="agencyBusinessTypeFilter"
                                         onchange={handleAgencyBusinessTypeChange}
                                         value=""
-                                        class="custom-select">
+                                        class="custom-select"
+                                    >
                                         <option value="">Select Agency Business Type</option>
-                                        <template for:each={availableAgencyBusinessTypeOptions} for:item="option">
-                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        <template
+                                            for:each={availableAgencyBusinessTypeOptions}
+                                            for:item="option"
+                                        >
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
                                         </template>
                                     </select>
                                 </div>
@@ -349,8 +451,8 @@
                                     <lightning-pill-container
                                         items={selectedAgencyBusinessTypePills}
                                         onitemremove={handleRemoveAgencyBusinessType}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
@@ -361,10 +463,16 @@
                                         name="leadSourceFilter"
                                         onchange={handleSourceOfLeadChange}
                                         value=""
-                                        class="custom-select">
+                                        class="custom-select"
+                                    >
                                         <option value="">Select Source of Lead</option>
-                                        <template for:each={availableSourceOfLeadOptions} for:item="option">
-                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        <template
+                                            for:each={availableSourceOfLeadOptions}
+                                            for:item="option"
+                                        >
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
                                         </template>
                                     </select>
                                 </div>
@@ -372,8 +480,8 @@
                                     <lightning-pill-container
                                         items={selectedSourceOfLeadPills}
                                         onitemremove={handleRemoveSourceOfLead}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
                         </div>
@@ -384,19 +492,22 @@
                                 <button
                                     class={houseAllButtonClass}
                                     data-value="all"
-                                    onclick={handleHouseChange}>
+                                    onclick={handleHouseChange}
+                                >
                                     All
                                 </button>
                                 <button
                                     class={houseYesButtonClass}
                                     data-value="yes"
-                                    onclick={handleHouseChange}>
+                                    onclick={handleHouseChange}
+                                >
                                     Yes
                                 </button>
                                 <button
                                     class={houseNoButtonClass}
                                     data-value="no"
-                                    onclick={handleHouseChange}>
+                                    onclick={handleHouseChange}
+                                >
                                     No
                                 </button>
                             </div>
@@ -409,10 +520,16 @@
                                     name="policyIdentifierTagFilter"
                                     onchange={handlePolicyIdentifierTagChange}
                                     value=""
-                                    class="custom-select">
+                                    class="custom-select"
+                                >
                                     <option value="">Select Identifier</option>
-                                    <template for:each={availablePolicyIdentifierTagOptions} for:item="option">
-                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    <template
+                                        for:each={availablePolicyIdentifierTagOptions}
+                                        for:item="option"
+                                    >
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
                                     </template>
                                 </select>
                             </div>
@@ -420,8 +537,8 @@
                                 <lightning-pill-container
                                     items={selectedPolicyIdentifierTagPills}
                                     onitemremove={handleRemovePolicyIdentifierTag}
-                                    class="slds-m-top_x-small">
-                                </lightning-pill-container>
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
                             </template>
                         </div>
                         <!-- User Lookup Fields -->
@@ -436,14 +553,14 @@
                                     object-api-name="User"
                                     onchange={handlePrimaryProducerChange}
                                     filter={primaryProducerFilter}
-                                    multiple>
-                                </lightning-record-picker>
+                                    multiple
+                                ></lightning-record-picker>
                                 <template if:true={selectedProducers.length}>
                                     <lightning-pill-container
                                         items={selectedProducers}
                                         onitemremove={handleRemoveProducer}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
@@ -457,14 +574,35 @@
                                     object-api-name="User"
                                     onchange={handleAccountManagerChange}
                                     filter={accountManagerFilter}
-                                    multiple>
-                                </lightning-record-picker>
+                                    multiple
+                                ></lightning-record-picker>
                                 <template if:true={selectedAccountManagers.length}>
                                     <lightning-pill-container
                                         items={selectedAccountManagers}
                                         onitemremove={handleRemoveAccountManager}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
+                                </template>
+                            </div>
+
+                            <!-- Sub-Producer -->
+                            <div class="filter-group">
+                                <lightning-record-picker
+                                    data-id="subProducerPicker"
+                                    name="subProducerFilter"
+                                    label="Sub-Producer"
+                                    placeholder="Search Sub-Producers..."
+                                    object-api-name="Account"
+                                    onchange={handleSubProducerChange}
+                                    filter={subProducerPickerFilter}
+                                    multiple
+                                ></lightning-record-picker>
+                                <template if:true={selectedSubProducers.length}>
+                                    <lightning-pill-container
+                                        items={selectedSubProducers}
+                                        onitemremove={handleRemoveSubProducer}
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
@@ -478,14 +616,14 @@
                                     object-api-name="User"
                                     onchange={handleCSRChange}
                                     filter={csrFilter}
-                                    multiple>
-                                </lightning-record-picker>
+                                    multiple
+                                ></lightning-record-picker>
                                 <template if:true={selectedCSRs.length}>
                                     <lightning-pill-container
                                         items={selectedCSRs}
                                         onitemremove={handleRemoveCSR}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
 
@@ -499,24 +637,31 @@
                                     object-api-name="Partner__c"
                                     onchange={handleReferralPartnerChange}
                                     filter={referralPartnerRecordPickerFilter}
-                                    multiple>
-                                </lightning-record-picker>
+                                    multiple
+                                ></lightning-record-picker>
                                 <template if:true={selectedReferralPartners.length}>
                                     <lightning-pill-container
                                         items={selectedReferralPartners}
                                         onitemremove={handleRemoveReferralPartner}
-                                        class="slds-m-top_x-small">
-                                    </lightning-pill-container>
+                                        class="slds-m-top_x-small"
+                                    ></lightning-pill-container>
                                 </template>
                             </div>
                         </div>
 
                         <!-- Filter Actions at Bottom (Inside More Filters) -->
                         <div class="filter-actions">
-                            <button class="filter-action-button reset-button" onclick={handleResetFilters}>
+                            <button
+                                class="filter-action-button reset-button"
+                                onclick={handleResetFilters}
+                            >
                                 Reset
                             </button>
-                            <button class="filter-action-button apply-button" onclick={handleApplyFilters} disabled={isApplyButtonDisabled}>
+                            <button
+                                class="filter-action-button apply-button"
+                                onclick={handleApplyFilters}
+                                disabled={isApplyButtonDisabled}
+                            >
                                 Apply Filters
                             </button>
                         </div>

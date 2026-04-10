@@ -351,9 +351,18 @@ private class RI_QuoteAssistController_TEST {
             System.assertEquals('Test notes', notes[0].Content__c, 'Note content should match');
             System.assertEquals('High', notes[0].Priority__c, 'Note priority should be High');
 
-            // Verify Policy On_Quote_Assist__c flag was updated
-            VRNA__Policy__c updatedPolicy = [SELECT On_Quote_Assist__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+            // Verify Policy On_Quote_Assist__c flag and Support_Type__c were updated
+            VRNA__Policy__c updatedPolicy = [
+                SELECT On_Quote_Assist__c, Support_Type__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
             System.assertEquals(true, updatedPolicy.On_Quote_Assist__c, 'On_Quote_Assist__c should be true');
+            System.assertEquals(
+                QUOTE_ASSIST_TYPE,
+                updatedPolicy.Support_Type__c,
+                'Support_Type__c should match the quote assist type'
+            );
         }
     }
 
@@ -483,6 +492,18 @@ private class RI_QuoteAssistController_TEST {
                 null,
                 createdQA.Quote_Assist_Requested_By__c,
                 'Requested By should default to current user'
+            );
+
+            // Verify Support_Type__c was set on policy
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Support_Type__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+            System.assertEquals(
+                QUOTE_ASSIST_TYPE,
+                updatedPolicy.Support_Type__c,
+                'Support_Type__c should be set even with null optional fields'
             );
 
             // Activity note should still be created even with null notes

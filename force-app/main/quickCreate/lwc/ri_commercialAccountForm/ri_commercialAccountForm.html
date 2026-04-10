@@ -2,7 +2,7 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-10-2026
+  @last modified on  : 04-06-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -243,59 +243,16 @@
 
             <!-- Row 3: Date Business Started & Business Phone -->
             <div class="form-row two-columns">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Date Business Started</span>
-                    </label>
-                    <div class="input-with-icon">
-                        <input
-                            type="date"
-                            class={dateBusinessStartedInputClass}
-                            data-field="dateBusinessStarted"
-                            value={formData.dateBusinessStarted}
-                            max={todayDate}
-                            onchange={handleInputChange}
-                            aria-required="true"
-                        />
-                        <span class="input-icon date-icon">
-                            <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 14 14"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <rect
-                                    x="1"
-                                    y="2"
-                                    width="12"
-                                    height="11"
-                                    rx="1"
-                                    stroke="#5C5C5C"
-                                    stroke-width="1.2"
-                                />
-                                <path d="M1 5H13" stroke="#5C5C5C" stroke-width="1.2" />
-                                <path
-                                    d="M4 1V3"
-                                    stroke="#5C5C5C"
-                                    stroke-width="1.2"
-                                    stroke-linecap="round"
-                                />
-                                <path
-                                    d="M10 1V3"
-                                    stroke="#5C5C5C"
-                                    stroke-width="1.2"
-                                    stroke-linecap="round"
-                                />
-                                <rect x="3" y="7" width="2" height="2" fill="#5C5C5C" />
-                                <rect x="6" y="7" width="2" height="2" fill="#5C5C5C" />
-                                <rect x="9" y="7" width="2" height="2" fill="#5C5C5C" />
-                                <rect x="3" y="10" width="2" height="2" fill="#5C5C5C" />
-                                <rect x="6" y="10" width="2" height="2" fill="#5C5C5C" />
-                            </svg>
-                        </span>
-                    </div>
+                <div class="form-field date-picker-field">
+                    <lightning-input
+                        type="date"
+                        label="Date Business Started"
+                        class={dateBusinessStartedInputClass}
+                        value={formData.dateBusinessStarted}
+                        onchange={handleDateBusinessStartedChange}
+                        required
+                        message-when-value-missing="Date Business Started is required"
+                    ></lightning-input>
                     <template lwc:if={errors.dateBusinessStarted}>
                         <span class="error-message">{errors.dateBusinessStarted}</span>
                     </template>
@@ -341,7 +298,6 @@
 
                 <div class="form-field">
                     <label class="field-label">
-                        <span class="required-asterisk">*</span>
                         <span class="label-text">FEIN</span>
                     </label>
                     <input
@@ -361,12 +317,13 @@
             </div>
         </section>
 
-        <!-- Business Physical Address Section -->
+        <!-- Business Billing Address Section -->
         <section class="form-section">
-            <h2 class="section-header">Business Physical Address</h2>
             <div class="address-container" data-error-anchor="address">
+                <span class="address-title"><span class="required-asterisk">*</span> Business Billing Address</span>
                 <lightning-input-address
-                    address-label="Address"
+                    class={addressPrefilledClass}
+                    address-label=""
                     street-label="Street"
                     city-label="City"
                     province-label="State/Province"
@@ -379,11 +336,49 @@
                     postal-code={formData.zipCode}
                     onchange={handleAddressChange}
                     show-address-lookup
+                    address-lookup-label="Search for an address..."
                     required
                     message-when-value-missing="Address is required"
                 ></lightning-input-address>
             </div>
+            <div class="checkbox-row">
+                <label class="checkbox-label">
+                    <input
+                        type="checkbox"
+                        checked={riskAddressSameAsBilling}
+                        onchange={handleRiskAddressToggle}
+                    />
+                    <span class="checkbox-text">Risk Address same as Billing Address</span>
+                </label>
+            </div>
         </section>
+
+        <!-- Risk Address Section (when different from billing) -->
+        <template lwc:if={showRiskAddress}>
+            <section class="form-section">
+                <div class="address-container" data-error-anchor="riskAddress">
+                    <span class="address-title"><span class="required-asterisk">*</span> Risk Address</span>
+                    <lightning-input-address
+                        address-label=""
+                        street-label="Street"
+                        city-label="City"
+                        province-label="State/Province"
+                        country-label="Country"
+                        postal-code-label="ZIP Code"
+                        street={formData.riskStreetAddress}
+                        city={formData.riskCity}
+                        province={formData.riskState}
+                        country={formData.riskCountry}
+                        postal-code={formData.riskZipCode}
+                        onchange={handleRiskAddressChange}
+                        show-address-lookup
+                        address-lookup-label="Search for an address..."
+                        required
+                        message-when-value-missing="Risk address is required"
+                    ></lightning-input-address>
+                </div>
+            </section>
+        </template>
 
         <!-- Contact Information Section -->
         <section class="form-section">
@@ -398,7 +393,7 @@
                     </label>
                     <input
                         type="text"
-                        class="form-input"
+                        class={firstNameInputClass}
                         data-field="firstName"
                         placeholder="Enter first name..."
                         value={formData.firstName}
@@ -417,7 +412,7 @@
                     </label>
                     <input
                         type="text"
-                        class="form-input"
+                        class={lastNameInputClass}
                         data-field="lastName"
                         placeholder="Enter last name..."
                         value={formData.lastName}
