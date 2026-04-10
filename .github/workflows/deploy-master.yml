@@ -51,7 +51,7 @@ jobs:
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
       USERNAME_PROD: ${{ vars.USERNAME_PROD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -77,7 +77,7 @@ jobs:
           chmod +x ./scripts/pipeline/cleanupOldFlows.sh
           ./scripts/pipeline/cleanupOldFlows.sh production
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: master-manifest
           path: manifest/
@@ -116,7 +116,7 @@ jobs:
       USERNAME_QA: ${{ vars.USERNAME_QA }}
       DEPLOY_ALL_FILES_UAT: ${{ vars.DEPLOY_ALL_FILES_UAT }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -170,7 +170,7 @@ jobs:
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
       USERNAME_PROD: ${{ vars.USERNAME_PROD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 1
 

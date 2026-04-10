@@ -66,17 +66,17 @@
                                 data-id="initialAmountCollected"
                             ></lightning-input>
 
-                            <div>
+                            <div class="toggle-row">
                                 <lightning-input
                                     type="checkbox"
                                     label="Billed via Broker?"
                                     name="billedViaBroker"
                                     checked={localFormData.billedViaBroker}
-                                    onchange={handleFieldChange}
-                                ></lightning-input>
+                                    onchange={handleFieldChange}>
+                                </lightning-input>
                                 <lightning-helptext
-                                    content="Check this box if you're working with a broker/MGA"
-                                ></lightning-helptext>
+                                    content="Check this box if you're working with a broker/MGA">
+                                </lightning-helptext>
                             </div>
 
                             <!-- Conditional Billing Company: Editable lookup when Billed via Broker is checked -->
@@ -209,21 +209,17 @@
                             <template if:true={isCommercialOrTrucking}>
                                 <div class="form-row">
                                     <div class="form-col">
-                                        <div>
-                                            <lightning-textarea
-                                                label="Description of Operations"
-                                                name="detailedOperationsDescription"
-                                                value={localFormData.detailedOperationsDescription}
-                                                onchange={handleFieldChange}
-                                                data-id="detailedOperationsDescription"
-                                                rows="4"
-                                                required
-                                                message-when-value-missing="Description of Operations is required"
-                                            ></lightning-textarea>
-                                            <lightning-helptext
-                                                content="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words."
-                                            ></lightning-helptext>
-                                        </div>
+                                        <lightning-textarea
+                                            label="Description of Operations"
+                                            name="detailedOperationsDescription"
+                                            value={localFormData.detailedOperationsDescription}
+                                            onchange={handleFieldChange}
+                                            data-id="detailedOperationsDescription"
+                                            rows="4"
+                                            required
+                                            message-when-value-missing="Description of Operations is required"
+                                            field-level-help="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words."
+                                        ></lightning-textarea>
                                     </div>
                                     <div class="form-col">
                                         <!-- Empty column for layout -->

@@ -18,7 +18,7 @@
 /* Page Container                                      */
 /* ──────────────────────────────────────────────────── */
 .page-container {
-    max-width: 1000px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 0 24px 120px 24px;
     background: transparent;
@@ -236,8 +236,17 @@
 }
 
 /* ──────────────────────────────────────────────────── */
-/* Button Styling (aligned with ri_quickCreateProposal) */
+/* Button Styling (aligned with Policy Billing / document manager footer) */
 /* ──────────────────────────────────────────────────── */
+.nav-button-icon {
+    flex-shrink: 0;
+}
+
+.save-exit-button .nav-button-icon,
+.back-button .nav-button-icon {
+    --slds-c-icon-color-foreground-default: #232a40;
+}
+
 .save-exit-button,
 .back-button,
 .confirm-button {
@@ -245,45 +254,47 @@
     font-weight: 600;
     font-size: 14px;
     height: 40px;
-    min-width: 280px;
-    padding: 0 1rem;
-    border-radius: 8px;
+    min-width: auto;
+    padding: 0 1.25rem;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all 0.15s ease;
     outline: none;
-    border: none;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
 }
 
-/* Save and Exit – filled neutral */
-.save-exit-button {
-    background-color: #e6e9f0;
-    color: #232a40;
-}
-
-.save-exit-button:hover:not(:disabled) {
-    background-color: #d8dce5;
-}
-
-/* Back – filled neutral */
+/* Back & Save & Exit – outlined pill */
+.save-exit-button,
 .back-button {
-    background-color: #e6e9f0;
+    background-color: #ffffff;
     color: #232a40;
-    min-width: 150px;
+    border: 1px solid #232a40;
 }
 
+.save-exit-button:hover:not(:disabled),
 .back-button:hover:not(:disabled) {
-    background-color: #d8dce5;
+    background-color: #f5f7fc;
+}
+
+.back-button {
+    min-width: 7rem;
 }
 
 /* Confirm – dark navy filled (CTA) */
 .confirm-button {
     background-color: #232a40;
     color: #ffffff;
+    border: 1px solid #232a40;
 }
 
 .confirm-button:hover:not(:disabled) {
     background-color: #1a1f30;
+    border-color: #1a1f30;
 }
 
 .save-exit-button:disabled,
@@ -294,6 +305,7 @@
 
 .confirm-button:disabled {
     background-color: #c9c9c9;
+    border-color: #c9c9c9;
     color: #ffffff;
     cursor: not-allowed;
     opacity: 0.7;
@@ -331,6 +343,8 @@
     .nav-right {
         width: 100%;
         justify-content: center;
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .save-exit-button,

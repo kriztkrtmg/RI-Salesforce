@@ -420,6 +420,23 @@ public class RI_RenewalPipelineQueryFilters {
     }
 
     /**
+     * @description Adds support type filter conditions to the SOQL query conditions list
+     * @param supportTypeFilters List of selected support type values ('Quote Assist', 'Referral Handoff')
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addSupportTypeFilters(List<String> supportTypeFilters, List<String> conditions) {
+        if (isEmpty(supportTypeFilters)) {
+            return;
+        }
+
+        List<String> escaped = new List<String>();
+        for (String val : supportTypeFilters) {
+            escaped.add('\'' + String.escapeSingleQuotes(val) + '\'');
+        }
+        conditions.add('Support_Type__c IN (' + String.join(escaped, ', ') + ')');
+    }
+
+    /**
      * @description Helper method to check if a list is null or empty
      * @param values List to check
      * @return Boolean true if list is null or empty

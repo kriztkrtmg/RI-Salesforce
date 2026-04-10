@@ -69,8 +69,8 @@
 }
 
 /* ============================================================
-   Header Section - Layered Concentric Rings
-   ============================================================ */
+  Header Section
+  ============================================================ */
 
 .header-section {
     display: flex;
@@ -80,54 +80,20 @@
     padding-bottom: 0.5rem;
 }
 
-.checkmark-rings {
-    position: relative;
-    width: 91px;
-    height: 91px;
+.header-icon {
+    width: 52px;
+    height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 1rem;
+    margin-bottom: 0.875rem;
     flex-shrink: 0;
 }
 
-.ring {
-    position: absolute;
-    border-radius: 50%;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.ring--glow {
-    width: 91px;
-    height: 91px;
-    background-color: #d4fad4;
-    opacity: 0.4;
-}
-
-.ring--mid {
-    width: 80px;
-    height: 80px;
-    background-color: #d4fad4;
-}
-
-.ring--inner {
-    width: 63px;
-    height: 63px;
-    background-color: #adf5b3;
-}
-
-.ring--icon {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.check-icon {
-    --slds-c-icon-color-foreground-default: #0a5e0e;
+.header-icon-svg {
+    display: block;
+    width: 52px;
+    height: 52px;
 }
 
 .header-title {
@@ -540,6 +506,10 @@
 }
 
 .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
     height: 2rem;
     padding: 0 1.25rem;
     font-size: 0.75rem;
@@ -552,6 +522,11 @@
     transition: background-color 0.15s ease;
     min-width: 10rem;
     white-space: nowrap;
+}
+
+.action-btn-arrow {
+    font-size: 0.85rem;
+    line-height: 1;
 }
 
 .action-btn:hover:not(:disabled) {
