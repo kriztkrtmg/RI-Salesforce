@@ -192,6 +192,60 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         return this.currentAutomations && this.currentAutomations.length > 0;
     }
 
+    /**
+     * Automations in current view with sequence labels and lifecycle list CSS classes for the timeline UI.
+     */
+    get sequencedAutomations() {
+        const list = this.currentAutomations;
+        if (!list || list.length === 0) {
+            return [];
+        }
+        return list.map((a, i) => ({
+            ...a,
+            daySequenceLabel: `D${i + 1}`,
+            lifecycleListClass: `lifecycle-list lifecycle-list--${a.lifecycleAccent || 'default'}`,
+            lifecycleIconClass: `lifecycle-card-icon lifecycle-card-icon--${a.lifecycleAccent || 'default'}`,
+            lifecycleChannelIcon: this.resolveLifecycleChannelIcon(a),
+            periodFilterLabel: a.Period__c || 'All periods',
+            subMenuFilterLabel: a.Sub_Menu__c || 'All types',
+            viewedStatDisplay: this.formatLifecycleStatViewed(a),
+            respondedStatDisplay: this.formatLifecycleStatResponded(a)
+        }));
+    }
+
+    resolveLifecycleChannelIcon(automation) {
+        if (automation.hasSMS) {
+            return 'utility:sms';
+        }
+        if (automation.hasEmail) {
+            return 'utility:email';
+        }
+        if (automation.hasTask) {
+            return 'utility:call';
+        }
+        return 'utility:automate';
+    }
+
+    formatLifecycleStatViewed(automation) {
+        if (!automation.Is_Active__c) {
+            return '—';
+        }
+        if (automation.disableRecordList) {
+            return '—';
+        }
+        if (!automation.recordCountLoaded) {
+            return '—';
+        }
+        return automation.recordCount != null ? String(automation.recordCount) : '—';
+    }
+
+    formatLifecycleStatResponded(automation) {
+        if (!automation.showSubscriptionPill) {
+            return '—';
+        }
+        return automation.subscriptionCount != null ? String(automation.subscriptionCount) : '—';
+    }
+
     // Get automations for current selected category with filters applied
     get currentAutomations() {
         let automations = this.allAutomations.filter(automation => 
@@ -491,6 +545,21 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const scheduleLabelShort =
                     scheduleLabel === 'Last Execution' ? 'Last' : 'Next';
 
+                const formattedNextExecution = this.formatDateTime(scheduleSource);
+
+                let lifecycleAccent = 'default';
+                if (channels.includes('SMS')) {
+                    lifecycleAccent = 'sms';
+                } else if (channels.includes('Email')) {
+                    lifecycleAccent = 'email';
+                } else if (channels.includes('Task')) {
+                    lifecycleAccent = 'task';
+                }
+
+                const timingBadgeText = formattedNextExecution
+                    ? `${scheduleLabelShort}: ${formattedNextExecution}`
+                    : 'Not scheduled';
+
                 return {
                     ...automation,
                     userActivationId: wrapper.userActivationId,
@@ -502,7 +571,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     hasSMS: channels.includes('SMS'),
                     hasTask: channels.includes('Task'),
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                    formattedNextExecution: this.formatDateTime(scheduleSource),
+                    formattedNextExecution,
                     timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleLabelShort,
@@ -525,7 +594,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     recordCountLoaded: false,
                     // history (run) counts are loaded lazily per lifecycle slice
                     runCount: 0,
-                    runCountLoaded: false
+                    runCountLoaded: false,
+                    lifecycleAccent,
+                    timingBadgeText
                 };
             });
 
