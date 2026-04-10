@@ -1,29 +1,38 @@
 @IsTest
 private class RI_Policy_ChangeOwnerScheduler_TEST {
-	@IsTest
-	static void testExecute() {
-		// Create a test data
-		User adminUser;
-		User producerUser;
+    @IsTest
+    static void testExecute() {
+        // Create a test data
+        User adminUser;
+        User producerUser;
 
-        User verunaAdminUser = [SELECT Id FROM User WHERE Name = 'Veruna Admin'];
-		User unclaimedAccountUser = [SELECT Id FROM User WHERE Name = 'Unclaimed Account'];
+        List<User> verunaAdminUsers = [SELECT Id FROM User WHERE Name = 'Veruna Admin' AND IsActive = TRUE LIMIT 1];
+        User verunaAdminUser = verunaAdminUsers.isEmpty() ? null : verunaAdminUsers[0];
+        // Query without IsActive filter to match what the source class does
+        List<User> unclaimedAccountUsers = [SELECT Id, IsActive FROM User WHERE Name = 'Unclaimed Account' LIMIT 1];
+        User unclaimedAccountUser = unclaimedAccountUsers.isEmpty() ? null : unclaimedAccountUsers[0];
 
-		if (unclaimedAccountUser != null) {
-			producerUser = unclaimedAccountUser;
-		} else {
-			Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
-			producerUser = RI_TestUtility.createUser('Unclaimed', 'Account', profileId);
-			insert producerUser;
-		}
+        if (unclaimedAccountUser != null) {
+            // Activate the user if inactive so System.runAs works
+            if (!unclaimedAccountUser.IsActive) {
+                unclaimedAccountUser.IsActive = true;
+                update unclaimedAccountUser;
+            }
+            producerUser = unclaimedAccountUser;
+        } else {
+            Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
+            producerUser = RI_TestUtility.createUser('Unclaimed', 'Account', profileId);
+            producerUser.Id = null;
+            insert producerUser;
+        }
 
-		if (verunaAdminUser != null) {
-			adminUser = verunaAdminUser;
-		} else {
-			adminUser = RI_TestUtility.createAdminUser();
-			adminUser.FirstName = 'Veruna';
-			update adminUser;
-		}
+        if (verunaAdminUser != null) {
+            adminUser = verunaAdminUser;
+        } else {
+            adminUser = RI_TestUtility.createAdminUser();
+            adminUser.FirstName = 'Veruna';
+            update adminUser;
+        }
 
         Account testAccountOne;
         Account testAccountTwo;
@@ -31,14 +40,14 @@ private class RI_Policy_ChangeOwnerScheduler_TEST {
         VRNA__Policy__c testPolicyOne;
         VRNA__Policy__c testPolicyTwo;
 
-		Id accountSuspect = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-			.get('Individual_Account_Suspect_Prospect')
-			.getRecordTypeId();
+        Id accountSuspect = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+            .get('Individual_Account_Suspect_Prospect')
+            .getRecordTypeId();
 
         System.runAs(producerUser) {
             testAccountOne = RI_TestUtility.createAccount('TestPolicy One');
-			testAccountOne.VRNA__First_Name__c = 'TestPolicy';
-			testAccountOne.VRNA__Last_Name__c = 'One';
+            testAccountOne.VRNA__First_Name__c = 'TestPolicy';
+            testAccountOne.VRNA__Last_Name__c = 'One';
             testAccountOne.VRNA__Email__c = 'testpolicy.one@example.com';
             testAccountOne.Phone = '7776665555';
             testAccountOne.RecordTypeId = accountSuspect;
@@ -49,8 +58,8 @@ private class RI_Policy_ChangeOwnerScheduler_TEST {
             insert testPolicyOne;
 
             testAccountTwo = RI_TestUtility.createAccount('TestPolicy Two');
-			testAccountTwo.VRNA__First_Name__c = 'TestPolicy';
-			testAccountTwo.VRNA__Last_Name__c = 'Two';
+            testAccountTwo.VRNA__First_Name__c = 'TestPolicy';
+            testAccountTwo.VRNA__Last_Name__c = 'Two';
             testAccountTwo.VRNA__Email__c = 'testpolicy.two@example.com';
             testAccountTwo.Phone = '8887776666';
             insert testAccountTwo;
@@ -60,35 +69,35 @@ private class RI_Policy_ChangeOwnerScheduler_TEST {
             insert testPolicyTwo;
         }
 
-		System.runAs(adminUser) {
-			// Execution - Execute the batch class
-			Test.startTest();
-			RI_Policy_ChangeOwnerScheduler batchInstance = new RI_Policy_ChangeOwnerScheduler();
-			Database.executeBatch(batchInstance);
-			Test.stopTest();
+        System.runAs(adminUser) {
+            // Execution - Execute the batch class
+            Test.startTest();
+            RI_Policy_ChangeOwnerScheduler batchInstance = new RI_Policy_ChangeOwnerScheduler();
+            Database.executeBatch(batchInstance);
+            Test.stopTest();
 
-			// Verification - Assert the outcomes
+            // Verification - Assert the outcomes
             VRNA__Policy__c policyOneAfterExecution = [
-				SELECT Id, OwnerId
-				FROM VRNA__Policy__c
-				WHERE Id = :testPolicyOne.Id
-			];
-			System.assertEquals(
+                SELECT Id, OwnerId
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicyOne.Id
+            ];
+            System.assertEquals(
                 adminUser.Id,
                 policyOneAfterExecution.OwnerId,
-				'Owner Should be updated to Veruna Admin'
-			);
+                'Owner Should be updated to Veruna Admin'
+            );
 
             VRNA__Policy__c policyTwoAfterExecution = [
-				SELECT Id, OwnerId
-				FROM VRNA__Policy__c
-				WHERE Id = :testPolicyTwo.Id
-			];
-			System.assertEquals(
-				producerUser.Id,
-				policyTwoAfterExecution.OwnerId,
-				'Owner Should Remain Intact Because Criteria Were Not Met'
-			);
-		}
-	}
+                SELECT Id, OwnerId
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicyTwo.Id
+            ];
+            System.assertEquals(
+                producerUser.Id,
+                policyTwoAfterExecution.OwnerId,
+                'Owner Should Remain Intact Because Criteria Were Not Met'
+            );
+        }
+    }
 }

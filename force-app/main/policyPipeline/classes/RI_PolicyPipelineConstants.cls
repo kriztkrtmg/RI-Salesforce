@@ -59,5 +59,6 @@ public class RI_PolicyPipelineConstants {
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Tag__c, VRNA__Expiration_Date__c, ' +
         'VRNA__Policy_Type__c, VRNA__Department__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__House__c, VRNA__Agency_Business_Type__c, VRNA__Account__r.Partner__c, VRNA__Account__r.Partner__r.Name, ' +
         'VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__c, VRNA__Account_Manager__r.Name, VRNA__Account_Manager__c, Policy_Identifier_Tag__c, ' +
-        'NB_Policy_Follow_Up_Date__c, NB_Policy_Follow_Up_Reason__c, NB_Policy_Follow_Up_Notes__c';
+        'NB_Policy_Follow_Up_Date__c, NB_Policy_Follow_Up_Reason__c, NB_Policy_Follow_Up_Notes__c, ' +
+        'Support_Type__c, VRNA__Sub_Producer__r.Name, VRNA__Sub_Producer__c';
 }

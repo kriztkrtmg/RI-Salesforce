@@ -65,7 +65,7 @@ public without sharing class RI_DocumentItemService {
         String source
     ) {
         if (parentType != 'Policy' && parentType != 'Account' && parentType != 'Submission') {
-            throw new AuraHandledException('Invalid parent type: ' + parentType);
+            throw new RI_ServiceException('Invalid parent type: ' + parentType);
         }
 
         try {
@@ -163,7 +163,7 @@ public without sharing class RI_DocumentItemService {
             Logger.error('@@Error creating document items: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
             Logger.saveLog();
-            throw new AuraHandledException('Failed to create document items: ' + e.getMessage());
+            throw new RI_ServiceException('Failed to create document items: ' + e.getMessage());
         }
     }
 
@@ -581,7 +581,7 @@ public without sharing class RI_DocumentItemService {
         } catch (Exception e) {
             Logger.error('@@Error updating document status: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
-            throw new AuraHandledException('Failed to update document status: ' + e.getMessage());
+            throw new RI_ServiceException('Failed to update document status: ' + e.getMessage());
         } finally {
             Logger.saveLog();
         }
@@ -598,7 +598,7 @@ public without sharing class RI_DocumentItemService {
         if (!Schema.sObjectType.Document_Item__c.isAccessible()) {
             Logger.debug('Insufficient permissions to access Document Item records');
             Logger.saveLog();
-            throw new AuraHandledException('Insufficient permissions to access Document Item records');
+            throw new RI_ServiceException('Insufficient permissions to access Document Item records');
         }
         try {
             String query =
@@ -622,7 +622,7 @@ public without sharing class RI_DocumentItemService {
         } catch (Exception e) {
             Logger.error('@@Error getting document items: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
-            throw new AuraHandledException('Failed to get document items: ' + e.getMessage());
+            throw new RI_ServiceException('Failed to get document items: ' + e.getMessage());
         } finally {
             Logger.saveLog();
         }

@@ -1,0 +1,33 @@
+name: "Salesforce JWT Auth"
+description: "Authenticate to a Salesforce org using JWT"
+inputs:
+  server-key:
+    description: "Base64-encoded server key"
+    required: true
+  consumer-key:
+    description: "Connected App consumer key"
+    required: true
+  username:
+    description: "Salesforce username"
+    required: true
+  alias:
+    description: "Org alias"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Decode server key
+      shell: bash
+      run: |
+        base64 -d <<< "${{ inputs.server-key }}" > server.key
+        chmod 600 server.key
+
+    - name: Authenticate via JWT
+      shell: bash
+      run: |
+        sfdx force:auth:jwt:grant \
+          --client-id "${{ inputs.consumer-key }}" \
+          --jwt-key-file server.key \
+          --username "${{ inputs.username }}" \
+          --alias "${{ inputs.alias }}"
+        echo "✅ Authenticated to ${{ inputs.alias }}"

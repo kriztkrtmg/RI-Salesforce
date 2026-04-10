@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Should_Update_App__c</fullName>
-    <defaultValue>false</defaultValue>
+    <defaultValue>true</defaultValue>
     <description>Used to identify if the app should be updated for the change request endorsement record during insert or update.</description>
     <externalId>false</externalId>
     <label>Update App?</label>

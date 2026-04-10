@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Support_Type__c</fullName>
+    <description>Indicates the support type for the policy.</description>
+    <externalId>false</externalId>
+    <label>Support Type</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Quote Assist</fullName>
+                <default>false</default>
+                <label>Quote Assist</label>
+            </value>
+            <value>
+                <fullName>Referral Handoff</fullName>
+                <default>false</default>
+                <label>Referral Handoff</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

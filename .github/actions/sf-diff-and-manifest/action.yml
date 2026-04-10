@@ -1,0 +1,46 @@
+name: "Diff Generator & Manifest"
+description: "Run diffGenerator.sh and generateManifest.sh, upload artifacts"
+runs:
+  using: "composite"
+  steps:
+    - name: Generate diffs
+      shell: bash
+      run: |
+        set -e
+        echo "🔍 Generating file diffs..."
+        chmod +x ./scripts/pipeline/diffGenerator.sh
+        ./scripts/pipeline/diffGenerator.sh
+
+    - name: Generate manifest
+      shell: bash
+      run: |
+        set -e
+        echo "no-deployment-flag.txt exists: $([ -f 'manifest/no-deployment-flag.txt' ] && echo 'YES' || echo 'NO')"
+        echo "deploy-all-flag.txt exists: $([ -f 'manifest/deploy-all-flag.txt' ] && echo 'YES' || echo 'NO')"
+        ls -la manifest/ || echo "Manifest directory not found"
+
+        if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
+          echo "✅ No Salesforce files changed. Skipping manifest generation."
+          exit 0
+        fi
+
+        echo "📝 Generating manifest..."
+        chmod +x ./scripts/pipeline/generateManifest.sh
+        ./scripts/pipeline/generateManifest.sh
+
+    - name: Upload manifest artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: pipeline-manifest
+        path: |
+          manifest/changed-files-scan.txt
+          manifest/changed-files-deploy.txt
+          manifest/changed-files-test.txt
+          manifest/changed-components.xml
+          manifest/no-scan-flag.txt
+          manifest/no-deployment-flag.txt
+          manifest/no-test-flag.txt
+          manifest/deploy-all-flag.txt
+        if-no-files-found: ignore
+        retention-days: 3

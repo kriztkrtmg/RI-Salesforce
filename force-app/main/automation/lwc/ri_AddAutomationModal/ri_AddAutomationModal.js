@@ -843,7 +843,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                     // Check for BEFORE_N / AFTER_N format
                     const beforeMatch = value.match(/^BEFORE_(\d+)$/);
                     const afterMatch = value.match(/^AFTER_(\d+)$/);
-                    // Backward compatible: TODAY_PLUS_N → AFTER, TODAY_MINUS_N → BEFORE
+                    // Backward compatible: TODAY_PLUS_N → BEFORE, TODAY_MINUS_N → AFTER
+                    // BEFORE means "N days before the anchor date" → anchor = TODAY + N → PLUS
+                    // AFTER  means "N days after the anchor date"  → anchor = TODAY - N → MINUS
                     const plusMatch = value.match(/^TODAY_PLUS_(\d+)$/);
                     const minusMatch = value.match(/^TODAY_MINUS_(\d+)$/);
 
@@ -861,13 +863,13 @@ export default class RI_AddAutomationModal extends LightningElement {
                         isLiteral = true;
                     } else if (plusMatch) {
                         dynamicDays = plusMatch[1];
-                        dateLiteralValue = 'AFTER';
+                        dateLiteralValue = 'BEFORE';
                         actualValue = ''; // Date input stays blank
                         showDynamicDays = true;
                         isLiteral = true;
                     } else if (minusMatch) {
                         dynamicDays = minusMatch[1];
-                        dateLiteralValue = 'BEFORE';
+                        dateLiteralValue = 'AFTER';
                         actualValue = ''; // Date input stays blank
                         showDynamicDays = true;
                         isLiteral = true;

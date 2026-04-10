@@ -1,6 +1,7 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
+import getChildPolicies from '@salesforce/apex/RI_QuickCreateController.getChildPolicies';
 
 /**
  * Policy icon mapping based on policy type
@@ -217,7 +218,8 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
 
         this.policies = sortedPolicies.map((policy, index) => {
             const policyType = policy.VRNA__Policy_Type__c || '';
-            const displayName = policyType;
+            const packageType = policy.VRNA__Package_Type__c || '';
+            const isPackageParent = packageType === 'Package Parent';
 
             // Build address line from Risk_Address__Street__s if available
             const addressLine = policy.Risk_Address__Street__s || '';
@@ -227,8 +229,9 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
 
             return {
                 id: policy.Id,
-                policyName: displayName || policy.Name || 'Unknown Policy',
+                policyName: policyType || policy.Name || 'Unknown Policy',
                 policyType: policyType,
+                isPackageParent,
                 policyIcon: this.getPolicyIcon(policyType),
                 effectiveDateFormatted: this.formatDate(policy.VRNA__Effective_Date__c),
                 expirationDateFormatted: this.formatDate(policy.VRNA__Expiration_Date__c),
@@ -246,6 +249,35 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
                 submissionItemClass: this._selectedSubmissionPolicyId === policy.Id ? 'policy-item policy-item--selected' : 'policy-item'
             };
         });
+        this._loadChildLobLabels();
+    }
+
+    async _loadChildLobLabels() {
+        const packageParents = this.policies.filter((p) => p.isPackageParent);
+        if (packageParents.length === 0) return;
+        const results = await Promise.all(
+            packageParents.map((p) =>
+                getChildPolicies({ parentPolicyId: p.id })
+                    .then((children) => ({ id: p.id, children }))
+                    .catch(() => ({ id: p.id, children: [] }))
+            )
+        );
+        const lobMap = new Map();
+        for (const { id, children } of results) {
+            if (Array.isArray(children) && children.length > 0) {
+                const lobNames = children.map((c) => c.policyCoverageType || '').filter(Boolean);
+                lobMap.set(id, lobNames.join(', '));
+            }
+        }
+        if (lobMap.size > 0) {
+            this.policies = this.policies.map((p) => {
+                if (lobMap.has(p.id)) {
+                    const label = lobMap.get(p.id);
+                    return { ...p, policyName: `${p.policyType || 'Package'} (${label})` };
+                }
+                return p;
+            });
+        }
     }
 
     /**
@@ -461,19 +493,15 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         this.dispatchEvent(new CustomEvent('saveandexit'));
     }
 
-    handleSubmissionSaveAndExit(event) {
-        const policyId = event.detail?.policyId;
+    handleProposalComplete() {
+        this.showProposalView = false;
+        this._showTitle = false;
+        this._selectedProposalPolicyIds.clear();
+        this.refreshPolicySelections();
+    }
+
+    handleSubmissionSaveAndExit() {
         this.dispatchEvent(new CustomEvent('saveandexit'));
-        if (policyId) {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: policyId,
-                    objectApiName: 'VRNA__Policy__c',
-                    actionName: 'view'
-                }
-            });
-        }
     }
 
     // ============================================================

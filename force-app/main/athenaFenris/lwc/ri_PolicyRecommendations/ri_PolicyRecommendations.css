@@ -192,7 +192,7 @@
 	align-items: center;
 	justify-content: flex-end; /* design: button on the right side of the card */
 }
-/* Quick Create: dark primary button per design (Add Homeowners Policy, Add Auto Policy, etc.) */
+/* Quick Create: dark primary button per design (Add Homeowners Opportunity, Add Auto Opportunity, etc.) */
 .qc-panel-actions .qc-panel-btn,
 .qc-panel-actions .view-details {
 	width: auto;
