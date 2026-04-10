@@ -67,6 +67,18 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track showPreviewModal = false;
     @track selectedAutomation = null;
     @track selectedChannel = null;
+    
+    // Action confirmation modal state
+    @track showActionConfirmModal = false;
+    @track actionConfirmTitle = '';
+    @track actionConfirmAffectedCount = '0';
+    @track actionConfirmScheduleMessage = '';
+    @track actionConfirmType = '—';
+    @track actionConfirmLifecycle = '—';
+    @track actionConfirmTarget = '—';
+    @track actionConfirmCtaLabel = 'Yes, Confirm';
+    @track actionConfirmIsDeactivate = true;
+    _actionConfirmResolver = null;
 
     isAdmin = false;
     isAgencyManager = false;
@@ -1416,21 +1428,32 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return;
         }
 
-        // Build filter context message
-        let filterContext = `Lifecycle: ${this.selectedCategory}`;
-        if (this.selectedTargetObject) {
-            filterContext += `\nTarget Object: ${this.selectedTargetObject}`;
-        }
-        if (this.selectedFilter !== 'all') {
-            filterContext += `\nFilter: ${this.selectedFilterLabel}`;
-        }
+        const totalAffected = activeAutomations.reduce((sum, automation) => {
+            const parsed = Number(automation.recordCount);
+            return sum + (Number.isFinite(parsed) ? parsed : 0);
+        }, 0);
 
-        // Show confirmation dialog
-        const confirmed = confirm(
-            `Are you sure you want to stop all ${activeAutomations.length} active automation(s) in the current view?\n\n` +
-            `${filterContext}\n\n` +
-            `This will deactivate:\n${activeAutomations.map(a => '• ' + a.Name).join('\n')}`
+        const typeSet = new Set();
+        activeAutomations.forEach(a => {
+            (a.channels || []).forEach(channel => typeSet.add(channel));
+        });
+        const typeLabel = typeSet.size > 0 ? Array.from(typeSet).join(' / ') : 'Multiple';
+
+        const targetSet = new Set(
+            activeAutomations.map(a => a.targetObjectLabel || this.getTargetObjectLabel(a.Target_Object__c)).filter(Boolean)
         );
+        const targetLabel = targetSet.size > 0 ? Array.from(targetSet).join(', ') : '—';
+
+        const confirmed = await this.openActionConfirmationModal({
+            title: `De-activate ${activeAutomations.length} Automation${activeAutomations.length === 1 ? '' : 's'}?`,
+            affectedCount: String(totalAffected),
+            scheduleMessage: 'Next scheduled executions for selected automations will be skipped',
+            type: typeLabel,
+            lifecycle: this.selectedCategory || '—',
+            target: targetLabel,
+            ctaLabel: 'Yes, Deactivate',
+            isDeactivate: true
+        });
 
         if (!confirmed) {
             return;
@@ -1553,8 +1576,25 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return;
         }
 
-        // Show detailed confirmation dialog
-        const confirmed = await this.showDetailedConfirmation(automation, newState);
+        const isDeactivate = !newState;
+        const typeLabel = (automation.channels && automation.channels.length > 0)
+            ? automation.channels.join(' / ')
+            : '—';
+        const affectedCount = automation.recordCountLoaded ? String(automation.recordCount ?? 0) : '0';
+        const scheduleMessage = isDeactivate
+            ? `Next scheduled execution: ${automation.formattedNextExecution || 'Not scheduled'} will be skipped`
+            : `Next scheduled execution: ${automation.formattedNextExecution || 'Not scheduled'} will be enabled`;
+
+        const confirmed = await this.openActionConfirmationModal({
+            title: `${isDeactivate ? 'De-activate' : 'Activate'} "${automation.Name}"?`,
+            affectedCount,
+            scheduleMessage,
+            type: typeLabel,
+            lifecycle: automation.Lifecycle_Stage__c || this.selectedCategory || '—',
+            target: automation.targetObjectLabel || this.getTargetObjectLabel(automation.Target_Object__c) || '—',
+            ctaLabel: isDeactivate ? 'Yes, Deactivate' : 'Yes, Activate',
+            isDeactivate
+        });
         if (!confirmed) {
             // Revert the toggle state since user cancelled
             event.target.checked = !newState;
@@ -1644,35 +1684,45 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
-    // Show detailed confirmation dialog
-    showDetailedConfirmation(automation, newState) {
+    openActionConfirmationModal({
+        title,
+        affectedCount,
+        scheduleMessage,
+        type,
+        lifecycle,
+        target,
+        ctaLabel,
+        isDeactivate
+    }) {
         return new Promise((resolve) => {
-            const action = newState ? 'activate' : 'deactivate';
-            
-            // Build communication types text
-            const communicationTypes = automation.channels || [];
-            const communicationText = communicationTypes.length > 0 
-                ? communicationTypes.join(', ') 
-                : 'No communication types configured';
-            
-            // Build confirmation message
-            let message = `Are you sure you want to ${action} the automation "${automation.Name}"?\n\n`;
-            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
-            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
-            message += `📧 Communication Types: ${communicationText}\n`;
-            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
-            
-            if (automation.Description__c) {
-                message += `📝 Description: ${automation.Description__c}\n`;
-            }
-            
-            if (automation.Lifecycle_Stage__c) {
-                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
-            }
-                        
-            const confirmed = confirm(message);
-            resolve(confirmed);
+            this.actionConfirmTitle = title;
+            this.actionConfirmAffectedCount = affectedCount;
+            this.actionConfirmScheduleMessage = scheduleMessage;
+            this.actionConfirmType = type;
+            this.actionConfirmLifecycle = lifecycle;
+            this.actionConfirmTarget = target;
+            this.actionConfirmCtaLabel = ctaLabel;
+            this.actionConfirmIsDeactivate = isDeactivate;
+            this.showActionConfirmModal = true;
+            this._actionConfirmResolver = resolve;
         });
+    }
+
+    handleActionConfirmCancel() {
+        this.resolveActionConfirmation(false);
+    }
+
+    handleActionConfirmProceed() {
+        this.resolveActionConfirmation(true);
+    }
+
+    resolveActionConfirmation(result) {
+        this.showActionConfirmModal = false;
+        const resolver = this._actionConfirmResolver;
+        this._actionConfirmResolver = null;
+        if (resolver) {
+            resolver(result);
+        }
     }
 
     showToast(title, message, variant) {

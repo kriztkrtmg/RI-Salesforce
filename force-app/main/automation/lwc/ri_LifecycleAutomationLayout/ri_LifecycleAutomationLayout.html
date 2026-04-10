@@ -333,64 +333,66 @@
                                                                 </h4>
                                                                 <span class="lifecycle-timing-badge">{it.value.timingBadgeText}</span>
                                                             </div>
-                                                            <p class="lifecycle-card-description">
-                                                                <template if:true={it.value.Description__c}>{it.value.Description__c}</template>
-                                                                <template if:false={it.value.Description__c}>
+                                                            <div class="lifecycle-meta-row">
+                                                                <p class="lifecycle-card-owner">
                                                                     <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
-                                                                    <template if:false={it.value.Owner}>—</template>
-                                                                </template>
-                                                            </p>
-                                                            <div class="lifecycle-card-channels">
-                                                                <div class="channel-pill-combined">
-                                                                    <template if:true={it.value.hasEmail}>
-                                                                        <div
-                                                                            class="channel-item clickable-channel"
-                                                                            data-id={it.value.Id}
-                                                                            data-channel="email"
-                                                                            onclick={handleChannelClick}
-                                                                            title="Preview email template for this automation"
-                                                                        >
-                                                                            <lightning-icon icon-name="utility:email" size="xx-small" class="channel-icon"></lightning-icon>
-                                                                            <span class="channel-text">Email</span>
-                                                                        </div>
-                                                                        <template if:true={it.value.hasSMS}>
-                                                                            <span class="channel-separator">|</span>
+                                                                    <template if:false={it.value.Owner}>Owner: —</template>
+                                                                </p>
+                                                                <div class="lifecycle-card-channels">
+                                                                    <div class="channel-pill-combined">
+                                                                        <template if:true={it.value.hasEmail}>
+                                                                            <div
+                                                                                class="channel-item clickable-channel"
+                                                                                data-id={it.value.Id}
+                                                                                data-channel="email"
+                                                                                onclick={handleChannelClick}
+                                                                                title="Preview email template for this automation"
+                                                                            >
+                                                                                <lightning-icon icon-name="utility:email" size="xx-small" class="channel-icon"></lightning-icon>
+                                                                                <span class="channel-text">Email</span>
+                                                                            </div>
+                                                                            <template if:true={it.value.hasSMS}>
+                                                                                <span class="channel-separator">|</span>
+                                                                            </template>
+                                                                            <template if:false={it.value.hasSMS}>
+                                                                                <template if:true={it.value.hasTask}>
+                                                                                    <span class="channel-separator">|</span>
+                                                                                </template>
+                                                                            </template>
                                                                         </template>
-                                                                        <template if:false={it.value.hasSMS}>
+                                                                        <template if:true={it.value.hasSMS}>
+                                                                            <div
+                                                                                class="channel-item clickable-channel"
+                                                                                data-id={it.value.Id}
+                                                                                data-channel="sms"
+                                                                                onclick={handleChannelClick}
+                                                                                title="Preview SMS template for this automation"
+                                                                            >
+                                                                                <lightning-icon icon-name="utility:sms" size="xx-small" class="channel-icon"></lightning-icon>
+                                                                                <span class="channel-text">SMS</span>
+                                                                            </div>
                                                                             <template if:true={it.value.hasTask}>
                                                                                 <span class="channel-separator">|</span>
                                                                             </template>
                                                                         </template>
-                                                                    </template>
-                                                                    <template if:true={it.value.hasSMS}>
-                                                                        <div
-                                                                            class="channel-item clickable-channel"
-                                                                            data-id={it.value.Id}
-                                                                            data-channel="sms"
-                                                                            onclick={handleChannelClick}
-                                                                            title="Preview SMS template for this automation"
-                                                                        >
-                                                                            <lightning-icon icon-name="utility:sms" size="xx-small" class="channel-icon"></lightning-icon>
-                                                                            <span class="channel-text">SMS</span>
-                                                                        </div>
                                                                         <template if:true={it.value.hasTask}>
-                                                                            <span class="channel-separator">|</span>
+                                                                            <div
+                                                                                class="channel-item clickable-channel"
+                                                                                data-id={it.value.Id}
+                                                                                data-channel="task"
+                                                                                onclick={handleChannelClick}
+                                                                                title="Preview task details for this automation"
+                                                                            >
+                                                                                <lightning-icon icon-name="utility:task" size="xx-small" class="channel-icon"></lightning-icon>
+                                                                                <span class="channel-text">Task</span>
+                                                                            </div>
                                                                         </template>
-                                                                    </template>
-                                                                    <template if:true={it.value.hasTask}>
-                                                                        <div
-                                                                            class="channel-item clickable-channel"
-                                                                            data-id={it.value.Id}
-                                                                            data-channel="task"
-                                                                            onclick={handleChannelClick}
-                                                                            title="Preview task details for this automation"
-                                                                        >
-                                                                            <lightning-icon icon-name="utility:task" size="xx-small" class="channel-icon"></lightning-icon>
-                                                                            <span class="channel-text">Task</span>
-                                                                        </div>
-                                                                    </template>
+                                                                    </div>
                                                                 </div>
                                                             </div>
+                                                            <template if:true={it.value.Description__c}>
+                                                                <p class="lifecycle-card-description">{it.value.Description__c}</p>
+                                                            </template>
                                                         </div>
                                                     </div>
                                                     <div class="lifecycle-card-header-actions">
@@ -573,6 +575,62 @@
             </div>
         </div>
     </div>
+
+    <template if:true={showActionConfirmModal}>
+        <div class="action-confirm-backdrop" onclick={handleActionConfirmCancel}></div>
+        <section class="action-confirm-shell" role="dialog" aria-modal="true" aria-label="Automation confirmation">
+            <div class="action-confirm-content">
+                <div class="action-confirm-close-row">
+                    <button class="action-confirm-close-button" type="button" onclick={handleActionConfirmCancel}>
+                        <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close"></lightning-icon>
+                    </button>
+                </div>
+
+                <div class="action-confirm-card">
+                    <header class="action-confirm-header">
+                        <h2 class="action-confirm-title">{actionConfirmTitle}</h2>
+                    </header>
+
+                    <div class="action-confirm-body">
+                        <div class="action-confirm-icon-panel">
+                            <lightning-icon icon-name="utility:block_visitor" size="large" class="action-confirm-center-icon"></lightning-icon>
+                        </div>
+
+                        <div class="action-confirm-info-card">
+                            <div class="action-confirm-affected">{actionConfirmAffectedCount} records will be affected!</div>
+                            <div class="action-confirm-schedule">{actionConfirmScheduleMessage}</div>
+                        </div>
+
+                        <div class="action-confirm-meta-grid">
+                            <div class="action-confirm-meta-item action-confirm-meta-item--left">
+                                <div class="action-confirm-meta-label">Type</div>
+                                <div class="action-confirm-meta-value">{actionConfirmType}</div>
+                            </div>
+                            <div class="action-confirm-meta-item">
+                                <div class="action-confirm-meta-label">Lifecycle</div>
+                                <div class="action-confirm-meta-value">{actionConfirmLifecycle}</div>
+                            </div>
+                            <div class="action-confirm-meta-item action-confirm-meta-item--right">
+                                <div class="action-confirm-meta-label">Target</div>
+                                <div class="action-confirm-meta-value">{actionConfirmTarget}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="action-confirm-footer">
+                        <div class="action-confirm-footer-actions">
+                            <button class="action-confirm-btn action-confirm-btn--neutral" type="button" onclick={handleActionConfirmCancel}>
+                                Cancel
+                            </button>
+                            <button class="action-confirm-btn action-confirm-btn--brand" type="button" onclick={handleActionConfirmProceed}>
+                                {actionConfirmCtaLabel}
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+            </div>
+        </section>
+    </template>
 
     <!-- Add Automation Modal -->
     <c-ri-_-add-automation-modal
