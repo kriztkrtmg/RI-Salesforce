@@ -12,7 +12,11 @@
         ISPICKVAL(VRNA__Package_Type__c, "Monoline"),
         ISPICKVAL(VRNA__Package_Type__c, "Package Parent")
     ),
-    NOT(CCV_Policy__c)
+    NOT(CCV_Policy__c),
+    NOT(VRNA__Account_Manager__r.Is_Test_User__c),
+    NOT(Customer_Service_Representative__r.Is_Test_User__c),
+    NOT(VRNA__Primary_Producer__r.Is_Test_User__c),
+    NOT(CreatedBy.Is_Test_User__c)
 )</formula>
     <label>Cancelled Flag</label>
     <required>false</required>
