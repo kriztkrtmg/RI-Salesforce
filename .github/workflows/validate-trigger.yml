@@ -23,6 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
+    defaults:
+      run:
+        shell: bash
     environment: Production
     env:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
