@@ -170,16 +170,16 @@ export default class RiBookOfBusiness extends LightningElement {
         const hasTwoBack = !!twoBack;
 
         this.tableRows = [
-            this.createTableRow('Total Policies In Force', latest.totalActivePolicies, previous?.totalActivePolicies, twoBack?.totalActivePolicies, 'number', hasPrevious, hasTwoBack, ''),
-            this.createTableRow('Personal Policies', latest.personalPolicies, previous?.personalPolicies, twoBack?.personalPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Commercial Policies', latest.commercialPolicies, previous?.commercialPolicies, twoBack?.commercialPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Trucking Policies', latest.truckingPolicies, previous?.truckingPolicies, twoBack?.truckingPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Benefits Policies', latest.benefitsPolicies, previous?.benefitsPolicies, twoBack?.benefitsPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Total Annualized Premium', latest.totalInitialPremium, previous?.totalInitialPremium, twoBack?.totalInitialPremium, 'currency', hasPrevious, hasTwoBack, ''),
-            this.createTableRow('Personal Premium', latest.personalPremium, previous?.personalPremium, twoBack?.personalPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Commercial Premium', latest.commercialPremium, previous?.commercialPremium, twoBack?.commercialPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Trucking Premium', latest.truckingPremium, previous?.truckingPremium, twoBack?.truckingPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
-            this.createTableRow('Benefits Premium', latest.benefitsPremium, previous?.benefitsPremium, twoBack?.benefitsPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent'),
+            this.createTableRow('Total Policies In Force', latest.totalActivePolicies, previous?.totalActivePolicies, twoBack?.totalActivePolicies, 'number', hasPrevious, hasTwoBack, '', 'Total policies on the books right now'),
+            this.createTableRow('Personal Policies', latest.personalPolicies, previous?.personalPolicies, twoBack?.personalPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent', 'Active personal lines policies'),
+            this.createTableRow('Commercial Policies', latest.commercialPolicies, previous?.commercialPolicies, twoBack?.commercialPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent', 'Active commercial lines policies'),
+            this.createTableRow('Trucking Policies', latest.truckingPolicies, previous?.truckingPolicies, twoBack?.truckingPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent', 'Active trucking policies'),
+            this.createTableRow('Benefits Policies', latest.benefitsPolicies, previous?.benefitsPolicies, twoBack?.benefitsPolicies, 'number', hasPrevious, hasTwoBack, 'row-indent', 'Active benefits policies — only shown if you have them'),
+            this.createTableRow('Total Annualized Premium', latest.totalInitialPremium, previous?.totalInitialPremium, twoBack?.totalInitialPremium, 'currency', hasPrevious, hasTwoBack, '', 'Your total book value in annualized premium'),
+            this.createTableRow('Personal Premium', latest.personalPremium, previous?.personalPremium, twoBack?.personalPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent', 'Annual premium from personal lines'),
+            this.createTableRow('Commercial Premium', latest.commercialPremium, previous?.commercialPremium, twoBack?.commercialPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent', 'Annual premium from commercial lines'),
+            this.createTableRow('Trucking Premium', latest.truckingPremium, previous?.truckingPremium, twoBack?.truckingPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent', 'Annual premium from trucking'),
+            this.createTableRow('Benefits Premium', latest.benefitsPremium, previous?.benefitsPremium, twoBack?.benefitsPremium, 'currency', hasPrevious, hasTwoBack, 'row-indent', 'Annual premium from benefits'),
         ].filter(row => !row.allZero);
     }
 
@@ -196,15 +196,15 @@ export default class RiBookOfBusiness extends LightningElement {
         const hasTwoBack = !!twoBack;
 
         this.waterfallRows = [
-            this.createTableRow('New Policies', latest.newPolicies, previous?.newPolicies, twoBack?.newPolicies, 'number', hasPrevious, hasTwoBack),
-            this.createTableRow('Expiring', latest.expiringPolicies, previous?.expiringPolicies, twoBack?.expiringPolicies, 'number', hasPrevious, hasTwoBack),
-            this.createTableRow('Renewed', latest.renewedPolicies, previous?.renewedPolicies, twoBack?.renewedPolicies, 'number', hasPrevious, hasTwoBack),
-            this.createTableRow('Cancelled', latest.cancelledPolicies, previous?.cancelledPolicies, twoBack?.cancelledPolicies, 'number', hasPrevious, hasTwoBack),
-            this.createTableRow('Cancelled Saved', latest.cancelledSavedPolicies, previous?.cancelledSavedPolicies, twoBack?.cancelledSavedPolicies, 'number', hasPrevious, hasTwoBack),
+            this.createTableRow('New Policies', latest.newPolicies, previous?.newPolicies, twoBack?.newPolicies, 'number', hasPrevious, hasTwoBack, '', 'New policies written during the month'),
+            this.createTableRow('Expiring', latest.expiringPolicies, previous?.expiringPolicies, twoBack?.expiringPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies that came up for renewal this month'),
+            this.createTableRow('Renewed', latest.renewedPolicies, previous?.renewedPolicies, twoBack?.renewedPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies your customers renewed this month'),
+            this.createTableRow('Cancelled', latest.cancelledPolicies, previous?.cancelledPolicies, twoBack?.cancelledPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies cancelled before they were up for renewal'),
+            this.createTableRow('Rewritten Cancellations', latest.cancelledSavedPolicies, previous?.cancelledSavedPolicies, twoBack?.cancelledSavedPolicies, 'number', hasPrevious, hasTwoBack, '', 'Cancelled policies you saved by rewriting to a new carrier or plan'),
         ].filter(row => !row.allZero);
     }
 
-    createTableRow(label, currentValue, previousValue, twoBackValue, formatType, hasPrevious, hasTwoBack, labelClass = '') {
+    createTableRow(label, currentValue, previousValue, twoBackValue, formatType, hasPrevious, hasTwoBack, labelClass = '', tooltip = '') {
         const current = currentValue != null ? currentValue : 0;
         const previous = previousValue != null ? previousValue : 0;
         const twoBack = twoBackValue != null ? twoBackValue : 0;
@@ -241,6 +241,7 @@ export default class RiBookOfBusiness extends LightningElement {
 
         return {
             label,
+            tooltip: tooltip || '',
             twoPeriodsAgoValue: hasTwoBack ? (twoBackIsNull ? '-' : this.formatValue(twoBack, formatType)) : null,
             previousValue: hasPrevious ? (previousIsNull ? '-' : this.formatValue(previous, formatType)) : null,
             currentValue: currentIsNull ? '-' : this.formatValue(current, formatType),

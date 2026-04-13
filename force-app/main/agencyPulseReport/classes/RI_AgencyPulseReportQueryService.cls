@@ -89,15 +89,16 @@ public with sharing class RI_AgencyPulseReportQueryService {
         String q =
             'SELECT COUNT(Id) NewPolicies, VRNA__Branch__c Branch' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' +
-            buildBaseWhereClause(branchName, agencyName, false) +
-            ' AND VRNA__Effective_Date__c = THIS_MONTH' +
-            ' AND VRNA__Agency_Business_Type__c = \'New Business\'' +
-            ' AND RecordType.DeveloperName LIKE \'Written%\'' +
-            ' AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\')' +
-            ' AND VRNA__Status__c IN (\'New\', \'Cancelled\', \'Non-Renewed\', \'Pending Cancellation\')' +
-            ' AND VRNA__Prior_Expired_Policy__c = null' +
-            ' GROUP BY VRNA__Branch__c' +
+            ' WHERE New_Business_Flag__c = true' +
+            ' AND VRNA__Agency_Business_Type__c != \'Rewrite\'' +
+            ' AND VRNA__Branch__c != null' +
+            ' AND VRNA__Effective_Date__c = THIS_MONTH';
+        if (String.isNotBlank(branchName)) {
+            q += ' AND VRNA__Branch__c = :branchName';
+        } else if (String.isNotBlank(agencyName)) {
+            q += ' AND VRNA__Agency__c = :agencyName';
+        }
+        q += ' GROUP BY VRNA__Branch__c' +
             ' ORDER BY VRNA__Branch__c';
         return Database.query(q);
     }
@@ -141,9 +142,14 @@ public with sharing class RI_AgencyPulseReportQueryService {
             ' COUNT_DISTINCT(VRNA__Account__c) customerCount,' +
             ' SUM(Calculated_Annualized_Premium__c) totalPremium' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' +
-            buildBaseWhereClause(branchName, agencyName, true) +
-            ' GROUP BY VRNA__Branch__c';
+            ' WHERE Active_Policy__c = true' +
+            ' AND VRNA__Branch__c != null';
+        if (String.isNotBlank(branchName)) {
+            q += ' AND VRNA__Branch__c = :branchName';
+        } else if (String.isNotBlank(agencyName)) {
+            q += ' AND VRNA__Agency__c = :agencyName';
+        }
+        q += ' GROUP BY VRNA__Branch__c';
         return Database.query(q);
     }
 
@@ -161,10 +167,15 @@ public with sharing class RI_AgencyPulseReportQueryService {
             'SELECT VRNA__Branch__c Branch, VRNA__Policy_Type__c LineofBusiness,' +
             ' SUM(Calculated_Annualized_Premium__c) TotalAnnualizedPremium' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' +
-            buildBaseWhereClause(branchName, agencyName, true) +
-            ' AND VRNA__Policy_Type__c != null' +
-            ' GROUP BY VRNA__Branch__c, VRNA__Policy_Type__c' +
+            ' WHERE Active_Policy__c = true' +
+            ' AND VRNA__Branch__c != null' +
+            ' AND VRNA__Policy_Type__c != null';
+        if (String.isNotBlank(branchName)) {
+            q += ' AND VRNA__Branch__c = :branchName';
+        } else if (String.isNotBlank(agencyName)) {
+            q += ' AND VRNA__Agency__c = :agencyName';
+        }
+        q += ' GROUP BY VRNA__Branch__c, VRNA__Policy_Type__c' +
             ' ORDER BY VRNA__Branch__c, SUM(Calculated_Annualized_Premium__c) DESC';
         return Database.query(q);
     }
@@ -183,10 +194,15 @@ public with sharing class RI_AgencyPulseReportQueryService {
             'SELECT VRNA__Branch__c Branch, VRNA__Billing_Company__r.Name BillingCarrier,' +
             ' SUM(Calculated_Annualized_Premium__c) TotalAnnualizedPremium' +
             ' FROM VRNA__Policy__c' +
-            ' WHERE ' +
-            buildBaseWhereClause(branchName, agencyName, true) +
-            ' AND VRNA__Billing_Company__r.Name != null' +
-            ' GROUP BY VRNA__Branch__c, VRNA__Billing_Company__r.Name' +
+            ' WHERE Active_Policy__c = true' +
+            ' AND VRNA__Branch__c != null' +
+            ' AND VRNA__Billing_Company__r.Name != null';
+        if (String.isNotBlank(branchName)) {
+            q += ' AND VRNA__Branch__c = :branchName';
+        } else if (String.isNotBlank(agencyName)) {
+            q += ' AND VRNA__Agency__c = :agencyName';
+        }
+        q += ' GROUP BY VRNA__Branch__c, VRNA__Billing_Company__r.Name' +
             ' ORDER BY VRNA__Branch__c, SUM(Calculated_Annualized_Premium__c) DESC';
         return Database.query(q);
     }

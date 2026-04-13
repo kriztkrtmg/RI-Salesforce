@@ -85,24 +85,19 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
      */
     public static Integer getNewPoliciesCount(String agencyName) {
         checkPolicyAccess();
+        String q =
+            'SELECT COUNT(Id) NewPolicies' +
+            ' FROM VRNA__Policy__c' +
+            ' WHERE New_Business_Flag__c = true' +
+            ' AND VRNA__Agency_Business_Type__c != \'Rewrite\'' +
+            ' AND VRNA__Branch__c != null' +
+            ' AND VRNA__Effective_Date__c = THIS_MONTH';
+        if (String.isNotBlank(agencyName)) {
+            q += ' AND VRNA__Agency__c = :agencyName';
+        }
         Integer total = 0;
-        String baseWhere = buildBaseWhere(agencyName, false);
-
-        for (String deptFilter : DEPT_FILTERS) {
-            String q =
-                'SELECT COUNT(Id) NewPolicies' +
-                ' FROM VRNA__Policy__c' +
-                ' WHERE ' + baseWhere +
-                ' AND ' + deptFilter +
-                ' AND VRNA__Effective_Date__c = THIS_MONTH' +
-                ' AND VRNA__Agency_Business_Type__c = \'New Business\'' +
-                ' AND RecordType.DeveloperName LIKE \'Written%\'' +
-                ' AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\')' +
-                ' AND VRNA__Status__c IN (\'New\', \'Cancelled\', \'Non-Renewed\', \'Pending Cancellation\')' +
-                ' AND VRNA__Prior_Expired_Policy__c = null';
-            for (AggregateResult ar : Database.query(q)) {
-                total += ar.get('NewPolicies') != null ? (Integer) ar.get('NewPolicies') : 0;
-            }
+        for (AggregateResult ar : Database.query(q)) {
+            total += ar.get('NewPolicies') != null ? (Integer) ar.get('NewPolicies') : 0;
         }
         return total;
     }
@@ -146,7 +141,10 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
         checkPolicyAccess();
         Integer totalPolicies = 0;
         Decimal totalPremium = 0;
-        String baseWhere = buildBaseWhere(agencyName, true);
+        String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
+        if (String.isNotBlank(agencyName)) {
+            baseWhere += ' AND VRNA__Agency__c = :agencyName';
+        }
 
         // COUNT(Id) and SUM(premium) split by department to stay under 50K
         for (String deptFilter : DEPT_FILTERS) {
@@ -188,7 +186,10 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
     public static List<AggregateResult> getLobBreakdown(String agencyName) {
         checkPolicyAccess();
         List<AggregateResult> allResults = new List<AggregateResult>();
-        String baseWhere = buildBaseWhere(agencyName, true);
+        String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
+        if (String.isNotBlank(agencyName)) {
+            baseWhere += ' AND VRNA__Agency__c = :agencyName';
+        }
 
         for (String deptFilter : DEPT_FILTERS) {
             String q =
@@ -215,7 +216,10 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
     public static List<AggregateResult> getCarrierBreakdown(String agencyName) {
         checkPolicyAccess();
         List<AggregateResult> allResults = new List<AggregateResult>();
-        String baseWhere = buildBaseWhere(agencyName, true);
+        String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
+        if (String.isNotBlank(agencyName)) {
+            baseWhere += ' AND VRNA__Agency__c = :agencyName';
+        }
 
         for (String deptFilter : DEPT_FILTERS) {
             String q =
@@ -272,7 +276,7 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
             if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to Policy records.');
             }
-            String baseWhere = buildBaseWhere(null, true);
+            String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
 
             // Personal COUNT + COUNT_DISTINCT + SUM in a single query (one scan)
             String q =
@@ -306,7 +310,7 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
             if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to Policy records.');
             }
-            String baseWhere = buildBaseWhere(null, true);
+            String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
             Integer otherPolicies = 0;
             Integer otherCustomers = 0;
             Decimal otherPremium = 0;
