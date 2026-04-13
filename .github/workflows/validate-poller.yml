@@ -1,29 +1,19 @@
 name: Validate Production (Poller)
 
 on:
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
       job_id:
         description: 'Salesforce async deploy job ID'
-        required: true
+        required: false
       sha:
         description: 'Git commit SHA being validated'
-        required: true
+        required: false
       run_id:
         description: 'Trigger workflow run ID (for linking)'
-        required: true
-      attempt:
-        description: 'Current poll attempt number'
         required: false
-        default: '1'
-      skip_sleep:
-        description: 'Skip the 20-min sleep (for first run or manual checks)'
-        required: false
-        default: 'false'
-
-concurrency:
-  group: validate-poller-${{ github.event.inputs.job_id }}
-  cancel-in-progress: false
 
 permissions:
   actions: write
@@ -31,13 +21,112 @@ permissions:
   statuses: write
 
 env:
-  MAX_ATTEMPTS: 36
-  POLL_SLEEP_SECONDS: 300
   API_BASE: https://api.github.com
+  MAX_POLL_HOURS: 3
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # Gate — lightweight check (~30s, no SF CLI container)
+  # Determines if there's a pending validation to poll.
+  # On cron: discovers pending validation from commit statuses.
+  # On workflow_dispatch: uses inputs directly.
+  # ---------------------------------------------------------------------------
+  gate:
+    name: Check for Pending Validation
+    runs-on: ubuntu-latest
+    outputs:
+      should_poll: ${{ steps.resolve.outputs.should_poll }}
+      job_id: ${{ steps.resolve.outputs.job_id }}
+      sha: ${{ steps.resolve.outputs.sha }}
+      trigger_run_id: ${{ steps.resolve.outputs.trigger_run_id }}
+    steps:
+      - name: Resolve validation target
+        id: resolve
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # If dispatched with inputs (first poll from trigger), use them directly
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.job_id }}" ]; then
+            echo "should_poll=true" >> "$GITHUB_OUTPUT"
+            echo "job_id=${{ inputs.job_id }}" >> "$GITHUB_OUTPUT"
+            echo "sha=${{ inputs.sha }}" >> "$GITHUB_OUTPUT"
+            echo "trigger_run_id=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
+            echo "Direct dispatch for job ${{ inputs.job_id }}"
+            exit 0
+          fi
+
+          # Cron: search recent master commits for a pending validation status
+          COMMITS=$(curl -sS \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "${API_BASE}/repos/${REPO}/commits?sha=master&per_page=5" \
+            | jq -r '.[].sha')
+
+          for SHA in $COMMITS; do
+            STATUSES=$(curl -sS \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github.v3+json" \
+              "${API_BASE}/repos/${REPO}/commits/${SHA}/statuses")
+
+            MATCH=$(echo "$STATUSES" | jq -r '
+              [.[] | select(.context=="salesforce/production-validation")]
+              | sort_by(.updated_at) | last')
+
+            STATE=$(echo "$MATCH" | jq -r '.state // empty')
+            if [ "$STATE" = "pending" ]; then
+              DESCRIPTION=$(echo "$MATCH" | jq -r '.description // empty')
+              JOB_ID=$(echo "$DESCRIPTION" | cut -d'|' -f1 | xargs)
+              TARGET_URL=$(echo "$MATCH" | jq -r '.target_url // empty')
+              TRIGGER_RUN_ID=$(echo "$TARGET_URL" | grep -oE 'runs/[0-9]+' | cut -d/ -f2 || true)
+              CREATED_AT=$(echo "$MATCH" | jq -r '.created_at // empty')
+
+              if [ -z "$JOB_ID" ]; then
+                echo "Pending status found on ${SHA} but no job ID in description: ${DESCRIPTION}"
+                continue
+              fi
+
+              # Timeout check — give up after MAX_POLL_HOURS
+              if [ -n "$CREATED_AT" ]; then
+                CREATED_EPOCH=$(date -d "$CREATED_AT" +%s 2>/dev/null || date -jf "%Y-%m-%dT%H:%M:%SZ" "$CREATED_AT" +%s 2>/dev/null || echo "0")
+                NOW_EPOCH=$(date +%s)
+                ELAPSED_HOURS=$(( (NOW_EPOCH - CREATED_EPOCH) / 3600 ))
+                if [ "$ELAPSED_HOURS" -ge "$MAX_POLL_HOURS" ]; then
+                  echo "Pending validation on ${SHA} is ${ELAPSED_HOURS}h old (max ${MAX_POLL_HOURS}h). Marking as timed out."
+                  jq -n \
+                    --arg desc "${JOB_ID} | Poller timed out after ${MAX_POLL_HOURS}h" \
+                    --arg url "https://github.com/${REPO}/actions/runs/${{ github.run_id }}" \
+                    '{state: "error", context: "salesforce/production-validation", description: $desc, target_url: $url}' \
+                  | curl -sS -X POST \
+                      -H "Authorization: Bearer $GITHUB_TOKEN" \
+                      -H "Accept: application/vnd.github.v3+json" \
+                      "${API_BASE}/repos/${REPO}/statuses/${SHA}" \
+                      --data-binary @-
+                  echo "should_poll=false" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+              fi
+
+              echo "Found pending validation: job=${JOB_ID} sha=${SHA}"
+              echo "should_poll=true" >> "$GITHUB_OUTPUT"
+              echo "job_id=$JOB_ID" >> "$GITHUB_OUTPUT"
+              echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+              echo "trigger_run_id=${TRIGGER_RUN_ID}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+
+          echo "No pending validation found."
+          echo "should_poll=false" >> "$GITHUB_OUTPUT"
+
+  # ---------------------------------------------------------------------------
+  # Poll — checks SF validation status (~1-2 min, needs SF CLI container)
+  # Only runs when gate finds a pending validation.
+  # ---------------------------------------------------------------------------
   poll:
-    name: "Poll SF Validation (#${{ github.event.inputs.attempt }})"
+    name: Poll SF Validation
+    needs: gate
+    if: needs.gate.outputs.should_poll == 'true'
     runs-on: ubuntu-latest
     container:
       image: salesforce/cli:latest-full
@@ -47,19 +136,11 @@ jobs:
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
       USERNAME_PROD: ${{ vars.USERNAME_PROD }}
       GITHUB_TOKEN: ${{ github.token }}
-      JOB_ID: ${{ github.event.inputs.job_id }}
-      VALIDATED_SHA: ${{ github.event.inputs.sha }}
-      TRIGGER_RUN_ID: ${{ github.event.inputs.run_id }}
-      ATTEMPT: ${{ github.event.inputs.attempt }}
+      JOB_ID: ${{ needs.gate.outputs.job_id }}
+      VALIDATED_SHA: ${{ needs.gate.outputs.sha }}
+      TRIGGER_RUN_ID: ${{ needs.gate.outputs.trigger_run_id }}
       REPO: ${{ github.repository }}
-      BRANCH: ${{ github.ref_name }}
     steps:
-      - name: Wait Before Polling
-        if: github.event.inputs.skip_sleep != 'true'
-        run: |
-          echo "Sleeping ${POLL_SLEEP_SECONDS}s before polling (attempt ${ATTEMPT}/${MAX_ATTEMPTS})..."
-          sleep "$POLL_SLEEP_SECONDS"
-
       - name: Authenticate to Salesforce
         id: auth
         run: |
@@ -75,46 +156,7 @@ jobs:
       - name: Handle Auth Failure
         if: steps.auth.outcome == 'failure'
         run: |
-          NEXT_ATTEMPT=$((ATTEMPT + 1))
-          if [ "$NEXT_ATTEMPT" -gt "$MAX_ATTEMPTS" ]; then
-            echo "Auth failed and max attempts reached. Giving up."
-            jq -n \
-              --arg desc "Poller auth failed after ${ATTEMPT} attempts" \
-              --arg url "https://github.com/${REPO}/actions/runs/${{ github.run_id }}" \
-              '{state: "error", context: "salesforce/production-validation", description: $desc, target_url: $url}' \
-            | curl -sS -X POST \
-                -H "Authorization: Bearer $GITHUB_TOKEN" \
-                -H "Accept: application/vnd.github.v3+json" \
-                "${API_BASE}/repos/${REPO}/statuses/${VALIDATED_SHA}" \
-                --data-binary @-
-            exit 1
-          fi
-
-          echo "Auth failed (attempt ${ATTEMPT}). Re-dispatching for retry..."
-          PAYLOAD=$(jq -n \
-            --arg ref "$BRANCH" \
-            --arg job_id "$JOB_ID" \
-            --arg sha "$VALIDATED_SHA" \
-            --arg run_id "$TRIGGER_RUN_ID" \
-            --arg attempt "$NEXT_ATTEMPT" \
-            '{ref: $ref, inputs: {job_id: $job_id, sha: $sha, run_id: $run_id, attempt: $attempt, skip_sleep: "false"}}')
-
-          for i in 1 2 3; do
-            HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              "${API_BASE}/repos/${REPO}/actions/workflows/validate-poller.yml/dispatches" \
-              -d "$PAYLOAD")
-            if [ "$HTTP_CODE" = "204" ]; then
-              echo "Re-dispatched successfully."
-              exit 0
-            fi
-            echo "Dispatch attempt $i failed (HTTP $HTTP_CODE). Retrying in 30s..."
-            sleep 30
-          done
-          echo "Failed to re-dispatch after 3 retries. Manual intervention needed."
-          echo "Run manually: Actions > Validate Production (Poller) > Run workflow"
-          echo "  job_id=${JOB_ID}  sha=${VALIDATED_SHA}  run_id=${TRIGGER_RUN_ID}  attempt=${NEXT_ATTEMPT}"
+          echo "Auth failed. Will retry on next cron tick."
           exit 1
 
       - name: Check Validation Status
@@ -149,29 +191,11 @@ jobs:
           echo "tests_total=$TESTS_TOTAL" >> "$GITHUB_OUTPUT"
           echo "test_errors=$TEST_ERRORS" >> "$GITHUB_OUTPUT"
 
-          # Save full result for failure details
           echo "$RESULT" > /tmp/sf-result.json
 
       - name: Handle — Still Running
         if: steps.auth.outcome == 'success' && (steps.status.outputs.status == 'Pending' || steps.status.outputs.status == 'InProgress' || steps.status.outputs.status == 'Canceling' || steps.status.outputs.status == 'ParseError')
         run: |
-          NEXT_ATTEMPT=$((ATTEMPT + 1))
-
-          if [ "$NEXT_ATTEMPT" -gt "$MAX_ATTEMPTS" ]; then
-            echo "Max attempts (${MAX_ATTEMPTS}) reached. Validation may still be running in Salesforce."
-            jq -n \
-              --arg desc "Poller timed out after ${MAX_ATTEMPTS} attempts. Check SF manually." \
-              --arg url "https://github.com/${REPO}/actions/runs/${{ github.run_id }}" \
-              '{state: "error", context: "salesforce/production-validation", description: $desc, target_url: $url}' \
-            | curl -sS -X POST \
-                -H "Authorization: Bearer $GITHUB_TOKEN" \
-                -H "Accept: application/vnd.github.v3+json" \
-                "${API_BASE}/repos/${REPO}/statuses/${VALIDATED_SHA}" \
-                --data-binary @-
-            exit 1
-          fi
-
-          # Update commit status with progress
           PROGRESS="${{ steps.status.outputs.status }}"
           if [ "$PROGRESS" != "ParseError" ]; then
             PROGRESS="${PROGRESS} | ${{ steps.status.outputs.tests_completed }}/${{ steps.status.outputs.tests_total }} tests"
@@ -186,32 +210,7 @@ jobs:
               "${API_BASE}/repos/${REPO}/statuses/${VALIDATED_SHA}" \
               --data-binary @-
 
-          echo "Dispatching next poll (attempt ${NEXT_ATTEMPT})..."
-          PAYLOAD=$(jq -n \
-            --arg ref "$BRANCH" \
-            --arg job_id "$JOB_ID" \
-            --arg sha "$VALIDATED_SHA" \
-            --arg run_id "$TRIGGER_RUN_ID" \
-            --arg attempt "$NEXT_ATTEMPT" \
-            '{ref: $ref, inputs: {job_id: $job_id, sha: $sha, run_id: $run_id, attempt: $attempt, skip_sleep: "false"}}')
-
-          for i in 1 2 3; do
-            HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              "${API_BASE}/repos/${REPO}/actions/workflows/validate-poller.yml/dispatches" \
-              -d "$PAYLOAD")
-            if [ "$HTTP_CODE" = "204" ]; then
-              echo "Next poll dispatched."
-              exit 0
-            fi
-            echo "Dispatch attempt $i failed (HTTP $HTTP_CODE). Retrying in 30s..."
-            sleep 30
-          done
-          echo "Failed to dispatch next poll after 3 retries."
-          echo "Run manually: Actions > Validate Production (Poller) > Run workflow"
-          echo "  job_id=${JOB_ID}  sha=${VALIDATED_SHA}  run_id=${TRIGGER_RUN_ID}  attempt=${NEXT_ATTEMPT}"
-          exit 1
+          echo "Still running. Next poll in ~10 min (cron)."
 
       - name: Handle — Succeeded
         if: steps.auth.outcome == 'success' && steps.status.outputs.status == 'Succeeded'
@@ -220,7 +219,6 @@ jobs:
         run: |
           echo "Validation SUCCEEDED!"
 
-          # Set green commit status with job ID for quick deploy
           jq -n \
             --arg desc "$JOB_ID" \
             --arg url "https://github.com/${REPO}/actions/runs/${TRIGGER_RUN_ID}" \
@@ -231,7 +229,6 @@ jobs:
               "${API_BASE}/repos/${REPO}/statuses/${VALIDATED_SHA}" \
               --data-binary @-
 
-          # Teams notification
           if [ -n "$TEAMS_WEBHOOK_URL" ]; then
             SHORT_SHA=$(echo "${VALIDATED_SHA}" | cut -c1-7)
             jq -n \
@@ -267,7 +264,6 @@ jobs:
           STATUS="${{ steps.status.outputs.status }}"
           echo "Validation ${STATUS}!"
 
-          # Extract failure details
           FAILURES=""
           if [ -f /tmp/sf-result.json ]; then
             FAILURES=$(jq -r '
@@ -288,7 +284,6 @@ jobs:
             echo -e "$FAILURES"
           fi
 
-          # Set red commit status
           FAIL_COUNT="${{ steps.status.outputs.test_errors }}"
           jq -n \
             --arg desc "${JOB_ID} | ${STATUS} -- ${FAIL_COUNT} test error(s)" \
@@ -300,7 +295,6 @@ jobs:
               "${API_BASE}/repos/${REPO}/statuses/${VALIDATED_SHA}" \
               --data-binary @-
 
-          # Teams notification
           if [ -n "$TEAMS_WEBHOOK_URL" ]; then
             SHORT_SHA=$(echo "${VALIDATED_SHA}" | cut -c1-7)
             SHORT_FAILURES=$(echo -e "$FAILURES" | head -10)
