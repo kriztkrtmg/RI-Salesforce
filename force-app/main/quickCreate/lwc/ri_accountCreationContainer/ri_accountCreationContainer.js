@@ -250,9 +250,16 @@ export default class Ri_accountCreationContainer extends LightningElement {
     }
 
     handleAccountCreated(event) {
+        event.stopPropagation();
+        const detail = { ...event.detail };
+        // Include parsed policy data if a document was parsed
+        if (this._pendingParsedData) {
+            detail.parsedPolicyData = this._pendingParsedData.policy || {};
+            detail.hasDocumentParsed = true;
+        }
         this.dispatchEvent(
             new CustomEvent('accountcreated', {
-                detail: event.detail,
+                detail,
                 bubbles: true,
                 composed: true,
             })
@@ -260,6 +267,7 @@ export default class Ri_accountCreationContainer extends LightningElement {
     }
 
     handleFormCancelled(event) {
+        event.stopPropagation();
         this.dispatchEvent(
             new CustomEvent('formcancelled', {
                 detail: event.detail,
@@ -328,7 +336,7 @@ export default class Ri_accountCreationContainer extends LightningElement {
 
         // Phase 1: Start simulated progress (0% → random 60-90%)
         const targetHold = Math.floor(Math.random() * 31) + 60; // 60-90
-        const holdDuration = Math.random() * 2500 + 1500; // 1.5s-4s
+        const holdDuration = Math.random() * 5000 + 3000; // 3s-8s
         this._startSimulatedProgress(targetHold, holdDuration);
 
         // Actual API call runs in parallel

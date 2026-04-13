@@ -19,6 +19,40 @@
     width: 100%;
 }
 
+.saving-overlay {
+    position: absolute;
+    top: 0;
+    left: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    z-index: 100;
+}
+
+.saving-overlay lightning-spinner {
+    --slds-c-spinner-color-1: #232a40;
+    --slds-c-spinner-color-2: rgba(35, 42, 64, 0.3);
+    position: relative;
+}
+
+.saving-overlay-text {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232a40;
+    margin: 24px 0 0;
+}
+
 .btn-spinner {
     display: inline-flex;
     margin-right: 6px;

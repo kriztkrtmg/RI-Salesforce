@@ -7,6 +7,14 @@
 -->
 <template>
     <div class="form-container">
+        <!-- Saving Overlay -->
+        <template lwc:if={isProcessing}>
+            <div class="saving-overlay" role="status" aria-live="polite">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+                <p class="saving-overlay-text">Saving account...</p>
+            </div>
+        </template>
+
         <!-- Submit Error Banner -->
         <template lwc:if={submitError}>
             <div class="submit-banner submit-banner-error" role="alert">
