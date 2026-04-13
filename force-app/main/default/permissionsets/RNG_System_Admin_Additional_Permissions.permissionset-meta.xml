@@ -8942,6 +8942,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Branch_Metric__c.New_Business_Premium__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Branch_Metric__c.New_Customers_Count__c</field>
         <readable>true</readable>
     </fieldPermissions>
