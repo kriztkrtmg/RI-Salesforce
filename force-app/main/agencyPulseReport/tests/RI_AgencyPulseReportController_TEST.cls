@@ -288,14 +288,19 @@ private class RI_AgencyPulseReportController_TEST {
         User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
         System.runAs(currentUser) {
             Test.startTest();
-            Map<String, Object> result = RI_AgencyPulseReportController.getOrgWideBenchmarks();
+            Map<String, Object> primary = RI_AgencyPulseReportController.getOrgWideBenchmarksPrimary();
+            Map<String, Object> secondary = RI_AgencyPulseReportController.getOrgWideBenchmarksSecondary();
             Test.stopTest();
 
-            System.assertNotEquals(null, result, 'Should return benchmarks');
-            System.assert(result.containsKey('policiesPerCustomer'), 'Should contain policiesPerCustomer');
-            System.assert(result.containsKey('premiumPerCustomer'), 'Should contain premiumPerCustomer');
-            System.assert(result.containsKey('personalPct'), 'Should contain personalPct');
-            System.assert(result.containsKey('commercialPct'), 'Should contain commercialPct');
+            System.assertNotEquals(null, primary, 'Primary should return map');
+            System.assert(primary.containsKey('personalPolicies'), 'Should contain personalPolicies');
+            System.assert(primary.containsKey('personalCustomers'), 'Should contain personalCustomers');
+            System.assert(primary.containsKey('personalPremium'), 'Should contain personalPremium');
+
+            System.assertNotEquals(null, secondary, 'Secondary should return map');
+            System.assert(secondary.containsKey('otherPolicies'), 'Should contain otherPolicies');
+            System.assert(secondary.containsKey('otherPremium'), 'Should contain otherPremium');
+            System.assert(secondary.containsKey('commercialPremium'), 'Should contain commercialPremium');
         }
     }
 
@@ -702,6 +707,161 @@ private class RI_AgencyPulseReportController_TEST {
             } catch (AuraHandledException e) {
                 System.assert(e.getMessage() != null, 'Should have error message');
             }
+        }
+    }
+
+    // ─── getBranchForUser — Platform type agency
+
+    @IsTest
+    static void testGetBranchForUserPlatformType() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            // Create Agency with Platform type
+            Agency__c platformAgency = new Agency__c(
+                Name = 'Martin Rubin - RPF',
+                Agency_Type__c = 'Platform',
+                Agency_Status__c = 'Active'
+            );
+            insert platformAgency;
+
+            // Create Employee Account so Active_Status__c formula evaluates to 'Active'
+            Account empAcct = RI_TestUtility.createEmployeeAccount('Platform Emp', adminUser.Id);
+            insert empAcct;
+
+            // Create Agency Member linking admin user to this agency
+            Agency_Member__c member = new Agency_Member__c(
+                Agency__c = platformAgency.Id,
+                User__c = adminUser.Id,
+                Agency_Member_Role__c = 'Producer',
+                Employee_Record_Account__c = empAcct.Id
+            );
+            insert member;
+
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Test.stopTest();
+
+            System.assert(branches.contains('Platform'), 'Platform type agency should map to Platform branch');
+            System.assert(!branches.contains('Martin Rubin - RPF'), 'Should NOT return agency name as branch');
+        }
+    }
+
+    // ─── getBranchForUser — Retail type agency (direct match) ───────────────
+
+    @IsTest
+    static void testGetBranchForUserRetailType() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            // Create Agency with Retail type — name matches a branch
+            Agency__c retailAgency = new Agency__c(
+                Name = 'Branch A',
+                Agency_Type__c = 'Retail',
+                Agency_Status__c = 'Active'
+            );
+            insert retailAgency;
+
+            Account empAcct = RI_TestUtility.createEmployeeAccount('Retail Emp', adminUser.Id);
+            insert empAcct;
+
+            Agency_Member__c member = new Agency_Member__c(
+                Agency__c = retailAgency.Id,
+                User__c = adminUser.Id,
+                Agency_Member_Role__c = 'Producer',
+                Employee_Record_Account__c = empAcct.Id
+            );
+            insert member;
+
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Test.stopTest();
+
+            System.assert(branches.contains('Branch A'), 'Retail type should return agency name as branch');
+        }
+    }
+
+    // ─── getBranchForUser — Franchise type agency ───────────────────────────
+
+    @IsTest
+    static void testGetBranchForUserFranchiseType() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            Agency__c franchiseAgency = new Agency__c(
+                Name = 'Windi Attales',
+                Agency_Type__c = 'Franchise',
+                Agency_Status__c = 'Active'
+            );
+            insert franchiseAgency;
+
+            Account empAcct = RI_TestUtility.createEmployeeAccount('Franchise Emp', adminUser.Id);
+            insert empAcct;
+
+            Agency_Member__c member = new Agency_Member__c(
+                Agency__c = franchiseAgency.Id,
+                User__c = adminUser.Id,
+                Agency_Member_Role__c = 'Producer',
+                Employee_Record_Account__c = empAcct.Id
+            );
+            insert member;
+
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Test.stopTest();
+
+            System.assert(branches.contains('Windi Attales'), 'Franchise type should return agency name as branch');
+        }
+    }
+
+    // ─── getBranchForUser — Multiple agencies (Platform + Retail) ───────────
+
+    @IsTest
+    static void testGetBranchForUserMultipleAgencies() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            Agency__c platformAgency = new Agency__c(
+                Name = 'Some Producer - RPF',
+                Agency_Type__c = 'Platform',
+                Agency_Status__c = 'Active'
+            );
+            Agency__c retailAgency = new Agency__c(
+                Name = 'Branch B',
+                Agency_Type__c = 'Retail',
+                Agency_Status__c = 'Active'
+            );
+            insert new List<Agency__c>{ platformAgency, retailAgency };
+
+            Account empAcct = RI_TestUtility.createEmployeeAccount('Multi Emp', adminUser.Id);
+            insert empAcct;
+
+            insert new List<Agency_Member__c>{
+                new Agency_Member__c(Agency__c = platformAgency.Id, User__c = adminUser.Id, Agency_Member_Role__c = 'Producer', Employee_Record_Account__c = empAcct.Id),
+                new Agency_Member__c(Agency__c = retailAgency.Id, User__c = adminUser.Id, Agency_Member_Role__c = 'Producer', Employee_Record_Account__c = empAcct.Id)
+            };
+
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Test.stopTest();
+
+            System.assert(branches.contains('Platform'), 'Should include Platform from Platform-type agency');
+            System.assert(branches.contains('Branch B'), 'Should include Branch B from Retail-type agency');
+            System.assert(!branches.contains('Some Producer - RPF'), 'Should NOT include Platform agency name');
+        }
+    }
+
+    // ─── getBranchForUser — No agency membership ────────────────────────────
+
+    @IsTest
+    static void testGetBranchForUserNoMembership() {
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(UserInfo.getUserId());
+            Test.stopTest();
+
+            System.assertEquals(0, branches.size(), 'No membership should return empty list');
         }
     }
 }

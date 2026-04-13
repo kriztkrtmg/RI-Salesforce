@@ -1,5 +1,5 @@
 <template>
-    <lightning-card title="Agency Pulse Report" icon-name="standard:report">
+    <lightning-card title="Agency Horizon" icon-name="standard:report">
         <!-- Filters -->
         <div class="header-container">
             <div class="header-left-container">
@@ -24,50 +24,76 @@
             </div>
         </div>
 
-        <!-- Loading Spinner -->
-        <template if:true={loading}>
-            <div class="slds-align_absolute-center slds-p-around_large">
-                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+        <!-- Child Components -->
+        <div class="scrollable-content">
+            <!-- Agency Highlights -->
+            <div class="section-wrapper">
+                <template if:true={loadingHighlights}>
+                    <div class="slds-is-relative spinner-container">
+                        <lightning-spinner alternative-text="Loading highlights" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:false={loadingHighlights}>
+                    <c-ri-_-agency-health
+                        agency-health-data={liveAgencyData}
+                        peer-benchmarks-data={peerBenchmarksData}
+                        org-benchmarks={orgBenchmarks}
+                        branch-trend-data={branchTrendData}
+                        chart-library-loaded={chartLibraryLoaded}>
+                    </c-ri-_-agency-health>
+                </template>
             </div>
-        </template>
 
-<!-- Child Components -->
-        <template if:false={loading}>
-            <div class="scrollable-content">
-                <!-- Agency Highlights -->
-                <c-ri-_-agency-health
-                    agency-health-data={liveAgencyData}
-                    peer-benchmarks-data={peerBenchmarksData}
-                    org-benchmarks={orgBenchmarks}
-                    branch-trend-data={branchTrendData}
-                    chart-library-loaded={chartLibraryLoaded}>
-                </c-ri-_-agency-health>
-
-                <!-- Customer Demographics -->
-                <c-ri-_-customer-demographics
-                    customer-demographics-data={comparisonData}
-                    period-type={selectedPeriodType}
-                    period-value={selectedPeriodValue}
-                    chart-library-loaded={chartLibraryLoaded}>
-                </c-ri-_-customer-demographics>
-
-                <!-- Book of Business -->
-                <c-ri-_-book-of-business
-                    branch-metrics={comparisonData}
-                    period-type={selectedPeriodType}
-                    period-value={selectedPeriodValue}
-                    chart-library-loaded={chartLibraryLoaded}>
-                </c-ri-_-book-of-business>
-
-                <!-- Trends -->
-                <c-ri-_-trends
-                    trend-data={branchTrendData}
-                    period-type={selectedPeriodType}
-                    period-value={selectedPeriodValue}
-                    chart-library-loaded={chartLibraryLoaded}>
-                </c-ri-_-trends>
-
+            <!-- Customer Demographics -->
+            <div class="section-wrapper">
+                <template if:true={loadingComparison}>
+                    <div class="slds-is-relative spinner-container">
+                        <lightning-spinner alternative-text="Loading demographics" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:false={loadingComparison}>
+                    <c-ri-_-customer-demographics
+                        customer-demographics-data={comparisonData}
+                        period-type={selectedPeriodType}
+                        period-value={selectedPeriodValue}
+                        chart-library-loaded={chartLibraryLoaded}>
+                    </c-ri-_-customer-demographics>
+                </template>
             </div>
-        </template>
+
+            <!-- Book of Business -->
+            <div class="section-wrapper">
+                <template if:true={loadingComparison}>
+                    <div class="slds-is-relative spinner-container">
+                        <lightning-spinner alternative-text="Loading book of business" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:false={loadingComparison}>
+                    <c-ri-_-book-of-business
+                        branch-metrics={comparisonData}
+                        period-type={selectedPeriodType}
+                        period-value={selectedPeriodValue}
+                        chart-library-loaded={chartLibraryLoaded}>
+                    </c-ri-_-book-of-business>
+                </template>
+            </div>
+
+            <!-- Trends -->
+            <div class="section-wrapper">
+                <template if:true={loadingTrends}>
+                    <div class="slds-is-relative spinner-container">
+                        <lightning-spinner alternative-text="Loading trends" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:false={loadingTrends}>
+                    <c-ri-_-trends
+                        trend-data={branchTrendData}
+                        period-type={selectedPeriodType}
+                        period-value={selectedPeriodValue}
+                        chart-library-loaded={chartLibraryLoaded}>
+                    </c-ri-_-trends>
+                </template>
+            </div>
+        </div>
     </lightning-card>
 </template>

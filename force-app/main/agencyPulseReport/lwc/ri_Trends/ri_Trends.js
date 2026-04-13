@@ -247,14 +247,12 @@ export default class RiTrends extends LightningElement {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { top: 20, right: 20 }
+                },
                 plugins: {
                     title: {
-                        display: true,
-                        text: title,
-                        font: {
-                            size: 16,
-                            weight: 'bold'
-                        }
+                        display: false
                     },
                     legend: {
                         display: false
@@ -294,26 +292,35 @@ export default class RiTrends extends LightningElement {
                     const ctx = chart.ctx;
                     ctx.save();
                     const meta = chart.getDatasetMeta(0);
-                    const data = chart.data.datasets[0].data;
-                    
+                    const dataArr = chart.data.datasets[0].data;
+                    const totalPoints = dataArr.length;
+
                     meta.data.forEach((point, index) => {
-                        const value = data[index];
+                        const value = dataArr[index];
                         if (value == null) return;
-                        
+
                         const x = point.x;
                         const y = point.y;
-                        
+
                         let labelText;
                         if (isCurrency) {
                             labelText = this.formatCurrencyAbbreviated(value);
                         } else {
                             labelText = this.formatNumberAbbreviated(value);
                         }
-                        
+
                         ctx.fillStyle = '#000';
                         ctx.font = 'bold 11px Arial';
-                        ctx.textAlign = 'center';
                         ctx.textBaseline = 'bottom';
+
+                        if (index === 0) {
+                            ctx.textAlign = 'left';
+                        } else if (index === totalPoints - 1) {
+                            ctx.textAlign = 'right';
+                        } else {
+                            ctx.textAlign = 'center';
+                        }
+
                         ctx.fillText(labelText, x, y - 8);
                     });
                     ctx.restore();
@@ -334,28 +341,32 @@ export default class RiTrends extends LightningElement {
 
     formatCurrencyAbbreviated(value) {
         if (!value || value === 0) return '$0';
-        
+
         const absValue = Math.abs(value);
         const sign = value < 0 ? '-' : '';
-        
+
         if (absValue >= 1000000) {
-            return sign + '$' + (absValue / 1000000).toFixed(1) + 'M';
+            const num = absValue / 1000000;
+            return sign + '$' + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'M';
         } else if (absValue >= 1000) {
-            return sign + '$' + (absValue / 1000).toFixed(1) + 'k';
+            const num = absValue / 1000;
+            return sign + '$' + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'k';
         }
         return sign + '$' + absValue.toFixed(0);
     }
-    
+
     formatNumberAbbreviated(value) {
         if (!value || value === 0) return '0';
-        
+
         const absValue = Math.abs(value);
         const sign = value < 0 ? '-' : '';
-        
+
         if (absValue >= 1000000) {
-            return sign + (absValue / 1000000).toFixed(1) + 'M';
+            const num = absValue / 1000000;
+            return sign + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'M';
         } else if (absValue >= 1000) {
-            return sign + (absValue / 1000).toFixed(1) + 'k';
+            const num = absValue / 1000;
+            return sign + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'k';
         }
         return sign + absValue.toFixed(0);
     }
