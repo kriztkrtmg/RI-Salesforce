@@ -214,7 +214,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
         return list.map((a, i) => ({
             ...a,
-            daySequenceLabel: `D${i + 1}`,
+            daySequenceLabel: a.timelineDate ? `${a.timelineDate.month} ${a.timelineDate.day}` : `D${i + 1}`,
             lifecycleListClass: `lifecycle-list lifecycle-list--${a.lifecycleAccent || 'default'}`,
             lifecycleIconClass: `lifecycle-card-icon lifecycle-card-icon--${a.lifecycleAccent || 'default'}`,
             lifecycleChannelIcon: this.resolveLifecycleChannelIcon(a),
@@ -1815,4 +1815,3 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
 }
-

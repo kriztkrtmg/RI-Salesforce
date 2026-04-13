@@ -626,9 +626,7 @@
     align-items: center;
     padding: 4px 8px;
     gap: 10px;
-    width: 40px;
     min-width: 40px;
-    height: 25px;
     background: #ffffff;
     border: 1px solid #c9c9c9;
     border-radius: 20px;
@@ -895,6 +893,8 @@
     font-weight: 400;
     line-height: 17px;
     color: #2e2e2e;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .lifecycle-stat-divider {

@@ -328,16 +328,21 @@
                                                         </div>
                                                         <div class="lifecycle-card-titles">
                                                             <div class="lifecycle-title-row">
-                                                                <h4 class="lifecycle-card-title" title={it.value.Description__c}>
+                                                                <h4 class="lifecycle-card-title">
                                                                     {it.value.Name}
+                                                                    <template if:true={it.value.Description__c}>
+                                                                        <lightning-helptext content={it.value.Description__c} class="lifecycle-helptext"></lightning-helptext>
+                                                                    </template>
                                                                 </h4>
                                                                 <span class="lifecycle-timing-badge">{it.value.timingBadgeText}</span>
                                                             </div>
                                                             <div class="lifecycle-meta-row">
-                                                                <p class="lifecycle-card-owner">
-                                                                    <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
-                                                                    <template if:false={it.value.Owner}>Owner: —</template>
-                                                                </p>
+                                                                <template if:true={it.first}>
+                                                                    <p class="lifecycle-card-owner">
+                                                                        <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
+                                                                        <template if:false={it.value.Owner}>Owner: —</template>
+                                                                    </p>
+                                                                </template>
                                                                 <div class="lifecycle-card-channels">
                                                                     <div class="channel-pill-combined">
                                                                         <template if:true={it.value.hasEmail}>
