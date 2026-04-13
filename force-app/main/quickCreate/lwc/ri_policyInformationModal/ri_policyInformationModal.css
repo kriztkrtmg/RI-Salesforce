@@ -331,6 +331,91 @@
     text-decoration: underline;
 }
 
+/* ── Prefilled field indicators ───────────────────── */
+
+.prefilled-field {
+    background: #fbf3e0;
+    border-left: 4px solid #fbf3e0;
+    border-right: 4px solid #fbf3e0;
+    border-bottom: 8px solid #fbf3e0;
+    border-radius: 4px;
+}
+
+.field-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.field-header-spacer {
+    flex: 1;
+}
+
+.field-header .prefilled-undo-btn {
+    margin-left: auto;
+}
+
+.prefilled-undo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    color: #5c5c5c;
+    transition: color 0.2s ease;
+}
+
+.prefilled-undo-btn:hover {
+    color: #2e2e2e;
+}
+
+.prefilled-undo-btn:focus {
+    outline: none;
+}
+
+.prefilled-undo-btn:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+.prefilled-undo-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.prefilled-helper {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    color: #5c5c5c;
+}
+
+/* Highlight prefilled inputs via Lightning base component custom properties */
+.prefilled-field lightning-input {
+    --slds-c-input-color-border: #b8860b;
+    --slds-c-input-shadow: inset 0 0 0 1px #b8860b;
+}
+
+.prefilled-field lightning-combobox {
+    --slds-c-input-color-border: #b8860b;
+    --slds-c-input-shadow: inset 0 0 0 1px #b8860b;
+}
+
+.prefilled-field lightning-record-picker {
+    --slds-c-input-color-border: #b8860b;
+    --slds-c-input-shadow: inset 0 0 0 1px #b8860b;
+}
+
 /* ── Responsive ───────────────────────────────────── */
 
 @media (max-width: 480px) {

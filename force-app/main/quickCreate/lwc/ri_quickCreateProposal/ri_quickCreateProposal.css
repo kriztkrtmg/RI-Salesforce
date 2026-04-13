@@ -1157,23 +1157,10 @@ button.footer-btn.footer-btn-delete:hover {
     100% { transform: translateY(0); opacity: 1; }
 }
 
-/* Inline Save and Exit button on success step */
-.success-save-btn {
+/* Success step: same .footer-btn.footer-btn-outline look; only spacing + animation here */
+button.footer-btn.success-exit-btn {
     margin-top: 1.25rem;
-    padding: 0.75rem 3rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #232A40;
-    background-color: #eef0f5;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.15s ease;
     animation: fadeUp 0.4s ease 0.4s both;
-}
-
-.success-save-btn:hover {
-    background-color: #e0e3ec;
 }
 
 /* ============================================================

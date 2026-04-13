@@ -30,7 +30,8 @@
                         <section class="form-section">
                             <h2 class="section-title">Account Information</h2>
                             <p class="section-help-text">
-                                Search for an existing account or create a new account by typing the account name below
+                                Search for an existing account or create a new account by typing the
+                                account name below
                             </p>
 
                             <template lwc:if={errorMessage}>
@@ -615,7 +616,7 @@
                                                             <span
                                                                 class="opp-badge opp-badge--from-recommended"
                                                             >
-                                                                From Recommended
+                                                                From Recommendation
                                                             </span>
                                                         </template>
                                                     </div>
@@ -628,8 +629,17 @@
                                                         <template lwc:if={policy.intakeFormSent}>
                                                             <span class="opp-intake-sent-badge">
                                                                 Intake Form Sent
-                                                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M5.25 9.1L2.8 6.65L2 7.45L5.25 10.7L12 3.95L11.2 3.15L5.25 9.1Z" fill="currentColor"/>
+                                                                <svg
+                                                                    width="14"
+                                                                    height="14"
+                                                                    viewBox="0 0 14 14"
+                                                                    fill="none"
+                                                                    xmlns="http://www.w3.org/2000/svg"
+                                                                >
+                                                                    <path
+                                                                        d="M5.25 9.1L2.8 6.65L2 7.45L5.25 10.7L12 3.95L11.2 3.15L5.25 9.1Z"
+                                                                        fill="currentColor"
+                                                                    />
                                                                 </svg>
                                                             </span>
                                                         </template>
@@ -727,30 +737,6 @@
                     </div>
                 </div>
 
-                <!-- Policy Information modal (Add new LOB) -->
-                <c-ri_policy-information-modal
-                    is-open={showPolicyModal}
-                    account-id={selectedAccountId}
-                    account-type={selectedAccountType}
-                    oncancel={handleClosePolicyModal}
-                    onsaving={handlePolicySaveStart}
-                    onsavenewpolicy={handleSaveNewPolicy}
-                    onsavewonpolicy={handleSaveWonPolicy}
-                    onsaveerror={handlePolicySaveError}
-                ></c-ri_policy-information-modal>
-
-                <!-- Full-screen loading overlay when saving from Policy Information modal -->
-                <template lwc:if={showPolicySaveSpinner}>
-                    <div class="policy-save-loading-overlay" role="status" aria-live="polite">
-                        <lightning-spinner
-                            alternative-text="Saving..."
-                            size="large"
-                            variant="brand"
-                        ></lightning-spinner>
-                        <p class="policy-save-loading-text">{policySaveSpinnerMessage}</p>
-                    </div>
-                </template>
-
                 <!-- Call Modal -->
                 <c-popup-modal
                     is-open={isCallModalOpen}
@@ -789,6 +775,31 @@
                     onsuccess={handleIntakeFormSuccess}
                 ></c-ri_-send-outreach-modal>
             </template>
+        </div>
+    </template>
+
+    <!-- Policy Information modal (rendered outside conditional blocks so it's always available) -->
+    <c-ri_policy-information-modal
+        is-open={showPolicyModal}
+        account-id={selectedAccountId}
+        account-type={selectedAccountType}
+        parsed-policy-data={_parsedPolicyData}
+        oncancel={handleClosePolicyModal}
+        onsaving={handlePolicySaveStart}
+        onsavenewpolicy={handleSaveNewPolicy}
+        onsavewonpolicy={handleSaveWonPolicy}
+        onsaveerror={handlePolicySaveError}
+    ></c-ri_policy-information-modal>
+
+    <!-- Full-screen loading overlay when saving from Policy Information modal -->
+    <template lwc:if={showPolicySaveSpinner}>
+        <div class="policy-save-loading-overlay" role="status" aria-live="polite">
+            <lightning-spinner
+                alternative-text="Saving..."
+                size="large"
+                variant="brand"
+            ></lightning-spinner>
+            <p class="policy-save-loading-text">{policySaveSpinnerMessage}</p>
         </div>
     </template>
 </template>

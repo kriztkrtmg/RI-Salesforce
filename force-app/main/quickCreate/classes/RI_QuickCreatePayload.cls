@@ -90,6 +90,10 @@ public with sharing class RI_QuickCreatePayload {
         /** @description Federal Employer Identification Number */
         @AuraEnabled
         public String fein { get; set; }
+
+        /** @description Description of business operations */
+        @AuraEnabled
+        public String descriptionOfOperations { get; set; }
     }
 
     /**
