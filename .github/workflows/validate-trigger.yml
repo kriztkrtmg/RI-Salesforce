@@ -170,7 +170,7 @@ jobs:
             --arg job_id "${{ steps.validate.outputs.job_id }}" \
             --arg sha "${{ github.sha }}" \
             --arg run_id "${{ github.run_id }}" \
-            '{ref: $ref, inputs: {job_id: $job_id, sha: $sha, run_id: $run_id, attempt: "1", skip_sleep: "true"}}')
+            '{ref: $ref, inputs: {job_id: $job_id, sha: $sha, run_id: $run_id}}')
 
           HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
