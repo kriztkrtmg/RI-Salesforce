@@ -90,8 +90,14 @@
 
                 <!-- Buttons -->
                 <div class="error-buttons">
-                    <button class="save-exit-outlined-button" onclick={handleSaveAndExit}>
-                        Save &amp; Exit
+                    <button type="button" class="save-exit-button" onclick={handleSaveAndExit}>
+                        <lightning-icon
+                            icon-name="utility:save"
+                            size="x-small"
+                            alternative-text="Save"
+                            class="nav-button-icon"
+                        ></lightning-icon>
+                        <span>Save &amp; Exit</span>
                     </button>
                 </div>
             </div>
@@ -188,9 +194,15 @@
                     <p class="success-subtitle">The policy has been submitted.</p>
                 </div>
 
-                <!-- Button -->
-                <button class="save-exit-button" onclick={handleSaveAndExit}>
-                    Save & Exit
+                <!-- Button (matches Quick Submission billing footer Save & Exit) -->
+                <button type="button" class="save-exit-button" onclick={handleSaveAndExit}>
+                    <lightning-icon
+                        icon-name="utility:save"
+                        size="x-small"
+                        alternative-text="Save"
+                        class="nav-button-icon"
+                    ></lightning-icon>
+                    <span>Save & Exit</span>
                 </button>
             </div>
         </template>
