@@ -606,7 +606,8 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'Average number of policies in force for each customer'
+            description: 'On average, how many policies each customer has with you',
+            tooltip: 'On average, how many policies each customer has with you'
         };
     }
 
@@ -622,7 +623,8 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'Average Premium Inforce for each customer'
+            description: 'On average, how much premium each customer pays you per year',
+            tooltip: 'On average, how much premium each customer pays you per year'
         };
     }
 
@@ -641,7 +643,8 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'The ratio of personal and commercial policies based on premium.'
+            description: 'How your book splits between personal and commercial lines',
+            tooltip: 'How your book splits between personal and commercial lines'
         };
     }
 
@@ -657,7 +660,8 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'Average time (years) that a customer has been with your agency'
+            description: 'How long your customers have been with your agency on average',
+            tooltip: 'How long your customers have been with your agency on average'
         };
     }
 
