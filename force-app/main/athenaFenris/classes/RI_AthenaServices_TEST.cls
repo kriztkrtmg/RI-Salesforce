@@ -6,7 +6,7 @@
  *              Uses inner HttpCalloutMock implementations for Auth0 token and Athena API responses.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-26-2026
+ * @last modified on  : 04-13-2026
  * @last modified by  : Sumee
  */
 @IsTest
@@ -322,6 +322,7 @@ private class RI_AthenaServices_TEST {
             parsed.containsKey('policyId'),
             'Payload should NOT contain policyId when not provided'
         );
+        System.assertEquals('policy', (String) parsed.get('source'), 'Default source should be policy');
     }
 
     @IsTest
@@ -336,6 +337,19 @@ private class RI_AthenaServices_TEST {
         Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(payload);
         System.assert(parsed.containsKey('policyId'), 'Payload should contain policyId when provided');
         System.assertEquals(String.valueOf(pol.Id), (String) parsed.get('policyId'), 'policyId should match');
+        System.assertEquals('policy', (String) parsed.get('source'), 'Default source should be policy');
+    }
+
+    @IsTest
+    static void requestBuilderincludesSourceNewBusiness() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        String payload = RI_AthenaRecommendationRequestBuilder.build(acc.Id, null, 'newBusiness');
+        Test.stopTest();
+
+        Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(payload);
+        System.assertEquals('newBusiness', (String) parsed.get('source'), 'Quick Create path should send newBusiness');
     }
 
     @IsTest
@@ -471,7 +485,7 @@ private class RI_AthenaServices_TEST {
         Test.setMock(HttpCalloutMock.class, new AthenaSuccessMock());
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
@@ -488,7 +502,7 @@ private class RI_AthenaServices_TEST {
         Test.setMock(HttpCalloutMock.class, new AthenaSuccessMock());
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, pol.Id);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, pol.Id, null);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
@@ -501,7 +515,7 @@ private class RI_AthenaServices_TEST {
 
         Test.startTest();
         try {
-            RI_AthenaRecommendationController.getRecommendations(null, null);
+            RI_AthenaRecommendationController.getRecommendations(null, null, null);
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }
@@ -518,7 +532,7 @@ private class RI_AthenaServices_TEST {
 
         Test.startTest();
         try {
-            RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+            RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }
@@ -536,7 +550,7 @@ private class RI_AthenaServices_TEST {
         insert clPolicy;
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
@@ -552,7 +566,7 @@ private class RI_AthenaServices_TEST {
         insert acc;
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         Test.stopTest();
 
         Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(result);
