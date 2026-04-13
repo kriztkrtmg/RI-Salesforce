@@ -88,6 +88,7 @@ public with sharing class RI_AgencyPulseReportAggregationService {
         Decimal renewPolicies = 0;
         Decimal rewrittenPolicies = 0;
         Decimal cancelledPolicies = 0;
+        Decimal cancelledPoliciesThisMonth = 0;
 
         // Lost policies last month (for retention rate pipeline formula)
         Decimal lostPoliciesLastMonth = 0;
@@ -136,6 +137,7 @@ public with sharing class RI_AgencyPulseReportAggregationService {
             renewPolicies += val(rec.Renew_Policies_Count__c);
             rewrittenPolicies += val(rec.Rewritten_Policies_Count__c);
             cancelledPolicies += val(rec.Cancelled_Policies__c);
+            cancelledPoliciesThisMonth += val(rec.Cancelled_Policies_This_Month__c);
             lostPoliciesLastMonth += val(rec.LostPoliciesLastMonth__c);
 
             dailyNewCustomers += val(rec.Daily_New_Customers__c);
@@ -179,6 +181,7 @@ public with sharing class RI_AgencyPulseReportAggregationService {
         agg.Renew_Policies_Count__c = renewPolicies;
         agg.Rewritten_Policies_Count__c = rewrittenPolicies;
         agg.Cancelled_Policies__c = cancelledPolicies;
+        agg.Cancelled_Policies_This_Month__c = cancelledPoliciesThisMonth;
 
         agg.Daily_New_Customers__c = dailyNewCustomers;
         agg.Daily_Lost_Customers__c = dailyLostCustomers;

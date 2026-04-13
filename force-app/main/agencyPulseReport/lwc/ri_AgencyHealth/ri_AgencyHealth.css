@@ -56,10 +56,11 @@
 }
 
 .kpi-value {
-    font-size: 1.875rem;
+    font-size: clamp(1rem, 2vw, 1.875rem);
     font-weight: 700;
     color: #0070d2;
-    line-height: 1;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .kpi-label {
@@ -89,7 +90,8 @@
 
 .chart-container {
     position: relative;
-    min-height: 320px;
+    min-height: 350px;
+    width: 100%;
 }
 
 /* ── Side-by-Side Charts ─────────────────────────────────────────────────── */
