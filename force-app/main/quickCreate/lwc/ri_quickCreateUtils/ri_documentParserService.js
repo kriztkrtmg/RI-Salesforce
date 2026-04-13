@@ -110,7 +110,7 @@ export async function parseDocument(file, onStateChange) {
 /**
  * Extracts account data from the parser payload into a form-friendly shape.
  * @param {Object} payload - The raw parser result (normalized_json + gpt_response)
- * @returns {Object} { personal: {...}, commercial: {...} }
+ * @returns {Object} { personal: {...}, commercial: {...}, policy: {...} }
  */
 function extractPrefillData(payload) {
     const norm = payload.normalized_json || {};
@@ -178,7 +178,33 @@ function extractPrefillData(payload) {
         address,
     };
 
-    return { personal, commercial };
+    // --- Policy-specific fields from normalized_json ---
+    const policyType = str(norm.policyType);
+    const policyNumber = str(norm.policyNumber);
+    const carrierName = str(norm.carrierName);
+    const effectiveDate = formatDateForInput(
+        str(norm.policyStartDate) || gptGet(gpt, 'Effective Date')
+    );
+    const expirationDate = formatDateForInput(
+        str(norm.policyExpirationDate) || gptGet(gpt, 'Expiration Date')
+    );
+    const rawPremium =
+        (norm.premiums &&
+            (norm.premiums['Total Premium'] || norm.premiums.totalPremium)) ||
+        gptGet(gpt, 'Premium') ||
+        gptGet(gpt, 'Total Premium');
+    const premiumAmount = cleanPremium(rawPremium);
+
+    const policy = {
+        policyType,
+        policyNumber,
+        carrierName,
+        effectiveDate,
+        expirationDate,
+        premiumAmount,
+    };
+
+    return { personal, commercial, policy };
 }
 
 // =========================================================================
@@ -332,6 +358,17 @@ function formatDateForInput(dateStr) {
  * @param {string} fein
  * @returns {string}
  */
+/**
+ * Strips currency symbols and commas from a premium string.
+ * @param {string} val
+ * @returns {string} plain number string or empty
+ */
+function cleanPremium(val) {
+    if (!val) return '';
+    const cleaned = String(val).replace(/[$,\s]/g, '');
+    return isNaN(Number(cleaned)) ? '' : cleaned;
+}
+
 function formatFeinValue(fein) {
     if (!fein) return '';
     const digits = fein.replace(/\D/g, '');

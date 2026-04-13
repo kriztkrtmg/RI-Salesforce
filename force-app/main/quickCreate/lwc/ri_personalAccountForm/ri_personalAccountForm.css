@@ -19,6 +19,40 @@
     width: 100%;
 }
 
+.saving-overlay {
+    position: absolute;
+    top: 0;
+    left: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    z-index: 100;
+}
+
+.saving-overlay lightning-spinner {
+    --slds-c-spinner-color-1: #232a40;
+    --slds-c-spinner-color-2: rgba(35, 42, 64, 0.3);
+    position: relative;
+}
+
+.saving-overlay-text {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232a40;
+    margin: 24px 0 0;
+}
+
 .btn-spinner {
     display: inline-flex;
     margin-right: 6px;
@@ -32,203 +66,6 @@
 }
 
 /* =========================================================================
-   DOCUMENT PARSING ANIMATION
-   ========================================================================= */
-
-@keyframes parsing-pulse {
-    0%,
-    100% {
-        opacity: 0.5;
-        transform: scale(0.96);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-@keyframes parsing-dot-bounce {
-    0%,
-    80%,
-    100% {
-        transform: translateY(0);
-        opacity: 0.35;
-    }
-    40% {
-        transform: translateY(-7px);
-        opacity: 1;
-    }
-}
-
-.parsing-overlay {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    width: 100%;
-    min-height: 300px;
-    padding: 48px 0;
-}
-
-.parsing-icon {
-    animation: parsing-pulse 2s ease-in-out infinite;
-    color: #232a40;
-}
-
-.parsing-dots {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.parsing-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #232a40;
-    animation: parsing-dot-bounce 1.4s ease-in-out infinite;
-}
-
-.parsing-dot:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.parsing-dot:nth-child(3) {
-    animation-delay: 0.4s;
-}
-
-.parsing-label {
-    font-family:
-        "SF Pro",
-        -apple-system,
-        BlinkMacSystemFont,
-        sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #5a5f70;
-    margin: 0;
-}
-
-/* =========================================================================
-   DOCUMENT UPLOAD SECTION
-   ========================================================================= */
-
-.document-upload-section {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0;
-    gap: 20px;
-    width: 100%;
-}
-
-.prefill-text {
-    font-family: "Archivo", sans-serif;
-    font-style: normal;
-    font-weight: 500;
-    font-size: 12px;
-    line-height: 16px;
-    color: #191919;
-    margin: 0;
-}
-
-.upload-dropzone {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 32px;
-    gap: 20px;
-    width: 100%;
-    background: #ffffff;
-    border: 1px dashed #d1d6e5;
-    transition:
-        border-color 0.2s ease,
-        background-color 0.2s ease;
-}
-
-.upload-dropzone.drag-over {
-    border-color: #232a40;
-    background-color: #f7f9fc;
-}
-
-.upload-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0;
-    gap: 8px;
-    width: 100%;
-}
-
-.upload-heading {
-    font-family: "Archivo", sans-serif;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 24px;
-    text-align: center;
-    color: #191919;
-    margin: 0;
-}
-
-.upload-subtext {
-    font-family: "Archivo", sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
-    text-align: center;
-    color: #5a5f70;
-    margin: 0;
-}
-
-.browse-button {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    padding: 1px 24px;
-    gap: 8px;
-    height: 32px;
-    background: #e6e9f0;
-    border: none;
-    border-radius: 8px;
-    font-family:
-        "SF Pro",
-        -apple-system,
-        BlinkMacSystemFont,
-        sans-serif;
-    font-style: normal;
-    font-weight: 590;
-    font-size: 14px;
-    line-height: 19px;
-    text-align: center;
-    color: #232a40;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.browse-button:hover {
-    background: #d1d6e5;
-}
-
-.browse-button:focus {
-    outline: none;
-}
-
-.browse-button:focus-visible {
-    outline: 2px solid #0176d3;
-    outline-offset: 2px;
-}
-
-.file-input {
-    display: none;
-}
-
-/* =========================================================================
    FORM SECTIONS
    ========================================================================= */
 
@@ -239,20 +76,6 @@
     padding: 0;
     gap: 16px;
     width: 100%;
-}
-
-.section-header {
-    font-family:
-        "SF Pro",
-        -apple-system,
-        BlinkMacSystemFont,
-        sans-serif;
-    font-style: normal;
-    font-weight: 700;
-    font-size: 13px;
-    line-height: 18px;
-    color: #2e2e2e;
-    margin: 0 0 -8px 0;
 }
 
 .section-header-large {
@@ -374,6 +197,12 @@
     border-color: #232a40;
 }
 
+/* Highlight any filled input */
+.form-input:not(:placeholder-shown) {
+    border-color: #b8860b;
+    border-width: 2px;
+}
+
 .form-input.error {
     border-color: #b60554;
 }
@@ -422,6 +251,12 @@
 .form-select:focus {
     outline: none;
     border-color: #232a40;
+}
+
+/* Highlight select when a value is chosen */
+.form-select.has-value {
+    border-color: #b8860b;
+    border-width: 2px;
 }
 
 .form-select.error {
@@ -614,10 +449,6 @@
 }
 
 /* =========================================================================
-   RESPONSIVE ADJUSTMENTS
-   ========================================================================= */
-
-/* =========================================================================
    RECORD PICKER FIELD
    ========================================================================= */
 
@@ -629,6 +460,21 @@
     --slds-c-input-radius-border: 8px;
     --slds-c-input-color-border: #5c5c5c;
     width: 100%;
+}
+
+.picker-input-wrapper {
+    width: 100%;
+    border-radius: 8px;
+}
+
+.picker-input-wrapper.has-value {
+    border: 2px solid #b8860b;
+    border-radius: 8px;
+}
+
+.picker-input-wrapper.has-value lightning-record-picker {
+    --slds-c-input-color-border: transparent;
+    --slds-c-input-radius-border: 6px;
 }
 
 /* =========================================================================
@@ -653,6 +499,13 @@
     --slds-c-form-element-label-font-size: 13px;
     --slds-c-form-element-label-font-weight: 590;
     --slds-c-form-element-label-text-color: #2e2e2e;
+}
+
+.address-container.has-value lightning-input-address {
+    --slds-c-input-color-border: #b8860b;
+    --slds-c-input-shadow: inset 0 0 0 1px #b8860b;
+    --slds-c-input-address-lookup-color-border: #5c5c5c;
+    --slds-c-input-address-lookup-shadow: none;
 }
 
 /* =========================================================================
@@ -690,16 +543,93 @@
    PREFILLED FIELD HIGHLIGHTING
    ========================================================================= */
 
-.form-input.prefilled,
-.form-select.prefilled,
-.form-input.prefilled:focus,
-.form-select.prefilled:focus {
-    box-shadow: 0 4px 0 -2px #1796ff;
+/* Prefilled field wrapper - warm cream background */
+.form-field.prefilled-field {
+    background: #fbf3e0;
+    border-left: 4px solid #fbf3e0;
+    border-right: 4px solid #fbf3e0;
+    border-bottom: 8px solid #fbf3e0;
+    border-radius: 4px;
 }
 
-.address-container lightning-input-address.prefilled {
-    display: block;
-    box-shadow: 0 4px 0 -2px #1796ff;
+.prefilled-field .form-input,
+.prefilled-field .form-select {
+    border-color: #b8860b;
+    border-width: 2px;
+}
+
+.address-container.prefilled-field lightning-input-address {
+    --slds-c-input-color-border: #b8860b;
+    --slds-c-input-shadow: inset 0 0 0 1px #b8860b;
+    --slds-c-input-address-lookup-color-border: #5c5c5c;
+    --slds-c-input-address-lookup-shadow: none;
+}
+
+.field-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.field-header .field-label {
+    flex-shrink: 0;
+}
+
+.field-header .prefilled-undo-btn {
+    margin-left: auto;
+}
+
+.prefilled-undo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    color: #5c5c5c;
+    transition: color 0.2s ease;
+}
+
+.prefilled-undo-btn:hover {
+    color: #2e2e2e;
+}
+
+.prefilled-undo-btn:focus {
+    outline: none;
+}
+
+.prefilled-undo-btn:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+.prefilled-undo-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.prefilled-helper {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    color: #5c5c5c;
+}
+
+.address-container.prefilled-field {
+    background: #fbf3e0;
+    border-left: 4px solid #fbf3e0;
+    border-right: 4px solid #fbf3e0;
+    border-bottom: 8px solid #fbf3e0;
+    border-radius: 4px;
 }
 
 /* =========================================================================
@@ -709,10 +639,6 @@
 @media (max-width: 768px) {
     .form-row.two-columns {
         grid-template-columns: 1fr;
-    }
-
-    .upload-dropzone {
-        padding: 24px 16px;
     }
 
     .modal-footer {

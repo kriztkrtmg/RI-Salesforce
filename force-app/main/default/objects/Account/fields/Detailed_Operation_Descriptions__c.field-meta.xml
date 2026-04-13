@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Detailed_Operation_Descriptions__c</fullName>
+    <description>A concise narrative of the customer&apos;s core operations, exposures, scale, and unique risks. Required for Commercial accounts during account creation.</description>
+    <inlineHelpText>A quick narrative snapshot of the business:
+- Core activity first - &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot;
+- Key exposures - flammables, heavy vehicle use, data-storage, etc.
+- Scale indicators - # employees, annual payroll or units (if known).
+- Unique/atypical factors - 24-hour ops, multi-state work, overseas vendors.
+- Risk controls - sprinklers, formal cybersecurity plan, driver telematics.
+
+Write in present tense, avoid jargon and uncommon abbreviations. Target 30-50 words.</inlineHelpText>
+    <label>Description of Operations</label>
+    <length>1000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
+</CustomField>
