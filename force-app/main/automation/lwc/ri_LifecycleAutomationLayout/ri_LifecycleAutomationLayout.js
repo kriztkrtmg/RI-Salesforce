@@ -67,6 +67,18 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track showPreviewModal = false;
     @track selectedAutomation = null;
     @track selectedChannel = null;
+    
+    // Action confirmation modal state
+    @track showActionConfirmModal = false;
+    @track actionConfirmTitle = '';
+    @track actionConfirmAffectedCount = '0';
+    @track actionConfirmScheduleMessage = '';
+    @track actionConfirmType = '—';
+    @track actionConfirmLifecycle = '—';
+    @track actionConfirmTarget = '—';
+    @track actionConfirmCtaLabel = 'Yes, Confirm';
+    @track actionConfirmIsDeactivate = true;
+    _actionConfirmResolver = null;
 
     isAdmin = false;
     isAgencyManager = false;
@@ -190,6 +202,92 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     get hasCurrentAutomations() {
         return this.currentAutomations && this.currentAutomations.length > 0;
+    }
+
+    /**
+     * Automations in current view with sequence labels and lifecycle list CSS classes for the timeline UI.
+     */
+    get sequencedAutomations() {
+        const list = this.currentAutomations;
+        if (!list || list.length === 0) {
+            return [];
+        }
+        return list.map((a, i) => ({
+            ...a,
+            daySequenceLabel: a.timelineDate ? `${a.timelineDate.month} ${a.timelineDate.day}` : `D${i + 1}`,
+            lifecycleListClass: `lifecycle-list lifecycle-list--${a.lifecycleAccent || 'default'}`,
+            lifecycleIconClass: `lifecycle-card-icon lifecycle-card-icon--${a.lifecycleAccent || 'default'}`,
+            lifecycleChannelIcon: this.resolveLifecycleChannelIcon(a),
+            periodFilterLabel: a.Period__c || 'All periods',
+            subMenuFilterLabel: a.Sub_Menu__c || 'All types',
+            viewedStatDisplay: this.formatLifecycleStatViewed(a),
+            respondedStatDisplay: this.formatLifecycleStatResponded(a),
+            nextTargetRecordsDisplay: this.formatLifecycleTargetRecords(a),
+            totalRunDisplay: this.formatLifecycleRunCount(a),
+            totalSuccessDisplay: this.formatLifecycleSuccessCount(a),
+            totalFailedDisplay: this.formatLifecycleFailedCount(a)
+        }));
+    }
+
+    resolveLifecycleChannelIcon(automation) {
+        if (automation.hasSMS) {
+            return 'utility:sms';
+        }
+        if (automation.hasEmail) {
+            return 'utility:email';
+        }
+        if (automation.hasTask) {
+            return 'utility:call';
+        }
+        return 'utility:automate';
+    }
+
+    formatLifecycleStatViewed(automation) {
+        if (!automation.Is_Active__c) {
+            return '—';
+        }
+        if (automation.disableRecordList) {
+            return '—';
+        }
+        if (!automation.recordCountLoaded) {
+            return '—';
+        }
+        return automation.recordCount != null ? String(automation.recordCount) : '—';
+    }
+
+    formatLifecycleStatResponded(automation) {
+        if (!automation.showSubscriptionPill) {
+            return '—';
+        }
+        return automation.subscriptionCount != null ? String(automation.subscriptionCount) : '—';
+    }
+
+    formatLifecycleTargetRecords(automation) {
+        if (!automation.recordCountLoaded) {
+            return '—';
+        }
+        return automation.recordCount != null ? String(automation.recordCount) : '0';
+    }
+
+    formatLifecycleRunCount(automation) {
+        if (!automation.runCountLoaded) {
+            return '—';
+        }
+        return automation.runCount != null ? String(automation.runCount) : '0';
+    }
+
+    formatLifecycleSuccessCount(automation) {
+        if (!automation.logSummaryLoaded) {
+            return '—';
+        }
+        return automation.successCount != null ? String(automation.successCount) : '0';
+    }
+
+    formatLifecycleFailedCount(automation) {
+        if (!automation.logSummaryLoaded) {
+            return '—';
+        }
+        return automation.failedCount != null ? String(automation.failedCount) : '0';
     }
 
     // Get automations for current selected category with filters applied
@@ -491,6 +589,21 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const scheduleLabelShort =
                     scheduleLabel === 'Last Execution' ? 'Last' : 'Next';
 
+                const formattedNextExecution = this.formatDateTime(scheduleSource);
+
+                let lifecycleAccent = 'default';
+                if (channels.includes('SMS')) {
+                    lifecycleAccent = 'sms';
+                } else if (channels.includes('Email')) {
+                    lifecycleAccent = 'email';
+                } else if (channels.includes('Task')) {
+                    lifecycleAccent = 'task';
+                }
+
+                const timingBadgeText = formattedNextExecution
+                    ? `${scheduleLabelShort}: ${formattedNextExecution}`
+                    : 'Not scheduled';
+
                 return {
                     ...automation,
                     userActivationId: wrapper.userActivationId,
@@ -502,7 +615,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     hasSMS: channels.includes('SMS'),
                     hasTask: channels.includes('Task'),
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                    formattedNextExecution: this.formatDateTime(scheduleSource),
+                    formattedNextExecution,
                     timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleLabelShort,
@@ -525,7 +638,12 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     recordCountLoaded: false,
                     // history (run) counts are loaded lazily per lifecycle slice
                     runCount: 0,
-                    runCountLoaded: false
+                    runCountLoaded: false,
+                    successCount: 0,
+                    failedCount: 0,
+                    logSummaryLoaded: false,
+                    lifecycleAccent,
+                    timingBadgeText
                 };
             });
 
@@ -568,18 +686,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 );
             }
 
-            // Only load record/subscriber counts for active automations
-            const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
-            const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
+            // Record counts for all scoped automations (used by Next target records metric)
+            const scopedAutomationIds = scopedAutomations.map(a => a.Id);
 
-            // Reset recordCountLoaded for active automations so pills show the loading state
-            activeScopedAutomations.forEach(a => {
+            scopedAutomations.forEach(a => {
                 a.recordCountLoaded = false;
             });
 
-            if (activeAutomationIds.length > 0) {
+            if (scopedAutomationIds.length > 0) {
                 // Record counts (per automation) for this lifecycle section
-                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
+                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: scopedAutomationIds });
                 if (Array.isArray(recordCounts)) {
                     recordCounts.forEach(countWrapper => {
                         this.updateAutomationRecordCount(
@@ -593,6 +709,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 // Subscriber counts are needed wherever a subscription pill is visible:
                 // - Admins for admin-owned Custom automations
                 // - Agency managers for their own Custom automations
+                const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
+                const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
                 const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
                 if (anyPills) {
                     const subscriptionCounts = await getSubscriptionCounts({ automationIds: activeAutomationIds });
@@ -621,6 +739,31 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                         this.updateAutomationRunCount(id, count, true);
                     });
                 }
+
+                // Load success/failed totals from existing log-history endpoint
+                scopedAutomations.forEach(a => {
+                    a.logSummaryLoaded = false;
+                });
+                const summaryResults = await Promise.all(
+                    runAutomationIds.map((automationId) =>
+                        getAutomationLogs({ automationId, maxRecords: 500 })
+                            .then((logs) => ({ automationId, logs: Array.isArray(logs) ? logs : [] }))
+                            .catch(() => ({ automationId, logs: [] }))
+                    )
+                );
+                summaryResults.forEach(({ automationId, logs }) => {
+                    let successCount = 0;
+                    let failedCount = 0;
+                    logs.forEach((entry) => {
+                        const normalized = (entry.status || '').toLowerCase();
+                        if (normalized === 'success') {
+                            successCount++;
+                        } else {
+                            failedCount++;
+                        }
+                    });
+                    this.updateAutomationLogSummary(automationId, successCount, failedCount, true);
+                });
             }
         } catch (error) {
             console.error('Error loading counts for lifecycle section:', error);
@@ -647,6 +790,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     a.runCount = a.runCount ?? 0;
                     a.runCountLoaded = true;
                 }
+                if (!a.logSummaryLoaded) {
+                    a.successCount = a.successCount ?? 0;
+                    a.failedCount = a.failedCount ?? 0;
+                    a.logSummaryLoaded = true;
+                }
             });
 
             this.isLoadingCounts = false;
@@ -666,6 +814,20 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (automation) {
             automation.runCount = runCount;
             automation.runCountLoaded = runCountLoaded;
+        }
+    }
+
+    updateAutomationLogSummary(
+        automationId,
+        successCount,
+        failedCount,
+        logSummaryLoaded = true
+    ) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.successCount = successCount;
+            automation.failedCount = failedCount;
+            automation.logSummaryLoaded = logSummaryLoaded;
         }
     }
 
@@ -1345,21 +1507,32 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return;
         }
 
-        // Build filter context message
-        let filterContext = `Lifecycle: ${this.selectedCategory}`;
-        if (this.selectedTargetObject) {
-            filterContext += `\nTarget Object: ${this.selectedTargetObject}`;
-        }
-        if (this.selectedFilter !== 'all') {
-            filterContext += `\nFilter: ${this.selectedFilterLabel}`;
-        }
+        const totalAffected = activeAutomations.reduce((sum, automation) => {
+            const parsed = Number(automation.recordCount);
+            return sum + (Number.isFinite(parsed) ? parsed : 0);
+        }, 0);
 
-        // Show confirmation dialog
-        const confirmed = confirm(
-            `Are you sure you want to stop all ${activeAutomations.length} active automation(s) in the current view?\n\n` +
-            `${filterContext}\n\n` +
-            `This will deactivate:\n${activeAutomations.map(a => '• ' + a.Name).join('\n')}`
+        const typeSet = new Set();
+        activeAutomations.forEach(a => {
+            (a.channels || []).forEach(channel => typeSet.add(channel));
+        });
+        const typeLabel = typeSet.size > 0 ? Array.from(typeSet).join(' / ') : 'Multiple';
+
+        const targetSet = new Set(
+            activeAutomations.map(a => a.targetObjectLabel || this.getTargetObjectLabel(a.Target_Object__c)).filter(Boolean)
         );
+        const targetLabel = targetSet.size > 0 ? Array.from(targetSet).join(', ') : '—';
+
+        const confirmed = await this.openActionConfirmationModal({
+            title: `De-activate ${activeAutomations.length} Automation${activeAutomations.length === 1 ? '' : 's'}?`,
+            affectedCount: String(totalAffected),
+            scheduleMessage: 'Next scheduled executions for selected automations will be skipped',
+            type: typeLabel,
+            lifecycle: this.selectedCategory || '—',
+            target: targetLabel,
+            ctaLabel: 'Yes, Deactivate',
+            isDeactivate: true
+        });
 
         if (!confirmed) {
             return;
@@ -1482,8 +1655,25 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return;
         }
 
-        // Show detailed confirmation dialog
-        const confirmed = await this.showDetailedConfirmation(automation, newState);
+        const isDeactivate = !newState;
+        const typeLabel = (automation.channels && automation.channels.length > 0)
+            ? automation.channels.join(' / ')
+            : '—';
+        const affectedCount = automation.recordCountLoaded ? String(automation.recordCount ?? 0) : '0';
+        const scheduleMessage = isDeactivate
+            ? `Next scheduled execution: ${automation.formattedNextExecution || 'Not scheduled'} will be skipped`
+            : `Next scheduled execution: ${automation.formattedNextExecution || 'Not scheduled'} will be enabled`;
+
+        const confirmed = await this.openActionConfirmationModal({
+            title: `${isDeactivate ? 'De-activate' : 'Activate'} "${automation.Name}"?`,
+            affectedCount,
+            scheduleMessage,
+            type: typeLabel,
+            lifecycle: automation.Lifecycle_Stage__c || this.selectedCategory || '—',
+            target: automation.targetObjectLabel || this.getTargetObjectLabel(automation.Target_Object__c) || '—',
+            ctaLabel: isDeactivate ? 'Yes, Deactivate' : 'Yes, Activate',
+            isDeactivate
+        });
         if (!confirmed) {
             // Revert the toggle state since user cancelled
             event.target.checked = !newState;
@@ -1573,35 +1763,45 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
-    // Show detailed confirmation dialog
-    showDetailedConfirmation(automation, newState) {
+    openActionConfirmationModal({
+        title,
+        affectedCount,
+        scheduleMessage,
+        type,
+        lifecycle,
+        target,
+        ctaLabel,
+        isDeactivate
+    }) {
         return new Promise((resolve) => {
-            const action = newState ? 'activate' : 'deactivate';
-            
-            // Build communication types text
-            const communicationTypes = automation.channels || [];
-            const communicationText = communicationTypes.length > 0 
-                ? communicationTypes.join(', ') 
-                : 'No communication types configured';
-            
-            // Build confirmation message
-            let message = `Are you sure you want to ${action} the automation "${automation.Name}"?\n\n`;
-            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
-            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
-            message += `📧 Communication Types: ${communicationText}\n`;
-            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
-            
-            if (automation.Description__c) {
-                message += `📝 Description: ${automation.Description__c}\n`;
-            }
-            
-            if (automation.Lifecycle_Stage__c) {
-                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
-            }
-                        
-            const confirmed = confirm(message);
-            resolve(confirmed);
+            this.actionConfirmTitle = title;
+            this.actionConfirmAffectedCount = affectedCount;
+            this.actionConfirmScheduleMessage = scheduleMessage;
+            this.actionConfirmType = type;
+            this.actionConfirmLifecycle = lifecycle;
+            this.actionConfirmTarget = target;
+            this.actionConfirmCtaLabel = ctaLabel;
+            this.actionConfirmIsDeactivate = isDeactivate;
+            this.showActionConfirmModal = true;
+            this._actionConfirmResolver = resolve;
         });
+    }
+
+    handleActionConfirmCancel() {
+        this.resolveActionConfirmation(false);
+    }
+
+    handleActionConfirmProceed() {
+        this.resolveActionConfirmation(true);
+    }
+
+    resolveActionConfirmation(result) {
+        this.showActionConfirmModal = false;
+        const resolver = this._actionConfirmResolver;
+        this._actionConfirmResolver = null;
+        if (resolver) {
+            resolver(result);
+        }
     }
 
     showToast(title, message, variant) {
@@ -1615,4 +1815,3 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
 }
-
