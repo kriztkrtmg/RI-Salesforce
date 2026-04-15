@@ -221,7 +221,7 @@ export default class RiAgencyHealth extends LightningElement {
                         const pct = total > 0 ? ((val / total) * 100) : 0;
                         if (pct < 4) return;
                         const pos = el.tooltipPosition();
-                        ctx.fillStyle = '#fff';
+                        ctx.fillStyle = '#000000';
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
@@ -247,8 +247,22 @@ export default class RiAgencyHealth extends LightningElement {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { left: 10, right: 10, top: 5, bottom: 5 }
+                },
                 plugins: {
-                    legend: { position: canvas.parentElement.offsetWidth < 500 ? 'bottom' : 'right' },
+                    legend: {
+                        position: 'right',
+                        align: 'center',
+                        labels: {
+                            boxWidth: 10,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 8,
+                            font: { size: 11 },
+                            color: '#232A40'
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: (context) => {
@@ -295,19 +309,10 @@ export default class RiAgencyHealth extends LightningElement {
                         ctx.save();
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textBaseline = 'middle';
-                        const barWidth = bar.x - bar.base;
-                        const textWidth = ctx.measureText(label).width;
-                        if (barWidth > textWidth + 12) {
-                            // Label fits inside bar
-                            ctx.fillStyle = '#ffffff';
-                            ctx.textAlign = 'right';
-                            ctx.fillText(label, bar.x - 6, bar.y);
-                        } else {
-                            // Label outside bar
-                            ctx.fillStyle = '#000000';
-                            ctx.textAlign = 'left';
-                            ctx.fillText(label, bar.x + 4, bar.y);
-                        }
+                        // Always place label just outside the end of the bar, dark text on light background
+                        ctx.fillStyle = '#232A40';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(label, bar.x + 6, bar.y);
                         ctx.restore();
                     });
                 });
@@ -530,7 +535,18 @@ export default class RiAgencyHealth extends LightningElement {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'top' },
+                    legend: {
+                        position: 'top',
+                        align: 'center',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 10,
+                            padding: 14,
+                            font: { size: 11 },
+                            color: '#232A40'
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: (context) =>

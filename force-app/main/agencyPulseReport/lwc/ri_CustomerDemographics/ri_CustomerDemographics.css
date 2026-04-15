@@ -102,13 +102,18 @@
 }
 
 .custom-table .col-data--muted {
-    color: #232A40;
-    opacity: 0.5;
+    color: #181818;
+    opacity: 1;
 }
 
 .custom-table .col-data--current {
-    color: #232A40;
-    font-weight: 500;
+    color: #181818;
+    font-weight: 400;
+}
+
+.custom-table .col-metric {
+    color: #181818;
+    font-weight: 400;
 }
 
 .custom-table .col-change {
