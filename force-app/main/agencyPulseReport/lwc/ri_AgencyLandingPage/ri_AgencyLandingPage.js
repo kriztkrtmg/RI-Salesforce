@@ -284,7 +284,7 @@ export default class RiAgencyLandingPage extends LightningElement {
             ]);
             const totalPolicies = (primary.personalPolicies || 0) + (secondary.otherPolicies || 0);
             const totalPremium = (primary.personalPremium || 0) + (secondary.otherPremium || 0);
-            const totalCustomers = (primary.personalCustomers || 0) + (secondary.otherCustomers || 0);
+            const totalCustomers = primary.totalDistinctCustomers || 0;
             this.orgBenchmarks = {
                 policiesPerCustomer: totalCustomers > 0 ? totalPolicies / totalCustomers : 0,
                 premiumPerCustomer: totalCustomers > 0 ? totalPremium / totalCustomers : 0,

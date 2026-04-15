@@ -539,19 +539,28 @@ export default class RiAgencyHealth extends LightningElement {
                     }
                 },
                 scales: {
-                    x: { stacked: true, grid: { display: false } },
+                    x: { stacked: true, grid: { display: false }, border: { display: true, color: '#d0d0d0' } },
                     y: {
                         stacked: true,
                         beginAtZero: true,
                         grid: { display: false },
-                        ticks: { callback: (v) => formatCurrency(v) }
+                        border: { display: true, color: '#d0d0d0' },
+                        ticks: {
+                            callback: (v) => formatCurrency(v),
+                            tickLength: 0
+                        }
                     },
                     yLine: {
                         type: 'linear',
                         position: 'right',
                         beginAtZero: true,
-                        ticks: { callback: (v) => this.formatNumberAbbreviated(v) },
-                        grid: { drawOnChartArea: false }
+                        min: 0,
+                        grid: { drawOnChartArea: false, display: false },
+                        border: { display: true, color: '#d0d0d0' },
+                        ticks: {
+                            callback: (v) => this.formatNumberAbbreviated(v),
+                            tickLength: 0
+                        }
                     }
                 }
             }

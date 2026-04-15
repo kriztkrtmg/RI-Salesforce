@@ -294,7 +294,7 @@ private class RI_AgencyPulseReportController_TEST {
 
             System.assertNotEquals(null, primary, 'Primary should return map');
             System.assert(primary.containsKey('personalPolicies'), 'Should contain personalPolicies');
-            System.assert(primary.containsKey('personalCustomers'), 'Should contain personalCustomers');
+            System.assert(primary.containsKey('totalDistinctCustomers'), 'Should contain totalDistinctCustomers');
             System.assert(primary.containsKey('personalPremium'), 'Should contain personalPremium');
 
             System.assertNotEquals(null, secondary, 'Secondary should return map');

@@ -182,6 +182,7 @@ public with sharing class RI_AgencyPulseReportAggregationService {
         agg.Rewritten_Policies_Count__c = rewrittenPolicies;
         agg.Cancelled_Policies__c = cancelledPolicies;
         agg.Cancelled_Policies_This_Month__c = cancelledPoliciesThisMonth;
+        agg.LostPoliciesLastMonth__c = lostPoliciesLastMonth;
 
         agg.Daily_New_Customers__c = dailyNewCustomers;
         agg.Daily_Lost_Customers__c = dailyLostCustomers;
