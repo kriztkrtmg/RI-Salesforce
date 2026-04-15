@@ -1,10 +1,10 @@
 import { LightningElement, api, track } from 'lwc';
 
-// Renegade palette — Dark Blue, Pink, Light Blue, Gold, Pale Blue,
-// Coral Light, Cream, Muted, Green Light, Off-white
+// Renegade palette — ordered for max contrast in the top pie slices:
+// Dark Blue, Pink, Gold, Light Blue, Coral, Green Light, Pale Blue, Coral Light, Muted, Cream
 const CHART_COLORS = [
-    '#232A40', '#FFC2DA', '#B1E7FC', '#B19164', '#D7F2FC',
-    '#FDD4E4', '#FCF5EB', '#E0DDD6', '#C8E6C9', '#F5F5F5'
+    '#232A40', '#FFC2DA', '#B19164', '#B1E7FC', '#F26B43',
+    '#C8E6C9', '#D7F2FC', '#FDD4E4', '#E0DDD6', '#FCF5EB'
 ];
 
 export default class RiAgencyHealth extends LightningElement {
@@ -392,7 +392,7 @@ export default class RiAgencyHealth extends LightningElement {
             { key: 'Personal_Premium__c',   label: 'Personal',   color: '#B1E7FC' },
             { key: 'Commercial_Premium__c',  label: 'Commercial', color: '#232A40' },
             { key: 'Trucking_Premium__c',    label: 'Trucking',   color: '#FFC2DA' },
-            { key: 'Benefits_Premium__c',    label: 'Benefits',   color: '#D7F2FC' }
+            { key: 'Benefits_Premium__c',    label: 'Benefits',   color: '#C8E6C9' }
         ];
 
         // Sort records by date ascending, keep the latest record per month
