@@ -177,10 +177,9 @@
     display: grid;
     grid-template-columns: 20% 60% 20%;
     gap: 20px;
-    padding: 20px 24px;
+    padding: 20px 24px 120px;
     flex: 1;
     align-items: start;
-    overflow: hidden;
 }
 
 .content-grid-two-col {

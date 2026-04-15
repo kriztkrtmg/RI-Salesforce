@@ -45,7 +45,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px;
+    padding: 12px 20px;
     background: #ffffff;
     border-bottom: 1px solid #e5e5e5;
     border-radius: 12px 12px 0 0;
@@ -66,9 +66,9 @@
 }
 
 .policy-card-name {
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 590;
-    line-height: 28px;
+    line-height: 22px;
     color: #191919;
 }
 
@@ -137,7 +137,7 @@
 .quote-rows-container {
     display: flex;
     flex-direction: column;
-    padding: 0 24px 24px;
+    padding: 0 20px 16px;
 }
 
 /* ── Quote Row ── */
@@ -145,8 +145,8 @@
 .quote-row {
     display: flex;
     align-items: center;
-    padding: 16px 0;
-    gap: 12px;
+    padding: 10px 0;
+    gap: 10px;
     border-bottom: 1px solid #e5e5e5;
 }
 
@@ -169,23 +169,23 @@
 
 /* Logo */
 .quote-logo {
-    flex: 0 0 48px;
+    flex: 0 0 36px;
 }
 
 .carrier-logo {
-    width: 48px;
-    height: 48px;
+    width: 36px;
+    height: 36px;
     object-fit: contain;
-    border-radius: 24px;
+    border-radius: 18px;
     border: 0.65px solid #e5e5e5;
     background: #ffffff;
 }
 
 .carrier-logo-placeholder {
-    width: 48px;
-    height: 48px;
+    width: 36px;
+    height: 36px;
     background: #e5e5e5;
-    border-radius: 24px;
+    border-radius: 18px;
     border: 0.65px solid #e5e5e5;
 }
 
@@ -194,26 +194,26 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 3px;
 }
 
 .carrier-name-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .carrier-name {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
-    line-height: 22px;
+    line-height: 20px;
     color: #000000;
 }
 
 .carrier-date {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
-    line-height: 17px;
+    line-height: 15px;
     color: #757575;
 }
 
@@ -260,25 +260,25 @@
 }
 
 .price-amount {
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 590;
-    line-height: 28px;
+    line-height: 22px;
     color: #000000;
     text-align: right;
 }
 
 .price-term {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
-    line-height: 17px;
+    line-height: 15px;
     color: #757575;
     text-align: right;
 }
 
 .price-dash {
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 590;
-    line-height: 28px;
+    line-height: 22px;
     color: #cbd5e1;
 }
 
@@ -331,16 +331,18 @@
     background: #f1f5f9;
 }
 
-/* ── Error Row ── */
+/* ── Inline Error ── */
 
-.quote-error-row {
+.quote-error-inline {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 0 8px 76px;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 4px 10px;
     background: #fef2f2;
-    margin: -1px 0 0;
-    border-bottom: 1px solid #fecaca;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
 }
 
 .error-icon {
@@ -348,20 +350,24 @@
 }
 
 .error-msg {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
-    line-height: 17px;
+    line-height: 15px;
     color: #991b1b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .error-fix {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    line-height: 17px;
+    line-height: 15px;
     color: #000000;
     cursor: pointer;
     text-decoration: underline;
-    margin-left: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* ── Submit Error ── */
@@ -383,7 +389,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 16px 0;
+    padding: 10px 0;
 }
 
 .fetching-spinner {
@@ -424,14 +430,14 @@
 .skeleton-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 16px 0;
+    gap: 10px;
+    padding: 10px 0;
 }
 
 .skeleton-circle {
-    width: 48px;
-    height: 48px;
-    border-radius: 24px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
     background: #e5e5e5;
     flex-shrink: 0;
 }
@@ -471,8 +477,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 32px 24px;
-    gap: 8px;
+    padding: 20px 16px;
+    gap: 6px;
     text-align: center;
 }
 
