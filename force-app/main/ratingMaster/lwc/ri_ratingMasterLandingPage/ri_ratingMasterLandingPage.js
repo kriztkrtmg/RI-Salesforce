@@ -13,6 +13,7 @@ const LOB_MAP = {
 };
 
 const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
+const SUMMARY_NAV_INDEX = -2;
 
 export default class Ri_ratingMasterLandingPage extends LightningElement {
     @api
@@ -160,17 +161,32 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     updateSelectedPolicyNavItems() {
         const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
         if (idx < 0) return;
-        const isOnCarriers = this.currentView === 'carriers';
+        const isOnSummary = this.currentView === 'summary';
         const navItems = [
-            { id: 'nav-carriers', label: 'Select Carriers', navIndex: -1, isActive: isOnCarriers, isCompleted: !isOnCarriers && this.activeHeaderIndex >= 0 },
+            {
+                id: 'nav-carriers',
+                label: 'Select Carriers',
+                navIndex: -1,
+                isActive: this.currentView === 'carriers',
+                isCompleted: this.currentView !== 'carriers'
+            },
             ...this.questionHeaders.map((h, i) => ({
                 id: 'nav-' + h.apiName,
                 label: h.label,
                 navIndex: i,
                 isActive: i === this.activeHeaderIndex,
-                isCompleted: i < this.activeHeaderIndex
+                isCompleted: isOnSummary || (this.currentView === 'questions' && i < this.activeHeaderIndex)
             }))
         ];
+        if (this.questionHeaders.length > 0) {
+            navItems.push({
+                id: 'nav-summary',
+                label: 'Summary',
+                navIndex: SUMMARY_NAV_INDEX,
+                isActive: isOnSummary,
+                isCompleted: false
+            });
+        }
         this.policies = this.policies.map((p, i) =>
             i === idx ? { ...p, navItems } : p
         );
@@ -190,6 +206,16 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             // "Select Carriers" clicked
             if (this.currentView !== 'carriers') {
                 this.handleBackToCarriers();
+            }
+            return;
+        }
+
+        if (navIndex === SUMMARY_NAV_INDEX) {
+            // "Summary" clicked — only navigate if we have question headers loaded
+            if (this.questionHeaders.length > 0 && this.currentView !== 'summary') {
+                this.currentView = 'summary';
+                this.activeHeaderIndex = SUMMARY_NAV_INDEX;
+                this.updateSelectedPolicyNavItems();
             }
             return;
         }
@@ -314,6 +340,21 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.currentView === 'questions';
     }
 
+    get isSummaryView() {
+        return this.currentView === 'summary';
+    }
+
+    get nextPolicyId() {
+        const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
+        if (idx >= 0 && idx < this.policies.length - 1) {
+            return this.policies[idx + 1].id;
+        }
+        return null;
+    }
+
+    get isLastPolicy() {
+        return !this.nextPolicyId;
+    }
 
     get selectedPolicyLabel() {
         const p = this.policies.find(p => p.id === this.selectedPolicyId);
@@ -490,14 +531,52 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // ── Prism: Submit triggers Quotes tab ──
 
     handleQuestionSubmit() {
-        // Navigate to Quotes tab and trigger Prism submission
-        this._quotesSubmitOnLoad = true;
-        this.currentView = 'quotes';
-        this.pollingError = null;
-        this.policies = this.policies.map(p => ({
-            ...p,
-            isExpanded: false
-        }));
+        // Navigate to Summary page after all questions are answered
+        this.currentView = 'summary';
+        this.activeHeaderIndex = SUMMARY_NAV_INDEX;
+        this.updateSelectedPolicyNavItems();
+    }
+
+    handleSummaryBack() {
+        // Return to the last question header
+        const lastIdx = this.questionHeaders.length - 1;
+        this.currentView = 'questions';
+        this.activeHeaderIndex = lastIdx;
+        this.resumeHeaderIndex = lastIdx;
+        this.updateSelectedPolicyNavItems();
+    }
+
+    async handleSummaryContinue() {
+        const nextId = this.nextPolicyId;
+        if (nextId) {
+            // Navigate to next policy's carrier selection
+            this.selectedPolicyId = nextId;
+            this.currentView = 'carriers';
+            this.activeHeaderIndex = -1;
+            this.questionHeaders = [];
+            this.quoteRequestId = null;
+            this.hasExistingSession = false;
+            this.resumeHeaderIndex = 0;
+            this.policies = this.policies.map(p => ({
+                ...p,
+                isSelected: p.id === nextId,
+                isExpanded: p.id === nextId
+            }));
+            this.updateSelectedPolicyNavItems();
+            await this.checkExistingSession();
+            if (this.currentView === 'carriers') {
+                this.loadCarrierData();
+            }
+        } else {
+            // All policies done — go to Quotes and trigger parallel Prism submissions
+            this._quotesSubmitOnLoad = true;
+            this.currentView = 'quotes';
+            this.pollingError = null;
+            this.policies = this.policies.map(p => ({
+                ...p,
+                isExpanded: false
+            }));
+        }
     }
 
     handleSaveAndExit() {
