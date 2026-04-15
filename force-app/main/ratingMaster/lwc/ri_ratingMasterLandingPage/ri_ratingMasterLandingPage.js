@@ -333,6 +333,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.currentView !== 'quotes' && this.currentView !== 'proposal';
     }
 
+    get showInfoBanner() {
+        return this.currentView === 'carriers' || this.currentView === 'questions';
+    }
+
     get quotesStaticItemClass() {
         return 'static-item' + (this.currentView === 'quotes' ? ' static-item-active' : '');
     }
