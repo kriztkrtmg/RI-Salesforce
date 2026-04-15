@@ -1,5 +1,17 @@
 <template>
-    <lightning-card title="Agency Horizon" icon-name="standard:report">
+    <lightning-card>
+        <!-- Agency Horizon Header Banner -->
+        <div class="horizon-banner">
+            <div class="horizon-brand">
+                <span class="horizon-brand-name">Renegade<span class="horizon-brand-dot">.</span></span>
+                <span class="horizon-brand-sub">insurance</span>
+            </div>
+            <div class="horizon-title-block">
+                <div class="horizon-title">Agency Horizon</div>
+                <div class="horizon-subtitle">Your one-stop view into book of business health and growth</div>
+            </div>
+        </div>
+
         <!-- Filters -->
         <div class="header-container">
             <div class="header-left-container">
@@ -93,6 +105,12 @@
                         chart-library-loaded={chartLibraryLoaded}>
                     </c-ri-_-trends>
                 </template>
+            </div>
+
+            <!-- Snapshot note -->
+            <div class="snap-note">
+                <strong>About snapshot data</strong>
+                <p>Snapshot metrics are captured end-of-day and refresh based on the monthly closing date (15th of each month). Live metrics reflect current system data in real time.</p>
             </div>
         </div>
     </lightning-card>

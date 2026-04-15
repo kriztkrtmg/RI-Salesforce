@@ -1,8 +1,10 @@
 import { LightningElement, api, track } from 'lwc';
 
+// Renegade palette — Dark Blue, Pink, Light Blue, Gold, Pale Blue,
+// Coral Light, Cream, Muted, Green Light, Off-white
 const CHART_COLORS = [
-    '#7B68EE', '#FF6B6B', '#6EC6C4', '#FFB74D', '#81C784',
-    '#AED6F1', '#F0B27A', '#BB8FCE', '#76D7C4', '#F9E79F'
+    '#232A40', '#FFC2DA', '#B1E7FC', '#B19164', '#D7F2FC',
+    '#FDD4E4', '#FCF5EB', '#E0DDD6', '#C8E6C9', '#F5F5F5'
 ];
 
 export default class RiAgencyHealth extends LightningElement {
@@ -319,8 +321,8 @@ export default class RiAgencyHealth extends LightningElement {
                 datasets: [{
                     label: 'Annualized Premium',
                     data,
-                    backgroundColor: '#7B68EE',
-                    borderColor: '#5a4fcf',
+                    backgroundColor: '#B1E7FC',
+                    borderColor: '#232A40',
                     borderWidth: 1
                 }]
             },
@@ -376,10 +378,10 @@ export default class RiAgencyHealth extends LightningElement {
 
         // Department annualized premium fields from Branch_Metric__c
         const DEPARTMENTS = [
-            { key: 'Personal_Premium__c',   label: 'Personal',   color: '#7B68EE' },
-            { key: 'Commercial_Premium__c',  label: 'Commercial', color: '#FFB74D' },
-            { key: 'Trucking_Premium__c',    label: 'Trucking',   color: '#6EC6C4' },
-            { key: 'Benefits_Premium__c',    label: 'Benefits',   color: '#81C784' }
+            { key: 'Personal_Premium__c',   label: 'Personal',   color: '#B1E7FC' },
+            { key: 'Commercial_Premium__c',  label: 'Commercial', color: '#232A40' },
+            { key: 'Trucking_Premium__c',    label: 'Trucking',   color: '#FFC2DA' },
+            { key: 'Benefits_Premium__c',    label: 'Benefits',   color: '#D7F2FC' }
         ];
 
         // Sort records by date ascending, keep the latest record per month
@@ -411,12 +413,12 @@ export default class RiAgencyHealth extends LightningElement {
             type: 'line',
             label: 'Inforce Policies',
             data: totals,
-            borderColor: '#FF6B6B',
-            backgroundColor: 'rgba(255,107,107,0.1)',
+            borderColor: '#F26B43',
+            backgroundColor: 'rgba(242,107,67,0.1)',
             tension: 0.4,
             pointRadius: 5,
             pointHoverRadius: 7,
-            pointBackgroundColor: '#FF6B6B',
+            pointBackgroundColor: '#F26B43',
             fill: false,
             order: 1,
             yAxisID: 'yLine'
@@ -512,7 +514,7 @@ export default class RiAgencyHealth extends LightningElement {
                         ctx.font = 'bold 10px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'bottom';
-                        ctx.fillStyle = '#FF6B6B';
+                        ctx.fillStyle = '#F26B43';
                         ctx.fillText(label, point.x, labelY);
                     });
                     ctx.restore();
