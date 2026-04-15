@@ -366,8 +366,14 @@ export default class RiAgencyHealth extends LightningElement {
                         grid: { display: false },
                         ticks: {
                             callback: (v) => {
-                                if (v >= 1000000) return '$' + (v / 1000000).toFixed(1) + 'M';
-                                if (v >= 1000) return '$' + (v / 1000).toFixed(0) + 'K';
+                                if (v >= 1000000) {
+                                    const n = v / 1000000;
+                                    return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'M';
+                                }
+                                if (v >= 1000) {
+                                    const n = v / 1000;
+                                    return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'K';
+                                }
                                 return '$' + v;
                             }
                         }
@@ -430,8 +436,14 @@ export default class RiAgencyHealth extends LightningElement {
         });
 
         const formatCurrency = (v) => {
-            if (v >= 1000000) return '$' + (v / 1000000).toFixed(1) + 'M';
-            if (v >= 1000) return '$' + (v / 1000).toFixed(1) + 'K';
+            if (v >= 1000000) {
+                const n = v / 1000000;
+                return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'M';
+            }
+            if (v >= 1000) {
+                const n = v / 1000;
+                return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'K';
+            }
             return '$' + v.toFixed(0);
         };
 
@@ -719,8 +731,14 @@ export default class RiAgencyHealth extends LightningElement {
         if (!value || value === 0) return '0';
         const absValue = Math.abs(value);
         const sign = value < 0 ? '-' : '';
-        if (absValue >= 1000000) return `${sign}${(absValue / 1000000).toFixed(1)}M`;
-        if (absValue >= 1000) return `${sign}${(absValue / 1000).toFixed(1)}k`;
+        if (absValue >= 1000000) {
+            const n = absValue / 1000000;
+            return `${sign}${n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)}M`;
+        }
+        if (absValue >= 1000) {
+            const n = absValue / 1000;
+            return `${sign}${n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)}k`;
+        }
         return `${sign}${absValue.toFixed(0)}`;
     }
 }
