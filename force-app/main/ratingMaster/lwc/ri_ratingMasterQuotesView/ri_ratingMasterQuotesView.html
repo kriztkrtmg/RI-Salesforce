@@ -13,7 +13,7 @@
                 <div class="policy-card-header">
                     <div class="policy-card-header-left">
                         <span class="policy-card-name">{card.policyLabel}</span>
-                        <template lwc:if={card.hasQuotes}>
+                        <template lwc:if={card.showCountBadge}>
                             <span class="policy-count-badge">{card.quoteCountLabel}</span>
                         </template>
                     </div>
@@ -35,12 +35,14 @@
                                 </svg>
                             </button>
                         </template>
-                        <button class="btn-icon-circle" data-policy-id={card.policyId} onclick={handleOpenAddQuote} title="Add Quote">
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M7 1.16667V12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M1.16667 7H12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </button>
+                        <template lwc:if={card.showAddButton}>
+                            <button class="btn-icon-circle" data-policy-id={card.policyId} onclick={handleOpenAddQuote} title="Add Quote">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M7 1.16667V12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M1.16667 7H12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </template>
                     </div>
                 </div>
 
@@ -100,15 +102,28 @@
                                     </div>
                                     <span class="carrier-date">Added date: {quote.addedDate}</span>
                                 </div>
-                                <div class="quote-pricing">
-                                    <template lwc:if={quote.premiumDisplay}>
-                                        <span class="price-amount">{quote.premiumDisplay}</span>
-                                        <span class="price-term">{quote.termDisplay}</span>
-                                    </template>
-                                    <template lwc:if={quote.isFailedOrNoQuote}>
-                                        <span class="price-dash">&mdash;</span>
-                                    </template>
-                                </div>
+                                <template lwc:if={quote.hasError}>
+                                    <div class="quote-error-inline">
+                                        <svg class="error-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="8" cy="8" r="7" fill="#DC2626"/>
+                                            <path d="M8 4.5V8.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                                            <circle cx="8" cy="11" r="0.75" fill="white"/>
+                                        </svg>
+                                        <span class="error-msg">Error: {quote.statusText}.</span>
+                                        <span class="error-fix">Fix The Error</span>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <div class="quote-pricing">
+                                        <template lwc:if={quote.premiumDisplay}>
+                                            <span class="price-amount">{quote.premiumDisplay}</span>
+                                            <span class="price-term">{quote.termDisplay}</span>
+                                        </template>
+                                        <template lwc:if={quote.isFailedOrNoQuote}>
+                                            <span class="price-dash">-</span>
+                                        </template>
+                                    </div>
+                                </template>
                                 <div class="quote-actions">
                                     <template lwc:if={quote.showBridge}>
                                         <button class="btn-pill-sm" data-code={quote.carrierCode} onclick={handleBridgeClick}>Bridge</button>
@@ -120,19 +135,6 @@
                                     </button>
                                 </div>
                             </div>
-
-                            <!-- Error row -->
-                            <template lwc:if={quote.hasError}>
-                                <div key={quote.statusText} class="quote-error-row">
-                                    <svg class="error-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <circle cx="8" cy="8" r="7" fill="#DC2626"/>
-                                        <path d="M8 4.5V8.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-                                        <circle cx="8" cy="11" r="0.75" fill="white"/>
-                                    </svg>
-                                    <span class="error-msg">Error: {quote.statusText}.</span>
-                                    <span class="error-fix">Fix The Error</span>
-                                </div>
-                            </template>
                         </template>
                     </div>
                 </template>

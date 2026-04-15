@@ -29,6 +29,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     _policyIds = DEV_POLICY_IDS;
     _initialized = false;
+    _policyQuoteRequestIds = {}; // policyId → quoteRequestId for all policies
     @track _navLoading = false;
 
     @track policies = [];
@@ -128,6 +129,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
             if (session.hasExistingSession) {
                 this.quoteRequestId = session.quoteRequestId;
+                this._policyQuoteRequestIds[this.selectedPolicyId] = session.quoteRequestId;
                 this.questionHeaders = session.headers || [];
                 this.hasExistingSession = true;
                 this.isFullQuote = session.isFullQuote !== false;
@@ -383,7 +385,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get quotesViewPolicies() {
-        return this.policies.map(p => ({ id: p.id, label: p.label }));
+        return this.policies.map(p => ({
+            id: p.id,
+            label: p.label,
+            quoteRequestId: this._policyQuoteRequestIds[p.id] || null
+        }));
     }
 
     // ── Handlers: Sidebar ──
@@ -476,6 +482,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     handleConfirmationConfirm(event) {
         const detail = event.detail;
         this.quoteRequestId = detail.quoteRequestId;
+        this._policyQuoteRequestIds[this.selectedPolicyId] = detail.quoteRequestId;
         this.questionHeaders = detail.headers || [];
         this.hasExistingSession = true;
         this.resumeHeaderIndex = 0;

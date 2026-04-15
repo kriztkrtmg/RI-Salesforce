@@ -17,7 +17,6 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         this._initPolicyCards();
     }
 
-    @api quoteRequestId;
     @api submitOnLoad = false;
 
     _policies = [];
@@ -46,6 +45,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         this.policyCards = this._policies.map((p) => ({
             policyId: p.id,
             policyLabel: p.label,
+            quoteRequestId: p.quoteRequestId || null,
             proposedCarriers: [],
             prismResults: [],
             combinedQuotes: [],
@@ -60,22 +60,12 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             this._loadProposedCarriers(p.id);
         });
 
-        // Submit to Prism for the policy that has the quoteRequestId
-        if (this.submitOnLoad && this.quoteRequestId) {
-            const card = this.policyCards.find(
-                (c) => c.policyId === this._getSubmitPolicyId()
-            );
-            if (card) {
-                this._submitAndPoll(card.policyId);
-            }
+        // Submit to Prism in parallel for every policy that has a quoteRequestId
+        if (this.submitOnLoad) {
+            this.policyCards
+                .filter((c) => !!c.quoteRequestId)
+                .forEach((c) => this._submitAndPoll(c.policyId));
         }
-    }
-
-    _getSubmitPolicyId() {
-        // The quoteRequestId belongs to the selected policy in the parent
-        // For now, use the first policy that matches or fall back to first
-        // The parent already tracks selectedPolicyId — we match it via the QR
-        return this._policies.length > 0 ? this._policies[0].id : null;
     }
 
     // ── Proposed Carrier Loading ──
@@ -100,6 +90,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         const idx = this.policyCards.findIndex((c) => c.policyId === policyId);
         if (idx === -1) return;
 
+        const qrId = this.policyCards[idx].quoteRequestId;
+        if (!qrId) return;
+
         this._updateCard(idx, {
             isFetchingQuotes: true,
             fetchingStatusText: 'Submitting your quote...',
@@ -107,7 +100,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         });
 
         try {
-            const transactionId = await submitQuote({ quoteRequestId: this.quoteRequestId });
+            const transactionId = await submitQuote({ quoteRequestId: qrId });
             if (!transactionId) {
                 this._updateCard(idx, {
                     submitError: 'Quote submission failed — no transaction ID returned.',
@@ -130,8 +123,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         const idx = this.policyCards.findIndex((c) => c.policyId === policyId);
         if (idx === -1) return;
 
+        const qrId = this.policyCards[idx].quoteRequestId;
+        if (!qrId) return;
+
         try {
-            const statuses = await checkQuoteStatus({ quoteRequestId: this.quoteRequestId });
+            const statuses = await checkQuoteStatus({ quoteRequestId: qrId });
 
             if (!statuses || statuses.length === 0) {
                 this._scheduleRetry(policyId);
@@ -166,9 +162,12 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         const idx = this.policyCards.findIndex((c) => c.policyId === policyId);
         if (idx === -1) return;
 
+        const qrId = this.policyCards[idx].quoteRequestId;
+        if (!qrId) return;
+
         try {
             const results = await getQuoteResults({
-                quoteRequestId: this.quoteRequestId,
+                quoteRequestId: qrId,
                 makeCallout: true
             });
             this._updateCard(idx, {
@@ -250,11 +249,13 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 showQuoteRows: !card.isFetchingQuotes && hasQuotes,
                 showEmptyState: !card.isLoading && !card.isFetchingQuotes && !hasQuotes,
                 showHeaderButtons: !card.isFetchingQuotes && hasQuotes,
+                showCountBadge: !card.isFetchingQuotes && hasQuotes,
+                showAddButton: !card.isFetchingQuotes,
                 quoteCountLabel: (() => {
                     const successCount = quotes.filter(
                         (q) => q.status === 'Quoted' || q.status === 'Manual'
                     ).length;
-                    return successCount + ' Quote' + (successCount !== 1 ? 's' : '');
+                    return successCount + ' Quote' + (successCount > 1 ? 's' : '');
                 })(),
                 displayQuotes: quotes.map((q) => ({
                     ...q,
