@@ -158,15 +158,6 @@
     gap: 12px;
 }
 
-.header-bolt-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: var(--color-primary);
-    border-radius: var(--radius-full);
-}
 
 .header-title {
     font-size: 20px;

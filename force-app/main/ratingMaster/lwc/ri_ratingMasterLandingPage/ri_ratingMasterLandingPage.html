@@ -39,9 +39,10 @@
         <!-- Page Header -->
         <header class="page-header">
             <div class="header-left">
-                <div class="header-bolt-icon">
-                    <lightning-icon icon-name="utility:thunder" size="xx-small" variant="inverse"></lightning-icon>
-                </div>
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="16" fill="#5867E8"/>
+                    <path d="M16.7382 7.69228L15.6305 13.083C15.6305 13.3046 15.7782 13.4154 15.9629 13.4154H21.7229C22.129 13.4154 22.3875 13.8954 22.2029 14.2646L15.9259 24.5661C15.6675 25.083 14.8921 24.8984 14.8921 24.3077L15.9998 17.9569C15.9998 17.7354 15.8152 17.8092 15.5936 17.8092H9.53824C9.13208 17.8092 8.8367 17.2184 9.05824 16.8492L15.7044 7.43381C15.9629 6.95381 16.7382 7.10151 16.7382 7.69228Z" fill="white"/>
+                </svg>
                 <h1 class="header-title">Start Quoting</h1>
             </div>
         </header>
@@ -151,6 +152,43 @@
                             onheaderchange={handleHeaderChange}>
                         </c-ri_rating-master-question-step>
                     </section>
+                </template>
+
+                <!-- ═══ SUMMARY VIEW ═══ -->
+                <template lwc:if={isSummaryView}>
+                    <section class="section-card summary-section">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <div>
+                                    <h2 class="section-title">Summary</h2>
+                                    <p class="section-subtitle">Review your answers before proceeding</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Summary content will be added in a future iteration -->
+                    </section>
+
+                    <div class="bottom-navigation">
+                        <div class="nav-content-wrapper">
+                            <div class="nav-left">
+                                <button type="button" class="back-button" onclick={handleSummaryBack}>
+                                    &larr; Back
+                                </button>
+                            </div>
+                            <div class="nav-right">
+                                <template lwc:if={isLastPolicy}>
+                                    <button type="button" class="continue-button" onclick={handleSummaryContinue}>
+                                        Submit &rarr;
+                                    </button>
+                                </template>
+                                <template lwc:else>
+                                    <button type="button" class="continue-button" onclick={handleSummaryContinue}>
+                                        Go to Next Policy &rarr;
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
                 </template>
 
                 <!-- ═══ QUOTES VIEW ═══ -->
