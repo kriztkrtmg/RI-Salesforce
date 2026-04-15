@@ -221,7 +221,7 @@ export default class RiAgencyHealth extends LightningElement {
                         const pct = total > 0 ? ((val / total) * 100) : 0;
                         if (pct < 4) return;
                         const pos = el.tooltipPosition();
-                        ctx.fillStyle = '#000000';
+                        ctx.fillStyle = '#FFFFFF';
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';

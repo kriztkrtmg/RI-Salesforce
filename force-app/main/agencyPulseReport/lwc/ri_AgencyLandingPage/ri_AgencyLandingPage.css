@@ -70,10 +70,19 @@
 }
 .horizon-brand {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     line-height: 1.1;
     border-right: 1px solid rgba(255, 255, 255, 0.15);
     padding-right: 18px;
+}
+.horizon-logo {
+    flex-shrink: 0;
+}
+.horizon-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
 }
 .horizon-brand-name {
     font-size: 28px;
