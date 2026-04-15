@@ -9,7 +9,6 @@ const INVALID_VIN = "Invalid VIN entered.";
 const NOTICE_TITLE = "Notice";
 const QUOTE_REQUEST_FIELDS = [
     'Quote_Request__c.Line_of_Business_Type__c',
-    'Quote_Request__c.Source__c',
 ]
 export default class QuoteQuestionsDisplay extends LightningElement {
 
@@ -45,14 +44,12 @@ export default class QuoteQuestionsDisplay extends LightningElement {
 
     isQuickQuote;
     lineOfBusiness;
-    quoteRequestSource;
-    
+
     @track showPreviousButton;
 
     @wire(getRecord, {recordId : "$quoteRequestId", fields : QUOTE_REQUEST_FIELDS})
     wiredQuoteRequest({error, data}){
         if (data) {
-            this.quoteRequestSource = data.fields.Source__c.value;
             this.lineOfBusiness = data.fields.Line_of_Business_Type__c.value;
             this.evaluateQuestionHeader();
         } else if (error) {
