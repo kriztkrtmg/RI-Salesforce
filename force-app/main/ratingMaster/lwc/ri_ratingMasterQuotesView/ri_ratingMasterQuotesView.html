@@ -55,7 +55,6 @@
                             <span class="fetching-text">{card.fetchingStatusText}</span>
                         </div>
                         <div class="skeleton-row">
-                            <div class="skeleton-circle"></div>
                             <div class="skeleton-lines">
                                 <div class="skeleton-line long"></div>
                                 <div class="skeleton-line short"></div>
@@ -86,14 +85,6 @@
                                         data-policy-id={card.policyId}
                                         onchange={handleQuoteCheckbox}
                                     />
-                                </div>
-                                <div class="quote-logo">
-                                    <template lwc:if={quote.hasLogo}>
-                                        <img src={quote.carrierLogoUrl} alt={quote.carrierName} class="carrier-logo" />
-                                    </template>
-                                    <template lwc:else>
-                                        <div class="carrier-logo-placeholder"></div>
-                                    </template>
                                 </div>
                                 <div class="quote-carrier-info">
                                     <div class="carrier-name-row">
