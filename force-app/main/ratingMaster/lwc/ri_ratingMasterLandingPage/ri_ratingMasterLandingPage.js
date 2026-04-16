@@ -1,4 +1,5 @@
 import { LightningElement, api, track, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
@@ -16,7 +17,7 @@ const LOB_MAP = {
 const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
 const SUMMARY_NAV_INDEX = -2;
 
-export default class Ri_ratingMasterLandingPage extends LightningElement {
+export default class Ri_ratingMasterLandingPage extends NavigationMixin(LightningElement) {
     @api
     get policyIds() {
         return this._policyIds;
@@ -616,8 +617,17 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     handleSaveAndExit() {
-        // TODO: Navigate away / close the tool
-        console.log('[RatingMaster] Save and Exit clicked');
+        const accountId = this.anchorAccountId;
+        if (accountId) {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: accountId,
+                    objectApiName: 'Account',
+                    actionName: 'view',
+                },
+            });
+        }
     }
 
     // ── Proposal Inline View ──
