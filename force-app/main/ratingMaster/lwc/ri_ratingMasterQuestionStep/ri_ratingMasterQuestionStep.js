@@ -585,6 +585,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                     inputType: q.inputType,
                     hasFormQuestions: false,
                     isMultiSelect: q.isMultiSelect || false,
+                    relatedSubheaderCode: q.relatedSubheaderCode || null,
                 });
             }
             if (q.followUps?.length > 0) {
