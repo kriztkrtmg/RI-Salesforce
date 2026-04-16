@@ -59,6 +59,9 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track orgBenchmarks = {};
     @track comparisonData = [];
 
+    // Platform user flag — hides dashboard content for Platform/Hive users
+    @track isPlatformUser = false;
+
     // Per-section loading flags
     @track loadingHighlights = false;
     @track loadingComparison = false;
@@ -161,6 +164,13 @@ export default class RiAgencyLandingPage extends LightningElement {
         getBranchForUser({ userId: this.userId }).then(result => {
             const userBranchNames = result;
             this.branchOptions = this._allBranchOptions.filter(branch => userBranchNames.includes(branch.value));
+
+            // Hide dashboard for Platform-only users
+            if (userBranchNames.length > 0 && userBranchNames.every(b => b === 'Platform')) {
+                this.isPlatformUser = true;
+                return;
+            }
+
             if (this.branchOptions.length > 0 && !this.selectedBranch) {
                 this.selectedBranch = this.branchOptions[0].value;
                 setTimeout(() => this.loadData(), 100);
