@@ -26,9 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  actions: write
+  actions: read
   contents: read
-  statuses: read
 
 env:
   CI_BASE_SHA: ${{ github.event.before }}
@@ -191,10 +190,11 @@ jobs:
       SERVER_KEY: ${{ secrets.SERVER_KEY }}
       CONSUMERKEY_PROD: ${{ secrets.CONSUMERKEY_PROD }}
       USERNAME_PROD: ${{ vars.USERNAME_PROD }}
+      DEPLOY_ALL_FILES_PROD: ${{ vars.DEPLOY_ALL_FILES_PROD }}
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       # ── Notify Teams: Started ──
       - name: Notify Teams — Deployment Started
@@ -207,95 +207,28 @@ jobs:
           environment: Production
           workflow-name: ${{ github.workflow }}
 
-      - name: Check or trigger validation
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Download manifest from latest build
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: deploy-master.yml
+          workflow_conclusion: success
+          name: master-manifest
+          path: manifest/
+          if_no_artifact_found: warn
+
+      - name: Validate deployment to Production
         run: |
           set -e
-          CURRENT_SHA="${{ github.sha }}"
-          REPO="${{ github.repository }}"
-          API="https://api.github.com"
-
-          check_status() {
-            STATUSES=$(curl -sS \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              "${API}/repos/${REPO}/commits/${CURRENT_SHA}/statuses")
-            RESULT=$(echo "$STATUSES" | jq -r '[.[] | select(.context=="salesforce/production-validation")] | first')
-            echo "$RESULT" | jq -r '.state // empty'
-          }
-
-          get_description() {
-            STATUSES=$(curl -sS \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              "${API}/repos/${REPO}/commits/${CURRENT_SHA}/statuses")
-            RESULT=$(echo "$STATUSES" | jq -r '[.[] | select(.context=="salesforce/production-validation")] | first')
-            echo "$RESULT" | jq -r '.description // empty'
-          }
-
-          STATE=$(check_status)
-          echo "Current validation status: ${STATE:-none}"
-
-          # If no validation or previously failed, auto-trigger it
-          if [ "$STATE" != "success" ] && [ "$STATE" != "pending" ]; then
-            echo "🚀 Auto-triggering production validation..."
-            PAYLOAD=$(jq -n \
-              --arg ref "${{ github.ref_name }}" \
-              '{ref: $ref, inputs: {branch: $ref}}')
-
-            HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              "${API}/repos/${REPO}/actions/workflows/validate-trigger.yml/dispatches" \
-              -d "$PAYLOAD")
-
-            if [ "$HTTP_CODE" != "204" ]; then
-              echo "❌ Failed to trigger validation (HTTP $HTTP_CODE)"
-              exit 1
-            fi
-            echo "✅ Validation triggered. Waiting for it to complete..."
-            # Give it a moment to start and set pending status
-            sleep 30
+          if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PROD" != "true" ]; then
+            DEPLOY=(--manifest "manifest/changed-components.xml")
+            echo "📦 Deploying specific components from manifest"
+          else
+            DEPLOY=(-d force-app/main)
+            echo "📦 Deploying all files"
           fi
 
-          # Poll until validation completes (max 3 hours, check every 5 minutes)
-          MAX_WAIT=36
-          for i in $(seq 1 $MAX_WAIT); do
-            STATE=$(check_status)
-            echo "Poll #${i}/${MAX_WAIT} — Status: ${STATE:-none}"
+          echo "🧪 Running RunLocalTests for production validation."
 
-            if [ "$STATE" = "success" ]; then
-              echo "✅ Validation passed!"
-              break
-            elif [ "$STATE" = "failure" ] || [ "$STATE" = "error" ]; then
-              echo "❌ Validation failed. Check the 'Validate Production (Async)' workflow for details."
-              exit 1
-            fi
-
-            if [ "$i" -eq "$MAX_WAIT" ]; then
-              echo "❌ Timed out waiting for validation after 3 hours."
-              exit 1
-            fi
-
-            echo "⏳ Waiting 5 minutes before next check..."
-            sleep 300
-          done
-
-          # Extract job ID for quick deploy
-          DESCRIPTION=$(get_description)
-          JOB_ID=$(echo "$DESCRIPTION" | cut -d'|' -f1 | xargs)
-          if [ -z "$JOB_ID" ]; then
-            echo "❌ Validation passed but no job ID found. Cannot quick deploy."
-            exit 1
-          fi
-
-          echo "✅ Job ID: ${JOB_ID}"
-          echo "JOB_ID=${JOB_ID}" >> "$GITHUB_ENV"
-
-      - name: Quick deploy to Production
-        run: |
-          set -e
           base64 -d <<< "$SERVER_KEY" > server.key
           chmod 600 server.key
           sf org login jwt \
@@ -304,8 +237,11 @@ jobs:
             --username "$USERNAME_PROD" \
             --alias PROD
 
-          echo "Quick deploying with validated job ID: ${JOB_ID}"
-          sf project deploy quick --job-id "$JOB_ID" --target-org PROD -w 60
+          sf project deploy validate \
+            --target-org PROD \
+            ${DEPLOY[@]} \
+            -l RunLocalTests \
+            -w 180
 
       # ── Notify Teams: Result ──
       - name: Notify Teams — Deployment Result
