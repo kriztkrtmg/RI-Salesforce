@@ -42,10 +42,66 @@ public with sharing class RI_AthenaRecommendationService {
             return res.getBody();
         }
 
-        String message = 'Athena API failed: ' + res.getStatusCode() + ' ' + res.getStatus();
-        if (String.isNotBlank(res.getBody())) {
-            message += ' — ' + res.getBody();
+        String rawBody = res.getBody();
+        System.debug(
+            LoggingLevel.ERROR,
+            'Athena API failed: ' +
+                res.getStatusCode() +
+                ' ' +
+                res.getStatus() +
+                (String.isNotBlank(rawBody) ? ' — ' + rawBody : '')
+        );
+
+        String userMessage = extractUserMessage(rawBody);
+        if (String.isNotBlank(userMessage)) {
+            userMessage = 'Recommendation failed: ' + userMessage;
+        } else {
+            userMessage = 'Recommendation service is temporarily unavailable. Please try again later.';
         }
-        throw new AuraHandledException(message);
+
+        AuraHandledException ex = new AuraHandledException(userMessage);
+        ex.setMessage(userMessage);
+        throw ex;
+    }
+
+    /**
+     * @description Extracts user-friendly error message(s) from an Athena API JSON error response.
+     *              Expected format: {"errors":[{"code":"...","message":"..."},...]}
+     *              Returns null if the body cannot be parsed or contains no usable messages.
+     * @param responseBody The raw HTTP response body.
+     * @return A clean, user-readable error string, or null.
+     */
+    @TestVisible
+    private static String extractUserMessage(String responseBody) {
+        if (String.isBlank(responseBody)) {
+            return null;
+        }
+        try {
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(responseBody);
+            Object errorsObj = parsed.get('errors');
+            if (errorsObj == null || !(errorsObj instanceof List<Object>)) {
+                return null;
+            }
+            List<Object> errors = (List<Object>) errorsObj;
+            if (errors.isEmpty()) {
+                return null;
+            }
+            List<String> messages = new List<String>();
+            for (Object errItem : errors) {
+                if (errItem instanceof Map<String, Object>) {
+                    Map<String, Object> errMap = (Map<String, Object>) errItem;
+                    String msg = (String) errMap.get('message');
+                    if (String.isNotBlank(msg)) {
+                        messages.add(msg);
+                    }
+                }
+            }
+            if (messages.isEmpty()) {
+                return null;
+            }
+            return String.join(messages, '; ');
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
