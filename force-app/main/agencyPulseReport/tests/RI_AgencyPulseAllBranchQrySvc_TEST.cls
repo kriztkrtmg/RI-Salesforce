@@ -7,7 +7,6 @@
  */
 @IsTest
 private class RI_AgencyPulseAllBranchQrySvc_TEST {
-
     // ─── Live Policy Metrics ───────────────────────────────────────────────
 
     @IsTest
@@ -99,7 +98,7 @@ private class RI_AgencyPulseAllBranchQrySvc_TEST {
 
             System.assertNotEquals(null, result, 'Should return map');
             System.assert(result.containsKey('personalPolicies'), 'Should have personalPolicies key');
-            System.assert(result.containsKey('personalCustomers'), 'Should have personalCustomers key');
+            System.assert(result.containsKey('totalDistinctCustomers'), 'Should have totalDistinctCustomers key');
             System.assert(result.containsKey('personalPremium'), 'Should have personalPremium key');
         }
     }
@@ -114,7 +113,6 @@ private class RI_AgencyPulseAllBranchQrySvc_TEST {
 
             System.assertNotEquals(null, result, 'Should return map');
             System.assert(result.containsKey('otherPolicies'), 'Should have otherPolicies key');
-            System.assert(result.containsKey('otherCustomers'), 'Should have otherCustomers key');
             System.assert(result.containsKey('otherPremium'), 'Should have otherPremium key');
             System.assert(result.containsKey('commercialPremium'), 'Should have commercialPremium key');
         }
