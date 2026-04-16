@@ -199,12 +199,12 @@ export default class RiBookOfBusiness extends LightningElement {
             this.createTableRow('New Policies', latest.newPolicies, previous?.newPolicies, twoBack?.newPolicies, 'number', hasPrevious, hasTwoBack, '', 'New policies written during the month'),
             this.createTableRow('Expiring', latest.expiringPolicies, previous?.expiringPolicies, twoBack?.expiringPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies that came up for renewal this month'),
             this.createTableRow('Renewed', latest.renewedPolicies, previous?.renewedPolicies, twoBack?.renewedPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies your customers renewed this month'),
-            this.createTableRow('Cancelled', latest.cancelledPolicies, previous?.cancelledPolicies, twoBack?.cancelledPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies cancelled before they were up for renewal'),
+            this.createTableRow('Cancelled', latest.cancelledPolicies, previous?.cancelledPolicies, twoBack?.cancelledPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies cancelled before they were up for renewal', true),
             this.createTableRow('Rewritten Cancellations', latest.cancelledSavedPolicies, previous?.cancelledSavedPolicies, twoBack?.cancelledSavedPolicies, 'number', hasPrevious, hasTwoBack, '', 'Cancelled policies you saved by rewriting to a new carrier or plan'),
         ].filter(row => !row.allZero);
     }
 
-    createTableRow(label, currentValue, previousValue, twoBackValue, formatType, hasPrevious, hasTwoBack, labelClass = '', tooltip = '') {
+    createTableRow(label, currentValue, previousValue, twoBackValue, formatType, hasPrevious, hasTwoBack, labelClass = '', tooltip = '', invertTrend = false) {
         const current = currentValue != null ? currentValue : 0;
         const previous = previousValue != null ? previousValue : 0;
         const twoBack = twoBackValue != null ? twoBackValue : 0;
@@ -226,10 +226,10 @@ export default class RiBookOfBusiness extends LightningElement {
                 trendClass = 'trend-neutral';
             } else if (change > 0) {
                 trendIcon = '▲';
-                trendClass = 'trend-up';
+                trendClass = invertTrend ? 'trend-down' : 'trend-up';
             } else if (change < 0) {
                 trendIcon = '▼';
-                trendClass = 'trend-down';
+                trendClass = invertTrend ? 'trend-up' : 'trend-down';
             } else {
                 trendIcon = '';
                 trendClass = 'trend-neutral';
