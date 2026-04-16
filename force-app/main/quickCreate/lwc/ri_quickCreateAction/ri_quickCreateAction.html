@@ -9,6 +9,14 @@
         ></c-ri_quick-create-proposal>
     </template>
 
+    <!-- Rating Master View — rendered when Start Quoting is clicked -->
+    <template lwc:elseif={showRatingMasterView}>
+        <c-ri_rating-master-landing-page
+            policy-ids={ratingMasterPolicyIds}
+            onsaveandexit={handleRatingMasterBack}
+        ></c-ri_rating-master-landing-page>
+    </template>
+
     <!-- Submission View — rendered when Go to Submission is clicked -->
     <template lwc:elseif={showSubmissionView}>
         <c-ri_-quick-create-submission
@@ -96,15 +104,14 @@
                                         <div key={policy.id} class={policy.quotingItemClass}>
                                             <label class="policy-label">
                                                 <input
-                                                    type="radio"
-                                                    name="quoting-policy"
-                                                    class="custom-radio"
+                                                    type="checkbox"
+                                                    class="custom-checkbox"
                                                     value={policy.id}
                                                     checked={policy.isSelectedForQuoting}
                                                     data-section="quoting"
                                                     onchange={handlePolicySelection}
                                                 />
-                                                <span class="radio-checkmark"></span>
+                                                <span class="checkbox-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
                                                     <c-ri_quick-create-policy-icon
                                                         policy-type={policy.policyType}

@@ -107,7 +107,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 quoteRequestId: this.quoteRequestId,
                 category: this.currentHeader.apiName,
             });
-            this.questions = result || [];
+            this.questions = this._deduplicateQuestions(result || []);
             this._assignUids(this.questions);
         } catch (e) {
             this.error = e.body?.message || e.message;
@@ -741,6 +741,21 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     // ── Helpers ──
+
+    /**
+     * Removes duplicate questions that have the same questionId AND label.
+     * Keeps questions with different labels (e.g., "Insured relationship with Driver 1" vs "...Driver 2")
+     * since those are intentionally distinct instances of the same question type.
+     */
+    _deduplicateQuestions(questions) {
+        const seen = new Set();
+        return questions.filter((q) => {
+            const key = (q.questionId || '') + '|' + (q.label || '');
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }
 
     /**
      * Assigns a unique _uid to each question (and nested follow-ups) for DOM identification.
