@@ -5437,11 +5437,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Quote_Request__c.Source__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>RI_Log__c.API_Path__c</field>
         <readable>true</readable>
     </fieldPermissions>
