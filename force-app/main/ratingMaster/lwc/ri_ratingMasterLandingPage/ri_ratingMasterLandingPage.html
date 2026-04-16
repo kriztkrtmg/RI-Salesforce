@@ -103,13 +103,6 @@
                             </svg>
                             <span class="static-label">Quotes</span>
                         </div>
-                        <div class={proposalsStaticItemClass}>
-                            <svg class="sidebar-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="20" height="20" rx="10" fill="#5867E8"/>
-                                <path d="M14.9845 13.5076H5.01527C4.71527 13.5076 4.46143 13.7384 4.46143 14.0614C4.46143 14.3614 4.6922 14.6153 5.01527 14.6153H14.9845C15.2845 14.6153 15.5383 14.3845 15.5383 14.0614C15.5383 13.7384 15.3076 13.5076 14.9845 13.5076ZM5.19989 12.3999H11.4768V11.6614C11.4768 11.4538 11.6383 11.2922 11.846 11.2922H13.6922C13.8999 11.2922 14.0614 11.4538 14.0614 11.6614V12.3999H14.7999C15.0076 12.3999 15.1691 12.2384 15.1691 12.0307V5.75375C15.1691 5.54606 15.0076 5.38452 14.7999 5.38452H5.19989C4.9922 5.38452 4.83066 5.54606 4.83066 5.75375V12.0307C4.83066 12.2384 4.9922 12.3999 5.19989 12.3999ZM6.86143 7.59991C6.86143 7.39221 7.02296 7.23068 7.23066 7.23068H12.5845C12.7922 7.23068 12.9537 7.39221 12.9537 7.59991V7.96914C12.9537 8.17683 12.7922 8.33837 12.5845 8.33837H7.23066C7.02296 8.33837 6.86143 8.17683 6.86143 7.96914V7.59991ZM6.86143 9.81529C6.86143 9.6076 7.02296 9.44606 7.23066 9.44606H10.7383C10.946 9.44606 11.1076 9.6076 11.1076 9.81529V10.1845C11.1076 10.3922 10.946 10.5538 10.7383 10.5538H7.23066C7.02296 10.5538 6.86143 10.3922 6.86143 10.1845V9.81529Z" fill="white"/>
-                            </svg>
-                            <span class="static-label">Proposals</span>
-                        </div>
                     </div>
                 </div>
 
@@ -213,87 +206,14 @@
                                 </button>
                             </div>
                             <div class="nav-right">
-                                <span class="quotes-selected-count">{selectedQuoteCount} items selected</span>
                                 <button type="button" class="save-exit-button" onclick={handleSaveAndExit}>
                                     Save and Exit
-                                </button>
-                                <button type="button" class="continue-button" onclick={handleCreateProposal}>
-                                    Create Proposal ({selectedQuoteCount} Quotes) &rarr;
                                 </button>
                             </div>
                         </div>
                     </div>
                 </template>
 
-                <!-- ═══ PROPOSAL MODE ═══ -->
-                <template lwc:if={isProposalMode}>
-
-                    <!-- Step 1: Preview -->
-                    <template lwc:if={isProposalPreviewStep}>
-                        <div class="proposal-inline">
-                            <h2 class="proposal-inline-title">Confirm the screens to create proposal</h2>
-                            <div class="proposal-inline-tooltip">
-                                <lightning-icon icon-name="utility:info" size="xx-small" class="slds-p-right_xx-small"></lightning-icon>
-                                <span class="proposal-inline-tooltip-text">Click on the image to view each page and click on the checkbox below the image to add them to your proposal.</span>
-                            </div>
-                            <div class="proposal-inline-preview">
-                                <c-ri_quick-proposal-preview-modal
-                                    policies-and-proposals={proposalPoliciesAndProposals}
-                                    contact-id={proposalContactId}
-                                    onloadingchange={handleProposalLoadingChange}>
-                                </c-ri_quick-proposal-preview-modal>
-                            </div>
-                        </div>
-                        <div class="bottom-navigation">
-                            <div class="nav-content-wrapper">
-                                <div class="nav-left">
-                                    <button type="button" class="back-button" onclick={handleProposalBack}>
-                                        &larr; Back to Quotes
-                                    </button>
-                                </div>
-                                <div class="nav-right">
-                                    <button type="button" class="continue-button" onclick={handleProposalContinueToEmail}>
-                                        Create Proposal &rarr;
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- Step 2: Email -->
-                    <template lwc:if={isProposalEmailStep}>
-                        <div class="proposal-inline">
-                            <h2 class="proposal-inline-title">Send Proposal</h2>
-                            <div class="proposal-inline-email">
-                                <c-ri_quick-proposal-email-send-modal
-                                    policies-and-proposals={proposalPoliciesAndProposals}
-                                    selected-proposals={proposalSelectedRows}
-                                    selected-slides={proposalSelectedSlides}
-                                    policy-id={_anchorPolicyId}
-                                    policy-name={anchorPolicyName}
-                                    account-id={anchorAccountId}
-                                    onsendsuccess={handleProposalEmailSuccess}
-                                    onloadingchange={handleProposalLoadingChange}>
-                                </c-ri_quick-proposal-email-send-modal>
-                            </div>
-                        </div>
-                        <div class="bottom-navigation">
-                            <div class="nav-content-wrapper">
-                                <div class="nav-left">
-                                    <button type="button" class="back-button" onclick={handleProposalBack}>
-                                        &larr; Back to Preview
-                                    </button>
-                                </div>
-                                <div class="nav-right">
-                                    <button type="button" class="continue-button" onclick={handleProposalSendEmail}>
-                                        Send Proposal &rarr;
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                </template>
 
                 <!-- ═══ CARRIER MODE: Tables ═══ -->
                 <template lwc:if={isCarrierMode}>
