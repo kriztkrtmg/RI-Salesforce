@@ -60,6 +60,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     @track _typeaheadResultsMap = {};
     @track isLoadingAssets = false;
     @track lookupEnabled = true;
+    @track _lookupChips = []; // Chips shown after lookup
 
     _assetTypeConfig = null;
     _fetchedAssets = [];
@@ -97,7 +98,18 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     @api
     get formEntryMap() {
-        return Object.fromEntries(this._formEntries);
+        const map = Object.fromEntries(this._formEntries);
+        // Ensure all answers are strings for safe Apex serialization
+        for (const key of Object.keys(map)) {
+            if (Array.isArray(map[key])) {
+                map[key] = map[key].map((q) => ({
+                    ...q,
+                    answer:
+                        q.answer != null ? String(q.answer) : q.answer,
+                }));
+            }
+        }
+        return map;
     }
 
     @api
@@ -142,6 +154,15 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     get isVehicle() {
         return this._assetTypeConfig?.assetType === 'Vehicle';
+    }
+
+    get showLookupBanner() {
+        return this._lookupChips.length > 0;
+    }
+
+    get lookupBannerMessage() {
+        const type = (this._assetTypeConfig?.addLabel || 'entry').toLowerCase();
+        return `We have found following ${type}s from the lookup. Do you want to add these?`;
     }
 
     get displayActiveQuestions() {
@@ -250,15 +271,56 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             const keys = Array.isArray(question.formEntryMap)
                 ? []
                 : Object.keys(question.formEntryMap);
+            console.log(
+                '[FormQuestion] _initEntries: found',
+                keys.length,
+                'entries in formEntryMap'
+            );
             for (const key of keys) {
                 const value = question.formEntryMap[key];
-                const cloned = JSON.parse(JSON.stringify(value));
+                if (!Array.isArray(value) || value.length === 0) {
+                    console.warn(
+                        '[FormQuestion] _initEntries: skipping entry',
+                        key,
+                        '- invalid or empty value'
+                    );
+                    continue;
+                }
+                const enriched = this._enrichWithTemplate(value);
+                const cloned = JSON.parse(JSON.stringify(enriched));
                 this._formEntries.set(key, cloned);
                 this._manuallyAddedData.set(key, cloned);
                 this._entryCounter++;
                 this._addEntryRow(key, cloned);
             }
         }
+    }
+
+    /**
+     * Enriches restored question objects with full template data from _initialQuestionList.
+     * Restored entries from _formEntryData may be lightweight (only questionId + answer + display fields).
+     * This merges them with the full template so expanded entries have choices, validation, etc.
+     */
+    _enrichWithTemplate(restoredQuestions) {
+        if (
+            !this._initialQuestionList ||
+            this._initialQuestionList.length === 0
+        ) {
+            return restoredQuestions;
+        }
+        const templateMap = new Map(
+            this._initialQuestionList.map((q) => [q.questionId, q])
+        );
+        return restoredQuestions.map((rq) => {
+            const template = templateMap.get(rq.questionId);
+            if (template) {
+                return {
+                    ...JSON.parse(JSON.stringify(template)),
+                    answer: rq.answer,
+                };
+            }
+            return rq;
+        });
     }
 
     _addEntryRow(id, questions) {
@@ -339,12 +401,26 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 assetType: this._assetTypeConfig.assetType,
             });
             this._fetchedAssets = assets || [];
-            // Don't auto-create entry rows for fetched assets — user adds them via lookup chips (deferred)
+            this._lookupChips = this._fetchedAssets.map((a) => ({
+                id: a.Id,
+                label: this._buildChipLabel(a)
+            }));
         } catch (e) {
             console.error('[FormQuestion] Error loading assets:', e);
         } finally {
             this.isLoadingAssets = false;
         }
+    }
+
+    _buildChipLabel(asset) {
+        const year = asset.Year__c || asset.VRNA__Year__c || '';
+        const make = asset.Make__c || asset.VRNA__Make__c || '';
+        const model = asset.Model__c || asset.VRNA__Model__c || '';
+        if (make) return `${year} ${make} ${model}`.trim().replace(/\s+/g, ' ');
+        const first = asset.First_Name__c || asset.VRNA__First_Name__c || '';
+        const last = asset.Last_Name__c || asset.VRNA__Last_Name__c || '';
+        if (first || last) return `${first} ${last}`.trim();
+        return asset.Name || this.addLabel;
     }
 
     async _loadPolicyData() {
@@ -631,6 +707,34 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             this._showToast('Error', 'Lookup failed.', 'error');
         } finally {
             this.lookupEnabled = false;
+            this.isLoadingAssets = false;
+        }
+    }
+
+    async handleAddFromChip(event) {
+        const chipId = event.currentTarget.dataset.id;
+        if (this._expandedEntryId) this._collapseCurrentEntry();
+        this.isLoadingAssets = true;
+        try {
+            const prefilledQuestions = await populateQuestionsWithAsset({
+                assetId: chipId,
+                quoteRequestId: this.quoteRequestId
+            });
+            this._entryCounter++;
+            const id = `${this.addLabel} ${this._entryCounter}`;
+            const questions =
+                prefilledQuestions && prefilledQuestions.length > 0
+                    ? JSON.parse(JSON.stringify(prefilledQuestions))
+                    : JSON.parse(JSON.stringify(this._initialQuestionList));
+            this._formEntries.set(id, questions);
+            this._manuallyAddedData.set(id, questions);
+            this._addEntryRow(id, questions);
+            this._lookupChips = this._lookupChips.filter((c) => c.id !== chipId);
+            this._expandEntry(id);
+        } catch (e) {
+            console.error('[FormQuestion] Error adding from chip:', e);
+            this._showToast('Error', 'Failed to pre-fill entry.', 'error');
+        } finally {
             this.isLoadingAssets = false;
         }
     }

@@ -65,25 +65,26 @@
 
 .add-new-btn {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 8px;
     width: 100%;
-    padding: 14px 24px;
+    height: 32px;
+    padding: 1px 16px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 590;
     font-family: inherit;
-    color: var(--color-gray-700);
-    background: var(--color-white);
-    border: 1.5px dashed var(--color-gray-300);
-    border-radius: var(--radius-md);
+    color: #232A40;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background 0.15s;
+    flex-grow: 1;
 }
 
 .add-new-btn:hover {
-    border-color: var(--color-blue);
-    color: var(--color-blue);
     background: var(--color-gray-50);
 }
 
@@ -92,13 +93,55 @@
     color: var(--color-red);
 }
 
-.add-icon {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
+/* ── Lookup Banner ── */
+
+.lookup-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #EEF2FF;
+    border-radius: 12px;
+    border: 1px solid #C7D2FE;
 }
 
-/* ── Lookup Button ── */
+.lookup-banner-msg {
+    font-size: 13px;
+    font-weight: 400;
+    color: #3730a3;
+    line-height: 18px;
+}
+
+.lookup-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lookup-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 1px 14px;
+    font-size: 13px;
+    font-weight: 590;
+    font-family: inherit;
+    color: #232A40;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+
+.lookup-chip:hover {
+    background: var(--color-gray-50);
+    border-color: #232A40;
+}
+
+/* ── Lookup Button (Fenris trigger) ── */
 
 .lookup-btn {
     display: inline-flex;
