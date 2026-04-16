@@ -192,21 +192,59 @@ public with sharing class RI_RatingMasterQuestionService {
                 }
             }
         }
+
+        // Convert percentage questions whose answers still come from Phoenix defaults (dollar amounts).
+        // overrideSingleAnswer skips questions with no stored value in the payload, so on first visit
+        // to the Coverage step, B/C/D keep their raw Phoenix dollar amounts — convert to percentages.
+        if (dwellingLimit > 0) {
+            for (RI_RMQuestionWrapper q : questions) {
+                if (
+                    RI_RMQuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(q.questionId) &&
+                    String.isNotBlank(q.answer)
+                ) {
+                    Object storedValue = String.isNotBlank(q.acordPath) ? getNestedValue(payload, q.acordPath) : null;
+                    if (storedValue == null) {
+                        try {
+                            Decimal dollarValue = Decimal.valueOf(q.answer);
+                            Decimal percentage = (dollarValue * 100).divide(
+                                Decimal.valueOf(dwellingLimit), 2, RoundingMode.HALF_UP
+                            );
+                            q.answer = percentage.stripTrailingZeros().toPlainString();
+                        } catch (Exception e) {
+                            // Keep original answer if conversion fails
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
      * Looks up the dwelling limit from the stored payload by finding
      * the Coverage A question's acordPath and reading its value.
+     * Falls back to Coverage A's own answer (from Phoenix API default)
+     * when the payload doesn't have a stored value yet (first visit to Coverage step).
      */
     private static Double getDwellingLimitFromPayload(
         List<RI_RMQuestionWrapper> questions,
         Map<String, Object> payload
     ) {
         for (RI_RMQuestionWrapper q : questions) {
-            if (q.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT && String.isNotBlank(q.acordPath)) {
-                Object value = getNestedValue(payload, q.acordPath);
-                if (value != null) {
-                    return Double.valueOf(String.valueOf(value));
+            if (q.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT) {
+                // First try stored payload
+                if (String.isNotBlank(q.acordPath)) {
+                    Object value = getNestedValue(payload, q.acordPath);
+                    if (value != null) {
+                        return Double.valueOf(String.valueOf(value));
+                    }
+                }
+                // Fallback: use question's own answer (from Phoenix API default)
+                if (String.isNotBlank(q.answer)) {
+                    try {
+                        return Double.valueOf(q.answer);
+                    } catch (Exception e) {
+                        // Not a valid number, skip
+                    }
                 }
             }
         }

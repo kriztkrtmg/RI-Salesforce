@@ -85,8 +85,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         if (q.isTypeaheadQuestion && this._typeaheadResultsMap[q._uid]) {
             q.typeaheadResults = this._typeaheadResultsMap[q._uid];
         }
-        // Inject follow-up loading state
-        q.isFollowUpLoading = !!this._followUpLoadingMap[q._uid];
+        // Inject follow-up loading state — only for questions that can have follow-ups
+        q.isFollowUpLoading = !!q.hasFollowUp && !!this._followUpLoadingMap[q._uid];
         if (q.displayFollowUps) {
             q.displayFollowUps.forEach((fq) =>
                 this._injectTypeaheadResults(fq)
@@ -109,12 +109,15 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             });
             this.questions = this._deduplicateQuestions(result || []);
             this._assignUids(this.questions);
+            this._followUpLoadingMap = {};
         } catch (e) {
             this.error = e.body?.message || e.message;
             this.questions = [];
         } finally {
             this.isLoading = false;
-            this.autoLoadFollowUps().then(() => this._resolveTypeaheadLabels());
+            this.autoLoadFollowUps()
+                .then(() => this._resolveTypeaheadLabels())
+                .then(() => this.autoFetchMissingChoices());
         }
     }
 
@@ -177,6 +180,40 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         );
         for (const parent of parentsWithAnswers) {
             await this.fetchFollowUps(parent._uid, false);
+        }
+    }
+
+    /**
+     * Fetches choices from the Phoenix choices API for list-type questions
+     * that arrived without inline choices from the category endpoint.
+     */
+    async autoFetchMissingChoices() {
+        const allQuestions = this._getAllQuestions(this.questions);
+        const needsChoices = allQuestions.filter(
+            (q) =>
+                q.inputType === 'list' &&
+                !q.isTypeAhead &&
+                (!q.choices || q.choices.length === 0) &&
+                q.questionId
+        );
+        for (const q of needsChoices) {
+            try {
+                const choices = await getChoicesForDependentQuestion({
+                    quoteRequestId: this.quoteRequestId,
+                    questionToGetChoicesFor: q.questionId,
+                    answeredQuestions: [],
+                });
+                if (choices && choices.length > 0) {
+                    this.questions = this._setQuestionPropRecursive(
+                        this.questions,
+                        q._uid,
+                        'choices',
+                        choices
+                    );
+                }
+            } catch (e) {
+                console.error('[QuestionStep] Failed to fetch choices for', q.questionId, e);
+            }
         }
     }
 
@@ -443,14 +480,25 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 triggeringQuestionsJson: JSON.stringify([triggeringQuestion]),
             });
 
+            // Exclude questions already displayed in the question tree to prevent
+            // duplicates. The Phoenix follow-up API may return all visible questions
+            // for the category, not just the new follow-ups for the triggering question.
+            const existingIds = new Set();
+            for (const q of this._getAllQuestions(this.questions)) {
+                if (q.questionId) existingIds.add(q.questionId);
+            }
+            const filtered = (followUps || []).filter(
+                (fq) => !existingIds.has(fq.questionId)
+            );
+
             // Assign UIDs to newly fetched follow-ups
-            this._assignUids(followUps || []);
+            this._assignUids(filtered);
 
             // Attach follow-ups — works at any nesting level
             this.questions = this._attachFollowUps(
                 this.questions,
                 parentUid,
-                followUps || []
+                filtered
             );
             this._followUpLoadingMap = {
                 ...this._followUpLoadingMap,
@@ -458,8 +506,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             };
 
             // Auto-load follow-ups of follow-ups that already have answers
-            if (followUps?.length > 0) {
-                const preAnswered = followUps.filter(
+            if (filtered.length > 0) {
+                const preAnswered = filtered.filter(
                     (fq) =>
                         fq.hasFollowUp && fq.answer != null && fq.answer !== ''
                 );
@@ -594,14 +642,18 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 category: nextCategory,
             });
             this.currentHeaderIndex = nextIndex;
-            this.questions = result || [];
+            this.questions = this._deduplicateQuestions(result || []);
+            this._assignUids(this.questions);
+            this._followUpLoadingMap = {};
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: nextIndex } }));
         } catch (e) {
             this.error = e.body?.message || e.message;
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         } finally {
             this.isLoading = false;
-            this.autoLoadFollowUps().then(() => this._resolveTypeaheadLabels());
+            this.autoLoadFollowUps()
+                .then(() => this._resolveTypeaheadLabels())
+                .then(() => this.autoFetchMissingChoices());
         }
     }
 
@@ -625,7 +677,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 category: nextCategory,
             });
             this.currentHeaderIndex = nextIndex;
-            this.questions = result || [];
+            this.questions = this._deduplicateQuestions(result || []);
+            this._assignUids(this.questions);
+            this._followUpLoadingMap = {};
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: nextIndex } }));
         } catch (e) {
             this.error = e.body?.message || e.message;
@@ -633,7 +687,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         } finally {
             this.isLoading = false;
-            this.autoLoadFollowUps().then(() => this._resolveTypeaheadLabels());
+            this.autoLoadFollowUps()
+                .then(() => this._resolveTypeaheadLabels())
+                .then(() => this.autoFetchMissingChoices());
         }
     }
 

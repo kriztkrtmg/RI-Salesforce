@@ -4,7 +4,7 @@ import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrie
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
 import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterController.getPoliciesWithQuoteRequests';
 
-const DEV_POLICY_IDS = ['a0WOu000002wHH3MAM', 'a0WOu000002wHIfMAM'];
+const DEV_POLICY_IDS = ['a0WOu000002xTWHMA2', 'a0WOu000002xTXtMAM'];
 
 const LOB_MAP = {
     'Homeowners': 'HOME',
