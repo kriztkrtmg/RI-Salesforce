@@ -269,16 +269,23 @@ private class RI_AthenaServices_TEST {
     static void recommendationServiceApiError() {
         Test.setMock(HttpCalloutMock.class, new RecommendationFailMock());
         Boolean exceptionThrown = false;
+        String errorMessage;
 
         Test.startTest();
         try {
             RI_AthenaRecommendationService.getRecommendations('{"person":{}}');
         } catch (AuraHandledException e) {
             exceptionThrown = true;
+            errorMessage = e.getMessage();
         }
         Test.stopTest();
 
         System.assert(exceptionThrown, 'AuraHandledException should be thrown for 400 API response');
+        System.assertEquals(
+            'Recommendation failed: current_products must not be empty',
+            errorMessage,
+            'Should extract user-friendly message from API error response'
+        );
     }
 
     @IsTest
@@ -847,5 +854,66 @@ private class RI_AthenaServices_TEST {
             [SELECT COUNT() FROM Property__c WHERE Account__c = :acc.Id],
             'Second save should update, not duplicate'
         );
+    }
+
+    // ────────────────────────────────────────────────────
+    // RI_AthenaRecommendationService.extractUserMessage Tests
+    // ────────────────────────────────────────────────────
+
+    @IsTest
+    static void extractUserMessageSingleError() {
+        String body = '{"errors":[{"code":"VALIDATION_ERROR","message":"state is invalid"}]}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals('state is invalid', result);
+    }
+
+    @IsTest
+    static void extractUserMessageMultipleErrors() {
+        String body =
+            '{"errors":[' +
+            '{"code":"VALIDATION_ERROR","message":"state is invalid"},' +
+            '{"code":"VALIDATION_ERROR","message":"zip is required"}' +
+            ']}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals('state is invalid; zip is required', result);
+    }
+
+    @IsTest
+    static void extractUserMessageInvalidJson() {
+        String result = RI_AthenaRecommendationService.extractUserMessage('<html>Server Error</html>');
+        System.assertEquals(null, result, 'Should return null for non-JSON body');
+    }
+
+    @IsTest
+    static void extractUserMessageEmptyErrors() {
+        String body = '{"errors":[]}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals(null, result, 'Should return null for empty errors array');
+    }
+
+    @IsTest
+    static void extractUserMessageNoMessageField() {
+        String body = '{"errors":[{"code":"INTERNAL_ERROR"}]}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals(null, result, 'Should return null when error objects lack message field');
+    }
+
+    @IsTest
+    static void extractUserMessageNullBody() {
+        String result = RI_AthenaRecommendationService.extractUserMessage(null);
+        System.assertEquals(null, result, 'Should return null for null body');
+    }
+
+    @IsTest
+    static void extractUserMessageBlankBody() {
+        String result = RI_AthenaRecommendationService.extractUserMessage('');
+        System.assertEquals(null, result, 'Should return null for blank body');
+    }
+
+    @IsTest
+    static void extractUserMessageNoErrorsKey() {
+        String body = '{"status":"error","detail":"something went wrong"}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals(null, result, 'Should return null when errors key is missing');
     }
 }
