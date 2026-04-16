@@ -174,8 +174,15 @@ public with sharing class RI_RatingMasterQuestionService {
         }
 
         for (RI_RMQuestionWrapper q : questions) {
-            if (q.hasFormQuestions && formEntryData != null) {
-                restoreFormEntryMap(q, formEntryData);
+            if (q.hasFormQuestions) {
+                if (formEntryData != null) {
+                    restoreFormEntryMap(q, formEntryData);
+                }
+                // Fallback: if _formEntryData was missing or restore produced nothing,
+                // reconstruct entries from policyData arrays (vehicles/drivers)
+                if (q.formEntryMap == null || q.formEntryMap.isEmpty()) {
+                    reconstructFormEntryMapFromPolicyData(q, payload);
+                }
             } else {
                 overrideSingleAnswer(q, payload, dwellingLimit);
             }
@@ -246,8 +253,12 @@ public with sharing class RI_RatingMasterQuestionService {
 
     /**
      * Stores form entry metadata under _formEntryData in the root payload.
-     * Each form question's entries are stored as Map<nickname, List<{questionId, answer, ...}>>.
-     * This lightweight data enables resume without reversing the processed payload.
+     * Uses a lightweight format (questionId + answer + display fields only) to avoid
+     * fragile serialization of full RI_RMQuestionWrapper objects with nested types.
+     *
+     * Falls back to formEntries (List<List<>>) when formEntryMap (Map<String, List<>>)
+     * is null — Apex JSON.deserialize can silently drop the complex Map generic type
+     * while the simpler List<List<>> deserializes correctly.
      */
     private static void storeFormEntryMetadata(
         List<RI_RMQuestionWrapper> answeredQuestions,
@@ -259,9 +270,29 @@ public with sharing class RI_RatingMasterQuestionService {
         }
 
         for (RI_RMQuestionWrapper q : answeredQuestions) {
-            if (q.hasFormQuestions && q.formEntryMap != null && !q.formEntryMap.isEmpty()) {
-                // Serialize the formEntryMap for this question
-                formEntryData.put(q.questionId, q.formEntryMap);
+            if (!q.hasFormQuestions) {
+                continue;
+            }
+
+            Map<String, Object> lightweightEntries = new Map<String, Object>();
+
+            if (q.formEntryMap != null && !q.formEntryMap.isEmpty()) {
+                // Primary: use formEntryMap which has named keys ("Vehicle 1", etc.)
+                for (String entryName : q.formEntryMap.keySet()) {
+                    lightweightEntries.put(entryName, toLightweightQuestions(q.formEntryMap.get(entryName)));
+                }
+            } else if (q.formEntries != null && !q.formEntries.isEmpty()) {
+                // Fallback: formEntryMap was null (complex generic type deserialization failure),
+                // but formEntries (List<List<>>) deserialized correctly. Generate entry names.
+                Integer counter = 1;
+                for (List<RI_RMQuestionWrapper> entry : q.formEntries) {
+                    lightweightEntries.put('Entry ' + counter, toLightweightQuestions(entry));
+                    counter++;
+                }
+            }
+
+            if (!lightweightEntries.isEmpty()) {
+                formEntryData.put(q.questionId, lightweightEntries);
             }
         }
 
@@ -271,21 +302,271 @@ public with sharing class RI_RatingMasterQuestionService {
     }
 
     /**
+     * Converts a list of full RI_RMQuestionWrapper objects to lightweight maps
+     * containing only the fields needed for restore and display.
+     */
+    private static List<Map<String, Object>> toLightweightQuestions(List<RI_RMQuestionWrapper> questions) {
+        List<Map<String, Object>> lightweight = new List<Map<String, Object>>();
+        for (RI_RMQuestionWrapper entryQ : questions) {
+            Map<String, Object> lightQ = new Map<String, Object>();
+            lightQ.put('questionId', entryQ.questionId);
+            lightQ.put('answer', entryQ.answer != null ? String.valueOf(entryQ.answer) : null);
+            lightQ.put('label', entryQ.label);
+            lightQ.put('category', entryQ.category);
+            lightQ.put('inputType', entryQ.inputType);
+            lightQ.put('questionDisplayOrder', entryQ.questionDisplayOrder);
+            lightweight.add(lightQ);
+        }
+        return lightweight;
+    }
+
+    /**
      * Restores formEntryMap on a form question from stored _formEntryData.
+     * Reads lightweight answer data (questionId + answer + display fields) and rebuilds
+     * full RI_RMQuestionWrapper entries by merging with the fresh formQuestions template.
+     * Falls back to old full-object deserialization for backward compatibility.
      */
     private static void restoreFormEntryMap(RI_RMQuestionWrapper q, Map<String, Object> formEntryData) {
         if (!formEntryData.containsKey(q.questionId)) {
             return;
         }
         Object stored = formEntryData.get(q.questionId);
-        if (stored instanceof Map<String, Object>) {
-            // Deserialize back into the wrapper's formEntryMap
-            String serialized = JSON.serialize(stored);
-            q.formEntryMap = (Map<String, List<RI_RMQuestionWrapper>>) JSON.deserialize(
-                serialized,
-                Map<String, List<RI_RMQuestionWrapper>>.class
-            );
+        if (!(stored instanceof Map<String, Object>)) {
+            return;
         }
+
+        Map<String, Object> entriesMap = (Map<String, Object>) stored;
+
+        // Backward compat: detect old full-object format (has acordPath) and try old deserialization
+        if (!isLightweightFormat(entriesMap)) {
+            try {
+                String serialized = JSON.serialize(stored);
+                q.formEntryMap = (Map<String, List<RI_RMQuestionWrapper>>) JSON.deserialize(
+                    serialized,
+                    Map<String, List<RI_RMQuestionWrapper>>.class
+                );
+                return;
+            } catch (Exception e) {
+                System.debug(LoggingLevel.WARN, '[RatingMaster] Old format restore failed, using lightweight reconstruction: ' + e.getMessage());
+            }
+        }
+
+        // Lightweight format: rebuild entries from stored answers + formQuestions template
+        Map<String, List<RI_RMQuestionWrapper>> restoredEntryMap = new Map<String, List<RI_RMQuestionWrapper>>();
+
+        for (String entryName : entriesMap.keySet()) {
+            Object entryData = entriesMap.get(entryName);
+            if (!(entryData instanceof List<Object>)) {
+                continue;
+            }
+
+            // Build questionId → stored answer data map
+            Map<String, Map<String, Object>> answerMap = new Map<String, Map<String, Object>>();
+            for (Object sq : (List<Object>) entryData) {
+                if (sq instanceof Map<String, Object>) {
+                    Map<String, Object> sqMap = (Map<String, Object>) sq;
+                    String qId = (String) sqMap.get('questionId');
+                    if (qId != null) {
+                        answerMap.put(qId, sqMap);
+                    }
+                }
+            }
+
+            // Clone template questions and merge stored answers
+            List<RI_RMQuestionWrapper> entryQuestions = new List<RI_RMQuestionWrapper>();
+            if (q.formQuestions != null) {
+                for (RI_RMQuestionWrapper tq : q.formQuestions) {
+                    RI_RMQuestionWrapper cloned = cloneTemplateQuestion(tq);
+                    if (answerMap.containsKey(cloned.questionId)) {
+                        cloned.answer = (String) answerMap.get(cloned.questionId).get('answer');
+                        answerMap.remove(cloned.questionId);
+                    }
+                    entryQuestions.add(cloned);
+                }
+            }
+
+            // Add remaining stored questions not in template (follow-ups) as minimal wrappers
+            for (String remainingId : answerMap.keySet()) {
+                Map<String, Object> sqMap = answerMap.get(remainingId);
+                RI_RMQuestionWrapper extraQ = new RI_RMQuestionWrapper();
+                extraQ.questionId = remainingId;
+                extraQ.answer = (String) sqMap.get('answer');
+                extraQ.label = (String) sqMap.get('label');
+                extraQ.category = (String) sqMap.get('category');
+                extraQ.inputType = (String) sqMap.get('inputType');
+                Object dispOrder = sqMap.get('questionDisplayOrder');
+                if (dispOrder != null) {
+                    extraQ.questionDisplayOrder = Integer.valueOf(String.valueOf(dispOrder));
+                }
+                entryQuestions.add(extraQ);
+            }
+
+            restoredEntryMap.put(entryName, entryQuestions);
+        }
+
+        q.formEntryMap = restoredEntryMap;
+    }
+
+    /**
+     * Detects whether stored _formEntryData uses the lightweight format (questionId + answer only)
+     * vs the old full-object format (has acordPath, hasFollowUp, etc.).
+     */
+    private static Boolean isLightweightFormat(Map<String, Object> entriesMap) {
+        for (String key : entriesMap.keySet()) {
+            Object val = entriesMap.get(key);
+            if (val instanceof List<Object>) {
+                List<Object> questions = (List<Object>) val;
+                if (!questions.isEmpty() && questions[0] instanceof Map<String, Object>) {
+                    Map<String, Object> firstQ = (Map<String, Object>) questions[0];
+                    return firstQ.containsKey('questionId') && !firstQ.containsKey('acordPath');
+                }
+            }
+            break;
+        }
+        return true;
+    }
+
+    /**
+     * Deep-clones a template question via JSON roundtrip and clears its answer.
+     */
+    private static RI_RMQuestionWrapper cloneTemplateQuestion(RI_RMQuestionWrapper template) {
+        RI_RMQuestionWrapper cloned = (RI_RMQuestionWrapper) JSON.deserialize(
+            JSON.serialize(template),
+            RI_RMQuestionWrapper.class
+        );
+        cloned.answer = null;
+        return cloned;
+    }
+
+    /**
+     * Reconstructs formEntryMap from policyData arrays (vehicles/drivers) when _formEntryData is missing.
+     * This handles existing records that were saved before _formEntryData was introduced or where
+     * submitQuote rebuilt the payload and wiped _formEntryData.
+     */
+    private static final Map<String, String> FORM_ACORD_TO_NODE = new Map<String, String>{
+        'addVehicle' => 'vehicles',
+        'addDriver' => 'drivers',
+        'addAccidentViolation' => 'accidentViolations'
+    };
+
+    private static final Map<String, Map<String, String>> DISPLAY_FIELD_LABELS = new Map<String, Map<String, String>>{
+        'vehicles' => new Map<String, String>{
+            'modelYear' => 'Year',
+            'make' => 'Make',
+            'model' => 'Model',
+            'subModel' => 'Sub Model'
+        },
+        'drivers' => new Map<String, String>{
+            'givenName' => 'First Name',
+            'surname' => 'Last Name'
+        }
+    };
+
+    private static void reconstructFormEntryMapFromPolicyData(
+        RI_RMQuestionWrapper q,
+        Map<String, Object> policyData
+    ) {
+        String nodeName = FORM_ACORD_TO_NODE.get(q.acordPath);
+        if (String.isBlank(nodeName) || !policyData.containsKey(nodeName)) {
+            return;
+        }
+
+        Object nodeData = policyData.get(nodeName);
+        if (!(nodeData instanceof List<Object>)) {
+            return;
+        }
+
+        List<Object> entries = (List<Object>) nodeData;
+        if (entries.isEmpty()) {
+            return;
+        }
+
+        Map<String, List<RI_RMQuestionWrapper>> rebuiltEntryMap = new Map<String, List<RI_RMQuestionWrapper>>();
+        Map<String, String> fieldLabels = DISPLAY_FIELD_LABELS.containsKey(nodeName)
+            ? DISPLAY_FIELD_LABELS.get(nodeName)
+            : new Map<String, String>();
+        Integer counter = 1;
+
+        for (Object entryObj : entries) {
+            if (!(entryObj instanceof Map<String, Object>)) {
+                continue;
+            }
+            Map<String, Object> entryData = (Map<String, Object>) entryObj;
+            List<RI_RMQuestionWrapper> entryQuestions = new List<RI_RMQuestionWrapper>();
+
+            // Clone template questions and set answers from policyData
+            if (q.formQuestions != null) {
+                for (RI_RMQuestionWrapper tq : q.formQuestions) {
+                    RI_RMQuestionWrapper cloned = cloneTemplateQuestion(tq);
+                    if (String.isNotBlank(cloned.acordPath)) {
+                        // Extract field path: "vehicles[0].modelYear" → "modelYear"
+                        List<String> pathParts = cloned.acordPath.split('\\.');
+                        if (pathParts.size() > 1) {
+                            pathParts.remove(0);
+                            String fieldPath = String.join(pathParts, '.');
+                            Object value = getNestedValue(entryData, fieldPath);
+                            if (value != null) {
+                                cloned.answer = reverseConvertAnswer(value, cloned.inputType);
+                            }
+                        }
+                    }
+                    entryQuestions.add(cloned);
+                }
+            }
+
+            // Add display-critical fields (make, model, name) as lightweight wrappers
+            // so _buildDisplayLabel can show proper accordion labels
+            for (String fieldName : fieldLabels.keySet()) {
+                Object value = entryData.get(fieldName);
+                if (value != null) {
+                    // Skip if a template question already covers this field
+                    Boolean alreadyCovered = false;
+                    for (RI_RMQuestionWrapper eq : entryQuestions) {
+                        if (eq.answer != null && eq.label != null && eq.label == fieldLabels.get(fieldName)) {
+                            alreadyCovered = true;
+                            break;
+                        }
+                    }
+                    if (!alreadyCovered) {
+                        RI_RMQuestionWrapper displayQ = new RI_RMQuestionWrapper();
+                        displayQ.label = fieldLabels.get(fieldName);
+                        displayQ.answer = String.valueOf(value);
+                        displayQ.category = q.formQuestions != null && !q.formQuestions.isEmpty()
+                            ? q.formQuestions[0].category
+                            : null;
+                        entryQuestions.add(displayQ);
+                    }
+                }
+            }
+
+            if (!entryQuestions.isEmpty()) {
+                rebuiltEntryMap.put('Entry ' + counter, entryQuestions);
+            }
+            counter++;
+        }
+
+        if (!rebuiltEntryMap.isEmpty()) {
+            q.formEntryMap = rebuiltEntryMap;
+        }
+    }
+
+    /**
+     * Converts a policyData value back to a display-friendly string.
+     * Reverses the type conversions done by RI_RMPayloadBuilderHelper.convertAnswerForType.
+     */
+    private static String reverseConvertAnswer(Object value, String inputType) {
+        if (value == null) {
+            return null;
+        }
+        // Date: epoch → yyyy-MM-dd
+        if (inputType != null && inputType.equalsIgnoreCase('date')) {
+            if (value instanceof Long) {
+                return DateTime.newInstance((Long) value).format('yyyy-MM-dd');
+            } else if (value instanceof Decimal) {
+                return DateTime.newInstance(((Decimal) value).longValue()).format('yyyy-MM-dd');
+            }
+        }
+        return String.valueOf(value);
     }
 
     /**

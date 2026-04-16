@@ -192,6 +192,11 @@ public with sharing class RI_RatingMasterController {
         try {
             Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
 
+            // Preserve _formEntryData from existing payload before rebuild
+            Map<String, Object> oldPayload = String.isNotBlank(qr.JSON_Payload__c)
+                ? (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c)
+                : new Map<String, Object>();
+
             // Build final submission payload with statusOfTransaction node
             String submissionPayload = new RI_RMPayloadGenerator()
                 .setQuestions(new List<RI_RMQuestionWrapper>())
@@ -199,6 +204,14 @@ public with sharing class RI_RatingMasterController {
                 .setUseExistingPolicyData(true)
                 .setBuildForQuoteSubmission(true)
                 .build();
+
+            // Carry over _formEntryData so form entries survive submission
+            if (oldPayload.containsKey('_formEntryData')) {
+                Map<String, Object> newPayload = (Map<String, Object>) JSON.deserializeUntyped(submissionPayload);
+                newPayload.put('_formEntryData', oldPayload.get('_formEntryData'));
+                submissionPayload = JSON.serialize(newPayload);
+            }
+
             qr.JSON_Payload__c = submissionPayload;
 
             // Submit to Prism
