@@ -318,6 +318,54 @@ public with sharing class RI_PolicyUpdateHelper {
     }
 
     /**
+     * @description When a remarket shell is marked as Not Written (Not Sold), clears Lost_Date__c
+     * on the original cancelled policy that has VRNA__Superseded_By__c pointing to this shell.
+     * Prevents duplicate Lost Date entries across the original and superseded policies.
+     *
+     * @param policies List of updated policies
+     * @param oldMap Map of old policy values for comparison
+     */
+    public static void clearLostDateOnCancelledPolicyForNWNS(
+        VRNA__Policy__c[] policies,
+        Map<Id, VRNA__Policy__c> oldMap
+    ) {
+        if (policies == null || policies.isEmpty() || oldMap == null) {
+            return;
+        }
+
+        Set<Id> nwnsShellIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+            if (
+                policy.VRNA__Status__c == 'Not Written (Not Sold)' &&
+                oldPolicy.VRNA__Status__c != 'Not Written (Not Sold)'
+            ) {
+                nwnsShellIds.add(policy.Id);
+            }
+        }
+
+        if (nwnsShellIds.isEmpty()) {
+            return;
+        }
+
+        List<VRNA__Policy__c> originalPoliciesToUpdate = new List<VRNA__Policy__c>();
+        if (Schema.sObjectType.VRNA__Policy__c.isAccessible() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            for (VRNA__Policy__c original : [
+                SELECT Id, Lost_Date__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Superseded_By__c IN :nwnsShellIds AND VRNA__Status__c = 'Cancelled' AND Lost_Date__c != NULL
+            ]) {
+                original.Lost_Date__c = null;
+                originalPoliciesToUpdate.add(original);
+            }
+        }
+
+        if (!originalPoliciesToUpdate.isEmpty()) {
+            update originalPoliciesToUpdate;
+        }
+    }
+
+    /**
      * @description Updates the policy status to 'Flat Cancelled' if cancellation date is on or before effective date.
      *
      * @param policyListOld List of old policy records
