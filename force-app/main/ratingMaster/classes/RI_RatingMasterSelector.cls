@@ -303,6 +303,22 @@ public with sharing class RI_RatingMasterSelector {
         return results.isEmpty() ? null : results[0];
     }
 
+    /**
+     * Returns the set of policy IDs (from the given list) that have an in-progress Quote_Request__c.
+     * Used to determine which policy to auto-select on load/resume.
+     */
+    public static Set<String> queryPoliciesWithQuoteRequests(List<String> policyIds) {
+        Set<String> result = new Set<String>();
+        for (Quote_Request__c qr : [
+            SELECT Policy__c
+            FROM Quote_Request__c
+            WHERE Policy__c IN :policyIds AND Status__c NOT IN ('Completed', 'Abandoned')
+        ]) {
+            result.add(qr.Policy__c);
+        }
+        return result;
+    }
+
     // ── Proposed Carriers ──
 
     /**
