@@ -216,7 +216,7 @@
 
 
                 <!-- ═══ CARRIER MODE: Tables ═══ -->
-                <template lwc:if={isCarrierMode}>
+                <template lwc:if={showCarrierSection}>
 
                 <!-- File Upload Drop Zone -->
                 <div class="upload-dropzone">
@@ -228,6 +228,7 @@
                 </div>
 
                 <!-- Table 1: Get Quotes from Salesforce Rater -->
+                <template lwc:if={hasQuotingCarriers}>
                 <section class="section-card">
                     <div class="section-header">
                         <div class="section-header-left">
@@ -326,8 +327,10 @@
                         </table>
                     </div>
                 </section>
+                </template>
 
                 <!-- Table 2: Explore Markets and Get Quotes -->
+                <template lwc:if={hasExploreCarriers}>
                 <section class="section-card explore-section">
                     <div class="explore-header" onclick={handleToggleExplore} role="button">
                         <div class="section-header-left">
@@ -392,6 +395,7 @@
                         </div>
                     </template>
                 </section>
+                </template>
 
                 <!-- Quote via QuoteRush Card -->
                 <section class="section-card quoterush-card">

@@ -230,6 +230,11 @@ public with sharing class RI_RatingMasterQuestionService {
         if (storedValue == null) {
             return;
         }
+        // Skip Boolean values for non-boolean questions — a stored true/false from policyData
+        // (e.g., telematicsIndicator) is never a valid answer for list/text/date questions.
+        if (storedValue instanceof Boolean && (q.inputType == null || !q.inputType.equalsIgnoreCase('boolean'))) {
+            return;
+        }
         // Date questions: payload stores epoch (Long) but LWC needs yyyy-MM-dd
         if (q.inputType != null && q.inputType.equalsIgnoreCase('date') && storedValue instanceof Long) {
             Long epoch = (Long) storedValue;
