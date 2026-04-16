@@ -25,8 +25,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     @track error;
 
     _typeaheadTimeout;
-    @track _typeaheadResultsMap = {}; // questionId → [{value, label}]
-    @track _followUpLoadingMap = {}; // questionId → boolean
+    _uidCounter = 0;
+    @track _typeaheadResultsMap = {}; // _uid → [{value, label}]
+    @track _followUpLoadingMap = {}; // _uid → boolean
 
     connectedCallback() {
         this.currentHeaderIndex = this.initialHeaderIndex || 0;
@@ -81,11 +82,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     _injectTypeaheadResults(q) {
-        if (q.isTypeaheadQuestion && this._typeaheadResultsMap[q.questionId]) {
-            q.typeaheadResults = this._typeaheadResultsMap[q.questionId];
+        if (q.isTypeaheadQuestion && this._typeaheadResultsMap[q._uid]) {
+            q.typeaheadResults = this._typeaheadResultsMap[q._uid];
         }
         // Inject follow-up loading state
-        q.isFollowUpLoading = !!this._followUpLoadingMap[q.questionId];
+        q.isFollowUpLoading = !!this._followUpLoadingMap[q._uid];
         if (q.displayFollowUps) {
             q.displayFollowUps.forEach((fq) =>
                 this._injectTypeaheadResults(fq)
@@ -107,6 +108,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 category: this.currentHeader.apiName,
             });
             this.questions = result || [];
+            this._assignUids(this.questions);
         } catch (e) {
             this.error = e.body?.message || e.message;
             this.questions = [];
@@ -174,24 +176,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 (!q.followUps || q.followUps.length === 0)
         );
         for (const parent of parentsWithAnswers) {
-            await this.fetchFollowUps(parent.questionId, false);
+            await this.fetchFollowUps(parent._uid, false);
         }
     }
 
     // ── Handlers ──
 
     handleBooleanClick(event) {
-        const questionId = event.currentTarget.dataset.id;
+        const uid = event.currentTarget.dataset.id;
         const value = event.currentTarget.dataset.value;
-        this._updateQuestionAnswer(questionId, value === 'true');
+        this._updateQuestionAnswer(uid, value === 'true');
     }
 
     handleAnswerChange(event) {
-        const questionId = event.currentTarget.dataset.id;
+        const uid = event.currentTarget.dataset.id;
         const value = event.detail?.value ?? event.target.value;
 
         // Phone formatting
-        const question = this._findQuestion(questionId);
+        const question = this._findQuestion(uid);
         if (question && question.inputType === PHONE_INPUT_TYPE) {
             event.target.value = this._formatPhoneNumber(value);
         }
@@ -207,15 +209,15 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
             answer = parseFloat(value);
         }
-        this._updateQuestionAnswer(questionId, answer);
+        this._updateQuestionAnswer(uid, answer);
     }
 
     handleAnswerBlur(event) {
-        const questionId = event.currentTarget.dataset.id;
+        const uid = event.currentTarget.dataset.id;
         const value = event.target.value;
-        const question = this._findQuestion(questionId);
+        const question = this._findQuestion(uid);
         if (question && question.hasFollowUp && value) {
-            this.fetchFollowUps(question.questionId);
+            this.fetchFollowUps(question._uid);
         }
     }
 
@@ -223,13 +225,13 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
      * Typeahead: debounced search when user types 3+ characters.
      */
     handleTypeaheadInput(event) {
-        const questionId = event.currentTarget.dataset.id;
+        const uid = event.currentTarget.dataset.id;
         const value = event.target.value;
 
         // Clear answer when input is emptied
         if (!value) {
-            this._updateQuestionAnswer(questionId, '');
-            const question = this._findQuestion(questionId);
+            this._updateQuestionAnswer(uid, '');
+            const question = this._findQuestion(uid);
             if (question) {
                 question.answerLabel = '';
             }
@@ -239,22 +241,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         if (!value || value.length < TYPEAHEAD_MIN_CHARS) {
             this._typeaheadResultsMap = {
                 ...this._typeaheadResultsMap,
-                [questionId]: [],
+                [uid]: [],
             };
             return;
         }
 
+        const question = this._findQuestion(uid);
+        const apiQuestionId = question?.questionId || uid;
         this._typeaheadTimeout = setTimeout(async () => {
             try {
                 const choices = await getChoicesForTypeahead({
                     quoteRequestId: this.quoteRequestId,
-                    questionId: questionId,
+                    questionId: apiQuestionId,
                     valueTyped: value,
                     useCode: false,
                 });
                 this._typeaheadResultsMap = {
                     ...this._typeaheadResultsMap,
-                    [questionId]: (choices || []).map((c) => ({
+                    [uid]: (choices || []).map((c) => ({
                         value: c.code,
                         label: c.name,
                     })),
@@ -266,25 +270,25 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     handleTypeaheadSelect(event) {
-        const questionId = event.currentTarget.dataset.id;
+        const uid = event.currentTarget.dataset.id;
         const value = event.currentTarget.dataset.value;
         const label = event.currentTarget.dataset.label;
 
         // Clear results
         this._typeaheadResultsMap = {
             ...this._typeaheadResultsMap,
-            [questionId]: [],
+            [uid]: [],
         };
         // Set the input's DOM value directly (uncontrolled input)
         const input = this.template.querySelector(
-            `input.qs-typeahead-input[data-id="${questionId}"]`
+            `input.qs-typeahead-input[data-id="${uid}"]`
         );
         if (input) {
             input.value = label;
         }
-        this._updateQuestionAnswer(questionId, value);
+        this._updateQuestionAnswer(uid, value);
         // Store the display label for typeahead persistence
-        const question = this._findQuestion(questionId);
+        const question = this._findQuestion(uid);
         if (question) {
             question.answerLabel = label;
             question.typeaheadDisplay = label;
@@ -294,8 +298,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     /**
      * Journey: when a dependent question's answer changes, fetch choices for child.
      */
-    async handleJourneyAnswer(questionId) {
-        const question = this._findQuestion(questionId);
+    async handleJourneyAnswer(uid) {
+        const question = this._findQuestion(uid);
         if (!question || !question.childQuestionId) {
             return;
         }
@@ -313,7 +317,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 });
             }
             if (trackingQuestion.parentQuestionId) {
-                trackingQuestion = this._findQuestion(
+                trackingQuestion = this._findByQuestionId(
                     trackingQuestion.parentQuestionId
                 );
             } else {
@@ -348,12 +352,12 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     // ── Core Question Update ──
 
-    _updateQuestionAnswer(questionId, value) {
+    _updateQuestionAnswer(uid, value) {
         let parentWithFollowUp = null;
         let journeyQuestion = null;
 
         this.questions = this.questions.map((q) => {
-            if (q.questionId === questionId) {
+            if (q._uid === uid) {
                 const updated = q.hasFollowUp
                     ? { ...q, answer: value, followUps: [] }
                     : { ...q, answer: value };
@@ -366,7 +370,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 let followUpParent = null;
                 let followUpJourney = null;
                 const updatedFollowUps = q.followUps.map((fq) => {
-                    if (fq.questionId === questionId) {
+                    if (fq._uid === uid) {
                         const updated = fq.hasFollowUp
                             ? { ...fq, answer: value, followUps: [] }
                             : { ...fq, answer: value };
@@ -379,7 +383,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                         return {
                             ...fq,
                             followUps: fq.followUps.map((fq2) =>
-                                fq2.questionId === questionId
+                                fq2._uid === uid
                                     ? { ...fq2, answer: value }
                                     : fq2
                             ),
@@ -395,22 +399,22 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         });
 
         if (parentWithFollowUp && value != null && value !== '') {
-            this.fetchFollowUps(parentWithFollowUp.questionId);
+            this.fetchFollowUps(parentWithFollowUp._uid);
         }
         if (journeyQuestion && value != null && value !== '') {
-            this.handleJourneyAnswer(journeyQuestion.questionId);
+            this.handleJourneyAnswer(journeyQuestion._uid);
         }
     }
 
     // ── Follow-up Fetching ──
 
-    async fetchFollowUps(parentQuestionId, saveFirst = true) {
-        const parent = this._findQuestion(parentQuestionId);
+    async fetchFollowUps(parentUid, saveFirst = true) {
+        const parent = this._findQuestion(parentUid);
         if (!parent) return;
 
         this._followUpLoadingMap = {
             ...this._followUpLoadingMap,
-            [parentQuestionId]: true,
+            [parentUid]: true,
         };
 
         try {
@@ -423,7 +427,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 });
             }
 
-            // Send triggering question as RI_RMQuestionWrapper to Apex
+            // Send triggering question as RI_RMQuestionWrapper to Apex (uses questionId for API)
             const triggeringQuestion = {
                 questionId: parent.questionId,
                 answer: parent.answer,
@@ -439,15 +443,18 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 triggeringQuestionsJson: JSON.stringify([triggeringQuestion]),
             });
 
+            // Assign UIDs to newly fetched follow-ups
+            this._assignUids(followUps || []);
+
             // Attach follow-ups — works at any nesting level
             this.questions = this._attachFollowUps(
                 this.questions,
-                parentQuestionId,
+                parentUid,
                 followUps || []
             );
             this._followUpLoadingMap = {
                 ...this._followUpLoadingMap,
-                [parentQuestionId]: false,
+                [parentUid]: false,
             };
 
             // Auto-load follow-ups of follow-ups that already have answers
@@ -457,21 +464,21 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                         fq.hasFollowUp && fq.answer != null && fq.answer !== ''
                 );
                 for (const pa of preAnswered) {
-                    await this.fetchFollowUps(pa.questionId, false);
+                    await this.fetchFollowUps(pa._uid, false);
                 }
             }
         } catch (e) {
             console.error('[QuestionStep] Follow-up fetch failed:', e);
             this._followUpLoadingMap = {
                 ...this._followUpLoadingMap,
-                [parentQuestionId]: false,
+                [parentUid]: false,
             };
         }
     }
 
-    _attachFollowUps(questions, parentId, followUps) {
+    _attachFollowUps(questions, parentUid, followUps) {
         return questions.map((q) => {
-            if (q.questionId === parentId) {
+            if (q._uid === parentUid) {
                 return { ...q, followUps: followUps };
             }
             if (q.followUps && q.followUps.length > 0) {
@@ -479,7 +486,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                     ...q,
                     followUps: this._attachFollowUps(
                         q.followUps,
-                        parentId,
+                        parentUid,
                         followUps
                     ),
                 };
@@ -735,33 +742,72 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     // ── Helpers ──
 
-    _findQuestion(questionId) {
-        return this._findInList(this.questions, questionId);
+    /**
+     * Assigns a unique _uid to each question (and nested follow-ups) for DOM identification.
+     * Multiple questions can share the same questionId (e.g., "relationship with driver" per driver),
+     * so _uid prevents one answer change from overwriting all instances.
+     */
+    _assignUids(questions) {
+        for (const q of questions) {
+            if (!q._uid) {
+                this._uidCounter++;
+                q._uid = 'q_' + this._uidCounter;
+            }
+            if (q.followUps?.length > 0) {
+                this._assignUids(q.followUps);
+            }
+        }
     }
 
-    _findInList(questions, questionId) {
+    _findQuestion(uid) {
+        return this._findInList(this.questions, uid);
+    }
+
+    _findInList(questions, uid) {
         for (const q of questions) {
-            if (q.questionId === questionId) return q;
+            if (q._uid === uid) return q;
             if (q.followUps?.length > 0) {
-                const found = this._findInList(q.followUps, questionId);
+                const found = this._findInList(q.followUps, uid);
                 if (found) return found;
             }
         }
         return null;
     }
 
-    _setQuestionProp(questionId, prop, value) {
+    /**
+     * Finds a question by its API-level questionId (not _uid).
+     * Used for journey chain navigation where parent/child relationships use questionId.
+     */
+    _findByQuestionId(questionId) {
+        return this._findByQIdInList(this.questions, questionId);
+    }
+
+    _findByQIdInList(questions, questionId) {
+        for (const q of questions) {
+            if (q.questionId === questionId) return q;
+            if (q.followUps?.length > 0) {
+                const found = this._findByQIdInList(
+                    q.followUps,
+                    questionId
+                );
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    _setQuestionProp(uid, prop, value) {
         this.questions = this._setQuestionPropRecursive(
             this.questions,
-            questionId,
+            uid,
             prop,
             value
         );
     }
 
-    _setQuestionPropRecursive(questions, questionId, prop, value) {
+    _setQuestionPropRecursive(questions, uid, prop, value) {
         return questions.map((q) => {
-            if (q.questionId === questionId) {
+            if (q._uid === uid) {
                 return { ...q, [prop]: value };
             }
             if (q.followUps && q.followUps.length > 0) {
@@ -769,7 +815,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                     ...q,
                     followUps: this._setQuestionPropRecursive(
                         q.followUps,
-                        questionId,
+                        uid,
                         prop,
                         value
                     ),

@@ -13,6 +13,19 @@ public with sharing class RI_RatingMasterController {
         }
     }
 
+    /**
+     * Returns the set of policy IDs (from the given list) that have in-progress Quote Request data.
+     * Used by the LWC to auto-select the last policy with progress on load/resume.
+     */
+    @AuraEnabled
+    public static List<String> getPoliciesWithQuoteRequests(List<String> policyIds) {
+        try {
+            return new List<String>(RI_RatingMasterSelector.queryPoliciesWithQuoteRequests(policyIds));
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     @AuraEnabled
     public static RI_RatingMasterDTO.QuotingSessionState getQuotingSession(String policyId) {
         try {

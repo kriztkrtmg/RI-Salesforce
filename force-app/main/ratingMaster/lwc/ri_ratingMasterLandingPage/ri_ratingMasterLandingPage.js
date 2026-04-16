@@ -2,6 +2,7 @@ import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
+import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterController.getPoliciesWithQuoteRequests';
 import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
 
 const DEV_POLICY_IDS = ['a0WOu000002wHH3MAM', 'a0WOu000002wHIfMAM'];
@@ -67,17 +68,45 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         try {
             const result = await getPolicyDetails({ policyIds: this._policyIds });
             console.log('[RatingMaster] Policies loaded:', result.length, result);
+
+            // Find the last policy with existing QR data to auto-select on resume
+            let startIndex = 0;
+            try {
+                const idsWithQR = await getPoliciesWithQuoteRequests({
+                    policyIds: this._policyIds,
+                });
+                const qrSet = new Set(idsWithQR || []);
+                // Walk backwards — pick the last policy that has QR data
+                for (let i = result.length - 1; i >= 0; i--) {
+                    if (qrSet.has(result[i].id)) {
+                        startIndex = i;
+                        break;
+                    }
+                }
+                console.log(
+                    '[RatingMaster] Policies with QR:',
+                    idsWithQR,
+                    '→ startIndex:',
+                    startIndex
+                );
+            } catch (e) {
+                console.warn(
+                    '[RatingMaster] QR check failed, defaulting to first policy:',
+                    e
+                );
+            }
+
             this.policies = result.map((p, index) => ({
                 ...p,
                 lob: p.lob || LOB_MAP[p.policyType] || p.policyType,
                 label: this.buildPolicyLabel(p),
                 progress: 0,
-                isSelected: index === 0,
-                isExpanded: index === 0,
+                isSelected: index === startIndex,
+                isExpanded: index === startIndex,
                 navItems: [{ ...DEFAULT_NAV_ITEM }]
             }));
-            this.selectedPolicyId = this.policies[0]?.id;
-            console.log('[RatingMaster] Selected policy:', this.selectedPolicyId);
+            this.selectedPolicyId = this.policies[startIndex]?.id;
+            console.log('[RatingMaster] Selected policy:', this.selectedPolicyId, '(index:', startIndex, ')');
             await this.checkExistingSession();
             if (this.currentView === 'carriers') {
                 this.loadCarrierData();
