@@ -25,6 +25,16 @@ public class RI_RMPayloadBuilderHelper {
 
         Double dwellingLimit = getDwellingLimit(questions);
 
+        // Clear driverVehicles before re-processing to prevent append duplication.
+        // The array-path traversal appends to existing arrays, so without clearing,
+        // each save cycle duplicates the driver-vehicle mappings.
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
+                finalPayload.remove('driverVehicles');
+                break;
+            }
+        }
+
         for (RI_RMQuestionWrapper currentQuestion : questions) {
             if (canProcessQuestion(currentQuestion)) {
                 processSimpleQuestion(currentQuestion, finalPayload, dwellingLimit);
