@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 04-28-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <!-- Proposal View — rendered when Create Proposal is clicked -->
     <template lwc:if={showProposalView}>
@@ -139,7 +146,8 @@
                                     <p>No policies available for this account.</p>
                                 </div>
                             </template>
-                            <div class="section-action">
+                            <div class="section-footer">
+                                <span class="selection-count">{quotingSelectionLabel}</span>
                                 <button
                                     class="action-btn"
                                     onclick={handleStartQuoting}
@@ -216,7 +224,8 @@
                                     <p>No policies available for this account.</p>
                                 </div>
                             </template>
-                            <div class="section-action">
+                            <div class="section-footer">
+                                <span class="selection-count">{proposalSelectionLabel}</span>
                                 <button
                                     class="action-btn"
                                     onclick={handleCreateProposal}

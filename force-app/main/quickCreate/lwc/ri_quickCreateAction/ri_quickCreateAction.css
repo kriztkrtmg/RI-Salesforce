@@ -497,7 +497,7 @@
 }
 
 /* ============================================================
-   Section Action Button
+   Section Footer (opportunities selected + action button)
    ============================================================ */
 
 .section-action {
@@ -505,6 +505,22 @@
     justify-content: flex-end;
 }
 
+.section-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e6e9f0;
+}
+
+.selection-count {
+    font-size: 0.875rem;
+    color: #5a5f70;
+    line-height: 1.25rem;
+}
+
+/* ⚡ Brand button (Figma) — dark pill with arrow */
 .action-btn {
     display: inline-flex;
     align-items: center;
@@ -517,10 +533,15 @@
     color: #ffffff;
     background-color: #232a40;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #ffffff;
     cursor: pointer;
     transition: background-color 0.15s ease;
-    min-width: 10rem;
     white-space: nowrap;
 }
 
