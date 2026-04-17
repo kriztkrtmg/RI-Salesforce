@@ -12,6 +12,11 @@ public with sharing class RI_AthenaRecommendationController {
      */
     private static final String EMPTY_RECOMMENDATIONS_JSON = '{"data":{"recommendations":[],"current_products":[]}}';
 
+    private static final Map<String, String> SOURCE_TO_WORKFLOW = new Map<String, String>{
+        'newBusiness' => 'sfdc-quick-create',
+        'policy' => 'sfdc-policy-page'
+    };
+
     /**
      * @description Returns Athena recommendation response JSON for the given account
      *              and optional policy context.
@@ -45,7 +50,11 @@ public with sharing class RI_AthenaRecommendationController {
             String payload = RI_AthenaRecommendationRequestBuilder.build(accountId, policyId, source);
 
             // Call Athena API via service layer
-            String response = RI_AthenaRecommendationService.getRecommendations(payload);
+            String workflowSource = SOURCE_TO_WORKFLOW.get(source);
+            if (String.isBlank(workflowSource)) {
+                workflowSource = SOURCE_TO_WORKFLOW.get('policy');
+            }
+            String response = RI_AthenaRecommendationService.getRecommendations(payload, workflowSource);
 
             return response;
         } catch (AuraHandledException e) {
