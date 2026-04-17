@@ -71,17 +71,24 @@ export default class RiTrends extends LightningElement {
         const lostCustomers = [];
         const totalPolicies = [];
         const totalPremium = [];
+        const newBusinessPolicies = [];
+        const newBusinessPremium = [];
+
+        // New Business Premium data only reliable from April 2026 onward
+        const NEW_BUSINESS_PREMIUM_START = new Date('2026-04-01');
 
         monthMap.forEach(record => {
             const d = new Date(record.Snapshot_Date__c);
             labels.push(`${monthAbbr[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`);
             totalCustomers.push(record.Total_Customers__c ?? 0);
-            lostCustomers.push(record.Lost_Customers_Count__c ?? 0);
+            lostCustomers.push(record.Daily_Lost_Customers__c ?? 0);
             totalPolicies.push(record.Total_Active_Policies__c ?? 0);
             totalPremium.push(record.Total_Annualized_Premium__c ?? 0);
+            newBusinessPolicies.push(record.Daily_New_Policies__c ?? 0);
+            newBusinessPremium.push(d >= NEW_BUSINESS_PREMIUM_START ? (record.New_Business_Premium__c ?? 0) : null);
         });
 
-        this.trendDataSet = { labels, totalCustomers, lostCustomers, totalPolicies, totalPremium };
+        this.trendDataSet = { labels, totalCustomers, lostCustomers, totalPolicies, totalPremium, newBusinessPolicies, newBusinessPremium };
     }
     
     get hasTrendsData() {
@@ -169,26 +176,38 @@ export default class RiTrends extends LightningElement {
         const filteredLostCustomers = validIndices.map(i => this.trendDataSet.lostCustomers?.[i] ?? 0);
         const filteredTotalPolicies = validIndices.map(i => this.trendDataSet.totalPolicies?.[i] ?? 0);
         const filteredTotalPremium = validIndices.map(i => this.trendDataSet.totalPremium?.[i] ?? 0);
-        
+        const filteredNewBusinessPolicies = validIndices.map(i => this.trendDataSet.newBusinessPolicies?.[i] ?? 0);
+        const filteredNewBusinessPremium = validIndices.map(i => this.trendDataSet.newBusinessPremium?.[i] ?? null);
+
         // Create a temporary trendsData object with filtered data
         const filteredTrendsData = {
             labels: validLabels,
             totalCustomers: filteredTotalCustomers,
             lostCustomers: filteredLostCustomers,
             totalPolicies: filteredTotalPolicies,
-            totalPremium: filteredTotalPremium
+            totalPremium: filteredTotalPremium,
+            newBusinessPolicies: filteredNewBusinessPolicies,
+            newBusinessPremium: filteredNewBusinessPremium
         };
-        
+
         try {
             // Temporarily replace trendDataSet for rendering
             const originalData = this.trendDataSet;
             this.trendDataSet = filteredTrendsData;
-            
+
             this.renderTrendChart('totalCustomersChart', 'Total Customers', filteredTrendsData.totalCustomers, false);
             this.renderTrendChart('lostCustomersChart', 'Lost Customers', filteredTrendsData.lostCustomers, false);
+            this.renderTrendChart('newBusinessPoliciesChart', 'Total New Business Policies', filteredTrendsData.newBusinessPolicies, false);
+
+            // New Business Premium — slice to only months where data is reliable (>= April 2026)
+            const nbpStartIdx = filteredTrendsData.newBusinessPremium.findIndex(v => v != null);
+            const nbpData = nbpStartIdx >= 0 ? filteredTrendsData.newBusinessPremium.slice(nbpStartIdx) : [];
+            const nbpLabels = nbpStartIdx >= 0 ? validLabels.slice(nbpStartIdx) : [];
+            this.renderTrendChart('newBusinessPremiumChart', 'Total New Business Premium', nbpData, true, nbpLabels);
+
             this.renderTrendChart('totalPoliciesChart', 'Total Policies In Force', filteredTrendsData.totalPolicies, false);
             this.renderTrendChart('totalPremiumChart', 'Total Annualized Premium', filteredTrendsData.totalPremium, true);
-            
+
             // Restore original data
             this.trendDataSet = originalData;
         } catch (error) {
@@ -196,18 +215,18 @@ export default class RiTrends extends LightningElement {
         }
     }
     
-    renderTrendChart(chartId, title, data, isCurrency) {
+    renderTrendChart(chartId, title, data, isCurrency, customLabels) {
         const chartContainer = this.template.querySelector(`[data-id="${chartId}"]`);
         if (!chartContainer) {
             console.warn(`ri_Trends: Chart container not found for ${chartId}`);
             return;
         }
-        
+
         if (!data || !Array.isArray(data) || data.length === 0) {
             console.warn(`ri_Trends: No data provided for ${chartId}`);
             return;
         }
-        
+
         if (this.chartInstances[chartId]) {
             try {
                 this.chartInstances[chartId].destroy();
@@ -215,31 +234,42 @@ export default class RiTrends extends LightningElement {
                 console.error(`Error destroying ${chartId}:`, e);
             }
         }
-        
+
         if (!window.Chart) return;
-        
+
         let canvas = chartContainer.querySelector('canvas');
         if (!canvas) {
             canvas = document.createElement('canvas');
             chartContainer.appendChild(canvas);
         }
-        
+
         const ctx = canvas.getContext('2d');
-        
+
+        // Per-chart color palette (Renegade theme)
+        const chartColors = {
+            totalCustomersChart:        { border: '#232A40', fill: '#D7F2FC' },
+            lostCustomersChart:         { border: '#F26B43', fill: '#FDD4E4' },
+            newBusinessPoliciesChart:   { border: '#232A40', fill: '#B1E7FC' },
+            newBusinessPremiumChart:    { border: '#B19164', fill: '#FCF5EB' },
+            totalPoliciesChart:         { border: '#232A40', fill: '#D7F2FC' },
+            totalPremiumChart:          { border: '#B19164', fill: '#FCF5EB' }
+        };
+        const colors = chartColors[chartId] || { border: '#232A40', fill: '#D7F2FC' };
+
         this.chartInstances[chartId] = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: this.trendDataSet.labels || [],
+                labels: customLabels || this.trendDataSet.labels || [],
                 datasets: [{
                     label: title,
                     data: data || [],
-                    borderColor: '#7B68EE',
-                    backgroundColor: 'rgba(123, 104, 238, 0.1)',
+                    borderColor: colors.border,
+                    backgroundColor: colors.fill + 'B3',
                     tension: 0.4,
                     fill: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
-                    pointBackgroundColor: '#7B68EE',
+                    pointBackgroundColor: colors.border,
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2
                 }]
@@ -247,14 +277,12 @@ export default class RiTrends extends LightningElement {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { top: 20, right: 20 }
+                },
                 plugins: {
                     title: {
-                        display: true,
-                        text: title,
-                        font: {
-                            size: 16,
-                            weight: 'bold'
-                        }
+                        display: false
                     },
                     legend: {
                         display: false
@@ -294,26 +322,35 @@ export default class RiTrends extends LightningElement {
                     const ctx = chart.ctx;
                     ctx.save();
                     const meta = chart.getDatasetMeta(0);
-                    const data = chart.data.datasets[0].data;
-                    
+                    const dataArr = chart.data.datasets[0].data;
+                    const totalPoints = dataArr.length;
+
                     meta.data.forEach((point, index) => {
-                        const value = data[index];
+                        const value = dataArr[index];
                         if (value == null) return;
-                        
+
                         const x = point.x;
                         const y = point.y;
-                        
+
                         let labelText;
                         if (isCurrency) {
                             labelText = this.formatCurrencyAbbreviated(value);
                         } else {
                             labelText = this.formatNumberAbbreviated(value);
                         }
-                        
+
                         ctx.fillStyle = '#000';
                         ctx.font = 'bold 11px Arial';
-                        ctx.textAlign = 'center';
                         ctx.textBaseline = 'bottom';
+
+                        if (index === 0) {
+                            ctx.textAlign = 'left';
+                        } else if (index === totalPoints - 1) {
+                            ctx.textAlign = 'right';
+                        } else {
+                            ctx.textAlign = 'center';
+                        }
+
                         ctx.fillText(labelText, x, y - 8);
                     });
                     ctx.restore();
@@ -334,28 +371,32 @@ export default class RiTrends extends LightningElement {
 
     formatCurrencyAbbreviated(value) {
         if (!value || value === 0) return '$0';
-        
+
         const absValue = Math.abs(value);
         const sign = value < 0 ? '-' : '';
-        
+
         if (absValue >= 1000000) {
-            return sign + '$' + (absValue / 1000000).toFixed(1) + 'M';
+            const num = absValue / 1000000;
+            return sign + '$' + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'M';
         } else if (absValue >= 1000) {
-            return sign + '$' + (absValue / 1000).toFixed(1) + 'k';
+            const num = absValue / 1000;
+            return sign + '$' + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'k';
         }
         return sign + '$' + absValue.toFixed(0);
     }
-    
+
     formatNumberAbbreviated(value) {
         if (!value || value === 0) return '0';
-        
+
         const absValue = Math.abs(value);
         const sign = value < 0 ? '-' : '';
-        
+
         if (absValue >= 1000000) {
-            return sign + (absValue / 1000000).toFixed(1) + 'M';
+            const num = absValue / 1000000;
+            return sign + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'M';
         } else if (absValue >= 1000) {
-            return sign + (absValue / 1000).toFixed(1) + 'k';
+            const num = absValue / 1000;
+            return sign + (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + 'k';
         }
         return sign + absValue.toFixed(0);
     }

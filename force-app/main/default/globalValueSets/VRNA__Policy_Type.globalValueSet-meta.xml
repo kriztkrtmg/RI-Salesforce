@@ -750,6 +750,16 @@
         <default>false</default>
         <label>Yacht</label>
     </customValue>
+    <customValue>
+        <fullName>Contingent Cargo</fullName>
+        <default>false</default>
+        <label>Contingent Cargo</label>
+    </customValue>
+    <customValue>
+        <fullName>Contingent Liability</fullName>
+        <default>false</default>
+        <label>Contingent Liability</label>
+    </customValue>
     <masterLabel>Policy Type</masterLabel>
     <sorted>false</sorted>
 </GlobalValueSet>

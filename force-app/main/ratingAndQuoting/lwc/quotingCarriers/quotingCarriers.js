@@ -15,7 +15,6 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c',
     'VRNA__Policy__c.VRNA__Policy_Type__c',
     'VRNA__Policy__c.VRNA__Department__c',
-    'VRNA__Policy__c.Creation_Source__c',
     'VRNA__Policy__c.VRNA__Effective_Date__c',
     'VRNA__Policy__c.VRNA__Account__c'
 ]
@@ -46,7 +45,6 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     policyType; // VRNA__Policy_Type__c
     policyDepartment; // VRNA__Department__c
     lineOfBusiness; // Mapped value of policyType - HOME/AUTO/FLOOD
-    policyCreationSource; // Creation_Source__c
     policyEffectiveDate; // VRNA__Effective_Date__c
     _quoteRequestId; // local variable to store created Quote_Request__c object recordId
     accountId; // Stores lookup account record id of policyId
@@ -58,7 +56,6 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             this.quotingState = data.fields.VRNA__Policy_Issuing_State_picklist__c.value;
             this.policyType = data.fields.VRNA__Policy_Type__c.value;
             this.policyDepartment = data.fields.VRNA__Department__c.value;
-            this.policyCreationSource = data.fields.Creation_Source__c.value;
             this.policyEffectiveDate = data.fields.VRNA__Effective_Date__c.value;
             this.accountId = data.fields.VRNA__Account__c.value;
             this.getLineOfBusiness();
@@ -322,8 +319,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             policyType: this.policyType,
             quickQuote: this.quickQuote,
             quotingState: this.quotingState,
-            source: this.policyCreationSource,
-            status: 'Beginning Quoting' 
+            status: 'Beginning Quoting'
         }
 
         if(this.quoteRequestId){
@@ -336,6 +332,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                 this.showHeaderInfo = false;
                 this.isLoading = false;
             });
+            return;
         }
 
         // Sends quoteRequestDto to apex to create Quote_Request__c object

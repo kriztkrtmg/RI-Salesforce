@@ -2787,6 +2787,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Contingent Cargo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contingent Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Contractor&apos;s Equipment Floater</fullName>
             <default>false</default>
         </values>
