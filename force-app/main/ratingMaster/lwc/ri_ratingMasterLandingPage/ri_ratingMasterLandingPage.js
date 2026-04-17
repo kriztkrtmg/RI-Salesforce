@@ -319,10 +319,16 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get displayQuotingCarriers() {
-        return this.quotingCarriers.map(c => ({
+        const sorted = [...this.quotingCarriers].sort(
+            (a, b) => (b.popularity || 0) - (a.popularity || 0)
+        );
+        const topPopularity = sorted.length > 0 ? (sorted[0].popularity || 0) : 0;
+        return sorted.map((c, i) => ({
             ...c,
             hasLogo: !!c.logoUrl,
-            popularityStyle: `width: ${c.popularity || 0}%`,
+            popularityPillClass:
+                'popularity-pill' +
+                (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
             popularityLabel: (c.popularity || 0) + '%',
             credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
             credentialAction: c.hasCredential ? 'manage' : 'setLogin'
@@ -340,10 +346,16 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get displayExploreCarriers() {
-        return this.exploreCarriers.map(c => ({
+        const sorted = [...this.exploreCarriers].sort(
+            (a, b) => (b.popularity || 0) - (a.popularity || 0)
+        );
+        const topPopularity = sorted.length > 0 ? (sorted[0].popularity || 0) : 0;
+        return sorted.map((c, i) => ({
             ...c,
             hasLogo: !!c.logoUrl,
-            popularityStyle: `width: ${c.popularity || 0}%`,
+            popularityPillClass:
+                'popularity-pill' +
+                (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
             popularityLabel: (c.popularity || 0) + '%'
         }));
     }

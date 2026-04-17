@@ -621,11 +621,13 @@
  * Explore table:             carrier(25%) | popularity(20%) | appointment(15%) | commission(15%) | portal(25%)
  */
 
-.col-check {
+.data-table th.col-check,
+.data-table td.col-check {
     width: 5%;
     text-align: center;
-    padding-left: 8px;
-    padding-right: 4px;
+    padding-left: 0;
+    padding-right: 0;
+    vertical-align: middle;
 }
 
 .col-carrier {
@@ -681,34 +683,33 @@
 /* Popularity Pill */
 
 .popularity-pill {
-    position: relative;
-    width: 100%;
-    height: 32px;
-    background: var(--color-gray-200);
-    border-radius: var(--radius-full);
-    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 16px;
+    width: 120px;
+    height: 20px;
+    background: #E6E9F0;
+    border-radius: 28px;
+    box-sizing: border-box;
 }
 
-.popularity-fill {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    background: var(--color-green-light);
-    border-radius: var(--radius-full);
-    transition: width 0.3s ease;
+.popularity-pill-top {
+    background: #D4FAD4;
 }
 
 .popularity-label {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-gray-700);
-    z-index: 1;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 16px;
+    color: #191919;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.popularity-pill-top .popularity-label {
+    color: #0A5E0E;
 }
 
 /* Appointment */
@@ -747,8 +748,8 @@
     justify-content: center;
     position: relative;
     cursor: pointer;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
 }
 
 .checkbox-label input {
@@ -761,16 +762,17 @@
 .checkbox-custom {
     width: 20px;
     height: 20px;
-    border: 2px solid var(--color-gray-300);
+    border: 1.5px solid var(--color-gray-300);
     border-radius: 5px;
     transition: all 0.15s;
     position: relative;
     background: var(--color-white);
+    box-sizing: border-box;
 }
 
 .checkbox-label input:checked ~ .checkbox-custom {
-    background: var(--color-blue);
-    border-color: var(--color-blue);
+    background: #232A40;
+    border-color: #232A40;
 }
 
 .checkbox-label input:checked ~ .checkbox-custom::after {
@@ -790,8 +792,8 @@
 }
 
 .checkbox-label input:checked ~ .header-check {
-    background: var(--color-gray-700);
-    border-color: var(--color-gray-700);
+    background: #232A40;
+    border-color: #232A40;
 }
 
 /* ── Explore Markets Section ── */
@@ -896,6 +898,33 @@
 .btn-outline-table:hover {
     border-color: var(--color-gray-500);
     background: var(--color-gray-50);
+}
+
+.col-credentials .btn-outline-table,
+.col-portal .btn-outline-table {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: 128px;
+    height: 32px;
+    padding: 1px 16px;
+    background: #FFFFFF;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #232A40;
+    text-align: center;
+}
+
+.col-credentials .btn-outline-table:hover,
+.col-portal .btn-outline-table:hover {
+    background: var(--color-gray-50);
+    border-color: #232A40;
 }
 
 /* ── Column 3: Right Panel ── */
