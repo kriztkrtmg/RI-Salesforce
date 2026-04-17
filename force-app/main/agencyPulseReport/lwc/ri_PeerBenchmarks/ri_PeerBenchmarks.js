@@ -47,7 +47,7 @@ export default class RiPeerBenchmarks extends LightningElement {
      * Calculate personal/commercial split based on premium percentages
      */
     calculatePersonalCommercialSplit(value) {
-        const totalPremium = value.Total_Premium__c || 0;
+        const totalPremium = value.Total_Annualized_Premium__c || 0;
         const personalPremium = value.Personal_Premium__c || 0;
         const commercialPremium = value.Commercial_Premium__c || 0;
 

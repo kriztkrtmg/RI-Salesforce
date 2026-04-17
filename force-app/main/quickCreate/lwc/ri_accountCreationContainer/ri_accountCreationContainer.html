@@ -2,37 +2,198 @@
     <div class="container">
         <!-- Header -->
         <header class="header">
-            <h1 class="header-title">Account Information</h1>
+            <h1 class="header-title">Add New Account</h1>
         </header>
 
-        <!-- Custom Tab Navigation -->
-        <div class="tab-container">
-            <button
-                class={personalTabClass}
-                data-tab="personal"
-                onclick={handleTabClick}
-                aria-selected={isPersonalTab}
-                role="tab"
-            >
-                Personal
-            </button>
-            <button
-                class={commercialTabClass}
-                data-tab="commercial"
-                onclick={handleTabClick}
-                aria-selected={isCommercialTab}
-                role="tab"
-            >
-                Commercial
-            </button>
-            <div class="tab-spacer"></div>
+        <!-- Segmented Tab Switcher -->
+        <div class="tab-switcher">
+            <div class="tab-switcher-track">
+                <button
+                    class={personalTabClass}
+                    data-tab="personal"
+                    onclick={handleTabClick}
+                    aria-selected={isPersonalTab}
+                    role="tab"
+                >
+                    Personal
+                </button>
+                <button
+                    class={commercialTabClass}
+                    data-tab="commercial"
+                    onclick={handleTabClick}
+                    aria-selected={isCommercialTab}
+                    role="tab"
+                >
+                    Commercial
+                </button>
+            </div>
         </div>
+
+        <!-- Document Upload Section (shared across tabs) -->
+        <section class="document-upload-section">
+            <p class="prefill-text">Pre-fill your application with existing policy documents</p>
+
+            <template lwc:if={parsingError}>
+                <div class="submit-banner submit-banner-error" role="alert">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        size="x-small"
+                        variant="error"
+                        alternative-text="Error"
+                    ></lightning-icon>
+                    <span class="submit-banner-text">{parsingError}</span>
+                </div>
+            </template>
+
+            <!-- Upload state: Rest (default) -->
+            <template lwc:if={isUploadRest}>
+                <div
+                    class={dropzoneClass}
+                    ondragover={handleDragOver}
+                    ondragleave={handleDragLeave}
+                    ondrop={handleFileDrop}
+                >
+                    <div class="upload-content">
+                        <h3 class="upload-heading">
+                            Drag & drop your file here (dec-page, binders, etc.)
+                        </h3>
+                        <p class="upload-subtext">PDF, JPEG, JPG formats, up to 50MB</p>
+                    </div>
+                    <button class="browse-button" onclick={handleBrowseClick}>Browse Files</button>
+                    <input
+                        type="file"
+                        class="file-input"
+                        accept=".pdf,.jpeg,.jpg"
+                        onchange={handleFileUpload}
+                        aria-hidden="true"
+                    />
+                </div>
+            </template>
+
+            <!-- Upload state: Uploading -->
+            <template lwc:if={isUploadUploading}>
+                <div class="upload-dropzone">
+                    <div class="upload-status-content">
+                        <div class="upload-spinner"></div>
+                        <p class="upload-status-text">Uploading document...</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Upload state: Parsing (progress) -->
+            <template lwc:if={isUploadParsing}>
+                <div class="upload-dropzone">
+                    <div class="parsing-progress-bar">
+                        <div class="parsing-progress-fill" style={parsingProgressStyle}></div>
+                    </div>
+                    <div class="upload-status-content">
+                        <p class="parsing-percentage">{parsingProgressText}</p>
+                        <p class="parsing-status-label">{parsingStatusMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Upload state: Completing (animating to 100%) -->
+            <template lwc:if={isUploadCompleting}>
+                <div class="upload-dropzone">
+                    <div class="parsing-progress-bar">
+                        <div class="parsing-progress-fill" style={parsingProgressStyle}></div>
+                    </div>
+                    <div class="upload-status-content">
+                        <p class="parsing-percentage">{parsingProgressText}</p>
+                        <p class="parsing-status-label">Finalizing results...</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Upload state: Completed (checkmark shown briefly) -->
+            <template lwc:if={isUploadCompleted}>
+                <div class="upload-dropzone">
+                    <div class="upload-status-content">
+                        <div class="parsing-complete-icon">
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <circle cx="12" cy="12" r="11" stroke="#0b827c" stroke-width="2" />
+                                <path
+                                    d="M7 12.5L10.5 16L17 9"
+                                    stroke="#0b827c"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </div>
+                        <p class="parsing-success-title">Parsing complete</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Upload state: Parsed (success, waiting for user to click Pre-Fill) -->
+            <template lwc:if={isUploadParsed}>
+                <div class="upload-dropzone">
+                    <div class="upload-status-content">
+                        <p class="parsing-success-title">Document parsing successful!</p>
+                        <p class="parsing-success-subtitle">
+                            Some fields will be pre-filled as you proceed. Pre-filled fields are
+                            highlighted in yellow.
+                        </p>
+                    </div>
+                    <button class="btn-prefill" onclick={handlePreFillClick} type="button">
+                        Pre-Fill Details
+                    </button>
+                </div>
+            </template>
+
+            <!-- Upload state: Failed -->
+            <template lwc:if={isUploadFailed}>
+                <div class="upload-dropzone">
+                    <div class="upload-status-content">
+                        <p class="parsing-failed-title">Document parsing failed!</p>
+                        <p class="parsing-failed-subtitle">{parsingError}</p>
+                    </div>
+                    <button class="browse-button" onclick={handleBrowseClick}>Re-Try</button>
+                    <input
+                        type="file"
+                        class="file-input"
+                        accept=".pdf,.jpeg,.jpg"
+                        onchange={handleFileUpload}
+                        aria-hidden="true"
+                    />
+                </div>
+            </template>
+
+            <!-- Upload state: Prefilled (after clicking Pre-Fill Details) -->
+            <template lwc:if={isUploadPrefilled}>
+                <div class="upload-dropzone">
+                    <div class="upload-success-content">
+                        <p class="upload-success-text">Information pre-filled from the document!</p>
+                        <p class="upload-filename">{parsedFileName}</p>
+                    </div>
+                    <button class="browse-button" onclick={handleBrowseClick}>
+                        Re-Upload Document
+                    </button>
+                    <input
+                        type="file"
+                        class="file-input"
+                        accept=".pdf,.jpeg,.jpg"
+                        onchange={handleFileUpload}
+                        aria-hidden="true"
+                    />
+                </div>
+            </template>
+        </section>
 
         <!-- Tab Content -->
         <div class="tab-content" role="tabpanel">
             <template lwc:if={isPersonalTab}>
                 <c-ri_personal-account-form
                     initial-data={personalFormData}
+                    document-prefill-data={personalPrefillData}
                     onaccountcreated={handleAccountCreated}
                     onformcancelled={handleFormCancelled}
                 ></c-ri_personal-account-form>
@@ -41,6 +202,7 @@
             <template lwc:if={isCommercialTab}>
                 <c-ri_commercial-account-form
                     initial-data={commercialFormData}
+                    document-prefill-data={commercialPrefillData}
                     onaccountcreated={handleAccountCreated}
                     onformcancelled={handleFormCancelled}
                 ></c-ri_commercial-account-form>

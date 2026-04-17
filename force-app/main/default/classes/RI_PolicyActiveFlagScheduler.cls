@@ -33,7 +33,10 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
 
         Date today = System.today();
         String query =
-            'SELECT Id, VRNA__Status__c, Active_Policy__c, CCV_Policy__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c ' +
+            'SELECT Id, VRNA__Status__c, Active_Policy__c, CCV_Policy__c, ' +
+            'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Package_Type__c, ' +
+            'VRNA__Account_Manager__r.Is_Test_User__c, Customer_Service_Representative__r.Is_Test_User__c, ' +
+            'VRNA__Primary_Producer__r.Is_Test_User__c, CreatedBy.Is_Test_User__c ' +
             'FROM VRNA__Policy__c ' +
             'WHERE ' +
             '(' +
@@ -41,12 +44,22 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
             '   AND VRNA__Expiration_Date__c >= :today ' +
             '   AND CCV_Policy__c = false ' +
             '   AND VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\', \'Non-Renewed\') ' +
+            '   AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+            '   AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+            '   AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+            '   AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+            '   AND CreatedBy.Is_Test_User__c = false ' +
             '   AND Active_Policy__c = false)' +
             ' OR ' +
             '  (Active_Policy__c = true AND (' +
             '    ((VRNA__Effective_Date__c < :today AND VRNA__Expiration_Date__c < :today) ' +
             '     OR CCV_Policy__c = true ' +
-            '     OR (NOT (VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\', \'Non-Renewed\'))))' +
+            '     OR (NOT (VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\', \'Non-Renewed\')))' +
+            '     OR (NOT (VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\')))' +
+            '     OR VRNA__Account_Manager__r.Is_Test_User__c = true ' +
+            '     OR Customer_Service_Representative__r.Is_Test_User__c = true ' +
+            '     OR VRNA__Primary_Producer__r.Is_Test_User__c = true ' +
+            '     OR CreatedBy.Is_Test_User__c = true)' +
             '  ))' +
             ')';
         return Database.getQueryLocator(query);
@@ -110,7 +123,9 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
         return policy.Active_Policy__c == true &&
             (isPolicyExpired(policy, today) ||
             policy.CCV_Policy__c == true ||
-            !VALID_STATUSES.contains(policy.VRNA__Status__c));
+            !VALID_STATUSES.contains(policy.VRNA__Status__c) ||
+            !isValidPackageType(policy) ||
+            isTestUserPolicy(policy));
     }
 
     /**
@@ -124,7 +139,9 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
         return policy.Active_Policy__c == false &&
             policy.CCV_Policy__c == false &&
             isPolicyEffective(policy, today) &&
-            VALID_STATUSES.contains(policy.VRNA__Status__c);
+            VALID_STATUSES.contains(policy.VRNA__Status__c) &&
+            isValidPackageType(policy) &&
+            !isTestUserPolicy(policy);
     }
 
     /**
@@ -136,6 +153,31 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
      */
     private Boolean isPolicyEffective(VRNA__Policy__c policy, Date today) {
         return policy.VRNA__Effective_Date__c <= today && policy.VRNA__Expiration_Date__c >= today;
+    }
+
+    /**
+     * @description Checks if the policy has a valid package type (Monoline or Package Parent).
+     *
+     * @param policy The policy record to evaluate
+     * @return Boolean True if the policy has a valid package type
+     */
+    private static final Set<String> VALID_PACKAGE_TYPES = new Set<String>{ 'Monoline', 'Package Parent' };
+
+    private Boolean isValidPackageType(VRNA__Policy__c policy) {
+        return VALID_PACKAGE_TYPES.contains(policy.VRNA__Package_Type__c);
+    }
+
+    /**
+     * @description Checks if any user associated with the policy is a test user.
+     *
+     * @param policy The policy record to evaluate
+     * @return Boolean True if any associated user is a test user
+     */
+    private Boolean isTestUserPolicy(VRNA__Policy__c policy) {
+        return (policy.VRNA__Account_Manager__r?.Is_Test_User__c == true) ||
+            (policy.Customer_Service_Representative__r?.Is_Test_User__c == true) ||
+            (policy.VRNA__Primary_Producer__r?.Is_Test_User__c == true) ||
+            (policy.CreatedBy?.Is_Test_User__c == true);
     }
 
     /**

@@ -1,7 +1,7 @@
 <template>
     <div id="trends" class="section-container">
         <div class="section-header">
-            <h2 class="section-title">Trends</h2>
+            <h2 class="section-title">Trends <span class="badge badge-snap">SNAPSHOT</span></h2>
         </div>
         <template if:true={hasTrendsData}>
             <div class="charts-grid">
@@ -25,6 +25,26 @@
                     </div>
                 </div>
 
+                <!-- Total New Business Policies Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Total New Business Policies</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="newBusinessPoliciesChart" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- Total New Business Premium Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Total New Business Premium</h3>
+                    </div>
+                    <div class="card-body">
+                        <div data-id="newBusinessPremiumChart" class="chart-container"></div>
+                    </div>
+                </div>
+
                 <!-- Total Policies Chart -->
                 <div class="chart-card">
                     <div class="card-header">
@@ -38,7 +58,7 @@
                 <!-- Total Premium Chart -->
                 <div class="chart-card">
                     <div class="card-header">
-                        <h3 class="card-title">Total Annualized Premium</h3>
+                        <h3 class="card-title">Total Annualized Premium Inforce</h3>
                     </div>
                     <div class="card-body">
                         <div data-id="totalPremiumChart" class="chart-container"></div>

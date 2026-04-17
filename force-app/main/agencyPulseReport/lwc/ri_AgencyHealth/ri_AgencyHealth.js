@@ -1,8 +1,10 @@
 import { LightningElement, api, track } from 'lwc';
 
+// Renegade palette — ordered for max contrast in the top pie slices:
+// Dark Blue, Pink, Gold, Light Blue, Coral, Green Light, Pale Blue, Coral Light, Muted, Cream
 const CHART_COLORS = [
-    '#7B68EE', '#FF6B6B', '#6EC6C4', '#FFB74D', '#81C784',
-    '#AED6F1', '#F0B27A', '#BB8FCE', '#76D7C4', '#F9E79F'
+    '#232A40', '#FFC2DA', '#B19164', '#B1E7FC', '#F26B43',
+    '#C8E6C9', '#D7F2FC', '#FDD4E4', '#E0DDD6', '#FCF5EB'
 ];
 
 export default class RiAgencyHealth extends LightningElement {
@@ -41,7 +43,7 @@ export default class RiAgencyHealth extends LightningElement {
                 totalCustomers,
                 totalCustomersFormatted: this.formatNumber(totalCustomers),
                 totalActivePremium: value.totalActivePremium ?? 0,
-                totalActivePremiumFormatted: this.formatCurrency(value.totalActivePremium ?? 0),
+                totalActivePremiumFormatted: this.formatAbbreviatedCurrency(value.totalActivePremium ?? 0),
                 avgPolicyDensity,
                 avgPolicyDensityFormatted: avgPolicyDensity.toFixed(2),
                 totalActiveBranches: value.totalActiveBranches ?? 0,
@@ -219,7 +221,7 @@ export default class RiAgencyHealth extends LightningElement {
                         const pct = total > 0 ? ((val / total) * 100) : 0;
                         if (pct < 4) return;
                         const pos = el.tooltipPosition();
-                        ctx.fillStyle = '#fff';
+                        ctx.fillStyle = '#FFFFFF';
                         ctx.font = 'bold 11px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
@@ -245,8 +247,22 @@ export default class RiAgencyHealth extends LightningElement {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { left: 10, right: 10, top: 5, bottom: 5 }
+                },
                 plugins: {
-                    legend: { position: 'right' },
+                    legend: {
+                        position: 'right',
+                        align: 'center',
+                        labels: {
+                            boxWidth: 10,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 8,
+                            font: { size: 11 },
+                            color: '#232A40'
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: (context) => {
@@ -271,6 +287,11 @@ export default class RiAgencyHealth extends LightningElement {
         const labels = sorted.map(d => d.carrier || 'Unknown');
         const data = sorted.map(d => d.premium || 0);
 
+        // Set dynamic height based on number of carriers (40px per bar)
+        const container = canvas.parentElement;
+        const dynamicHeight = Math.max(350, labels.length * 40);
+        container.style.minHeight = dynamicHeight + 'px';
+
         const carrierBarLabelPlugin = {
             id: 'carrierBarLabels',
             afterDatasetsDraw(chart) {
@@ -286,11 +307,12 @@ export default class RiAgencyHealth extends LightningElement {
                         else if (v >= 1000) label = '$' + (v / 1000).toFixed(1) + 'K';
                         else label = '$' + v.toFixed(0);
                         ctx.save();
-                        ctx.font = 'bold 10px sans-serif';
-                        ctx.fillStyle = '#000000';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'top';
-                        ctx.fillText(label, bar.x, bar.y + 6);
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textBaseline = 'middle';
+                        // Always place label just outside the end of the bar, dark text on light background
+                        ctx.fillStyle = '#232A40';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(label, bar.x + 6, bar.y);
                         ctx.restore();
                     });
                 });
@@ -304,21 +326,25 @@ export default class RiAgencyHealth extends LightningElement {
                 datasets: [{
                     label: 'Annualized Premium',
                     data,
-                    backgroundColor: '#7B68EE',
-                    borderColor: '#5a4fcf',
+                    backgroundColor: '#B1E7FC',
+                    borderColor: '#232A40',
                     borderWidth: 1
                 }]
             },
             plugins: [carrierBarLabelPlugin],
             options: {
+                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { right: 60 }
+                },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
                             label: (context) => {
-                                const v = context.parsed.y;
+                                const v = context.parsed.x;
                                 if (v >= 1000000) return `Premium: $${(v / 1000000).toFixed(2)}M`;
                                 if (v >= 1000) return `Premium: $${(v / 1000).toFixed(1)}K`;
                                 return `Premium: $${v.toFixed(0)}`;
@@ -327,21 +353,27 @@ export default class RiAgencyHealth extends LightningElement {
                     }
                 },
                 scales: {
-                    x: {
+                    y: {
                         ticks: {
-                            maxRotation: 45,
-                            minRotation: 45,
-                            font: { size: 11 }
+                            font: { size: 11 },
+                            color: '#000000',
+                            crossAlign: 'far'
                         },
                         grid: { display: false }
                     },
-                    y: {
+                    x: {
                         beginAtZero: true,
                         grid: { display: false },
                         ticks: {
                             callback: (v) => {
-                                if (v >= 1000000) return '$' + (v / 1000000).toFixed(1) + 'M';
-                                if (v >= 1000) return '$' + (v / 1000).toFixed(0) + 'K';
+                                if (v >= 1000000) {
+                                    const n = v / 1000000;
+                                    return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'M';
+                                }
+                                if (v >= 1000) {
+                                    const n = v / 1000;
+                                    return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'K';
+                                }
                                 return '$' + v;
                             }
                         }
@@ -357,10 +389,10 @@ export default class RiAgencyHealth extends LightningElement {
 
         // Department annualized premium fields from Branch_Metric__c
         const DEPARTMENTS = [
-            { key: 'Personal_Premium__c',   label: 'Personal',   color: '#7B68EE' },
-            { key: 'Commercial_Premium__c',  label: 'Commercial', color: '#FFB74D' },
-            { key: 'Trucking_Premium__c',    label: 'Trucking',   color: '#6EC6C4' },
-            { key: 'Benefits_Premium__c',    label: 'Benefits',   color: '#81C784' }
+            { key: 'Personal_Premium__c',   label: 'Personal',   color: '#B1E7FC' },
+            { key: 'Commercial_Premium__c',  label: 'Commercial', color: '#232A40' },
+            { key: 'Trucking_Premium__c',    label: 'Trucking',   color: '#FFC2DA' },
+            { key: 'Benefits_Premium__c',    label: 'Benefits',   color: '#C8E6C9' }
         ];
 
         // Sort records by date ascending, keep the latest record per month
@@ -392,20 +424,26 @@ export default class RiAgencyHealth extends LightningElement {
             type: 'line',
             label: 'Inforce Policies',
             data: totals,
-            borderColor: '#FF6B6B',
-            backgroundColor: 'rgba(255,107,107,0.1)',
+            borderColor: '#F26B43',
+            backgroundColor: 'rgba(242,107,67,0.1)',
             tension: 0.4,
             pointRadius: 5,
             pointHoverRadius: 7,
-            pointBackgroundColor: '#FF6B6B',
+            pointBackgroundColor: '#F26B43',
             fill: false,
             order: 1,
             yAxisID: 'yLine'
         });
 
         const formatCurrency = (v) => {
-            if (v >= 1000000) return '$' + (v / 1000000).toFixed(1) + 'M';
-            if (v >= 1000) return '$' + (v / 1000).toFixed(1) + 'K';
+            if (v >= 1000000) {
+                const n = v / 1000000;
+                return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'M';
+            }
+            if (v >= 1000) {
+                const n = v / 1000;
+                return '$' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)) + 'K';
+            }
             return '$' + v.toFixed(0);
         };
 
@@ -493,7 +531,7 @@ export default class RiAgencyHealth extends LightningElement {
                         ctx.font = 'bold 10px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'bottom';
-                        ctx.fillStyle = '#FF6B6B';
+                        ctx.fillStyle = '#F26B43';
                         ctx.fillText(label, point.x, labelY);
                     });
                     ctx.restore();
@@ -509,7 +547,18 @@ export default class RiAgencyHealth extends LightningElement {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'top' },
+                    legend: {
+                        position: 'top',
+                        align: 'center',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 10,
+                            padding: 14,
+                            font: { size: 11 },
+                            color: '#232A40'
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: (context) =>
@@ -520,19 +569,28 @@ export default class RiAgencyHealth extends LightningElement {
                     }
                 },
                 scales: {
-                    x: { stacked: true, grid: { display: false } },
+                    x: { stacked: true, grid: { display: false }, border: { display: true, color: '#d0d0d0' } },
                     y: {
                         stacked: true,
                         beginAtZero: true,
                         grid: { display: false },
-                        ticks: { callback: (v) => formatCurrency(v) }
+                        border: { display: true, color: '#d0d0d0' },
+                        ticks: {
+                            callback: (v) => formatCurrency(v),
+                            tickLength: 0
+                        }
                     },
                     yLine: {
                         type: 'linear',
                         position: 'right',
                         beginAtZero: true,
-                        ticks: { callback: (v) => this.formatNumberAbbreviated(v) },
-                        grid: { drawOnChartArea: false }
+                        min: 0,
+                        grid: { drawOnChartArea: false, display: false },
+                        border: { display: true, color: '#d0d0d0' },
+                        ticks: {
+                            callback: (v) => this.formatNumberAbbreviated(v),
+                            tickLength: 0
+                        }
                     }
                 }
             }
@@ -566,14 +624,13 @@ export default class RiAgencyHealth extends LightningElement {
     }
 
     calculatePersonalCommercialSplit(value) {
-        const totalPremium = value.Total_Premium__c || 0;
+        const totalPremium = value.Total_Annualized_Premium__c || 0;
         const personalPremium = value.Personal_Premium__c || 0;
         const commercialPremium = value.Commercial_Premium__c || 0;
         if (totalPremium === 0) return '0/0';
         const personalPct = (personalPremium / totalPremium) * 100;
         const commercialPct = (commercialPremium / totalPremium) * 100;
-        const personalFormatted = personalPct % 1 === 0 ? personalPct.toFixed(0) : personalPct.toFixed(1);
-        return `${personalFormatted}/${commercialPct.toFixed(2)}`;
+        return `${Math.round(personalPct)}/${Math.round(commercialPct)}`;
     }
 
     buildPoliciesPerCustomerItem(value) {
@@ -588,30 +645,32 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'Average number of policies in force for each customer'
+            description: 'On average, how many policies each customer has with you',
+            tooltip: 'On average, how many policies each customer has with you'
         };
     }
 
     buildPremiumPerCustomerItem(value) {
-        const benchmark = this._orgBenchmarks?.premiumPerCustomer ?? 2400;
+        const benchmark = this._orgBenchmarks?.premiumPerCustomer ?? 0;
         const isAbove = value >= benchmark;
         return {
             key: 'premiumPerCustomer',
             title: 'Premium Per Customer',
-            currentValue: this.formatCurrency(value),
-            benchmarkValue: this.formatCurrency(benchmark),
+            currentValue: this.formatCurrency(Math.round(value)),
+            benchmarkValue: this.formatCurrency(Math.round(benchmark)),
             status: isAbove ? 'ABOVE' : 'BELOW',
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'Average Premium Inforce for each customer'
+            description: 'On average, how much premium each customer pays you per year',
+            tooltip: 'On average, how much premium each customer pays you per year'
         };
     }
 
     buildPersonalCommercialSplitItem(value) {
-        const orgPersonalPct   = this._orgBenchmarks?.personalPct   ?? 80.9;
-        const orgCommercialPct = this._orgBenchmarks?.commercialPct ?? 19.1;
-        const benchmark = `${Number(orgPersonalPct).toFixed(1)}/${Number(orgCommercialPct).toFixed(1)}`;
+        const orgPersonalPct   = this._orgBenchmarks?.personalPct   ?? 0;
+        const orgCommercialPct = this._orgBenchmarks?.commercialPct ?? 0;
+        const benchmark = `${Math.round(orgPersonalPct)}/${Math.round(orgCommercialPct)}`;
         const personalPercent = parseFloat(value.split('/')[0]) || 0;
         const isAbove = personalPercent >= orgPersonalPct;
         return {
@@ -623,7 +682,8 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'The ratio of personal and commercial policies based on premium.'
+            description: 'How your book splits between personal and commercial lines',
+            tooltip: 'How your book splits between personal and commercial lines'
         };
     }
 
@@ -639,7 +699,8 @@ export default class RiAgencyHealth extends LightningElement {
             statusClass: isAbove ? 'status-badge status-badge-success' : 'status-badge status-badge-warning',
             arrowClass: isAbove ? 'arrow-above' : 'arrow-below',
             isAbove,
-            description: 'Average time (years) that a customer has been with your agency'
+            description: 'How long your customers have been with your agency on average',
+            tooltip: 'How long your customers have been with your agency on average'
         };
     }
 
@@ -659,12 +720,25 @@ export default class RiAgencyHealth extends LightningElement {
         }).format(value);
     }
 
+    formatAbbreviatedCurrency(value) {
+        if (!value) return '$0';
+        if (value >= 1000000) return '$' + (value / 1000000).toFixed(2) + 'M';
+        if (value >= 1000) return '$' + (value / 1000).toFixed(1) + 'K';
+        return '$' + value.toFixed(0);
+    }
+
     formatNumberAbbreviated(value) {
         if (!value || value === 0) return '0';
         const absValue = Math.abs(value);
         const sign = value < 0 ? '-' : '';
-        if (absValue >= 1000000) return `${sign}${(absValue / 1000000).toFixed(1)}M`;
-        if (absValue >= 1000) return `${sign}${(absValue / 1000).toFixed(1)}k`;
+        if (absValue >= 1000000) {
+            const n = absValue / 1000000;
+            return `${sign}${n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)}M`;
+        }
+        if (absValue >= 1000) {
+            const n = absValue / 1000;
+            return `${sign}${n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)}k`;
+        }
         return `${sign}${absValue.toFixed(0)}`;
     }
 }
