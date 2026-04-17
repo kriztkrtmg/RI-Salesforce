@@ -2,120 +2,44 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 04-06-2026
+  @last modified on  : 04-10-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
     <div class="form-container">
-        <!-- Parsing Animation (full-screen replacement while parsing) -->
-        <template lwc:if={isParsing}>
-            <div class="parsing-overlay">
-                <div class="parsing-icon">
-                    <svg
-                        width="44"
-                        height="52"
-                        viewBox="0 0 44 52"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <rect
-                            x="2"
-                            y="2"
-                            width="32"
-                            height="42"
-                            rx="3"
-                            fill="#f5f7fc"
-                            stroke="#232a40"
-                            stroke-width="2"
-                        />
-                        <path
-                            d="M24 2V12H34"
-                            fill="#e6e9f0"
-                            stroke="#232a40"
-                            stroke-width="1.5"
-                            stroke-linejoin="round"
-                        />
-                        <path d="M8 20H28" stroke="#232a40" stroke-width="1.5" stroke-linecap="round" />
-                        <path d="M8 27H28" stroke="#232a40" stroke-width="1.5" stroke-linecap="round" />
-                        <path d="M8 34H18" stroke="#232a40" stroke-width="1.5" stroke-linecap="round" />
-                    </svg>
-                </div>
-                <div class="parsing-dots" aria-label="Analyzing document">
-                    <span class="parsing-dot"></span>
-                    <span class="parsing-dot"></span>
-                    <span class="parsing-dot"></span>
-                </div>
-                <p class="parsing-label">Analyzing document...</p>
+        <!-- Saving Overlay -->
+        <template lwc:if={isProcessing}>
+            <div class="saving-overlay" role="status" aria-live="polite">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+                <p class="saving-overlay-text">Saving account...</p>
             </div>
         </template>
 
-        <template lwc:else>
-            <!-- Submit Error Banner -->
-            <template lwc:if={submitError}>
-                <div class="submit-banner submit-banner-error" role="alert">
-                    <lightning-icon
-                        icon-name="utility:error"
-                        size="x-small"
-                        variant="error"
-                        alternative-text="Error"
-                    ></lightning-icon>
-                    <span class="submit-banner-text">{submitError}</span>
-                </div>
-            </template>
+        <!-- Submit Error Banner -->
+        <template lwc:if={submitError}>
+            <div class="submit-banner submit-banner-error" role="alert">
+                <lightning-icon
+                    icon-name="utility:error"
+                    size="x-small"
+                    variant="error"
+                    alternative-text="Error"
+                ></lightning-icon>
+                <span class="submit-banner-text">{submitError}</span>
+            </div>
+        </template>
 
-            <!-- Submit Success Banner -->
-            <template lwc:if={submitSuccess}>
-                <div class="submit-banner submit-banner-success" role="status">
-                    <lightning-icon
-                        icon-name="utility:success"
-                        size="x-small"
-                        variant="success"
-                        alternative-text="Success"
-                    ></lightning-icon>
-                    <span class="submit-banner-text">{submitSuccess}</span>
-                </div>
-            </template>
-
-            <!-- Document Upload Section -->
-            <section class="document-upload-section">
-                <p class="prefill-text">Pre-fill your application with existing policy documents</p>
-
-                <template lwc:if={parsingError}>
-                    <div class="submit-banner submit-banner-error" role="alert">
-                        <lightning-icon
-                            icon-name="utility:error"
-                            size="x-small"
-                            variant="error"
-                            alternative-text="Error"
-                        ></lightning-icon>
-                        <span class="submit-banner-text">{parsingError}</span>
-                    </div>
-                </template>
-
-                <template lwc:if={showUploadDropzone}>
-                    <div
-                        class={dropzoneClass}
-                        ondragover={handleDragOver}
-                        ondragleave={handleDragLeave}
-                        ondrop={handleFileDrop}
-                    >
-                        <div class="upload-content">
-                            <h3 class="upload-heading">
-                                Drag & drop your file here (dec-page, binders, etc.)
-                            </h3>
-                            <p class="upload-subtext">PDF, JPEG, JPG formats, up to 50MB</p>
-                        </div>
-                        <button class="browse-button" onclick={handleBrowseClick}>Browse Files</button>
-                        <input
-                            type="file"
-                            class="file-input"
-                            accept=".pdf,.jpeg,.jpg"
-                            onchange={handleFileUpload}
-                            aria-hidden="true"
-                        />
-                    </div>
-                </template>
-            </section>
+        <!-- Submit Success Banner -->
+        <template lwc:if={submitSuccess}>
+            <div class="submit-banner submit-banner-success" role="status">
+                <lightning-icon
+                    icon-name="utility:success"
+                    size="x-small"
+                    variant="success"
+                    alternative-text="Success"
+                ></lightning-icon>
+                <span class="submit-banner-text">{submitSuccess}</span>
+            </div>
+        </template>
 
         <!-- Business Account Information Form -->
         <section class="form-section">
@@ -166,54 +90,54 @@
 
                 <!-- Customer Name - Lookup to Customer Account (when Referral Customer) -->
                 <template lwc:if={showCustomerLookup}>
-                    <div class="form-field record-picker-field">
+                    <div class={customerPickerFieldClass}>
                         <label class="field-label">
                             <span class="required-asterisk">*</span>
                             <span class="label-text">Customer Name</span>
                         </label>
-                        <lightning-record-picker
-                            label="Customer Name"
-                            placeholder="Search customer name..."
-                            object-api-name="Account"
-                            value={formData.customerAccountId}
-                            filter={customerAccountFilter}
-                            onchange={handleCustomerSelected}
-                            required
-                            variant="label-hidden"
-                            data-id="customerAccountId"
-                            message-when-value-missing="Customer Name is required"
-                        ></lightning-record-picker>
+                        <div class={customerPickerInputClass}>
+                            <lightning-record-picker
+                                label="Customer Name"
+                                placeholder="Search customer name..."
+                                object-api-name="Account"
+                                value={formData.customerAccountId}
+                                filter={customerAccountFilter}
+                                onchange={handleCustomerSelected}
+                                required
+                                variant="label-hidden"
+                                data-id="customerAccountId"
+                                message-when-value-missing="Customer Name is required"
+                            ></lightning-record-picker>
+                        </div>
                         <template lwc:if={errors.customerAccountId}>
-                            <span class="error-message">
-                                {errors.customerAccountId}
-                            </span>
+                            <span class="error-message">{errors.customerAccountId}</span>
                         </template>
                     </div>
                 </template>
 
                 <!-- Partner Name - Lookup to Partner Account (when Referral Partner) -->
                 <template lwc:if={showPartnerLookup}>
-                    <div class="form-field record-picker-field">
+                    <div class={partnerPickerFieldClass}>
                         <label class="field-label">
                             <span class="required-asterisk">*</span>
                             <span class="label-text">Partner Name</span>
                         </label>
-                        <lightning-record-picker
-                            label="Partner Name"
-                            placeholder="Search referral partner..."
-                            object-api-name="Partner__c"
-                            value={formData.partnerAccountId}
-                            filter={partnerAccountFilter}
-                            onchange={handlePartnerSelected}
-                            required
-                            variant="label-hidden"
-                            data-id="partnerAccountId"
-                            message-when-value-missing="Referral Partner is required"
-                        ></lightning-record-picker>
+                        <div class={partnerPickerInputClass}>
+                            <lightning-record-picker
+                                label="Partner Name"
+                                placeholder="Search referral partner..."
+                                object-api-name="Partner__c"
+                                value={formData.partnerAccountId}
+                                filter={partnerAccountFilter}
+                                onchange={handlePartnerSelected}
+                                required
+                                variant="label-hidden"
+                                data-id="partnerAccountId"
+                                message-when-value-missing="Referral Partner is required"
+                            ></lightning-record-picker>
+                        </div>
                         <template lwc:if={errors.partnerAccountId}>
-                            <span class="error-message">
-                                {errors.partnerAccountId}
-                            </span>
+                            <span class="error-message">{errors.partnerAccountId}</span>
                         </template>
                     </div>
                 </template>
@@ -221,11 +145,45 @@
 
             <!-- Row 2: Business Name -->
             <div class="form-row full-width">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Business Name</span>
-                    </label>
+                <div class={businessNameFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Business Name</span>
+                        </label>
+                        <template lwc:if={isBusinessNamePrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="businessName"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="text"
                         class={businessNameInputClass}
@@ -235,6 +193,9 @@
                         onchange={handleInputChange}
                         aria-required="true"
                     />
+                    <template lwc:if={isBusinessNamePrefilled}>
+                        <span class="prefilled-helper">{businessNameHelperText}</span>
+                    </template>
                     <template lwc:if={errors.businessName}>
                         <span class="error-message">{errors.businessName}</span>
                     </template>
@@ -243,26 +204,94 @@
 
             <!-- Row 3: Date Business Started & Business Phone -->
             <div class="form-row two-columns">
-                <div class="form-field date-picker-field">
+                <div class={datePickerFieldClass}>
+                    <template lwc:if={isDateBusinessStartedPrefilled}>
+                        <button
+                            class="prefilled-undo-btn"
+                            onclick={handleUndoPrefill}
+                            data-field="dateBusinessStarted"
+                            type="button"
+                            aria-label="Undo pre-fill"
+                        >
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M2.917 5.25h-1.75v-3.5"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <path
+                                    d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </button>
+                    </template>
                     <lightning-input
                         type="date"
                         label="Date Business Started"
-                        class={dateBusinessStartedInputClass}
                         value={formData.dateBusinessStarted}
                         onchange={handleDateBusinessStartedChange}
                         required
                         message-when-value-missing="Date Business Started is required"
                     ></lightning-input>
+                    <template lwc:if={isDateBusinessStartedPrefilled}>
+                        <span class="prefilled-helper">{dateBusinessStartedHelperText}</span>
+                    </template>
                     <template lwc:if={errors.dateBusinessStarted}>
                         <span class="error-message">{errors.dateBusinessStarted}</span>
                     </template>
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Business Phone</span>
-                    </label>
+                <div class={businessPhoneFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Business Phone</span>
+                        </label>
+                        <template lwc:if={isBusinessPhonePrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="businessPhone"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="tel"
                         class={businessPhoneInputClass}
@@ -273,6 +302,9 @@
                         maxlength="12"
                         aria-required="true"
                     />
+                    <template lwc:if={isBusinessPhonePrefilled}>
+                        <span class="prefilled-helper">{businessPhoneHelperText}</span>
+                    </template>
                     <template lwc:if={errors.businessPhone}>
                         <span class="error-message">{errors.businessPhone}</span>
                     </template>
@@ -281,7 +313,39 @@
 
             <!-- Row 4: NAICS Code & FEIN -->
             <div class="form-row two-columns">
-                <div class="form-field naics-field">
+                <div class={naicsWrapperClass}>
+                    <template lwc:if={isNaicsCodePrefilled}>
+                        <button
+                            class="prefilled-undo-btn"
+                            onclick={handleUndoPrefill}
+                            data-field="naicsCode"
+                            type="button"
+                            aria-label="Undo pre-fill"
+                        >
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M2.917 5.25h-1.75v-3.5"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <path
+                                    d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                    stroke="currentColor"
+                                    stroke-width="1.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </button>
+                    </template>
                     <c-ri_-naics-input
                         label="NAICS Code"
                         placeholder="Search NAICS code..."
@@ -291,15 +355,52 @@
                         onnaicsselected={handleNaicsSelected}
                         onclearsearch={handleNaicsCleared}
                     ></c-ri_-naics-input>
+                    <template lwc:if={isNaicsCodePrefilled}>
+                        <span class="prefilled-helper">{naicsCodeHelperText}</span>
+                    </template>
                     <template lwc:if={errors.naicsCode}>
                         <span class="error-message">{errors.naicsCode}</span>
                     </template>
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="label-text">FEIN</span>
-                    </label>
+                <div class={feinFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="label-text">FEIN</span>
+                        </label>
+                        <template lwc:if={isFeinPrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="fein"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="text"
                         class={feinInputClass}
@@ -310,8 +411,90 @@
                         maxlength="10"
                         aria-required="true"
                     />
+                    <template lwc:if={isFeinPrefilled}>
+                        <span class="prefilled-helper">{feinHelperText}</span>
+                    </template>
                     <template lwc:if={errors.fein}>
                         <span class="error-message">{errors.fein}</span>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Row 5: Description of Operations -->
+            <div class="form-row full-width">
+                <div class={descriptionOfOperationsFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Description of Operations</span>
+                            <span class="tooltip-wrapper">
+                                <lightning-icon
+                                    icon-name="utility:info"
+                                    size="xx-small"
+                                    alternative-text="Help"
+                                    class="tooltip-icon"
+                                ></lightning-icon>
+                                <span class="tooltip-text">
+                                    A quick narrative snapshot of the business: - Core activity
+                                    first - "Manufacturer of..." or "Provides on-site HVAC
+                                    install..." - Key exposures - flammables, heavy vehicle use,
+                                    data-storage, etc. - Scale indicators - # employees, annual
+                                    payroll or units (if known). - Unique/atypical factors - 24-hour
+                                    ops, multi-state work, overseas vendors. - Risk controls -
+                                    sprinklers, formal cybersecurity plan, driver telematics. Write
+                                    in present tense, avoid jargon and uncommon abbreviations.
+                                    Target 30-50 words.
+                                </span>
+                            </span>
+                        </label>
+                        <template lwc:if={isDescriptionOfOperationsPrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="descriptionOfOperations"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
+                    <textarea
+                        class={descriptionOfOperationsInputClass}
+                        data-field="descriptionOfOperations"
+                        placeholder="Enter description of operations..."
+                        onchange={handleInputChange}
+                        aria-required="true"
+                        rows="3"
+                    >
+{formData.descriptionOfOperations}</textarea
+                    >
+                    <template lwc:if={isDescriptionOfOperationsPrefilled}>
+                        <span class="prefilled-helper">{descriptionOfOperationsHelperText}</span>
+                    </template>
+                    <template lwc:if={errors.descriptionOfOperations}>
+                        <span class="error-message">{errors.descriptionOfOperations}</span>
                     </template>
                 </div>
             </div>
@@ -319,10 +502,44 @@
 
         <!-- Business Billing Address Section -->
         <section class="form-section">
-            <div class="address-container" data-error-anchor="address">
-                <span class="address-title"><span class="required-asterisk">*</span> Business Billing Address</span>
+            <div class={addressWrapperClass} data-error-anchor="address">
+                <template lwc:if={isAddressPrefilled}>
+                    <button
+                        class="prefilled-undo-btn"
+                        onclick={handleUndoPrefill}
+                        data-field="address"
+                        type="button"
+                        aria-label="Undo pre-fill"
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 14 14"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                d="M2.917 5.25h-1.75v-3.5"
+                                stroke="currentColor"
+                                stroke-width="1.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                            <path
+                                d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                stroke="currentColor"
+                                stroke-width="1.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </button>
+                </template>
+                <span class="address-title">
+                    <span class="required-asterisk">*</span>
+                    Business Billing Address
+                </span>
                 <lightning-input-address
-                    class={addressPrefilledClass}
                     address-label=""
                     street-label="Street"
                     city-label="City"
@@ -340,6 +557,9 @@
                     required
                     message-when-value-missing="Address is required"
                 ></lightning-input-address>
+                <template lwc:if={isAddressPrefilled}>
+                    <span class="prefilled-helper">{addressHelperText}</span>
+                </template>
             </div>
             <div class="checkbox-row">
                 <label class="checkbox-label">
@@ -357,7 +577,10 @@
         <template lwc:if={showRiskAddress}>
             <section class="form-section">
                 <div class="address-container" data-error-anchor="riskAddress">
-                    <span class="address-title"><span class="required-asterisk">*</span> Risk Address</span>
+                    <span class="address-title">
+                        <span class="required-asterisk">*</span>
+                        Risk Address
+                    </span>
                     <lightning-input-address
                         address-label=""
                         street-label="Street"
@@ -386,11 +609,44 @@
 
             <!-- First Name & Last Name -->
             <div class="form-row two-columns">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">First Name</span>
-                    </label>
+                <div class={firstNameFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="label-text">First Name</span>
+                        </label>
+                        <template lwc:if={isFirstNamePrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="firstName"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="text"
                         class={firstNameInputClass}
@@ -398,18 +654,53 @@
                         placeholder="Enter first name..."
                         value={formData.firstName}
                         onchange={handleInputChange}
-                        aria-required="true"
                     />
+                    <template lwc:if={isFirstNamePrefilled}>
+                        <span class="prefilled-helper">{firstNameHelperText}</span>
+                    </template>
                     <template lwc:if={errors.firstName}>
                         <span class="error-message">{errors.firstName}</span>
                     </template>
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Last Name</span>
-                    </label>
+                <div class={lastNameFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="label-text">Last Name</span>
+                        </label>
+                        <template lwc:if={isLastNamePrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="lastName"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="text"
                         class={lastNameInputClass}
@@ -417,8 +708,10 @@
                         placeholder="Enter last name..."
                         value={formData.lastName}
                         onchange={handleInputChange}
-                        aria-required="true"
                     />
+                    <template lwc:if={isLastNamePrefilled}>
+                        <span class="prefilled-helper">{lastNameHelperText}</span>
+                    </template>
                     <template lwc:if={errors.lastName}>
                         <span class="error-message">{errors.lastName}</span>
                     </template>
@@ -427,11 +720,45 @@
 
             <!-- Email & Phone Number -->
             <div class="form-row two-columns">
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Email</span>
-                    </label>
+                <div class={emailFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Email</span>
+                        </label>
+                        <template lwc:if={isEmailPrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="email"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="email"
                         class={emailInputClass}
@@ -441,16 +768,53 @@
                         onchange={handleInputChange}
                         aria-required="true"
                     />
+                    <template lwc:if={isEmailPrefilled}>
+                        <span class="prefilled-helper">{emailHelperText}</span>
+                    </template>
                     <template lwc:if={errors.email}>
                         <span class="error-message">{errors.email}</span>
                     </template>
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">
-                        <span class="required-asterisk">*</span>
-                        <span class="label-text">Phone Number</span>
-                    </label>
+                <div class={phoneFieldClass}>
+                    <div class="field-header">
+                        <label class="field-label">
+                            <span class="required-asterisk">*</span>
+                            <span class="label-text">Phone Number</span>
+                        </label>
+                        <template lwc:if={isPhonePrefilled}>
+                            <button
+                                class="prefilled-undo-btn"
+                                onclick={handleUndoPrefill}
+                                data-field="phone"
+                                type="button"
+                                aria-label="Undo pre-fill"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M2.917 5.25h-1.75v-3.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                        stroke="currentColor"
+                                        stroke-width="1.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
                     <input
                         type="tel"
                         class={phoneInputClass}
@@ -461,6 +825,9 @@
                         maxlength="12"
                         aria-required="true"
                     />
+                    <template lwc:if={isPhonePrefilled}>
+                        <span class="prefilled-helper">{phoneHelperText}</span>
+                    </template>
                     <template lwc:if={errors.phone}>
                         <span class="error-message">{errors.phone}</span>
                     </template>
@@ -468,30 +835,29 @@
             </div>
         </section>
 
-            <!-- Modal Footer -->
-            <template lwc:if={showFooter}>
-                <footer class="modal-footer">
-                    <div class="footer-actions">
-                        <button class="btn-cancel" onclick={handleCancel} type="button">Cancel</button>
-                        <button
-                            class="btn-primary"
-                            onclick={handleAddAccount}
-                            type="button"
-                            disabled={isProcessing}
-                        >
-                            <template lwc:if={isProcessing}>
-                                <lightning-spinner
-                                    alternative-text="Saving"
-                                    size="small"
-                                    class="btn-spinner"
-                                ></lightning-spinner>
-                                Saving...
-                            </template>
-                            <template lwc:else>Add Account</template>
-                        </button>
-                    </div>
-                </footer>
-            </template>
+        <!-- Modal Footer -->
+        <template lwc:if={showFooter}>
+            <footer class="modal-footer">
+                <div class="footer-actions">
+                    <button class="btn-cancel" onclick={handleCancel} type="button">Cancel</button>
+                    <button
+                        class="btn-primary"
+                        onclick={handleAddAccount}
+                        type="button"
+                        disabled={isProcessing}
+                    >
+                        <template lwc:if={isProcessing}>
+                            <lightning-spinner
+                                alternative-text="Saving"
+                                size="small"
+                                class="btn-spinner"
+                            ></lightning-spinner>
+                            Saving...
+                        </template>
+                        <template lwc:else>Add Account</template>
+                    </button>
+                </div>
+            </footer>
         </template>
     </div>
 

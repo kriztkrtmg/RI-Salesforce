@@ -155,6 +155,9 @@ public with sharing class RI_QuickCreateAccountHelper {
         if (String.isNotBlank(details.fein)) {
             acc.VRNA__Federal_TaxID__c = details.fein;
         }
+        if (String.isNotBlank(details.descriptionOfOperations)) {
+            acc.Detailed_Operation_Descriptions__c = details.descriptionOfOperations;
+        }
     }
 
     private static void mapCommonFields(Account acc, RI_QuickCreatePayload.AccountDetails details) {

@@ -5962,11 +5962,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Quote_Request__c.Source__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Quote_Request__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>

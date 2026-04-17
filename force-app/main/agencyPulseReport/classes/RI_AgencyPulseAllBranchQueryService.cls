@@ -278,26 +278,35 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
             }
             String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
 
-            // Personal COUNT + COUNT_DISTINCT + SUM in a single query (one scan)
+            // Personal COUNT + SUM in one query (one scan of Personal dept)
             String q =
                 'SELECT COUNT(Id) policyCount,' +
-                ' COUNT_DISTINCT(VRNA__Account__c) customerCount,' +
                 ' SUM(Calculated_Annualized_Premium__c) totalPremium' +
                 ' FROM VRNA__Policy__c' +
                 ' WHERE ' + baseWhere +
                 ' AND ' + PERSONAL_FILTER;
             Integer personalPolicies = 0;
-            Integer personalCustomers = 0;
             Decimal personalPremium = 0;
             for (AggregateResult ar : Database.query(q)) {
                 personalPolicies = ar.get('policyCount') != null ? (Integer) ar.get('policyCount') : 0;
-                personalCustomers = ar.get('customerCount') != null ? (Integer) ar.get('customerCount') : 0;
                 personalPremium = ar.get('totalPremium') != null ? (Decimal) ar.get('totalPremium') : 0;
+            }
+
+            // COUNT_DISTINCT across ALL departments — returns 1 summary row to Apex,
+            // so it doesn't count against the 50K row governor limit.
+            // Used to avoid double-counting customers who hold policies in multiple departments.
+            String custQ =
+                'SELECT COUNT_DISTINCT(VRNA__Account__c) customerCount' +
+                ' FROM VRNA__Policy__c' +
+                ' WHERE ' + baseWhere;
+            Integer totalDistinctCustomers = 0;
+            for (AggregateResult ar : Database.query(custQ)) {
+                totalDistinctCustomers = ar.get('customerCount') != null ? (Integer) ar.get('customerCount') : 0;
             }
 
             return new Map<String, Object>{
                 'personalPolicies' => personalPolicies,
-                'personalCustomers' => personalCustomers,
+                'totalDistinctCustomers' => totalDistinctCustomers,
                 'personalPremium' => personalPremium
             };
         }
@@ -312,24 +321,20 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
             }
             String baseWhere = 'Active_Policy__c = true AND VRNA__Branch__c != null';
             Integer otherPolicies = 0;
-            Integer otherCustomers = 0;
             Decimal otherPremium = 0;
             Decimal commercialPremium = 0;
 
             for (String deptFilter : NON_PERSONAL_FILTERS) {
                 String q =
                     'SELECT COUNT(Id) policyCount,' +
-                    ' COUNT_DISTINCT(VRNA__Account__c) customerCount,' +
                     ' SUM(Calculated_Annualized_Premium__c) totalPremium' +
                     ' FROM VRNA__Policy__c' +
                     ' WHERE ' + baseWhere +
                     ' AND ' + deptFilter;
                 for (AggregateResult ar : Database.query(q)) {
                     Integer cnt = ar.get('policyCount') != null ? (Integer) ar.get('policyCount') : 0;
-                    Integer cust = ar.get('customerCount') != null ? (Integer) ar.get('customerCount') : 0;
                     Decimal prem = ar.get('totalPremium') != null ? (Decimal) ar.get('totalPremium') : 0;
                     otherPolicies += cnt;
-                    otherCustomers += cust;
                     otherPremium += prem;
                     if (deptFilter == 'VRNA__Department__c = \'Commercial\'') {
                         commercialPremium = prem;
@@ -339,7 +344,6 @@ public with sharing class RI_AgencyPulseAllBranchQueryService {
 
             return new Map<String, Object>{
                 'otherPolicies' => otherPolicies,
-                'otherCustomers' => otherCustomers,
                 'otherPremium' => otherPremium,
                 'commercialPremium' => commercialPremium
             };

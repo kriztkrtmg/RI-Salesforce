@@ -103,7 +103,22 @@ const PRODUCT_TO_POLICY_TYPE = {
 };
 
 export default class RiPolicyRecommendations extends NavigationMixin(LightningElement) {
-	@api context = '';
+	/** Backing field for context; setter must not run recommendations before sibling @api props are applied. */
+	_context = '';
+
+	@api
+	get context() {
+		return this._context;
+	}
+	set context(value) {
+		const prevQc = this._isQuickCreateContextValue(this._context);
+		this._context = value == null ? '' : value;
+		const nextQc = this._isQuickCreateContextValue(this._context);
+		if (this.isConnected && !this._recordId && this._accountId && prevQc !== nextQc) {
+			Promise.resolve().then(() => this._loadRecommendationsIfAccountOnly());
+		}
+	}
+
 	_accountId;
 	@api
 	get accountId() {
@@ -111,7 +126,10 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 	set accountId(value) {
 		this._accountId = value;
-		if (value && this._recordId == null) this.loadRecommendationsWithIds(value, this.policyId || null);
+		// Do not load here synchronously: context may not be set yet (LWC does not guarantee @api assignment order).
+		if (this.isConnected && !this._recordId) {
+			Promise.resolve().then(() => this._loadRecommendationsIfAccountOnly());
+		}
 	}
 	@api policyId = null;
 
@@ -176,7 +194,11 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	get isQuickCreateContext() {
-		return (this.context || '').toString().toLowerCase() === 'quickcreate';
+		return this._isQuickCreateContextValue(this._context);
+	}
+
+	_isQuickCreateContextValue(ctx) {
+		return (ctx || '').toString().toLowerCase() === 'quickcreate';
 	}
 
 	/** Record/policy widget content visibility (Quick Create always expanded). */
@@ -268,8 +290,37 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 	}
 
 	connectedCallback() {
-		if (this.accountId && !this._recordId) this.loadRecommendationsWithIds(this.accountId, this.policyId || null);
-		else if (!this._recordId && !this.accountId) this.isLoading = false;
+		if (this._recordId) {
+			return;
+		}
+		if (!this._accountId) {
+			this.isLoading = false;
+			this.recommendations = [];
+			this.currentProducts = [];
+			this.errorMessage = null;
+			if (this.isQuickCreateContext) this._dispatchSuggestedLobsChanged();
+			return;
+		}
+		// Defer until after all initial @api values from the parent are committed (especially context for Quick Create).
+		Promise.resolve().then(() => this._loadRecommendationsIfAccountOnly());
+	}
+
+	/**
+	 * Loads recommendations when the widget is used with accountId only (e.g. Quick Create). Policy record pages use @wire instead.
+	 */
+	_loadRecommendationsIfAccountOnly() {
+		if (this._recordId) {
+			return;
+		}
+		if (!this._accountId) {
+			this.isLoading = false;
+			this.recommendations = [];
+			this.currentProducts = [];
+			this.errorMessage = null;
+			if (this.isQuickCreateContext) this._dispatchSuggestedLobsChanged();
+			return;
+		}
+		this.loadRecommendationsWithIds(this._accountId, this.policyId || null);
 	}
 
 	@api
@@ -297,7 +348,11 @@ export default class RiPolicyRecommendations extends NavigationMixin(LightningEl
 		this._lastPolicyId = policyId || null;
 		this.isLoading = true;
 		this.errorMessage = null;
-		getRecommendations({ accountId, policyId: policyId || null })
+		getRecommendations({
+			accountId,
+			policyId: policyId || null,
+			source: this.isQuickCreateContext ? 'newBusiness' : 'policy'
+		})
 			.then((jsonStr) => {
 				this.errorMessage = null;
 				const parsed = JSON.parse(jsonStr);

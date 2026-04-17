@@ -3,7 +3,7 @@
  *              Builds the request via RI_AthenaRecommendationRequestBuilder and calls RI_AthenaRecommendationService.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-26-2026
+ * @last modified on  : 04-13-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationController {
@@ -17,11 +17,12 @@ public with sharing class RI_AthenaRecommendationController {
      *              and optional policy context.
      * @param accountId The Account Id (required).
      * @param policyId Optional Policy Id; when provided, included in the request for context.
+     * @param source Cross-sell source for Athena/Fenris: {@code policy} (cache-only), {@code newBusiness} or blank for live Fenris. Null defaults to {@code policy} in the request builder.
      * @return JSON string of the Athena API response (data.recommendations, etc.).
      * @throws AuraHandledException If there is an error getting recommendations.
      */
     @AuraEnabled(cacheable=false)
-    public static String getRecommendations(Id accountId, Id policyId) {
+    public static String getRecommendations(Id accountId, Id policyId, String source) {
         try {
             if (accountId == null) {
                 throw new AuraHandledException('Account Id is required.');
@@ -41,7 +42,7 @@ public with sharing class RI_AthenaRecommendationController {
             }
 
             // Build the request payload for Athena
-            String payload = RI_AthenaRecommendationRequestBuilder.build(accountId, policyId);
+            String payload = RI_AthenaRecommendationRequestBuilder.build(accountId, policyId, source);
 
             // Call Athena API via service layer
             String response = RI_AthenaRecommendationService.getRecommendations(payload);

@@ -201,6 +201,8 @@ public without sharing class RI_RNQ_Controller {
             insert quoteRequest;
             return quoteRequest.Id;
         } catch (DMLException dmle) {
+            Logger.error('Failed to create Quote_Request__c: ' + dmle.getMessage(), dmle);
+            Logger.saveLog();
             throw new AuraHandledException('Failed to create quote request. Please try again later.');
         }
     }
@@ -229,6 +231,8 @@ public without sharing class RI_RNQ_Controller {
             update quoteRequest;
             return quoteRequest.Id;
         } catch (DMLException dmle) {
+            Logger.error('Failed to update Quote_Request__c: ' + dmle.getMessage(), dmle);
+            Logger.saveLog();
             throw new AuraHandledException('Failed to update quote request. Please try again later.');
         }
     }

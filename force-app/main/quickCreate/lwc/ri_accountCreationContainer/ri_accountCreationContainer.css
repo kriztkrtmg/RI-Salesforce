@@ -1,8 +1,8 @@
 /**
  * Account Creation Container Styles
- * 
- * Follows Figma design specifications with custom styling
- * for tabs and container layout.
+ *
+ * Follows Figma design specifications with segmented tab switcher
+ * and container layout.
  */
 
 /* =========================================================================
@@ -16,7 +16,7 @@
     padding: 24px;
     gap: 20px;
     background: #ffffff;
-    border-radius: 12px;
+    border-radius: 20px;
     width: 100%;
     max-width: 973px;
     box-sizing: border-box;
@@ -42,29 +42,178 @@
 }
 
 /* =========================================================================
-   TAB NAVIGATION
+   SEGMENTED TAB SWITCHER
    ========================================================================= */
 
-.tab-container {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    padding: 0;
-    width: 100%;
-    background: #ffffff;
+.tab-switcher {
+    width: 320px;
 }
 
-.tab-button {
-    box-sizing: border-box;
+.tab-switcher-track {
     display: flex;
-    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 12px;
+    background: #f5f7fc;
+    border-radius: 12px;
+    height: 48px;
+    box-sizing: border-box;
+}
+
+.tab-segment {
+    flex: 1;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 12px;
-    height: 40px;
-    background: #ffffff;
+    height: 32px;
+    padding: 10px 34px;
     border: none;
+    border-radius: 8px;
     cursor: pointer;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-size: 14px;
+    line-height: 19px;
+    white-space: nowrap;
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease;
+}
+
+.tab-segment:focus {
+    outline: none;
+}
+
+.tab-segment:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+.tab-segment-active {
+    background: #ffffff;
+    box-shadow: 0px 2px 8px 0px rgba(35, 42, 64, 0.2);
+    color: #181818;
+    font-weight: 590;
+}
+
+.tab-segment-inactive {
+    background: transparent;
+    box-shadow: none;
+    color: #5a5f70;
+    font-weight: 400;
+}
+
+.tab-segment-inactive:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* =========================================================================
+   DOCUMENT UPLOAD SECTION
+   ========================================================================= */
+
+.document-upload-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    gap: 12px;
+    width: 100%;
+}
+
+.prefill-text {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 12px;
+    line-height: 17px;
+    color: #191919;
+    margin: 0;
+}
+
+.upload-dropzone {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 12px;
+    width: 100%;
+    height: 140px;
+    background: #ffffff;
+    border: 1px dashed #5c5c5c;
+    border-radius: 8px;
+    overflow: hidden;
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.upload-dropzone.drag-over {
+    border-color: #232a40;
+    background-color: #f7f9fc;
+}
+
+.upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    gap: 8px;
+    width: 100%;
+}
+
+.upload-heading {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-weight: 590;
+    font-size: 16px;
+    line-height: 22px;
+    text-align: center;
+    color: #191919;
+    margin: 0;
+}
+
+.upload-subtext {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    text-align: center;
+    color: #5a5f70;
+    margin: 0;
+}
+
+.browse-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    gap: 8px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
     font-family:
         "SF Pro",
         -apple-system,
@@ -74,38 +223,278 @@
     font-weight: 590;
     font-size: 14px;
     line-height: 19px;
-    transition: all 0.2s ease;
+    text-align: center;
+    color: #232a40;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
 }
 
-.tab-button:focus {
+.browse-button:hover {
+    background: #f7f7f7;
+    border-color: #232a40;
+}
+
+.browse-button:focus {
     outline: none;
 }
 
-.tab-button:focus-visible {
+.browse-button:focus-visible {
     outline: 2px solid #0176d3;
-    outline-offset: -2px;
+    outline-offset: 2px;
 }
 
-.tab-active {
-    color: #232a40;
-    border-bottom: 3px solid #232a40;
+.file-input {
+    display: none;
 }
 
-.tab-inactive {
+/* Upload status content */
+.upload-status-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: center;
+}
+
+.upload-status-text {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 590;
+    font-size: 16px;
+    line-height: 22px;
+    color: #191919;
+    margin: 0;
+}
+
+/* Upload spinner */
+.upload-spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(136, 186, 217, 0.3);
+    border-top-color: #232a40;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Parsing progress bar */
+.parsing-progress-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.parsing-progress-fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        rgba(195, 220, 240, 0.6) 0%,
+        rgba(195, 220, 240, 0.2) 100%
+    );
+    transition: width 0.5s ease;
+}
+
+.parsing-percentage {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 32px;
+    color: #191919;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.parsing-status-label {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    color: #181818;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* Parsing complete checkmark */
+.parsing-complete-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Parsing success state */
+.parsing-success-title {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 22px;
+    color: #191919;
+    margin: 0;
+}
+
+.parsing-success-subtitle {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    color: #5a5f70;
+    margin: 0;
+}
+
+/* Pre-Fill Details button (teal) */
+.btn-prefill {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    height: 32px;
+    background: #0b827c;
+    border: none;
+    border-radius: 9999px;
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 590;
+    font-size: 14px;
+    line-height: 19px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-prefill:hover {
+    background: #097570;
+}
+
+.btn-prefill:focus {
+    outline: none;
+}
+
+.btn-prefill:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: 2px;
+}
+
+/* Parsing failed state */
+.parsing-failed-title {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 22px;
+    color: #b60554;
+    margin: 0;
+}
+
+.parsing-failed-subtitle {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
     color: #5c5c5c;
-    border-bottom: 1px solid #c9c9c9;
+    margin: 0;
 }
 
-.tab-inactive:hover {
-    color: #232a40;
-    background: #f7f7f7;
+/* Upload success state */
+.upload-success-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    text-align: center;
 }
 
-.tab-spacer {
+.upload-success-text {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 590;
+    font-size: 16px;
+    line-height: 22px;
+    color: #22683e;
+    margin: 0;
+}
+
+.upload-filename {
+    font-family:
+        "SF Pro",
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 17px;
+    color: #5a5f70;
+    margin: 0;
+}
+
+/* Submit banner (for parsing error) */
+.submit-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-family: "Archivo", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.submit-banner-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.submit-banner-text {
     flex: 1;
-    height: 40px;
-    background: #ffffff;
-    border-bottom: 1px solid #c9c9c9;
 }
 
 /* =========================================================================
@@ -130,8 +519,18 @@
         font-size: 18px;
     }
 
-    .tab-button {
+    .tab-switcher {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .tab-segment {
         font-size: 13px;
-        padding: 0 8px;
+        padding: 10px 20px;
+    }
+
+    .upload-dropzone {
+        padding: 24px 16px;
+        height: auto;
     }
 }

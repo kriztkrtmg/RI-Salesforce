@@ -6,7 +6,7 @@
  *              Uses inner HttpCalloutMock implementations for Auth0 token and Athena API responses.
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-26-2026
+ * @last modified on  : 04-13-2026
  * @last modified by  : Sumee
  */
 @IsTest
@@ -269,16 +269,23 @@ private class RI_AthenaServices_TEST {
     static void recommendationServiceApiError() {
         Test.setMock(HttpCalloutMock.class, new RecommendationFailMock());
         Boolean exceptionThrown = false;
+        String errorMessage;
 
         Test.startTest();
         try {
             RI_AthenaRecommendationService.getRecommendations('{"person":{}}');
         } catch (AuraHandledException e) {
             exceptionThrown = true;
+            errorMessage = e.getMessage();
         }
         Test.stopTest();
 
         System.assert(exceptionThrown, 'AuraHandledException should be thrown for 400 API response');
+        System.assertEquals(
+            'Recommendation failed: current_products must not be empty',
+            errorMessage,
+            'Should extract user-friendly message from API error response'
+        );
     }
 
     @IsTest
@@ -322,6 +329,7 @@ private class RI_AthenaServices_TEST {
             parsed.containsKey('policyId'),
             'Payload should NOT contain policyId when not provided'
         );
+        System.assertEquals('policy', (String) parsed.get('source'), 'Default source should be policy');
     }
 
     @IsTest
@@ -336,6 +344,19 @@ private class RI_AthenaServices_TEST {
         Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(payload);
         System.assert(parsed.containsKey('policyId'), 'Payload should contain policyId when provided');
         System.assertEquals(String.valueOf(pol.Id), (String) parsed.get('policyId'), 'policyId should match');
+        System.assertEquals('policy', (String) parsed.get('source'), 'Default source should be policy');
+    }
+
+    @IsTest
+    static void requestBuilderincludesSourceNewBusiness() {
+        Account acc = getTestAccount();
+
+        Test.startTest();
+        String payload = RI_AthenaRecommendationRequestBuilder.build(acc.Id, null, 'newBusiness');
+        Test.stopTest();
+
+        Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(payload);
+        System.assertEquals('newBusiness', (String) parsed.get('source'), 'Quick Create path should send newBusiness');
     }
 
     @IsTest
@@ -471,7 +492,7 @@ private class RI_AthenaServices_TEST {
         Test.setMock(HttpCalloutMock.class, new AthenaSuccessMock());
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
@@ -488,7 +509,7 @@ private class RI_AthenaServices_TEST {
         Test.setMock(HttpCalloutMock.class, new AthenaSuccessMock());
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, pol.Id);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, pol.Id, null);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
@@ -501,7 +522,7 @@ private class RI_AthenaServices_TEST {
 
         Test.startTest();
         try {
-            RI_AthenaRecommendationController.getRecommendations(null, null);
+            RI_AthenaRecommendationController.getRecommendations(null, null, null);
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }
@@ -518,7 +539,7 @@ private class RI_AthenaServices_TEST {
 
         Test.startTest();
         try {
-            RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+            RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }
@@ -536,7 +557,7 @@ private class RI_AthenaServices_TEST {
         insert clPolicy;
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
@@ -552,7 +573,7 @@ private class RI_AthenaServices_TEST {
         insert acc;
 
         Test.startTest();
-        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null);
+        String result = RI_AthenaRecommendationController.getRecommendations(acc.Id, null, null);
         Test.stopTest();
 
         Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(result);
@@ -833,5 +854,66 @@ private class RI_AthenaServices_TEST {
             [SELECT COUNT() FROM Property__c WHERE Account__c = :acc.Id],
             'Second save should update, not duplicate'
         );
+    }
+
+    // ────────────────────────────────────────────────────
+    // RI_AthenaRecommendationService.extractUserMessage Tests
+    // ────────────────────────────────────────────────────
+
+    @IsTest
+    static void extractUserMessageSingleError() {
+        String body = '{"errors":[{"code":"VALIDATION_ERROR","message":"state is invalid"}]}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals('state is invalid', result);
+    }
+
+    @IsTest
+    static void extractUserMessageMultipleErrors() {
+        String body =
+            '{"errors":[' +
+            '{"code":"VALIDATION_ERROR","message":"state is invalid"},' +
+            '{"code":"VALIDATION_ERROR","message":"zip is required"}' +
+            ']}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals('state is invalid; zip is required', result);
+    }
+
+    @IsTest
+    static void extractUserMessageInvalidJson() {
+        String result = RI_AthenaRecommendationService.extractUserMessage('<html>Server Error</html>');
+        System.assertEquals(null, result, 'Should return null for non-JSON body');
+    }
+
+    @IsTest
+    static void extractUserMessageEmptyErrors() {
+        String body = '{"errors":[]}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals(null, result, 'Should return null for empty errors array');
+    }
+
+    @IsTest
+    static void extractUserMessageNoMessageField() {
+        String body = '{"errors":[{"code":"INTERNAL_ERROR"}]}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals(null, result, 'Should return null when error objects lack message field');
+    }
+
+    @IsTest
+    static void extractUserMessageNullBody() {
+        String result = RI_AthenaRecommendationService.extractUserMessage(null);
+        System.assertEquals(null, result, 'Should return null for null body');
+    }
+
+    @IsTest
+    static void extractUserMessageBlankBody() {
+        String result = RI_AthenaRecommendationService.extractUserMessage('');
+        System.assertEquals(null, result, 'Should return null for blank body');
+    }
+
+    @IsTest
+    static void extractUserMessageNoErrorsKey() {
+        String body = '{"status":"error","detail":"something went wrong"}';
+        String result = RI_AthenaRecommendationService.extractUserMessage(body);
+        System.assertEquals(null, result, 'Should return null when errors key is missing');
     }
 }

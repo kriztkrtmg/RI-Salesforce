@@ -63,8 +63,8 @@ export default class RiCustomerDemographics extends LightningElement {
             id: record.Id,
             snapshotDate: snapshotDate,
             totalCustomers: record.Total_Customers__c || 0,
-            added: record.New_Customers_Count__c || 0,
-            lost: record.Lost_Customers_Count__c || 0,
+            added: record.Daily_New_Customers__c || 0,
+            lost: record.Daily_Lost_Customers__c || 0,
             retained: record.Retained_Customers_Count__c || 0,
             policiesPerCustomer: record.Policies_Per_Customer__c || 0,
             premiumPerCustomer: record.Premium_Per_Customer__c || 0,
@@ -223,7 +223,7 @@ export default class RiCustomerDemographics extends LightningElement {
             this.createTableRow('Customers With Email Addresses',    latest.customersWithEmail,   previous?.customersWithEmail,   twoBack?.customersWithEmail,   'number',   hasPrevious, hasTwoBack, 'How many customers have an email on file for communications'),
             this.createTableRow('Total Customers',                   latest.totalCustomers,       previous?.totalCustomers,       twoBack?.totalCustomers,       'number',   hasPrevious, hasTwoBack, 'Your total customer count right now'),
             this.createTableRow('New Customers',                     latest.added,                previous?.added,                twoBack?.added,                'number',   hasPrevious, hasTwoBack, 'Brand new customers added this month'),
-            this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack, 'Customers who left with no policies remaining'),
+            this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack, 'Customers who left with no policies remaining', true),
             this.createTableRow('Retention Rate',                    latest.retentionRate,        previous?.retentionRate,        twoBack?.retentionRate,        'percent',  hasPrevious, hasTwoBack, 'What percentage of policies renewed instead of lapsing'),
             this.createTableRow('Customers With Personal Policies',  latest.personalCustomers,    previous?.personalCustomers,    twoBack?.personalCustomers,    'number',   hasPrevious, hasTwoBack, 'How many customers have at least one personal lines policy'),
             this.createTableRow('Customers With Commercial Policies',latest.commercialCustomers,  previous?.commercialCustomers,  twoBack?.commercialCustomers,  'number',   hasPrevious, hasTwoBack, 'How many customers have at least one commercial policy'),
@@ -232,7 +232,7 @@ export default class RiCustomerDemographics extends LightningElement {
         ].filter(row => !row.allZero);
     }
 
-    createTableRow(label, currentValue, previousValue, twoPeriodsAgoValue, formatType, hasPrevious, hasTwoBack, tooltip) {
+    createTableRow(label, currentValue, previousValue, twoPeriodsAgoValue, formatType, hasPrevious, hasTwoBack, tooltip, invertTrend) {
         const current = currentValue != null ? currentValue : 0;
         const previous = previousValue != null ? previousValue : 0;
         const twoBack = twoPeriodsAgoValue != null ? twoPeriodsAgoValue : 0;
@@ -255,10 +255,10 @@ export default class RiCustomerDemographics extends LightningElement {
                 trendClass = 'trend-neutral';
             } else if (change > 0) {
                 trendIcon = '▲';
-                trendClass = 'trend-up';
+                trendClass = invertTrend ? 'trend-down' : 'trend-up';
             } else if (change < 0) {
                 trendIcon = '▼';
-                trendClass = 'trend-down';
+                trendClass = invertTrend ? 'trend-up' : 'trend-down';
             } else {
                 trendIcon = '';
                 trendClass = 'trend-neutral';
