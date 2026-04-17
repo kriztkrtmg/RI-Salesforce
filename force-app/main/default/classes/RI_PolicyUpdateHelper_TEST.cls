@@ -189,4 +189,91 @@ private class RI_PolicyUpdateHelper_TEST {
             'Lost_Date__c should remain null for a Prospective policy marked as Lost'
         );
     }
+
+    /**
+     * @description Test that Lost_Date__c is cleared on the original cancelled policy
+     * when the superseding remarket shell is marked as NWNS
+     */
+    @IsTest
+    static void testClearLostDateOnOriginalPolicyWhenShellMarkedNWNS() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c originalPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+        originalPolicy.VRNA__Cancellation_Date__c = Date.today().addDays(-30);
+        originalPolicy.Lost_Date__c = Date.today().addDays(-30);
+        insert originalPolicy;
+
+        VRNA__Policy__c shell = RI_TestUtility.createPolicy(testAccount.Id, 'Renewal Prep', false);
+        shell.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        insert shell;
+
+        originalPolicy.VRNA__Superseded_By__c = shell.Id;
+        update originalPolicy;
+
+        VRNA__Policy__c oldShell = shell.clone(true, true, false, false);
+        shell.VRNA__Status__c = 'Not Written (Not Sold)';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ shell.Id => oldShell };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnCancelledPolicyForNWNS(new List<VRNA__Policy__c>{ shell }, oldMap);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedOriginal = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :originalPolicy.Id];
+        System.assertEquals(
+            null,
+            updatedOriginal.Lost_Date__c,
+            'Lost_Date__c should be cleared on original cancelled policy when shell is marked NWNS'
+        );
+    }
+
+    /**
+     * @description Test that Lost_Date__c remains unchanged on the original policy
+     * when the shell status changes to something other than NWNS
+     */
+    @IsTest
+    static void testLostDateUnchangedWhenShellStatusNotNWNS() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c originalPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+        originalPolicy.VRNA__Cancellation_Date__c = Date.today().addDays(-30);
+        originalPolicy.Lost_Date__c = Date.today().addDays(-30);
+        insert originalPolicy;
+
+        VRNA__Policy__c shell = RI_TestUtility.createPolicy(testAccount.Id, 'Renewal Prep', false);
+        shell.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        insert shell;
+
+        originalPolicy.VRNA__Superseded_By__c = shell.Id;
+        update originalPolicy;
+
+        VRNA__Policy__c oldShell = shell.clone(true, true, false, false);
+        shell.VRNA__Status__c = 'Pending';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ shell.Id => oldShell };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnCancelledPolicyForNWNS(new List<VRNA__Policy__c>{ shell }, oldMap);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedOriginal = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :originalPolicy.Id];
+        System.assertNotEquals(
+            null,
+            updatedOriginal.Lost_Date__c,
+            'Lost_Date__c should remain unchanged when shell is not marked NWNS'
+        );
+    }
+
+    /**
+     * @description Test that clearLostDateOnCancelledPolicyForNWNS handles null inputs gracefully
+     */
+    @IsTest
+    static void testClearLostDateOnOriginalPolicyNWNSWithNullInputs() {
+        Test.startTest();
+        RI_PolicyUpdateHelper.clearLostDateOnCancelledPolicyForNWNS(null, null);
+        RI_PolicyUpdateHelper.clearLostDateOnCancelledPolicyForNWNS(new List<VRNA__Policy__c>(), null);
+        Test.stopTest();
+
+        System.assert(true, 'Method should handle null/empty inputs without throwing exception');
+    }
 }
