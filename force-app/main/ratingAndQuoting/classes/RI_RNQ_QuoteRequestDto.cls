@@ -14,7 +14,5 @@ public class RI_RNQ_QuoteRequestDto {
     @AuraEnabled
 	public String quotingState { get; set; }
     @AuraEnabled
-	public String source { get; set; }
-    @AuraEnabled
 	public String status { get; set; }
 }

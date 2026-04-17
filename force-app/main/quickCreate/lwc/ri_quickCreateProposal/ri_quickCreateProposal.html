@@ -102,8 +102,18 @@
                         </template>.
                     </p>
 
-                    <button class="success-save-btn" onclick={handleSuccessSaveAndExit}>
-                        Save & Exit
+                    <button
+                        type="button"
+                        class="footer-btn footer-btn-outline success-exit-btn"
+                        onclick={handleSuccessSaveAndExit}
+                    >
+                        <lightning-icon
+                            icon-name="utility:save"
+                            size="x-small"
+                            alternative-text="Save"
+                            class="footer-nav-icon"
+                        ></lightning-icon>
+                        <span>Save & Exit</span>
                     </button>
                 </div>
             </div>
@@ -451,8 +461,18 @@
                                         <strong> {sentToEmail}</strong>
                                     </template>.
                                 </p>
-                                <button class="success-save-btn" onclick={handleFlexipageSaveAndExit}>
-                                    Save & Exit
+                                <button
+                                    type="button"
+                                    class="footer-btn footer-btn-outline success-exit-btn"
+                                    onclick={handleFlexipageSaveAndExit}
+                                >
+                                    <lightning-icon
+                                        icon-name="utility:save"
+                                        size="x-small"
+                                        alternative-text="Save"
+                                        class="footer-nav-icon"
+                                    ></lightning-icon>
+                                    <span>Save & Exit</span>
                                 </button>
                             </div>
                         </div>

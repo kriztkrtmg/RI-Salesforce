@@ -15,7 +15,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     private static final String BRANCH_METRIC_FIELDS =
         'Id, Name, Agency__c, Branch_Name__c, Snapshot_Date__c, ' +
         'Benefits_Customer__c, Benefits_Policies_Count__c, Benefits_Premium__c, Benefits_Split_Percentage__c, ' +
-        'Cancelled_Policies__c, Commercial_Customer__c, Commercial_Policies_Count__c, ' +
+        'Cancelled_Policies__c, Cancelled_Policies_This_Month__c, Commercial_Customer__c, Commercial_Policies_Count__c, ' +
         'Commercial_Premium__c, Commercial_Split_Percentage__c, Customer_Longevity__c, ' +
         'Customer_Retention_Rate__c, Customers_With_Email__c, Daily_Cancelled_Policies__c, ' +
         'Daily_Lost_Customers__c, Daily_New_Customers__c, Daily_New_Policies__c, ' +
@@ -27,7 +27,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         'Renew_Policies_Count__c, Retained_Customers_Count__c, Rewritten_Policies_Count__c, ' +
         'Total_Active_Policies__c, Total_Annualized_Premium__c, Total_Customers__c, Total_Premium__c, ' +
         'Trucking_Customer__c, Trucking_Policies_Count__c, Trucking_Premium__c, Trucking_Split_Percentage__c, ' +
-        'LostPoliciesLastMonth__c';
+        'LostPoliciesLastMonth__c, New_Business_Premium__c';
 
     // ─────────────────────────────────────────────────────────────────────────
     // Field sets — peer benchmarks / trends
@@ -36,12 +36,13 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
     private static final String PEER_BENCHMARK_FIELDS =
         'Id, Branch_Name__c, Snapshot_Date__c, Policies_Per_Customer__c, ' +
         'Premium_Per_Customer__c, Customer_Longevity__c, Personal_Premium__c, ' +
-        'Commercial_Premium__c, Total_Premium__c';
+        'Commercial_Premium__c, Total_Premium__c, Total_Annualized_Premium__c';
 
     private static final String TREND_FIELDS =
-        'Id, Snapshot_Date__c, Total_Customers__c, Lost_Customers_Count__c, ' +
+        'Id, Snapshot_Date__c, Total_Customers__c, Lost_Customers_Count__c, Daily_Lost_Customers__c, ' +
         'Total_Active_Policies__c, Total_Annualized_Premium__c, New_Customers_Count__c, ' +
-        'New_Policies_Count__c, Renew_Policies_Count__c, Rewritten_Policies_Count__c, ' +
+        'New_Policies_Count__c, Daily_New_Policies__c, New_Business_Premium__c, ' +
+        'Renew_Policies_Count__c, Rewritten_Policies_Count__c, ' +
         'Cancelled_Policies__c, Personal_Policies_Count__c, Commercial_Policies_Count__c, ' +
         'Trucking_Policies_Count__c, Benefits_Policies_Count__c, Personal_Premium__c, ' +
         'Commercial_Premium__c, Trucking_Premium__c, Benefits_Premium__c';
@@ -122,7 +123,11 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
      */
     public static List<Agency_Member__c> getAgencyMembersForUser(String userId) {
         checkAgencyMemberAccess();
-        return [SELECT Agency__c, Agency__r.Name FROM Agency_Member__c WHERE User__c = :userId];
+        return [SELECT Agency__c, Agency__r.Name, Agency__r.Agency_Type__c
+                FROM Agency_Member__c
+                WHERE User__c = :userId
+                  AND Active_Status__c = 'Active'
+                  AND Agency__r.Agency_Status__c = 'Active'];
     }
 
     /**

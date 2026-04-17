@@ -1,7 +1,7 @@
 <template>
     <div id="customerDemographics" class="section-container">
         <div class="section-header">
-            <h2 class="section-title">Customer Demographics</h2>
+            <h2 class="section-title" title="A closer look at who your customers are and how they break down">Customer Demographics <span class="badge badge-snap">SNAPSHOT</span></h2>
         </div>
         <template if:true={latestData}>
             <div class="demographics-content">
@@ -27,7 +27,7 @@
                             <tbody>
                                 <template for:each={tableRows} for:item="row">
                                     <tr key={row.label}>
-                                        <td class="col-metric">{row.label}</td>
+                                        <td class="col-metric" title={row.tooltip}>{row.label}</td>
                                         <template if:true={hasTwoPeriodsAgoData}>
                                             <td class="col-data col-data--muted">{row.twoPeriodsAgoValue}</td>
                                         </template>

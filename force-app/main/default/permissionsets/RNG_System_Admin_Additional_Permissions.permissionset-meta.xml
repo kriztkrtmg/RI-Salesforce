@@ -39,6 +39,10 @@
     <description>This permission set is used to grant additional permissions for the System
         Administrator that we can &apos; t assign with the standard profile.</description>
     <classAccesses>
+        <apexClass>RI_AgencyPulseAllBranchQueryService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AgencyPulseBenchmarkService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5443,11 +5447,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Quote_Request__c.Source__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>RI_Log__c.API_Path__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8954,6 +8953,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Branch_Metric__c.LostPoliciesLastMonth__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Branch_Metric__c.New_Business_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

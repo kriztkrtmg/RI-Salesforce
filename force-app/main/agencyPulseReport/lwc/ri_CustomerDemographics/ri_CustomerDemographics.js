@@ -57,19 +57,21 @@ export default class RiCustomerDemographics extends LightningElement {
     }
 
     mapDemographicData(record) {
+        const snapshotDate = record.Snapshot_Date__c || '';
+        const isRetentionReliable = snapshotDate >= '2026-04-01';
         return {
             id: record.Id,
-            snapshotDate: record.Snapshot_Date__c,
+            snapshotDate: snapshotDate,
             totalCustomers: record.Total_Customers__c || 0,
-            added: record.New_Customers_Count__c || 0,
-            lost: record.Lost_Customers_Count__c || 0,
+            added: record.Daily_New_Customers__c || 0,
+            lost: record.Daily_Lost_Customers__c || 0,
             retained: record.Retained_Customers_Count__c || 0,
             policiesPerCustomer: record.Policies_Per_Customer__c || 0,
             premiumPerCustomer: record.Premium_Per_Customer__c || 0,
             premiumPerPolicy: record.Premium_Per_Policy__c || 0,
             customerLongevity: record.Customer_Longevity__c || 0,
             customersWithEmail: record.Customers_With_Email__c || 0,
-            retentionRate: record.Customer_Retention_Rate__c || 0,
+            retentionRate: isRetentionReliable ? (record.Customer_Retention_Rate__c || 0) : null,
             personalCustomers: record.Personal_Customer__c || 0,
             commercialCustomers: record.Commercial_Customer__c || 0,
             truckingCustomers: record.Trucking_Customer__c || 0,
@@ -214,48 +216,65 @@ export default class RiCustomerDemographics extends LightningElement {
         const hasTwoBack = twoBack !== null;
 
         this.tableRows = [
-            this.createTableRow('Average Policies Per Customer',     latest.policiesPerCustomer,  previous?.policiesPerCustomer,  twoBack?.policiesPerCustomer,  'decimal',  hasPrevious, hasTwoBack),
-            this.createTableRow('Average Premium Per Customer',      latest.premiumPerCustomer,   previous?.premiumPerCustomer,   twoBack?.premiumPerCustomer,   'currency', hasPrevious, hasTwoBack),
-            this.createTableRow('Average Premium Per Policy',        latest.premiumPerPolicy,     previous?.premiumPerPolicy,     twoBack?.premiumPerPolicy,     'currency', hasPrevious, hasTwoBack),
-            this.createTableRow('Customer Longevity (years)',        latest.customerLongevity,    previous?.customerLongevity,    twoBack?.customerLongevity,    'decimal',  hasPrevious, hasTwoBack),
-            this.createTableRow('Customers With Email Addresses',    latest.customersWithEmail,   previous?.customersWithEmail,   twoBack?.customersWithEmail,   'number',   hasPrevious, hasTwoBack),
-            this.createTableRow('New Customers',                     latest.added,                previous?.added,                twoBack?.added,                'number',   hasPrevious, hasTwoBack),
-            this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack),
-            this.createTableRow('Retention Rate',                    latest.retentionRate,        previous?.retentionRate,        twoBack?.retentionRate,        'percent',  hasPrevious, hasTwoBack),
-            this.createTableRow('Customers With Benefits Policies',  latest.benefitsCustomers,    previous?.benefitsCustomers,    twoBack?.benefitsCustomers,    'number',   hasPrevious, hasTwoBack)
+            this.createTableRow('Average Policies Per Customer',     latest.policiesPerCustomer,  previous?.policiesPerCustomer,  twoBack?.policiesPerCustomer,  'decimal',  hasPrevious, hasTwoBack, 'Average number of policies per customer'),
+            this.createTableRow('Average Premium Per Customer',      latest.premiumPerCustomer,   previous?.premiumPerCustomer,   twoBack?.premiumPerCustomer,   'currency', hasPrevious, hasTwoBack, 'Average premium you earn per customer each year'),
+            this.createTableRow('Average Premium Per Policy',        latest.premiumPerPolicy,     previous?.premiumPerPolicy,     twoBack?.premiumPerPolicy,     'currency', hasPrevious, hasTwoBack, 'Average premium per policy across your book'),
+            this.createTableRow('Customer Longevity (years)',        latest.customerLongevity,    previous?.customerLongevity,    twoBack?.customerLongevity,    'decimal',  hasPrevious, hasTwoBack, 'How many years your average customer has stayed with you'),
+            this.createTableRow('Customers With Email Addresses',    latest.customersWithEmail,   previous?.customersWithEmail,   twoBack?.customersWithEmail,   'number',   hasPrevious, hasTwoBack, 'How many customers have an email on file for communications'),
+            this.createTableRow('Total Customers',                   latest.totalCustomers,       previous?.totalCustomers,       twoBack?.totalCustomers,       'number',   hasPrevious, hasTwoBack, 'Your total customer count right now'),
+            this.createTableRow('New Customers',                     latest.added,                previous?.added,                twoBack?.added,                'number',   hasPrevious, hasTwoBack, 'Brand new customers added this month'),
+            this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack, 'Customers who left with no policies remaining', true),
+            this.createTableRow('Retention Rate',                    latest.retentionRate,        previous?.retentionRate,        twoBack?.retentionRate,        'percent',  hasPrevious, hasTwoBack, 'What percentage of policies renewed instead of lapsing'),
+            this.createTableRow('Customers With Personal Policies',  latest.personalCustomers,    previous?.personalCustomers,    twoBack?.personalCustomers,    'number',   hasPrevious, hasTwoBack, 'How many customers have at least one personal lines policy'),
+            this.createTableRow('Customers With Commercial Policies',latest.commercialCustomers,  previous?.commercialCustomers,  twoBack?.commercialCustomers,  'number',   hasPrevious, hasTwoBack, 'How many customers have at least one commercial policy'),
+            this.createTableRow('Customers With Trucking Policies',  latest.truckingCustomers,    previous?.truckingCustomers,    twoBack?.truckingCustomers,    'number',   hasPrevious, hasTwoBack, 'How many customers have at least one trucking policy'),
+            this.createTableRow('Customers With Benefits Policies',  latest.benefitsCustomers,    previous?.benefitsCustomers,    twoBack?.benefitsCustomers,    'number',   hasPrevious, hasTwoBack, 'How many customers have at least one benefits policy')
         ].filter(row => !row.allZero);
     }
 
-    createTableRow(label, currentValue, previousValue, twoPeriodsAgoValue, formatType, hasPrevious, hasTwoBack) {
-        const current = currentValue || 0;
-        const previous = previousValue || 0;
-        const twoBack = twoPeriodsAgoValue || 0;
+    createTableRow(label, currentValue, previousValue, twoPeriodsAgoValue, formatType, hasPrevious, hasTwoBack, tooltip, invertTrend) {
+        const current = currentValue != null ? currentValue : 0;
+        const previous = previousValue != null ? previousValue : 0;
+        const twoBack = twoPeriodsAgoValue != null ? twoPeriodsAgoValue : 0;
         const allZero = current === 0 && previous === 0 && twoBack === 0;
+        const currentIsNull = currentValue === null || currentValue === undefined;
+        const previousIsNull = previousValue === null || previousValue === undefined;
+        const twoBackIsNull = twoPeriodsAgoValue === null || twoPeriodsAgoValue === undefined;
 
         let change = 0;
         let trendIcon = '';
         let trendClass = '';
+        let changeValue = null;
 
-        if (hasPrevious) {
+        if (hasPrevious && !currentIsNull && !previousIsNull) {
             change = current - previous;
-            if (change > 0) {
+            const formattedChange = change === 0 ? '0' : this.formatValue(Math.abs(change), formatType);
+            // If formatted change shows as 0, treat as neutral regardless of raw difference
+            if (formattedChange === '0' || formattedChange === '$0' || formattedChange === '0.00%') {
+                trendIcon = '';
+                trendClass = 'trend-neutral';
+            } else if (change > 0) {
                 trendIcon = '▲';
-                trendClass = 'trend-up';
+                trendClass = invertTrend ? 'trend-down' : 'trend-up';
             } else if (change < 0) {
                 trendIcon = '▼';
-                trendClass = 'trend-down';
+                trendClass = invertTrend ? 'trend-up' : 'trend-down';
             } else {
                 trendIcon = '';
                 trendClass = 'trend-neutral';
             }
+            changeValue = formattedChange;
+        } else if (hasPrevious) {
+            changeValue = '-';
         }
 
         return {
             label,
-            twoPeriodsAgoValue: hasTwoBack ? this.formatValue(twoBack, formatType) : null,
-            previousValue: hasPrevious ? this.formatValue(previous, formatType) : null,
-            currentValue: this.formatValue(current, formatType),
-            changeValue: hasPrevious ? (change === 0 ? '0' : this.formatValue(Math.abs(change), formatType)) : null,
+            tooltip: tooltip || '',
+            twoPeriodsAgoValue: hasTwoBack ? (twoBackIsNull ? '-' : this.formatValue(twoBack, formatType)) : null,
+            previousValue: hasPrevious ? (previousIsNull ? '-' : this.formatValue(previous, formatType)) : null,
+            currentValue: currentIsNull ? '-' : this.formatValue(current, formatType),
+            changeValue,
             trendIcon,
             trendClass,
             hasPrevious,

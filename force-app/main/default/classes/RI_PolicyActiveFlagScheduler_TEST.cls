@@ -122,6 +122,22 @@ public class RI_PolicyActiveFlagScheduler_TEST {
      * @description Re-queries static variables after @testSetup to ensure they are properly initialized.
      * This method retrieves the test data created in setupTestData() for use in individual test methods.
      */
+    /**
+     * @description Re-queries policies with all fields required by the batch job including relationship fields.
+     * @param policyIds Set of policy IDs to query
+     * @return List of fully-queried policy records
+     */
+    private static List<VRNA__Policy__c> reQueryPolicies(Set<Id> policyIds) {
+        return [
+            SELECT Id, VRNA__Status__c, Active_Policy__c, CCV_Policy__c,
+                VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Package_Type__c,
+                VRNA__Policy_Number__c,
+                VRNA__Account_Manager__r.Is_Test_User__c, Customer_Service_Representative__r.Is_Test_User__c,
+                VRNA__Primary_Producer__r.Is_Test_User__c, CreatedBy.Is_Test_User__c
+            FROM VRNA__Policy__c WHERE Id IN :policyIds
+        ];
+    }
+
     private static void getTestData() {
         testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
         producerUser = [SELECT Id FROM User WHERE Username = 'produceruser@renegadeinsurance.com.test' LIMIT 1];
@@ -335,16 +351,20 @@ public class RI_PolicyActiveFlagScheduler_TEST {
 
         insert deactivationPolicies;
 
+        Set<Id> policyIds = new Set<Id>();
+        for (VRNA__Policy__c p : deactivationPolicies) { policyIds.add(p.Id); }
+        List<VRNA__Policy__c> queriedPolicies = reQueryPolicies(policyIds);
+
         Test.startTest();
         RI_PolicyActiveFlagScheduler batchInstance = new RI_PolicyActiveFlagScheduler();
-        batchInstance.execute(null, deactivationPolicies);
+        batchInstance.execute(null, queriedPolicies);
         Test.stopTest();
 
         // Verify all policies were deactivated
         List<VRNA__Policy__c> results = [
             SELECT Active_Policy__c, VRNA__Policy_Number__c
             FROM VRNA__Policy__c
-            WHERE Id IN :deactivationPolicies
+            WHERE Id IN :policyIds
         ];
         for (VRNA__Policy__c p : results) {
             System.assertEquals(
@@ -387,16 +407,20 @@ public class RI_PolicyActiveFlagScheduler_TEST {
 
         insert mixedPolicies;
 
+        Set<Id> policyIds = new Set<Id>();
+        for (VRNA__Policy__c p : mixedPolicies) { policyIds.add(p.Id); }
+        List<VRNA__Policy__c> queriedPolicies = reQueryPolicies(policyIds);
+
         Test.startTest();
         RI_PolicyActiveFlagScheduler batchInstance = new RI_PolicyActiveFlagScheduler();
-        batchInstance.execute(null, mixedPolicies);
+        batchInstance.execute(null, queriedPolicies);
         Test.stopTest();
 
         // Verify results
         List<VRNA__Policy__c> results = [
             SELECT Active_Policy__c, VRNA__Policy_Number__c
             FROM VRNA__Policy__c
-            WHERE Id IN :mixedPolicies
+            WHERE Id IN :policyIds
         ];
         for (VRNA__Policy__c p : results) {
             if (p.VRNA__Policy_Number__c == 'POL-MIXED-ACTIVATE') {
@@ -431,16 +455,20 @@ public class RI_PolicyActiveFlagScheduler_TEST {
 
         insert statusPolicies;
 
+        Set<Id> policyIds = new Set<Id>();
+        for (VRNA__Policy__c p : statusPolicies) { policyIds.add(p.Id); }
+        List<VRNA__Policy__c> queriedPolicies = reQueryPolicies(policyIds);
+
         Test.startTest();
         RI_PolicyActiveFlagScheduler batchInstance = new RI_PolicyActiveFlagScheduler();
-        batchInstance.execute(null, statusPolicies);
+        batchInstance.execute(null, queriedPolicies);
         Test.stopTest();
 
         // Verify all policies were activated
         List<VRNA__Policy__c> results = [
             SELECT Active_Policy__c, VRNA__Status__c
             FROM VRNA__Policy__c
-            WHERE Id IN :statusPolicies
+            WHERE Id IN :policyIds
         ];
         for (VRNA__Policy__c p : results) {
             System.assertEquals(

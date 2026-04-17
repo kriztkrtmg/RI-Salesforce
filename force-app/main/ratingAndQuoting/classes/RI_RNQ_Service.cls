@@ -90,7 +90,6 @@ public class RI_RNQ_Service {
         quoteRequest.Department__c = requestData.department;
         quoteRequest.Quoting_State__c = requestData.quotingState;
         quoteRequest.Quick_Quote__c = requestData.quickQuote;
-        quoteRequest.Source__c = requestData.source;
         quoteRequest.Status__c = requestData.status;
         quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
         // Setting Last_Stage__c based on first header label of provide lineOfBusiness

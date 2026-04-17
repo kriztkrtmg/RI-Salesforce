@@ -203,6 +203,8 @@
         <valueSettings>
             <controllingFieldValue>Business Automobile</controllingFieldValue>
             <controllingFieldValue>Commercial Package</controllingFieldValue>
+            <controllingFieldValue>Contingent Cargo</controllingFieldValue>
+            <controllingFieldValue>Contingent Liability</controllingFieldValue>
             <controllingFieldValue>Excess Liability</controllingFieldValue>
             <controllingFieldValue>Garage And Dealers</controllingFieldValue>
             <controllingFieldValue>General Liability</controllingFieldValue>

@@ -20,7 +20,8 @@ import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportControlle
 import getLivePolicyMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getLivePolicyMetrics';
 import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTrendData';
 import getLatestBranchMetric from '@salesforce/apex/RI_AgencyPulseReportController.getLatestBranchMetric';
-import getOrgWideBenchmarks from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarks';
+import getOrgWideBenchmarksPrimary from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarksPrimary';
+import getOrgWideBenchmarksSecondary from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarksSecondary';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -49,7 +50,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track trendData = [];
 
     // Live policy data for Agency Highlights
-    @track liveAgencyData = {};
+    @track liveAgencyData = null;
     @track branchTrendData = [];
 
     // Processed data for child components
@@ -57,6 +58,14 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track peerBenchmarksData = {};
     @track orgBenchmarks = {};
     @track comparisonData = [];
+
+    // Platform user flag — hides dashboard content for Platform/Hive users
+    @track isPlatformUser = false;
+
+    // Per-section loading flags
+    @track loadingHighlights = false;
+    @track loadingComparison = false;
+    @track loadingTrends = false;
 
     userId = USER_ID;
     userProfile = '';
@@ -155,6 +164,13 @@ export default class RiAgencyLandingPage extends LightningElement {
         getBranchForUser({ userId: this.userId }).then(result => {
             const userBranchNames = result;
             this.branchOptions = this._allBranchOptions.filter(branch => userBranchNames.includes(branch.value));
+
+            // Hide dashboard for Platform-only users
+            if (userBranchNames.length > 0 && userBranchNames.every(b => b === 'Platform')) {
+                this.isPlatformUser = true;
+                return;
+            }
+
             if (this.branchOptions.length > 0 && !this.selectedBranch) {
                 this.selectedBranch = this.branchOptions[0].value;
                 setTimeout(() => this.loadData(), 100);
@@ -207,7 +223,14 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     async loadData() {
         if ((!this.selectedBranch && !this.selectedAgency) || !this.selectedPeriodType || !this.selectedPeriodValue) return;
-        this.loading = true;
+
+        // Reset data and set per-section loading flags
+        this.liveAgencyData = null;
+        this.comparisonData = [];
+        this.branchTrendData = [];
+        this.loadingHighlights = true;
+        this.loadingComparison = true;
+        this.loadingTrends = true;
 
         try {
             await Promise.all([
@@ -220,8 +243,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             ]);
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
-        } finally {
-            this.loading = false;
         }
     }
 
@@ -235,6 +256,8 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.liveAgencyData = Object.assign({}, result, { totalActiveBranches: this.branchOptions.length - (this.adminMode ? 1 : 0) });
         } catch (error) {
             this.showError('Error loading live policy metrics', error.body?.message || error.message);
+        } finally {
+            this.loadingHighlights = false;
         }
     }
 
@@ -245,6 +268,8 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.branchTrendData = await getTrendData({ branchName, agencyName, monthsBack: 12 });
         } catch (error) {
             this.showError('Error loading branch trend', error.body?.message || error.message);
+        } finally {
+            this.loadingTrends = false;
         }
     }
 
@@ -263,8 +288,19 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     async loadOrgBenchmarks() {
         try {
-            const result = await getOrgWideBenchmarks();
-            this.orgBenchmarks = result;
+            const [primary, secondary] = await Promise.all([
+                getOrgWideBenchmarksPrimary(),
+                getOrgWideBenchmarksSecondary()
+            ]);
+            const totalPolicies = (primary.personalPolicies || 0) + (secondary.otherPolicies || 0);
+            const totalPremium = (primary.personalPremium || 0) + (secondary.otherPremium || 0);
+            const totalCustomers = primary.totalDistinctCustomers || 0;
+            this.orgBenchmarks = {
+                policiesPerCustomer: totalCustomers > 0 ? totalPolicies / totalCustomers : 0,
+                premiumPerCustomer: totalCustomers > 0 ? totalPremium / totalCustomers : 0,
+                personalPct: totalPremium > 0 ? (primary.personalPremium / totalPremium) * 100 : 0,
+                commercialPct: totalPremium > 0 ? (secondary.commercialPremium / totalPremium) * 100 : 0
+            };
         } catch (error) {
             console.error('[OrgBenchmarks] error:', error);
             this.showError('Error loading org benchmarks', error.body?.message || error.message);
@@ -291,8 +327,6 @@ export default class RiAgencyLandingPage extends LightningElement {
             }
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
-        } finally {
-            this.loading = false;
         }
     }
 
@@ -306,6 +340,8 @@ export default class RiAgencyLandingPage extends LightningElement {
             this.comparisonData = comparisonMetrics;
         } catch (error) {
             this.showError('Error loading demo graphics', error.body?.message || error.message);
+        } finally {
+            this.loadingComparison = false;
         }
     }
 

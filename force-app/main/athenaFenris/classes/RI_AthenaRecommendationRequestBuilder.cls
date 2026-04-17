@@ -3,7 +3,7 @@
  *              Maps person (name, email, phone, DOB), address (from Account shipping), and currentProducts (from active policies).
  * @group Athena
  * @author Sumee
- * @last modified on  : 03-26-2026
+ * @last modified on  : 04-13-2026
  * @last modified by  : Sumee
  */
 public with sharing class RI_AthenaRecommendationRequestBuilder {
@@ -55,7 +55,7 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
      * @return JSON string suitable for RI_AthenaRecommendationService.getRecommendations().
      */
     public static String build(Id accountId) {
-        return build(accountId, null);
+        return build(accountId, null, null);
     }
 
     /**
@@ -65,6 +65,17 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
      * @return JSON string suitable for RI_AthenaRecommendationService.getRecommendations().
      */
     public static String build(Id accountId, Id policyId) {
+        return build(accountId, policyId, null);
+    }
+
+    /**
+     * @description Builds the request payload for the Athena recommendations API from an account and optional policy context.
+     * @param accountId The Account Id (required).
+     * @param policyId Optional Policy Id; when provided, customerId and policyId are included in the payload.
+     * @param source Athena cross-sell source: policy (cache-only Fenris), newBusiness or blank string (live Fenris). When null, defaults to policy.
+     * @return JSON string suitable for RI_AthenaRecommendationService.getRecommendations().
+     */
+    public static String build(Id accountId, Id policyId, String source) {
         if (accountId == null) {
             throw new AuraHandledException('Account Id is required to build Athena recommendation request.');
         }
@@ -117,6 +128,8 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         payload.put('person', person);
         payload.put('address', address);
         payload.put('currentProducts', currentProducts);
+        String resolvedSource = source == null ? 'policy' : source;
+        payload.put('source', resolvedSource);
         if (String.isNotBlank(acc.Id)) {
             payload.put('customerId', acc.Id);
         }

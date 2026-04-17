@@ -4,17 +4,35 @@
 -->
 <template>
     <template lwc:if={isOpen}>
-        <section class="policy-modal-overlay" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="policy-modal-title" onclick={handleOverlayClick}>
+        <section
+            class="policy-modal-overlay"
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="policy-modal-title"
+            onclick={handleOverlayClick}
+        >
             <div class="policy-modal-container" onclick={handleContainerClick}>
                 <div class="policy-modal-content">
                     <div class="policy-modal-close-row">
-                        <button type="button" class="policy-modal-close-btn" onclick={handleCancel} aria-label="Close">
-                            <lightning-icon icon-name="utility:close" alternative-text="Close" size="x-small"></lightning-icon>
+                        <button
+                            type="button"
+                            class="policy-modal-close-btn"
+                            onclick={handleCancel}
+                            aria-label="Close"
+                        >
+                            <lightning-icon
+                                icon-name="utility:close"
+                                alternative-text="Close"
+                                size="x-small"
+                            ></lightning-icon>
                         </button>
                     </div>
                     <div class="policy-modal-card">
                         <header class="policy-modal-header">
-                            <h2 id="policy-modal-title" class="policy-modal-title">Policy Information</h2>
+                            <h2 id="policy-modal-title" class="policy-modal-title">
+                                Policy Information
+                            </h2>
                         </header>
 
                         <div class="policy-modal-body">
@@ -36,356 +54,828 @@
                                 <div class="policy-modal-tab-spacer"></div>
                             </div>
                             <!-- New Opportunity tab -->
-                                <div class={newPolicyFormClass}>
-                                    <div class="policy-modal-form policy-modal-form--two-col">
-                                        <!-- Row 1: Policy / Coverage Type | Effective Date -->
-                                        <div class="policy-modal-field">
-                                            <lightning-combobox
-                                                name="policyCoverageType"
-                                                label="Policy / Coverage Type"
-                                                value={newPolicy.policyCoverageType}
-                                                options={policyTypeOptions}
-                                                onchange={handleNewPolicyFieldChange}
-                                                required
-                                                class="policy-modal-input"
-                                            ></lightning-combobox>
-                                        </div>
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="date"
-                                                name="effectiveDate"
-                                                label="Effective Date"
-                                                value={newPolicy.effectiveDate}
-                                                onchange={handleNewPolicyFieldChange}
-                                                required
-                                                class="policy-modal-input"
-                                                data-id="newEffectiveDate"
-                                            ></lightning-input>
-                                        </div>
-                                        <!-- Row 2: Expiration Date | Target Premium -->
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="date"
-                                                name="expirationDate"
-                                                label="Expiration Date"
-                                                value={newPolicy.expirationDate}
-                                                min={newPolicy.effectiveDate}
-                                                onchange={handleNewPolicyFieldChange}
-                                                class="policy-modal-input"
-                                                data-id="newExpirationDate"
-                                            ></lightning-input>
-                                        </div>
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                name="targetPremium"
-                                                label="Target Premium"
-                                                value={newPolicy.targetPremium}
-                                                type="number"
-                                                formatter="currency"
-                                                step="0.01"
-                                                min="0.1"
-                                                onchange={handleNewPolicyFieldChange}
-                                                required
-                                                class="policy-modal-input"
-                                            ></lightning-input>
-                                        </div>
-                                        <!-- Row 3: Primary Producer | Account Manager -->
-                                        <div class="policy-modal-field slds-form-element">
-                                            <lightning-record-picker
-                                                label="Primary Producer"
-                                                object-api-name="User"
-                                                value={newPolicy.primaryProducerId}
-                                                onchange={handlePrimaryProducerChange}
-                                                filter={primaryProducerFilter}
-                                                class="policy-modal-input"
-                                                data-id="primaryProducerPicker"
-                                            ></lightning-record-picker>
-                                        </div>
-                                        <div class="policy-modal-field slds-form-element">
-                                            <lightning-record-picker
-                                                label="Account Manager"
-                                                object-api-name="User"
-                                                value={newPolicy.accountManagerId}
-                                                onchange={handleAccountManagerChange}
-                                                filter={accountManagerFilter}
-                                                required
-                                                class="policy-modal-input"
-                                                data-id="accountManagerPicker"
-                                            ></lightning-record-picker>
-                                        </div>
+                            <div class={newPolicyFormClass}>
+                                <div class="policy-modal-form policy-modal-form--two-col">
+                                    <!-- Row 1: Policy / Coverage Type | Effective Date -->
+                                    <div class={policyCoverageTypeFieldClass}>
+                                        <template lwc:if={isPolicyCoverageTypePrefilled}>
+                                            <div class="field-header">
+                                                <div class="field-header-spacer"></div>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    data-field="policyCoverageType"
+                                                    onclick={handleUndoPrefill}
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <lightning-combobox
+                                            name="policyCoverageType"
+                                            label="Policy / Coverage Type"
+                                            value={newPolicy.policyCoverageType}
+                                            options={policyTypeOptions}
+                                            onchange={handleNewPolicyFieldChange}
+                                            required
+                                            class="policy-modal-input"
+                                        ></lightning-combobox>
+                                        <template lwc:if={isPolicyCoverageTypePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
                                     </div>
-                                    <!-- Child Opportunities (Package only) -->
-                                    <template lwc:if={isNewPolicyPackageType}>
-                                        <div class="child-opportunity-section">
-                                            <div class="child-opportunity-divider"></div>
-                                            <!-- Auto-created children (read-only) -->
-                                            <template for:each={newPolicyAutoChildRows} for:item="autoChild">
-                                                <div key={autoChild.policyCoverageType} class="child-opportunity-row child-opportunity-row--readonly">
-                                                    <div class="child-opportunity-fields">
-                                                        <div class="child-opportunity-field">
-                                                            <lightning-input
-                                                                label="Line of Business"
-                                                                value={autoChild.policyCoverageType}
-                                                                read-only
-                                                                class="policy-modal-input"
-                                                            ></lightning-input>
-                                                        </div>
-                                                        <div class="child-opportunity-field">
-                                                            <lightning-input
-                                                                label="Target Premium"
-                                                                value=""
-                                                                read-only
-                                                                disabled
-                                                                class="policy-modal-input"
-                                                            ></lightning-input>
-                                                        </div>
-                                                    </div>
-                                                    <div class="child-opportunity-divider"></div>
-                                                </div>
-                                            </template>
-                                            <!-- Manual children -->
-                                            <template for:each={newPolicyChildren} for:item="child">
-                                                <div key={child.id} class="child-opportunity-row">
-                                                    <div class="child-opportunity-fields">
-                                                        <div class="child-opportunity-field">
-                                                            <lightning-combobox
-                                                                name="policyCoverageType"
-                                                                label="Line of Business"
-                                                                value={child.policyCoverageType}
-                                                                options={newPolicyChildTypeOptions}
-                                                                data-child-id={child.id}
-                                                                onchange={handleNewPolicyChildChange}
-                                                                required
-                                                                class="policy-modal-input"
-                                                            ></lightning-combobox>
-                                                        </div>
-                                                        <div class="child-opportunity-field child-opportunity-field--with-delete">
-                                                            <lightning-input
-                                                                name="targetPremium"
-                                                                label="Target Premium"
-                                                                value={child.targetPremium}
-                                                                type="number"
-                                                                formatter="currency"
-                                                                step="0.01"
-                                                                data-child-id={child.id}
-                                                                onchange={handleNewPolicyChildChange}
-                                                                class="policy-modal-input"
-                                                            ></lightning-input>
-                                                            <button
-                                                                type="button"
-                                                                class="child-opportunity-delete-btn"
-                                                                data-child-id={child.id}
-                                                                onclick={handleRemoveNewPolicyChild}
-                                                                aria-label="Remove line of business"
-                                                            >
-                                                                <lightning-icon icon-name="utility:delete" alternative-text="Delete" size="x-small"></lightning-icon>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div class="child-opportunity-divider"></div>
-                                                </div>
-                                            </template>
-                                            <button type="button" class="child-opportunity-add-btn" onclick={handleAddNewPolicyChild}>
-                                                + Add Line of Business
-                                            </button>
-                                        </div>
-                                    </template>
+                                    <div class={effectiveDateFieldClass}>
+                                        <template lwc:if={isEffectiveDatePrefilled}>
+                                            <div class="field-header">
+                                                <div class="field-header-spacer"></div>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    data-field="effectiveDate"
+                                                    onclick={handleUndoPrefill}
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <lightning-input
+                                            type="date"
+                                            name="effectiveDate"
+                                            label="Effective Date"
+                                            value={newPolicy.effectiveDate}
+                                            onchange={handleNewPolicyFieldChange}
+                                            required
+                                            class="policy-modal-input"
+                                            data-id="newEffectiveDate"
+                                        ></lightning-input>
+                                        <template lwc:if={isEffectiveDatePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <!-- Row 2: Expiration Date | Target Premium -->
+                                    <div class={expirationDateFieldClass}>
+                                        <template lwc:if={isExpirationDatePrefilled}>
+                                            <div class="field-header">
+                                                <div class="field-header-spacer"></div>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    data-field="expirationDate"
+                                                    onclick={handleUndoPrefill}
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <lightning-input
+                                            type="date"
+                                            name="expirationDate"
+                                            label="Expiration Date"
+                                            value={newPolicy.expirationDate}
+                                            min={newPolicy.effectiveDate}
+                                            onchange={handleNewPolicyFieldChange}
+                                            class="policy-modal-input"
+                                            data-id="newExpirationDate"
+                                        ></lightning-input>
+                                        <template lwc:if={isExpirationDatePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <div class={targetPremiumFieldClass}>
+                                        <template lwc:if={isTargetPremiumPrefilled}>
+                                            <div class="field-header">
+                                                <div class="field-header-spacer"></div>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    data-field="targetPremium"
+                                                    onclick={handleUndoPrefill}
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <lightning-input
+                                            name="targetPremium"
+                                            label="Target Premium"
+                                            value={newPolicy.targetPremium}
+                                            type="number"
+                                            formatter="currency"
+                                            step="0.01"
+                                            min="0.1"
+                                            onchange={handleNewPolicyFieldChange}
+                                            required
+                                            class="policy-modal-input"
+                                        ></lightning-input>
+                                        <template lwc:if={isTargetPremiumPrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <!-- Row 3: Primary Producer | Account Manager -->
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Primary Producer"
+                                            object-api-name="User"
+                                            value={newPolicy.primaryProducerId}
+                                            onchange={handlePrimaryProducerChange}
+                                            filter={primaryProducerFilter}
+                                            class="policy-modal-input"
+                                            data-id="primaryProducerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Account Manager"
+                                            object-api-name="User"
+                                            value={newPolicy.accountManagerId}
+                                            onchange={handleAccountManagerChange}
+                                            filter={accountManagerFilter}
+                                            required
+                                            class="policy-modal-input"
+                                            data-id="accountManagerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
                                 </div>
+                                <!-- Child Opportunities (Package only) -->
+                                <template lwc:if={isNewPolicyPackageType}>
+                                    <div class="child-opportunity-section">
+                                        <div class="child-opportunity-divider"></div>
+                                        <!-- Auto-created children (read-only) -->
+                                        <template
+                                            for:each={newPolicyAutoChildRows}
+                                            for:item="autoChild"
+                                        >
+                                            <div
+                                                key={autoChild.policyCoverageType}
+                                                class="child-opportunity-row child-opportunity-row--readonly"
+                                            >
+                                                <div class="child-opportunity-fields">
+                                                    <div class="child-opportunity-field">
+                                                        <lightning-input
+                                                            label="Line of Business"
+                                                            value={autoChild.policyCoverageType}
+                                                            read-only
+                                                            class="policy-modal-input"
+                                                        ></lightning-input>
+                                                    </div>
+                                                    <div class="child-opportunity-field">
+                                                        <lightning-input
+                                                            label="Target Premium"
+                                                            value=""
+                                                            read-only
+                                                            disabled
+                                                            class="policy-modal-input"
+                                                        ></lightning-input>
+                                                    </div>
+                                                </div>
+                                                <div class="child-opportunity-divider"></div>
+                                            </div>
+                                        </template>
+                                        <!-- Manual children -->
+                                        <template for:each={newPolicyChildren} for:item="child">
+                                            <div key={child.id} class="child-opportunity-row">
+                                                <div class="child-opportunity-fields">
+                                                    <div class="child-opportunity-field">
+                                                        <lightning-combobox
+                                                            name="policyCoverageType"
+                                                            label="Line of Business"
+                                                            value={child.policyCoverageType}
+                                                            options={newPolicyChildTypeOptions}
+                                                            data-child-id={child.id}
+                                                            onchange={handleNewPolicyChildChange}
+                                                            required
+                                                            class="policy-modal-input"
+                                                        ></lightning-combobox>
+                                                    </div>
+                                                    <div
+                                                        class="child-opportunity-field child-opportunity-field--with-delete"
+                                                    >
+                                                        <lightning-input
+                                                            name="targetPremium"
+                                                            label="Target Premium"
+                                                            value={child.targetPremium}
+                                                            type="number"
+                                                            formatter="currency"
+                                                            step="0.01"
+                                                            data-child-id={child.id}
+                                                            onchange={handleNewPolicyChildChange}
+                                                            class="policy-modal-input"
+                                                        ></lightning-input>
+                                                        <button
+                                                            type="button"
+                                                            class="child-opportunity-delete-btn"
+                                                            data-child-id={child.id}
+                                                            onclick={handleRemoveNewPolicyChild}
+                                                            aria-label="Remove line of business"
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:delete"
+                                                                alternative-text="Delete"
+                                                                size="x-small"
+                                                            ></lightning-icon>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="child-opportunity-divider"></div>
+                                            </div>
+                                        </template>
+                                        <button
+                                            type="button"
+                                            class="child-opportunity-add-btn"
+                                            onclick={handleAddNewPolicyChild}
+                                        >
+                                            + Add Line of Business
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
 
                             <!-- Won Policy tab -->
-                                <div class={wonPolicyFormClass}>
-                                    <div class="policy-modal-form policy-modal-form--two-col">
-                                        <!-- Row 1: Policy / Coverage Type | Effective Date -->
-                                        <div class="policy-modal-field">
-                                            <lightning-combobox
-                                                name="policyCoverageType"
-                                                label="Policy / Coverage Type"
-                                                value={wonPolicy.policyCoverageType}
-                                                placeholder="Select..."
-                                                options={policyTypeOptions}
-                                                onchange={handleWonPolicyFieldChange}
-                                                required
-                                                class="policy-modal-input"
-                                            ></lightning-combobox>
+                            <div class={wonPolicyFormClass}>
+                                <div class="policy-modal-form policy-modal-form--two-col">
+                                    <!-- Row 1: Policy / Coverage Type | Effective Date -->
+                                    <div class={policyCoverageTypeFieldClass}>
+                                        <div class="field-header">
+                                            <span class="field-header-spacer"></span>
+                                            <template lwc:if={isPolicyCoverageTypePrefilled}>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    onclick={handleUndoPrefill}
+                                                    data-field="policyCoverageType"
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </template>
                                         </div>
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="date"
-                                                name="effectiveDate"
-                                                label="Effective Date"
-                                                value={wonPolicy.effectiveDate}
-                                                onchange={handleWonPolicyFieldChange}
-                                                required
-                                                class="policy-modal-input"
-                                                data-id="wonEffectiveDate"
-                                            ></lightning-input>
-                                        </div>
-                                        <!-- Row 2: Policy Bound Date | Expiration Date -->
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="date"
-                                                name="policyBoundDate"
-                                                label="Policy Bound Date"
-                                                value={wonPolicy.policyBoundDate}
-                                                onchange={handleWonPolicyFieldChange}
-                                                class="policy-modal-input"
-                                                data-id="wonPolicyBoundDate"
-                                            ></lightning-input>
-                                        </div>
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="date"
-                                                name="expirationDate"
-                                                label="Expiration Date"
-                                                value={wonPolicy.expirationDate}
-                                                min={wonPolicy.effectiveDate}
-                                                onchange={handleWonPolicyFieldChange}
-                                                class="policy-modal-input"
-                                                data-id="wonExpirationDate"
-                                            ></lightning-input>
-                                        </div>
-                                        <!-- Row 3: Primary Producer | Account Manager -->
-                                        <div class="policy-modal-field slds-form-element">
-                                            <lightning-record-picker
-                                                label="Primary Producer"
-                                                object-api-name="User"
-                                                value={wonPolicy.primaryProducerId}
-                                                placeholder="Search Primary Producers..."
-                                                onchange={handleWonPrimaryProducerChange}
-                                                filter={primaryProducerFilter}
-                                                class="policy-modal-input"
-                                                data-id="wonPrimaryProducerPicker"
-                                            ></lightning-record-picker>
-                                        </div>
-                                        <div class="policy-modal-field slds-form-element">
-                                            <lightning-record-picker
-                                                label="Account Manager"
-                                                object-api-name="User"
-                                                value={wonPolicy.accountManagerId}
-                                                placeholder="Search Account Managers..."
-                                                onchange={handleWonAccountManagerChange}
-                                                filter={accountManagerFilter}
-                                                required
-                                                class="policy-modal-input"
-                                                data-id="wonAccountManagerPicker"
-                                            ></lightning-record-picker>
-                                        </div>
-                                        <!-- Row 4: Issuing Carrier -->
-                                        <div class="policy-modal-field slds-form-element">
-                                            <lightning-record-picker
-                                                label="Issuing Carrier"
-                                                object-api-name="Account"
-                                                value={wonPolicy.carrierId}
-                                                onchange={handleCarrierChange}
-                                                filter={carrierFilter}
-                                                display-info={carrierDisplayInfo}
-                                                matching-info={carrierMatchingInfo}
-                                                class="policy-modal-input"
-                                                data-id="carrierPicker"
-                                            ></lightning-record-picker>
-                                        </div>
-                                        <!-- Row 5: Premium Amount | Policy Number -->
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="number"
-                                                formatter="currency"
-                                                step="0.01"
-                                                min="0.1"
-                                                name="premiumAmount"
-                                                label="Initial Premium Amount"
-                                                value={wonPolicy.premiumAmount}
-                                                onchange={handleWonPolicyFieldChange}
-                                                class="policy-modal-input"
-                                            ></lightning-input>
-                                        </div>
-                                        <div class="policy-modal-field">
-                                            <lightning-input
-                                                type="text"
-                                                name="policyNumber"
-                                                label="Policy Number"
-                                                value={wonPolicy.policyNumber}
-                                                onchange={handleWonPolicyFieldChange}
-                                                class="policy-modal-input"
-                                            ></lightning-input>
-                                        </div>
+                                        <lightning-combobox
+                                            name="policyCoverageType"
+                                            label="Policy / Coverage Type"
+                                            value={wonPolicy.policyCoverageType}
+                                            placeholder="Select..."
+                                            options={policyTypeOptions}
+                                            onchange={handleWonPolicyFieldChange}
+                                            required
+                                            class="policy-modal-input"
+                                        ></lightning-combobox>
+                                        <template lwc:if={isPolicyCoverageTypePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
                                     </div>
-                                    <!-- Child Policies (Package only) -->
-                                    <template lwc:if={isWonPolicyPackageType}>
-                                        <div class="child-opportunity-section">
-                                            <div class="child-opportunity-divider"></div>
-                                            <!-- Auto-created children (read-only) -->
-                                            <template for:each={wonPolicyAutoChildRows} for:item="autoChild">
-                                                <div key={autoChild.policyCoverageType} class="child-opportunity-row child-opportunity-row--readonly">
-                                                    <div class="child-opportunity-fields">
-                                                        <div class="child-opportunity-field">
-                                                            <lightning-input
-                                                                label="Line of Business"
-                                                                value={autoChild.policyCoverageType}
-                                                                read-only
-                                                                class="policy-modal-input"
-                                                            ></lightning-input>
-                                                        </div>
-                                                        <div class="child-opportunity-field">
-                                                            <lightning-input
-                                                                label="Initial Premium Amount"
-                                                                value=""
-                                                                read-only
-                                                                disabled
-                                                                class="policy-modal-input"
-                                                            ></lightning-input>
-                                                        </div>
-                                                    </div>
-                                                    <div class="child-opportunity-divider"></div>
-                                                </div>
+                                    <div class={effectiveDateFieldClass}>
+                                        <div class="field-header">
+                                            <span class="field-header-spacer"></span>
+                                            <template lwc:if={isEffectiveDatePrefilled}>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    onclick={handleUndoPrefill}
+                                                    data-field="effectiveDate"
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
                                             </template>
-                                            <!-- Manual children -->
-                                            <template for:each={wonPolicyChildren} for:item="child">
-                                                <div key={child.id} class="child-opportunity-row">
-                                                    <div class="child-opportunity-fields">
-                                                        <div class="child-opportunity-field">
-                                                            <lightning-combobox
-                                                                name="policyCoverageType"
-                                                                label="Line of Business"
-                                                                value={child.policyCoverageType}
-                                                                options={wonPolicyChildTypeOptions}
-                                                                data-child-id={child.id}
-                                                                onchange={handleWonPolicyChildChange}
-                                                                required
-                                                                class="policy-modal-input"
-                                                            ></lightning-combobox>
-                                                        </div>
-                                                        <div class="child-opportunity-field child-opportunity-field--with-delete">
-                                                            <lightning-input
-                                                                name="premiumAmount"
-                                                                label="Initial Premium Amount"
-                                                                value={child.premiumAmount}
-                                                                type="number"
-                                                                formatter="currency"
-                                                                step="0.01"
-                                                                data-child-id={child.id}
-                                                                onchange={handleWonPolicyChildChange}
-                                                                class="policy-modal-input"
-                                                            ></lightning-input>
-                                                            <button
-                                                                type="button"
-                                                                class="child-opportunity-delete-btn"
-                                                                data-child-id={child.id}
-                                                                onclick={handleRemoveWonPolicyChild}
-                                                                aria-label="Remove line of business"
-                                                            >
-                                                                <lightning-icon icon-name="utility:delete" alternative-text="Delete" size="x-small"></lightning-icon>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div class="child-opportunity-divider"></div>
-                                                </div>
-                                            </template>
-                                            <button type="button" class="child-opportunity-add-btn" onclick={handleAddWonPolicyChild}>
-                                                + Add Line of Business
-                                            </button>
                                         </div>
-                                    </template>
+                                        <lightning-input
+                                            type="date"
+                                            name="effectiveDate"
+                                            label="Effective Date"
+                                            value={wonPolicy.effectiveDate}
+                                            onchange={handleWonPolicyFieldChange}
+                                            required
+                                            class="policy-modal-input"
+                                            data-id="wonEffectiveDate"
+                                        ></lightning-input>
+                                        <template lwc:if={isEffectiveDatePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <!-- Row 2: Policy Bound Date | Expiration Date -->
+                                    <div class={policyBoundDateFieldClass}>
+                                        <div class="field-header">
+                                            <span class="field-header-spacer"></span>
+                                            <template lwc:if={isPolicyBoundDatePrefilled}>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    onclick={handleUndoPrefill}
+                                                    data-field="policyBoundDate"
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </template>
+                                        </div>
+                                        <lightning-input
+                                            type="date"
+                                            name="policyBoundDate"
+                                            label="Policy Bound Date"
+                                            value={wonPolicy.policyBoundDate}
+                                            onchange={handleWonPolicyFieldChange}
+                                            class="policy-modal-input"
+                                            data-id="wonPolicyBoundDate"
+                                        ></lightning-input>
+                                        <template lwc:if={isPolicyBoundDatePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <div class={expirationDateFieldClass}>
+                                        <div class="field-header">
+                                            <span class="field-header-spacer"></span>
+                                            <template lwc:if={isExpirationDatePrefilled}>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    onclick={handleUndoPrefill}
+                                                    data-field="expirationDate"
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </template>
+                                        </div>
+                                        <lightning-input
+                                            type="date"
+                                            name="expirationDate"
+                                            label="Expiration Date"
+                                            value={wonPolicy.expirationDate}
+                                            min={wonPolicy.effectiveDate}
+                                            onchange={handleWonPolicyFieldChange}
+                                            class="policy-modal-input"
+                                            data-id="wonExpirationDate"
+                                        ></lightning-input>
+                                        <template lwc:if={isExpirationDatePrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <!-- Row 3: Primary Producer | Account Manager -->
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Primary Producer"
+                                            object-api-name="User"
+                                            value={wonPolicy.primaryProducerId}
+                                            placeholder="Search Primary Producers..."
+                                            onchange={handleWonPrimaryProducerChange}
+                                            filter={primaryProducerFilter}
+                                            class="policy-modal-input"
+                                            data-id="wonPrimaryProducerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <div class="policy-modal-field slds-form-element">
+                                        <lightning-record-picker
+                                            label="Account Manager"
+                                            object-api-name="User"
+                                            value={wonPolicy.accountManagerId}
+                                            placeholder="Search Account Managers..."
+                                            onchange={handleWonAccountManagerChange}
+                                            filter={accountManagerFilter}
+                                            required
+                                            class="policy-modal-input"
+                                            data-id="wonAccountManagerPicker"
+                                        ></lightning-record-picker>
+                                    </div>
+                                    <!-- Row 4: Issuing Carrier -->
+                                    <div class={carrierFieldClass}>
+                                        <template lwc:if={isCarrierPrefilled}>
+                                            <div class="field-header">
+                                                <div class="field-header-spacer"></div>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    data-field="carrierId"
+                                                    onclick={handleUndoPrefill}
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <lightning-record-picker
+                                            label="Issuing Carrier"
+                                            object-api-name="Account"
+                                            value={wonPolicy.carrierId}
+                                            onchange={handleCarrierChange}
+                                            filter={carrierFilter}
+                                            display-info={carrierDisplayInfo}
+                                            matching-info={carrierMatchingInfo}
+                                            class="policy-modal-input"
+                                            data-id="carrierPicker"
+                                        ></lightning-record-picker>
+                                        <template lwc:if={isCarrierPrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <!-- Row 5: Premium Amount | Policy Number -->
+                                    <div class={premiumAmountFieldClass}>
+                                        <div class="field-header">
+                                            <span class="field-header-spacer"></span>
+                                            <template lwc:if={isPremiumAmountPrefilled}>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    onclick={handleUndoPrefill}
+                                                    data-field="premiumAmount"
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </template>
+                                        </div>
+                                        <lightning-input
+                                            type="number"
+                                            formatter="currency"
+                                            step="0.01"
+                                            min="0.1"
+                                            name="premiumAmount"
+                                            label="Initial Premium Amount"
+                                            value={wonPolicy.premiumAmount}
+                                            onchange={handleWonPolicyFieldChange}
+                                            class="policy-modal-input"
+                                        ></lightning-input>
+                                        <template lwc:if={isPremiumAmountPrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <div class={policyNumberFieldClass}>
+                                        <div class="field-header">
+                                            <span class="field-header-spacer"></span>
+                                            <template lwc:if={isPolicyNumberPrefilled}>
+                                                <button
+                                                    class="prefilled-undo-btn"
+                                                    onclick={handleUndoPrefill}
+                                                    data-field="policyNumber"
+                                                    type="button"
+                                                    aria-label="Undo pre-fill"
+                                                >
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 14 14"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M2.917 5.25h-1.75v-3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                        <path
+                                                            d="M1.167 5.25C2.1 3.2 4.2 1.75 6.65 1.75c3.22 0 5.6 2.38 5.6 5.25s-2.38 5.25-5.6 5.25c-2.1 0-3.85-1.05-4.9-2.625"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </template>
+                                        </div>
+                                        <lightning-input
+                                            type="text"
+                                            name="policyNumber"
+                                            label="Policy Number"
+                                            value={wonPolicy.policyNumber}
+                                            onchange={handleWonPolicyFieldChange}
+                                            class="policy-modal-input"
+                                        ></lightning-input>
+                                        <template lwc:if={isPolicyNumberPrefilled}>
+                                            <span class="prefilled-helper">
+                                                &#x26A1; Pre-filled from parsed document
+                                            </span>
+                                        </template>
+                                    </div>
                                 </div>
+                                <!-- Child Policies (Package only) -->
+                                <template lwc:if={isWonPolicyPackageType}>
+                                    <div class="child-opportunity-section">
+                                        <div class="child-opportunity-divider"></div>
+                                        <!-- Auto-created children (read-only) -->
+                                        <template
+                                            for:each={wonPolicyAutoChildRows}
+                                            for:item="autoChild"
+                                        >
+                                            <div
+                                                key={autoChild.policyCoverageType}
+                                                class="child-opportunity-row child-opportunity-row--readonly"
+                                            >
+                                                <div class="child-opportunity-fields">
+                                                    <div class="child-opportunity-field">
+                                                        <lightning-input
+                                                            label="Line of Business"
+                                                            value={autoChild.policyCoverageType}
+                                                            read-only
+                                                            class="policy-modal-input"
+                                                        ></lightning-input>
+                                                    </div>
+                                                    <div class="child-opportunity-field">
+                                                        <lightning-input
+                                                            label="Initial Premium Amount"
+                                                            value=""
+                                                            read-only
+                                                            disabled
+                                                            class="policy-modal-input"
+                                                        ></lightning-input>
+                                                    </div>
+                                                </div>
+                                                <div class="child-opportunity-divider"></div>
+                                            </div>
+                                        </template>
+                                        <!-- Manual children -->
+                                        <template for:each={wonPolicyChildren} for:item="child">
+                                            <div key={child.id} class="child-opportunity-row">
+                                                <div class="child-opportunity-fields">
+                                                    <div class="child-opportunity-field">
+                                                        <lightning-combobox
+                                                            name="policyCoverageType"
+                                                            label="Line of Business"
+                                                            value={child.policyCoverageType}
+                                                            options={wonPolicyChildTypeOptions}
+                                                            data-child-id={child.id}
+                                                            onchange={handleWonPolicyChildChange}
+                                                            required
+                                                            class="policy-modal-input"
+                                                        ></lightning-combobox>
+                                                    </div>
+                                                    <div
+                                                        class="child-opportunity-field child-opportunity-field--with-delete"
+                                                    >
+                                                        <lightning-input
+                                                            name="premiumAmount"
+                                                            label="Initial Premium Amount"
+                                                            value={child.premiumAmount}
+                                                            type="number"
+                                                            formatter="currency"
+                                                            step="0.01"
+                                                            data-child-id={child.id}
+                                                            onchange={handleWonPolicyChildChange}
+                                                            class="policy-modal-input"
+                                                        ></lightning-input>
+                                                        <button
+                                                            type="button"
+                                                            class="child-opportunity-delete-btn"
+                                                            data-child-id={child.id}
+                                                            onclick={handleRemoveWonPolicyChild}
+                                                            aria-label="Remove line of business"
+                                                        >
+                                                            <lightning-icon
+                                                                icon-name="utility:delete"
+                                                                alternative-text="Delete"
+                                                                size="x-small"
+                                                            ></lightning-icon>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="child-opportunity-divider"></div>
+                                            </div>
+                                        </template>
+                                        <button
+                                            type="button"
+                                            class="child-opportunity-add-btn"
+                                            onclick={handleAddWonPolicyChild}
+                                        >
+                                            + Add Line of Business
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
 
                         <footer class="policy-modal-footer">
@@ -393,7 +883,11 @@
                                 <p class="policy-modal-error">{errorMessage}</p>
                             </template>
                             <div class="policy-modal-footer-actions">
-                                <button type="button" class="policy-modal-btn policy-modal-btn--neutral" onclick={handleCancel}>
+                                <button
+                                    type="button"
+                                    class="policy-modal-btn policy-modal-btn--neutral"
+                                    onclick={handleCancel}
+                                >
                                     Cancel
                                 </button>
                                 <button

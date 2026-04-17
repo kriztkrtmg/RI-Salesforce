@@ -1,56 +1,58 @@
 <template>
     <div id="agencyHealth" class="section-container">
         <div class="section-header">
-            <h2 class="section-title">Agency Highlights</h2>
+            <h2 class="section-title">Agency Highlights <span class="badge badge-live">LIVE</span></h2>
         </div>
 
         <!-- KPI Tiles -->
         <template if:true={hasLiveData}>
             <div class="kpi-tiles-row">
-                <div class="kpi-tile">
-                    <div class="kpi-value">{recordData.newPoliciesCountFormatted}</div>
+                <div class="kpi-tile kpi-accent-lb" title="How many new policies you wrote this month">
                     <div class="kpi-label">New Policies</div>
+                    <div class="kpi-value">{recordData.newPoliciesCountFormatted}</div>
                 </div>
-                <div class="kpi-tile kpi-tile--danger">
-                    <div class="kpi-value">{recordData.lostPoliciesCountFormatted}</div>
+                <div class="kpi-tile kpi-accent-cr" title="Policies you lost this month from cancellations or lost renewals">
                     <div class="kpi-label">Lost Policies</div>
+                    <div class="kpi-value kpi-value--danger">{recordData.lostPoliciesCountFormatted}</div>
                 </div>
-                <div class="kpi-tile">
-                    <div class="kpi-value">{recordData.totalCustomersFormatted}</div>
+                <div class="kpi-tile kpi-accent-pb" title="How many customers you currently have on the books">
                     <div class="kpi-label">Customer Inforce</div>
+                    <div class="kpi-value">{recordData.totalCustomersFormatted}</div>
                 </div>
-                <div class="kpi-tile">
-                    <div class="kpi-value">{recordData.totalActivePoliciesFormatted}</div>
+                <div class="kpi-tile kpi-accent-dk" title="How many policies are active right now across your agency">
                     <div class="kpi-label">Policies Inforce</div>
+                    <div class="kpi-value">{recordData.totalActivePoliciesFormatted}</div>
                 </div>
-                <div class="kpi-tile">
-                    <div class="kpi-value">{recordData.totalActivePremiumFormatted}</div>
+                <div class="kpi-tile kpi-accent-gd" title="What your entire book is worth in annual premium today">
                     <div class="kpi-label">Annualized Premium Inforce</div>
+                    <div class="kpi-value">{recordData.totalActivePremiumFormatted}</div>
                 </div>
-                <div class="kpi-tile">
-                    <div class="kpi-value">{recordData.avgPolicyDensityFormatted}</div>
+                <div class="kpi-tile kpi-accent-pk">
                     <div class="kpi-label">Average Policy Density</div>
+                    <div class="kpi-value">{recordData.avgPolicyDensityFormatted}</div>
                 </div>
-                <div class="kpi-tile">
-                    <div class="kpi-value">{recordData.totalActiveBranchesFormatted}</div>
+                <div class="kpi-tile kpi-accent-lb" title="How many branch locations are currently active">
                     <div class="kpi-label">Active Branches</div>
+                    <div class="kpi-value">{recordData.totalActiveBranchesFormatted}</div>
                 </div>
             </div>
 
             <!-- Book of Business Growth Chart -->
-            <div class="chart-section">
-                <h3 class="chart-title">Book of Business Growth by Department (Month - on - Month)</h3>
+            <h3 class="chart-section-title">Book of Business Growth by Department (Month-over-Month) <span class="badge badge-snap">SNAPSHOT</span></h3>
+            <div class="chart-annualized-note">* April onwards, premium figures are annualized — all Personal Auto policies with 6-month tenure are reflected at their annualized value.</div>
+            <div class="chart-section" title="How your book is growing or shrinking by department each month">
                 <div class="chart-container" data-id="bobChart"></div>
             </div>
 
             <!-- LOB and Carrier Charts -->
+            <h3 class="chart-section-title">Distributions <span class="badge badge-live">LIVE</span></h3>
             <div class="charts-row">
-                <div class="chart-half">
-                    <h3 class="chart-title">LOB Breakdown — Top 10 LOBs</h3>
+                <div class="chart-half" title="Your biggest lines of business ranked by premium">
+                    <h3 class="chart-title">Top 10 Lines of Business by Premium</h3>
                     <div class="chart-container" data-id="lobChart"></div>
                 </div>
-                <div class="chart-half">
-                    <h3 class="chart-title">Carrier Breakdown — Top 10 Carriers</h3>
+                <div class="chart-half" title="Your top carriers ranked by premium">
+                    <h3 class="chart-title">Top 10 Carriers by Premium</h3>
                     <div class="chart-container" data-id="carrierChart"></div>
                 </div>
             </div>
@@ -60,11 +62,11 @@
         <template if:true={hasPeerBenchmarksData}>
             <div class="peer-benchmarks-section">
                 <div class="sub-section-header">
-                    <h3 class="sub-section-title">Peer Benchmarks</h3>
+                    <h3 class="sub-section-title" title="How your agency stacks up against similar agencies">Peer Benchmarks <span class="badge badge-snap">SNAPSHOT</span></h3>
                 </div>
                 <div class="benchmark-grid">
                     <template for:each={peerBenchmarkItems} for:item="benchmark">
-                        <div class="benchmark-card" key={benchmark.key}>
+                        <div class="benchmark-card" key={benchmark.key} title={benchmark.tooltip}>
                             <div class="benchmark-header">
                                 <h3 class="benchmark-title">{benchmark.title}</h3>
                                 <span class={benchmark.statusClass}>{benchmark.status}</span>

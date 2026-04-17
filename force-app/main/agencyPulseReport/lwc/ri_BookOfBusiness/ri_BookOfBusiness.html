@@ -3,7 +3,7 @@
         <template if:true={latestData}>
             <!-- Book of Business Growth Table -->
             <div class="section-header">
-                <h2 class="section-title">Book of Business Growth</h2>
+                <h2 class="section-title" title="How your policy count and premium are trending month to month">Book of Business Growth <span class="badge badge-snap">SNAPSHOT</span></h2>
             </div>
             <div class="table-card">
                 <div class="card-body">
@@ -26,7 +26,7 @@
                         <tbody>
                             <template for:each={tableRows} for:item="row">
                                 <tr key={row.label}>
-                                    <td class={row.labelClass}>{row.label}</td>
+                                    <td class={row.labelClass} title={row.tooltip}>{row.label}</td>
                                     <template if:true={row.hasTwoBack}>
                                         <td>{row.twoPeriodsAgoValue}</td>
                                     </template>
@@ -50,7 +50,7 @@
 
             <!-- Book of Business Waterfall Table -->
             <div class="section-header section-header--spaced">
-                <h2 class="section-title">Book of Business Waterfall</h2>
+                <h2 class="section-title">Book of Business Waterfall <span class="badge badge-snap">SNAPSHOT</span></h2>
             </div>
             <div class="table-card">
                 <div class="card-body">
@@ -73,7 +73,7 @@
                         <tbody>
                             <template for:each={waterfallRows} for:item="row">
                                 <tr key={row.label}>
-                                    <td class={row.labelClass}>{row.label}</td>
+                                    <td class={row.labelClass} title={row.tooltip}>{row.label}</td>
                                     <template if:true={row.hasTwoBack}>
                                         <td>{row.twoPeriodsAgoValue}</td>
                                     </template>
