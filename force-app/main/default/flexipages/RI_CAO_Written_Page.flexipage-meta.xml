@@ -2907,7 +2907,7 @@
                 <componentName>VRNA:CommercialPropertyCoverage</componentName>
                 <identifier>VRNA_CommercialPropertyCoverage</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3 AND 4 AND 5</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3 AND 4 AND 5 AND 6 AND 7</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
@@ -2932,6 +2932,16 @@
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>NE</operator>
                         <rightValue>Non-Trucking Liability</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Agriculture Package</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Commercial Package</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
