@@ -78,6 +78,11 @@ public with sharing class RI_CallLog {
         public void handle(List<Call_Log__c> oldList, List<Call_Log__c> newList) {
             updatePolicyCallLogOutcomes(newList, oldList);
 
+            /* 
+            -- VRNA-11392 - Disabled Automated Email and 
+            SMS notifications after call completion to 
+            prevent unintended communications --
+
             List<Call_Log__c> callLogsToProcess = new List<Call_Log__c>();
             for (Call_Log__c callLog : newList) {
                 Integer roundedHourDifference = Math.round(
@@ -98,6 +103,7 @@ public with sharing class RI_CallLog {
             if (!callLogsToProcess.isEmpty()) {
                 RI_CallLogCommunication.sendCommunication(callLogsToProcess);
             }
+            */
         }
     }
 
