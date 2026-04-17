@@ -16,6 +16,20 @@ import { getRecord } from 'lightning/uiRecordApi';
 
 
 const ENABLE_PREVIEW_LIST = ['jpeg','jpg','pdf'];
+const MONTH_NAMES = [
+	'January', 'February', 'March', 'April', 'May', 'June',
+	'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+function formatPriorAddDate(iso) {
+	if (!iso) return '';
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+	if (!match) return iso;
+	const [, year, month, day] = match;
+	const monthName = MONTH_NAMES[parseInt(month, 10) - 1];
+	if (!monthName) return iso;
+	return `${monthName} ${day}, ${year}`;
+}
 
 export default class DocumentList extends LightningElement {
 	@api recordId;
@@ -26,6 +40,8 @@ export default class DocumentList extends LightningElement {
 	@track searchKeyword = null;
 	@track documentTypeOptions = [];
 	@track filteredDocuments = [];
+	@track sortedBy;
+	@track sortDirection = 'asc';
 	@api isLoading = false;
     @api isSuccess = false;
     @api isError = false;
@@ -35,9 +51,9 @@ export default class DocumentList extends LightningElement {
 	actionName;
 	messageHandler;
 	columns = [
-		{ label: "File Name", fieldName: "fileName", type: "text" },
-		{ label: "Description", fieldName: "description", type: "text" },
-		{ label: "Added By", fieldName: "addWho", type: "text" },
+		{ label: "File Name", fieldName: "fileName", type: "text", sortable: true },
+		{ label: "Description", fieldName: "description", type: "text", sortable: true },
+		{ label: "Added By", fieldName: "addWho", type: "text", sortable: true },
 		{
 			label: "Added Date",
 			fieldName: "addDate",
@@ -49,9 +65,17 @@ export default class DocumentList extends LightningElement {
 				hour: "2-digit",
 				minute: "2-digit",
 				second: "2-digit"
-			}
+			},
+			sortable: true
 		},
-		{ label: "Notes", fieldName: "notes", type: "text" },
+		{
+			label: "Prior Added Date",
+			fieldName: "priorAddDateDisplay",
+			type: "text",
+			sortable: true,
+			sortFieldName: "priorAddDate"
+		},
+		{ label: "Notes", fieldName: "notes", type: "text", sortable: true },
 		{
 			label: "Actions",
 			type: "action",
@@ -117,7 +141,17 @@ export default class DocumentList extends LightningElement {
 		this.wiredDocumentResult = result;
 		const { error, data } = result;
 		if (data) {
-			this.documents = data.map((doc) => ({ ...doc }));
+			this.documents = data.map((doc) => {
+				const parts = (doc.addWho || '').split('|').map((s) => s.trim());
+				const hasPrior = parts.length > 1;
+				const priorAddDate = hasPrior ? parts[parts.length - 1] : null;
+				return {
+					...doc,
+					addWho: hasPrior ? parts.slice(0, -1).join(' | ') : (doc.addWho || ''),
+					priorAddDate: priorAddDate,
+					priorAddDateDisplay: formatPriorAddDate(priorAddDate)
+				};
+			});
 			this.handleSearch()
 			this.error = undefined;
 		} else if (error || data == null) {
@@ -223,6 +257,32 @@ export default class DocumentList extends LightningElement {
 					|| doc.notes.toLowerCase().includes(searchKeywordLowercase)}
 			);
 		}
+		this.applySort();
+	}
+
+	handleSort(event) {
+		this.sortedBy = event.detail.fieldName;
+		this.sortDirection = event.detail.sortDirection;
+		this.applySort();
+	}
+
+	applySort() {
+		if (!this.sortedBy) {
+			return;
+		}
+		const column = this.columns.find((col) => col.fieldName === this.sortedBy);
+		const sortField = column?.sortFieldName || this.sortedBy;
+		const cloneData = [...this.filteredDocuments];
+		cloneData.sort(this.sortBy(sortField, this.sortDirection === 'asc' ? 1 : -1));
+		this.filteredDocuments = cloneData;
+	}
+
+	sortBy(field, order) {
+		return (a, b) => {
+			const aVal = a[field] == null ? '' : a[field];
+			const bVal = b[field] == null ? '' : b[field];
+			return order * ((aVal > bVal) - (bVal > aVal));
+		};
 	}
 
 	handleDocumentTypeChange(event) {
