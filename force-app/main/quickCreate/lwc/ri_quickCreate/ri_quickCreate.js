@@ -33,30 +33,30 @@ const SCROLL_THRESHOLD_PX = 50;
 
 const STATUS_COLORS = {
     'Pre-Qualification': { bg: '#F9E4D2', text: '#D1412A' },
-    'Quoting': { bg: '#FCF2CF', text: '#914123' },
+    Quoting: { bg: '#FCF2CF', text: '#914123' },
     'Submission to Carrier(s)': { bg: '#EAF5FE', text: '#107CAD' },
     'Submission To Carrier': { bg: '#EAF5FE', text: '#107CAD' },
-    'Proposal': { bg: '#F6F2FB', text: '#7526E3' },
-    'Pending': { bg: '#FEF1ED', text: '#D83A00' },
+    Proposal: { bg: '#F6F2FB', text: '#7526E3' },
+    Pending: { bg: '#FEF1ED', text: '#D83A00' },
     'Not Written (Not Sold)': { bg: '#FFE5E5', text: '#B91C1C' },
-    'New': { bg: '#D4FAD4', text: '#0A5E0E' },
+    New: { bg: '#D4FAD4', text: '#0A5E0E' },
     'Renewal Prep': { bg: '#DEF9F3', text: '#0B827C' },
     'No Renewal Shell': { bg: '#E6E9F0', text: '#191919' },
     'CCV Renewal Shell': { bg: '#E6E9F0', text: '#191919' },
     'No Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
     'CCV Remarket Shell': { bg: '#E6E9F0', text: '#191919' },
     'Policy Review': { bg: '#D4FAD4', text: '#0A5E0E' },
-    'Cancelled': { bg: '#FEE2E2', text: '#991B1B' },
-    'Lost': { bg: '#D1412A', text: '#FFFFFF' },
+    Cancelled: { bg: '#FEE2E2', text: '#991B1B' },
+    Lost: { bg: '#D1412A', text: '#FFFFFF' },
     'Non-Renewed': { bg: '#E6E9F0', text: '#191919' },
-    'Renewal': { bg: '#C8F4E8', text: '#006B54' },
-    'Renewed': { bg: '#C8F4E8', text: '#006B54' },
+    Renewal: { bg: '#C8F4E8', text: '#006B54' },
+    Renewed: { bg: '#C8F4E8', text: '#006B54' },
     'Written (Sold)': { bg: '#D4FAD4', text: '#0A5E0E' },
     'Flat Cancelled': { bg: '#edb09c', text: '#923c0a' },
-    'Expired': { bg: '#FEE2E2', text: '#991B1B' },
+    Expired: { bg: '#FEE2E2', text: '#991B1B' },
     'Pending Cancellation': { bg: '#FCF2CF', text: '#914123' },
     'Access Restricted': { bg: '#E6E9F0', text: '#191919' },
-    'Status Unknown': { bg: '#E6E9F0', text: '#191919' }
+    'Status Unknown': { bg: '#E6E9F0', text: '#191919' },
 };
 
 const DEFAULT_STATUS_COLOR = { bg: '#E6E9F0', text: '#191919' };
@@ -101,6 +101,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     // Private Properties
     _recordId = '';
+    @track _parsedPolicyData = null;
     _debounceTimer = null;
     _blurTimer = null;
     _isSelecting = false;
@@ -112,7 +113,10 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     _anchorPolicyId = null;
     _wiredPoliciesResult = null;
 
-    @wire(getRawPolicies, { accountId: '$_currentAccountId', filterForQuickCreate: true })
+    @wire(getRawPolicies, {
+        accountId: '$_currentAccountId',
+        filterForQuickCreate: true,
+    })
     wiredPolicies(result) {
         this._wiredPoliciesResult = result;
         const { data, error } = result;
@@ -168,7 +172,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     get isContinueDisabled() {
-        return !this.selectedAccount || this._isCheckingPolicies || !this._accountHasPolicies;
+        return (
+            !this.selectedAccount ||
+            this._isCheckingPolicies ||
+            !this._accountHasPolicies
+        );
     }
 
     get accountPolicies() {
@@ -566,17 +574,28 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     handleAccountCreated(event) {
-        const { accountId } = event.detail;
+        const { accountId, parsedPolicyData, hasDocumentParsed } = event.detail;
+        this._parsedPolicyData = parsedPolicyData || null;
+        const shouldAutoOpenModal = hasDocumentParsed === true;
         this.loadAccountById(accountId).then(() => {
-            this.currentStep = STEP_ACCOUNT_SEARCH;
             this._initialFormData = null;
             this.dispatchEvent(
                 new CustomEvent('accountcreated', {
                     detail: event.detail,
                 })
             );
-            /* Child may mount after account id binds; refresh so Athena runs with a stable account context */
+
+            this.currentStep = STEP_ACCOUNT_SEARCH;
             this._queuePolicyRecommendationsRefresh();
+
+            // Auto-open policy modal after a brief delay so the
+            // opportunity section renders with the selected account
+            if (shouldAutoOpenModal) {
+                // eslint-disable-next-line @lwc/lwc/no-async-operation
+                setTimeout(() => {
+                    this.showPolicyModal = true;
+                }, 3000);
+            }
         });
     }
 
@@ -688,6 +707,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         this.showPolicyModal = false;
         this.showPolicySaveSpinner = false;
         this.policySaveSpinnerMessage = '';
+        this._parsedPolicyData = null;
     }
 
     handlePolicySaveStart() {
@@ -714,7 +734,10 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     /** Show full-page loading overlay when "Add X Policy" is clicked from Suggested LOBs. */
     handleLobAddStart(event) {
         const product = event.detail?.product || 'policy';
-        const name = typeof product === 'string' ? product.charAt(0).toUpperCase() + product.slice(1) : 'Policy';
+        const name =
+            typeof product === 'string'
+                ? product.charAt(0).toUpperCase() + product.slice(1)
+                : 'Policy';
         this.policySaveSpinnerMessage = `Adding ${name} policy…`;
         this.showPolicySaveSpinner = true;
     }
@@ -745,7 +768,9 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         Promise.resolve().then(() => {
             requestAnimationFrame(() => {
-                const el = this.template.querySelector('c-ri_-policy-recommendations');
+                const el = this.template.querySelector(
+                    'c-ri_-policy-recommendations'
+                );
                 if (el && typeof el.refresh === 'function') {
                     el.refresh();
                 }
@@ -763,7 +788,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
             new ShowToastEvent({
                 title: 'Success',
                 message: 'Policy added to opportunity.',
-                variant: 'success'
+                variant: 'success',
             })
         );
     }
@@ -781,8 +806,12 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         if (policies && policies.length > 0) {
             this._accountHasPolicies = true;
             const sorted = [...policies].sort((a, b) => {
-                const dateA = new Date(a.VRNA__Effective_Date__c || a.CreatedDate);
-                const dateB = new Date(b.VRNA__Effective_Date__c || b.CreatedDate);
+                const dateA = new Date(
+                    a.VRNA__Effective_Date__c || a.CreatedDate
+                );
+                const dateB = new Date(
+                    b.VRNA__Effective_Date__c || b.CreatedDate
+                );
                 return dateA - dateB;
             });
             this._anchorPolicyId = sorted[0].Id;
@@ -791,14 +820,22 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 const department = policy.VRNA__Department__c || '';
                 const packageType = policy.VRNA__Package_Type__c || '';
                 const isPackageParent = packageType === 'Package Parent';
-                const effectiveDate = this.formatPolicyDate(policy.VRNA__Effective_Date__c);
+                const effectiveDate = this.formatPolicyDate(
+                    policy.VRNA__Effective_Date__c
+                );
                 const status = policy.VRNA__Status__c || '';
-                const isFromRecommended = (policy.Creation_Source__c || '') === 'Cross-sell';
-                const statusColor = STATUS_COLORS[status] || DEFAULT_STATUS_COLOR;
+                const isFromRecommended =
+                    (policy.Creation_Source__c || '') === 'Cross-sell';
+                const statusColor =
+                    STATUS_COLORS[status] || DEFAULT_STATUS_COLOR;
                 const isEligiblePolicyType =
-                    policyType === 'Personal Auto' || policyType === 'Homeowners' || department === 'Trucking';
-                const isEligibleStatus = status === 'Quoting' || status === 'Pre-Qualification';
-                const isEligibleForIntakeForm = isEligiblePolicyType && isEligibleStatus;
+                    policyType === 'Personal Auto' ||
+                    policyType === 'Homeowners' ||
+                    department === 'Trucking';
+                const isEligibleStatus =
+                    status === 'Quoting' || status === 'Pre-Qualification';
+                const isEligibleForIntakeForm =
+                    isEligiblePolicyType && isEligibleStatus;
                 return {
                     id: policy.Id,
                     policyName: isPackageParent
@@ -827,7 +864,9 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     async _loadChildLobLabels() {
-        const packageParents = this._accountPolicies.filter((p) => p.isPackageParent);
+        const packageParents = this._accountPolicies.filter(
+            (p) => p.isPackageParent
+        );
         if (packageParents.length === 0) return;
         const results = await Promise.all(
             packageParents.map((p) =>
@@ -839,7 +878,9 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         const lobMap = new Map();
         for (const { id, children } of results) {
             if (Array.isArray(children) && children.length > 0) {
-                const lobNames = children.map((c) => c.policyCoverageType || '').filter(Boolean);
+                const lobNames = children
+                    .map((c) => c.policyCoverageType || '')
+                    .filter(Boolean);
                 lobMap.set(id, lobNames.join(', '));
             }
         }
@@ -859,7 +900,9 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     async _checkOutreachStatuses() {
-        const eligible = this._accountPolicies.filter((p) => p.isEligibleForIntakeForm);
+        const eligible = this._accountPolicies.filter(
+            (p) => p.isEligibleForIntakeForm
+        );
         if (eligible.length === 0) return;
         const results = await Promise.all(
             eligible.map((p) =>
@@ -878,19 +921,21 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         }
         if (sentMap.size > 0) {
             this._accountPolicies = this._accountPolicies.map((p) =>
-                sentMap.has(p.id) ? { ...p, intakeFormSent: sentMap.get(p.id) } : p
+                sentMap.has(p.id)
+                    ? { ...p, intakeFormSent: sentMap.get(p.id) }
+                    : p
             );
         }
     }
 
     getPolicyIcon(policyType) {
         const icons = {
-            'Homeowners': 'custom:custom25',
+            Homeowners: 'custom:custom25',
             'Personal Auto': 'custom:custom32',
             'Commercial Auto': 'custom:custom32',
-            'Umbrella': 'standard:shield',
+            Umbrella: 'standard:shield',
             'Personal Umbrella': 'standard:shield',
-            'Commercial': 'standard:business_hours',
+            Commercial: 'standard:business_hours',
         };
         if (!policyType) return 'standard:policy';
         for (const [key, icon] of Object.entries(icons)) {

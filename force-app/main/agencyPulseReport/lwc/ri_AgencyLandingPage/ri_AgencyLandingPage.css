@@ -35,3 +35,82 @@
     align-items: center;
     justify-content: center;
 }
+/* About snapshot data note */
+.snap-note {
+    background: #EEF8FE;
+    border-radius: 8px;
+    padding: 12px 16px;
+    border-left: 3px solid #B1E7FC;
+    margin: 16px 0.5rem 24px;
+}
+.snap-note strong {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #232A40;
+    margin-bottom: 4px;
+}
+.snap-note p {
+    font-size: 0.6875rem;
+    color: #232A40;
+    opacity: 0.55;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Agency Horizon banner */
+.horizon-banner {
+    background: #232A40;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px;
+    margin: 0.5rem;
+}
+.horizon-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.1;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    padding-right: 18px;
+}
+.horizon-logo {
+    flex-shrink: 0;
+}
+.horizon-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+.horizon-brand-name {
+    font-size: 28px;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: -0.5px;
+}
+.horizon-brand-dot {
+    color: #FFFFFF;
+}
+.horizon-brand-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+.horizon-title-block {
+    text-align: right;
+}
+.horizon-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+.horizon-subtitle {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 3px;
+}

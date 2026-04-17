@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PlatformCachePartition xmlns="http://soap.sforce.com/2006/04/metadata">
     <isDefaultPartition>true</isDefaultPartition>
     <masterLabel>kaleidoscopeToken</masterLabel>
@@ -7,13 +7,13 @@
         <allocatedPartnerCapacity>0</allocatedPartnerCapacity>
         <allocatedPurchasedCapacity>0</allocatedPurchasedCapacity>
         <allocatedTrialCapacity>0</allocatedTrialCapacity>
-        <cacheType>Organization</cacheType>
+        <cacheType>Session</cacheType>
     </platformCachePartitionTypes>
     <platformCachePartitionTypes>
-        <allocatedCapacity>0</allocatedCapacity>
+        <allocatedCapacity>1</allocatedCapacity>
         <allocatedPartnerCapacity>0</allocatedPartnerCapacity>
         <allocatedPurchasedCapacity>0</allocatedPurchasedCapacity>
         <allocatedTrialCapacity>0</allocatedTrialCapacity>
-        <cacheType>Session</cacheType>
+        <cacheType>Organization</cacheType>
     </platformCachePartitionTypes>
 </PlatformCachePartition>
