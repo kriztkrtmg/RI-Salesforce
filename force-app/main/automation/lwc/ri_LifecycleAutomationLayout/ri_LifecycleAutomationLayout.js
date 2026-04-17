@@ -67,6 +67,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track showPreviewModal = false;
     @track selectedAutomation = null;
     @track selectedChannel = null;
+
+    // Questions manager state
+    @track showQuestionManagerModal = false;
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
@@ -1094,6 +1097,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         });
     }
 
+    handleOpenQuestionManager() {
+        this.showQuestionManagerModal = true;
+    }
+
+    handleCloseQuestionManager() {
+        this.showQuestionManagerModal = false;
+    }
+
+    handleQuestionManagerSaved() {}
+
     async handleDeleteAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
         
@@ -1264,7 +1277,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     handleAddAutomation() {
         this.isEditing = false;
         this.editingAutomationId = null;
-        this.defaultCommunicationType = '';
+        this.defaultCommunicationType = 'SMS';
         this.showAddAutomationModal = true;
         this.showNewAutomationDropdown = false;
     }
@@ -1441,6 +1454,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     async handleChannelClick(event) {
+        event.stopPropagation();
         const automationId = event.currentTarget.dataset.id;
         const channelType = event.currentTarget.dataset.channel;
         

@@ -229,6 +229,16 @@
                             ></lightning-button>
                         </template>
 
+                        <template if:true={isAdmin}>
+                            <lightning-button
+                                label="Manage Questions"
+                                variant="neutral"
+                                icon-name="utility:edit"
+                                onclick={handleOpenQuestionManager}
+                                class="questions-admin-button header-action-pill"
+                            ></lightning-button>
+                        </template>
+
                         <template if:true={canAddAutomation}>
                             <div class="new-automation-wrapper">
                                 <div class="split-button-group">
@@ -762,4 +772,10 @@
         selected-channel={selectedChannel}
         onclose={handleClosePreview}
     ></c-ri-_-automation-preview>
+
+    <c-ri-_-lifecycle-question-manager-modal
+        show-modal={showQuestionManagerModal}
+        onclose={handleCloseQuestionManager}
+        onsaved={handleQuestionManagerSaved}
+    ></c-ri-_-lifecycle-question-manager-modal>
 </template>

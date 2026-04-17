@@ -1,0 +1,169 @@
+<template>
+    <template if:true={showModal}>
+        <div class="questions-modal-backdrop" onclick={handleBackdropClick}></div>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="questions-modal-heading" class="questions-modal-shell">
+            <div class="questions-modal-content">
+                <div class="questions-modal-close-row">
+                    <button class="questions-modal-close-button" title="Close" onclick={handleClose}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                </div>
+
+                <div class="questions-modal-card">
+                    <header class="questions-modal-header">
+                        <h2 id="questions-modal-heading" class="questions-modal-title">{modalTitle}</h2>
+                    </header>
+
+                    <div class="questions-modal-body">
+                        <!-- Object Type Picker -->
+                        <div class="questions-modal-object-picker">
+                            <lightning-combobox
+                                name="selectedObjectType"
+                                label="Object Type"
+                                value={selectedObjectType}
+                                options={objectTypeOptions}
+                                onchange={handleObjectTypeChange}
+                                placeholder="Select an object type..."
+                            ></lightning-combobox>
+                        </div>
+
+                        <div class="questions-modal-layout">
+                            <!-- Sidebar: Existing Questions -->
+                            <div class="questions-modal-sidebar">
+                                <div class="questions-modal-sidebar-header">
+                                    <h3>Existing Questions</h3>
+                                    <lightning-button variant="neutral" label="New Question" onclick={handleNewQuestion}></lightning-button>
+                                </div>
+
+                                <template if:true={isLoading}>
+                                    <div class="slds-is-relative slds-m-around_large">
+                                        <lightning-spinner size="small" alternative-text="Loading questions"></lightning-spinner>
+                                    </div>
+                                </template>
+
+                                <template if:false={isLoading}>
+                                    <template if:true={hasQuestions}>
+                                        <div class="questions-modal-list">
+                                            <template for:each={questions} for:item="question">
+                                                <button
+                                                    key={question.id}
+                                                    type="button"
+                                                    class={question.rowClass}
+                                                    data-id={question.id}
+                                                    onclick={handleRowClick}
+                                                >
+                                                    <div class="questions-modal-list-main">
+                                                        <div class="questions-modal-list-title">{question.header}</div>
+                                                        <div class="questions-modal-list-meta">
+                                                            {question.fieldName} - {question.label}
+                                                        </div>
+                                                    </div>
+                                                    <div class="questions-modal-list-status">{question.statusLabel}</div>
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </template>
+
+                                    <template if:false={hasQuestions}>
+                                        <div class="slds-text-align_center slds-p-around_large">
+                                            <p class="slds-text-body_regular">No question definitions yet. Create one using the form.</p>
+                                        </div>
+                                    </template>
+                                </template>
+                            </div>
+
+                            <!-- Form: New / Edit Question -->
+                            <div class="questions-modal-form">
+                                <div class="questions-modal-form-header">
+                                    <h3>{formTitle}</h3>
+                                </div>
+
+                                <div class="questions-modal-grid">
+                                    <lightning-input
+                                        name="header"
+                                        label="Header"
+                                        value={header}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                    ></lightning-input>
+
+                                    <lightning-input
+                                        name="fieldName"
+                                        label="Field Name"
+                                        value={fieldName}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                    ></lightning-input>
+
+                                    <lightning-input
+                                        name="label"
+                                        label="Label"
+                                        value={label}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                    ></lightning-input>
+
+                                    <lightning-combobox
+                                        name="type"
+                                        label="Type"
+                                        value={type}
+                                        options={typeOptions}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                    ></lightning-combobox>
+
+                                    <template if:true={showPicklistValues}>
+                                        <lightning-textarea
+                                            name="picklistValuesText"
+                                            label="Picklist Values (comma-separated)"
+                                            value={picklistValuesText}
+                                            onchange={handleFieldChange}
+                                            disabled={isFormDisabled}
+                                            placeholder="Option A, Option B, Option C"
+                                        ></lightning-textarea>
+                                    </template>
+
+                                    <lightning-input
+                                        name="sortOrder"
+                                        label="Sort Order"
+                                        type="number"
+                                        value={sortOrder}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                    ></lightning-input>
+                                </div>
+
+                                <div class="questions-modal-toggle-row">
+                                    <lightning-input
+                                        name="isActive"
+                                        type="checkbox"
+                                        label="Active"
+                                        checked={isActive}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                    ></lightning-input>
+                                </div>
+
+                                <lightning-textarea
+                                    name="pickerConditionJson"
+                                    label="Picker Condition JSON"
+                                    value={pickerConditionJson}
+                                    onchange={handleFieldChange}
+                                    disabled={isFormDisabled}
+                                    placeholder={pickerConditionPlaceholder}
+                                ></lightning-textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="questions-modal-footer">
+                        <lightning-button variant="neutral" label="Reset" onclick={handleNewQuestion} disabled={isFormDisabled}></lightning-button>
+                        <lightning-button variant="brand" label="Save Question" onclick={handleSave} disabled={isFormDisabled}></lightning-button>
+                        <button class="slds-button slds-button_neutral" onclick={handleClose}>Close</button>
+                    </footer>
+                </div>
+            </div>
+        </section>
+    </template>
+</template>
