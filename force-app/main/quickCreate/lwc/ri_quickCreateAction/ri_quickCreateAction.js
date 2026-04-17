@@ -202,6 +202,36 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         return !this._selectedSubmissionPolicyId;
     }
 
+    // ── Selection counts / footer labels ──
+
+    get quotingSelectedCount() {
+        return this._selectedQuotingPolicyIds.size;
+    }
+
+    get proposalSelectedCount() {
+        return this._selectedProposalPolicyIds.size;
+    }
+
+    get quotingSelectionLabel() {
+        return this.buildSelectionLabel(this.quotingSelectedCount);
+    }
+
+    get proposalSelectionLabel() {
+        return this.buildSelectionLabel(this.proposalSelectedCount);
+    }
+
+    get startQuotingButtonLabel() {
+        return `Start Quoting (${this.quotingSelectedCount})`;
+    }
+
+    get createProposalButtonLabel() {
+        return `Create Proposal (${this.proposalSelectedCount})`;
+    }
+
+    buildSelectionLabel(count) {
+        return `${count} ${count === 1 ? 'opportunity' : 'opportunities'} selected`;
+    }
+
 
     // ============================================================
     // Data Processing
