@@ -32,6 +32,16 @@ const USER_FIELDS = [
 
 const ALL_BRANCHES_VALUE = '__ALL_BRANCHES__';
 
+const TABS = [
+    { id: 'highlights',     label: 'Agency Highlights',       kind: 'child',   childSelector: 'c-ri-_-agency-health',      section: 'highlights' },
+    { id: 'distributions',  label: 'Distributions',           kind: 'child',   childSelector: 'c-ri-_-agency-health',      section: 'distributions' },
+    { id: 'peerBenchmarks', label: 'Peer Benchmarks',         kind: 'child',   childSelector: 'c-ri-_-agency-health',      section: 'peerBenchmarks' },
+    { id: 'demographics',   label: 'Customer Demographics',   kind: 'wrapper', wrapper: 'demographics' },
+    { id: 'bobGrowth',      label: 'Book of Business Growth', kind: 'child',   childSelector: 'c-ri-_-book-of-business',   section: 'growth' },
+    { id: 'bobWaterfall',   label: 'Book of Business Waterfall', kind: 'child', childSelector: 'c-ri-_-book-of-business',  section: 'waterfall' },
+    { id: 'trends',         label: 'Trends',                  kind: 'wrapper', wrapper: 'trends' }
+];
+
 export default class RiAgencyLandingPage extends LightningElement {
     @track selectedBranch = '';
     @track selectedAgency = '';
@@ -72,6 +82,13 @@ export default class RiAgencyLandingPage extends LightningElement {
     profileToGrantFullAccess = ['System Administrator', 'RNG Service User'];
     @track adminMode = false;
 
+    // Tab navigation state
+    @track activeTab = TABS[0].id;
+    _scrollHandlerAttached = false;
+    _scrollHandler = null;
+    _suppressScrollSync = false;
+    _suppressScrollSyncTimer = null;
+
     @wire(getRecord, { recordId: '$userId', fields: USER_FIELDS })
     wiredUser({ error, data }) {
         if (data) {
@@ -105,6 +122,15 @@ export default class RiAgencyLandingPage extends LightningElement {
 
     get currentAgencyName() {
         return this.isAgencyMode ? this.selectedAgency : null;
+    }
+
+    get tabs() {
+        return TABS.map(t => ({
+            id: t.id,
+            label: t.label,
+            isActive: t.id === this.activeTab,
+            cssClass: t.id === this.activeTab ? 'tab-pill is-active' : 'tab-pill'
+        }));
     }
 
     // ─── Branch loading ─────────────────────────────────────────────────────
@@ -194,11 +220,105 @@ export default class RiAgencyLandingPage extends LightningElement {
         this.loadData();
     }
 
+    handleTabClick(event) {
+        const tabId = event.currentTarget.dataset.tabId;
+        const tab = TABS.find(t => t.id === tabId);
+        if (!tab) return;
+        this.activeTab = tabId;
+        this.scrollToTab(tab);
+    }
+
+    scrollToTab(tab) {
+        // Suppress scroll-sync briefly so smooth scroll doesn't flicker active tab
+        this._suppressScrollSync = true;
+        if (this._suppressScrollSyncTimer) clearTimeout(this._suppressScrollSyncTimer);
+        this._suppressScrollSyncTimer = setTimeout(() => {
+            this._suppressScrollSync = false;
+        }, 700);
+
+        const scrollRoot = this.template.querySelector('.card-scroll');
+        const el = this._getTabElement(tab);
+        if (!scrollRoot || !el) return;
+
+        const stickyTab = this.template.querySelector('.tab-strip-container');
+        const offset = (stickyTab ? stickyTab.offsetHeight : 0) + 8;
+        const elTop = el.getBoundingClientRect().top;
+        const rootTop = scrollRoot.getBoundingClientRect().top;
+        const target = Math.max(0, scrollRoot.scrollTop + (elTop - rootTop) - offset);
+        scrollRoot.scrollTo({ top: target, behavior: 'smooth' });
+    }
+
+    _getTabElement(tab) {
+        if (tab.kind === 'wrapper') {
+            return this.template.querySelector(`[data-tab-wrapper="${tab.wrapper}"]`);
+        }
+        const child = this.template.querySelector(tab.childSelector);
+        return (child && typeof child.getSectionElement === 'function')
+            ? child.getSectionElement(tab.section)
+            : null;
+    }
+
+    _updateActiveTabFromScroll() {
+        if (this._suppressScrollSync) return;
+        const scrollRoot = this.template.querySelector('.card-scroll');
+        if (!scrollRoot) return;
+
+        const rootTop = scrollRoot.getBoundingClientRect().top;
+        const threshold = rootTop + 80;
+
+        let active = this.activeTab;
+        for (const tab of TABS) {
+            const el = this._getTabElement(tab);
+            if (!el) continue;
+            const top = el.getBoundingClientRect().top;
+            if (top <= threshold) {
+                active = tab.id;
+            }
+        }
+        if (active !== this.activeTab) {
+            this.activeTab = active;
+        }
+    }
+
     // ─── Lifecycle ──────────────────────────────────────────────────────────
 
     connectedCallback() {
         this.loadChartLibrary();
         this.initializeDefaultPeriod();
+    }
+
+    renderedCallback() {
+        if (this._scrollHandlerAttached) return;
+        const scrollRoot = this.template.querySelector('.card-scroll');
+        if (!scrollRoot) return;
+        let lastCall = 0;
+        let pending = null;
+        this._scrollHandler = () => {
+            const now = Date.now();
+            const wait = 120;
+            const remaining = wait - (now - lastCall);
+            if (remaining <= 0) {
+                if (pending) { clearTimeout(pending); pending = null; }
+                lastCall = now;
+                this._updateActiveTabFromScroll();
+            } else if (!pending) {
+                pending = setTimeout(() => {
+                    lastCall = Date.now();
+                    pending = null;
+                    this._updateActiveTabFromScroll();
+                }, remaining);
+            }
+        };
+        scrollRoot.addEventListener('scroll', this._scrollHandler, { passive: true });
+        this._scrollHandlerAttached = true;
+    }
+
+    disconnectedCallback() {
+        const scrollRoot = this.template.querySelector('.card-scroll');
+        if (scrollRoot && this._scrollHandler) {
+            scrollRoot.removeEventListener('scroll', this._scrollHandler);
+        }
+        if (this._suppressScrollSyncTimer) clearTimeout(this._suppressScrollSyncTimer);
     }
 
     initializeDefaultPeriod() {

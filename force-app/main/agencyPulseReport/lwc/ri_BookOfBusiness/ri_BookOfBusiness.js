@@ -50,6 +50,19 @@ export default class RiBookOfBusiness extends LightningElement {
         return result;
     }
 
+    @api
+    scrollToSection(name) {
+        const el = this.template.querySelector(`[data-section="${name}"]`);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    @api
+    getSectionElement(name) {
+        return this.template.querySelector(`[data-section="${name}"]`);
+    }
+
     get hasComparisonData() {
         return !!this.previousData && !!this.latestData;
     }
@@ -124,6 +137,7 @@ export default class RiBookOfBusiness extends LightningElement {
             truckingPremium: record.Trucking_Premium__c || 0,
             benefitsPremium: record.Benefits_Premium__c || 0,
             newPolicies: record.Daily_New_Policies__c || 0,
+            lostPolicies: isWaterfallReliable ? (record.Cancelled_Policies__c || 0) : null,
             expiringPolicies: isWaterfallReliable ? (record.Daily_Cancelled_Policies__c || 0) : null,
             renewedPolicies: isWaterfallReliable ? (record.Daily_Renewed_Policies__c || 0) : null,
             cancelledPolicies: isWaterfallReliable ? (record.Cancelled_Policies_This_Month__c || 0) : null,
@@ -197,6 +211,7 @@ export default class RiBookOfBusiness extends LightningElement {
 
         this.waterfallRows = [
             this.createTableRow('New Policies', latest.newPolicies, previous?.newPolicies, twoBack?.newPolicies, 'number', hasPrevious, hasTwoBack, '', 'New policies written during the month'),
+            this.createTableRow('Lost Policies', latest.lostPolicies, previous?.lostPolicies, twoBack?.lostPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies lost during the month', true),
             this.createTableRow('Expiring', latest.expiringPolicies, previous?.expiringPolicies, twoBack?.expiringPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies that came up for renewal this month'),
             this.createTableRow('Renewed', latest.renewedPolicies, previous?.renewedPolicies, twoBack?.renewedPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies your customers renewed this month'),
             this.createTableRow('Cancelled', latest.cancelledPolicies, previous?.cancelledPolicies, twoBack?.cancelledPolicies, 'number', hasPrevious, hasTwoBack, '', 'Policies cancelled before they were up for renewal', true),
