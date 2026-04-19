@@ -5,6 +5,8 @@ import userId from '@salesforce/user/Id';
 
 import loadQuestionsByObjectType from '@salesforce/apex/RI_LifecycleQuestionAnswerController.loadQuestionsByObjectType';
 import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.saveAutomation';
+import updateAutomation from '@salesforce/apex/RI_CommAutomationCoreController.updateAutomation';
+import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
 import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
@@ -22,6 +24,11 @@ import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_
 
 export default class RiLifecycleAutomationDrawer extends LightningElement {
     _showDrawer = false;
+    _editingAutomationId = null;
+    @track isViewMode = false;
+    @track isEditMode = false;
+    @track isCloneMode = false;
+    @track isLoadingAutomation = false;
 
     _lifecycleStage = '';
     _period = '';
@@ -61,6 +68,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this._showDrawer = Boolean(value);
         if (this._showDrawer) {
             this.resetForm();
+            this.loadQuestions();
             this.loadTemplates();
         }
     }
@@ -279,7 +287,14 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         return groups;
     }
 
+    get isFormDisabled() {
+        return this.isViewMode;
+    }
+
     get drawerTitle() {
+        if (this.isViewMode) return 'View Automation';
+        if (this.isEditMode) return 'Edit Automation';
+        if (this.isCloneMode) return 'Clone Automation';
         const typeLabel = this._communicationType || 'Automation';
         return `Send an automated ${typeLabel.toLowerCase()}`;
     }
@@ -306,23 +321,38 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     get isSaveDisabled() {
-        return this.isSaving || this.isLoadingQuestions || !this.automationName;
+        return this.isSaving || this.isLoadingQuestions || this.isLoadingAutomation || !this.automationName || this.isViewMode;
+    }
+
+    get showSaveButton() {
+        return !this.isViewMode;
     }
 
     // --- Data loading ---
 
     resetForm() {
+        // Left panel
+        this.selectedObjectType = 'VRNA__Policy__c';
         this.automationName = '';
+        this.questions = [];
         this.generatedWhereClause = '';
+
+        // Email config
         this.emailTemplateId = '';
         this.emailSenderType = 'DoNotReply';
         this.emailRecipientType = 'Primary Contact';
         this.emailContactField = '';
         this.emailTemplateWarning = '';
+        this.emailTemplates = [];
+
+        // SMS config
         this.smsTemplate = '';
         this.smsRecipientType = '';
         this.smsCustomMessage = '';
         this.smsTemplateWarning = '';
+        this.smsTemplates = [];
+
+        // Task config
         this.taskSubject = '';
         this.taskType = 'Call';
         this.taskPriority = 'Normal';
@@ -333,6 +363,168 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.taskDueDateLiteral = '';
         this.taskDynamicDays = '';
         this.taskRecordType = '';
+
+        // Preview
+        this.showPreviewModal = false;
+        this.previewTitle = '';
+        this.previewBody = '';
+
+        // Saving
+        this.isSaving = false;
+
+        // Mode
+        this._editingAutomationId = null;
+        this.isViewMode = false;
+        this.isEditMode = false;
+        this.isCloneMode = false;
+        this.isLoadingAutomation = false;
+    }
+
+    @api
+    async loadAutomationForViewing(automationId) {
+        this._editingAutomationId = automationId;
+        this.isViewMode = true;
+        this.isEditMode = false;
+        await this._loadExistingAutomation(automationId);
+    }
+
+    @api
+    async loadAutomationForEditing(automationId) {
+        this._editingAutomationId = automationId;
+        this.isViewMode = false;
+        this.isEditMode = true;
+        await this._loadExistingAutomation(automationId);
+    }
+
+    @api
+    async loadAutomationForCloning(automationId) {
+        this._editingAutomationId = null;
+        this.isViewMode = false;
+        this.isEditMode = false;
+        this.isCloneMode = true;
+        await this._loadExistingAutomation(automationId);
+        // Append (Copy) to the name and ensure it saves as new
+        this.automationName = this.automationName ? `${this.automationName} (Copy)` : 'New Automation (Copy)';
+    }
+
+    async _loadExistingAutomation(automationId) {
+        this.isLoadingAutomation = true;
+        try {
+            const data = await loadAutomation({ automationId });
+
+            // Basic fields
+            this.automationName = data.automationName || '';
+            this.selectedObjectType = data.targetObject || 'VRNA__Policy__c';
+            this._lifecycleStage = data.lifecycleStage || '';
+            this._period = data.period || '';
+            this._subMenu = data.subMenu || '';
+
+            // Determine communication type from loaded data
+            if (data.enableEmail) this._communicationType = 'Email';
+            else if (data.enableSMS) this._communicationType = 'SMS';
+            else if (data.enableTask) this._communicationType = 'Task';
+
+            this.enableEmail = data.enableEmail || false;
+            this.enableSMS = data.enableSMS || false;
+            this.enableTask = data.enableTask || false;
+
+            // Email config
+            this.emailTemplateId = data.emailTemplateId || '';
+            this.emailSenderType = data.emailSenderType || 'DoNotReply';
+            this.emailRecipientType = data.emailRecipientType || 'Primary Contact';
+            this.emailContactField = data.emailContactField || '';
+
+            // SMS config
+            this.smsTemplate = data.smsTemplate || '';
+            this.smsRecipientType = data.smsRecipientType || '';
+            this.smsCustomMessage = data.smsCustomMessage || '';
+
+            // Task config
+            this.taskSubject = data.taskSubject || '';
+            this.taskType = data.taskType || 'Call';
+            this.taskPriority = data.taskPriority || 'Normal';
+            this.taskAssigneeType = data.taskAssigneeType || 'Record Owner';
+            this.taskAssigneeQueue = data.taskAssigneeQueue || '';
+            this.taskDescription = data.taskDescription || '';
+            this.taskRecordType = data.taskRecordType || '';
+
+            // Load templates and questions, then parse WHERE clause into answers
+            await this.loadTemplates();
+            await this.loadQuestions();
+            this._parseWhereClauseIntoAnswers(data.whereClause || '');
+            this.generatedWhereClause = data.whereClause || '';
+        } catch (error) {
+            this.showToast('Error', error?.body?.message || 'Failed to load automation', 'error');
+        } finally {
+            this.isLoadingAutomation = false;
+        }
+    }
+
+    _parseWhereClauseIntoAnswers(whereClause) {
+        if (!whereClause || !this.questions.length) return;
+
+        // Parse "Field = 'value'" and "Field INCLUDES ('a', 'b')" and "Field IN ('id1', 'id2')"
+        this.questions = this.questions.map(row => {
+            const field = row.fieldName;
+            if (!field) return row;
+
+            const type = (row.type || 'Text').toLowerCase();
+
+            // Multi picklist: Field INCLUDES ('val1', 'val2')
+            const includesRegex = new RegExp(`${this._escRegex(field)}\\s+INCLUDES\\s*\\(([^)]+)\\)`, 'i');
+            const includesMatch = whereClause.match(includesRegex);
+            if (includesMatch && (type === 'multi picklist')) {
+                const values = includesMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+                return { ...row, answerValues: values };
+            }
+
+            // Picker multi: Field IN ('id1', 'id2')
+            const inRegex = new RegExp(`${this._escRegex(field)}\\s+IN\\s*\\(([^)]+)\\)`, 'i');
+            const inMatch = whereClause.match(inRegex);
+            if (inMatch && type === 'picker') {
+                const ids = inMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+                return { ...row, selectedRecords: ids.map(id => ({ id, name: id })), answerValue: ids[0] || '' };
+            }
+
+            // Single value: Field = 'value' or Field = value
+            const eqRegex = new RegExp(`${this._escRegex(field)}\\s*=\\s*(?:'([^']*)'|(\\S+))`, 'i');
+            const eqMatch = whereClause.match(eqRegex);
+            if (eqMatch) {
+                const val = eqMatch[1] !== undefined ? eqMatch[1] : eqMatch[2];
+
+                if (type === 'checkbox') {
+                    const checked = val === 'true';
+                    return { ...row, answerChecked: checked, answerValue: val };
+                }
+                if (type === 'picker') {
+                    return { ...row, selectedRecords: [{ id: val, name: val }], answerValue: val };
+                }
+                if (type === 'picklist') {
+                    return { ...row, answerValue: val };
+                }
+                return { ...row, answerValue: val };
+            }
+
+            return row;
+        });
+
+        // Resolve record names for picker fields
+        this.questions.forEach(row => {
+            if (row.isPicker && row.selectedRecords?.length) {
+                row.selectedRecords.forEach(async (rec) => {
+                    if (rec.name === rec.id) {
+                        try {
+                            const name = await getRecordName({ recordId: rec.id, targetObject: row.pickerObjectApiName });
+                            if (name) rec.name = name;
+                        } catch (e) { /* keep ID as name */ }
+                    }
+                });
+            }
+        });
+    }
+
+    _escRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     async loadQuestions() {
@@ -735,9 +927,18 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 taskDynamicDays: this.taskDynamicDays
             };
 
-            const automationId = await saveAutomation({ automationData });
-            this.showToast('Success', 'Automation created successfully!', 'success');
-            this.dispatchEvent(new CustomEvent('automationcreated', { detail: { automationId } }));
+            let automationId;
+            if (this.isEditMode && this._editingAutomationId) {
+                automationId = await updateAutomation({
+                    automationId: this._editingAutomationId,
+                    automationData
+                });
+                this.showToast('Success', 'Automation updated successfully!', 'success');
+            } else {
+                automationId = await saveAutomation({ automationData });
+                this.showToast('Success', 'Automation created successfully!', 'success');
+            }
+            this.dispatchEvent(new CustomEvent('automationcreated', { detail: { automationId: automationId || this._editingAutomationId } }));
             this.handleClose();
         } catch (error) {
             this.showToast('Error', error?.body?.message || error?.message || 'Failed to create automation.', 'error');

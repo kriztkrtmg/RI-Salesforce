@@ -38,6 +38,12 @@
                     <span class="info-bar-text">Scheduling relative to Added Date</span>
                 </div>
 
+                <template if:true={isLoadingAutomation}>
+                    <div class="drawer-loading">
+                        <lightning-spinner size="large" alternative-text="Loading automation..."></lightning-spinner>
+                    </div>
+                </template>
+
                 <!-- Body: two-panel layout -->
                 <div class="drawer-body">
                     <!-- LEFT PANEL: Questions / Filters -->
@@ -51,6 +57,7 @@
                                 value={selectedObjectType}
                                 options={objectTypeOptions}
                                 onchange={handleObjectTypeChange}
+                                disabled={isFormDisabled}
                             ></lightning-combobox>
 
                             <lightning-input
@@ -59,6 +66,7 @@
                                 value={automationName}
                                 onchange={handleNameChange}
                                 required
+                                disabled={isFormDisabled}
                             ></lightning-input>
                         </div>
 
@@ -347,8 +355,13 @@
 
                 <!-- Footer -->
                 <footer class="drawer-footer">
-                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handleClose}>Cancel</button>
-                    <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleSave} disabled={isSaveDisabled}>Save Automation</button>
+                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handleClose}>
+                        <template if:true={isViewMode}>Close</template>
+                        <template if:false={isViewMode}>Cancel</template>
+                    </button>
+                    <template if:true={showSaveButton}>
+                        <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleSave} disabled={isSaveDisabled}>Save Automation</button>
+                    </template>
                 </footer>
             </div>
         </section>

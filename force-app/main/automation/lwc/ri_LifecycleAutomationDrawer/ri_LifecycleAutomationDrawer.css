@@ -138,6 +138,15 @@
     color: #000000;
 }
 
+/* Loading overlay */
+.drawer-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 200px;
+}
+
 /* ---- Panel Body (two columns) ---- */
 .drawer-body {
     display: grid;

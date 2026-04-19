@@ -681,11 +681,14 @@
                 <div class="action-confirm-card">
                     <header class="action-confirm-header">
                         <h2 class="action-confirm-title">{actionConfirmTitle}</h2>
+                        <template if:true={actionConfirmSubtitle}>
+                            <p class="action-confirm-subtitle">{actionConfirmSubtitle}</p>
+                        </template>
                     </header>
 
                     <div class="action-confirm-body">
                         <div class="action-confirm-icon-panel">
-                            <lightning-icon icon-name="utility:block_visitor" size="large" class="action-confirm-center-icon"></lightning-icon>
+                            <lightning-icon icon-name={actionConfirmIconName} size="large" class="action-confirm-center-icon"></lightning-icon>
                         </div>
 
                         <div class="action-confirm-info-card">
