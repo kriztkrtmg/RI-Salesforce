@@ -1700,6 +1700,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>CDM INS%2E %26 FIN%2E SVCS CORPORATION</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
@@ -1709,6 +1713,10 @@
         </values>
         <values>
             <fullName>Collins3 Squared</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contractors Insurance Group</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1812,6 +1820,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Mindful Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Moarefdoust Insurance Agency LLC</fullName>
             <default>false</default>
         </values>
@@ -1841,6 +1853,10 @@
         </values>
         <values>
             <fullName>Robert Brownlie Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Roberts Insurance</fullName>
             <default>false</default>
         </values>
         <values>
