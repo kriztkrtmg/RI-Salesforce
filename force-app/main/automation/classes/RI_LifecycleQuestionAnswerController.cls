@@ -21,6 +21,11 @@ public with sharing class RI_LifecycleQuestionAnswerController {
     }
 
     @AuraEnabled
+    public static List<RI_LifecycleQuestionAnswerHelper.QuestionRowWrapper> loadQuestionsByObjectType(String objectType) {
+        return RI_LifecycleQuestionAnswerHelper.loadQuestionsByObjectType(objectType);
+    }
+
+    @AuraEnabled
     public static RI_LifecycleQuestionAnswerHelper.QuestionAdminRow saveQuestionDefinition(
         RI_LifecycleQuestionAnswerHelper.QuestionDefinitionInput input
     ) {

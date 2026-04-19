@@ -70,6 +70,18 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     // Questions manager state
     @track showQuestionManagerModal = false;
+
+    // Automation drawer state
+    @track showAutomationDrawer = false;
+    @track drawerCommunicationType = '';
+
+    // Drawer template builder state
+    @track showDrawerEmailTemplateBuilder = false;
+    @track showDrawerSmsTemplateBuilder = false;
+    @track drawerEmailRecipientType = 'Primary Contact';
+    @track drawerSmsRecipientType = '';
+    @track drawerTargetObjectType = 'VRNA__Policy__c';
+    @track drawerTemplateLifecycleStage = '';
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
@@ -992,6 +1004,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
      *              Only admins and agency managers can add automations.
      */
     get canAddAutomation() {
+        if (!this.selectedSubMenu) {
+            return false;
+        }
         return this.isAdmin || this.isAgencyManager || this.allAutomations.length <= 0;
     }
 
@@ -1288,26 +1303,79 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleSelectEmailAutomation() {
         this.showNewAutomationDropdown = false;
-        this.defaultCommunicationType = 'Email';
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.showAddAutomationModal = true;
+        this.drawerCommunicationType = 'Email';
+        this.showAutomationDrawer = true;
     }
 
     handleSelectSmsAutomation() {
         this.showNewAutomationDropdown = false;
-        this.defaultCommunicationType = 'SMS';
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.showAddAutomationModal = true;
+        this.drawerCommunicationType = 'SMS';
+        this.showAutomationDrawer = true;
     }
 
     handleSelectTaskAutomation() {
         this.showNewAutomationDropdown = false;
-        this.defaultCommunicationType = 'Task';
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.showAddAutomationModal = true;
+        this.drawerCommunicationType = 'Task';
+        this.showAutomationDrawer = true;
+    }
+
+    handleCloseAutomationDrawer() {
+        this.showAutomationDrawer = false;
+        this.drawerCommunicationType = '';
+    }
+
+    async handleDrawerAutomationCreated(event) {
+        const automationId = event?.detail?.automationId;
+        this.showAutomationDrawer = false;
+        this.drawerCommunicationType = '';
+
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations();
+        }
+        await this.loadCountsForCurrentLifecycle();
+    }
+
+    // Drawer template builder handlers
+    handleDrawerCreateEmailTemplate(event) {
+        const detail = event.detail || {};
+        this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.showDrawerEmailTemplateBuilder = true;
+    }
+
+    handleCloseDrawerEmailTemplateBuilder() {
+        this.showDrawerEmailTemplateBuilder = false;
+    }
+
+    async handleDrawerEmailTemplateCreated(event) {
+        this.showDrawerEmailTemplateBuilder = false;
+        const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+        if (drawer) {
+            await drawer.onEmailTemplateCreated(event.detail?.templateId);
+        }
+    }
+
+    handleDrawerCreateSmsTemplate(event) {
+        const detail = event.detail || {};
+        this.drawerSmsRecipientType = detail.recipientType || '';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.showDrawerSmsTemplateBuilder = true;
+    }
+
+    handleCloseDrawerSmsTemplateBuilder() {
+        this.showDrawerSmsTemplateBuilder = false;
+    }
+
+    async handleDrawerSmsTemplateCreated(event) {
+        this.showDrawerSmsTemplateBuilder = false;
+        const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+        if (drawer) {
+            await drawer.onSmsTemplateCreated(event.detail);
+        }
     }
 
     handleDropdownBackdropClick() {

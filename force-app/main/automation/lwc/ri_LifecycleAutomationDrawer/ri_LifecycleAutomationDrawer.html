@@ -1,0 +1,390 @@
+<template>
+    <template if:true={showDrawer}>
+        <div class="drawer-backdrop" onclick={handleBackdropClick}></div>
+        <section role="dialog" aria-modal="true" class="drawer-shell">
+            <div class="drawer-container">
+                <!-- Header -->
+                <header class="drawer-header">
+                    <template if:true={isEmailType}>
+                        <svg class="drawer-header-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="24" height="24" rx="12" fill="#CB65FF"></rect>
+                            <path d="M11.7232 13.2738C11.8893 13.44 12.1386 13.44 12.3324 13.2738L18.5909 7.56923C18.7016 7.34769 18.674 7.01538 18.2309 7.01538H5.82473C5.49242 7.01538 5.2155 7.34769 5.46473 7.59692L11.7232 13.2738ZM18.6463 10.0061C18.6463 9.72923 18.2863 9.56307 18.0924 9.75692L13.2186 14.2154C12.8955 14.5171 12.4699 14.6849 12.0278 14.6849C11.5857 14.6849 11.1601 14.5171 10.837 14.2154L5.9355 9.78461C5.71396 9.59077 5.38165 9.72923 5.38165 10.0338V15.6831C5.38165 16.4031 5.99088 16.9846 6.71088 16.9846H17.3447C18.0647 16.9846 18.674 16.4031 18.674 15.6831L18.6463 10.0061Z" fill="white"></path>
+                        </svg>
+                    </template>
+                    <template if:true={isSmsType}>
+                        <svg class="drawer-header-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="24" height="24" rx="12" fill="#1B96FF"></rect>
+                            <path d="M11.9999 5.90771C8.31684 5.90771 5.35376 8.62156 5.35376 12C5.35376 13.08 5.65838 14.0769 6.18453 14.9908C6.23991 15.1016 6.26761 15.24 6.23991 15.3508L5.63068 17.2616C5.51991 17.6216 5.85222 17.9262 6.21222 17.8154L8.15068 17.1508C8.28914 17.0954 8.42761 17.1231 8.53838 17.2062C9.56299 17.7877 10.7538 18.12 12.0276 18.12C15.7107 18.12 18.6738 15.4062 18.6738 12.0277C18.5907 8.62156 15.6276 5.90771 11.9999 5.90771Z" fill="white"></path>
+                        </svg>
+                    </template>
+                    <template if:true={isTaskType}>
+                        <svg class="drawer-header-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="24" height="24" rx="12" fill="#06A59A"></rect>
+                            <path d="M18.2307 15.2678L16.5415 13.9109C16.3547 13.7587 16.1225 13.6733 15.8816 13.6683C15.6407 13.6632 15.4051 13.7389 15.2122 13.8832L13.7722 14.9355C13.6061 15.074 13.3568 15.0463 13.1907 14.8801L11.0307 12.9417L9.09222 10.7817C8.92607 10.6155 8.92607 10.394 9.03684 10.2001L10.0891 8.76011C10.3938 8.37242 10.3661 7.81857 10.0615 7.43088L8.70453 5.74165C8.60664 5.62286 8.48507 5.52577 8.34757 5.45658C8.21007 5.3874 8.05966 5.34762 7.90593 5.33981C7.7522 5.33199 7.59853 5.3563 7.45472 5.41118C7.31091 5.46607 7.18012 5.55032 7.07068 5.65857L5.68607 7.09857C5.46453 7.32011 5.35376 7.65242 5.35376 7.95704C5.49222 10.7817 6.76607 13.4678 8.64914 15.3509C10.5322 17.234 13.2184 18.5078 16.043 18.6463C16.3476 18.674 16.6522 18.5355 16.8738 18.314L18.3138 16.874C18.7845 16.4309 18.7568 15.6555 18.2307 15.2678Z" fill="white"></path>
+                        </svg>
+                    </template>
+                    <div class="drawer-header-text">
+                        <h2 class="drawer-title">{drawerTitle}</h2>
+                        <p class="drawer-subtitle">{drawerSubtitle}</p>
+                    </div>
+                    <button class="drawer-close" title="Close" onclick={handleClose}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                    </button>
+                </header>
+
+                <!-- Scheduling info bar -->
+                <div class="drawer-info-bar">
+                    <lightning-icon icon-name="utility:date_input" size="xx-small" class="info-bar-icon"></lightning-icon>
+                    <span class="info-bar-text">Scheduling relative to Added Date</span>
+                </div>
+
+                <!-- Body: two-panel layout -->
+                <div class="drawer-body">
+                    <!-- LEFT PANEL: Questions / Filters -->
+                    <div class="drawer-panel drawer-panel--left">
+                        <!-- Timing section -->
+                        <div class="drawer-section">
+                            <h3 class="panel-title">Timing</h3>
+                            <lightning-combobox
+                                name="objectType"
+                                label="Target Object"
+                                value={selectedObjectType}
+                                options={objectTypeOptions}
+                                onchange={handleObjectTypeChange}
+                            ></lightning-combobox>
+
+                            <lightning-input
+                                name="automationName"
+                                label="Automation Name"
+                                value={automationName}
+                                onchange={handleNameChange}
+                                required
+                            ></lightning-input>
+                        </div>
+
+                        <!-- Filters section -->
+                        <template if:true={isLoadingQuestions}>
+                            <div class="slds-is-relative slds-m-around_large">
+                                <lightning-spinner size="small" alternative-text="Loading questions"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template if:false={isLoadingQuestions}>
+                            <template if:true={hasQuestions}>
+                                <div class="questions-form">
+                                    <template for:each={groupedQuestions} for:item="group">
+                                        <div key={group.header} class="question-group">
+                                            <h4 class="question-group-header">{group.header}</h4>
+                                            <div class="question-group-fields">
+                                                <template for:each={group.questions} for:item="row">
+                                                    <div key={row.id} class="question-field">
+                                                        <!-- Picklist / Multi Picklist as pills -->
+                                                        <template if:true={row.isPicklistType}>
+                                                            <div class="field-label"><span class="field-required">*</span> {row.label}</div>
+                                                            <div class="pill-group">
+                                                                <template for:each={row.pills} for:item="pill">
+                                                                    <button
+                                                                        key={pill.value}
+                                                                        type="button"
+                                                                        class={pill.pillClass}
+                                                                        data-row-id={row.id}
+                                                                        data-value={pill.value}
+                                                                        onclick={handlePillClick}
+                                                                    >{pill.label}</button>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+
+                                                        <!-- Picker — multi-select record picker with pills -->
+                                                        <template if:true={row.isPicker}>
+                                                            <div class="picker-container">
+                                                                <lightning-record-picker
+                                                                    label={row.label}
+                                                                    placeholder="Search..."
+                                                                    object-api-name={row.pickerObjectApiName}
+                                                                    filter={row.pickerFilters}
+                                                                    data-id={row.id}
+                                                                    onchange={handlePickerRecordSelected}
+                                                                ></lightning-record-picker>
+                                                                <div class="pill-group">
+                                                                    <template for:each={row.selectedRecords} for:item="rec">
+                                                                        <button
+                                                                            key={rec.id}
+                                                                            type="button"
+                                                                            class="pill pill--selected"
+                                                                            data-row-id={row.id}
+                                                                            data-record-id={rec.id}
+                                                                            onclick={handleRemovePickerRecord}
+                                                                        >{rec.name} &times;</button>
+                                                                    </template>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+
+                                                        <!-- Checkbox -->
+                                                        <template if:true={row.isCheckbox}>
+                                                            <lightning-input
+                                                                type="checkbox"
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                checked={row.answerChecked}
+                                                                onchange={handleCheckboxChange}
+                                                            ></lightning-input>
+                                                        </template>
+
+                                                        <!-- Number -->
+                                                        <template if:true={row.isNumber}>
+                                                            <lightning-input
+                                                                type="number"
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value={row.answerValue}
+                                                                onchange={handleTextChange}
+                                                                placeholder="Enter a number"
+                                                            ></lightning-input>
+                                                        </template>
+
+                                                        <!-- Date -->
+                                                        <template if:true={row.isDate}>
+                                                            <lightning-input
+                                                                type="date"
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value={row.answerValue}
+                                                                onchange={handleTextChange}
+                                                            ></lightning-input>
+                                                        </template>
+
+                                                        <!-- Text (default) -->
+                                                        <template if:false={row.isPicklistType}>
+                                                            <template if:false={row.isPicker}>
+                                                                <template if:false={row.isCheckbox}>
+                                                                    <template if:false={row.isNumber}>
+                                                                        <template if:false={row.isDate}>
+                                                                            <lightning-input
+                                                                                type={row.inputType}
+                                                                                data-id={row.id}
+                                                                                label={row.label}
+                                                                                value={row.answerValue}
+                                                                                onchange={handleTextChange}
+                                                                                placeholder="Placeholder text..."
+                                                                            ></lightning-input>
+                                                                        </template>
+                                                                    </template>
+                                                                </template>
+                                                            </template>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <template if:false={hasQuestions}>
+                                <div class="slds-text-align_center slds-p-around_medium slds-text-color_weak">
+                                    No questions configured for this object type.
+                                </div>
+                            </template>
+                        </template>
+
+                        <template if:true={generatedWhereClause}>
+                            <lightning-textarea
+                                label="Generated Where Clause"
+                                value={generatedWhereClause}
+                                readonly
+                                class="where-clause-preview"
+                            ></lightning-textarea>
+                        </template>
+                    </div>
+
+                    <!-- RIGHT PANEL: Communication Configuration (inline) -->
+                    <div class="drawer-panel drawer-panel--right">
+                        <!-- Email Configuration -->
+                        <template if:true={enableEmail}>
+                            <div class="config-section">
+                                <h4 class="config-section-title">Email Configuration</h4>
+
+                                <lightning-combobox
+                                    name="emailTemplateId"
+                                    label="Email Template"
+                                    value={emailTemplateId}
+                                    options={emailTemplateOptions}
+                                    placeholder="Select an Option"
+                                    onchange={handleEmailTemplateChange}
+                                ></lightning-combobox>
+
+                                <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleCreateEmailTemplate}>+ Create New Template</button>
+
+                                <lightning-combobox
+                                    name="emailRecipientType"
+                                    label="Recipient Type"
+                                    value={emailRecipientType}
+                                    options={emailRecipientTypeOptions}
+                                    onchange={handleEmailRecipientTypeChange}
+                                ></lightning-combobox>
+
+                                <template if:true={showContactField}>
+                                    <lightning-input
+                                        name="emailContactField"
+                                        label="Contact Field API Name"
+                                        value={emailContactField}
+                                        onchange={handleEmailContactFieldChange}
+                                    ></lightning-input>
+                                </template>
+
+                                <lightning-combobox
+                                    name="emailSenderType"
+                                    label="Sender Type"
+                                    value={emailSenderType}
+                                    options={emailSenderTypeOptions}
+                                    onchange={handleEmailSenderTypeChange}
+                                ></lightning-combobox>
+
+                                <template if:true={isTemplateSelected}>
+                                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handlePreviewEmail}>Preview Template</button>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- SMS Configuration -->
+                        <template if:true={enableSMS}>
+                            <div class="config-section">
+                                <h4 class="config-section-title">SMS Configuration</h4>
+
+                                <lightning-combobox
+                                    name="smsTemplate"
+                                    label="SMS Template"
+                                    value={smsTemplate}
+                                    options={smsTemplateOptions}
+                                    placeholder="Select an Option"
+                                    onchange={handleSMSTemplateChange}
+                                ></lightning-combobox>
+
+                                <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleCreateSmsTemplate}>+ Create New Template</button>
+
+                                <lightning-combobox
+                                    name="smsRecipientType"
+                                    label="Recipient Type"
+                                    value={smsRecipientType}
+                                    options={smsRecipientTypeOptions}
+                                    onchange={handleSMSRecipientTypeChange}
+                                ></lightning-combobox>
+
+                                <lightning-textarea
+                                    name="smsCustomMessage"
+                                    label="Custom Message"
+                                    value={smsCustomMessage}
+                                    onchange={handleSMSCustomMessageChange}
+                                    placeholder="Optional custom message..."
+                                ></lightning-textarea>
+
+                                <template if:true={isSmsTemplateSelected}>
+                                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handlePreviewSMS}>Preview Template</button>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Task Configuration -->
+                        <template if:true={enableTask}>
+                            <div class="config-section">
+                                <h4 class="config-section-title">Task Configuration</h4>
+
+                                <lightning-input
+                                    name="taskSubject"
+                                    label="Subject"
+                                    value={taskSubject}
+                                    onchange={handleTaskSubjectChange}
+                                    required
+                                ></lightning-input>
+
+                                <lightning-combobox
+                                    name="taskType"
+                                    label="Type"
+                                    value={taskType}
+                                    options={taskTypeOptionsComputed}
+                                    onchange={handleTaskTypeChange}
+                                ></lightning-combobox>
+
+                                <lightning-combobox
+                                    name="taskPriority"
+                                    label="Priority"
+                                    value={taskPriority}
+                                    options={taskPriorityOptionsComputed}
+                                    onchange={handleTaskPriorityChange}
+                                ></lightning-combobox>
+
+                                <lightning-combobox
+                                    name="taskAssigneeType"
+                                    label="Assignee Type"
+                                    value={taskAssigneeType}
+                                    options={taskAssigneeTypeOptionsComputed}
+                                    onchange={handleTaskAssigneeTypeChange}
+                                ></lightning-combobox>
+
+                                <lightning-textarea
+                                    name="taskDescription"
+                                    label="Description"
+                                    value={taskDescription}
+                                    onchange={handleTaskDescriptionChange}
+                                    placeholder="Task description..."
+                                ></lightning-textarea>
+                            </div>
+                        </template>
+
+                        <template if:false={enableEmail}>
+                            <template if:false={enableSMS}>
+                                <template if:false={enableTask}>
+                                    <div class="slds-text-align_center slds-p-around_large slds-text-color_weak">
+                                        No communication type selected.
+                                    </div>
+                                </template>
+                            </template>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="drawer-footer">
+                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handleClose}>Cancel</button>
+                    <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleSave} disabled={isSaveDisabled}>Save Automation</button>
+                </footer>
+            </div>
+        </section>
+    </template>
+
+    <!-- Preview Modal -->
+    <template if:true={showPreviewModal}>
+        <div class="preview-modal-backdrop" onclick={handleClosePreview}></div>
+        <section role="dialog" aria-modal="true" class="preview-modal-shell">
+            <div class="preview-modal-content">
+                <div class="preview-modal-close-row">
+                    <button class="preview-modal-close-button" title="Close" onclick={handleClosePreview}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                </div>
+                <div class="preview-modal-card">
+                    <header class="preview-modal-header">
+                        <h2 class="preview-modal-title">{previewTitle}</h2>
+                    </header>
+                    <div class="preview-modal-body">
+                        <template if:true={isLoadingPreview}>
+                            <div class="slds-is-relative slds-m-around_large">
+                                <lightning-spinner size="medium" alternative-text="Loading preview"></lightning-spinner>
+                            </div>
+                        </template>
+                        <template if:false={isLoadingPreview}>
+                            <div class="preview-content" lwc:dom="manual"></div>
+                        </template>
+                    </div>
+                    <footer class="preview-modal-footer">
+                        <button class="slds-button slds-button_neutral" onclick={handleClosePreview}>Close</button>
+                    </footer>
+                </div>
+            </div>
+        </section>
+    </template>
+
+</template>

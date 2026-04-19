@@ -1,0 +1,760 @@
+import { LightningElement, api, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import userId from '@salesforce/user/Id';
+
+import loadQuestionsByObjectType from '@salesforce/apex/RI_LifecycleQuestionAnswerController.loadQuestionsByObjectType';
+import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.saveAutomation';
+import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
+import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
+import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreviewWithRecipient';
+import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
+import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
+import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
+
+import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
+import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
+import SMS_RECIPIENT_TYPE_FIELD from '@salesforce/schema/SMS_Automation__c.Recipient_Type__c';
+import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Priority__c';
+import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
+import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
+
+export default class RiLifecycleAutomationDrawer extends LightningElement {
+    _showDrawer = false;
+
+    _lifecycleStage = '';
+    _period = '';
+    _subMenu = '';
+
+    @api
+    get lifecycleStage() { return this._lifecycleStage; }
+    set lifecycleStage(value) { this._lifecycleStage = value || ''; }
+
+    @api
+    get period() { return this._period; }
+    set period(value) { this._period = value || ''; }
+
+    @api
+    get subMenu() { return this._subMenu; }
+    set subMenu(value) { this._subMenu = value || ''; }
+
+    @api
+    get communicationType() {
+        return this._communicationType;
+    }
+    set communicationType(value) {
+        this._communicationType = value;
+        if (value) {
+            this.enableEmail = value === 'Email';
+            this.enableSMS = value === 'SMS';
+            this.enableTask = value === 'Task';
+        }
+    }
+    _communicationType = '';
+
+    @api
+    get showDrawer() {
+        return this._showDrawer;
+    }
+    set showDrawer(value) {
+        this._showDrawer = Boolean(value);
+        if (this._showDrawer) {
+            this.resetForm();
+            this.loadTemplates();
+        }
+    }
+
+    // Left panel state
+    @track selectedObjectType = 'VRNA__Policy__c';
+    @track automationName = '';
+    @track questions = [];
+    @track isLoadingQuestions = false;
+    @track generatedWhereClause = '';
+
+    // Communication type toggles
+    @track enableEmail = false;
+    @track enableSMS = false;
+    @track enableTask = false;
+
+    // Email config
+    @track emailTemplateId = '';
+    @track emailSenderType = 'DoNotReply';
+    @track emailRecipientType = 'Primary Contact';
+    @track emailContactField = '';
+    @track emailTemplateWarning = '';
+    @track emailTemplates = [];
+
+    // SMS config
+    @track smsTemplate = '';
+    @track smsRecipientType = '';
+    @track smsCustomMessage = '';
+    @track smsTemplateWarning = '';
+    @track smsTemplates = [];
+
+    // Task config
+    @track taskSubject = '';
+    @track taskType = 'Call';
+    @track taskPriority = 'Normal';
+    @track taskAssigneeType = 'Record Owner';
+    @track taskAssigneeQueue = '';
+    @track taskDescription = '';
+    @track taskDueDateValue = '';
+    @track taskDueDateLiteral = '';
+    @track taskDynamicDays = '';
+    @track taskRecordType = '';
+    @track taskRecordTypeOptions = [];
+
+    @track isSaving = false;
+
+    // Preview modal state
+    @track showPreviewModal = false;
+    @track previewTitle = '';
+    @track previewBody = '';
+    @track isLoadingPreview = false;
+
+    objectTypeOptions = [
+        { label: 'Policy', value: 'VRNA__Policy__c' },
+        { label: 'Account', value: 'Account' },
+        { label: 'Policy Change', value: 'VRNA__Change_Request_Endorsement__c' }
+    ];
+
+    // Wire picklist values for communication types section
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SENDER_TYPE_FIELD })
+    senderTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
+    recipientTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SMS_RECIPIENT_TYPE_FIELD })
+    smsRecipientTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_TYPE_FIELD })
+    taskTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_PRIORITY_FIELD })
+    taskPriorityPicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: ASSIGNEE_TYPE_FIELD })
+    assigneeTypePicklistValues;
+
+    @wire(getQueueOptions)
+    wiredQueueOptions;
+
+    async connectedCallback() {
+        await this.loadTaskRecordTypeOptions();
+        await this.loadQuestions();
+    }
+
+    // --- Option getters for communication types section ---
+
+    get emailSenderTypeOptions() {
+        if (this.senderTypePicklistValues?.data) {
+            return this.senderTypePicklistValues.data.values.map(o => ({ label: o.label, value: o.value }));
+        }
+        return [
+            { label: 'Do Not Reply', value: 'DoNotReply' },
+            { label: 'Primary Producer', value: 'PrimaryProducer' },
+            { label: 'Account Manager', value: 'AccountManager' },
+            { label: 'Owner', value: 'Owner' }
+        ];
+    }
+
+    get emailRecipientTypeOptions() {
+        if (this.recipientTypePicklistValues?.data) {
+            return this.recipientTypePicklistValues.data.values.map(o => ({ label: o.label, value: o.value }));
+        }
+        return [
+            { label: 'Primary Contact', value: 'Primary Contact' },
+            { label: 'Account Manager', value: 'Account Manager' },
+            { label: 'Primary Producer', value: 'Primary Producer' },
+            { label: 'CSR', value: 'CSR' },
+            { label: 'Owner', value: 'Owner' },
+            { label: 'Custom Field', value: 'Custom Field' }
+        ];
+    }
+
+    get emailTemplateOptions() {
+        return this.emailTemplates.map(t => ({ label: t.label, value: t.value }));
+    }
+
+    get smsTemplateOptions() {
+        return this.smsTemplates.map(t => ({ label: t.label, value: t.value, body: t.body }));
+    }
+
+    get smsRecipientTypeOptions() {
+        if (this.smsRecipientTypePicklistValues?.data) {
+            return this.smsRecipientTypePicklistValues.data.values.map(o => ({ label: o.label, value: o.value }));
+        }
+        return [];
+    }
+
+    get taskTypeOptionsComputed() {
+        if (this.taskTypePicklistValues?.data) {
+            return this.taskTypePicklistValues.data.values.map(o => ({ label: o.label, value: o.value }));
+        }
+        return [];
+    }
+
+    get taskPriorityOptionsComputed() {
+        if (this.taskPriorityPicklistValues?.data) {
+            return this.taskPriorityPicklistValues.data.values.map(o => ({ label: o.label, value: o.value }));
+        }
+        return [];
+    }
+
+    get taskAssigneeTypeOptionsComputed() {
+        if (this.assigneeTypePicklistValues?.data) {
+            return this.assigneeTypePicklistValues.data.values.map(o => ({ label: o.label, value: o.value }));
+        }
+        return [];
+    }
+
+    get taskAssigneeQueueOptionsComputed() {
+        return this.wiredQueueOptions?.data || [{ label: 'Select Queue', value: '' }];
+    }
+
+    get isTemplateSelected() {
+        return Boolean(this.emailTemplateId);
+    }
+
+    get isSmsTemplateSelected() {
+        return Boolean(this.smsTemplate);
+    }
+
+    get showContactField() {
+        return this.emailRecipientType === 'Custom Field';
+    }
+
+    get hasQuestions() {
+        return this.questions.length > 0;
+    }
+
+    get groupedQuestions() {
+        const groups = [];
+        const groupMap = new Map();
+
+        this.questions.forEach(row => {
+            const key = row.header || 'Other';
+            if (!groupMap.has(key)) {
+                const group = { header: key, questions: [] };
+                groupMap.set(key, group);
+                groups.push(group);
+            }
+
+            const isPicklistType = row.isPicklist || row.isMultiPicklist;
+            let pills = [];
+            if (isPicklistType && row.picklistValues) {
+                const type = (row.type || '').toLowerCase();
+                pills = row.picklistValues.map(opt => {
+                    const selected = type === 'multi picklist'
+                        ? (row.answerValues || []).includes(opt.value)
+                        : row.answerValue === opt.value;
+                    return {
+                        label: opt.label,
+                        value: opt.value,
+                        pillClass: selected ? 'pill pill--selected' : 'pill'
+                    };
+                });
+            }
+
+            // Picker is only valid if pickerObjectApiName differs from the question's own objectType
+            // (meaning the Apex describe successfully resolved the lookup reference)
+            const isValidPicker = row.isPicker
+                && row.pickerObjectApiName
+                && row.pickerObjectApiName !== row.objectType;
+
+            groupMap.get(key).questions.push({
+                ...row,
+                isPicklistType,
+                isValidPicker,
+                isTextFallback: row.isPicker && !isValidPicker,
+                pills,
+                sanitizedFilters: isValidPicker && row.pickerFilters && Object.keys(row.pickerFilters).length > 0
+                    ? row.pickerFilters
+                    : undefined
+            });
+        });
+
+        return groups;
+    }
+
+    get drawerTitle() {
+        const typeLabel = this._communicationType || 'Automation';
+        return `Send an automated ${typeLabel.toLowerCase()}`;
+    }
+
+    get drawerSubtitle() {
+        const descriptions = {
+            Email: 'Sends an automated email when something happens.',
+            SMS: 'Sends an automated SMS when something happens.',
+            Task: 'Creates an automated task when something happens.'
+        };
+        return descriptions[this._communicationType] || 'Creates an automation when something happens.';
+    }
+
+    get isEmailType() {
+        return this._communicationType === 'Email';
+    }
+
+    get isSmsType() {
+        return this._communicationType === 'SMS';
+    }
+
+    get isTaskType() {
+        return this._communicationType === 'Task';
+    }
+
+    get isSaveDisabled() {
+        return this.isSaving || this.isLoadingQuestions || !this.automationName;
+    }
+
+    // --- Data loading ---
+
+    resetForm() {
+        this.automationName = '';
+        this.generatedWhereClause = '';
+        this.emailTemplateId = '';
+        this.emailSenderType = 'DoNotReply';
+        this.emailRecipientType = 'Primary Contact';
+        this.emailContactField = '';
+        this.emailTemplateWarning = '';
+        this.smsTemplate = '';
+        this.smsRecipientType = '';
+        this.smsCustomMessage = '';
+        this.smsTemplateWarning = '';
+        this.taskSubject = '';
+        this.taskType = 'Call';
+        this.taskPriority = 'Normal';
+        this.taskAssigneeType = 'Record Owner';
+        this.taskAssigneeQueue = '';
+        this.taskDescription = '';
+        this.taskDueDateValue = '';
+        this.taskDueDateLiteral = '';
+        this.taskDynamicDays = '';
+        this.taskRecordType = '';
+    }
+
+    async loadQuestions() {
+        if (!this.selectedObjectType) {
+            this.questions = [];
+            return;
+        }
+
+        this.isLoadingQuestions = true;
+        try {
+            const rows = await loadQuestionsByObjectType({ objectType: this.selectedObjectType });
+            this.questions = (rows || []).map(row => ({
+                ...row,
+                answerValue: '',
+                answerValues: [],
+                answerChecked: false,
+                answerRecordId: '',
+                selectedRecords: [],
+                pickerFilters: row.pickerFilters && row.pickerFilters.criteria ? row.pickerFilters : undefined
+            }));
+            this.updateGeneratedWhereClause();
+        } catch (error) {
+            this.showToast('Error', error?.body?.message || error?.message || 'Failed to load questions', 'error');
+        } finally {
+            this.isLoadingQuestions = false;
+        }
+    }
+
+    async loadTemplates() {
+        const stage = this.lifecycleStage || 'Custom';
+        try {
+            const [emailResults, smsResults] = await Promise.all([
+                this.lifecycleStage
+                    ? getEmailTemplatesByLifecycle({ lifecycleStage: this.lifecycleStage })
+                    : Promise.resolve([]),
+                getSMSTemplates({ folder: stage })
+            ]);
+            this.emailTemplates = emailResults || [];
+            this.smsTemplates = smsResults || [];
+        } catch (error) {
+            console.error('Error loading templates:', error);
+        }
+    }
+
+    async loadTaskRecordTypeOptions() {
+        try {
+            const options = await getTaskRecordTypeOptions();
+            this.taskRecordTypeOptions = (options || []).map(opt => ({ label: opt.label, value: opt.value }));
+        } catch (error) {
+            this.taskRecordTypeOptions = [];
+        }
+    }
+
+    // --- Question answer handlers ---
+
+    handleObjectTypeChange(event) {
+        this.selectedObjectType = event.detail.value;
+        this.loadQuestions();
+    }
+
+    handleNameChange(event) {
+        this.automationName = event.target.value;
+    }
+
+    handleTextChange(event) {
+        this.updateRow(event.target.dataset.id, { answerValue: event.target.value });
+    }
+
+    handleCheckboxChange(event) {
+        this.updateRow(event.target.dataset.id, {
+            answerChecked: event.target.checked,
+            answerValue: event.target.checked ? 'true' : 'false'
+        });
+    }
+
+    handlePicklistChange(event) {
+        this.updateRow(event.target.dataset.id, { answerValue: event.detail.value });
+    }
+
+    handleMultiPicklistChange(event) {
+        this.updateRow(event.target.dataset.id, { answerValues: event.detail.value || [] });
+    }
+
+    handlePillClick(event) {
+        const rowId = event.currentTarget.dataset.rowId;
+        const pillValue = event.currentTarget.dataset.value;
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row) return;
+
+        const type = (row.type || '').toLowerCase();
+        if (type === 'multi picklist') {
+            const current = row.answerValues || [];
+            const updated = current.includes(pillValue)
+                ? current.filter(v => v !== pillValue)
+                : [...current, pillValue];
+            this.updateRow(rowId, { answerValues: updated });
+        } else {
+            const newValue = row.answerValue === pillValue ? '' : pillValue;
+            this.updateRow(rowId, { answerValue: newValue });
+        }
+    }
+
+    async handlePickerRecordSelected(event) {
+        const rowId = event.target.dataset.id;
+        const recordId = event.detail.recordId;
+        if (!recordId) return;
+
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row) return;
+
+        if (row.selectedRecords.some(r => r.id === recordId)) return;
+
+        // Fetch the record name from the pickerObjectApiName
+        let recordName = recordId;
+        try {
+            const name = await getRecordName({ recordId, targetObject: row.pickerObjectApiName });
+            if (name) {
+                recordName = name;
+            }
+        } catch (e) {
+            // Fallback to ID if name fetch fails
+        }
+
+        const updated = [...row.selectedRecords, { id: recordId, name: recordName }];
+        this.updateRow(rowId, { selectedRecords: updated });
+
+        // Clear the picker input after selection
+        const picker = this.template.querySelector(`lightning-record-picker[data-id="${rowId}"]`);
+        if (picker) {
+            picker.clearSelection();
+        }
+    }
+
+    handleRemovePickerRecord(event) {
+        const rowId = event.currentTarget.dataset.rowId;
+        const recordId = event.currentTarget.dataset.recordId;
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row) return;
+
+        const updated = row.selectedRecords.filter(r => r.id !== recordId);
+        this.updateRow(rowId, { selectedRecords: updated });
+    }
+
+    updateRow(rowId, patch) {
+        this.questions = this.questions.map(row => {
+            if (String(row.id) !== String(rowId)) {
+                return row;
+            }
+            return { ...row, ...patch };
+        });
+        this.updateGeneratedWhereClause();
+    }
+
+    updateGeneratedWhereClause() {
+        const parts = [];
+        this.questions.forEach(row => {
+            const clause = this.buildClauseFromRow(row);
+            if (clause) {
+                parts.push(clause);
+            }
+        });
+        this.generatedWhereClause = parts.join(' AND ');
+    }
+
+    buildClauseFromRow(row) {
+        if (!row?.fieldName) {
+            return '';
+        }
+        const type = (row.type || 'Text').toLowerCase();
+
+        if (type === 'multi picklist') {
+            const values = row.answerValues || [];
+            return values.length
+                ? `${row.fieldName} INCLUDES (${values.map(v => `'${this.esc(v)}'`).join(', ')})`
+                : '';
+        }
+        if (type === 'checkbox') {
+            return row.answerValue ? `${row.fieldName} = ${row.answerChecked ? 'true' : 'false'}` : '';
+        }
+        if (type === 'number' || type === 'date') {
+            return row.answerValue ? `${row.fieldName} = ${row.answerValue}` : '';
+        }
+        if (type === 'picker') {
+            const records = row.selectedRecords || [];
+            if (records.length === 0) return '';
+            if (records.length === 1) return `${row.fieldName} = '${this.esc(records[0].id)}'`;
+            return `${row.fieldName} IN (${records.map(r => `'${this.esc(r.id)}'`).join(', ')})`;
+        }
+        return row.answerValue ? `${row.fieldName} = '${this.esc(row.answerValue)}'` : '';
+    }
+
+    esc(value) {
+        return String(value || '').replace(/'/g, "\\'");
+    }
+
+    // --- Communication config handlers ---
+
+    handleEmailTemplateChange(event) {
+        this.emailTemplateId = event.detail.value;
+    }
+    handleEmailSenderTypeChange(event) {
+        this.emailSenderType = event.detail.value;
+    }
+    handleEmailRecipientTypeChange(event) {
+        this.emailRecipientType = event.detail.value;
+    }
+    handleEmailContactFieldChange(event) {
+        this.emailContactField = event.target.value;
+    }
+    handleSMSTemplateChange(event) {
+        this.smsTemplate = event.detail.value;
+    }
+    handleSMSRecipientTypeChange(event) {
+        this.smsRecipientType = event.detail.value;
+    }
+    handleSMSCustomMessageChange(event) {
+        this.smsCustomMessage = event.target.value;
+    }
+    handleTaskSubjectChange(event) {
+        this.taskSubject = event.target.value;
+    }
+    handleTaskTypeChange(event) {
+        this.taskType = event.detail.value;
+    }
+    handleTaskPriorityChange(event) {
+        this.taskPriority = event.detail.value;
+    }
+    handleTaskAssigneeTypeChange(event) {
+        this.taskAssigneeType = event.detail.value;
+    }
+    handleTaskDescriptionChange(event) {
+        this.taskDescription = event.target.value;
+    }
+
+    // --- Preview handlers ---
+
+    async handlePreviewEmail() {
+        if (!this.emailTemplateId) return;
+
+        this.isLoadingPreview = true;
+        this.showPreviewModal = true;
+        this.previewTitle = 'Email Template Preview';
+        this.previewBody = '';
+
+        try {
+            const result = await getEmailTemplatePreview({
+                templateId: this.emailTemplateId,
+                recordId: null,
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                senderType: this.emailSenderType || 'DoNotReply'
+            });
+            this.previewTitle = result?.subject || 'Email Template Preview';
+            this.previewBody = result?.body || 'No preview content available.';
+        } catch (error) {
+            this.previewBody = 'Unable to load preview.';
+        } finally {
+            this.isLoadingPreview = false;
+        }
+    }
+
+    async handlePreviewSMS() {
+        if (!this.smsTemplate) return;
+
+        this.isLoadingPreview = true;
+        this.showPreviewModal = true;
+        this.previewTitle = 'SMS Template Preview';
+        this.previewBody = '';
+
+        try {
+            const preview = await getSMSTemplatePreviewWithRecipient({
+                templateId: this.smsTemplate,
+                recordId: null,
+                recipientType: this.smsRecipientType || 'Primary Contact'
+            });
+            this.previewBody = preview || 'No preview content available.';
+        } catch (error) {
+            this.previewBody = 'Unable to load preview.';
+        } finally {
+            this.isLoadingPreview = false;
+        }
+    }
+
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.previewTitle = '';
+        this.previewBody = '';
+    }
+
+    // --- Template builder handlers ---
+
+    handleCreateEmailTemplate() {
+        this.dispatchEvent(new CustomEvent('createemailtemplate', {
+            detail: {
+                recipientType: this.emailRecipientType,
+                targetObjectType: this.selectedObjectType,
+                lifecycleStage: this._lifecycleStage
+            }
+        }));
+    }
+
+    handleCreateSmsTemplate() {
+        this.dispatchEvent(new CustomEvent('createsmstemplate', {
+            detail: {
+                recipientType: this.smsRecipientType,
+                targetObjectType: this.selectedObjectType,
+                lifecycleStage: this._lifecycleStage
+            }
+        }));
+    }
+
+    @api
+    async onEmailTemplateCreated(templateId) {
+        await this.loadTemplates();
+        if (templateId) {
+            this.emailTemplateId = templateId;
+        }
+    }
+
+    @api
+    async onSmsTemplateCreated(detail) {
+        if (detail?.templateId && detail?.templateName) {
+            const newTemplate = {
+                value: detail.templateId,
+                label: detail.templateName,
+                body: detail.body || ''
+            };
+            const existingIndex = this.smsTemplates.findIndex(t => t.value === newTemplate.value);
+            if (existingIndex >= 0) {
+                this.smsTemplates[existingIndex] = newTemplate;
+            } else {
+                this.smsTemplates = [...this.smsTemplates, newTemplate];
+            }
+            this.smsTemplates.sort((a, b) => a.label.localeCompare(b.label));
+            this.smsTemplate = detail.templateId;
+        } else {
+            await this.loadTemplates();
+        }
+    }
+
+    renderedCallback() {
+        if (this.showPreviewModal && this.previewBody && !this.isLoadingPreview) {
+            const container = this.template.querySelector('.preview-content');
+            if (container) {
+                container.innerHTML = this.previewBody;
+            }
+        }
+    }
+
+    // --- Save ---
+
+    async handleSave() {
+        if (!this.automationName || !this.automationName.trim()) {
+            this.showToast('Missing field', 'Automation Name is required.', 'error');
+            return;
+        }
+
+        if (!this.enableEmail && !this.enableSMS && !this.enableTask) {
+            this.showToast('Missing configuration', 'Enable at least one communication type.', 'error');
+            return;
+        }
+
+        this.isSaving = true;
+        try {
+            const automationData = {
+                automationName: this.automationName.trim(),
+                targetObject: this.selectedObjectType,
+                lifecycleStage: this.lifecycleStage,
+                period: this.period,
+                subMenu: this.subMenu,
+                scheduleFrequency: 'Daily',
+                executionTime: new Date().toISOString(),
+                isActive: true,
+                description: '',
+                ownerId: userId,
+                automationType: 'Custom',
+                targetAgencies: '',
+                targetProducers: '',
+                whereClause: this.generatedWhereClause,
+
+                enableEmail: this.enableEmail,
+                emailTemplateId: this.emailTemplateId,
+                emailSenderType: this.emailSenderType,
+                emailRecipientType: this.emailRecipientType,
+                emailContactField: this.emailContactField,
+
+                enableSMS: this.enableSMS,
+                smsTemplate: this.smsTemplate,
+                smsRecipientType: this.smsRecipientType,
+                smsCustomMessage: this.smsCustomMessage,
+
+                enableTask: this.enableTask,
+                taskSubject: this.taskSubject,
+                taskType: this.taskType,
+                taskPriority: this.taskPriority,
+                taskAssigneeType: this.taskAssigneeType,
+                taskAssigneeQueue: this.taskAssigneeQueue,
+                taskDescription: this.taskDescription,
+                taskDueDateValue: this.taskDueDateValue,
+                taskDueDateLiteral: this.taskDueDateLiteral,
+                taskDynamicDays: this.taskDynamicDays
+            };
+
+            const automationId = await saveAutomation({ automationData });
+            this.showToast('Success', 'Automation created successfully!', 'success');
+            this.dispatchEvent(new CustomEvent('automationcreated', { detail: { automationId } }));
+            this.handleClose();
+        } catch (error) {
+            this.showToast('Error', error?.body?.message || error?.message || 'Failed to create automation.', 'error');
+        } finally {
+            this.isSaving = false;
+        }
+    }
+
+    handleClose() {
+        this.dispatchEvent(new CustomEvent('close'));
+    }
+
+    handleBackdropClick() {
+        this.handleClose();
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}

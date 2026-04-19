@@ -252,6 +252,27 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
         return row;
     }
 
+    public static List<QuestionRowWrapper> loadQuestionsByObjectType(String objectType) {
+        if (String.isBlank(objectType)) {
+            return new List<QuestionRowWrapper>();
+        }
+
+        List<Lifecycle_Question__c> questions = [
+            SELECT
+                Id, Name, Object_Type__c, Field_Name__c, Label__c, Type__c,
+                Picker_Condition_JSON__c, Picklist_Values__c, Sort_Order__c, Is_Active__c
+            FROM Lifecycle_Question__c
+            WHERE Is_Active__c = true AND Object_Type__c = :objectType
+            ORDER BY Sort_Order__c NULLS LAST, CreatedDate
+        ];
+
+        List<QuestionRowWrapper> rows = new List<QuestionRowWrapper>();
+        for (Lifecycle_Question__c question : questions) {
+            rows.add(buildQuestionRow(question));
+        }
+        return rows;
+    }
+
     public static List<QuestionRowWrapper> loadQuestionsForAutomation(String targetObject, String automationId) {
         List<Lifecycle_Question__c> questions = [
             SELECT

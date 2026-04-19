@@ -778,4 +778,37 @@
         onclose={handleCloseQuestionManager}
         onsaved={handleQuestionManagerSaved}
     ></c-ri-_-lifecycle-question-manager-modal>
+
+    <c-ri-_-lifecycle-automation-drawer
+        show-drawer={showAutomationDrawer}
+        communication-type={drawerCommunicationType}
+        lifecycle-stage={selectedCategory}
+        period={selectedPeriod}
+        sub-menu={selectedSubMenu}
+        onclose={handleCloseAutomationDrawer}
+        onautomationcreated={handleDrawerAutomationCreated}
+        oncreateemailtemplate={handleDrawerCreateEmailTemplate}
+        oncreatesmstemplate={handleDrawerCreateSmsTemplate}
+    ></c-ri-_-lifecycle-automation-drawer>
+
+    <!-- Template Builder Modals (wrapped in elevated z-index container to sit above the drawer) -->
+    <div class="template-builder-overlay">
+        <c-ri_-email-template-builder-modal
+            show-modal={showDrawerEmailTemplateBuilder}
+            recipient-type={drawerEmailRecipientType}
+            target-object-type={drawerTargetObjectType}
+            lifecycle-stage={drawerTemplateLifecycleStage}
+            onclosemodal={handleCloseDrawerEmailTemplateBuilder}
+            ontemplaterefreshed={handleDrawerEmailTemplateCreated}
+        ></c-ri_-email-template-builder-modal>
+
+        <c-ri_-sms-template-builder-modal
+            show-modal={showDrawerSmsTemplateBuilder}
+            recipient-type={drawerSmsRecipientType}
+            target-object-type={drawerTargetObjectType}
+            lifecycle-stage={drawerTemplateLifecycleStage}
+            onclosemodal={handleCloseDrawerSmsTemplateBuilder}
+            ontemplaterefreshed={handleDrawerSmsTemplateCreated}
+        ></c-ri_-sms-template-builder-modal>
+    </div>
 </template>

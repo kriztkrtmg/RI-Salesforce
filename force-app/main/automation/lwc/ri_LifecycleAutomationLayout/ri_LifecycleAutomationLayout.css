@@ -1491,3 +1491,13 @@
         width: 140px;
     }
 }
+
+/* Template builder overlay — sits above the drawer (z-index 10001) */
+.template-builder-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 20000;
+}

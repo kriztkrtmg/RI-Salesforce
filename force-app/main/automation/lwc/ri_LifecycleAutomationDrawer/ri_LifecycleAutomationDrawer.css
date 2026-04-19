@@ -1,0 +1,491 @@
+/* =============================================
+   Lifecycle Automation Drawer — Figma V1 spec
+   ============================================= */
+
+/* Backdrop */
+.drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(24, 24, 24, 0.45);
+}
+
+/* Shell — right-anchored 1000px panel */
+/* Using box-shadow instead of filter: drop-shadow to avoid creating
+   a stacking context that traps child modals (template builders). */
+.drawer-shell {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    top: 0;
+    width: 1280px;
+    max-width: 100vw;
+    z-index: 10001;
+    box-shadow: -4px 0px 4.4px rgba(0, 0, 0, 0.09),
+                -1px 0px 1.44px rgba(0, 0, 0, 0.031),
+                0px 0px 4.4px rgba(0, 0, 0, 0.088);
+}
+
+.drawer-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    isolation: isolate;
+}
+
+/* ---- Panel Header (88px) ---- */
+.drawer-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 20px 32px;
+    gap: 12px;
+    width: 100%;
+    height: 88px;
+    min-height: 50px;
+    background: #ffffff;
+    border-radius: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+/* 48px SVG icon circle */
+.drawer-header-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    flex-shrink: 0;
+}
+
+/* Title + subtitle block */
+.drawer-header-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+.drawer-title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 590;
+    color: #181818;
+}
+
+.drawer-subtitle {
+    margin: 0;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 400;
+    color: #5C5C5C;
+}
+
+/* Close button — 32px borderless circle */
+.drawer-close {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0 8px;
+}
+
+.drawer-close:hover {
+    background: #f3f3f3;
+}
+
+.drawer-close lightning-icon {
+    --sds-c-icon-color-foreground: #232A40;
+}
+
+/* ---- Scheduling info bar (38px, amber) ---- */
+.drawer-info-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    background: #FBF3E0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.info-bar-icon {
+    --sds-c-icon-color-foreground: #747474;
+}
+
+.info-bar-text {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    color: #000000;
+}
+
+/* ---- Panel Body (two columns) ---- */
+.drawer-body {
+    display: grid;
+    grid-template-columns: 500px 1fr;
+    gap: 0;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    width: 100%;
+    z-index: 1;
+}
+
+/* Panels */
+.drawer-panel {
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.drawer-panel--left {
+    padding: 24px 32px;
+    border-right: 1px solid #e5e5e5;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.drawer-panel--right {
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Section titles — Body/font-scale-2/Bold */
+.panel-title {
+    margin: 0;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #2E2E2E;
+}
+
+/* ---- Left panel: Timing + Filters ---- */
+
+.drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Questions grouped by header */
+.questions-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.question-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.question-group-header {
+    margin: 0;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #2E2E2E;
+}
+
+.question-group-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.question-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+/* Field labels — Body/font-scale-base/Semibold */
+.field-label {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 590;
+    color: #2E2E2E;
+}
+
+/* Required asterisk — Body/font-scale-neg-1/Semibold */
+.field-required {
+    font-size: 12px;
+    line-height: 17px;
+    font-weight: 590;
+    color: #B60554;
+    margin-right: 2px;
+}
+
+/* ---- Pill toggle buttons (Stateful Dual) ---- */
+.pill-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.pill {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #5C5C5C;
+    border-radius: 9999px;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 590;
+    text-align: center;
+    color: #232A40;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pill:hover {
+    border-color: #232A40;
+    background: #f5f5f5;
+}
+
+/* Selected pill — dark bg, white text */
+.pill--selected {
+    background: #232A40;
+    border-color: #232A40;
+    color: #ffffff;
+}
+
+.pill--selected:hover {
+    background: #1a1f30;
+    border-color: #1a1f30;
+}
+
+/* Multi-select picker container */
+.picker-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.picker-container lightning-record-picker {
+    width: 100%;
+}
+
+.where-clause-preview {
+    margin-top: 8px;
+}
+
+/* ---- Right panel: Config sections ---- */
+.config-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #F3F3F3;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.config-section-title {
+    margin: 0;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #2E2E2E;
+}
+
+/* ---- Footer ---- */
+.drawer-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 32px;
+    border-top: 1px solid #e5e5e5;
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Custom pill-style footer buttons */
+.drawer-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1px 16px;
+    height: 32px;
+    border-radius: 9999px;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 590;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    border: none;
+}
+
+.drawer-btn--neutral {
+    background: #ffffff;
+    border: 1px solid #5C5C5C;
+    color: #232A40;
+}
+
+.drawer-btn--neutral:hover {
+    border-color: #232A40;
+    background: #f5f5f5;
+}
+
+.drawer-btn--brand {
+    background: #232A40;
+    color: #ffffff;
+}
+
+.drawer-btn--brand:hover {
+    background: #1a1f30;
+}
+
+.drawer-btn--brand:disabled {
+    background: #c9c9c9;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+/* ---- SLDS overrides for input fields inside drawer ---- */
+/* Match Figma: 32px height, 8px radius, #5C5C5C border */
+.drawer-panel lightning-input,
+.drawer-panel lightning-combobox,
+.drawer-panel lightning-textarea,
+.drawer-panel lightning-record-picker {
+    --sds-c-input-radius-border: 8px;
+}
+
+/* ---- Preview Modal (same pattern as records modal) ---- */
+.preview-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: rgba(24, 24, 24, 0.45);
+}
+
+.preview-modal-shell {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(95vw, 800px);
+    max-height: calc(100vh - 24px);
+    z-index: 20001;
+}
+
+.preview-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.preview-modal-close-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.preview-modal-close-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid #5c5c5c;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.preview-modal-close-button lightning-icon {
+    --sds-c-icon-color-foreground: #232a40;
+}
+
+.preview-modal-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 -1px 1.7px rgba(0, 0, 0, 0.026),
+                0 5.7px 5.9px rgba(0, 0, 0, 0.07),
+                0 0 5.9px rgba(0, 0, 0, 0.07);
+    overflow: hidden;
+}
+
+.preview-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.preview-modal-title {
+    margin: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #03234d;
+}
+
+.preview-modal-body {
+    padding: 16px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+}
+
+.preview-content {
+    word-break: break-word;
+    line-height: 1.6;
+}
+
+.preview-modal-footer {
+    box-sizing: border-box;
+    border-top: 1px solid #c9c9c9;
+    padding: 16px 12px;
+    text-align: right;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+    .drawer-shell {
+        width: 100vw;
+    }
+
+    .drawer-body {
+        grid-template-columns: 1fr;
+    }
+
+    .drawer-panel--left {
+        border-right: 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+}
