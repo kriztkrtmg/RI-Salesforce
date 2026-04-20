@@ -51,6 +51,10 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     _initialQuestionList = [];
     _formEntries = new Map(); // Active entries (for quote)
     _manuallyAddedData = new Map(); // Persistence (survives deselect)
+    // Entry ID → Salesforce asset ID (Vehicle__c/Driver__c). Only set when the entry
+    // was created from a chip pick. Used to thread selectedAssetId through follow-ups
+    // so the same asset's field values flow into dependent questions.
+    _entryToAsset = new Map();
     _entryCounter = 0;
 
     @track entries = []; // Array of entry metadata objects for rendering
@@ -144,8 +148,13 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         );
     }
 
+    // Hide the Fenris button once the account already has lookup-sourced assets —
+    // a fresh Fenris call would re-enrich the same records for no benefit.
     get showLookupButton() {
-        return this.showAssetCards && this.lookupEnabled;
+        if (!this.showAssetCards || !this.lookupEnabled) {
+            return false;
+        }
+        return !this._hasLookupSourcedAssets();
     }
 
     get lookupButtonLabel() {
@@ -162,7 +171,14 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     get lookupBannerMessage() {
         const type = (this._assetTypeConfig?.addLabel || 'entry').toLowerCase();
-        return `We have found following ${type}s from the lookup. Do you want to add these?`;
+        if (this._hasLookupSourcedAssets()) {
+            return `We have found following ${type}s from the lookup. Do you want to add these?`;
+        }
+        return `Existing ${type}s on this account. Tap to add.`;
+    }
+
+    _hasLookupSourcedAssets() {
+        return this._fetchedAssets.some((a) => a && a.Lookup_Source__c);
     }
 
     get displayActiveQuestions() {
@@ -261,6 +277,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         this.entries = [];
         this._formEntries = new Map();
         this._manuallyAddedData = new Map();
+        this._entryToAsset = new Map();
         this._expandedEntryId = null;
         this._entryCounter = 0;
 
@@ -484,6 +501,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         }
         this._formEntries.delete(entryId);
         this._manuallyAddedData.delete(entryId);
+        this._entryToAsset.delete(entryId);
         this._removeEntryRow(entryId);
         this._newBlankEntryId = null;
     }
@@ -728,6 +746,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                     : JSON.parse(JSON.stringify(this._initialQuestionList));
             this._formEntries.set(id, questions);
             this._manuallyAddedData.set(id, questions);
+            this._entryToAsset.set(id, chipId);
             this._addEntryRow(id, questions);
             this._lookupChips = this._lookupChips.filter((c) => c.id !== chipId);
             this._expandEntry(id);
@@ -917,10 +936,12 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 hasFormQuestions: false,
                 isMultiSelect: parent.isMultiSelect || false,
             };
+            const selectedAssetId = this._entryToAsset.get(this._expandedEntryId) || null;
             const followUps = await getFollowUpQuestions({
                 quoteRequestId: this.quoteRequestId,
                 category: this.headerApiName,
                 triggeringQuestionsJson: JSON.stringify([triggeringQuestion]),
+                selectedAssetId: selectedAssetId,
             });
 
             // Sort follow-ups by display order

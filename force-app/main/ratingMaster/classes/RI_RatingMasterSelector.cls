@@ -52,6 +52,8 @@ public with sharing class RI_RatingMasterSelector {
 
     /**
      * Fetches a policy with address fields needed for the confirmation modal.
+     * VRNA__Account__c is included so the confirmation can list existing Property__c
+     * records on the account (HOME/FLOOD Property picker).
      */
     public static VRNA__Policy__c queryPolicyForConfirmation(String policyId) {
         List<VRNA__Policy__c> policies = [
@@ -63,6 +65,7 @@ public with sharing class RI_RatingMasterSelector {
                 VRNA__Department__c,
                 VRNA__Effective_Date__c,
                 VRNA__Expiration_Date__c,
+                VRNA__Account__c,
                 VRNA__Account__r.ShippingStreet,
                 VRNA__Account__r.ShippingCity,
                 VRNA__Account__r.ShippingState,

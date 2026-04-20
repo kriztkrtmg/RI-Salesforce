@@ -48,6 +48,23 @@ public class RI_RMQuestionWrapperHelper {
             : inputType.toLowercase();
     }
 
+    // Question category enum → Quote_Field_Definition__mdt.Category__c display grouping.
+    // Owned here so ratingMaster has no runtime dependency on questionApi.
+    public static final Map<String, String> CATEGORY_TO_DISPLAY_GROUPING = new Map<String, String>{
+        'SAGE_DRIVER' => 'Driver',
+        'SAGE_VEHICLE' => 'Vehicle',
+        'SAGE_PARTY' => 'Parties',
+        'SAGE_ADDITIONAL' => 'Additional Information',
+        'SAGE_ENDORSEMENTS_HOME' => 'Endorsements',
+        'SAGE_PROPERTY_INFORMATION_HOME' => 'Property Information',
+        'SAGE_DWELLING_INFORMATION_HOME' => 'Dwelling Information',
+        'SAGE_ADDITIONAL_INFO_HOME' => 'Additional Information',
+        'SAGE_DISCOUNTS_CREDITS_HOME' => 'Discounts/Credits',
+        'SAGE_COVERAGE_HOME' => 'Coverage',
+        'SAGE_COVERAGE' => 'Coverage',
+        'SAGE_PARTY_HOME' => 'Parties'
+    };
+
     public static final Map<String, String> INPUT_TYPE_TO_SF_TYPE = new Map<String, String>{
         'SELECT_BAR' => 'list',
         'SEARCHABLE_LIST' => 'list',

@@ -28,6 +28,34 @@
             </template>
         </div>
 
+        <!-- Property Picker (HOME/FLOOD only) -->
+        <template lwc:if={isHomeLob}>
+            <div class="cm-section">
+                <h3 class="cm-section-title">Property</h3>
+                <template lwc:if={hasProperties}>
+                    <div class="cm-field">
+                        <label class="cm-label">Select property</label>
+                        <select class="cm-input" onchange={handlePropertySelect}>
+                            <template for:each={propertyOptions} for:item="opt">
+                                <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                </template>
+
+                <template lwc:if={showLookupButton}>
+                    <button class="btn btn-outline-dark cm-lookup-btn"
+                            onclick={handleRunLookup}
+                            disabled={isLoading}>
+                        Run property lookup
+                    </button>
+                    <p class="cm-hint">
+                        No enriched property record found for this account. Run a lookup to pull property details from Fenris.
+                    </p>
+                </template>
+            </div>
+        </template>
+
         <!-- Address -->
         <div class="cm-section">
             <h3 class="cm-section-title">Address</h3>

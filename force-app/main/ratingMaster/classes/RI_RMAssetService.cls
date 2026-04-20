@@ -21,13 +21,13 @@ public with sharing class RI_RMAssetService {
         RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(qr.Line_of_Business_Type__c);
 
         if (assetType == VEHICLE_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
+            List<String> sfFields = RI_RMFieldDefinitionHelper.getSFFieldsFromDefinition(
                 lob,
                 RI_QuestionCategoryType.SAGE_VEHICLE
             );
             return RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
         } else if (assetType == DRIVER_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
+            List<String> sfFields = RI_RMFieldDefinitionHelper.getSFFieldsFromDefinition(
                 lob,
                 RI_QuestionCategoryType.SAGE_DRIVER
             );
@@ -101,14 +101,14 @@ public with sharing class RI_RMAssetService {
         RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(qr.Line_of_Business_Type__c);
 
         if (idType == VEHICLE_OBJECT_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
+            List<String> sfFields = RI_RMFieldDefinitionHelper.getSFFieldsFromDefinition(
                 lob,
                 RI_QuestionCategoryType.SAGE_VEHICLE
             );
             List<Vehicle__c> vehicles = RI_VehicleSelector.getVehicleById(sfFields, assetId);
             return vehicles.isEmpty() ? null : vehicles[0];
         } else if (idType == DRIVER_OBJECT_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
+            List<String> sfFields = RI_RMFieldDefinitionHelper.getSFFieldsFromDefinition(
                 lob,
                 RI_QuestionCategoryType.SAGE_DRIVER
             );
@@ -120,16 +120,36 @@ public with sharing class RI_RMAssetService {
 
     /**
      * Populates question answers from SObject field values.
-     * Uses sfObjectFieldSource / secondaryFieldSource mapping from Phoenix API.
+     * Uses sfObjectFieldSource / secondaryFieldSource mapping (populated by
+     * RI_RatingMasterQuestionService.applyFieldDefinitions before this runs).
+     * Overwrites existing answers — used for the explicit "user picked a chip" flow.
      */
     public static void fillupAnswerToQuestions(sObject asset, List<RI_RMQuestionWrapper> questions) {
-        if (asset == null) {
+        fillupAnswerToQuestions(asset, questions, false);
+    }
+
+    /**
+     * @param fillBlanksOnly when true, skips questions that already have an answer.
+     *        Used by the home prefill path so Property data never clobbers stored
+     *        user edits or Phoenix defaults that the user has already accepted.
+     */
+    public static void fillupAnswerToQuestions(
+        sObject asset,
+        List<RI_RMQuestionWrapper> questions,
+        Boolean fillBlanksOnly
+    ) {
+        if (asset == null || questions == null) {
             return;
         }
         for (RI_RMQuestionWrapper q : questions) {
-            // Special case: VIN lookup follow-up determination
+            if (fillBlanksOnly && String.isNotBlank(q.answer)) {
+                continue;
+            }
+
+            // Special case: VIN lookup follow-up determination (auto only)
             if (q.questionId == 'SAGEPL0012') {
-                q.answer = asset.get('VIN__c') != null ? 'VIN' : 'YEAR_MAKE_MODEL';
+                q.answer = safeGet(asset, 'VIN__c') != null ? 'VIN' : 'YEAR_MAKE_MODEL';
+                continue;
             }
 
             Object value = q.sfObjectFieldSource != null ? safeGet(asset, q.sfObjectFieldSource) : null;
@@ -146,6 +166,215 @@ public with sharing class RI_RMAssetService {
                 q.answer = String.valueOf(value);
             }
         }
+    }
+
+    /**
+     * Home/Flood prefill entry point.
+     * Priority: JSON (key present) > Property > Phoenix default.
+     * Questions whose acordPath was already resolved from JSON_Payload__c are passed in
+     * via jsonResolvedIds and skipped — those answers reflect user intent (including an
+     * explicit cleared/null). For the remaining questions, Property value overrides any
+     * Phoenix default; when the Property field is blank, the Phoenix default is preserved
+     * (fillupAnswerToQuestions only assigns when the SObject field has a non-null value).
+     * Never calls Fenris — Fenris runs only when the user clicks the explicit lookup
+     * button in the confirmation modal (Phase 3).
+     */
+    public static void prepopulateHomeQuestions(
+        Quote_Request__c qr,
+        List<RI_RMQuestionWrapper> questions,
+        Set<String> jsonResolvedIds
+    ) {
+        if (qr == null || questions == null || questions.isEmpty()) {
+            return;
+        }
+        RI_LineOfBusinessType lob;
+        try {
+            lob = RI_LineOfBusinessType.valueOf(qr.Line_of_Business_Type__c);
+        } catch (Exception e) {
+            return;
+        }
+        if (lob != RI_LineOfBusinessType.HOME && lob != RI_LineOfBusinessType.FLOOD) {
+            return;
+        }
+
+        // Filter out anything already resolved from JSON — JSON wins over Property regardless of value.
+        List<RI_RMQuestionWrapper> toFill = new List<RI_RMQuestionWrapper>();
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (jsonResolvedIds != null && q.questionId != null && jsonResolvedIds.contains(q.questionId)) {
+                continue;
+            }
+            toFill.add(q);
+        }
+        if (toFill.isEmpty()) {
+            return;
+        }
+
+        List<String> propertyFields = collectPropertyFields(toFill);
+        if (propertyFields.isEmpty()) {
+            // No remaining question in this category maps to Property__c — nothing to do.
+            return;
+        }
+
+        Property__c property = resolvePropertyForQuote(qr, propertyFields);
+        if (property == null) {
+            return;
+        }
+        // fillBlanksOnly=false: Property value overrides Phoenix default when Property has one.
+        fillupAnswerToQuestions(property, toFill, false);
+    }
+
+    /**
+     * Looks up an enriched Property__c for the quote without hitting Fenris.
+     * Priority:
+     *   1. Explicit Quote_Request__c.Property__c link, if set and Lookup_Source__c is non-blank.
+     *   2. Unique_Key__c match on the account using the QR-linked property address
+     *      (falls back to Account shipping address if no property is linked).
+     * Returns null if no enriched record exists — the caller should not trigger Fenris.
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Property__c resolvePropertyForQuote(Quote_Request__c qr, List<String> propertyFields) {
+        if (qr == null) {
+            return null;
+        }
+
+        if (qr.Property__c != null) {
+            List<Property__c> linked = RI_PropertySelector.getPropertyByIds(
+                propertyFields,
+                new List<Id>{ qr.Property__c }
+            );
+            if (!linked.isEmpty() && String.isNotBlank(linked[0].Lookup_Source__c)) {
+                return linked[0];
+            }
+        }
+
+        Id accountId = qr.Policy__r != null ? qr.Policy__r.VRNA__Account__c : null;
+        if (accountId == null) {
+            return null;
+        }
+
+        String street;
+        String postal;
+        String state;
+        if (qr.Property__r != null) {
+            street = qr.Property__r.Property_Street__c;
+            postal = qr.Property__r.Property_Postal_Code__c;
+            state = qr.Property__r.Property_State__c;
+        }
+        if (String.isBlank(street) || String.isBlank(postal) || String.isBlank(state)) {
+            // Fall back to account shipping address
+            if (!Account.SObjectType.getDescribe().isAccessible()) {
+                return null;
+            }
+            List<Account> accounts = [
+                SELECT Id, ShippingStreet, ShippingPostalCode, ShippingStateCode
+                FROM Account
+                WHERE Id = :accountId
+                LIMIT 1
+            ];
+            if (accounts.isEmpty()) {
+                return null;
+            }
+            if (String.isBlank(street)) {
+                street = accounts[0].ShippingStreet;
+            }
+            if (String.isBlank(postal)) {
+                postal = accounts[0].ShippingPostalCode;
+            }
+            if (String.isBlank(state)) {
+                state = accounts[0].ShippingStateCode;
+            }
+        }
+
+        if (String.isBlank(street) || String.isBlank(postal) || String.isBlank(state)) {
+            return null;
+        }
+
+        // Unique_Key__c formula: SUBSTITUTE(Street + Postal + State, ' ', '')
+        String uniqueKey = (street + postal + state).replace(' ', '');
+        List<Property__c> matches = RI_PropertySelector.getPropertiesForUniqueKey(propertyFields, uniqueKey, accountId);
+        for (Property__c p : matches) {
+            if (String.isNotBlank(p.Lookup_Source__c)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Auto chip-pick follow-up parity.
+     * When a user picks a Vehicle__c/Driver__c chip for the parent entry, follow-ups
+     * fetched afterwards should inherit that same asset's values. Uses the same
+     * getAssetByAssetId helper as the chip flow, plus fillBlanksOnly=true so JSON-stored
+     * edits or Property prefill (which ran first) aren't clobbered.
+     */
+    public static void prepopulateFromAsset(
+        Quote_Request__c qr,
+        List<RI_RMQuestionWrapper> questions,
+        String assetId,
+        Set<String> jsonResolvedIds
+    ) {
+        if (qr == null || questions == null || questions.isEmpty() || String.isBlank(assetId)) {
+            return;
+        }
+        sObject asset = getAssetByAssetId(qr, assetId);
+        if (asset == null) {
+            return;
+        }
+        List<RI_RMQuestionWrapper> toFill = new List<RI_RMQuestionWrapper>();
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (jsonResolvedIds != null && q.questionId != null && jsonResolvedIds.contains(q.questionId)) {
+                continue;
+            }
+            toFill.add(q);
+        }
+        if (toFill.isEmpty()) {
+            return;
+        }
+        fillupAnswerToQuestions(asset, toFill, true);
+    }
+
+    /**
+     * Extracts unique Property__c field names referenced by the question list.
+     * Used to fetch exactly the fields that the current category will prefill.
+     *
+     * Guards against two metadata quirks:
+     * 1. Address-input questions (e.g. HOME_insured_address) map SF_Field__c to the
+     *    compound 'Address' sentinel — not a real column. Their data is extracted at
+     *    runtime via addressPrefix + RI_AddressHelpers.pullAddressFromObjectWithPrefix,
+     *    which reads the prefixed fields already included in RI_PropertySelector.fieldList.
+     *    So we skip address-type questions entirely.
+     * 2. Any other field name that doesn't exist on Property__c is filtered via describe
+     *    so the SOQL never references a non-column.
+     */
+    private static List<String> collectPropertyFields(List<RI_RMQuestionWrapper> questions) {
+        Set<String> fields = new Set<String>();
+        Map<String, Schema.SObjectField> propertyFieldMap = Schema.SObjectType.Property__c.fields.getMap();
+
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (q.inputType != null && q.inputType.equalsIgnoreCase('address')) {
+                continue;
+            }
+            if (q.sourceObjectType == 'Property__c' && isRealField(q.sfObjectFieldSource, propertyFieldMap)) {
+                fields.add(q.sfObjectFieldSource);
+            }
+            if (q.secondaryObjectType == 'Property__c' && isRealField(q.secondaryFieldSource, propertyFieldMap)) {
+                fields.add(q.secondaryFieldSource);
+            }
+        }
+        return new List<String>(fields);
+    }
+
+    private static Boolean isRealField(String fieldName, Map<String, Schema.SObjectField> fieldMap) {
+        return String.isNotBlank(fieldName) && fieldMap.containsKey(fieldName.toLowerCase());
     }
 
     /**

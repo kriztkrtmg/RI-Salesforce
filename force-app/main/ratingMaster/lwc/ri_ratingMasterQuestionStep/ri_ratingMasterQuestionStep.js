@@ -478,6 +478,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 quoteRequestId: this.quoteRequestId,
                 category: this.currentHeader.apiName,
                 triggeringQuestionsJson: JSON.stringify([triggeringQuestion]),
+                selectedAssetId: null,
             });
 
             // Exclude questions already displayed in the question tree to prevent

@@ -55,12 +55,16 @@ public with sharing class RI_RatingMasterQuestionService {
      * Fetches follow-up questions from Phoenix.
      * Uses RI_RMQuestionCalloutService which builds the payload via RI_RMPayloadGenerator
      * (deep-merges triggering question's answer with stored JSON_Payload__c).
-     * THIS IS THE CORE BUG FIX.
+     *
+     * Prefill priority for follow-ups: JSON (key present) > Property/Asset > Phoenix default.
+     * When selectedAssetId is non-blank, the matching Vehicle__c/Driver__c record is applied
+     * with fillBlanksOnly=true so only still-empty follow-ups pick up the chip-selected asset's data.
      */
     public static List<RI_RMQuestionWrapper> getFollowUpQuestions(
         String quoteRequestId,
         String category,
-        List<RI_RMQuestionWrapper> triggeringQuestions
+        List<RI_RMQuestionWrapper> triggeringQuestions,
+        String selectedAssetId
     ) {
         Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
         if (qr == null) {
@@ -81,9 +85,20 @@ public with sharing class RI_RatingMasterQuestionService {
             }
         }
 
-        // Override with stored answers for resume case
+        // Merge SObject field mappings onto questions before storing/prefilling
+        applyFieldDefinitions(qr, category, followUpQuestions);
+
+        // Prefill priority: JSON (key present) > Property/Asset > Phoenix default.
+        Set<String> resolvedFromJson = new Set<String>();
         if (!followUpQuestions.isEmpty() && String.isNotBlank(qr.JSON_Payload__c)) {
-            overrideWithStoredAnswers(followUpQuestions, qr.JSON_Payload__c);
+            resolvedFromJson = overrideWithStoredAnswers(followUpQuestions, qr.JSON_Payload__c);
+        }
+        RI_RMAssetService.prepopulateHomeQuestions(qr, followUpQuestions, resolvedFromJson);
+
+        // Auto only: when a chip was picked for the parent entry, inherit that asset's
+        // values on any still-blank follow-up.
+        if (String.isNotBlank(selectedAssetId)) {
+            RI_RMAssetService.prepopulateFromAsset(qr, followUpQuestions, selectedAssetId, resolvedFromJson);
         }
 
         return followUpQuestions;
@@ -106,10 +121,15 @@ public with sharing class RI_RatingMasterQuestionService {
             questions = apiResponse.questions;
         }
 
-        // Override with stored answers from JSON_Payload__c
+        // Merge SObject field mappings onto questions before storing/prefilling
+        applyFieldDefinitions(qr, category, questions);
+
+        // Prefill priority: JSON (key present) > Property > Phoenix default.
+        Set<String> resolvedFromJson = new Set<String>();
         if (!questions.isEmpty() && String.isNotBlank(qr.JSON_Payload__c)) {
-            overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
+            resolvedFromJson = overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
         }
+        RI_RMAssetService.prepopulateHomeQuestions(qr, questions, resolvedFromJson);
 
         return questions;
     }
@@ -147,19 +167,85 @@ public with sharing class RI_RatingMasterQuestionService {
     // ── Private Helpers ──
 
     /**
-     * Reads the stored JSON_Payload__c and overrides question answers.
-     * Stored answers take priority over Phoenix defaultAnswer values.
+     * Merges Quote_Field_Definition__mdt mappings onto each question so
+     * RI_RMAssetService.fillupAnswerToQuestions can resolve SObject fields
+     * for both auto (vehicle/driver chip pick) and home (Property__c prefill).
+     * Recurses into formQuestions and followUps because vehicles/drivers are
+     * form entries — missing that recursion would leave chip prefill silently broken.
      */
-    private static void overrideWithStoredAnswers(List<RI_RMQuestionWrapper> questions, String payloadJson) {
-        if (String.isBlank(payloadJson)) {
+    private static void applyFieldDefinitions(
+        Quote_Request__c qr,
+        String category,
+        List<RI_RMQuestionWrapper> questions
+    ) {
+        if (questions == null || questions.isEmpty() || qr == null) {
             return;
+        }
+        RI_LineOfBusinessType lob;
+        try {
+            lob = RI_LineOfBusinessType.valueOf(qr.Line_of_Business_Type__c);
+        } catch (Exception e) {
+            return;
+        }
+
+        List<Quote_Field_Definition__mdt> defs = RI_RMFieldDefinitionHelper.getDefinitionsForCategory(lob, category);
+        if (defs == null || defs.isEmpty()) {
+            return;
+        }
+        Map<String, Quote_Field_Definition__mdt> defsByQuestionId = new Map<String, Quote_Field_Definition__mdt>();
+        for (Quote_Field_Definition__mdt def : defs) {
+            if (String.isNotBlank(def.Question_Id__c)) {
+                defsByQuestionId.put(def.Question_Id__c, def);
+            }
+        }
+        if (defsByQuestionId.isEmpty()) {
+            return;
+        }
+        applyDefinitionsRecursive(questions, defsByQuestionId);
+    }
+
+    private static void applyDefinitionsRecursive(
+        List<RI_RMQuestionWrapper> questions,
+        Map<String, Quote_Field_Definition__mdt> defsByQuestionId
+    ) {
+        if (questions == null) {
+            return;
+        }
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (q.questionId != null && defsByQuestionId.containsKey(q.questionId)) {
+                q.mergeDataFromFieldDefinition(defsByQuestionId.get(q.questionId));
+            }
+            if (q.formQuestions != null && !q.formQuestions.isEmpty()) {
+                applyDefinitionsRecursive(q.formQuestions, defsByQuestionId);
+            }
+            if (q.followUps != null && !q.followUps.isEmpty()) {
+                applyDefinitionsRecursive(q.followUps, defsByQuestionId);
+            }
+        }
+    }
+
+    /**
+     * Reads the stored JSON_Payload__c and overrides question answers.
+     * Prefill priority: JSON (key present) wins over Property, which wins over Phoenix default.
+     * Key presence — not non-null value — defines "resolved from JSON": a stored null means
+     * the user cleared the answer and we must respect that over any Property/Phoenix fallback.
+     * Returns the set of question IDs resolved from the payload so the caller can skip them
+     * during object-based prefill.
+     */
+    private static Set<String> overrideWithStoredAnswers(List<RI_RMQuestionWrapper> questions, String payloadJson) {
+        Set<String> resolvedIds = new Set<String>();
+        if (String.isBlank(payloadJson)) {
+            return resolvedIds;
         }
         Map<String, Object> fullPayload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
         Map<String, Object> payload;
         if (fullPayload.containsKey('policyData') && fullPayload.get('policyData') instanceof Map<String, Object>) {
             payload = (Map<String, Object>) fullPayload.get('policyData');
         } else {
-            return;
+            return resolvedIds;
         }
 
         Double dwellingLimit = getDwellingLimitFromPayload(questions, payload);
@@ -183,12 +269,14 @@ public with sharing class RI_RatingMasterQuestionService {
                 if (q.formEntryMap == null || q.formEntryMap.isEmpty()) {
                     reconstructFormEntryMapFromPolicyData(q, payload);
                 }
-            } else {
-                overrideSingleAnswer(q, payload, dwellingLimit);
+            } else if (overrideSingleAnswer(q, payload, dwellingLimit) && String.isNotBlank(q.questionId)) {
+                resolvedIds.add(q.questionId);
             }
             if (q.followUps != null) {
                 for (RI_RMQuestionWrapper fq : q.followUps) {
-                    overrideSingleAnswer(fq, payload, dwellingLimit);
+                    if (overrideSingleAnswer(fq, payload, dwellingLimit) && String.isNotBlank(fq.questionId)) {
+                        resolvedIds.add(fq.questionId);
+                    }
                 }
             }
         }
@@ -217,6 +305,48 @@ public with sharing class RI_RatingMasterQuestionService {
                 }
             }
         }
+        return resolvedIds;
+    }
+
+    /**
+     * Returns true when the payload contains the given dot-separated path,
+     * regardless of whether the stored value is null.
+     * Distinguishes "user cleared this answer" (key present, null value) from
+     * "user never touched this question" (key absent).
+     */
+    private static Boolean hasNestedKey(Map<String, Object> payload, String path) {
+        if (payload == null || String.isBlank(path)) {
+            return false;
+        }
+        List<String> parts = path.split('\\.');
+        Object current = payload;
+        for (Integer i = 0; i < parts.size(); i++) {
+            if (!(current instanceof Map<String, Object>)) {
+                return false;
+            }
+            String key = parts[i];
+            Integer arrayIndex = null;
+            if (key.contains('[')) {
+                arrayIndex = Integer.valueOf(key.substringBetween('[', ']'));
+                key = key.substringBefore('[');
+            }
+            Map<String, Object> asMap = (Map<String, Object>) current;
+            if (!asMap.containsKey(key)) {
+                return false;
+            }
+            current = asMap.get(key);
+            if (arrayIndex != null) {
+                if (!(current instanceof List<Object>)) {
+                    return false;
+                }
+                List<Object> arr = (List<Object>) current;
+                if (arrayIndex >= arr.size()) {
+                    return false;
+                }
+                current = arr[arrayIndex];
+            }
+        }
+        return true;
     }
 
     /**
@@ -253,25 +383,34 @@ public with sharing class RI_RatingMasterQuestionService {
 
     /**
      * Sets a question's answer from the stored payload.
+     * Returns true when the payload "resolved" the question — the acordPath key is present,
+     * even if the stored value is null (user cleared the answer). Caller uses the result to
+     * skip Property/Phoenix fallback prefill on those questions.
      * Converts epoch longs back to yyyy-MM-dd for date questions (LWC needs date strings).
      * Converts dollar amounts back to percentages for Coverage B/C/D questions.
      */
-    private static void overrideSingleAnswer(
+    private static Boolean overrideSingleAnswer(
         RI_RMQuestionWrapper q,
         Map<String, Object> payload,
         Double dwellingLimit
     ) {
         if (String.isBlank(q.acordPath)) {
-            return;
+            return false;
+        }
+        if (!hasNestedKey(payload, q.acordPath)) {
+            return false;
         }
         Object storedValue = getNestedValue(payload, q.acordPath);
+        // Key present with a null value → user cleared this answer; honor it over any fallback.
         if (storedValue == null) {
-            return;
+            q.answer = null;
+            return true;
         }
         // Skip Boolean values for non-boolean questions — a stored true/false from policyData
         // (e.g., telematicsIndicator) is never a valid answer for list/text/date questions.
+        // Treat as "not resolved" so downstream fallback (Property) gets a chance.
         if (storedValue instanceof Boolean && (q.inputType == null || !q.inputType.equalsIgnoreCase('boolean'))) {
-            return;
+            return false;
         }
         // Date questions: payload stores epoch (Long) but LWC needs yyyy-MM-dd
         if (q.inputType != null && q.inputType.equalsIgnoreCase('date') && storedValue instanceof Long) {
@@ -292,6 +431,7 @@ public with sharing class RI_RatingMasterQuestionService {
         } else {
             q.answer = String.valueOf(storedValue);
         }
+        return true;
     }
 
     /**
