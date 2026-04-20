@@ -22,6 +22,7 @@ import getTrendData from '@salesforce/apex/RI_AgencyPulseReportController.getTre
 import getLatestBranchMetric from '@salesforce/apex/RI_AgencyPulseReportController.getLatestBranchMetric';
 import getOrgWideBenchmarksPrimary from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarksPrimary';
 import getOrgWideBenchmarksSecondary from '@salesforce/apex/RI_AgencyPulseReportController.getOrgWideBenchmarksSecondary';
+import getRetentionRateComparison from '@salesforce/apex/RI_AgencyPulseReportController.getRetentionRateComparison';
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
@@ -68,6 +69,7 @@ export default class RiAgencyLandingPage extends LightningElement {
     @track peerBenchmarksData = {};
     @track orgBenchmarks = {};
     @track comparisonData = [];
+    @track retentionRateData = null;
 
     // Platform user flag — hides dashboard content for Platform/Hive users
     @track isPlatformUser = false;
@@ -359,10 +361,23 @@ export default class RiAgencyLandingPage extends LightningElement {
                 this.loadLivePolicyMetrics(),
                 this.loadBranchTrend(),
                 this.loadPeerBenchmarks(),
-                this.loadOrgBenchmarks()
+                this.loadOrgBenchmarks(),
+                this.loadRetentionRateComparison()
             ]);
         } catch (error) {
             this.showError('Error loading data', error.body?.message || error.message);
+        }
+    }
+
+    async loadRetentionRateComparison() {
+        try {
+            const branchName = this.currentBranchName;
+            const agencyName = this.currentAgencyName;
+            const periodType = this.selectedPeriodType;
+            const periodValue = this.selectedPeriodValue;
+            this.retentionRateData = await getRetentionRateComparison({ branchName, agencyName, periodType, periodValue });
+        } catch (error) {
+            this.showError('Error loading retention rates', error.body?.message || error.message);
         }
     }
 

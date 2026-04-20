@@ -13777,6 +13777,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Branch_Metric__c.Current_Month_Retention_Rate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Branch_Metric__c.Customer_Retention_Rate__c</field>
         <readable>true</readable>
     </fieldPermissions>

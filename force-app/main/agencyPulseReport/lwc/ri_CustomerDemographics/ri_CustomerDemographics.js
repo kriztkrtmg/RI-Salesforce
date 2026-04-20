@@ -10,6 +10,16 @@ export default class RiCustomerDemographics extends LightningElement {
     @track previousData = null;
     @track latestData = null;
     @track tableRows = [];
+    @track _retentionRateData = null;
+
+    @api
+    get retentionRateData() {
+        return this._retentionRateData;
+    }
+    set retentionRateData(value) {
+        this._retentionRateData = value;
+        this.processTableData();
+    }
 
     @api
     set customerDemographicsData(value) {
@@ -73,6 +83,7 @@ export default class RiCustomerDemographics extends LightningElement {
             customerLongevity: record.Customer_Longevity__c || 0,
             customersWithEmail: record.Customers_With_Email__c || 0,
             retentionRate: isRetentionReliable ? (record.Customer_Retention_Rate__c || 0) : null,
+            currentMonthRetentionRate: record.Current_Month_Retention_Rate__c,
             personalCustomers: record.Personal_Customer__c || 0,
             commercialCustomers: record.Commercial_Customer__c || 0,
             truckingCustomers: record.Trucking_Customer__c || 0,
@@ -225,7 +236,7 @@ export default class RiCustomerDemographics extends LightningElement {
             this.createTableRow('Total Customers',                   latest.totalCustomers,       previous?.totalCustomers,       twoBack?.totalCustomers,       'number',   hasPrevious, hasTwoBack, 'Your total customer count right now'),
             this.createTableRow('New Customers',                     latest.added,                previous?.added,                twoBack?.added,                'number',   hasPrevious, hasTwoBack, 'Brand new customers added this month'),
             this.createTableRow('Lost Customers',                    latest.lost,                 previous?.lost,                 twoBack?.lost,                 'number',   hasPrevious, hasTwoBack, 'Customers who left with no policies remaining', true),
-            this.createTableRow('Policy Retention Rate',             latest.retentionRate,        previous?.retentionRate,        twoBack?.retentionRate,        'percent',  hasPrevious, hasTwoBack, 'What percentage of policies renewed instead of lapsing'),
+            this.createTableRow('Policy Retention Rate',             this._retentionRateData?.current,   this._retentionRateData?.previous, this._retentionRateData?.twoBack, 'percent',  hasPrevious, hasTwoBack, 'What percentage of policies renewed instead of lapsing'),
             this.createTableRow('Customers With Personal Policies',  latest.personalCustomers,    previous?.personalCustomers,    twoBack?.personalCustomers,    'number',   hasPrevious, hasTwoBack, 'How many customers have at least one personal lines policy'),
             this.createTableRow('Customers With Commercial Policies',latest.commercialCustomers,  previous?.commercialCustomers,  twoBack?.commercialCustomers,  'number',   hasPrevious, hasTwoBack, 'How many customers have at least one commercial policy'),
             this.createTableRow('Customers With Trucking Policies',  latest.truckingCustomers,    previous?.truckingCustomers,    twoBack?.truckingCustomers,    'number',   hasPrevious, hasTwoBack, 'How many customers have at least one trucking policy'),
@@ -237,10 +248,11 @@ export default class RiCustomerDemographics extends LightningElement {
         const current = currentValue != null ? currentValue : 0;
         const previous = previousValue != null ? previousValue : 0;
         const twoBack = twoPeriodsAgoValue != null ? twoPeriodsAgoValue : 0;
-        const allZero = current === 0 && previous === 0 && twoBack === 0;
         const currentIsNull = currentValue === null || currentValue === undefined;
         const previousIsNull = previousValue === null || previousValue === undefined;
         const twoBackIsNull = twoPeriodsAgoValue === null || twoPeriodsAgoValue === undefined;
+        // Only filter out when every slot is an actual zero; all-null rows keep their "-" placeholders visible
+        const allZero = !currentIsNull && !previousIsNull && !twoBackIsNull && current === 0 && previous === 0 && twoBack === 0;
 
         let change = 0;
         let trendIcon = '';
@@ -293,7 +305,7 @@ export default class RiCustomerDemographics extends LightningElement {
                 if (Math.abs(value) >= 1000) return '$' + (value / 1000).toFixed(1) + 'K';
                 return '$' + value.toFixed(2);
             case 'percent':
-                return value.toFixed(2) + '%';
+                return (value % 1 === 0 ? value.toFixed(0) : value.toFixed(2)) + '%';
             case 'decimal':
                 return parseFloat(value.toFixed(2)).toString();
             case 'number':
