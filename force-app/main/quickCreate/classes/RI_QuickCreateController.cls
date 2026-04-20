@@ -1003,7 +1003,7 @@ public with sharing class RI_QuickCreateController {
 
             // Account Manager field differs by line of business
             List<Account> employeeAccounts = [
-                SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c
+                SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c, Trucking_Account_Manager__c
                 FROM Account
                 WHERE VRNA__Producers_User_Record__c = :currentUserId AND VRNA__Account_Manager__c != NULL
                 ORDER BY CreatedDate DESC
@@ -1014,6 +1014,9 @@ public with sharing class RI_QuickCreateController {
                 Id accountManagerId = (isCommercial == true) ? emp.CL_Account_Manager__c : emp.VRNA__Account_Manager__c;
                 if (accountManagerId != null) {
                     result.put('accountManagerId', String.valueOf(accountManagerId));
+                }
+                if (emp.Trucking_Account_Manager__c != null) {
+                    result.put('truckingAccountManagerId', String.valueOf(emp.Trucking_Account_Manager__c));
                 }
             }
         } catch (Exception e) {

@@ -32,6 +32,15 @@ const PACKAGE_TYPE_CONFIG = {
     'Agriculture Package': { autoChildren: [] },
     'Business Owners': { autoChildren: ['BOP Liability', 'BOP Property'] },
 };
+// Matches Update_Department_To_Trucking_For_Trucking_Policy_Types flow
+const TRUCKING_POLICY_TYPES = new Set([
+    'Physical Damage',
+    'Motor Truck Cargo',
+    'Non-Trucking Liability',
+    'Business Automobile',
+    'Contingent Cargo',
+    'Contingent Liability',
+]);
 
 export default class Ri_policyInformationModal extends LightningElement {
     @api accountId;
@@ -125,6 +134,7 @@ export default class Ri_policyInformationModal extends LightningElement {
     _accountShippingState;
     _defaultProducerId = '';
     _defaultManagerId = '';
+    _truckingManagerId = '';
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredPolicyObjectInfo({ data }) {
@@ -174,15 +184,17 @@ export default class Ri_policyInformationModal extends LightningElement {
         if (data) {
             this._defaultProducerId = data.primaryProducerId || '';
             this._defaultManagerId = data.accountManagerId || '';
+            this._truckingManagerId = data.truckingAccountManagerId || '';
+            const managerId = this._resolveAccountManagerId(this.newPolicy.policyCoverageType);
             this.newPolicy = {
                 ...this.newPolicy,
                 primaryProducerId: this._defaultProducerId,
-                accountManagerId: this._defaultManagerId,
+                accountManagerId: managerId,
             };
             this.wonPolicy = {
                 ...this.wonPolicy,
                 primaryProducerId: this._defaultProducerId,
-                accountManagerId: this._defaultManagerId,
+                accountManagerId: this._resolveAccountManagerId(this.wonPolicy.policyCoverageType),
             };
         }
     }
@@ -197,6 +209,19 @@ export default class Ri_policyInformationModal extends LightningElement {
 
     get isCommercial() {
         return this._accountType === 'Business';
+    }
+
+    _isTruckingPolicyType(policyTypeValue) {
+        if (!policyTypeValue) return false;
+        const opt = this.policyTypeOptions.find((o) => o.value === policyTypeValue);
+        return opt ? TRUCKING_POLICY_TYPES.has(opt.label) : false;
+    }
+
+    _resolveAccountManagerId(policyTypeValue) {
+        if (this._isTruckingPolicyType(policyTypeValue) && this._truckingManagerId) {
+            return this._truckingManagerId;
+        }
+        return this._defaultManagerId;
     }
 
     _resolvePolicyRecordTypeId() {
@@ -380,6 +405,9 @@ export default class Ri_policyInformationModal extends LightningElement {
             won.policyCoverageType = data.policyType;
             newP.policyCoverageType = data.policyType;
             this.prefilledFields.add('policyCoverageType');
+            const resolvedAM = this._resolveAccountManagerId(data.policyType);
+            won.accountManagerId = resolvedAM;
+            newP.accountManagerId = resolvedAM;
         }
         if (data.effectiveDate) {
             won.effectiveDate = data.effectiveDate;
@@ -562,8 +590,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         this._clearPrefillIfChanged(name);
         this.newPolicy = { ...this.newPolicy, [name]: value };
 
-        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
-            this.newPolicyChildren = [];
+        if (name === 'policyCoverageType') {
+            if (!this._isPackageType(value)) {
+                this.newPolicyChildren = [];
+            }
+            this.newPolicy = {
+                ...this.newPolicy,
+                accountManagerId: this._resolveAccountManagerId(value),
+            };
         }
 
         if (name === 'effectiveDate' || name === 'expirationDate') {
@@ -608,8 +642,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         this._clearPrefillIfChanged(name);
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
 
-        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
-            this.wonPolicyChildren = [];
+        if (name === 'policyCoverageType') {
+            if (!this._isPackageType(value)) {
+                this.wonPolicyChildren = [];
+            }
+            this.wonPolicy = {
+                ...this.wonPolicy,
+                accountManagerId: this._resolveAccountManagerId(value),
+            };
         }
 
         if (
