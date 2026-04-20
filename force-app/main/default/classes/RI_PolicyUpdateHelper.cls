@@ -234,6 +234,9 @@ public with sharing class RI_PolicyUpdateHelper {
                 supersedingWrittenRecordTypeIds.contains(policy.VRNA__Superseded_By__c)
             ) {
                 policy.Lost_Date__c = null;
+            } else if (policy.VRNA__Status__c == 'Flat Cancelled' && policy.VRNA__Prior_Expired_Policy__c == null) {
+                // NB Flat Cancelled (no prior term) — policy never effectively existed, so no Lost Date
+                policy.Lost_Date__c = null;
             } else {
                 policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
             }
