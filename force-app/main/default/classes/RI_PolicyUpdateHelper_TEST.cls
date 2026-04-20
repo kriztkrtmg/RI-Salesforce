@@ -454,4 +454,74 @@ private class RI_PolicyUpdateHelper_TEST {
             'Lost_Date__c should be restored when shell transitions from NWNS to any non-NWNS status'
         );
     }
+
+    /**
+     * @description NB Flat Cancelled (no Prior Expired Policy) should NOT have Lost_Date__c populated.
+     */
+    @IsTest
+    static void testFlatCancelledNBWithoutPriorClearsLostDate() {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'Flat Cancelled';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-5);
+        policy.VRNA__Prior_Expired_Policy__c = null;
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updatePolicyLostDate(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(
+            null,
+            policy.Lost_Date__c,
+            'NB Flat Cancelled (no Prior Expired Policy) should have null Lost_Date__c'
+        );
+    }
+
+    /**
+     * @description Renewal Flat Cancelled (has Prior Expired Policy) should keep existing behavior —
+     * Lost_Date__c populated with Cancellation Date.
+     */
+    @IsTest
+    static void testFlatCancelledRenewalWithPriorPopulatesLostDate() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Expired', false);
+        insert priorPolicy;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'Flat Cancelled';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-5);
+        policy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updatePolicyLostDate(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(
+            policy.VRNA__Cancellation_Date__c,
+            policy.Lost_Date__c,
+            'Renewal Flat Cancelled should retain Lost_Date__c = Cancellation_Date'
+        );
+    }
+
+    /**
+     * @description Regression: plain Cancelled (not Flat) for NB should still populate Lost_Date__c.
+     */
+    @IsTest
+    static void testCancelledNBWithoutPriorPopulatesLostDate() {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'Cancelled';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-5);
+        policy.VRNA__Prior_Expired_Policy__c = null;
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updatePolicyLostDate(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(
+            policy.VRNA__Cancellation_Date__c,
+            policy.Lost_Date__c,
+            'NB Cancelled (non-Flat) should still populate Lost_Date__c with Cancellation Date'
+        );
+    }
 }
