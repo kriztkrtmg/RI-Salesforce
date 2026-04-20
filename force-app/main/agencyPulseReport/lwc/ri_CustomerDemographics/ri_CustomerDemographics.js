@@ -59,12 +59,13 @@ export default class RiCustomerDemographics extends LightningElement {
     mapDemographicData(record) {
         const snapshotDate = record.Snapshot_Date__c || '';
         const isRetentionReliable = snapshotDate >= '2026-04-01';
+        const isLostCustomersReliable = snapshotDate >= '2026-03-01';
         return {
             id: record.Id,
             snapshotDate: snapshotDate,
             totalCustomers: record.Total_Customers__c || 0,
             added: record.Daily_New_Customers__c || 0,
-            lost: record.Daily_Lost_Customers__c || 0,
+            lost: isLostCustomersReliable ? (record.Daily_Lost_Customers__c || 0) : null,
             retained: record.Retained_Customers_Count__c || 0,
             policiesPerCustomer: record.Policies_Per_Customer__c || 0,
             premiumPerCustomer: record.Premium_Per_Customer__c || 0,
