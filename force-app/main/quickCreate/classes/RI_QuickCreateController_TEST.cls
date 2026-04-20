@@ -787,6 +787,7 @@ private class RI_QuickCreateController_TEST {
                 5000,
                 adminUser.Id,
                 adminUser.Id,
+                null,
                 false,
                 'CA'
             );
@@ -847,6 +848,7 @@ private class RI_QuickCreateController_TEST {
                 10000,
                 null,
                 adminUser.Id,
+                null,
                 true,
                 null
             );
@@ -893,6 +895,7 @@ private class RI_QuickCreateController_TEST {
                 1,
                 null,
                 null,
+                null,
                 false,
                 null
             );
@@ -908,7 +911,18 @@ private class RI_QuickCreateController_TEST {
         System.runAs(adminUser) {
             Test.startTest();
             try {
-                RI_QuickCreateController.createPolicy('', 'Homeowners', null, null, 5000, null, null, false, null);
+                RI_QuickCreateController.createPolicy(
+                    '',
+                    'Homeowners',
+                    null,
+                    null,
+                    5000,
+                    null,
+                    null,
+                    null,
+                    false,
+                    null
+                );
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException e) {
                 System.assert(e.getMessage().contains('Account ID is required'), 'Should contain expected message');
@@ -925,7 +939,18 @@ private class RI_QuickCreateController_TEST {
 
             Test.startTest();
             try {
-                RI_QuickCreateController.createPolicy(testAccount.Id, '', null, null, 5000, null, null, false, null);
+                RI_QuickCreateController.createPolicy(
+                    testAccount.Id,
+                    '',
+                    null,
+                    null,
+                    5000,
+                    null,
+                    null,
+                    null,
+                    false,
+                    null
+                );
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException e) {
                 System.assert(
@@ -948,6 +973,7 @@ private class RI_QuickCreateController_TEST {
                 RI_QuickCreateController.createPolicy(
                     testAccount.Id,
                     'Homeowners',
+                    null,
                     null,
                     null,
                     null,
@@ -986,6 +1012,7 @@ private class RI_QuickCreateController_TEST {
                 '2026-05-15',
                 adminUser.Id,
                 adminUser.Id,
+                null,
                 false,
                 'CA'
             );
@@ -1051,6 +1078,7 @@ private class RI_QuickCreateController_TEST {
                 null,
                 null,
                 null,
+                null,
                 true,
                 null
             );
@@ -1097,6 +1125,7 @@ private class RI_QuickCreateController_TEST {
                     null,
                     null,
                     null,
+                    null,
                     false,
                     null
                 );
@@ -1119,6 +1148,7 @@ private class RI_QuickCreateController_TEST {
                 RI_QuickCreateController.createWonPolicy(
                     testAccount.Id,
                     '',
+                    null,
                     null,
                     null,
                     null,
