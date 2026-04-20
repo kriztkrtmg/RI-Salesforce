@@ -103,20 +103,29 @@ public with sharing class RI_RatingMasterController {
 
     /**
      * Fetches follow-up questions. Receives the triggering question(s) as JSON.
-     * Uses RI_RMPayloadGenerator internally to deep-merge with stored payload — THIS IS THE FIX.
+     * Uses RI_RMPayloadGenerator internally to deep-merge with stored payload.
+     * @param selectedAssetId Optional Vehicle__c / Driver__c ID when the user picked
+     *        a chip on the parent form entry. Lets follow-ups inherit the same asset's
+     *        data (e.g. Vehicle VIN → VIN-specific follow-ups).
      */
     @AuraEnabled
     public static List<RI_RMQuestionWrapper> getFollowUpQuestions(
         String quoteRequestId,
         String category,
-        String triggeringQuestionsJson
+        String triggeringQuestionsJson,
+        String selectedAssetId
     ) {
         try {
             List<RI_RMQuestionWrapper> triggeringQuestions = (List<RI_RMQuestionWrapper>) JSON.deserialize(
                 triggeringQuestionsJson,
                 List<RI_RMQuestionWrapper>.class
             );
-            return RI_RatingMasterQuestionService.getFollowUpQuestions(quoteRequestId, category, triggeringQuestions);
+            return RI_RatingMasterQuestionService.getFollowUpQuestions(
+                quoteRequestId,
+                category,
+                triggeringQuestions,
+                selectedAssetId
+            );
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }

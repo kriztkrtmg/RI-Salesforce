@@ -31,7 +31,8 @@ public with sharing class RI_DriverSelector {
         //'Suspended_Three_Years__c',
         'Unique_Key__c',
         'Account__c',
-        'CreatedDate'
+        'CreatedDate',
+        'Lookup_Source__c'
     };
 
 

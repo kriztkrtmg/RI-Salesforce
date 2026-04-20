@@ -98,6 +98,31 @@ public with sharing class RI_RatingMasterDTO {
         public String county;
         @AuraEnabled
         public String lobWarning;
+        // LOB enum name (HOME/FLOOD/AUTO) — lets the LWC branch to the home-specific UI.
+        @AuraEnabled
+        public String lobCode;
+        // Existing Property__c records on the account. Only populated for HOME/FLOOD policies.
+        @AuraEnabled
+        public List<PropertyOption> properties;
+    }
+
+    public class PropertyOption {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String street;
+        @AuraEnabled
+        public String city;
+        @AuraEnabled
+        public String state;
+        @AuraEnabled
+        public String postalCode;
+        @AuraEnabled
+        public String county;
+        // Non-blank when the record was enriched via Fenris (or another lookup source).
+        // LWC uses this to decide whether to show the "Run property lookup" button.
+        @AuraEnabled
+        public String lookupSource;
     }
 
     // ── Quoting Session State ──

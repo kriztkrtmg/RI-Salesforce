@@ -3,6 +3,10 @@ import getPolicyConfirmationData from '@salesforce/apex/RI_RatingMasterControlle
 import saveEffectiveDate from '@salesforce/apex/RI_RatingMasterController.saveEffectiveDate';
 import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
 import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
+import lookupAssetDetails from '@salesforce/apex/RI_RatingMasterController.lookupAssetDetails';
+
+const NEW_PROPERTY = '__new__';
+const HOME_LOBS = new Set(['HOME', 'FLOOD']);
 
 export default class Ri_ratingMasterConfirmation extends LightningElement {
     @api policyId;
@@ -23,6 +27,12 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
     @track error;
     @track todaysDate;
 
+    // HOME/FLOOD Property picker state.
+    // properties: [{id, street, city, state, postalCode, county, lookupSource}]
+    @track lobCode;
+    @track properties = [];
+    @track selectedPropertyId = NEW_PROPERTY;
+
     connectedCallback() {
         const dt = new Date();
         this.todaysDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -33,13 +43,7 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
         this.isLoading = true;
         try {
             const data = await getPolicyConfirmationData({ policyId: this.policyId });
-            this.effectiveDate = data.effectiveDate || this.todaysDate;
-            this.street = data.street || '';
-            this.city = data.city || '';
-            this.state = data.state || '';
-            this.postalCode = data.postalCode || '';
-            this.county = data.county || '';
-            this.lobWarning = data.lobWarning || '';
+            this._applyConfirmationData(data);
             console.log('[Confirmation] Loaded policy data:', data);
         } catch (e) {
             console.error('[Confirmation] Failed to load:', e);
@@ -47,6 +51,58 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
         } finally {
             this.isLoading = false;
         }
+    }
+
+    _applyConfirmationData(data) {
+        this.effectiveDate = data.effectiveDate || this.todaysDate;
+        this.street = data.street || '';
+        this.city = data.city || '';
+        this.state = data.state || '';
+        this.postalCode = data.postalCode || '';
+        this.county = data.county || '';
+        this.lobWarning = data.lobWarning || '';
+        this.lobCode = data.lobCode || '';
+        this.properties = Array.isArray(data.properties) ? data.properties : [];
+
+        // Auto-select the most-recent enriched property when one exists;
+        // otherwise leave the picker on "Add new address".
+        const enriched = this.properties.find((p) => p.lookupSource);
+        if (enriched) {
+            this._applyPropertySelection(enriched.id);
+        } else {
+            this.selectedPropertyId = NEW_PROPERTY;
+        }
+    }
+
+    // ── Computed ──
+
+    get isHomeLob() {
+        return HOME_LOBS.has(this.lobCode);
+    }
+
+    get hasProperties() {
+        return this.isHomeLob && this.properties.length > 0;
+    }
+
+    get propertyOptions() {
+        const current = this.selectedPropertyId;
+        const opts = this.properties.map((p) => ({
+            value: p.id,
+            label: this._buildPropertyLabel(p),
+            selected: p.id === current
+        }));
+        opts.push({
+            value: NEW_PROPERTY,
+            label: 'Add new address',
+            selected: current === NEW_PROPERTY
+        });
+        return opts;
+    }
+
+    // Show the Fenris button only when no property on this account has been enriched yet.
+    get showLookupButton() {
+        if (!this.isHomeLob) return false;
+        return !this.properties.some((p) => p.lookupSource);
     }
 
     get hasAddress() {
@@ -60,6 +116,27 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
 
     get hasError() {
         return !!this.error;
+    }
+
+    _buildPropertyLabel(p) {
+        const source = p.lookupSource ? ` • ${p.lookupSource}` : '';
+        const parts = [p.street, p.city, p.state, p.postalCode].filter(Boolean);
+        const line = parts.join(', ') || 'Untitled property';
+        return `${line}${source}`;
+    }
+
+    _applyPropertySelection(propertyId) {
+        this.selectedPropertyId = propertyId;
+        const match = this.properties.find((p) => p.id === propertyId);
+        if (match) {
+            this.street = match.street || '';
+            this.city = match.city || '';
+            this.postalCode = match.postalCode || '';
+            this.county = match.county || '';
+            if (match.state) {
+                this.state = match.state;
+            }
+        }
     }
 
     // ── Handlers ──
@@ -104,6 +181,33 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
         this.postalCode = event.target.value;
     }
 
+    handlePropertySelect(event) {
+        const id = event.target.value;
+        if (id === NEW_PROPERTY) {
+            this.selectedPropertyId = NEW_PROPERTY;
+            // Leave address fields as the user had them — they may be typing a new address.
+            return;
+        }
+        this._applyPropertySelection(id);
+    }
+
+    async handleRunLookup() {
+        this.isLoading = true;
+        this.error = null;
+        try {
+            console.log('[Confirmation] Running Fenris property lookup for policy', this.policyId);
+            await lookupAssetDetails({ policyId: this.policyId });
+            const data = await getPolicyConfirmationData({ policyId: this.policyId });
+            this._applyConfirmationData(data);
+            console.log('[Confirmation] Lookup complete, properties refreshed');
+        } catch (e) {
+            console.error('[Confirmation] Lookup failed:', e);
+            this.error = e.body?.message || e.message;
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
     }
@@ -143,6 +247,10 @@ export default class Ri_ratingMasterConfirmation extends LightningElement {
                     postalCode: this.postalCode || '',
                     county: this.county || ''
                 };
+                // Link the chosen Property__c so ratingMaster prefill prefers that specific record.
+                if (this.isHomeLob && this.selectedPropertyId && this.selectedPropertyId !== NEW_PROPERTY) {
+                    addressPayload.selectedPropertyId = this.selectedPropertyId;
+                }
                 console.log('[Confirmation] Creating new Quote Request with carriers:', this.carrierCodes);
                 const result = await startQuoting({
                     policyId: this.policyId,

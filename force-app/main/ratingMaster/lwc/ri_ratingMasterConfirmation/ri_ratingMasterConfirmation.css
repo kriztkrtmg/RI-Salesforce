@@ -187,3 +187,13 @@
     border-color: var(--color-gray-500);
     background: var(--color-gray-100);
 }
+
+.cm-lookup-btn {
+    margin-top: 10px;
+}
+
+.cm-hint {
+    font-size: 12px;
+    color: var(--color-gray-500);
+    margin: 6px 0 0;
+}

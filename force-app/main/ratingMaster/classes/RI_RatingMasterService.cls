@@ -164,8 +164,10 @@ public with sharing class RI_RatingMasterService {
             ? String.valueOf(policy.VRNA__Expiration_Date__c)
             : null;
         data.state = policy.VRNA__Policy_Issuing_State_picklist__c;
+        data.lobCode = lob;
 
         // Address from the policy's account (primary contact address)
+        Id accountId = policy.VRNA__Account__c;
         if (policy.VRNA__Account__r != null) {
             data.street = policy.VRNA__Account__r.ShippingStreet;
             data.city = policy.VRNA__Account__r.ShippingCity;
@@ -177,6 +179,23 @@ public with sharing class RI_RatingMasterService {
             data.lobWarning = 'Carriers do not quote for effective dates far in the future. For AUTO it is usually 1 month(s).';
         } else if (lob == 'HOME') {
             data.lobWarning = 'Carriers do not quote for effective dates far in the future. For HOME it is usually 6 month(s).';
+        }
+
+        // Home/Flood: return existing Property__c records so the LWC can offer a picker.
+        // AUTO skips this — there's no property concept for auto quotes.
+        data.properties = new List<RI_RatingMasterDTO.PropertyOption>();
+        if (accountId != null && (lob == 'HOME' || lob == 'FLOOD')) {
+            for (Property__c p : RI_PropertySelector.getPropertiesForAccount(accountId)) {
+                RI_RatingMasterDTO.PropertyOption option = new RI_RatingMasterDTO.PropertyOption();
+                option.id = p.Id;
+                option.street = p.Property_Street__c;
+                option.city = p.Property_City__c;
+                option.state = p.Property_State__c;
+                option.postalCode = p.Property_Postal_Code__c;
+                option.county = p.Property_County__c;
+                option.lookupSource = p.Lookup_Source__c;
+                data.properties.add(option);
+            }
         }
 
         return data;
@@ -225,6 +244,11 @@ public with sharing class RI_RatingMasterService {
         // Save the initial payload and mark stage
         qr.JSON_Payload__c = initialPayload;
         qr.Last_Stage__c = 'Carrier Selection';
+        // Link the user-selected Property__c so Phase 2 prefill prefers that specific record.
+        // addressData may carry 'selectedPropertyId' when the user chose from the dropdown.
+        if (addressData != null && String.isNotBlank(addressData.get('selectedPropertyId'))) {
+            qr.Property__c = addressData.get('selectedPropertyId');
+        }
         update qr;
         System.debug('[RatingMaster] Quote_Request__c created with initial payload: ' + qr.Id);
 

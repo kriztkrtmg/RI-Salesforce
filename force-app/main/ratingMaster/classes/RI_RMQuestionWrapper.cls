@@ -218,6 +218,36 @@ public class RI_RMQuestionWrapper {
     }
 
     /**
+     * Merges SObject-field mapping metadata onto this wrapper so downstream prefill
+     * (RI_RMAssetService.fillupAnswerToQuestions) knows which field to read.
+     * Only writes SObject-side fields — leaves acordPath (Phoenix-owned) alone.
+     * Normalizes Address_Prefix__c 'None' sentinel to null so prefill doesn't call
+     * RI_AddressHelpers.pullAddressFromObjectWithPrefix with a bogus prefix.
+     */
+    public void mergeDataFromFieldDefinition(Quote_Field_Definition__mdt def) {
+        if (def == null) {
+            return;
+        }
+        this.sfObjectFieldSource = def.SF_Field__c;
+        this.secondaryFieldSource = def.Secondary_SF_Field__c;
+        this.sourceObjectType = def.sObject_Source__c;
+        this.secondaryObjectType = def.Secondary_sObject_Source__c;
+        this.addressPrefix = normalizeAddressPrefix(def.Address_Prefix__c);
+        this.secondaryAddressPrefix = normalizeAddressPrefix(def.Secondary_Address_Prefix__c);
+
+        if (def.Question_Order__c != null) {
+            this.questionDisplayOrder = Integer.valueOf(def.Question_Order__c);
+        }
+    }
+
+    private static String normalizeAddressPrefix(String raw) {
+        if (String.isBlank(raw) || raw.equalsIgnoreCase('None')) {
+            return null;
+        }
+        return raw;
+    }
+
+    /**
      * Converts a value to the appropriate type based on question inputType.
      */
     private static Object convertValueByType(String inputType, Object value) {
