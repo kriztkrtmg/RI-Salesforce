@@ -258,7 +258,7 @@ private class RI_AthenaServices_TEST {
         Test.setMock(HttpCalloutMock.class, new AthenaSuccessMock());
 
         Test.startTest();
-        String response = RI_AthenaRecommendationService.getRecommendations('{"person":{}}');
+        String response = RI_AthenaRecommendationService.getRecommendations('{"person":{}}', 'sfdc-policy-page');
         Test.stopTest();
 
         System.assertNotEquals(null, response, 'Response should not be null');
@@ -273,7 +273,7 @@ private class RI_AthenaServices_TEST {
 
         Test.startTest();
         try {
-            RI_AthenaRecommendationService.getRecommendations('{"person":{}}');
+            RI_AthenaRecommendationService.getRecommendations('{"person":{}}', 'sfdc-policy-page');
         } catch (AuraHandledException e) {
             exceptionThrown = true;
             errorMessage = e.getMessage();
@@ -297,7 +297,7 @@ private class RI_AthenaServices_TEST {
 
         Test.startTest();
         try {
-            RI_AthenaRecommendationService.getRecommendations('{}');
+            RI_AthenaRecommendationService.getRecommendations('{}', 'sfdc-policy-page');
         } catch (AuraHandledException e) {
             exceptionThrown = true;
         }

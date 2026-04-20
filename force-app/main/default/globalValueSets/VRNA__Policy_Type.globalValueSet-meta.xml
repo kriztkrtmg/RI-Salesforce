@@ -161,6 +161,16 @@
         <label>Consulting Agreement</label>
     </customValue>
     <customValue>
+        <fullName>Contingent Cargo</fullName>
+        <default>false</default>
+        <label>Contingent Cargo</label>
+    </customValue>
+    <customValue>
+        <fullName>Contingent Liability</fullName>
+        <default>false</default>
+        <label>Contingent Liability</label>
+    </customValue>
+    <customValue>
         <fullName>Contractor&apos;s Equipment Floater</fullName>
         <default>false</default>
         <label>Contractor&apos;s Equipment Floater</label>
@@ -749,16 +759,6 @@
         <fullName>Yacht</fullName>
         <default>false</default>
         <label>Yacht</label>
-    </customValue>
-    <customValue>
-        <fullName>Contingent Cargo</fullName>
-        <default>false</default>
-        <label>Contingent Cargo</label>
-    </customValue>
-    <customValue>
-        <fullName>Contingent Liability</fullName>
-        <default>false</default>
-        <label>Contingent Liability</label>
     </customValue>
     <masterLabel>Policy Type</masterLabel>
     <sorted>false</sorted>
