@@ -2,14 +2,24 @@ import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import loadQuestionAdmin from '@salesforce/apex/RI_LifecycleQuestionAnswerController.loadQuestionAdmin';
 import saveQuestionDefinition from '@salesforce/apex/RI_LifecycleQuestionAnswerController.saveQuestionDefinition';
+import deleteQuestionDefinition from '@salesforce/apex/RI_LifecycleQuestionAnswerController.deleteQuestionDefinition';
 
 export default class RiLifecycleQuestionManagerModal extends LightningElement {
     _showModal = false;
 
     @track isLoading = false;
     @track isSaving = false;
+    @track isDeleting = false;
     @track questions = [];
     @track selectedQuestionId = null;
+
+    @track showDeleteConfirmModal = false;
+    @track deleteConfirmTitle = '';
+    @track deleteConfirmSubtitle = 'This action cannot be undone';
+    @track deleteConfirmHeader = '—';
+    @track deleteConfirmObjectType = '—';
+    @track deleteConfirmFieldName = '—';
+    _pendingDeleteId = null;
 
     @track selectedObjectType = '';
 
@@ -55,7 +65,15 @@ export default class RiLifecycleQuestionManagerModal extends LightningElement {
     }
 
     get isFormDisabled() {
-        return this.isLoading || this.isSaving || !this.selectedObjectType;
+        return this.isLoading || this.isSaving || this.isDeleting || !this.selectedObjectType;
+    }
+
+    get canDelete() {
+        return !!this.selectedQuestionId && !this.isFormDisabled;
+    }
+
+    get deleteButtonDisabled() {
+        return !this.canDelete;
     }
 
     get formTitle() {
@@ -68,6 +86,10 @@ export default class RiLifecycleQuestionManagerModal extends LightningElement {
 
     get showPicklistValues() {
         return this.type === 'Picklist' || this.type === 'Multi Picklist';
+    }
+
+    get showPickerCondition() {
+        return this.type === 'Picker';
     }
 
     get modalTitle() {
@@ -223,6 +245,53 @@ export default class RiLifecycleQuestionManagerModal extends LightningElement {
             this.showToast('Save failed', this.getErrorMessage(error), 'error');
         } finally {
             this.isSaving = false;
+        }
+    }
+
+    handleDelete() {
+        if (!this.selectedQuestionId) {
+            return;
+        }
+        const question = this.questions.find(row => String(row.id) === String(this.selectedQuestionId));
+        if (!question) {
+            return;
+        }
+
+        this._pendingDeleteId = question.id;
+        this.deleteConfirmTitle = `Delete "${question.header || 'Question'}"?`;
+        this.deleteConfirmHeader = question.header || '—';
+        const objectOption = this.objectTypeOptions.find(opt => opt.value === question.objectType);
+        this.deleteConfirmObjectType = objectOption ? objectOption.label : question.objectType || '—';
+        this.deleteConfirmFieldName = question.fieldName || '—';
+        this.showDeleteConfirmModal = true;
+    }
+
+    handleDeleteConfirmCancel() {
+        this.showDeleteConfirmModal = false;
+        this._pendingDeleteId = null;
+    }
+
+    async handleDeleteConfirmProceed() {
+        const questionId = this._pendingDeleteId;
+        this.showDeleteConfirmModal = false;
+        this._pendingDeleteId = null;
+
+        if (!questionId) {
+            return;
+        }
+
+        this.isDeleting = true;
+        try {
+            await deleteQuestionDefinition({ questionId });
+            this.showToast('Deleted', 'Question was deleted.', 'success');
+            this.selectedQuestionId = null;
+            this.createNewQuestion();
+            await this.loadData();
+            this.dispatchEvent(new CustomEvent('saved', { detail: { id: questionId, deleted: true } }));
+        } catch (error) {
+            this.showToast('Delete failed', this.getErrorMessage(error), 'error');
+        } finally {
+            this.isDeleting = false;
         }
     }
 

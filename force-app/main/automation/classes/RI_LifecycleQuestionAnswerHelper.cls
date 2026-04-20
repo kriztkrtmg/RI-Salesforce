@@ -190,6 +190,28 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
     }
 
     @AuraEnabled
+    public static void deleteQuestionDefinition(String questionId) {
+        if (String.isBlank(questionId)) {
+            throw new AuraHandledException('Question id is required.');
+        }
+        if (!Schema.sObjectType.Lifecycle_Question__c.isDeletable()) {
+            throw new AuraHandledException('You do not have permission to delete lifecycle questions.');
+        }
+
+        List<Lifecycle_Question__c> existing = [
+            SELECT Id
+            FROM Lifecycle_Question__c
+            WHERE Id = :questionId
+            LIMIT 1
+        ];
+        if (existing.isEmpty()) {
+            throw new AuraHandledException('Question not found.');
+        }
+
+        delete existing;
+    }
+
+    @AuraEnabled
     public static QuestionAdminRow saveQuestionDefinition(QuestionDefinitionInput input) {
         if (input == null) {
             throw new AuraHandledException('Question details are required.');

@@ -31,4 +31,9 @@ public with sharing class RI_LifecycleQuestionAnswerController {
     ) {
         return RI_LifecycleQuestionAnswerHelper.saveQuestionDefinition(input);
     }
+
+    @AuraEnabled
+    public static void deleteQuestionDefinition(String questionId) {
+        RI_LifecycleQuestionAnswerHelper.deleteQuestionDefinition(questionId);
+    }
 }
