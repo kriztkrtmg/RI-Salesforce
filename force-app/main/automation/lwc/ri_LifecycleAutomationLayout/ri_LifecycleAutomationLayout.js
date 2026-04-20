@@ -70,10 +70,24 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     // Questions manager state
     @track showQuestionManagerModal = false;
+
+    // Automation drawer state
+    @track showAutomationDrawer = false;
+    @track drawerCommunicationType = '';
+
+    // Drawer template builder state
+    @track showDrawerEmailTemplateBuilder = false;
+    @track showDrawerSmsTemplateBuilder = false;
+    @track drawerEmailRecipientType = 'Primary Contact';
+    @track drawerSmsRecipientType = '';
+    @track drawerTargetObjectType = 'VRNA__Policy__c';
+    @track drawerTemplateLifecycleStage = '';
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
     @track actionConfirmTitle = '';
+    @track actionConfirmSubtitle = '';
+    @track actionConfirmIconName = 'utility:block_visitor';
     @track actionConfirmAffectedCount = '0';
     @track actionConfirmScheduleMessage = '';
     @track actionConfirmType = '—';
@@ -992,6 +1006,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
      *              Only admins and agency managers can add automations.
      */
     get canAddAutomation() {
+        if (!this.selectedSubMenu) {
+            return false;
+        }
         return this.isAdmin || this.isAgencyManager || this.allAutomations.length <= 0;
     }
 
@@ -1025,52 +1042,37 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (!automationId) {
             return;
         }
-        this.isViewMode = true;
-        this.isEditing = true;
-        this.editingAutomationId = automationId;
-        this.showAddAutomationModal = true;
+        this.showAutomationDrawer = true;
+        this.drawerCommunicationType = '';
         setTimeout(() => {
-            const modal = this.template.querySelector('c-ri-_-add-automation-modal');
-            if (modal && modal.loadAutomationData) {
-                modal.loadAutomationData();
+            const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+            if (drawer) {
+                drawer.loadAutomationForViewing(automationId);
             }
-        }, 200);
+        }, 100);
     }
 
     async handleEditAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
-        
-        try {
-            // Get the automation to check if it's active
-            const automation = this.allAutomations.find(a => a.Id === automationId);
-            
-            if (automation && automation.Is_Active__c) {
-                // Require ALL users (including admins) to deactivate before editing
-                this.showToast(
-                    'Warning',
-                    'Please deactivate the automation before editing. Active automations cannot be modified.',
-                    'warning'
-                );
-                return;
-            }
-            
-            // Set editing mode and show modal
-            this.isViewMode = false;
-            this.isEditing = true;
-            this.editingAutomationId = automationId;
-            this.showAddAutomationModal = true;
-            
-            // Wait for the modal to be rendered, then load the data
-            setTimeout(() => {
-                const modal = this.template.querySelector('c-ri-_-add-automation-modal');
-                if (modal && modal.loadAutomationData) {
-                    modal.loadAutomationData();
-                }
-            }, 200);
-            
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load automation for editing', 'error');
+
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation && automation.Is_Active__c) {
+            this.showToast(
+                'Warning',
+                'Please deactivate the automation before editing. Active automations cannot be modified.',
+                'warning'
+            );
+            return;
         }
+
+        this.showAutomationDrawer = true;
+        this.drawerCommunicationType = '';
+        setTimeout(() => {
+            const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+            if (drawer) {
+                drawer.loadAutomationForEditing(automationId);
+            }
+        }, 100);
     }
 
     handleCloneAutomationQuick(automationId) {
@@ -1078,21 +1080,17 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return;
         }
 
-        // Check if user can clone this automation (button should already be disabled, but check as safety)
         const automation = this.allAutomations.find(a => a.Id === automationId);
         if (automation && !this.canCloneAutomation(automation)) {
             return;
         }
 
-        this.isViewMode = false;
-        this.isEditing = false;
-        this.editingAutomationId = automationId;
-        this.showAddAutomationModal = true;
-
-        requestAnimationFrame(() => {
-            const modal = this.template.querySelector('c-ri-_-add-automation-modal');
-            if (modal && modal.loadAutomationDataForCloning) {
-                modal.loadAutomationDataForCloning();
+        this.showAutomationDrawer = true;
+        this.drawerCommunicationType = '';
+        setTimeout(() => {
+            const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+            if (drawer) {
+                drawer.loadAutomationForCloning(automationId);
             }
         });
     }
@@ -1145,35 +1143,24 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
-    // Show detailed deletion confirmation
     showDeleteConfirmation(automation) {
-        return new Promise((resolve) => {
-            // Build communication types text
-            const communicationTypes = automation.channels || [];
-            const communicationText = communicationTypes.length > 0 
-                ? communicationTypes.join(', ') 
-                : 'No communication types configured';
-            
-            // Build confirmation message
-            let message = `Are you sure you want to delete the automation "${automation.Name}"?\n\n`;
-            message += `⚠️  This action cannot be undone!\n\n`;
-            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
-            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
-            message += `📧 Communication Types: ${communicationText}\n`;
-            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
-            
-            if (automation.Description__c) {
-                message += `📝 Description: ${automation.Description__c}\n`;
-            }
-            
-            if (automation.Lifecycle_Stage__c) {
-                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
-            }
-            
-            message += `\nThis will permanently delete the automation and all its associated communication configurations.`;
-            
-            const confirmed = confirm(message);
-            resolve(confirmed);
+        const typeLabel = (automation.channels && automation.channels.length > 0)
+            ? automation.channels.join(' / ')
+            : '—';
+        const affectedCount = automation.recordCountLoaded ? String(automation.recordCount ?? 0) : '0';
+        const scheduleMessage = `Next scheduled execution: ${automation.formattedNextExecution || 'Not scheduled'} will be skipped`;
+
+        return this.openActionConfirmationModal({
+            title: `Delete "${automation.Name}"?`,
+            subtitle: 'This action cannot be undone',
+            affectedCount,
+            scheduleMessage,
+            type: typeLabel,
+            lifecycle: automation.Lifecycle_Stage__c || this.selectedCategory || '—',
+            target: automation.targetObjectLabel || this.getTargetObjectLabel(automation.Target_Object__c) || '—',
+            ctaLabel: 'Yes, Delete',
+            isDeactivate: true,
+            iconName: 'utility:delete'
         });
     }
 
@@ -1288,26 +1275,79 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleSelectEmailAutomation() {
         this.showNewAutomationDropdown = false;
-        this.defaultCommunicationType = 'Email';
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.showAddAutomationModal = true;
+        this.drawerCommunicationType = 'Email';
+        this.showAutomationDrawer = true;
     }
 
     handleSelectSmsAutomation() {
         this.showNewAutomationDropdown = false;
-        this.defaultCommunicationType = 'SMS';
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.showAddAutomationModal = true;
+        this.drawerCommunicationType = 'SMS';
+        this.showAutomationDrawer = true;
     }
 
     handleSelectTaskAutomation() {
         this.showNewAutomationDropdown = false;
-        this.defaultCommunicationType = 'Task';
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.showAddAutomationModal = true;
+        this.drawerCommunicationType = 'Task';
+        this.showAutomationDrawer = true;
+    }
+
+    handleCloseAutomationDrawer() {
+        this.showAutomationDrawer = false;
+        this.drawerCommunicationType = '';
+    }
+
+    async handleDrawerAutomationCreated(event) {
+        const automationId = event?.detail?.automationId;
+        this.showAutomationDrawer = false;
+        this.drawerCommunicationType = '';
+
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations();
+        }
+        await this.loadCountsForCurrentLifecycle();
+    }
+
+    // Drawer template builder handlers
+    handleDrawerCreateEmailTemplate(event) {
+        const detail = event.detail || {};
+        this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.showDrawerEmailTemplateBuilder = true;
+    }
+
+    handleCloseDrawerEmailTemplateBuilder() {
+        this.showDrawerEmailTemplateBuilder = false;
+    }
+
+    async handleDrawerEmailTemplateCreated(event) {
+        this.showDrawerEmailTemplateBuilder = false;
+        const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+        if (drawer) {
+            await drawer.onEmailTemplateCreated(event.detail?.templateId);
+        }
+    }
+
+    handleDrawerCreateSmsTemplate(event) {
+        const detail = event.detail || {};
+        this.drawerSmsRecipientType = detail.recipientType || '';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.showDrawerSmsTemplateBuilder = true;
+    }
+
+    handleCloseDrawerSmsTemplateBuilder() {
+        this.showDrawerSmsTemplateBuilder = false;
+    }
+
+    async handleDrawerSmsTemplateCreated(event) {
+        this.showDrawerSmsTemplateBuilder = false;
+        const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
+        if (drawer) {
+            await drawer.onSmsTemplateCreated(event.detail);
+        }
     }
 
     handleDropdownBackdropClick() {
@@ -1779,16 +1819,19 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     openActionConfirmationModal({
         title,
+        subtitle,
         affectedCount,
         scheduleMessage,
         type,
         lifecycle,
         target,
         ctaLabel,
-        isDeactivate
+        isDeactivate,
+        iconName
     }) {
         return new Promise((resolve) => {
             this.actionConfirmTitle = title;
+            this.actionConfirmSubtitle = subtitle || '';
             this.actionConfirmAffectedCount = affectedCount;
             this.actionConfirmScheduleMessage = scheduleMessage;
             this.actionConfirmType = type;
@@ -1796,6 +1839,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             this.actionConfirmTarget = target;
             this.actionConfirmCtaLabel = ctaLabel;
             this.actionConfirmIsDeactivate = isDeactivate;
+            this.actionConfirmIconName = iconName || 'utility:block_visitor';
             this.showActionConfirmModal = true;
             this._actionConfirmResolver = resolve;
         });

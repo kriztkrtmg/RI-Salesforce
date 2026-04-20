@@ -681,11 +681,14 @@
                 <div class="action-confirm-card">
                     <header class="action-confirm-header">
                         <h2 class="action-confirm-title">{actionConfirmTitle}</h2>
+                        <template if:true={actionConfirmSubtitle}>
+                            <p class="action-confirm-subtitle">{actionConfirmSubtitle}</p>
+                        </template>
                     </header>
 
                     <div class="action-confirm-body">
                         <div class="action-confirm-icon-panel">
-                            <lightning-icon icon-name="utility:block_visitor" size="large" class="action-confirm-center-icon"></lightning-icon>
+                            <lightning-icon icon-name={actionConfirmIconName} size="large" class="action-confirm-center-icon"></lightning-icon>
                         </div>
 
                         <div class="action-confirm-info-card">
@@ -778,4 +781,37 @@
         onclose={handleCloseQuestionManager}
         onsaved={handleQuestionManagerSaved}
     ></c-ri-_-lifecycle-question-manager-modal>
+
+    <c-ri-_-lifecycle-automation-drawer
+        show-drawer={showAutomationDrawer}
+        communication-type={drawerCommunicationType}
+        lifecycle-stage={selectedCategory}
+        period={selectedPeriod}
+        sub-menu={selectedSubMenu}
+        onclose={handleCloseAutomationDrawer}
+        onautomationcreated={handleDrawerAutomationCreated}
+        oncreateemailtemplate={handleDrawerCreateEmailTemplate}
+        oncreatesmstemplate={handleDrawerCreateSmsTemplate}
+    ></c-ri-_-lifecycle-automation-drawer>
+
+    <!-- Template Builder Modals (wrapped in elevated z-index container to sit above the drawer) -->
+    <div class="template-builder-overlay">
+        <c-ri_-email-template-builder-modal
+            show-modal={showDrawerEmailTemplateBuilder}
+            recipient-type={drawerEmailRecipientType}
+            target-object-type={drawerTargetObjectType}
+            lifecycle-stage={drawerTemplateLifecycleStage}
+            onclosemodal={handleCloseDrawerEmailTemplateBuilder}
+            ontemplaterefreshed={handleDrawerEmailTemplateCreated}
+        ></c-ri_-email-template-builder-modal>
+
+        <c-ri_-sms-template-builder-modal
+            show-modal={showDrawerSmsTemplateBuilder}
+            recipient-type={drawerSmsRecipientType}
+            target-object-type={drawerTargetObjectType}
+            lifecycle-stage={drawerTemplateLifecycleStage}
+            onclosemodal={handleCloseDrawerSmsTemplateBuilder}
+            ontemplaterefreshed={handleDrawerSmsTemplateCreated}
+        ></c-ri_-sms-template-builder-modal>
+    </div>
 </template>

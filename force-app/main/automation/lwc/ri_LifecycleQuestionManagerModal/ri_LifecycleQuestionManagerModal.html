@@ -145,19 +145,22 @@
                                     ></lightning-input>
                                 </div>
 
-                                <lightning-textarea
-                                    name="pickerConditionJson"
-                                    label="Picker Condition JSON"
-                                    value={pickerConditionJson}
-                                    onchange={handleFieldChange}
-                                    disabled={isFormDisabled}
-                                    placeholder={pickerConditionPlaceholder}
-                                ></lightning-textarea>
+                                <template if:true={showPickerCondition}>
+                                    <lightning-textarea
+                                        name="pickerConditionJson"
+                                        label="Picker Condition JSON"
+                                        value={pickerConditionJson}
+                                        onchange={handleFieldChange}
+                                        disabled={isFormDisabled}
+                                        placeholder={pickerConditionPlaceholder}
+                                    ></lightning-textarea>
+                                </template>
                             </div>
                         </div>
                     </div>
 
                     <footer class="questions-modal-footer">
+                        <lightning-button variant="destructive" label="Delete" onclick={handleDelete} disabled={deleteButtonDisabled}></lightning-button>
                         <lightning-button variant="neutral" label="Reset" onclick={handleNewQuestion} disabled={isFormDisabled}></lightning-button>
                         <lightning-button variant="brand" label="Save Question" onclick={handleSave} disabled={isFormDisabled}></lightning-button>
                         <button class="slds-button slds-button_neutral" onclick={handleClose}>Close</button>
@@ -165,5 +168,62 @@
                 </div>
             </div>
         </section>
+
+        <template if:true={showDeleteConfirmModal}>
+            <div class="qm-confirm-backdrop" onclick={handleDeleteConfirmCancel}></div>
+            <section class="qm-confirm-shell" role="dialog" aria-modal="true" aria-label="Delete question confirmation">
+                <div class="qm-confirm-content">
+                    <div class="qm-confirm-close-row">
+                        <button class="qm-confirm-close-button" type="button" onclick={handleDeleteConfirmCancel}>
+                            <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close"></lightning-icon>
+                        </button>
+                    </div>
+
+                    <div class="qm-confirm-card">
+                        <header class="qm-confirm-header">
+                            <h2 class="qm-confirm-title">{deleteConfirmTitle}</h2>
+                            <p class="qm-confirm-subtitle">{deleteConfirmSubtitle}</p>
+                        </header>
+
+                        <div class="qm-confirm-body">
+                            <div class="qm-confirm-icon-panel">
+                                <lightning-icon icon-name="utility:delete" size="large" class="qm-confirm-center-icon"></lightning-icon>
+                            </div>
+
+                            <div class="qm-confirm-info-card">
+                                <div class="qm-confirm-affected">This question will be permanently removed</div>
+                                <div class="qm-confirm-schedule">It will no longer appear in the lifecycle question framework</div>
+                            </div>
+
+                            <div class="qm-confirm-meta-grid">
+                                <div class="qm-confirm-meta-item qm-confirm-meta-item--left">
+                                    <div class="qm-confirm-meta-label">Header</div>
+                                    <div class="qm-confirm-meta-value">{deleteConfirmHeader}</div>
+                                </div>
+                                <div class="qm-confirm-meta-item">
+                                    <div class="qm-confirm-meta-label">Object</div>
+                                    <div class="qm-confirm-meta-value">{deleteConfirmObjectType}</div>
+                                </div>
+                                <div class="qm-confirm-meta-item qm-confirm-meta-item--right">
+                                    <div class="qm-confirm-meta-label">Field</div>
+                                    <div class="qm-confirm-meta-value">{deleteConfirmFieldName}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <footer class="qm-confirm-footer">
+                            <div class="qm-confirm-footer-actions">
+                                <button class="qm-confirm-btn qm-confirm-btn--neutral" type="button" onclick={handleDeleteConfirmCancel}>
+                                    Cancel
+                                </button>
+                                <button class="qm-confirm-btn qm-confirm-btn--brand" type="button" onclick={handleDeleteConfirmProceed}>
+                                    Yes, Delete
+                                </button>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            </section>
+        </template>
     </template>
 </template>
