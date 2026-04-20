@@ -837,8 +837,18 @@ private class RI_AgencyPulseReportController_TEST {
             insert empAcct;
 
             insert new List<Agency_Member__c>{
-                new Agency_Member__c(Agency__c = platformAgency.Id, User__c = adminUser.Id, Agency_Member_Role__c = 'Producer', Employee_Record_Account__c = empAcct.Id),
-                new Agency_Member__c(Agency__c = retailAgency.Id, User__c = adminUser.Id, Agency_Member_Role__c = 'Producer', Employee_Record_Account__c = empAcct.Id)
+                new Agency_Member__c(
+                    Agency__c = platformAgency.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Producer',
+                    Employee_Record_Account__c = empAcct.Id
+                ),
+                new Agency_Member__c(
+                    Agency__c = retailAgency.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Producer',
+                    Employee_Record_Account__c = empAcct.Id
+                )
             };
 
             Test.startTest();
@@ -863,5 +873,242 @@ private class RI_AgencyPulseReportController_TEST {
 
             System.assertEquals(0, branches.size(), 'No membership should return empty list');
         }
+    }
+
+    // ─── getRetentionRateComparison ─────────────────────────────────────────
+
+    private static String monthNameFromNumber(Integer monthNum) {
+        List<String> names = new List<String>{
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December'
+        };
+        return names[monthNum - 1];
+    }
+
+    @IsTest
+    static void testGetRetentionRateComparisonBranchMode() {
+        Date today = Date.today();
+        Integer displayMonth = today.month();
+        Integer displayYear = today.year();
+        Date previousDay15 = Date.newInstance(displayYear, displayMonth, 15);
+        Integer prevMonth = displayMonth == 1 ? 12 : displayMonth - 1;
+        Integer prevYear = displayMonth == 1 ? displayYear - 1 : displayYear;
+        Date twoBackDay15 = Date.newInstance(prevYear, prevMonth, 15);
+        String periodValue = monthNameFromNumber(displayMonth);
+
+        List<Branch_Metric__c> records = new List<Branch_Metric__c>();
+
+        Branch_Metric__c prev = createBranchMetric(
+            'Retention Branch',
+            'Retention Agency',
+            previousDay15,
+            100,
+            200,
+            500000
+        );
+        prev.Customer_Retention_Rate__c = 80.50;
+        records.add(prev);
+
+        Branch_Metric__c twoBack = createBranchMetric(
+            'Retention Branch',
+            'Retention Agency',
+            twoBackDay15,
+            100,
+            200,
+            500000
+        );
+        twoBack.Customer_Retention_Rate__c = 75.00;
+        records.add(twoBack);
+
+        Branch_Metric__c curr = createBranchMetric('Retention Branch', 'Retention Agency', today, 100, 200, 500000);
+        curr.Current_Month_Retention_Rate__c = 85.00;
+        records.add(curr);
+
+        insert records;
+
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            RI_AgencyPulseReportController.RetentionRateDTO result = RI_AgencyPulseReportController.getRetentionRateComparison(
+                'Retention Branch',
+                null,
+                'Monthly',
+                periodValue
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'DTO should not be null');
+            System.assertEquals(
+                85.00,
+                result.current,
+                'Current should be latest snapshot Current_Month_Retention_Rate'
+            );
+            System.assertEquals(
+                80.50,
+                result.previous,
+                'Previous should be day-15 of current month Customer_Retention_Rate'
+            );
+            System.assertEquals(
+                75.00,
+                result.twoBack,
+                'TwoBack should be day-15 of prior month Customer_Retention_Rate'
+            );
+        }
+    }
+
+    @IsTest
+    static void testGetRetentionRateComparisonAgencyMode() {
+        Date today = Date.today();
+        Integer displayMonth = today.month();
+        Integer displayYear = today.year();
+        Date previousDay15 = Date.newInstance(displayYear, displayMonth, 15);
+        Integer prevMonth = displayMonth == 1 ? 12 : displayMonth - 1;
+        Integer prevYear = displayMonth == 1 ? displayYear - 1 : displayYear;
+        Date twoBackDay15 = Date.newInstance(prevYear, prevMonth, 15);
+        Date endOfPrevMonth = Date.newInstance(displayYear, displayMonth, 1).addDays(-1);
+        Date endOfMonthBeforePrev = Date.newInstance(prevYear, prevMonth, 1).addDays(-1);
+        Integer twoBackPrevMonth = prevMonth == 1 ? 12 : prevMonth - 1;
+        Integer twoBackPrevYear = prevMonth == 1 ? prevYear - 1 : prevYear;
+        Date endOfMonthBeforeTwoBack = Date.newInstance(twoBackPrevYear, twoBackPrevMonth, 1).addDays(-1);
+        String periodValue = monthNameFromNumber(displayMonth);
+
+        List<Branch_Metric__c> records = new List<Branch_Metric__c>();
+
+        // Day-15 of current month — contributes to "previous" column
+        Branch_Metric__c prevA = createBranchMetric('Agg Branch A', 'Agg Agency', previousDay15, 100, 200, 500000);
+        prevA.LostPoliciesLastMonth__c = 5;
+        records.add(prevA);
+
+        Branch_Metric__c prevB = createBranchMetric('Agg Branch B', 'Agg Agency', previousDay15, 100, 200, 500000);
+        prevB.LostPoliciesLastMonth__c = 10;
+        records.add(prevB);
+
+        // End of month before prev — base for "previous" pipeline formula
+        Branch_Metric__c eomBeforePrevA = createBranchMetric(
+            'Agg Branch A',
+            'Agg Agency',
+            endOfMonthBeforePrev,
+            100,
+            200,
+            500000
+        );
+        records.add(eomBeforePrevA);
+        Branch_Metric__c eomBeforePrevB = createBranchMetric(
+            'Agg Branch B',
+            'Agg Agency',
+            endOfMonthBeforePrev,
+            100,
+            200,
+            500000
+        );
+        records.add(eomBeforePrevB);
+
+        // Day-15 of prior month — contributes to "twoBack"
+        Branch_Metric__c twoBackA = createBranchMetric('Agg Branch A', 'Agg Agency', twoBackDay15, 100, 200, 500000);
+        twoBackA.LostPoliciesLastMonth__c = 3;
+        records.add(twoBackA);
+
+        // End of month before twoBack — base for "twoBack"
+        Branch_Metric__c eomBeforeTwoBack = createBranchMetric(
+            'Agg Branch A',
+            'Agg Agency',
+            endOfMonthBeforeTwoBack,
+            100,
+            200,
+            500000
+        );
+        records.add(eomBeforeTwoBack);
+
+        // Current month latest — contributes to "current"
+        Branch_Metric__c currA = createBranchMetric('Agg Branch A', 'Agg Agency', today, 100, 200, 500000);
+        currA.Current_Month_Retention_Rate__c = 90.00;
+        currA.Cancelled_Policies_This_Month__c = 2;
+        records.add(currA);
+
+        // End of last month — base for "current"
+        Branch_Metric__c eomLast = createBranchMetric('Agg Branch A', 'Agg Agency', endOfPrevMonth, 100, 200, 500000);
+        records.add(eomLast);
+
+        insert records;
+
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            RI_AgencyPulseReportController.RetentionRateDTO result = RI_AgencyPulseReportController.getRetentionRateComparison(
+                null,
+                'Agg Agency',
+                'Monthly',
+                periodValue
+            );
+            Test.stopTest();
+
+            System.assertNotEquals(null, result, 'DTO should not be null');
+            System.assertNotEquals(
+                null,
+                result.previous,
+                'Previous should be computed via pipeline formula from aggregated day-15 snapshots'
+            );
+            System.assertNotEquals(null, result.twoBack, 'TwoBack should be computed via pipeline formula');
+            System.assertNotEquals(null, result.current, 'Current should be computed via pipeline formula');
+        }
+    }
+
+    @IsTest
+    static void testGetRetentionRateComparisonNonMonthly() {
+        Test.startTest();
+        RI_AgencyPulseReportController.RetentionRateDTO result = RI_AgencyPulseReportController.getRetentionRateComparison(
+            'Branch A',
+            null,
+            'Quarterly',
+            'Jan-Mar'
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'DTO should not be null');
+        System.assertEquals(null, result.current, 'Quarterly should return null current');
+        System.assertEquals(null, result.previous, 'Quarterly should return null previous');
+        System.assertEquals(null, result.twoBack, 'Quarterly should return null twoBack');
+    }
+
+    @IsTest
+    static void testGetRetentionRateComparisonInvalidMonth() {
+        Test.startTest();
+        RI_AgencyPulseReportController.RetentionRateDTO result = RI_AgencyPulseReportController.getRetentionRateComparison(
+            'Branch A',
+            null,
+            'Monthly',
+            'NotAMonth'
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'DTO should not be null');
+        System.assertEquals(null, result.current, 'Invalid month should return null current');
+        System.assertEquals(null, result.previous, 'Invalid month should return null previous');
+        System.assertEquals(null, result.twoBack, 'Invalid month should return null twoBack');
+    }
+
+    @IsTest
+    static void testGetRetentionRateComparisonBlankPeriodValue() {
+        Test.startTest();
+        RI_AgencyPulseReportController.RetentionRateDTO result = RI_AgencyPulseReportController.getRetentionRateComparison(
+            'Branch A',
+            null,
+            'Monthly',
+            ''
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'DTO should not be null');
+        System.assertEquals(null, result.current, 'Blank period should return null current');
     }
 }

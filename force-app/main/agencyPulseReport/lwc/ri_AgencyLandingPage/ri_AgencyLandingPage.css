@@ -1,8 +1,14 @@
-.scrollable-content {
-    flex: 1;
+.card-scroll {
+    max-height: calc(100vh - 180px);
     overflow-y: auto;
+}
+
+[data-tab-wrapper] {
+    scroll-margin-top: 70px;
+}
+
+.scrollable-content {
     padding: 0.5rem;
-    max-height: calc(100vh - 300px);
 }
 
 .header-container {
@@ -19,6 +25,9 @@
 
 .header-left-container lightning-combobox {
     width: 300px;
+    --slds-c-input-radius-border: 16px;
+    --sds-c-input-radius-border: 16px;
+    --slds-c-input-shadow-focus: 0 0 0 2px #B1E7FC;
 }
 
 .header-right-container {
@@ -27,6 +36,72 @@
     align-items: center;
     padding-top: 1.25rem;
     gap: 1rem;
+}
+
+.tab-strip-container {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0.75rem 1.5rem;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E8EC;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.tab-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 2px 0;
+    scrollbar-width: thin;
+}
+
+.tab-strip::-webkit-scrollbar {
+    height: 4px;
+}
+.tab-strip::-webkit-scrollbar-thumb {
+    background: #D8DDE6;
+    border-radius: 2px;
+}
+
+.tab-pill {
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid #D8DDE6;
+    background: #FFFFFF;
+    color: #232A40;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    line-height: 1.2;
+}
+
+.tab-pill:hover {
+    background: #F3F4F6;
+    border-color: #B0B7C3;
+}
+
+.tab-pill.is-active {
+    background: #232A40;
+    color: #FFFFFF;
+    border-color: #232A40;
+}
+
+.tab-pill:focus {
+    outline: none;
+}
+
+.tab-pill:focus-visible {
+    outline: 2px solid #B1E7FC;
+    outline-offset: 1px;
 }
 
 .spinner-container {
