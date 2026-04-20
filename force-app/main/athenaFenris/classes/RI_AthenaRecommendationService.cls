@@ -10,14 +10,16 @@
 public with sharing class RI_AthenaRecommendationService {
     private static final String RECOMMENDATIONS_PATH = '/api/v1/cross-sell/recommendations';
     private static final Integer REQUEST_TIMEOUT_MS = 120000;
+    private static final String WORKFLOW_SOURCE_HEADER = 'X-Workflow-Source';
 
     /**
      * @description Calls the Athena cross-sell recommendations API with the given request body.
      * @param requestBody JSON string matching Athena API spec (person, address, currentProducts, etc.).
+     * @param workflowSource Value for the X-Workflow-Source header (e.g. sfdc-quick-create, sfdc-policy-page).
      * @return The raw response body string (JSON) on success.
      * @throws AuraHandledException If settings are missing, token fails, or the API returns non-200.
      */
-    public static String getRecommendations(String requestBody) {
+    public static String getRecommendations(String requestBody, String workflowSource) {
         Athena_API_Settings__c settings = Athena_API_Settings__c.getOrgDefaults();
         if (settings == null || String.isBlank(settings.Base_URL__c)) {
             throw new AuraHandledException('Athena API settings (Base URL) are not configured.');
@@ -32,6 +34,9 @@ public with sharing class RI_AthenaRecommendationService {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
         req.setHeader('Authorization', 'Bearer ' + token);
+        if (String.isNotBlank(workflowSource)) {
+            req.setHeader(WORKFLOW_SOURCE_HEADER, workflowSource);
+        }
         req.setBody(requestBody);
         req.setTimeout(REQUEST_TIMEOUT_MS);
 
