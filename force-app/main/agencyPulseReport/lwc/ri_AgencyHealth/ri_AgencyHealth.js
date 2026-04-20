@@ -153,6 +153,21 @@ export default class RiAgencyHealth extends LightningElement {
         this._destroyCharts();
     }
 
+    // ─── @api: scroll navigation for parent tab strip ──────────────────────────
+
+    @api
+    scrollToSection(name) {
+        const el = this.template.querySelector(`[data-section="${name}"]`);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    @api
+    getSectionElement(name) {
+        return this.template.querySelector(`[data-section="${name}"]`);
+    }
+
     // ─── Chart helpers ─────────────────────────────────────────────────────────
 
     _destroyCharts() {

@@ -1,5 +1,6 @@
 <template>
     <lightning-card>
+        <div class="card-scroll">
         <!-- Agency Horizon Header Banner -->
         <div class="horizon-banner">
             <div class="horizon-brand">
@@ -50,6 +51,24 @@
             </div>
         </div>
 
+        <!-- Section Tabs -->
+        <div class="tab-strip-container">
+            <div class="tab-strip" role="tablist">
+                <template for:each={tabs} for:item="tab">
+                    <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        data-tab-id={tab.id}
+                        class={tab.cssClass}
+                        aria-selected={tab.isActive}
+                        onclick={handleTabClick}>
+                        {tab.label}
+                    </button>
+                </template>
+            </div>
+        </div>
+
         <!-- Child Components -->
         <div class="scrollable-content">
             <!-- Agency Highlights -->
@@ -71,7 +90,7 @@
             </div>
 
             <!-- Customer Demographics -->
-            <div class="section-wrapper">
+            <div class="section-wrapper" data-tab-wrapper="demographics">
                 <template if:true={loadingComparison}>
                     <div class="slds-is-relative spinner-container">
                         <lightning-spinner alternative-text="Loading demographics" size="medium"></lightning-spinner>
@@ -80,6 +99,7 @@
                 <template if:false={loadingComparison}>
                     <c-ri-_-customer-demographics
                         customer-demographics-data={comparisonData}
+                        retention-rate-data={retentionRateData}
                         period-type={selectedPeriodType}
                         period-value={selectedPeriodValue}
                         chart-library-loaded={chartLibraryLoaded}>
@@ -105,7 +125,7 @@
             </div>
 
             <!-- Trends -->
-            <div class="section-wrapper">
+            <div class="section-wrapper" data-tab-wrapper="trends">
                 <template if:true={loadingTrends}>
                     <div class="slds-is-relative spinner-container">
                         <lightning-spinner alternative-text="Loading trends" size="medium"></lightning-spinner>
@@ -128,5 +148,6 @@
             </div>
         </div>
         </template>
+        </div>
     </lightning-card>
 </template>
