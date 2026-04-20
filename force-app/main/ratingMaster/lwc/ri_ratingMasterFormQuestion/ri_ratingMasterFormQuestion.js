@@ -223,25 +223,42 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     /**
      * Filters follow-up questions for sequential visibility.
-     * Uses directDependentQuestionId: Year(->Make) means Make only shows after Year is answered.
-     * Questions without any parent pointing to them are always visible.
+     * Two gating signals, either is sufficient:
+     *   1. Forward: sibling Y has directDependentQuestionId = X → X hidden until Y answered.
+     *      (Upstream only sets this on the journey root, e.g. Year.)
+     *   2. Backward: X has Y in dependentQuestionIds and Y is a sibling → X hidden until
+     *      Y answered. Covers Model/SubModel when directDependentQuestionId isn't set
+     *      on every link in the chain.
      */
     _filterVisibleFollowUps(followUps) {
-        // Build set of question IDs that are "gated" by directDependentQuestionId
-        const gatedQuestionIds = new Set();
-        const gateParentMap = new Map(); // childId -> parentQuestion
+        const siblingById = new Map(followUps.map((q) => [q.questionId, q]));
+
+        // Forward gates from directDependentQuestionId
+        const forwardGateParent = new Map(); // childId -> parent sibling
         for (const q of followUps) {
-            if (q.directDependentQuestionId) {
-                gatedQuestionIds.add(q.directDependentQuestionId);
-                gateParentMap.set(q.directDependentQuestionId, q);
+            if (
+                q.directDependentQuestionId &&
+                siblingById.has(q.directDependentQuestionId)
+            ) {
+                forwardGateParent.set(q.directDependentQuestionId, q);
             }
         }
 
-        // A question is visible if it's NOT gated, or its gate-parent has an answer
+        const hasAnswer = (q) => q && q.answer != null && q.answer !== '';
+
         const visible = followUps.filter((q) => {
-            if (!gatedQuestionIds.has(q.questionId)) return true;
-            const parent = gateParentMap.get(q.questionId);
-            return parent && parent.answer != null && parent.answer !== '';
+            // Forward: another sibling lists this one as its directDependent
+            const fwdParent = forwardGateParent.get(q.questionId);
+            if (fwdParent && !hasAnswer(fwdParent)) return false;
+
+            // Backward: this question declares sibling(s) it depends on
+            if (Array.isArray(q.dependentQuestionIds)) {
+                for (const depId of q.dependentQuestionIds) {
+                    const dep = siblingById.get(depId);
+                    if (dep && !hasAnswer(dep)) return false;
+                }
+            }
+            return true;
         });
 
         // Recursively apply to nested follow-ups
@@ -752,16 +769,22 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         if (this._expandedEntryId) this._collapseCurrentEntry();
         this.isLoadingAssets = true;
         try {
-            const prefilledQuestions = await populateQuestionsWithAsset({
+            // Apex signature: populateQuestionsWithAsset(quoteRequestId, assetId, questions).
+            // Pass a fresh clone of the form template so fillupAnswerToQuestions fills its answers.
+            // Returns a wrapper {nickname, displayName, questions} — read .questions from it.
+            const templateQuestions = JSON.parse(JSON.stringify(this._initialQuestionList));
+            const result = await populateQuestionsWithAsset({
+                quoteRequestId: this.quoteRequestId,
                 assetId: chipId,
-                quoteRequestId: this.quoteRequestId
+                questions: templateQuestions
             });
             this._entryCounter++;
             const id = `${this.addLabel} ${this._entryCounter}`;
+            const prefilledQuestions = result && Array.isArray(result.questions) ? result.questions : null;
             const questions =
                 prefilledQuestions && prefilledQuestions.length > 0
                     ? JSON.parse(JSON.stringify(prefilledQuestions))
-                    : JSON.parse(JSON.stringify(this._initialQuestionList));
+                    : templateQuestions;
             this._formEntries.set(id, questions);
             this._manuallyAddedData.set(id, questions);
             this._entryToAsset.set(id, chipId);
@@ -991,6 +1014,22 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 for (const pa of preAnswered) {
                     await this._fetchActiveFollowUps(pa.questionId);
                 }
+
+                // Cascade choices for prefilled journey parents (directDependentQuestionId
+                // chain, e.g. Year→Make→Model→SubModel). Without this, switching method
+                // keeps the prefilled Year but leaves Make empty until the user reselects.
+                // Preserve existing downstream answers so resume/edit isn't wiped.
+                const journeyPreAnswered = sorted.filter(
+                    (fq) =>
+                        fq.directDependentQuestionId &&
+                        fq.answer != null &&
+                        fq.answer !== ''
+                );
+                for (const pa of journeyPreAnswered) {
+                    await this._handleActiveJourneyAnswer(pa.questionId, {
+                        preserveAnswers: true,
+                    });
+                }
             }
         } catch (e) {
             console.error('[FormQuestion] Follow-up fetch failed:', e);
@@ -1041,7 +1080,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
      * Also clears all downstream questions when a parent answer changes (re-select Year
      * clears Make, Model, SubModel).
      */
-    async _handleActiveJourneyAnswer(questionId) {
+    async _handleActiveJourneyAnswer(questionId, { preserveAnswers = false } = {}) {
         const allQuestions = this._flattenAllQuestions(this.activeQuestions);
         const changedQuestion = allQuestions.find(
             (q) => q.questionId === questionId
@@ -1051,21 +1090,25 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
         const childId = changedQuestion.directDependentQuestionId;
 
-        // Clear child and all downstream (follow the directDependentQuestionId chain)
-        const idsToClear = new Set();
-        let walkId = childId;
-        while (walkId) {
-            const q = allQuestions.find((aq) => aq.questionId === walkId);
-            if (!q || idsToClear.has(walkId)) break;
-            idsToClear.add(walkId);
-            walkId = q.directDependentQuestionId;
-        }
-        if (idsToClear.size > 0) {
-            this.activeQuestions = this._updateQuestionsDeep(
-                this.activeQuestions,
-                idsToClear,
-                (q) => ({ ...q, answer: null, choices: [] })
-            );
+        // Clear child and all downstream (follow the directDependentQuestionId chain).
+        // Skipped when preserveAnswers=true (prefill cascade on resume/method switch)
+        // so existing downstream answers aren't wiped.
+        if (!preserveAnswers) {
+            const idsToClear = new Set();
+            let walkId = childId;
+            while (walkId) {
+                const q = allQuestions.find((aq) => aq.questionId === walkId);
+                if (!q || idsToClear.has(walkId)) break;
+                idsToClear.add(walkId);
+                walkId = q.directDependentQuestionId;
+            }
+            if (idsToClear.size > 0) {
+                this.activeQuestions = this._updateQuestionsDeep(
+                    this.activeQuestions,
+                    idsToClear,
+                    (q) => ({ ...q, answer: null, choices: [] })
+                );
+            }
         }
 
         // Build answered parents from dependentQuestionIds of the CHILD question.

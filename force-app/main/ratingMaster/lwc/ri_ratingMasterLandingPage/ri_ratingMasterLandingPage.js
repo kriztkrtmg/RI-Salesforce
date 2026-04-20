@@ -634,7 +634,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 this.loadCarrierData();
             }
         } else {
-            // All policies done — go to Quotes and trigger parallel Prism submissions
+            // All policies done — go to Quotes and trigger parallel Prism submissions.
+            // On resume we land on the last policy with QR data, so earlier policies
+            // may never have had checkExistingSession run for them. Backfill any
+            // missing quoteRequestIds so ri_ratingMasterQuotesView can submit all.
+            await this._ensureAllQuoteRequestIds();
             this._quotesSubmitOnLoad = true;
             this.currentView = 'quotes';
             this.pollingError = null;
@@ -642,6 +646,26 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 ...p,
                 isExpanded: false
             }));
+        }
+    }
+
+    async _ensureAllQuoteRequestIds() {
+        const missing = this.policies.filter(p => !this._policyQuoteRequestIds[p.id]);
+        if (missing.length === 0) return;
+        const results = await Promise.all(
+            missing.map(p =>
+                getQuotingSession({ policyId: p.id })
+                    .then(session => ({ id: p.id, session }))
+                    .catch(err => {
+                        console.error('[RatingMaster] Session preload failed for', p.id, err);
+                        return { id: p.id, session: null };
+                    })
+            )
+        );
+        for (const { id, session } of results) {
+            if (session?.hasExistingSession && session.quoteRequestId) {
+                this._policyQuoteRequestIds[id] = session.quoteRequestId;
+            }
         }
     }
 
