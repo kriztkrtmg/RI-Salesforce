@@ -243,7 +243,13 @@ public class RI_Policy_TEST {
     static void testUpdatePolicyStatusFlatCancel() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Expiration_Date__c, VRNA__Cancellation_Date__c, VRNA__Status__c, VRNA__Superseded_By__c
+            SELECT
+                Id,
+                VRNA__Expiration_Date__c,
+                VRNA__Cancellation_Date__c,
+                VRNA__Status__c,
+                VRNA__Superseded_By__c,
+                VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accId
             LIMIT 1
@@ -262,11 +268,12 @@ public class RI_Policy_TEST {
 
         RI_PolicyUpdateHelper.updatePolicyLostDate(newPolicies, new Map<Id, VRNA__Policy__c>(oldPolicies));
 
-        // Assert that Lost Date is set to Cancellation Date
+        // NB Flat Cancelled (no Prior Expired Policy) should have null Lost_Date__c.
+        // Renewal Flat Cancelled (with Prior) would keep Lost_Date__c = Cancellation_Date.
         System.assertEquals(
-            policy.VRNA__Cancellation_Date__c,
+            null,
             policy.Lost_Date__c,
-            'Lost Date should be set to Cancellation Date.'
+            'NB Flat Cancelled (no Prior Expired Policy) should have null Lost_Date__c.'
         );
     }
 
