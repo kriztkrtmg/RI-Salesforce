@@ -44,8 +44,26 @@ const ASSET_TYPE_CONFIG = {
 };
 
 export default class Ri_ratingMasterFormQuestion extends LightningElement {
-    @api quoteRequestId;
     @api headerApiName;
+
+    // quoteRequestId is exposed as a getter/setter because LWC doesn't guarantee the order
+    // in which @api attributes are applied. When the parent renders this component with both
+    // `question` and `quote-request-id`, the `question` setter can fire first with
+    // quoteRequestId still undefined — causing _loadAssets to short-circuit.
+    // The setter below re-kicks the load once both become available.
+    _quoteRequestId;
+    @api
+    get quoteRequestId() {
+        return this._quoteRequestId;
+    }
+    set quoteRequestId(value) {
+        const changed = this._quoteRequestId !== value;
+        this._quoteRequestId = value;
+        if (changed && value && this._question && this.showAssetCards) {
+            this._loadAssets();
+            this._loadPolicyData();
+        }
+    }
 
     _question;
     _initialQuestionList = [];
