@@ -241,7 +241,7 @@ jobs:
             --target-org PROD \
             ${DEPLOY[@]} \
             -l RunLocalTests \
-            -w 180
+            --async
 
       # ── Notify Teams: Result ──
       - name: Notify Teams — Deployment Result
