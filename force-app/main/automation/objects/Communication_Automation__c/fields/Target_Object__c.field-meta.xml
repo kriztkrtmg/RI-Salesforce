@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Target Object</label>
     <required>true</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>

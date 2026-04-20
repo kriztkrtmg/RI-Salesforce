@@ -9,7 +9,7 @@
     <relationshipLabel>SMS Automations</relationshipLabel>
     <relationshipName>SMS_Automations</relationshipName>
     <required>true</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Lookup</type>
 </CustomField> 

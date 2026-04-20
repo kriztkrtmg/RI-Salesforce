@@ -8,7 +8,7 @@
     <inlineHelpText>Select the queue to assign tasks to when assignee type is set to Queue</inlineHelpText>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <unique>false</unique>
     <caseSensitive>false</caseSensitive>

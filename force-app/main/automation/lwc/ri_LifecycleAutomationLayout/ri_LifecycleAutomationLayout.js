@@ -62,6 +62,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track logHistoryModalAutomationName = '';
     @track logHistoryEntries = [];
     @track isLoadingLogs = false;
+
+    // Audit log modal state (configuration change history)
+    @track showAuditLogModal = false;
+    @track auditLogAutomationId = null;
+    @track auditLogAutomationName = '';
     
     // Preview modal state
     @track showPreviewModal = false;
@@ -1030,12 +1035,31 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             case 'clone':
                 this.handleCloneAutomationQuick(automationId);
                 break;
+            case 'audit':
+                this.handleOpenAuditLog(automationId);
+                break;
             case 'delete':
                 this.handleDeleteAutomation({ currentTarget: { dataset: { id: automationId } } });
                 break;
             default:
                 break;
         }
+    }
+
+    handleOpenAuditLog(automationId) {
+        if (!automationId) {
+            return;
+        }
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        this.auditLogAutomationId = automationId;
+        this.auditLogAutomationName = automation ? (automation.Name || '') : '';
+        this.showAuditLogModal = true;
+    }
+
+    handleCloseAuditLogModal() {
+        this.showAuditLogModal = false;
+        this.auditLogAutomationId = null;
+        this.auditLogAutomationName = '';
     }
 
     handleViewAutomation(automationId) {

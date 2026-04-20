@@ -5,7 +5,7 @@
     <description>Controls whether this automation rule is active and should be processed</description>
     <externalId>false</externalId>
     <label>Is Active</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField> 
