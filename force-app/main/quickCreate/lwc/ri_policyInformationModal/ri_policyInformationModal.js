@@ -12,6 +12,7 @@ import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import ACCOUNT_PRIMARY_PRODUCER_FIELD from '@salesforce/schema/Account.VRNA__Primary_Producer__c';
 import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/Account.VRNA__Account_Manager__c';
+import ACCOUNT_CSR_FIELD from '@salesforce/schema/Account.Customer_Service_Rep__c';
 import ACCOUNT_SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingStateCode';
 import USER_ID from '@salesforce/user/Id';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
@@ -131,6 +132,7 @@ export default class Ri_policyInformationModal extends LightningElement {
     _policyRecordTypeId;
     _accountPrimaryProducerId;
     _accountManagerId;
+    _accountCsrId;
     _accountShippingState;
     _defaultProducerId = '';
     _defaultManagerId = '';
@@ -165,6 +167,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         fields: [
             ACCOUNT_PRIMARY_PRODUCER_FIELD,
             ACCOUNT_MANAGER_FIELD,
+            ACCOUNT_CSR_FIELD,
             ACCOUNT_SHIPPING_STATE_FIELD,
         ],
     })
@@ -174,6 +177,8 @@ export default class Ri_policyInformationModal extends LightningElement {
                 getFieldValue(data, ACCOUNT_PRIMARY_PRODUCER_FIELD) || '';
             this._accountManagerId =
                 getFieldValue(data, ACCOUNT_MANAGER_FIELD) || '';
+            this._accountCsrId =
+                getFieldValue(data, ACCOUNT_CSR_FIELD) || '';
             this._accountShippingState =
                 getFieldValue(data, ACCOUNT_SHIPPING_STATE_FIELD) || '';
         }
@@ -976,6 +981,7 @@ export default class Ri_policyInformationModal extends LightningElement {
                     this.newPolicy.accountManagerId ||
                     this.accountManagerId ||
                     null,
+                csrId: this._accountCsrId || null,
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null,
             });
@@ -1147,6 +1153,7 @@ export default class Ri_policyInformationModal extends LightningElement {
                     this.wonPolicy.accountManagerId ||
                     this.accountManagerId ||
                     null,
+                csrId: this._accountCsrId || null,
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null,
             });
