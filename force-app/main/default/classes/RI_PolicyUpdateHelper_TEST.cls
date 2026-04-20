@@ -276,4 +276,182 @@ private class RI_PolicyUpdateHelper_TEST {
 
         System.assert(true, 'Method should handle null/empty inputs without throwing exception');
     }
+
+    /**
+     * @description Test that Lost_Date__c is restored on the original cancelled policy
+     * when the superseding shell transitions back to Pre-Qualification.
+     * Mirrors the NWNS clear scenario in reverse.
+     */
+    @IsTest
+    static void testRestoreLostDateOnOriginalPolicyWhenShellBackToPreQualification() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Date cancellationDate = Date.today().addDays(-30);
+        VRNA__Policy__c originalPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+        originalPolicy.VRNA__Cancellation_Date__c = cancellationDate;
+        // Simulate the state after NWNS cleared the Lost_Date__c
+        originalPolicy.Lost_Date__c = null;
+        insert originalPolicy;
+
+        VRNA__Policy__c shell = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        shell.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        insert shell;
+
+        originalPolicy.VRNA__Superseded_By__c = shell.Id;
+        update originalPolicy;
+
+        VRNA__Policy__c oldShell = shell.clone(true, true, false, false);
+        shell.VRNA__Status__c = 'Pre-Qualification';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ shell.Id => oldShell };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(
+            new List<VRNA__Policy__c>{ shell },
+            oldMap
+        );
+        Test.stopTest();
+
+        VRNA__Policy__c updatedOriginal = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :originalPolicy.Id];
+        System.assertEquals(
+            cancellationDate,
+            updatedOriginal.Lost_Date__c,
+            'Lost_Date__c should be restored to Cancellation_Date__c when shell transitions to Pre-Qualification'
+        );
+    }
+
+    /**
+     * @description Test that Lost_Date__c is NOT overwritten when the original policy already
+     * has a non-null Lost_Date__c (preserves manual/pre-existing values).
+     */
+    @IsTest
+    static void testRestoreLostDateNoOpWhenLostDateAlreadySet() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Date existingLostDate = Date.today().addDays(-10);
+        VRNA__Policy__c originalPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+        originalPolicy.VRNA__Cancellation_Date__c = Date.today().addDays(-30);
+        originalPolicy.Lost_Date__c = existingLostDate;
+        insert originalPolicy;
+
+        VRNA__Policy__c shell = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        shell.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        insert shell;
+
+        originalPolicy.VRNA__Superseded_By__c = shell.Id;
+        update originalPolicy;
+
+        VRNA__Policy__c oldShell = shell.clone(true, true, false, false);
+        shell.VRNA__Status__c = 'Pre-Qualification';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ shell.Id => oldShell };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(
+            new List<VRNA__Policy__c>{ shell },
+            oldMap
+        );
+        Test.stopTest();
+
+        VRNA__Policy__c updatedOriginal = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :originalPolicy.Id];
+        System.assertEquals(
+            existingLostDate,
+            updatedOriginal.Lost_Date__c,
+            'Lost_Date__c should be preserved unchanged when already populated'
+        );
+    }
+
+    /**
+     * @description Test that restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS handles null inputs gracefully
+     */
+    @IsTest
+    static void testRestoreLostDateOnOriginalPolicyPreQualWithNullInputs() {
+        Test.startTest();
+        RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(null, null);
+        RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(new List<VRNA__Policy__c>(), null);
+        Test.stopTest();
+
+        System.assert(true, 'Method should handle null/empty inputs without throwing exception');
+    }
+
+    /**
+     * @description Test that Lost_Date__c is NOT restored when the superseding shell is
+     * a non-Remarket record type — the rule is Remarket-specific.
+     */
+    @IsTest
+    static void testRestoreLostDateNoOpForNonRemarketRecordType() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c originalPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+        originalPolicy.VRNA__Cancellation_Date__c = Date.today().addDays(-30);
+        originalPolicy.Lost_Date__c = null;
+        insert originalPolicy;
+
+        VRNA__Policy__c shell = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        shell.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
+        insert shell;
+
+        originalPolicy.VRNA__Superseded_By__c = shell.Id;
+        update originalPolicy;
+
+        VRNA__Policy__c oldShell = shell.clone(true, true, false, false);
+        shell.VRNA__Status__c = 'Pre-Qualification';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ shell.Id => oldShell };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(
+            new List<VRNA__Policy__c>{ shell },
+            oldMap
+        );
+        Test.stopTest();
+
+        VRNA__Policy__c updatedOriginal = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :originalPolicy.Id];
+        System.assertEquals(
+            null,
+            updatedOriginal.Lost_Date__c,
+            'Lost_Date__c should NOT be restored when shell record type is not Remarket'
+        );
+    }
+
+    /**
+     * @description Test that Lost_Date__c is restored when the shell transitions from NWNS
+     * to any non-NWNS status (e.g. 'Pending'), not just Pre-Qualification.
+     */
+    @IsTest
+    static void testRestoreLostDateWhenShellLeavesNWNSToPending() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Date cancellationDate = Date.today().addDays(-45);
+        VRNA__Policy__c originalPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Cancelled', false);
+        originalPolicy.VRNA__Cancellation_Date__c = cancellationDate;
+        originalPolicy.Lost_Date__c = null;
+        insert originalPolicy;
+
+        VRNA__Policy__c shell = RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false);
+        shell.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+        insert shell;
+
+        originalPolicy.VRNA__Superseded_By__c = shell.Id;
+        update originalPolicy;
+
+        VRNA__Policy__c oldShell = shell.clone(true, true, false, false);
+        shell.VRNA__Status__c = 'Pending';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ shell.Id => oldShell };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(
+            new List<VRNA__Policy__c>{ shell },
+            oldMap
+        );
+        Test.stopTest();
+
+        VRNA__Policy__c updatedOriginal = [SELECT Lost_Date__c FROM VRNA__Policy__c WHERE Id = :originalPolicy.Id];
+        System.assertEquals(
+            cancellationDate,
+            updatedOriginal.Lost_Date__c,
+            'Lost_Date__c should be restored when shell transitions from NWNS to any non-NWNS status'
+        );
+    }
 }

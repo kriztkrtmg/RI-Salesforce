@@ -366,6 +366,71 @@ public with sharing class RI_PolicyUpdateHelper {
     }
 
     /**
+     * @description When a superseding shell of Remarket record type transitions AWAY from
+     * Not Written (Not Sold) to any other status, restores Lost_Date__c on the original
+     * cancelled policy whose VRNA__Superseded_By__c points to this shell. Only restores
+     * when Lost_Date__c is currently null (i.e. was previously cleared by the NWNS handler)
+     * and the original policy has a non-null Cancellation_Date. Non-Remarket record types
+     * are skipped — the rule is Remarket-specific.
+     *
+     * @param policies List of updated policies
+     * @param oldMap Map of old policy values for comparison
+     */
+    public static void restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(
+        VRNA__Policy__c[] policies,
+        Map<Id, VRNA__Policy__c> oldMap
+    ) {
+        if (policies == null || policies.isEmpty() || oldMap == null) {
+            return;
+        }
+
+        Map<Id, RecordTypeInfo> recordTypeInfosById = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosById();
+
+        Set<Id> leftNWNSShellIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+            if (
+                oldPolicy == null ||
+                oldPolicy.VRNA__Status__c != 'Not Written (Not Sold)' ||
+                policy.VRNA__Status__c == 'Not Written (Not Sold)'
+            ) {
+                continue;
+            }
+            if (
+                policy.RecordTypeId != null &&
+                recordTypeInfosById.containsKey(policy.RecordTypeId) &&
+                recordTypeInfosById.get(policy.RecordTypeId).getDeveloperName().containsIgnoreCase('Remarket')
+            ) {
+                leftNWNSShellIds.add(policy.Id);
+            }
+        }
+
+        if (leftNWNSShellIds.isEmpty()) {
+            return;
+        }
+
+        List<VRNA__Policy__c> originalPoliciesToUpdate = new List<VRNA__Policy__c>();
+        if (Schema.sObjectType.VRNA__Policy__c.isAccessible() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            for (VRNA__Policy__c original : [
+                SELECT Id, Lost_Date__c, VRNA__Cancellation_Date__c
+                FROM VRNA__Policy__c
+                WHERE
+                    VRNA__Superseded_By__c IN :leftNWNSShellIds
+                    AND VRNA__Status__c = 'Cancelled'
+                    AND Lost_Date__c = NULL
+                    AND VRNA__Cancellation_Date__c != NULL
+            ]) {
+                original.Lost_Date__c = original.VRNA__Cancellation_Date__c;
+                originalPoliciesToUpdate.add(original);
+            }
+        }
+
+        if (!originalPoliciesToUpdate.isEmpty()) {
+            update originalPoliciesToUpdate;
+        }
+    }
+
+    /**
      * @description Updates the policy status to 'Flat Cancelled' if cancellation date is on or before effective date.
      *
      * @param policyListOld List of old policy records

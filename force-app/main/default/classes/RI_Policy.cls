@@ -220,6 +220,7 @@ public with sharing class RI_Policy {
 
             RI_PolicyUpdateHelper.clearLostDateOnPriorPolicyForWritten(current, historyMap);
             RI_PolicyUpdateHelper.clearLostDateOnCancelledPolicyForNWNS(current, historyMap);
+            RI_PolicyUpdateHelper.restoreLostDateOnCancelledPolicyWhenShellLeavesNWNS(current, historyMap);
 
             // Create Quote Assist trail notes when policy stage changes
             RI_QuoteAssistStageChangeHelper.createStageChangeNotes(current, historyMap);
