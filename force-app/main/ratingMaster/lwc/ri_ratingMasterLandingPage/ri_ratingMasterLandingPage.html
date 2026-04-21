@@ -19,23 +19,6 @@
             </div>
         </template>
 
-        <!-- Confirmation Modal -->
-        <template lwc:if={showConfirmationModal}>
-            <div class="modal-overlay" onclick={handleConfirmationCancel}>
-                <div class="modal-container" onclick={stopPropagation}>
-                    <c-ri_rating-master-confirmation
-                        policy-id={selectedPolicyId}
-                        carrier-codes={selectedCarrierCodes}
-                        is-full-quote={isFullQuote}
-                        existing-quote-request-id={quoteRequestId}
-                        existing-headers={questionHeaders}
-                        oncancel={handleConfirmationCancel}
-                        onconfirm={handleConfirmationConfirm}>
-                    </c-ri_rating-master-confirmation>
-                </div>
-            </div>
-        </template>
-
         <!-- Page Header -->
         <header class="page-header">
             <div class="header-left">
