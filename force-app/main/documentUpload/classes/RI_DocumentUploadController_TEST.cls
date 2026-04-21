@@ -78,7 +78,7 @@ private class RI_DocumentUploadController_TEST {
                 'OK',
                 new Map<String, String>{
                     'https://test.example.com/auth' => '{"accessToken": "test-token-123", "accessUrl": "https://test.example.com"}',
-                    'https://test.example.com/synergy/api/v1/vdocs/file/search' => '[{"fileName": "test.pdf", "description": "Test Document", "addWho": "Test User", "addDate": "2024-03-19", "notes": "Test Notes", "docId": "TEST_DOC_ID"}]'
+                    'https://test.example.com/synergy/api/v1/vdocs/file/search' => '[{"fileName": "test.pdf", "description": "Test Document", "addWho": "Test User | 2024-01-15", "addDate": "2024-03-19", "notes": "Test Notes", "docId": "TEST_DOC_ID"}]'
                 }
             )
         );
@@ -224,7 +224,7 @@ private class RI_DocumentUploadController_TEST {
                 'OK',
                 new Map<String, String>{
                     'https://test.example.com/auth' => '{"accessToken": "test-token-123", "accessUrl": "https://test.example.com"}',
-                    'https://test.example.com/synergy/api/v1/vdocs/file/search' => '[{"fileName": "test.pdf", "description": "Test Document", "addWho": "Test User", "addDate": "2024-03-19", "notes": "Test Notes", "docId": "TEST_DOC_ID"}]'
+                    'https://test.example.com/synergy/api/v1/vdocs/file/search' => '[{"fileName": "test.pdf", "description": "Test Document", "addWho": "Test User | 2024-01-15", "addDate": "2024-03-19", "notes": "Test Notes", "docId": "TEST_DOC_ID"}]'
                 }
             )
         );
