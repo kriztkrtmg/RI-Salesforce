@@ -3,6 +3,8 @@ import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPoli
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
 import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterController.getPoliciesWithQuoteRequests';
+import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
+import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
 
 const DEV_POLICY_IDS = ['a0WOu000002xTWHMA2', 'a0WOu000002xTXtMAM'];
 
@@ -26,6 +28,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             this.loadPolicies();
         }
     }
+
+    // Selected address per policy, provided by the multi-confirmation modal.
+    // Shape: { [policyId]: { type, street, city, state, postalCode, country } }
+    // Consumed later when looking up / linking Property__c records.
+    @api selectedAddresses = {};
 
     _policyIds = DEV_POLICY_IDS;
     _initialized = false;
@@ -519,15 +526,58 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.isFullQuote = !this.isFullQuote;
     }
 
-    handleStartQuoting() {
+    async handleStartQuoting() {
         const selectedCarriers = this.quotingCarriers.filter(c => c.selected);
         if (selectedCarriers.length === 0) {
             this.error = 'Please select at least one carrier.';
             return;
         }
         this.selectedCarrierCodes = selectedCarriers.map(c => c.carrierCode).filter(Boolean);
-        console.log('[RatingMaster] Opening confirmation modal — policy:', this.selectedPolicyId, ', carriers:', this.selectedCarrierCodes);
-        this.showConfirmationModal = true;
+        this.isLoading = true;
+        this.error = null;
+        try {
+            let quoteRequestId = this.hasExistingSession ? this.quoteRequestId : null;
+            let headers;
+            if (quoteRequestId) {
+                console.log('[RatingMaster] Updating existing QR:', quoteRequestId);
+                headers = await updateQuoteRequestCarriers({
+                    quoteRequestId,
+                    carrierCodes: this.selectedCarrierCodes,
+                    isFullQuote: this.isFullQuote
+                });
+            } else {
+                console.log('[RatingMaster] Creating QR — policy:', this.selectedPolicyId, ', carriers:', this.selectedCarrierCodes);
+                const addr = this.selectedAddresses?.[this.selectedPolicyId] || {};
+                const addressData = {
+                    street: addr.street || '',
+                    city: addr.city || '',
+                    state: addr.state || '',
+                    postalCode: addr.postalCode || '',
+                    county: ''
+                };
+                const result = await startQuoting({
+                    policyId: this.selectedPolicyId,
+                    carrierCodes: this.selectedCarrierCodes,
+                    isFullQuote: this.isFullQuote,
+                    addressData
+                });
+                quoteRequestId = result.quoteRequestId;
+                headers = result.headers;
+            }
+            this.quoteRequestId = quoteRequestId;
+            this._policyQuoteRequestIds[this.selectedPolicyId] = quoteRequestId;
+            this.questionHeaders = headers || [];
+            this.hasExistingSession = true;
+            this.resumeHeaderIndex = 0;
+            this.currentView = 'questions';
+            this.updateSelectedPolicyNavItems();
+            console.log('[RatingMaster] Start complete — QR:', quoteRequestId, ', headers:', this.questionHeaders.length);
+        } catch (e) {
+            console.error('[RatingMaster] Start quoting failed:', e);
+            this.error = e.body?.message || e.message;
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     stopPropagation(event) {

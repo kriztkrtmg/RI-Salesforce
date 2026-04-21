@@ -77,6 +77,34 @@ public with sharing class RI_RatingMasterSelector {
         return policies.isEmpty() ? null : policies[0];
     }
 
+    /**
+     * Fetches multiple policies with Risk Address (custom fields on Policy) and
+     * Mailing Address (related Account's shipping address). Used by the multi-policy
+     * confirmation accordion before launching ratingMaster.
+     */
+    public static List<VRNA__Policy__c> queryPoliciesForMultiConfirmation(List<String> policyIds) {
+        return [
+            SELECT
+                Id,
+                Name,
+                VRNA__Policy_Type__c,
+                VRNA__Effective_Date__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s,
+                VRNA__Account__c,
+                VRNA__Account__r.ShippingStreet,
+                VRNA__Account__r.ShippingCity,
+                VRNA__Account__r.ShippingStateCode,
+                VRNA__Account__r.ShippingPostalCode,
+                VRNA__Account__r.ShippingCountryCode
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds
+        ];
+    }
+
     // ── Carrier Attributes ──
 
     /**

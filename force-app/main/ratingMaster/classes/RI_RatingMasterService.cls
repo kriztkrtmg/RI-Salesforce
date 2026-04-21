@@ -202,6 +202,98 @@ public with sharing class RI_RatingMasterService {
     }
 
     /**
+     * Returns per-policy confirmation data for the multi-policy accordion.
+     * Only emits address options that actually have data.
+     */
+    public static List<RI_RatingMasterDTO.MultiPolicyConfirmation> getMultiPolicyConfirmationData(
+        List<String> policyIds
+    ) {
+        List<RI_RatingMasterDTO.MultiPolicyConfirmation> results = new List<RI_RatingMasterDTO.MultiPolicyConfirmation>();
+        if (policyIds == null || policyIds.isEmpty()) {
+            return results;
+        }
+
+        Map<Id, VRNA__Policy__c> byId = new Map<Id, VRNA__Policy__c>(
+            RI_RatingMasterSelector.queryPoliciesForMultiConfirmation(policyIds)
+        );
+
+        for (String pid : policyIds) {
+            VRNA__Policy__c p = byId.get(pid);
+            if (p == null) {
+                continue;
+            }
+            RI_RatingMasterDTO.MultiPolicyConfirmation item = new RI_RatingMasterDTO.MultiPolicyConfirmation();
+            item.policyId = p.Id;
+            item.policyName = p.Name;
+            item.policyType = p.VRNA__Policy_Type__c;
+            item.lobCode = RI_RatingMasterDTO.toLobCode(p.VRNA__Policy_Type__c);
+            item.effectiveDate = p.VRNA__Effective_Date__c != null
+                ? String.valueOf(p.VRNA__Effective_Date__c)
+                : null;
+            if (item.lobCode == 'AUTO') {
+                item.lobWarning = 'Carriers quote up to 1 month ahead for auto policies.';
+            } else if (item.lobCode == 'HOME' || item.lobCode == 'FLOOD') {
+                item.lobWarning = 'Carriers quote up to 6 months ahead for home policies.';
+            }
+            item.addresses = new List<RI_RatingMasterDTO.AddressOption>();
+
+            // Risk Address — only if the Policy has Risk_Address__Street__s populated
+            if (String.isNotBlank(p.Risk_Address__Street__s)) {
+                RI_RatingMasterDTO.AddressOption risk = new RI_RatingMasterDTO.AddressOption();
+                risk.type = 'RISK';
+                risk.label = 'Risk Address';
+                risk.street = p.Risk_Address__Street__s;
+                risk.city = p.Risk_Address__City__s;
+                risk.state = p.Risk_Address__StateCode__s;
+                risk.postalCode = p.Risk_Address__PostalCode__s;
+                risk.country = p.Risk_Address__CountryCode__s;
+                item.addresses.add(risk);
+            }
+
+            // Mailing Address — only if related Account has ShippingStreet populated
+            if (p.VRNA__Account__r != null && String.isNotBlank(p.VRNA__Account__r.ShippingStreet)) {
+                RI_RatingMasterDTO.AddressOption mail = new RI_RatingMasterDTO.AddressOption();
+                mail.type = 'MAILING';
+                mail.label = 'Mailing Address';
+                mail.street = p.VRNA__Account__r.ShippingStreet;
+                mail.city = p.VRNA__Account__r.ShippingCity;
+                mail.state = p.VRNA__Account__r.ShippingStateCode;
+                mail.postalCode = p.VRNA__Account__r.ShippingPostalCode;
+                mail.country = p.VRNA__Account__r.ShippingCountryCode;
+                item.addresses.add(mail);
+            }
+
+            results.add(item);
+        }
+        return results;
+    }
+
+    /**
+     * Bulk updates VRNA__Effective_Date__c across multiple policies.
+     * Input: policyId → ISO date string (yyyy-MM-dd).
+     */
+    public static void saveEffectiveDates(Map<String, String> effectiveDateByPolicyId) {
+        if (effectiveDateByPolicyId == null || effectiveDateByPolicyId.isEmpty()) {
+            return;
+        }
+        List<VRNA__Policy__c> toUpdate = new List<VRNA__Policy__c>();
+        for (String policyId : effectiveDateByPolicyId.keySet()) {
+            String dateStr = effectiveDateByPolicyId.get(policyId);
+            if (String.isBlank(policyId) || String.isBlank(dateStr)) {
+                continue;
+            }
+            toUpdate.add(new VRNA__Policy__c(
+                Id = policyId,
+                VRNA__Effective_Date__c = Date.valueOf(dateStr)
+            ));
+        }
+        System.debug('[RatingMaster] saveEffectiveDates — updating ' + toUpdate.size() + ' policies');
+        if (!toUpdate.isEmpty()) {
+            update toUpdate;
+        }
+    }
+
+    /**
      * Creates a Quote_Request__c and returns question headers for the LOB.
      */
     public static RI_RatingMasterDTO.StartQuotingResult startQuoting(
