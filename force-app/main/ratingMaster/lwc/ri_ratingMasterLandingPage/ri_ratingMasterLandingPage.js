@@ -48,7 +48,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track allCarriersSelected = true;
     @track isLoading = false;
     @track error;
-    @track showConfirmationModal = false;
     @track quoteRequestId;
     @track questionHeaders = [];
     @track selectedCarrierCodes = [];
@@ -578,27 +577,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         } finally {
             this.isLoading = false;
         }
-    }
-
-    stopPropagation(event) {
-        event.stopPropagation();
-    }
-
-    handleConfirmationCancel() {
-        this.showConfirmationModal = false;
-    }
-
-    handleConfirmationConfirm(event) {
-        const detail = event.detail;
-        this.quoteRequestId = detail.quoteRequestId;
-        this._policyQuoteRequestIds[this.selectedPolicyId] = detail.quoteRequestId;
-        this.questionHeaders = detail.headers || [];
-        this.hasExistingSession = true;
-        this.resumeHeaderIndex = 0;
-        this.showConfirmationModal = false;
-        this.currentView = 'questions';
-        this.updateSelectedPolicyNavItems();
-        console.log('[RatingMaster] Confirmation complete — QR:', this.quoteRequestId, ', headers:', this.questionHeaders.length);
     }
 
     handleLogoError(event) {
