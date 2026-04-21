@@ -6,4 +6,5 @@
     <precision>18</precision>
     <scale>0</scale>
     <description>Number of days to add or subtract from the due date literal</description>
+    <trackHistory>true</trackHistory>
 </CustomField>

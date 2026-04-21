@@ -5,4 +5,5 @@
     <type>Text</type>
     <length>50</length>
     <description>Dynamic due date literal (e.g., TODAY, TOMORROW, etc.)</description>
+    <trackHistory>true</trackHistory>
 </CustomField>

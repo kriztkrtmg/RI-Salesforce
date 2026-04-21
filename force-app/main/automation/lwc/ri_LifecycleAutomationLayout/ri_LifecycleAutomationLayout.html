@@ -446,6 +446,9 @@
                                                                 <lightning-menu-item value="view" label="View"></lightning-menu-item>
                                                                 <lightning-menu-item value="edit" label="Edit" disabled={it.value.disableEdit}></lightning-menu-item>
                                                                 <lightning-menu-item value="clone" label="Clone" disabled={it.value.disableClone}></lightning-menu-item>
+                                                                <template if:true={isAdmin}>
+                                                                    <lightning-menu-item value="audit" label="Audit Log"></lightning-menu-item>
+                                                                </template>
                                                                 <lightning-menu-item value="delete" label="Delete" disabled={it.value.disableDelete}></lightning-menu-item>
                                                             </lightning-button-menu>
                                                         </div>
@@ -766,6 +769,14 @@
         is-loading={isLoadingLogs}
         onclose={handleCloseLogHistoryModal}
     ></c-ri_-automation-log-history-modal>
+
+    <!-- Automation Audit Log Modal (configuration change history) -->
+    <c-ri_-automation-audit-log-modal
+        show-modal={showAuditLogModal}
+        automation-id={auditLogAutomationId}
+        automation-name={auditLogAutomationName}
+        onclose={handleCloseAuditLogModal}
+    ></c-ri_-automation-audit-log-modal>
 
     <!-- Automation Preview Component -->
     <c-ri-_-automation-preview
