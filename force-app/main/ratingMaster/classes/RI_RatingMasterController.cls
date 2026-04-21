@@ -150,6 +150,26 @@ public with sharing class RI_RatingMasterController {
         }
     }
 
+    @AuraEnabled
+    public static List<RI_RatingMasterDTO.MultiPolicyConfirmation> getMultiPolicyConfirmationData(
+        List<String> policyIds
+    ) {
+        try {
+            return RI_RatingMasterService.getMultiPolicyConfirmationData(policyIds);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static void saveEffectiveDates(Map<String, String> effectiveDateByPolicyId) {
+        try {
+            RI_RatingMasterService.saveEffectiveDates(effectiveDateByPolicyId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     // ── New Methods for Typeahead, Journey, Address ──
 
     /**

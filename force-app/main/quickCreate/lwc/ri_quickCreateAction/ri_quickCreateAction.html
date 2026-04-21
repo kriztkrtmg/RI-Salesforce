@@ -16,10 +16,11 @@
         ></c-ri_quick-create-proposal>
     </template>
 
-    <!-- Rating Master View — rendered when Start Quoting is clicked -->
+    <!-- Rating Master View — rendered after the confirmation is accepted -->
     <template lwc:elseif={showRatingMasterView}>
         <c-ri_rating-master-landing-page
             policy-ids={ratingMasterPolicyIds}
+            selected-addresses={ratingMasterSelectedAddresses}
             onsaveandexit={handleRatingMasterBack}
         ></c-ri_rating-master-landing-page>
     </template>
@@ -382,6 +383,21 @@
 
             </div>
         </div>
+
+        <!-- Rating Master multi-policy confirmation popup -->
+        <c-popup-modal
+            is-open={showRatingMasterConfirmView}
+            size="medium"
+            onclosemodal={handleRatingMasterConfirmCancel}
+        >
+            <template lwc:if={showRatingMasterConfirmView}>
+                <c-ri_rating-master-multi-confirmation
+                    policy-ids={ratingMasterPolicyIds}
+                    oncancel={handleRatingMasterConfirmCancel}
+                    onconfirm={handleRatingMasterConfirm}
+                ></c-ri_rating-master-multi-confirmation>
+            </template>
+        </c-popup-modal>
 
         <!-- Market Access / Start Quoting Modal -->
         <c-popup-modal

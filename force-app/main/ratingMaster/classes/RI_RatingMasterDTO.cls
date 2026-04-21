@@ -125,6 +125,42 @@ public with sharing class RI_RatingMasterDTO {
         public String lookupSource;
     }
 
+    // ── Multi-Policy Confirmation (pre-quoting accordion) ──
+
+    public class MultiPolicyConfirmation {
+        @AuraEnabled
+        public String policyId;
+        @AuraEnabled
+        public String policyName;
+        @AuraEnabled
+        public String policyType;
+        @AuraEnabled
+        public String lobCode;
+        @AuraEnabled
+        public String effectiveDate;
+        @AuraEnabled
+        public String lobWarning;
+        @AuraEnabled
+        public List<AddressOption> addresses;
+    }
+
+    public class AddressOption {
+        @AuraEnabled
+        public String type; // 'RISK' | 'MAILING'
+        @AuraEnabled
+        public String label;
+        @AuraEnabled
+        public String street;
+        @AuraEnabled
+        public String city;
+        @AuraEnabled
+        public String state;
+        @AuraEnabled
+        public String postalCode;
+        @AuraEnabled
+        public String country;
+    }
+
     // ── Quoting Session State ──
 
     public class QuotingSessionState {

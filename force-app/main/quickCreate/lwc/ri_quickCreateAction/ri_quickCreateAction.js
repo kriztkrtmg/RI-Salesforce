@@ -88,6 +88,8 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     _selectedProposalPolicyIds = new Set();
     @track showRatingMasterView = false;
     @track ratingMasterPolicyIds = [];
+    @track showRatingMasterConfirmView = false;
+    @track ratingMasterSelectedAddresses = {};
     _selectedSubmissionPolicyId = null;
     _rawPolicyRecordsMap = new Map(); // Map<policyId, raw SObject record>
 
@@ -455,12 +457,25 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     handleStartQuoting() {
         if (this._selectedQuotingPolicyIds.size > 0) {
             this.ratingMasterPolicyIds = Array.from(this._selectedQuotingPolicyIds);
-            this.showRatingMasterView = true;
+            this.ratingMasterSelectedAddresses = {};
+            this.showRatingMasterConfirmView = true;
         }
+    }
+
+    handleRatingMasterConfirmCancel() {
+        this.showRatingMasterConfirmView = false;
+        this.ratingMasterPolicyIds = [];
+    }
+
+    handleRatingMasterConfirm(event) {
+        this.ratingMasterSelectedAddresses = event.detail?.policyAddresses || {};
+        this.showRatingMasterConfirmView = false;
+        this.showRatingMasterView = true;
     }
 
     handleRatingMasterBack() {
         this.showRatingMasterView = false;
+        this.ratingMasterSelectedAddresses = {};
     }
 
     /**
