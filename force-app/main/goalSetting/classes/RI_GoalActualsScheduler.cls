@@ -19,9 +19,6 @@
  * @last modified on  : 03-18-2026
  */
 public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Schedulable {
-    private Integer targetYear;
-    private Integer targetMonth;
-
     private static final List<String> RENEWAL_RECORD_TYPE_NAMES = RI_GoalSettingDTO.RENEWAL_RECORD_TYPE_NAMES;
     private static final List<String> RENEWAL_BASE_STATUSES = RI_GoalSettingDTO.RENEWAL_BASE_STATUSES;
     private static final List<String> RENEWED_SUPERSEDING_STATUSES = RI_GoalSettingDTO.RENEWED_SUPERSEDING_STATUSES;
@@ -35,22 +32,16 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
     }
 
     /**
-     * @description Default constructor. Captures today's year and month so every method in the
-     *              batch uses the same target period even if the job runs near midnight.
-     */
-    public RI_GoalActualsScheduler() {
-        Date today = Date.today();
-        this.targetYear = today.year();
-        this.targetMonth = today.month();
-    }
-
-    /**
-     * @description Batch entry point. Returns a QueryLocator for all Goal__c records in the
-     *              current month so each chunk is processed by execute().
+     * @description Batch entry point. Uses today's year/month as local variables so the
+     *              batch always processes the current calendar month — no instance state,
+     *              no frozen values from scheduling time.
      * @param       batchableContext  Standard batch context provided by the platform.
-     * @return      Database.QueryLocator scoped to Goal__c records for targetYear/targetMonth.
+     * @return      Database.QueryLocator scoped to Goal__c records for the current month.
      */
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
+        Date today = Date.today();
+        Integer targetYear = today.year();
+        Integer targetMonth = today.month();
         return Database.getQueryLocator(
             [
                 SELECT
@@ -80,6 +71,10 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
             return;
         }
 
+        Date today = Date.today();
+        Integer targetYear = today.year();
+        Integer targetMonth = today.month();
+
         AgencyMaps maps = buildAgencyMaps(memberIds);
         Logger.info(
             'RI_GoalActualsScheduler.execute() - Agency maps built.' +
@@ -91,14 +86,14 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
                 JSON.serialize(maps.agencyNameById)
         );
 
-        Map<Id, Decimal> boundPremiumByUser = calculateBoundPremium(maps);
+        Map<Id, Decimal> boundPremiumByUser = calculateBoundPremium(maps, targetYear, targetMonth);
         Logger.info(
             'RI_GoalActualsScheduler.execute() - Bound premium calculated.' +
                 ' Result: ' +
                 JSON.serialize(boundPremiumByUser)
         );
 
-        Map<Id, Decimal> closeRateByUser = calculateCloseRate(maps);
+        Map<Id, Decimal> closeRateByUser = calculateCloseRate(maps, targetYear, targetMonth);
         Logger.info(
             'RI_GoalActualsScheduler.execute() - Close rate calculated.' + ' Result: ' + JSON.serialize(closeRateByUser)
         );
@@ -332,7 +327,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
      * @param       maps  The agency/member map bundle for the current batch chunk.
      * @return      Map<Id, Decimal> keyed by User Id; value is total bound premium.
      */
-    private Map<Id, Decimal> calculateBoundPremium(AgencyMaps maps) {
+    private Map<Id, Decimal> calculateBoundPremium(AgencyMaps maps, Integer targetYear, Integer targetMonth) {
         Map<Id, Decimal> result = new Map<Id, Decimal>();
         Set<Id> allUserIds = getAllUserIds(maps.agencyToUserIds);
         Set<String> allAgencyNames = getAgencyNames(maps);
@@ -390,7 +385,7 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
      * @param       maps  The agency/member map bundle for the current batch chunk.
      * @return      Map<Id, Decimal> keyed by User Id; value is close rate percentage.
      */
-    private Map<Id, Decimal> calculateCloseRate(AgencyMaps maps) {
+    private Map<Id, Decimal> calculateCloseRate(AgencyMaps maps, Integer targetYear, Integer targetMonth) {
         Set<Id> allUserIds = getAllUserIds(maps.agencyToUserIds);
         Set<String> allAgencyNames = getAgencyNames(maps);
         Map<String, Set<Id>> nameToUserIds = buildNameToUserIds(maps);
@@ -569,7 +564,8 @@ public class RI_GoalActualsScheduler implements Database.Batchable<sObject>, Sch
 
     /**
      * @description Schedulable entry point. Fires the batch job when invoked by the Salesforce
-     *              scheduler. Uses default batch size (200 records per chunk).
+     *              scheduler. The target month is re-captured inside start() on every fire, so
+     *              month rollovers are handled automatically without a manual re-schedule.
      * @param       schedulableContext  Standard schedulable context provided by the platform.
      */
     public void execute(SchedulableContext schedulableContext) {
