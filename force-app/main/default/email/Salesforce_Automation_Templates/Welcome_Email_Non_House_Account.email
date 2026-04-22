@@ -225,7 +225,7 @@
                           </td>
                         </tr>
                     </apex:outputPanel>
-                    <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Branch__c == 'Platform', NOT(ISBLANK($Label.Insured_App_Base_URL)))}">
+                    <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Agency__c == 'Renegade Insurance LLC', NOT(ISBLANK($Label.Insured_App_Base_URL)))}">
                       <tr>
                         <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
