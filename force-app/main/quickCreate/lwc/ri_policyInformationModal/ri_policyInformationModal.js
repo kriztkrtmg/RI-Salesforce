@@ -12,6 +12,7 @@ import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import ACCOUNT_PRIMARY_PRODUCER_FIELD from '@salesforce/schema/Account.VRNA__Primary_Producer__c';
 import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/Account.VRNA__Account_Manager__c';
+import ACCOUNT_CSR_FIELD from '@salesforce/schema/Account.Customer_Service_Rep__c';
 import ACCOUNT_SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingStateCode';
 import USER_ID from '@salesforce/user/Id';
 import createPolicy from '@salesforce/apex/RI_QuickCreateController.createPolicy';
@@ -32,6 +33,15 @@ const PACKAGE_TYPE_CONFIG = {
     'Agriculture Package': { autoChildren: [] },
     'Business Owners': { autoChildren: ['BOP Liability', 'BOP Property'] },
 };
+// Matches Update_Department_To_Trucking_For_Trucking_Policy_Types flow
+const TRUCKING_POLICY_TYPES = new Set([
+    'Physical Damage',
+    'Motor Truck Cargo',
+    'Non-Trucking Liability',
+    'Business Automobile',
+    'Contingent Cargo',
+    'Contingent Liability',
+]);
 
 export default class Ri_policyInformationModal extends LightningElement {
     @api accountId;
@@ -122,9 +132,11 @@ export default class Ri_policyInformationModal extends LightningElement {
     _policyRecordTypeId;
     _accountPrimaryProducerId;
     _accountManagerId;
+    _accountCsrId;
     _accountShippingState;
     _defaultProducerId = '';
     _defaultManagerId = '';
+    _truckingManagerId = '';
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredPolicyObjectInfo({ data }) {
@@ -155,6 +167,7 @@ export default class Ri_policyInformationModal extends LightningElement {
         fields: [
             ACCOUNT_PRIMARY_PRODUCER_FIELD,
             ACCOUNT_MANAGER_FIELD,
+            ACCOUNT_CSR_FIELD,
             ACCOUNT_SHIPPING_STATE_FIELD,
         ],
     })
@@ -164,6 +177,8 @@ export default class Ri_policyInformationModal extends LightningElement {
                 getFieldValue(data, ACCOUNT_PRIMARY_PRODUCER_FIELD) || '';
             this._accountManagerId =
                 getFieldValue(data, ACCOUNT_MANAGER_FIELD) || '';
+            this._accountCsrId =
+                getFieldValue(data, ACCOUNT_CSR_FIELD) || '';
             this._accountShippingState =
                 getFieldValue(data, ACCOUNT_SHIPPING_STATE_FIELD) || '';
         }
@@ -174,15 +189,17 @@ export default class Ri_policyInformationModal extends LightningElement {
         if (data) {
             this._defaultProducerId = data.primaryProducerId || '';
             this._defaultManagerId = data.accountManagerId || '';
+            this._truckingManagerId = data.truckingAccountManagerId || '';
+            const managerId = this._resolveAccountManagerId(this.newPolicy.policyCoverageType);
             this.newPolicy = {
                 ...this.newPolicy,
                 primaryProducerId: this._defaultProducerId,
-                accountManagerId: this._defaultManagerId,
+                accountManagerId: managerId,
             };
             this.wonPolicy = {
                 ...this.wonPolicy,
                 primaryProducerId: this._defaultProducerId,
-                accountManagerId: this._defaultManagerId,
+                accountManagerId: this._resolveAccountManagerId(this.wonPolicy.policyCoverageType),
             };
         }
     }
@@ -197,6 +214,19 @@ export default class Ri_policyInformationModal extends LightningElement {
 
     get isCommercial() {
         return this._accountType === 'Business';
+    }
+
+    _isTruckingPolicyType(policyTypeValue) {
+        if (!policyTypeValue) return false;
+        const opt = this.policyTypeOptions.find((o) => o.value === policyTypeValue);
+        return opt ? TRUCKING_POLICY_TYPES.has(opt.label) : false;
+    }
+
+    _resolveAccountManagerId(policyTypeValue) {
+        if (this._isTruckingPolicyType(policyTypeValue) && this._truckingManagerId) {
+            return this._truckingManagerId;
+        }
+        return this._defaultManagerId;
     }
 
     _resolvePolicyRecordTypeId() {
@@ -380,6 +410,9 @@ export default class Ri_policyInformationModal extends LightningElement {
             won.policyCoverageType = data.policyType;
             newP.policyCoverageType = data.policyType;
             this.prefilledFields.add('policyCoverageType');
+            const resolvedAM = this._resolveAccountManagerId(data.policyType);
+            won.accountManagerId = resolvedAM;
+            newP.accountManagerId = resolvedAM;
         }
         if (data.effectiveDate) {
             won.effectiveDate = data.effectiveDate;
@@ -562,8 +595,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         this._clearPrefillIfChanged(name);
         this.newPolicy = { ...this.newPolicy, [name]: value };
 
-        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
-            this.newPolicyChildren = [];
+        if (name === 'policyCoverageType') {
+            if (!this._isPackageType(value)) {
+                this.newPolicyChildren = [];
+            }
+            this.newPolicy = {
+                ...this.newPolicy,
+                accountManagerId: this._resolveAccountManagerId(value),
+            };
         }
 
         if (name === 'effectiveDate' || name === 'expirationDate') {
@@ -608,8 +647,14 @@ export default class Ri_policyInformationModal extends LightningElement {
         this._clearPrefillIfChanged(name);
         this.wonPolicy = { ...this.wonPolicy, [name]: value };
 
-        if (name === 'policyCoverageType' && !this._isPackageType(value)) {
-            this.wonPolicyChildren = [];
+        if (name === 'policyCoverageType') {
+            if (!this._isPackageType(value)) {
+                this.wonPolicyChildren = [];
+            }
+            this.wonPolicy = {
+                ...this.wonPolicy,
+                accountManagerId: this._resolveAccountManagerId(value),
+            };
         }
 
         if (
@@ -936,6 +981,7 @@ export default class Ri_policyInformationModal extends LightningElement {
                     this.newPolicy.accountManagerId ||
                     this.accountManagerId ||
                     null,
+                csrId: this._accountCsrId || null,
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null,
             });
@@ -1107,6 +1153,7 @@ export default class Ri_policyInformationModal extends LightningElement {
                     this.wonPolicy.accountManagerId ||
                     this.accountManagerId ||
                     null,
+                csrId: this._accountCsrId || null,
                 isCommercial: this.isCommercial,
                 riskState: this._accountShippingState || null,
             });

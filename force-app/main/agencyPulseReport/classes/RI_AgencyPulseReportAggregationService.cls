@@ -106,6 +106,8 @@ public with sharing class RI_AgencyPulseReportAggregationService {
 
         // Weighted average accumulator
         Decimal weightedLongevitySum = 0;
+        Decimal weightedCurrentMonthRetentionSum = 0;
+        Decimal currentMonthRetentionWeight = 0;
 
         // ── Summation loop ──────────────────────────────────────────────────
         for (Branch_Metric__c rec : records) {
@@ -251,6 +253,29 @@ public with sharing class RI_AgencyPulseReportAggregationService {
             target.Customer_Retention_Rate__c = retentionRate < 0 ? 0 : retentionRate;
         } else {
             target.Customer_Retention_Rate__c = 0;
+        }
+    }
+
+    /**
+     * @description Calculates agency-level current-month retention rate using the pipeline formula.
+     * Mirrors calculateAgencyRetention but uses end-of-last-month as the base and
+     * Cancelled_Policies_This_Month__c as the churn input (in-progress month).
+     * @param totalActivePoliciesLastMonthEnd SUM of Total_Active_Policies__c from end of last month (e.g. Mar 31)
+     * @param cancelledPoliciesThisMonth SUM of Cancelled_Policies_This_Month__c across branches at latest snapshot
+     * @param target The aggregated Branch_Metric__c record to update
+     */
+    public static void calculateAgencyCurrentMonthRetention(
+        Decimal totalActivePoliciesLastMonthEnd,
+        Decimal cancelledPoliciesThisMonth,
+        Branch_Metric__c target
+    ) {
+        // Annualized Retention Rate = (1 - (CancelledThisMonth / TotalActivePoliciesLastMonthEnd) * 12) * 100
+        if (totalActivePoliciesLastMonthEnd > 0) {
+            Decimal annualizedChurn = (cancelledPoliciesThisMonth / totalActivePoliciesLastMonthEnd) * 12;
+            Decimal retentionRate = (1 - annualizedChurn) * 100;
+            target.Current_Month_Retention_Rate__c = retentionRate < 0 ? 0 : retentionRate;
+        } else {
+            target.Current_Month_Retention_Rate__c = null;
         }
     }
 

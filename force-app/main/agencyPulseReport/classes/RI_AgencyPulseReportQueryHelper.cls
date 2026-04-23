@@ -29,7 +29,7 @@ public with sharing class RI_AgencyPulseReportQueryHelper {
         return (year == today.year()) ? today : Date.newInstance(year, 12, 31);
     }
 
-    private static Integer getMonthNumber(String monthName) {
+    public static Integer getMonthNumber(String monthName) {
         Map<String, Integer> monthMap = new Map<String, Integer>{
             'January' => 1,
             'February' => 2,
