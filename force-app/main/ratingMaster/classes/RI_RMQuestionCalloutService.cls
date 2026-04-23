@@ -34,6 +34,13 @@ public class RI_RMQuestionCalloutService {
             // Strip internal metadata keys before sending to Phoenix
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(quoteRequest.JSON_Payload__c);
             payload.remove('_formEntryData');
+            // Repair legacy payloads where multi-select fields are VALUE_STRING.
+            RI_RMPayloadBuilderHelper.normalizeKnownMultiSelectPaths(payload);
+            // Always rebuild the carriers node with fresh fullQuote flags from the QR.
+            // The initial payload created by startQuoting and by updateQuoteRequestCarriers
+            // didn't include `fullQuote` per carrier, which makes Phoenix return a reduced
+            // question set on the first visit to each header.
+            payload.put('carriers', RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
             return JSON.serialize(payload);
         }
         Map<String, Object> baselineNode = new Map<String, Object>();

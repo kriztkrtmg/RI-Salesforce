@@ -86,7 +86,78 @@ public class RI_RMPayloadBuilderHelper {
                 'vehicleId' => question.relatedSubheaderCode
             };
         }
-        return convertAnswerForType(question.answer, question.inputType);
+        Object answer = convertAnswerForType(question.answer, question.inputType);
+        // Phoenix expects multi-select answers as a JSON array (e.g. discountsThatApply).
+        // The UI stores them as a single string (or a comma-joined string when more than
+        // one option is allowed), so normalize to a list here.
+        if (question.isMultiSelect) {
+            return wrapAsList(answer);
+        }
+        return answer;
+    }
+
+    // Phoenix expects certain fields as JSON arrays (e.g. discountsThatApply).
+    // QRs written before the multi-select serialization fix may still hold these
+    // as VALUE_STRING in JSON_Payload__c and blow up at /questions/follow-up or
+    // /categories/{cat}/questions. Coerce known paths defensively when the
+    // payload is re-serialized for an outbound Phoenix call.
+    @TestVisible
+    private static final List<List<String>> KNOWN_MULTISELECT_PATHS = new List<List<String>>{
+        new List<String>{ 'policyData', 'discount', 'discountsThatApply' }
+    };
+
+    public static void normalizeKnownMultiSelectPaths(Map<String, Object> payload) {
+        if (payload == null) {
+            return;
+        }
+        for (List<String> path : KNOWN_MULTISELECT_PATHS) {
+            coerceStringToList(payload, path);
+        }
+    }
+
+    private static void coerceStringToList(Map<String, Object> root, List<String> path) {
+        if (root == null || path == null || path.isEmpty()) {
+            return;
+        }
+        Map<String, Object> parent = root;
+        for (Integer i = 0; i < path.size() - 1; i++) {
+            Object next = parent.get(path[i]);
+            if (!(next instanceof Map<String, Object>)) {
+                return;
+            }
+            parent = (Map<String, Object>) next;
+        }
+        String leaf = path[path.size() - 1];
+        Object val = parent.get(leaf);
+        if (!(val instanceof String)) {
+            return;
+        }
+        parent.put(leaf, wrapAsList(val));
+    }
+
+    private static List<Object> wrapAsList(Object answer) {
+        List<Object> result = new List<Object>();
+        if (answer == null) {
+            return result;
+        }
+        if (answer instanceof List<Object>) {
+            return (List<Object>) answer;
+        }
+        if (answer instanceof String) {
+            String s = (String) answer;
+            if (String.isBlank(s)) {
+                return result;
+            }
+            for (String v : s.split(',')) {
+                String trimmed = v.trim();
+                if (String.isNotBlank(trimmed)) {
+                    result.add(trimmed);
+                }
+            }
+            return result;
+        }
+        result.add(answer);
+        return result;
     }
 
     static Boolean canProcessQuestion(RI_RMQuestionWrapper question) {

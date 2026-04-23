@@ -116,10 +116,18 @@ public with sharing class RI_RatingMasterQuestionService {
 
         RI_RMQuestionApiResponse apiResponse = RI_RMQuestionCalloutService.getQuestionsByCategory(qr, category);
 
-        List<RI_RMQuestionWrapper> questions = new List<RI_RMQuestionWrapper>();
-        if (!apiResponse.hasErrored() && apiResponse.questions != null) {
-            questions = apiResponse.questions;
+        // Bubble Phoenix errors to the caller instead of silently returning an empty list.
+        // The LWC was hiding silent API failures behind empty question pages.
+        if (apiResponse.hasErrored()) {
+            String msg = apiResponse.errors != null && String.isNotBlank(apiResponse.errors.message)
+                ? apiResponse.errors.message
+                : 'Phoenix returned an error loading questions for ' + category;
+            throw new AuraHandledException('[' + category + '] ' + msg);
         }
+
+        List<RI_RMQuestionWrapper> questions = apiResponse.questions != null
+            ? apiResponse.questions
+            : new List<RI_RMQuestionWrapper>();
 
         // Merge SObject field mappings onto questions before storing/prefilling
         applyFieldDefinitions(qr, category, questions);

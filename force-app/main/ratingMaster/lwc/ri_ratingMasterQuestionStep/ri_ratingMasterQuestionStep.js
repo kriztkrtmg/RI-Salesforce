@@ -102,17 +102,30 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
         this.isLoading = true;
         this.error = null;
+        const headerApiName = this.currentHeader.apiName;
+        console.log('[QuestionStep] Loading questions for header:', headerApiName);
         try {
             const result = await getQuestionsForCategory({
                 quoteRequestId: this.quoteRequestId,
-                category: this.currentHeader.apiName,
+                category: headerApiName,
             });
             this.questions = this._deduplicateQuestions(result || []);
             this._assignUids(this.questions);
             this._followUpLoadingMap = {};
+            console.log(
+                '[QuestionStep]',
+                headerApiName,
+                '— Phoenix returned',
+                (result || []).length,
+                'questions (after dedupe:',
+                this.questions.length,
+                '):',
+                this.questions.map((q) => ({ id: q.questionId, label: q.presentationLabel || q.label, input: q.inputType }))
+            );
         } catch (e) {
             this.error = e.body?.message || e.message;
             this.questions = [];
+            console.error('[QuestionStep]', headerApiName, '— question fetch failed:', this.error, e);
         } finally {
             this.isLoading = false;
             this.autoLoadFollowUps()

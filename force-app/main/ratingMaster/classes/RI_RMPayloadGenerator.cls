@@ -89,6 +89,12 @@ public class RI_RMPayloadGenerator {
         // Strip internal metadata keys before sending to external APIs
         objectPayload.remove('_formEntryData');
 
+        // Repair any known multi-select fields that older saves may have written
+        // as VALUE_STRING. deepMerge above preserves stored values that the new
+        // question set didn't overwrite, so a stored string could still slip
+        // through to Phoenix here.
+        RI_RMPayloadBuilderHelper.normalizeKnownMultiSelectPaths(objectPayload);
+
         // Carrier Data
         objectPayload.put(CARRIER_KEY, RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
 
