@@ -222,6 +222,12 @@ public with sharing class RI_RatingMasterService {
             if (p == null) {
                 continue;
             }
+            // Skip Flood — it's never quoted independently. Flood is auto-bundled
+            // as a side-effect of the paired Home submission. Filtering here keeps
+            // the multi-confirm modal clean even if a caller passes a Flood ID.
+            if ('Flood'.equalsIgnoreCase(p.VRNA__Policy_Type__c)) {
+                continue;
+            }
             RI_RatingMasterDTO.MultiPolicyConfirmation item = new RI_RatingMasterDTO.MultiPolicyConfirmation();
             item.policyId = p.Id;
             item.policyName = p.Name;
@@ -237,7 +243,10 @@ public with sharing class RI_RatingMasterService {
             }
             item.addresses = new List<RI_RatingMasterDTO.AddressOption>();
 
-            // Risk Address — only if the Policy has Risk_Address__Street__s populated
+            // Risk Address — only if the Policy has Risk_Address__Street__s populated.
+            // Mailing / Account shipping address is intentionally NOT shown here:
+            // the multi-confirm modal only surfaces the Risk Address since that's
+            // what the paired Flood policy pairs on.
             if (String.isNotBlank(p.Risk_Address__Street__s)) {
                 RI_RatingMasterDTO.AddressOption risk = new RI_RatingMasterDTO.AddressOption();
                 risk.type = 'RISK';
@@ -248,19 +257,6 @@ public with sharing class RI_RatingMasterService {
                 risk.postalCode = p.Risk_Address__PostalCode__s;
                 risk.country = p.Risk_Address__CountryCode__s;
                 item.addresses.add(risk);
-            }
-
-            // Mailing Address — only if related Account has ShippingStreet populated
-            if (p.VRNA__Account__r != null && String.isNotBlank(p.VRNA__Account__r.ShippingStreet)) {
-                RI_RatingMasterDTO.AddressOption mail = new RI_RatingMasterDTO.AddressOption();
-                mail.type = 'MAILING';
-                mail.label = 'Mailing Address';
-                mail.street = p.VRNA__Account__r.ShippingStreet;
-                mail.city = p.VRNA__Account__r.ShippingCity;
-                mail.state = p.VRNA__Account__r.ShippingStateCode;
-                mail.postalCode = p.VRNA__Account__r.ShippingPostalCode;
-                mail.country = p.VRNA__Account__r.ShippingCountryCode;
-                item.addresses.add(mail);
             }
 
             results.add(item);
@@ -755,19 +751,92 @@ public with sharing class RI_RatingMasterService {
             return;
         }
         List<VRNA__Policy__c> toUpdate = new List<VRNA__Policy__c>();
+        Map<Id, Date> newDateByHomeId = new Map<Id, Date>();
         for (String policyId : effectiveDateByPolicyId.keySet()) {
             String dateStr = effectiveDateByPolicyId.get(policyId);
             if (String.isBlank(policyId) || String.isBlank(dateStr)) {
                 continue;
             }
+            Date parsed = Date.valueOf(dateStr);
             toUpdate.add(new VRNA__Policy__c(
                 Id = policyId,
-                VRNA__Effective_Date__c = Date.valueOf(dateStr)
+                VRNA__Effective_Date__c = parsed
             ));
+            newDateByHomeId.put((Id) policyId, parsed);
         }
         System.debug('[RatingMaster] saveEffectiveDates — updating ' + toUpdate.size() + ' policies');
         if (!toUpdate.isEmpty()) {
             update toUpdate;
+            // Keep paired Flood policies in lockstep with their Home's effective date.
+            // Non-Homeowners policies in the input are filtered out inside the helper.
+            syncFloodEffectiveDatesFromHomes(newDateByHomeId);
+        }
+    }
+
+    /**
+     * Single-Home convenience wrapper around syncFloodEffectiveDatesFromHomes.
+     * Re-queries the Home for its current effective date so callers don't need
+     * to pass it in. Used from submitQuote after the past-date auto-correction.
+     */
+    public static void syncFloodEffectiveDateFromHome(Id homePolicyId) {
+        if (homePolicyId == null) {
+            return;
+        }
+        List<VRNA__Policy__c> homes = RI_RatingMasterSelector.queryPoliciesForFloodBundle(
+            new List<Id>{ homePolicyId }
+        );
+        if (homes.isEmpty() || homes[0].VRNA__Effective_Date__c == null) {
+            return;
+        }
+        syncFloodEffectiveDatesFromHomes(
+            new Map<Id, Date>{ homePolicyId => homes[0].VRNA__Effective_Date__c }
+        );
+    }
+
+    /**
+     * For each Home policy ID in the input, finds its paired Flood policy
+     * (same account, same Risk Address, non-written) and syncs its
+     * VRNA__Effective_Date__c. Non-Homeowners inputs are skipped. Only
+     * invoked from rating master flows — never from a generic trigger.
+     */
+    private static void syncFloodEffectiveDatesFromHomes(Map<Id, Date> newDateByHomeId) {
+        if (newDateByHomeId == null || newDateByHomeId.isEmpty()) {
+            return;
+        }
+        List<VRNA__Policy__c> homes = RI_RatingMasterSelector.queryPoliciesForFloodBundle(
+            new List<Id>(newDateByHomeId.keySet())
+        );
+        List<VRNA__Policy__c> floodsToUpdate = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c home : homes) {
+            if (!'Homeowners'.equalsIgnoreCase(home.VRNA__Policy_Type__c)) {
+                continue;
+            }
+            if (home.VRNA__Account__c == null || String.isBlank(home.Risk_Address__Street__s)) {
+                continue;
+            }
+            Date newDate = newDateByHomeId.get(home.Id);
+            if (newDate == null) {
+                continue;
+            }
+            VRNA__Policy__c flood = RI_RatingMasterSelector.queryFloodPolicyByAccountAndAddress(
+                home.VRNA__Account__c,
+                home.Risk_Address__Street__s,
+                home.Risk_Address__City__s,
+                home.Risk_Address__StateCode__s,
+                home.Risk_Address__PostalCode__s
+            );
+            if (flood != null && flood.VRNA__Effective_Date__c != newDate) {
+                flood.VRNA__Effective_Date__c = newDate;
+                floodsToUpdate.add(flood);
+            }
+        }
+        if (!floodsToUpdate.isEmpty()) {
+            update floodsToUpdate;
+            System.debug(
+                '[RatingMaster] Synced effective date on ' +
+                    floodsToUpdate.size() +
+                    ' paired Flood policies'
+            );
         }
     }
 

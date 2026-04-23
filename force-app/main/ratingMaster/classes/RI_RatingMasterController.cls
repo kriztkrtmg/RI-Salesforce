@@ -347,8 +347,10 @@ public with sharing class RI_RatingMasterController {
                 );
             }
 
-            // Check effective date
+            // Check effective date. If the helper bumped the Home's date forward
+            // to today, propagate that to the paired Flood so the two stay aligned.
             RI_PolicyHelper.checkIfEffectiveDateIsPastThenUpdateToNow(qr.Policy__c);
+            RI_RatingMasterService.syncFloodEffectiveDateFromHome(qr.Policy__c);
 
             return transactionId;
         } catch (Exception e) {

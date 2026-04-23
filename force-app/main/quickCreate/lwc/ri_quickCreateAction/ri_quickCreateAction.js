@@ -244,8 +244,16 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     processPolicies(rawPolicies) {
+        // Hide Flood policies from the Start Quoting / Proposal / Submission
+        // accordions. Flood is always auto-bundled as a side-effect of the paired
+        // Home submission — it's never pushed independently from QuickCreate.
+        // Manual quotes can still be added on the Flood section in the Quotes view.
+        const nonFloodPolicies = (rawPolicies || []).filter(
+            (p) => (p.VRNA__Policy_Type__c || '').toLowerCase() !== 'flood'
+        );
+
         // Sort by CreatedDate or Effective Date (oldest first for anchor)
-        const sortedPolicies = [...rawPolicies].sort((a, b) => {
+        const sortedPolicies = [...nonFloodPolicies].sort((a, b) => {
             const dateA = new Date(a.VRNA__Effective_Date__c || a.CreatedDate);
             const dateB = new Date(b.VRNA__Effective_Date__c || b.CreatedDate);
             return dateA - dateB;
