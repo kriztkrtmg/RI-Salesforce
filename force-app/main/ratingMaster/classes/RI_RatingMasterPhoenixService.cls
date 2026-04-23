@@ -24,28 +24,16 @@ public with sharing class RI_RatingMasterPhoenixService {
      */
     public static List<RI_RatingMasterDTO.PhoenixCarrier> getCarriers(String lobCode, String stateCode) {
         String endpoint = buildCarriersEndpoint(lobCode, stateCode);
-        System.debug('[Phoenix] GET ' + endpoint);
 
         String responseBody = doGet(endpoint);
-        System.debug('[Phoenix] Response received, length: ' + responseBody.length());
 
         List<RI_RatingMasterDTO.PhoenixCarrier> allCarriers = (List<RI_RatingMasterDTO.PhoenixCarrier>) JSON.deserialize(
             responseBody,
             List<RI_RatingMasterDTO.PhoenixCarrier>.class
         );
-        System.debug('[Phoenix] Deserialized ' + allCarriers.size() + ' total carriers from response');
 
         Set<String> allowedTypes = getAllowedIntegrationTypes(lobCode);
         List<RI_RatingMasterDTO.PhoenixCarrier> filtered = filterBySupportedIntegrationType(allCarriers, allowedTypes);
-        System.debug(
-            '[Phoenix] After integration filter (' +
-                String.join(new List<String>(allowedTypes), '/') +
-                ') for LOB ' +
-                lobCode +
-                ': ' +
-                filtered.size() +
-                ' carriers'
-        );
 
         return filtered;
     }

@@ -47,7 +47,6 @@ public with sharing class RI_RatingMasterService {
         if (qr == null) {
             session.hasExistingSession = false;
             session.resumeHeaderIndex = -1;
-            System.debug('[RatingMaster] No existing session for policy ' + policyId);
             return session;
         }
 
@@ -87,14 +86,6 @@ public with sharing class RI_RatingMasterService {
             }
         }
 
-        System.debug(
-            '[RatingMaster] Existing session found: QR=' +
-                qr.Id +
-                ', lastStage=' +
-                qr.Last_Stage__c +
-                ', resumeIndex=' +
-                session.resumeHeaderIndex
-        );
         return session;
     }
 
@@ -128,7 +119,6 @@ public with sharing class RI_RatingMasterService {
         }
 
         update qr;
-        System.debug('[RatingMaster] Updated QR carriers: ' + carrierCodesStr + ', fullQuote: ' + isFullQuote);
 
         // Return refreshed headers based on current isFullQuote flag
         String lobCode = qr.Line_of_Business_Type__c;
@@ -298,7 +288,6 @@ public with sharing class RI_RatingMasterService {
             return null;
         }
         if (String.isBlank(homeSubmissionPayload)) {
-            System.debug('[RatingMaster] Flood bundle skipped — Home submission payload is blank');
             return null;
         }
 
@@ -315,11 +304,6 @@ public with sharing class RI_RatingMasterService {
             String.isBlank(state) ||
             String.isBlank(postalCode)
         ) {
-            System.debug(
-                '[RatingMaster] Flood bundle skipped — Home policy ' +
-                    homeQr.Policy__c +
-                    ' missing account or Risk Address'
-            );
             return null;
         }
 
@@ -347,7 +331,6 @@ public with sharing class RI_RatingMasterService {
             homeQr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
         );
         if (floodResult == null || String.isBlank(floodResult.payload)) {
-            System.debug('[RatingMaster] Flood bundle skipped — failed to build Flood payload');
             return null;
         }
 
@@ -437,11 +420,6 @@ public with sharing class RI_RatingMasterService {
                 String.isBlank(state) ||
                 String.isBlank(postalCode)
             ) {
-                System.debug(
-                    '[RatingMaster] Skipping Flood prep for Home ' +
-                        homePolicyId +
-                        ' — account or confirmed address incomplete'
-                );
                 continue;
             }
 
@@ -474,7 +452,6 @@ public with sharing class RI_RatingMasterService {
             bundle.floodQuoteRequestId = floodQr.Id;
             results.add(bundle);
         }
-        System.debug('[RatingMaster] Prepared ' + results.size() + ' Flood bundles at confirm time');
         return results;
     }
 
@@ -495,7 +472,6 @@ public with sharing class RI_RatingMasterService {
         }
         Quote_Request__c floodQr = RI_RatingMasterSelector.queryQuoteRequest(floodQuoteRequestId);
         if (floodQr == null) {
-            System.debug('[RatingMaster] buildFloodSubmissionForQR — Flood QR ' + floodQuoteRequestId + ' not found');
             return null;
         }
 
@@ -597,16 +573,7 @@ public with sharing class RI_RatingMasterService {
             if (effectiveDate != null && existing.VRNA__Effective_Date__c != effectiveDate) {
                 existing.VRNA__Effective_Date__c = effectiveDate;
                 update existing;
-                System.debug(
-                    '[RatingMaster] Synced effective date on existing Flood policy ' +
-                        existing.Id +
-                        ' to ' +
-                        effectiveDate
-                );
             } else {
-                System.debug(
-                    '[RatingMaster] Reusing existing Flood policy ' + existing.Id + ' for account ' + accountId
-                );
             }
             return existing.Id;
         }
@@ -634,29 +601,12 @@ public with sharing class RI_RatingMasterService {
             flood.VRNA__Account_Manager__c = accountManagerId;
         }
         insert flood;
-        System.debug(
-            '[RatingMaster] Created new Flood policy ' +
-                flood.Id +
-                ' for account ' +
-                accountId +
-                ' @ ' +
-                street +
-                ', ' +
-                city +
-                ', ' +
-                state +
-                ' ' +
-                postalCode
-        );
         return flood.Id;
     }
 
     private static Quote_Request__c findOrCreateFloodQuoteRequest(Id floodPolicyId, String state) {
         Quote_Request__c existing = RI_RatingMasterSelector.queryLatestQuoteRequestForPolicy(floodPolicyId);
         if (existing != null) {
-            System.debug(
-                '[RatingMaster] Reusing existing Flood Quote_Request ' + existing.Id + ' for policy ' + floodPolicyId
-            );
             return existing;
         }
         Quote_Request__c floodQr = new Quote_Request__c(
@@ -668,7 +618,6 @@ public with sharing class RI_RatingMasterService {
             Quick_Quote__c = false
         );
         insert floodQr;
-        System.debug('[RatingMaster] Created new Flood Quote_Request ' + floodQr.Id + ' for policy ' + floodPolicyId);
         return floodQr;
     }
 
@@ -684,10 +633,6 @@ public with sharing class RI_RatingMasterService {
         try {
             payload = (Map<String, Object>) JSON.deserializeUntyped(homeSubmissionPayload);
         } catch (Exception e) {
-            System.debug(
-                LoggingLevel.WARN,
-                '[RatingMaster] Could not parse Home submission payload for Flood clone: ' + e.getMessage()
-            );
             return null;
         }
 
@@ -712,13 +657,6 @@ public with sharing class RI_RatingMasterService {
             }
         }
         payload.put('carriers', carrierEntries);
-        System.debug(
-            '[RatingMaster] Flood payload: ' +
-                carrierEntries.size() +
-                ' carriers from Phoenix for state ' +
-                state +
-                ' (no Carrier_Attribute__c filter)'
-        );
 
         FloodPayloadResult result = new FloodPayloadResult();
         result.payload = JSON.serialize(payload);
@@ -764,7 +702,6 @@ public with sharing class RI_RatingMasterService {
             ));
             newDateByHomeId.put((Id) policyId, parsed);
         }
-        System.debug('[RatingMaster] saveEffectiveDates — updating ' + toUpdate.size() + ' policies');
         if (!toUpdate.isEmpty()) {
             update toUpdate;
             // Keep paired Flood policies in lockstep with their Home's effective date.
@@ -832,11 +769,6 @@ public with sharing class RI_RatingMasterService {
         }
         if (!floodsToUpdate.isEmpty()) {
             update floodsToUpdate;
-            System.debug(
-                '[RatingMaster] Synced effective date on ' +
-                    floodsToUpdate.size() +
-                    ' paired Flood policies'
-            );
         }
     }
 
@@ -908,7 +840,6 @@ public with sharing class RI_RatingMasterService {
             return;
         }
         update homeUpdates;
-        System.debug('[RatingMaster] saveRiskAddresses — updated ' + homeUpdates.size() + ' policies');
 
         // Collect every policy (Home + migrated Flood) whose address just changed.
         // Their in-flight Quote_Request__c records reference the OLD address
@@ -1014,11 +945,6 @@ public with sharing class RI_RatingMasterService {
         }
         if (!floodUpdates.isEmpty()) {
             update floodUpdates;
-            System.debug(
-                '[RatingMaster] Migrated Risk Address on ' +
-                    floodUpdates.size() +
-                    ' paired Flood policies'
-            );
         }
         return migratedFloodIds;
     }
@@ -1045,11 +971,6 @@ public with sharing class RI_RatingMasterService {
             qr.Status__c = 'Abandoned';
         }
         update openQrs;
-        System.debug(
-            '[RatingMaster] Abandoned ' +
-                openQrs.size() +
-                ' Quote_Request__c records tied to policies whose address changed'
-        );
     }
 
     /**
@@ -1070,16 +991,6 @@ public with sharing class RI_RatingMasterService {
         String state = policy.VRNA__Policy_Issuing_State_picklist__c;
         String carrierCodesStr = String.join(carrierCodes, ',');
 
-        System.debug(
-            '[RatingMaster] startQuoting — LOB: ' +
-                lobCode +
-                ', state: ' +
-                state +
-                ', carriers: ' +
-                carrierCodesStr +
-                ', fullQuote: ' +
-                isFullQuote
-        );
 
         // Build initial JSON payload with address + carriers (Phoenix needs this for first question fetch)
         String initialPayload = buildInitialPayload(carrierCodes, addressData, state);
@@ -1101,11 +1012,9 @@ public with sharing class RI_RatingMasterService {
             qr.Property__c = addressData.get('selectedPropertyId');
         }
         update qr;
-        System.debug('[RatingMaster] Quote_Request__c created with initial payload: ' + qr.Id);
 
         // Fetch question headers from metadata, filtered by full quote flag
         List<Question_Display_Screen__mdt> headers = RI_RatingMasterSelector.queryQuestionHeaders(lobCode, isFullQuote);
-        System.debug('[RatingMaster] Question headers for ' + lobCode + ': ' + headers.size());
 
         RI_RatingMasterDTO.StartQuotingResult result = new RI_RatingMasterDTO.StartQuotingResult();
         result.quoteRequestId = qr.Id;
@@ -1161,7 +1070,6 @@ public with sharing class RI_RatingMasterService {
         payload.put('carriers', carriers);
 
         String result = JSON.serialize(payload);
-        System.debug('[RatingMaster] Initial payload: ' + result);
         return result;
     }
 
@@ -1171,7 +1079,6 @@ public with sharing class RI_RatingMasterService {
      */
     public static RI_RatingMasterDTO.CarrierDataWrapper getCarrierDataForPolicy(String policyId) {
         // Step 1: Read policy
-        System.debug('[RatingMaster] Step 1: Loading policy ' + policyId);
         VRNA__Policy__c policy = RI_RatingMasterSelector.queryPolicy(policyId);
         if (policy == null) {
             throw new AuraHandledException('Policy not found: ' + policyId);
@@ -1181,30 +1088,13 @@ public with sharing class RI_RatingMasterService {
         String state = policy.VRNA__Policy_Issuing_State_picklist__c;
         String department = policy.VRNA__Department__c;
         String lobCode = RI_RatingMasterDTO.toLobCode(policyType);
-        System.debug(
-            '[RatingMaster] Policy loaded — type: ' +
-                policyType +
-                ', state: ' +
-                state +
-                ', dept: ' +
-                department +
-                ', lobCode: ' +
-                lobCode
-        );
 
         // Step 2: Phoenix API — get available carriers
-        System.debug('[RatingMaster] Step 2: Calling Phoenix API for LOB=' + lobCode + ' state=' + state);
         List<RI_RatingMasterDTO.PhoenixCarrier> phoenixCarriers = RI_RatingMasterPhoenixService.getCarriers(
             lobCode,
             state
         );
         Set<String> phoenixCodes = RI_RatingMasterPhoenixService.extractCarrierCodes(phoenixCarriers);
-        System.debug(
-            '[RatingMaster] Phoenix returned ' +
-                phoenixCarriers.size() +
-                ' carriers (after integration type filter). Codes: ' +
-                phoenixCodes
-        );
 
         // Build a map of Phoenix carrier data for logo/name enrichment
         Map<String, RI_RatingMasterDTO.PhoenixCarrier> phoenixMap = new Map<String, RI_RatingMasterDTO.PhoenixCarrier>();
@@ -1213,27 +1103,19 @@ public with sharing class RI_RatingMasterService {
         }
 
         // Step 3: Salesforce — rater carriers (Phoenix intersection)
-        System.debug(
-            '[RatingMaster] Step 3: Querying Carrier_Attribute__c (rater=true) with ' +
-                phoenixCodes.size() +
-                ' Phoenix codes'
-        );
         List<Carrier_Attribute__c> raterAttributes = RI_RatingMasterSelector.queryRaterCarriers(
             phoenixCodes,
             state,
             policyType,
             department
         );
-        System.debug('[RatingMaster] Rater carriers found: ' + raterAttributes.size());
 
         // Step 4: Salesforce — explore carriers (no Phoenix requirement)
-        System.debug('[RatingMaster] Step 4: Querying Carrier_Attribute__c (rater=false) for explore market');
         List<Carrier_Attribute__c> exploreAttributes = RI_RatingMasterSelector.queryExploreCarriers(
             state,
             policyType,
             department
         );
-        System.debug('[RatingMaster] Explore carriers found: ' + exploreAttributes.size());
 
         // Step 5: Collect all carrier account IDs + carrier codes for batch queries
         Set<Id> allCarrierAccountIds = new Set<Id>();
@@ -1247,38 +1129,20 @@ public with sharing class RI_RatingMasterService {
         for (Carrier_Attribute__c ca : exploreAttributes) {
             allCarrierAccountIds.add(ca.Carrier__c);
         }
-        System.debug(
-            '[RatingMaster] Total unique carrier accounts: ' +
-                allCarrierAccountIds.size() +
-                ', rater codes for credential check: ' +
-                raterCarrierCodes
-        );
 
         // Step 6: Credentials (rater carriers only)
-        System.debug('[RatingMaster] Step 6: Checking credentials for agent ' + UserInfo.getUserId());
         Set<String> credentialedCodes = RI_RatingMasterSelector.queryCredentialedCarrierCodes(
             UserInfo.getUserId(),
             raterCarrierCodes
         );
-        System.debug('[RatingMaster] Carriers with credentials: ' + credentialedCodes);
 
         // Step 7: Appointments
-        System.debug(
-            '[RatingMaster] Step 7: Querying appointments for ' +
-                allCarrierAccountIds.size() +
-                ' carriers in state ' +
-                state
-        );
         Map<Id, Boolean> appointmentMap = buildAppointmentMap(allCarrierAccountIds, state);
-        System.debug('[RatingMaster] Appointment statuses resolved: ' + appointmentMap.size());
 
         // Step 8: Market share
-        System.debug('[RatingMaster] Step 8: Querying market share');
         Map<Id, Decimal> marketShareMap = buildMarketShareMap(allCarrierAccountIds, policyType, state);
-        System.debug('[RatingMaster] Market share entries: ' + marketShareMap.size());
 
         // Step 9: Merge into CarrierRows
-        System.debug('[RatingMaster] Step 9: Merging all data into carrier rows');
         RI_RatingMasterDTO.CarrierDataWrapper wrapper = new RI_RatingMasterDTO.CarrierDataWrapper();
 
         wrapper.raterCarriers = buildCarrierRows(
@@ -1299,12 +1163,6 @@ public with sharing class RI_RatingMasterService {
             false
         );
 
-        System.debug(
-            '[RatingMaster] Done — rater rows: ' +
-                wrapper.raterCarriers.size() +
-                ', explore rows: ' +
-                wrapper.exploreCarriers.size()
-        );
         return wrapper;
     }
 

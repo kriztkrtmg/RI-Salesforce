@@ -320,13 +320,6 @@ public with sharing class RI_RatingMasterController {
                     floodBundle = RI_RatingMasterService.ensureFloodBundleForHome(qr, submissionPayload);
                 }
             } catch (Exception floodSetupEx) {
-                System.debug(
-                    LoggingLevel.WARN,
-                    '[RatingMaster] Flood bundle setup failed for Home QR ' +
-                        qr.Id +
-                        ': ' +
-                        floodSetupEx.getMessage()
-                );
             }
 
             // Submit to Prism for Home
@@ -339,13 +332,6 @@ public with sharing class RI_RatingMasterController {
                 try {
                     floodTransactionId = RI_RMPrismService.submitQuote(floodBundle.floodQr);
                 } catch (Exception floodSubmitEx) {
-                    System.debug(
-                        LoggingLevel.WARN,
-                        '[RatingMaster] Flood Prism submit failed for Flood QR ' +
-                            floodBundle.floodQuoteRequestId +
-                            ': ' +
-                            floodSubmitEx.getMessage()
-                    );
                 }
             }
 
