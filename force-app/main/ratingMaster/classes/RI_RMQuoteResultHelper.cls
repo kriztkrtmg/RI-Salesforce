@@ -21,6 +21,35 @@ public without sharing class RI_RMQuoteResultHelper {
     }
 
     /**
+     * Flood-specific persister. Mirrors updateQuoteRequestAfterSubmit but also stamps
+     * Carrier_Codes__c and Quick_Quote__c (from the paired Home QR) on the Flood record.
+     */
+    @Future
+    public static void updateFloodQuoteRequestAfterSubmit(
+        Id quoteRequestId,
+        String jsonPayload,
+        String transactionId,
+        String carrierCodes,
+        Boolean quickQuote
+    ) {
+        Quote_Request__c qr = new Quote_Request__c(Id = quoteRequestId);
+        if (String.isNotBlank(jsonPayload)) {
+            qr.JSON_Payload__c = jsonPayload;
+        }
+        if (String.isNotBlank(transactionId)) {
+            qr.Transaction_Id__c = transactionId;
+        }
+        if (carrierCodes != null) {
+            qr.Carrier_Codes__c = carrierCodes;
+        }
+        if (quickQuote != null) {
+            qr.Quick_Quote__c = quickQuote;
+        }
+        qr.Status__c = 'Quote Submitted';
+        update qr;
+    }
+
+    /**
      * Updates Quote_Request__c with rating response after all carriers finish.
      * Uses @Future to avoid mixed DML/callout issues.
      */

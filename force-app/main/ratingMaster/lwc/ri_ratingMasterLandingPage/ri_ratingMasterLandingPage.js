@@ -5,6 +5,7 @@ import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuo
 import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterController.getPoliciesWithQuoteRequests';
 import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
 import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
+import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController.getFloodCardsForPolicies';
 
 const DEV_POLICY_IDS = ['a0WOu000002xTWHMA2', 'a0WOu000002xTXtMAM'];
 
@@ -34,6 +35,29 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // Consumed later when looking up / linking Property__c records.
     @api selectedAddresses = {};
 
+    // Prepared Flood bundles from the multi-confirmation modal.
+    // Shape: [{ pairedHomePolicyId, floodPolicyId, floodQuoteRequestId }, ...]
+    // Used by quotesViewPolicies to stamp pairedFloodQuoteRequestId on each Home card so
+    // the Quotes view can pass it to submitQuote and skip the submit-time find-or-create.
+    // Same-address Homes are blocked at the multi-confirm modal, so every Home owns its
+    // own Flood QR here — no sibling suppression needed.
+    @api
+    get floodBundles() {
+        return this._floodBundles;
+    }
+    set floodBundles(value) {
+        this._floodBundles = value || [];
+        this._floodQrByHomeId = {};
+        for (const b of this._floodBundles) {
+            if (!b || !b.pairedHomePolicyId) {
+                continue;
+            }
+            this._floodQrByHomeId[b.pairedHomePolicyId] = b.floodQuoteRequestId || null;
+        }
+    }
+    _floodBundles = [];
+    _floodQrByHomeId = {};
+
     _policyIds = DEV_POLICY_IDS;
     _initialized = false;
     _policyQuoteRequestIds = {}; // policyId → quoteRequestId for all policies
@@ -59,6 +83,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track pollingError;
     @track _quotesSelectedCount = 0;
     @track _quotesSubmitOnLoad = false;
+    // Flood cards passed to the Quotes view — one per Home that auto-bundled a Flood submit.
+    // Populated right before the Quotes view transition; kept separate from `policies` so the
+    // sidebar never shows Flood.
+    @track floodCards = [];
     _carrierDataUnavailable = false;
 
 
@@ -72,14 +100,29 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     async loadPolicies() {
         console.log('[RatingMaster] Loading policies for IDs:', this._policyIds);
         try {
-            const result = await getPolicyDetails({ policyIds: this._policyIds });
-            console.log('[RatingMaster] Policies loaded:', result.length, result);
+            const rawResult = await getPolicyDetails({ policyIds: this._policyIds });
+            console.log('[RatingMaster] Policies loaded:', rawResult.length, rawResult);
+
+            // Flood is auto-bundled as a side-effect of Home's submit — never show it in the
+            // sidebar, even if a user accidentally selected a Flood policy in Quick Create.
+            const result = (rawResult || []).filter((p) => {
+                const lob = p.lob || LOB_MAP[p.policyType] || p.policyType;
+                return lob !== 'FLOOD';
+            });
+            if (result.length !== (rawResult || []).length) {
+                console.log(
+                    '[RatingMaster] Filtered',
+                    (rawResult || []).length - result.length,
+                    'Flood policies out of sidebar'
+                );
+            }
 
             // Find the last policy with existing QR data to auto-select on resume
             let startIndex = 0;
             try {
+                const visibleIds = result.map((p) => p.id);
                 const idsWithQR = await getPoliciesWithQuoteRequests({
-                    policyIds: this._policyIds,
+                    policyIds: visibleIds,
                 });
                 const qrSet = new Set(idsWithQR || []);
                 // Walk backwards — pick the last policy that has QR data
@@ -452,7 +495,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.policies.map(p => ({
             id: p.id,
             label: p.label,
-            quoteRequestId: this._policyQuoteRequestIds[p.id] || null
+            quoteRequestId: this._policyQuoteRequestIds[p.id] || null,
+            // Pre-computed at multi-confirm time. When present, submitQuote takes the
+            // Flood fast path — no server-side find-or-create.
+            pairedFloodQuoteRequestId: this._floodQrByHomeId[p.id] || null
         }));
     }
 
@@ -477,13 +523,39 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         }
     }
 
-    handleQuotesNavClick() {
+    async handleQuotesNavClick() {
         this._quotesSubmitOnLoad = false;
+        await this._loadFloodCards();
         this.currentView = 'quotes';
         this.policies = this.policies.map(p => ({
             ...p,
             isExpanded: false
         }));
+    }
+
+    async _loadFloodCards() {
+        const homeIds = this.policies
+            .filter((p) => (p.lob || '').toUpperCase() === 'HOME')
+            .map((p) => p.id);
+        if (homeIds.length === 0) {
+            this.floodCards = [];
+            return;
+        }
+        try {
+            const cards = await getFloodCardsForPolicies({ policyIds: homeIds });
+            this.floodCards = cards || [];
+            console.log('[RatingMaster] Loaded', this.floodCards.length, 'Flood cards for Quotes view');
+        } catch (e) {
+            console.error('[RatingMaster] Flood card fetch failed:', e);
+            this.floodCards = [];
+        }
+    }
+
+    // Quotes view emits this as soon as a Home submitQuote call returns. The Flood QR is
+    // created synchronously server-side during that same call, so right now is the first
+    // moment we can see the paired Flood cards in the database.
+    handleHomeSubmitted() {
+        this._loadFloodCards();
     }
 
     handleRequote(event) {
@@ -667,6 +739,9 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             // may never have had checkExistingSession run for them. Backfill any
             // missing quoteRequestIds so ri_ratingMasterQuotesView can submit all.
             await this._ensureAllQuoteRequestIds();
+            // Flood cards are resolved after Home's submit completes, so we only prep the
+            // paired list here — the Quotes view will refresh once submissions return.
+            await this._loadFloodCards();
             this._quotesSubmitOnLoad = true;
             this.currentView = 'quotes';
             this.pollingError = null;

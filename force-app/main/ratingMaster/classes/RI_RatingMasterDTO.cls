@@ -161,6 +161,55 @@ public with sharing class RI_RatingMasterDTO {
         public String country;
     }
 
+    // ── Flood Bundle (Home submit side-effect) ──
+
+    /**
+     * Result of ensuring a Flood bundle for a Home quote submission.
+     * floodQr is a fully-populated in-memory Quote_Request__c (Line_of_Business_Type__c='FLOOD'
+     * and JSON_Payload__c already set) that the controller passes to RI_RMPrismService.submitQuote.
+     * floodPayload is the same payload as a plain String for the @future persister.
+     */
+    public class FloodBundle {
+        public Id floodPolicyId;
+        public Id floodQuoteRequestId;
+        public Quote_Request__c floodQr;
+        public String floodPayload;
+        public String carrierCodes;
+        public Boolean quickQuote;
+    }
+
+    /**
+     * Returned by the confirm-time `prepareFloodBundlesForPolicies` endpoint. The LWC keeps
+     * this mapping in memory and hands the pre-computed `floodQuoteRequestId` to
+     * `submitQuote` at submit time so the hot path can skip the find-or-create DML.
+     */
+    public class PreparedFloodBundle {
+        @AuraEnabled
+        public String pairedHomePolicyId;
+        @AuraEnabled
+        public String floodPolicyId;
+        @AuraEnabled
+        public String floodQuoteRequestId;
+    }
+
+    /**
+     * Card data for the Quotes view's Flood section. One per Home that has a paired Flood QR.
+     * The Quotes view skips submit on these (Flood was already submitted as a side-effect of
+     * the Home's submit) and polls directly via checkQuoteStatus + getQuoteResults.
+     */
+    public class FloodCardWrapper {
+        @AuraEnabled
+        public String floodPolicyId;
+        @AuraEnabled
+        public String floodQuoteRequestId;
+        @AuraEnabled
+        public String pairedHomePolicyId;
+        @AuraEnabled
+        public String label;
+        @AuraEnabled
+        public Boolean hasTransaction;
+    }
+
     // ── Quoting Session State ──
 
     public class QuotingSessionState {

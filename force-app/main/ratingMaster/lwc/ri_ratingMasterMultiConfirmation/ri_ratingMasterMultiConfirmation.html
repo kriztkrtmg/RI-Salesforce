@@ -95,6 +95,12 @@
                                             </label>
                                         </template>
                                     </div>
+                                    <template lwc:if={p.showDuplicateWarning}>
+                                        <p class="info-line info-line-warning">
+                                            <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
+                                            {p.duplicateWarning}
+                                        </p>
+                                    </template>
                                 </div>
                             </template>
                         </div>
@@ -108,7 +114,7 @@
             <button class="btn btn-outline" onclick={handleCancel}>Cancel</button>
             <button class="btn btn-primary"
                     onclick={handleConfirm}
-                    disabled={isLoading}>
+                    disabled={isConfirmDisabled}>
                 Confirm and Continue
             </button>
         </div>

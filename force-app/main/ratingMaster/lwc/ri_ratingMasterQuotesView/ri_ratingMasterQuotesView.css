@@ -39,6 +39,56 @@
     overflow: hidden;
 }
 
+/* ── Nested Flood Insurance Section (inside a Home policy card) ── */
+
+.flood-nested {
+    display: flex;
+    flex-direction: column;
+    margin: 0 12px 12px;
+    background: #f4f2fb;
+    border-radius: 10px;
+    border: 1px solid #e6e1f5;
+}
+
+.flood-nested-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    min-height: 32px;
+    border-bottom: 1px solid #e6e1f5;
+}
+
+.flood-nested-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.flood-nested-title {
+    font-size: 15px;
+    font-weight: 590;
+    line-height: 22px;
+    color: #191919;
+}
+
+.flood-recommended-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 17px;
+    color: #4338ca;
+    background: #e0e7ff;
+    border-radius: 9999px;
+}
+
+.flood-empty-state {
+    padding: 16px;
+}
+
 /* ── Card Header ── */
 
 .policy-card-header {

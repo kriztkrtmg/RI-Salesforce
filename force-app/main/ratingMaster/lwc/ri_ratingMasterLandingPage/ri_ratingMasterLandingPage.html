@@ -171,9 +171,11 @@
                 <template lwc:if={isQuotesMode}>
                     <c-ri_rating-master-quotes-view
                         policies={quotesViewPolicies}
+                        flood-cards={floodCards}
                         submit-on-load={_quotesSubmitOnLoad}
                         onrequote={handleRequote}
-                        onselectionchange={handleQuoteSelectionChange}>
+                        onselectionchange={handleQuoteSelectionChange}
+                        onhomesubmitted={handleHomeSubmitted}>
                     </c-ri_rating-master-quotes-view>
 
                     <template lwc:if={pollingError}>
