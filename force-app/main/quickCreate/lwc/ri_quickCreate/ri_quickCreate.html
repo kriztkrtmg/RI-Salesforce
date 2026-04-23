@@ -22,6 +22,15 @@
             <div class="quick-create-container">
                 <header class="quick-create-header">
                     <h1 class="header-title">Quick Create</h1>
+                    <p class="header-subtitle">
+                        {labels.headerDescription}
+                        <a
+                            href={labels.headerLearnMoreUrl}
+                            class="header-learn-more"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >Learn More</a>
+                    </p>
                 </header>
 
                 <main class={quickCreateContentClass}>
@@ -52,18 +61,13 @@
                                     Search or add an account
                                 </label>
 
-                                <div
-                                    class="search-input-container"
-                                    data-dropdown-open={showDropdown}
-                                >
+                                <div class="search-input-container">
                                     <input
                                         type="text"
                                         class="search-input"
                                         placeholder="Search by Account Name, First/Last Name, Phone, or Email..."
                                         value={searchValue}
                                         oninput={handleSearchInput}
-                                        onfocus={handleInputFocus}
-                                        onblur={handleInputBlur}
                                         onkeydown={handleKeyDown}
                                         autocomplete="off"
                                         aria-expanded={showDropdown}
@@ -320,6 +324,16 @@
 
                                 <template lwc:if={showDropdown}>
                                     <div class="dropdown-wrapper" role="listbox">
+                                        <template lwc:if={isShowingRecent}>
+                                            <div class="recent-accounts-label">
+                                                Recent Accounts
+                                            </div>
+                                        </template>
+                                        <template lwc:if={showMinCharMessage}>
+                                            <div class="min-char-message">
+                                                Enter 3 or more characters to search
+                                            </div>
+                                        </template>
                                         <div
                                             class="dropdown-container"
                                             onscroll={handleDropdownScroll}
@@ -511,12 +525,6 @@
                                                 </div>
                                             </template>
 
-                                            <template lwc:if={showMinCharMessage}>
-                                                <div class="min-char-message">
-                                                    Enter 3 or more characters to search
-                                                </div>
-                                            </template>
-
                                             <template lwc:if={showNoResults}>
                                                 <div class="no-results">
                                                     No accounts found matching "{searchValue}"
@@ -553,7 +561,13 @@
                                                         </div>
                                                     </div>
                                                     <span class="add-new-text">
-                                                        Add new account: "{addNewDisplayName}"
+                                                        <template lwc:if={hasSearchText}>
+                                                            Add new account:
+                                                            "{addNewDisplayName}"
+                                                        </template>
+                                                        <template lwc:else>
+                                                            Add new account
+                                                        </template>
                                                     </span>
                                                 </div>
                                             </div>
