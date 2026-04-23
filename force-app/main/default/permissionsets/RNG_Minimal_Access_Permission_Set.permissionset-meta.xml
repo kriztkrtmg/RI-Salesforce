@@ -5557,6 +5557,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Document_Item__c.Prior_Upload_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Document_Item__c.Upload_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>

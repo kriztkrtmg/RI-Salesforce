@@ -68,6 +68,11 @@
                 <label>Bound Insurance Agency, INC.</label>
             </value>
             <value>
+                <fullName>CDM INS. &amp; FIN. SVCS CORPORATION</fullName>
+                <default>false</default>
+                <label>CDM INS. &amp; FIN. SVCS CORPORATION</label>
+            </value>
+            <value>
                 <fullName>Charleston</fullName>
                 <default>false</default>
                 <label>Charleston</label>
@@ -81,6 +86,11 @@
                 <fullName>Collins3 Squared</fullName>
                 <default>false</default>
                 <label>Collins3 Squared</label>
+            </value>
+            <value>
+                <fullName>Contractors Insurance Group</fullName>
+                <default>false</default>
+                <label>Contractors Insurance Group</label>
             </value>
             <value>
                 <fullName>Durbin Creek Insurance</fullName>
@@ -208,6 +218,11 @@
                 <label>Mckenzie Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>Mindful Insurance Group</fullName>
+                <default>false</default>
+                <label>Mindful Insurance Group</label>
+            </value>
+            <value>
                 <fullName>Moarefdoust Insurance Agency LLC</fullName>
                 <default>false</default>
                 <label>Moarefdoust Insurance Agency LLC</label>
@@ -246,6 +261,11 @@
                 <fullName>Robert Brownlie Agency</fullName>
                 <default>false</default>
                 <label>Robert Brownlie Agency</label>
+            </value>
+            <value>
+                <fullName>Roberts Insurance</fullName>
+                <default>false</default>
+                <label>Roberts Insurance</label>
             </value>
             <value>
                 <fullName>Savannah</fullName>
@@ -562,7 +582,23 @@
         <!-- Renegade Insurance LLC -->
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>CDM INS. &amp; FIN. SVCS CORPORATION</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Contractors Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Mindful Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Platform</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Roberts Insurance</valueName>
         </valueSettings>
 
         <!-- Renegade Wholesale -->

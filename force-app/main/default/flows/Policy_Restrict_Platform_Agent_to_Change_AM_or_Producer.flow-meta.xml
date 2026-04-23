@@ -5,7 +5,7 @@
         <name>AM_and_Producer_Not_Equal</name>
         <label>AM and Producer Not Equal</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>755</locationY>
         <customErrorMessages>
             <errorMessage>You don&apos;t have permission to change Account Manager or Primary Producer.</errorMessage>
             <isFieldError>false</isFieldError>
@@ -15,7 +15,7 @@
         <name>Contact_Admin_to_setup_AM_or_Producer</name>
         <label>Contact Admin to setup AM or Producer</label>
         <locationX>446</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <customErrorMessages>
             <errorMessage>Contact System Admin to Setup Account Manager or Producer.</errorMessage>
             <isFieldError>false</isFieldError>
@@ -25,16 +25,16 @@
         <name>AM_and_Producer_Equal</name>
         <label>AM and Producer Equal ?</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <defaultConnector>
             <targetReference>AM_and_Producer_Not_Equal</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Account_AM_Producer_equal_Policy_AM_producer</name>
-            <conditionLogic>(1 OR 3) AND (2 OR 4)</conditionLogic>
+            <conditionLogic>(1 OR 3 OR 5) AND (2 OR 4)</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Account__r.VRNA__Account_Manager__c</leftValueReference>
+                <leftValueReference>Get_Producer_Employee_Record.VRNA__Account_Manager__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
@@ -48,7 +48,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Account__r.CL_Account_Manager__c</leftValueReference>
+                <leftValueReference>Get_Producer_Employee_Record.CL_Account_Manager__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
@@ -61,6 +61,13 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Producer_Employee_Record.Trucking_Account_Manager__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+                </rightValue>
+            </conditions>
             <label>AM_Producer_same</label>
         </rules>
     </decisions>
@@ -68,16 +75,16 @@
         <name>AM_and_Producer_Prefill_on_Account</name>
         <label>AM  and Producer Prefilled on Account</label>
         <locationX>248</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Contact_Admin_to_setup_AM_or_Producer</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Not Prefilled</defaultConnectorLabel>
         <rules>
             <name>AM_Producer_Prefilled</name>
-            <conditionLogic>(1 OR 3) AND 2</conditionLogic>
+            <conditionLogic>(1 OR 3 OR 4) AND 2</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Account__r.VRNA__Account_Manager__c</leftValueReference>
+                <leftValueReference>Get_Producer_Employee_Record.VRNA__Account_Manager__c</leftValueReference>
                 <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -91,7 +98,14 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Account__r.CL_Account_Manager__c</leftValueReference>
+                <leftValueReference>Get_Producer_Employee_Record.CL_Account_Manager__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Producer_Employee_Record.Trucking_Account_Manager__c</leftValueReference>
                 <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -132,11 +146,45 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Producer_Employee_Record</name>
+        <label>Get Producer&apos;s Employee Record</label>
+        <locationX>248</locationX>
+        <locationY>431</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>AM_and_Producer_Prefill_on_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Employee</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Producers_User_Record__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Primary_Producer__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Account_Manager__c</queriedFields>
+        <queriedFields>CL_Account_Manager__c</queriedFields>
+        <queriedFields>Trucking_Account_Manager__c</queriedFields>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>AM_and_Producer_Prefill_on_Account</targetReference>
+            <targetReference>Get_Producer_Employee_Record</targetReference>
         </connector>
         <filterFormula> AND ({!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
           {!$User.VRNA__Branch__c} = &quot;Platform&quot;)</filterFormula>

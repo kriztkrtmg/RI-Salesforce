@@ -546,6 +546,7 @@ public with sharing class RI_QuickCreateController {
      * @param targetPremium Decimal value for VRNA__Target_Premium__c (required)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @param csrId User Id for Customer_Service_Representative__c, sourced from the Account (optional)
      * @param isCommercial Whether this is a commercial policy
      * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
@@ -560,6 +561,7 @@ public with sharing class RI_QuickCreateController {
         Decimal targetPremium,
         String primaryProducerId,
         String accountManagerId,
+        String csrId,
         Boolean isCommercial,
         String riskState
     ) {
@@ -599,6 +601,9 @@ public with sharing class RI_QuickCreateController {
             if (String.isNotBlank(accountManagerId)) {
                 policy.VRNA__Account_Manager__c = accountManagerId;
             }
+            if (String.isNotBlank(csrId)) {
+                policy.Customer_Service_Representative__c = csrId;
+            }
             if (String.isNotBlank(riskState)) {
                 policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
             }
@@ -623,6 +628,7 @@ public with sharing class RI_QuickCreateController {
      * @param policyBoundDate  ISO date string for Date_Bound__c (optional)
      * @param primaryProducerId User Id for VRNA__Primary_Producer__c (optional)
      * @param accountManagerId User Id for VRNA__Account_Manager__c (optional)
+     * @param csrId User Id for Customer_Service_Representative__c, sourced from the Account (optional)
      * @param isCommercial Whether this is a commercial policy
      * @param riskState Policy issuing state picklist value (optional)
      * @return Id of the newly created policy
@@ -640,6 +646,7 @@ public with sharing class RI_QuickCreateController {
         String policyBoundDate,
         String primaryProducerId,
         String accountManagerId,
+        String csrId,
         Boolean isCommercial,
         String riskState
     ) {
@@ -686,6 +693,9 @@ public with sharing class RI_QuickCreateController {
             }
             if (String.isNotBlank(accountManagerId)) {
                 policy.VRNA__Account_Manager__c = accountManagerId;
+            }
+            if (String.isNotBlank(csrId)) {
+                policy.Customer_Service_Representative__c = csrId;
             }
             if (String.isNotBlank(riskState)) {
                 policy.VRNA__Policy_Issuing_State_picklist__c = riskState;
@@ -734,6 +744,7 @@ public with sharing class RI_QuickCreateController {
                     VRNA__Expiration_Date__c,
                     VRNA__Primary_Producer__c,
                     VRNA__Account_Manager__c,
+                    Customer_Service_Representative__c,
                     VRNA__Policy_Issuing_State_picklist__c,
                     VRNA__Status__c,
                     VRNA__NAICS_Code__c
@@ -772,6 +783,7 @@ public with sharing class RI_QuickCreateController {
                 lob.VRNA__Expiration_Date__c = parent.VRNA__Expiration_Date__c;
                 lob.VRNA__Primary_Producer__c = parent.VRNA__Primary_Producer__c;
                 lob.VRNA__Account_Manager__c = parent.VRNA__Account_Manager__c;
+                lob.Customer_Service_Representative__c = parent.Customer_Service_Representative__c;
                 lob.VRNA__Policy_Issuing_State_picklist__c = parent.VRNA__Policy_Issuing_State_picklist__c;
                 lob.VRNA__Status__c = parent.VRNA__Status__c;
                 lob.VRNA__NAICS_Code__c = parent.VRNA__NAICS_Code__c;
@@ -1043,7 +1055,7 @@ public with sharing class RI_QuickCreateController {
 
             // Account Manager field differs by line of business
             List<Account> employeeAccounts = [
-                SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c
+                SELECT Id, VRNA__Account_Manager__c, CL_Account_Manager__c, Trucking_Account_Manager__c
                 FROM Account
                 WHERE VRNA__Producers_User_Record__c = :currentUserId AND VRNA__Account_Manager__c != NULL
                 ORDER BY CreatedDate DESC
@@ -1054,6 +1066,9 @@ public with sharing class RI_QuickCreateController {
                 Id accountManagerId = (isCommercial == true) ? emp.CL_Account_Manager__c : emp.VRNA__Account_Manager__c;
                 if (accountManagerId != null) {
                     result.put('accountManagerId', String.valueOf(accountManagerId));
+                }
+                if (emp.Trucking_Account_Manager__c != null) {
+                    result.put('truckingAccountManagerId', String.valueOf(emp.Trucking_Account_Manager__c));
                 }
             }
         } catch (Exception e) {

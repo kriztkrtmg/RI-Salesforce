@@ -55,7 +55,15 @@
 		<br/>
 
 		<template if:true={filteredDocuments.length}>
-			<lightning-datatable key-field="docId" data={filteredDocuments} columns={columns} onrowaction={handleRowAction}>
+			<lightning-datatable
+				key-field="docId"
+				data={filteredDocuments}
+				columns={columns}
+				sorted-by={sortedBy}
+				sorted-direction={sortDirection}
+				onsort={handleSort}
+				onrowaction={handleRowAction}
+			>
 			</lightning-datatable>
 			<!-- Passing the state to the child component -->
 		</template>

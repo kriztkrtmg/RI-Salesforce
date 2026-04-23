@@ -156,11 +156,13 @@ private class RI_VDocsDocumentItemService_TEST {
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Mock VDocs API response with documents
+        // Note: first record's addWho uses the composite 'Name | YYYY-MM-DD' format
+        // the upload side emits so we can parse Prior_Upload_Date__c off it.
         List<RI_SynergyDocumentSearchResponseDto> mockDocuments = new List<RI_SynergyDocumentSearchResponseDto>{
             new RI_SynergyDocumentSearchResponseDto(
                 'test1.pdf',
                 'Test Document 1',
-                'Test User',
+                'Test User | 2022-05-26',
                 '2024-01-15',
                 'Test Notes 1',
                 'VDOCS001'
@@ -219,7 +221,8 @@ private class RI_VDocsDocumentItemService_TEST {
                 Customer_Document_Label__c,
                 Is_Required__c,
                 Is_Internal__c,
-                Needs_ESign__c
+                Needs_ESign__c,
+                Prior_Upload_Date__c
             FROM Document_Item__c
             WHERE Id IN :result
             ORDER BY VDocs_Document_ID__c
@@ -257,10 +260,20 @@ private class RI_VDocsDocumentItemService_TEST {
         );
         System.assertEquals(true, item1.Is_Required__c, 'Is_Required should be from mapper');
         System.assertEquals(true, item1.Needs_ESign__c, 'Needs_ESign should be from mapper');
+        System.assertEquals(
+            Date.newInstance(2022, 5, 26),
+            item1.Prior_Upload_Date__c,
+            'Prior upload date should be parsed from composite addWho'
+        );
 
         // Verify second document item
         Document_Item__c item2 = createdItems[1];
         System.assertEquals('VDOCS002', item2.VDocs_Document_ID__c, 'VDocs doc ID should match');
+        System.assertEquals(
+            null,
+            item2.Prior_Upload_Date__c,
+            'Prior upload date should be null when addWho has no composite suffix'
+        );
         System.assertEquals('AUTOPOP', item2.VDocs_GenCode__c, 'Gen code should match');
         System.assertEquals('Proof of Prior', item2.Document_Type__c, 'Document type should be from mapper');
         System.assertEquals('Proof of Prior', item2.Agent_Document_Label__c, 'Agent label should be from mapper');
