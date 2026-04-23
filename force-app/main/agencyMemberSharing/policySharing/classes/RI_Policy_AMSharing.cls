@@ -82,7 +82,7 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
                     [
                         SELECT Id, OwnerId
                         FROM VRNA__Policy__c
-                        WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND VRNA__Branch__c = 'Platform'
+                        WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND VRNA__Agency__c = 'Renegade Insurance LLC'
                     ]
                 );
             }

@@ -83,7 +83,7 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
                     [
                         SELECT Id, OwnerId
                         FROM Account
-                        WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Branch__c = 'Platform'
+                        WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Agency__c = 'Renegade Insurance LLC'
                     ]
                 );
             }

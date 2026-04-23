@@ -109,10 +109,10 @@
             <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Related_Policy.VRNA__Branch__c</leftValueReference>
+                <leftValueReference>Get_Related_Policy.VRNA__Agency__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Platform</stringValue>
+                    <stringValue>Renegade Insurance LLC</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
