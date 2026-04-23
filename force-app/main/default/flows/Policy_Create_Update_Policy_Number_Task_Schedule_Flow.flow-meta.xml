@@ -228,8 +228,8 @@
                 ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;),
                 ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Rewrite&apos;)
             ),
-            ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Platform&apos;)
-        ),        
+            ISPICKVAL({!$Record.VRNA__Agency__c}, &apos;Renegade Insurance LLC&apos;)
+        ),
         IF(
             ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Personal&apos;),
             &apos;PL Platform CSR&apos;,

@@ -245,10 +245,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Policy_Related_to_this_Task.VRNA__Branch__c</leftValueReference>
+                <leftValueReference>Get_Policy_Related_to_this_Task.VRNA__Agency__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Platform</stringValue>
+                    <stringValue>Renegade Insurance LLC</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -274,10 +274,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Policy_Related_to_this_Task.VRNA__Branch__c</leftValueReference>
+                <leftValueReference>Get_Policy_Related_to_this_Task.VRNA__Agency__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Platform</stringValue>
+                    <stringValue>Renegade Insurance LLC</stringValue>
                 </rightValue>
             </conditions>
             <connector>

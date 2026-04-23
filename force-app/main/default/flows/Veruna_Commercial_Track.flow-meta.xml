@@ -1017,7 +1017,7 @@ IF(
         <dataType>Boolean</dataType>
         <expression>AND(
     {!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
-    {!$User.VRNA__Branch__c} = &quot;Platform&quot;
+    {!$User.VRNA__Agency__c} = &quot;Renegade Insurance LLC&quot;
 )</expression>
     </formulas>
     <formulas>
