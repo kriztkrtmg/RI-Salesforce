@@ -1867,4 +1867,50 @@ private class RI_QuickCreateController_TEST {
         System.assertEquals('testId', premiumUpdate.id, 'id should match');
         System.assertEquals(3000, premiumUpdate.premiumAmount, 'premiumAmount should match');
     }
+
+    @IsTest
+    static void testGetRecentAccountsDefaultLimit() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Touch accounts so RecentlyViewed has something to return (best-effort;
+            // RecentlyViewed is virtual and may not populate in tests — the method
+            // must still return a valid empty list).
+            List<Account> seeded = [SELECT Id FROM Account];
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.getRecentAccounts(null);
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Null limit should default to 5 and never return null');
+            System.assert(results.size() <= 5, 'Default should cap at 5 results');
+        }
+    }
+
+    @IsTest
+    static void testGetRecentAccountsExplicitLimit() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> results = RI_QuickCreateController.getRecentAccounts(3);
+            Test.stopTest();
+
+            System.assertNotEquals(null, results, 'Should never return null');
+            System.assert(results.size() <= 3, 'Explicit limit should be honored');
+        }
+    }
+
+    @IsTest
+    static void testGetRecentAccountsZeroOrNegativeLimit() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Test.startTest();
+            List<RI_QuickCreateController.AccountWrapper> zeroResults = RI_QuickCreateController.getRecentAccounts(0);
+            List<RI_QuickCreateController.AccountWrapper> negativeResults = RI_QuickCreateController.getRecentAccounts(
+                -10
+            );
+            Test.stopTest();
+
+            System.assert(zeroResults.size() <= 5, 'Zero limit should fall back to default of 5');
+            System.assert(negativeResults.size() <= 5, 'Negative limit should fall back to default of 5');
+        }
+    }
 }

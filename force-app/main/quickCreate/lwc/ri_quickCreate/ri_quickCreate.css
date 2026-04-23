@@ -202,9 +202,8 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
 
 .quick-create-header {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     padding: 19px 40px;
     min-height: 64px;
     box-sizing: border-box;
@@ -219,6 +218,26 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
     line-height: 22px;
     color: #232a40;
     margin: 0;
+}
+
+.header-subtitle {
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    color: #5a5f70;
+    margin: 4px 0 0;
+}
+
+.header-learn-more {
+    font-weight: 600;
+    text-decoration: underline;
+    color: #232a40;
+    cursor: pointer;
+    margin-left: 4px;
+}
+
+.header-learn-more:hover {
+    opacity: 0.8;
 }
 
 /* ============================================================================
@@ -490,17 +509,20 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
    ============================================================================ */
 
 .dropdown-wrapper {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
+    margin-top: 8px;
     background: var(--qc-bg-primary);
     border-radius: 8px;
-    box-shadow: var(--qc-shadow-hover);
-    z-index: 9001;
     display: flex;
     flex-direction: column;
-    animation: dropdownSlideIn var(--qc-transition) ease-out forwards;
+}
+
+.recent-accounts-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #5a5f70;
+    padding: 12px 12px 4px;
 }
 
 .dropdown-container {
@@ -520,22 +542,9 @@ button.qc-footer-btn.qc-footer-btn-primary:disabled {
 }
 
 .min-char-message {
-    padding: 16px;
-    text-align: center;
+    padding: 4px 12px 8px;
     color: var(--qc-text-secondary);
-    font-size: 14px;
-}
-
-@keyframes dropdownSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    font-size: 12px;
 }
 
 .dropdown-container::-webkit-scrollbar {

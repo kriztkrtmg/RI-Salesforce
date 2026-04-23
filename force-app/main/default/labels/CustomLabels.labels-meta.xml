@@ -99,4 +99,18 @@
         <shortDescription>Knowledge Base URL</shortDescription>
         <value>https://help.renegadeinsurance.com</value>
     </labels>
+    <labels>
+        <fullName>RI_QuickCreate_Header_Description</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quick Create page header description</shortDescription>
+        <value>From account to submission - proposals, quotes, and everything in between.</value>
+    </labels>
+    <labels>
+        <fullName>RI_QuickCreate_Header_LearnMoreUrl</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quick Create page header Learn More link URL</shortDescription>
+        <value>https://university.renegadeinsurance.com/knowledge-base/how-to-use-quick-create/</value>
+    </labels>
 </CustomLabels>
