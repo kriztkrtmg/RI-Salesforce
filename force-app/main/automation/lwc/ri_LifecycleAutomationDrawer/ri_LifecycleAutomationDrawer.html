@@ -338,8 +338,21 @@
                                     onchange={handleTaskDescriptionChange}
                                     placeholder="Task description..."
                                 ></lightning-textarea>
+
+                                <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleOpenDueDateModal}>
+                                    {dueDateButtonLabel}
+                                </button>
                             </div>
                         </template>
+
+                        <c-ri_-task-due-date-modal
+                            show-modal={showDueDateModal}
+                            due-date-value={taskDueDateValue}
+                            due-date-literal={taskDueDateLiteral}
+                            dynamic-days={taskDynamicDays}
+                            onapply={handleDueDateModalApply}
+                            oncancel={handleDueDateModalCancel}
+                        ></c-ri_-task-due-date-modal>
 
                         <template if:false={enableEmail}>
                             <template if:false={enableSMS}>

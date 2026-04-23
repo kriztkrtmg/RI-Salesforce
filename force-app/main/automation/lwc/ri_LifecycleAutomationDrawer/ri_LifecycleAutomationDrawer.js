@@ -112,6 +112,29 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track taskDynamicDays = '';
     @track taskRecordType = '';
     @track taskRecordTypeOptions = [];
+    @track showDueDateModal = false;
+
+    dateLiteralOptions = [
+        { label: 'Today', value: 'TODAY' }
+    ];
+
+    get dueDateButtonLabel() {
+        if (this.taskDueDateValue) {
+            return `Due Date: ${this.taskDueDateValue}`;
+        }
+        if (this.taskDueDateLiteral) {
+            const literalLabel = this.dateLiteralOptions.find(
+                option => option.value === this.taskDueDateLiteral
+            )?.label || this.taskDueDateLiteral;
+            if (this.taskDueDateLiteral === 'TODAY' && this.taskDynamicDays) {
+                const days = parseInt(this.taskDynamicDays, 10);
+                const operator = days >= 0 ? '+' : '';
+                return `Due Date: ${literalLabel} ${operator}${days} days`;
+            }
+            return `Due Date: ${literalLabel}`;
+        }
+        return '+ Configure Due Date';
+    }
 
     @track isSaving = false;
 
@@ -321,7 +344,25 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     get isSaveDisabled() {
-        return this.isSaving || this.isLoadingQuestions || this.isLoadingAutomation || !this.automationName || this.isViewMode;
+        if (this.isSaving || this.isLoadingQuestions || this.isLoadingAutomation || this.isViewMode) {
+            return true;
+        }
+        if (!this.automationName || !this.automationName.trim()) {
+            return true;
+        }
+        if (!this.enableEmail && !this.enableSMS && !this.enableTask) {
+            return true;
+        }
+        if (this.enableEmail && !this.emailTemplateId) {
+            return true;
+        }
+        if (this.enableSMS && !this.smsTemplate) {
+            return true;
+        }
+        if (this.enableTask && (!this.taskSubject || !this.taskSubject.trim())) {
+            return true;
+        }
+        return false;
     }
 
     get showSaveButton() {
@@ -363,6 +404,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.taskDueDateLiteral = '';
         this.taskDynamicDays = '';
         this.taskRecordType = '';
+        this.showDueDateModal = false;
 
         // Preview
         this.showPreviewModal = false;
@@ -757,6 +799,29 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.target.value;
+    }
+
+    handleOpenDueDateModal() {
+        this.showDueDateModal = true;
+        // Refresh the modal's internal state so edit/clone values load correctly.
+        Promise.resolve().then(() => {
+            const modal = this.template.querySelector('c-ri_-task-due-date-modal');
+            if (modal && modal.refreshValues) {
+                modal.refreshValues();
+            }
+        });
+    }
+
+    handleDueDateModalApply(event) {
+        const detail = event.detail || {};
+        this.taskDueDateValue = detail.dueDateValue || '';
+        this.taskDueDateLiteral = detail.dueDateLiteral || '';
+        this.taskDynamicDays = detail.dynamicDays || '';
+        this.showDueDateModal = false;
+    }
+
+    handleDueDateModalCancel() {
+        this.showDueDateModal = false;
     }
 
     // --- Preview handlers ---
