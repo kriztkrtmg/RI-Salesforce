@@ -53,12 +53,17 @@ public class RI_RMPayloadBuilderHelper {
                 dwellingLimit = Double.valueOf(questionWrapper.answer);
                 break;
             }
+            // Multi-select questions write the whole array at the path minus its
+            // trailing [index] segment. Phoenix uses [0], [$], [] interchangeably
+            // across LOBs, so strip any bracketed suffix — not just [0].
             if (
                 questionWrapper.isMultiSelect &&
-                questionWrapper.acordPath != null &&
-                questionWrapper.acordPath.endsWithIgnoreCase('[0]')
+                questionWrapper.acordPath != null
             ) {
-                questionWrapper.acordPath = questionWrapper.acordPath.substringBeforeLast('[0]');
+                Integer bracketIdx = questionWrapper.acordPath.lastIndexOf('[');
+                if (bracketIdx >= 0 && questionWrapper.acordPath.endsWith(']')) {
+                    questionWrapper.acordPath = questionWrapper.acordPath.substring(0, bracketIdx);
+                }
             }
         }
         return dwellingLimit;

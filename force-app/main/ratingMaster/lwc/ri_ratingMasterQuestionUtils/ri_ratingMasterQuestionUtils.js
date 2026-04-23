@@ -185,7 +185,11 @@ const configureForRatingMaster = (q) => {
     // Template rendering flags — order matters: typeahead/form/list take priority over text
     q.isTypeaheadQuestion = !!q.isTypeAhead;
     q.isForm = !!q.hasFormQuestions;
-    q.isList = !!q.isListInputType && !q.isTypeAhead;
+    // Multi-select questions (e.g. MULTI_SELECT_CARDS) render as a checkbox
+    // dropdown; pull them out of the single-select branch so the template
+    // renders the right picker.
+    q.isMultiSelectList = !!q.isListInputType && !q.isTypeAhead && !!q.isMultiSelect;
+    q.isList = !!q.isListInputType && !q.isTypeAhead && !q.isMultiSelect;
     q.isBoolean = (q.isBoolean || type === 'boolean') && !q.isTypeAhead;
     q.isDate = q.lwcInputType === 'date';
     q.isPhone = q.lwcInputType === 'tel';
@@ -207,12 +211,31 @@ const configureForRatingMaster = (q) => {
     q.yesBtnClass = 'qs-bool-btn' + (val === 'true' ? ' selected' : '');
     q.noBtnClass = 'qs-bool-btn' + (val === 'false' ? ' selected' : '');
 
-    // Select options for list types
-    q.selectOptions = (q.choices || []).map((c) => ({
-        label: c.label || c.name,
-        value: c.value || c.code,
-        isSelected: (c.value || c.code) === val,
-    }));
+    // Select options for list types. For multi-select, `val` is a comma-joined
+    // string (e.g. "DEADBOLTS,FIREEXTINGUISHERS") — each option is selected if
+    // its value is in that set. For single-select, `val` is a single value.
+    const selectedSet = q.isMultiSelectList
+        ? new Set((val || '').split(',').map((s) => s.trim()).filter(Boolean))
+        : null;
+    q.selectOptions = (q.choices || []).map((c) => {
+        const optValue = c.value || c.code;
+        return {
+            label: c.label || c.name,
+            value: optValue,
+            isSelected: selectedSet ? selectedSet.has(optValue) : optValue === val,
+        };
+    });
+
+    // For <lightning-dual-listbox>: the options list (all values), plus the
+    // current value as an array of selected codes. Handler converts the array
+    // back to the comma-joined string we store on the wrapper.
+    if (q.isMultiSelectList) {
+        q.dualListboxOptions = q.selectOptions.map((o) => ({
+            label: o.label,
+            value: o.value,
+        }));
+        q.dualListboxValue = Array.from(selectedSet || []);
+    }
 
     // Recursively configure follow-ups
     if (q.followUps && q.followUps.length) {

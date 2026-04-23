@@ -117,6 +117,22 @@
                             </select>
                         </template>
 
+                        <!-- Multi-Select (MULTI_SELECT_CARDS) — Salesforce dual listbox with
+                             Available / Selected columns and arrow controls. -->
+                        <template lwc:if={question.isMultiSelectList}>
+                            <lightning-dual-listbox
+                                data-id={question._uid}
+                                name={question._uid}
+                                label=""
+                                source-label="Available"
+                                selected-label="Selected"
+                                options={question.dualListboxOptions}
+                                value={question.dualListboxValue}
+                                onchange={handleMultiSelectChange}
+                                variant="label-hidden">
+                            </lightning-dual-listbox>
+                        </template>
+
                         <!-- Boolean (Yes/No) -->
                         <template lwc:if={question.isBoolean}>
                             <div class="qs-boolean-group">
