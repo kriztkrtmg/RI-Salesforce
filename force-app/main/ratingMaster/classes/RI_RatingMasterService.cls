@@ -909,7 +909,17 @@ public with sharing class RI_RatingMasterService {
         }
         update homeUpdates;
         System.debug('[RatingMaster] saveRiskAddresses — updated ' + homeUpdates.size() + ' policies');
-        syncFloodAddressesFromHomes(oldAddressByHomeId, addressByPolicyId, byId);
+
+        // Collect every policy (Home + migrated Flood) whose address just changed.
+        // Their in-flight Quote_Request__c records reference the OLD address
+        // context (state, question answers, etc.), so mark them Abandoned.
+        // The next quoting session creates fresh QRs bound to the new address.
+        Set<Id> policyIdsWithAddressChange = new Set<Id>(oldAddressByHomeId.keySet());
+        Set<Id> migratedFloodIds = syncFloodAddressesFromHomes(
+            oldAddressByHomeId, addressByPolicyId, byId
+        );
+        policyIdsWithAddressChange.addAll(migratedFloodIds);
+        abandonQuoteRequestsForPolicies(policyIdsWithAddressChange);
     }
 
     private static Boolean riskAddressMatches(VRNA__Policy__c p, Map<String, String> addr) {
@@ -951,13 +961,14 @@ public with sharing class RI_RatingMasterService {
      * address. If not found, do nothing — Flood creation is handled later by
      * prepareFloodBundlesForPolicies using the new address.
      */
-    private static void syncFloodAddressesFromHomes(
+    private static Set<Id> syncFloodAddressesFromHomes(
         Map<Id, Map<String, String>> oldAddressByHomeId,
         Map<String, Map<String, String>> newAddressByPolicyId,
         Map<Id, VRNA__Policy__c> homeById
     ) {
+        Set<Id> migratedFloodIds = new Set<Id>();
         if (oldAddressByHomeId == null || oldAddressByHomeId.isEmpty()) {
-            return;
+            return migratedFloodIds;
         }
         List<VRNA__Policy__c> floodUpdates = new List<VRNA__Policy__c>();
         for (Id homeId : oldAddressByHomeId.keySet()) {
@@ -999,6 +1010,7 @@ public with sharing class RI_RatingMasterService {
                 u.Risk_Address__CountryCode__s = normalizeCountryCode(newAddr.get('country'));
             }
             floodUpdates.add(u);
+            migratedFloodIds.add(flood.Id);
         }
         if (!floodUpdates.isEmpty()) {
             update floodUpdates;
@@ -1008,6 +1020,36 @@ public with sharing class RI_RatingMasterService {
                     ' paired Flood policies'
             );
         }
+        return migratedFloodIds;
+    }
+
+    /**
+     * Abandons every non-completed Quote_Request__c tied to the given policy IDs.
+     * Invoked from saveRiskAddresses when a Home's (or paired Flood's) Risk Address
+     * changes, so the next quoting session picks up a fresh QR instead of reusing
+     * one whose state/question answers were tied to the old address.
+     */
+    private static void abandonQuoteRequestsForPolicies(Set<Id> policyIds) {
+        if (policyIds == null || policyIds.isEmpty()) {
+            return;
+        }
+        List<Quote_Request__c> openQrs = [
+            SELECT Id
+            FROM Quote_Request__c
+            WHERE Policy__c IN :policyIds AND Status__c NOT IN ('Completed', 'Abandoned')
+        ];
+        if (openQrs.isEmpty()) {
+            return;
+        }
+        for (Quote_Request__c qr : openQrs) {
+            qr.Status__c = 'Abandoned';
+        }
+        update openQrs;
+        System.debug(
+            '[RatingMaster] Abandoned ' +
+                openQrs.size() +
+                ' Quote_Request__c records tied to policies whose address changed'
+        );
     }
 
     /**
