@@ -171,6 +171,20 @@ public with sharing class RI_RatingMasterController {
     }
 
     /**
+     * Persists Risk Address edits made from the multi-confirm modal back to each
+     * policy, and migrates any paired Flood policy's Risk Address to match.
+     * Safe to pass every policy's confirmed address — unchanged entries are a no-op.
+     */
+    @AuraEnabled
+    public static void saveRiskAddresses(Map<String, Map<String, String>> addressByPolicyId) {
+        try {
+            RI_RatingMasterService.saveRiskAddresses(addressByPolicyId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
      * Confirm-time Flood bundle prep. Called from the multi-policy confirmation modal after
      * the user confirms effective dates + addresses. For each Homeowners policy in the input,
      * finds-or-creates the paired Flood policy + Flood Quote_Request__c using the user's
