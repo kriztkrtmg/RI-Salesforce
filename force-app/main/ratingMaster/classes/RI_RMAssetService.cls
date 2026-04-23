@@ -228,10 +228,12 @@ public with sharing class RI_RMAssetService {
 
     /**
      * Looks up an enriched Property__c for the quote without hitting Fenris.
-     * Priority:
+     * Address-lookup priority (first non-blank wins for each field):
      *   1. Explicit Quote_Request__c.Property__c link, if set and Lookup_Source__c is non-blank.
-     *   2. Unique_Key__c match on the account using the QR-linked property address
-     *      (falls back to Account shipping address if no property is linked).
+     *   2. QR.Property__r address (if Property__c already links to a record).
+     *   3. Policy Risk Address — authoritative for what we're actually quoting.
+     *   4. Account shipping address — last-resort fallback for accounts with no
+     *      Risk Address on the Policy.
      * Returns null if no enriched record exists — the caller should not trigger Fenris.
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -258,13 +260,32 @@ public with sharing class RI_RMAssetService {
         String street;
         String postal;
         String state;
+
+        // 1. Property linked on QR (user may have picked a specific one).
         if (qr.Property__r != null) {
             street = qr.Property__r.Property_Street__c;
             postal = qr.Property__r.Property_Postal_Code__c;
             state = qr.Property__r.Property_State__c;
         }
+
+        // 2. Policy's Risk Address — this is what the quote is actually for.
+        //    Fill any blanks before falling through to Account shipping so an
+        //    address change on the Policy is respected, even when the Account's
+        //    shipping address still points to the old location.
+        if (qr.Policy__r != null) {
+            if (String.isBlank(street)) {
+                street = qr.Policy__r.Risk_Address__Street__s;
+            }
+            if (String.isBlank(postal)) {
+                postal = qr.Policy__r.Risk_Address__PostalCode__s;
+            }
+            if (String.isBlank(state)) {
+                state = qr.Policy__r.Risk_Address__StateCode__s;
+            }
+        }
+
+        // 3. Account shipping — last-resort fallback.
         if (String.isBlank(street) || String.isBlank(postal) || String.isBlank(state)) {
-            // Fall back to account shipping address
             if (!Account.SObjectType.getDescribe().isAccessible()) {
                 return null;
             }
