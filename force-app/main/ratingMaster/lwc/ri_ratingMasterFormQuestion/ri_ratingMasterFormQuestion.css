@@ -481,13 +481,13 @@
 }
 
 .qs-bool-btn:hover {
-    border-color: var(--color-blue);
-    color: var(--color-blue);
+    border-color: #232a40;
+    color: #232a40;
 }
 
 .qs-bool-btn.selected {
-    background: var(--color-blue);
-    border-color: var(--color-blue);
+    background: #232a40;
+    border-color: #232a40;
     color: var(--color-white);
 }
 
