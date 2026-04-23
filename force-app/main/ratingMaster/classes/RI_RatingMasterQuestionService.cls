@@ -530,7 +530,6 @@ public with sharing class RI_RatingMasterQuestionService {
                 );
                 return;
             } catch (Exception e) {
-                System.debug(LoggingLevel.WARN, '[RatingMaster] Old format restore failed, using lightweight reconstruction: ' + e.getMessage());
             }
         }
 
