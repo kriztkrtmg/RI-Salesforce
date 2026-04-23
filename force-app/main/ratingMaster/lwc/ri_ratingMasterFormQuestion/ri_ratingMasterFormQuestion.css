@@ -1,6 +1,6 @@
 :host {
     display: block;
-    --color-primary-dark: #0f172a;
+    --color-primary-dark: #232a40;
     --color-blue: #3b82f6;
     --color-blue-light: #dbeafe;
     --color-green: #22c55e;
@@ -404,11 +404,11 @@
 
 .entry-footer-btn.save {
     color: var(--color-white);
-    background: var(--color-blue);
+    background: #232a40;
 }
 
 .entry-footer-btn.save:hover {
-    background: #2563eb;
+    background: #111827;
 }
 
 /* ── Shared Question Styles ── */

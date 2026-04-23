@@ -371,11 +371,11 @@
 
 .btn-primary {
     color: var(--color-white);
-    background: var(--color-gray-900);
+    background: #232a40;
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: var(--color-gray-700);
+    background: #111827;
 }
 
 .btn-outline {
