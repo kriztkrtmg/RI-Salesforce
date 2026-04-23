@@ -107,12 +107,16 @@ public with sharing class RI_RatingMasterService {
         qr.Carrier_Codes__c = carrierCodesStr;
         qr.Quick_Quote__c = !isFullQuote;
 
-        // Update carriers array in JSON_Payload__c
+        // Update carriers array in JSON_Payload__c — include fullQuote per carrier
+        // so Phoenix returns the correct question set on the next category fetch.
         if (String.isNotBlank(qr.JSON_Payload__c)) {
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
-            List<Map<String, String>> carriers = new List<Map<String, String>>();
+            List<Map<String, Object>> carriers = new List<Map<String, Object>>();
             for (String code : carrierCodes) {
-                carriers.add(new Map<String, String>{ 'code' => code.trim() });
+                carriers.add(new Map<String, Object>{
+                    'code' => code.trim(),
+                    'fullQuote' => isFullQuote
+                });
             }
             payload.put('carriers', carriers);
             qr.JSON_Payload__c = JSON.serialize(payload);
@@ -993,7 +997,7 @@ public with sharing class RI_RatingMasterService {
 
 
         // Build initial JSON payload with address + carriers (Phoenix needs this for first question fetch)
-        String initialPayload = buildInitialPayload(carrierCodes, addressData, state);
+        String initialPayload = buildInitialPayload(carrierCodes, addressData, state, isFullQuote);
 
         // Create Quote_Request__c with the initial payload
         Quote_Request__c qr = RI_RatingMasterSelector.createQuoteRequest(
@@ -1038,7 +1042,8 @@ public with sharing class RI_RatingMasterService {
     private static String buildInitialPayload(
         List<String> carrierCodes,
         Map<String, String> addressData,
-        String state
+        String state,
+        Boolean isFullQuote
     ) {
         Map<String, Object> payload = new Map<String, Object>();
 
@@ -1062,15 +1067,21 @@ public with sharing class RI_RatingMasterService {
         }
         payload.put('address', address);
 
-        // Carriers
-        List<Map<String, String>> carriers = new List<Map<String, String>>();
+        // Carriers — Phoenix needs `fullQuote` on each entry to decide whether to
+        // return the full question set or just the Quick Quote subset. Omitting
+        // it defaulted Phoenix to the smaller set and caused blank headers on
+        // first visit until submit rebuilt the payload with the flag included.
+        List<Map<String, Object>> carriers = new List<Map<String, Object>>();
+        Boolean fullQuote = isFullQuote == true;
         for (String code : carrierCodes) {
-            carriers.add(new Map<String, String>{ 'code' => code.trim() });
+            carriers.add(new Map<String, Object>{
+                'code' => code.trim(),
+                'fullQuote' => fullQuote
+            });
         }
         payload.put('carriers', carriers);
 
-        String result = JSON.serialize(payload);
-        return result;
+        return JSON.serialize(payload);
     }
 
     /**

@@ -250,8 +250,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
     // Kick off Flood polling using only the Flood QR ID. If the flood card isn't
     // in state yet (parent's floodCards hasn't refreshed), synthesize a minimal
     // placeholder so polling results have somewhere to render.
-    _ensureFloodPolling(floodQrId, pairedHomePolicyId, homeLabel) {
-        if (!floodQrId || this._floodPollStartedFor.has(floodQrId)) return;
+    _ensureFloodPolling(floodQrId, pairedHomePolicyId, homeLabel, options) {
+        if (!floodQrId) return;
+        const skipTimer = options && options.skipTimer === true;
 
         const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
         if (idx === -1) {
@@ -266,7 +267,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                     prismResults: [],
                     proposedCarriers: [],
                     isFetchingQuotes: true,
-                    fetchingStatusText: 'Waiting for Flood carrier responses...',
+                    fetchingStatusText: 'Submitting your quote...',
                     submitError: null
                 }
             ];
@@ -274,9 +275,17 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             this._updateFloodCard(idx, {
                 hasTransaction: true,
                 isFetchingQuotes: true,
-                fetchingStatusText: 'Waiting for Flood carrier responses...'
+                // Keep Flood's status text in sync with Home's submit/fetch phases.
+                fetchingStatusText: skipTimer
+                    ? 'Submitting your quote...'
+                    : 'Waiting for Flood carrier responses...'
             });
         }
+
+        // The caller may ask us only to mirror the Home card's spinner state without
+        // actually kicking off a poll timer (used right when Home starts submitting so
+        // both spinners appear together). The real poll starts after Home returns.
+        if (skipTimer || this._floodPollStartedFor.has(floodQrId)) return;
 
         this._floodPollStartedFor.add(floodQrId);
         this._retryCounts[floodQrId] = 0;
@@ -313,6 +322,19 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             fetchingStatusText: 'Submitting your quote...',
             submitError: null
         });
+
+        // Server submits Home + Flood sequentially in the same transaction, but to the
+        // user it should feel parallel. Flip the paired Flood card to its fetching
+        // state at the same moment Home starts so both spinners appear together.
+        const cardAtStart = this.policyCards[idx];
+        if (cardAtStart && cardAtStart.pairedFloodQuoteRequestId) {
+            this._ensureFloodPolling(
+                cardAtStart.pairedFloodQuoteRequestId,
+                cardAtStart.policyId,
+                cardAtStart.policyLabel,
+                { skipTimer: true }
+            );
+        }
 
         try {
             const card = this.policyCards[idx];
