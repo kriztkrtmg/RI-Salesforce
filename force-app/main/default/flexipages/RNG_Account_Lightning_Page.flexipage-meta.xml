@@ -575,9 +575,9 @@
                         <rightValue>Platform_Agent</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <leftValue>{!$User.VRNA__Agency__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Platform</rightValue>
+                        <rightValue>Renegade Insurance LLC</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -625,9 +625,9 @@
                         <rightValue>Platform_Agent</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <leftValue>{!$User.VRNA__Agency__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Platform</rightValue>
+                        <rightValue>Renegade Insurance LLC</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2141,9 +2141,9 @@
                         <rightValue>Platform_Agent</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <leftValue>{!$User.VRNA__Agency__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Platform</rightValue>
+                        <rightValue>Renegade Insurance LLC</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2181,9 +2181,9 @@
                         <rightValue>Platform_Agent</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <leftValue>{!$User.VRNA__Agency__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Platform</rightValue>
+                        <rightValue>Renegade Insurance LLC</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
