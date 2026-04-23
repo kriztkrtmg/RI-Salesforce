@@ -1,6 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import getMultiPolicyConfirmationData from '@salesforce/apex/RI_RatingMasterController.getMultiPolicyConfirmationData';
 import saveEffectiveDates from '@salesforce/apex/RI_RatingMasterController.saveEffectiveDates';
+import prepareFloodBundlesForPolicies from '@salesforce/apex/RI_RatingMasterController.prepareFloodBundlesForPolicies';
 
 const LOB_ICONS = {
     HOME: 'utility:home',
@@ -49,6 +50,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
             });
             this.expandedPolicyId = this.policies[0]?.policyId || null;
             this._recomputeCompletion();
+            this._recomputeDuplicates();
         } catch (e) {
             console.error('[MultiConfirm] Failed to load:', e);
             this.error = e.body?.message || e.message;
@@ -75,6 +77,42 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         return true;
     }
 
+    _addressKey(addr) {
+        if (!addr) return '';
+        return [addr.street, addr.city, addr.state, addr.postalCode]
+            .map(s => (s || '').trim().toLowerCase())
+            .join('|');
+    }
+
+    // Bucket selected (lob, address) combos across policies. Any bucket with >1
+    // policy is a duplicate — flag every member so the modal shows a warning and
+    // the Confirm button is blocked. LOBs are isolated: a Home and an Auto at
+    // the same address do NOT collide.
+    _recomputeDuplicates() {
+        const buckets = {};
+        for (const p of this.policies) {
+            const chosen = p.addresses.find(a => a.type === p.selectedAddressType);
+            if (!chosen) continue;
+            const key = `${p.lobCode || ''}|${this._addressKey(chosen)}`;
+            if (!buckets[key]) buckets[key] = [];
+            buckets[key].push(p.policyId);
+        }
+        const dupIds = new Set();
+        for (const ids of Object.values(buckets)) {
+            if (ids.length > 1) ids.forEach(id => dupIds.add(id));
+        }
+        this.policies = this.policies.map(p => {
+            const isDup = dupIds.has(p.policyId);
+            return {
+                ...p,
+                isDuplicateAddress: isDup,
+                duplicateWarning: isDup
+                    ? `Another ${p.policyType || 'policy'} has the same address. Change the address or remove one of them.`
+                    : null
+            };
+        });
+    }
+
     // ── Computed ──
 
     get displayPolicies() {
@@ -91,13 +129,19 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                 hasAddresses: addresses.length > 0,
                 panelClass: 'policy-panel' + (p.isExpanded ? ' expanded' : ''),
                 chevronClass: 'chevron' + (p.isExpanded ? ' expanded' : ''),
-                showWarning: p.showLobWarning && !!p.lobWarning
+                showWarning: p.showLobWarning && !!p.lobWarning,
+                showDuplicateWarning: !!p.isDuplicateAddress
             };
         });
     }
 
     get canConfirm() {
-        return this.policies.length > 0 && this.policies.every(p => this._isPolicyComplete(p));
+        return this.policies.length > 0 &&
+            this.policies.every(p => this._isPolicyComplete(p) && !p.isDuplicateAddress);
+    }
+
+    get isConfirmDisabled() {
+        return this.isLoading || !this.canConfirm;
     }
 
     get hasError() {
@@ -127,6 +171,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
             return { ...p, effectiveDate: value, showLobWarning: showWarn };
         });
         this._recomputeCompletion();
+        this._recomputeDuplicates();
     }
 
     _shouldShowWarning(dateStr, lobCode) {
@@ -145,6 +190,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
             p.policyId === policyId ? { ...p, selectedAddressType: addressType } : p
         );
         this._recomputeCompletion();
+        this._recomputeDuplicates();
     }
 
     handleCancel() {
@@ -158,6 +204,10 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
             const valid = input.checkValidity();
             input.reportValidity();
             if (!valid) return;
+        }
+        if (this.policies.some(p => p.isDuplicateAddress)) {
+            this.error = 'Two or more policies of the same type share an address. Change the address or remove one before continuing.';
+            return;
         }
         if (!this.canConfirm) {
             this.error = 'Please complete effective date and address selection for every policy.';
@@ -190,8 +240,20 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                 }
             }
 
+            // Prepare the Flood bundle for any Homeowners policies while we have the
+            // confirmed address — server will find-or-create the Flood policy + Flood QR
+            // so the submit hot path can skip that work. Failures here are logged but
+            // non-blocking: the submit fallback still handles find-or-create.
+            let floodBundles = [];
+            try {
+                floodBundles = await prepareFloodBundlesForPolicies({ addressByPolicyId: policyAddresses }) || [];
+                console.log('[MultiConfirm] Prepared Flood bundles:', floodBundles);
+            } catch (floodErr) {
+                console.warn('[MultiConfirm] Flood bundle prep failed (non-blocking):', floodErr);
+            }
+
             this.dispatchEvent(new CustomEvent('confirm', {
-                detail: { policyAddresses }
+                detail: { policyAddresses, floodBundles }
             }));
         } catch (e) {
             console.error('[MultiConfirm] Save failed:', e);

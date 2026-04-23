@@ -90,6 +90,10 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     @track ratingMasterPolicyIds = [];
     @track showRatingMasterConfirmView = false;
     @track ratingMasterSelectedAddresses = {};
+    // Prepared Flood bundles coming out of the multi-confirm modal. Array of
+    // { pairedHomePolicyId, floodPolicyId, floodQuoteRequestId }. Passed through to the
+    // landing page so submitQuote can skip Flood find-or-create on the hot path.
+    @track ratingMasterFloodBundles = [];
     _selectedSubmissionPolicyId = null;
     _rawPolicyRecordsMap = new Map(); // Map<policyId, raw SObject record>
 
@@ -469,6 +473,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
 
     handleRatingMasterConfirm(event) {
         this.ratingMasterSelectedAddresses = event.detail?.policyAddresses || {};
+        this.ratingMasterFloodBundles = event.detail?.floodBundles || [];
         this.showRatingMasterConfirmView = false;
         this.showRatingMasterView = true;
     }
@@ -476,6 +481,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     handleRatingMasterBack() {
         this.showRatingMasterView = false;
         this.ratingMasterSelectedAddresses = {};
+        this.ratingMasterFloodBundles = [];
     }
 
     /**

@@ -269,6 +269,484 @@ public with sharing class RI_RatingMasterService {
     }
 
     /**
+     * Sets up a Flood quote bundle as a side-effect of a Home submission.
+     *
+     * Behavior:
+     *  - Finds the active Flood policy on the Home's account whose Risk Address matches
+     *    the Home's. If multiple match, the most recently modified wins.
+     *  - If none match, inserts a new Flood VRNA__Policy__c copying the Home's account,
+     *    state, department, effective date, and Risk Address.
+     *  - Finds or creates a Flood Quote_Request__c linked to that Flood policy.
+     *  - Builds the Flood submission payload by cloning the Home submission payload and
+     *    swapping the `carriers` array for ALL Flood carriers returned by Phoenix (no
+     *    Carrier_Attribute__c filtering — user-controlled carrier selection doesn't apply
+     *    to the auto-bundled Flood quote).
+     *  - Sets the payload on the in-memory Flood QR so the caller can immediately submit
+     *    via RI_RMPrismService.submitQuote(bundle.floodQr) before any further DML.
+     *
+     * All DML (Flood policy insert, Flood QR insert) happens before the caller makes its
+     * Prism callouts, so the same transaction can contain: this DML → Home Prism callout →
+     * Flood Prism callout → @future DML for both QRs.
+     *
+     * Returns null if the Home policy isn't Homeowners, is missing account/address, or if
+     * the caller passes in a blank Home submission payload.
+     */
+    public static RI_RatingMasterDTO.FloodBundle ensureFloodBundleForHome(
+        Quote_Request__c homeQr,
+        String homeSubmissionPayload
+    ) {
+        if (homeQr == null || homeQr.Policy__r == null) {
+            return null;
+        }
+        if (!'Homeowners'.equalsIgnoreCase(homeQr.Policy__r.VRNA__Policy_Type__c)) {
+            return null;
+        }
+        if (String.isBlank(homeSubmissionPayload)) {
+            System.debug('[RatingMaster] Flood bundle skipped — Home submission payload is blank');
+            return null;
+        }
+
+        Id accountId = homeQr.Policy__r.VRNA__Account__c;
+        String street = homeQr.Policy__r.Risk_Address__Street__s;
+        String city = homeQr.Policy__r.Risk_Address__City__s;
+        String state = homeQr.Policy__r.Risk_Address__StateCode__s;
+        String postalCode = homeQr.Policy__r.Risk_Address__PostalCode__s;
+        String country = homeQr.Policy__r.Risk_Address__CountryCode__s;
+        if (
+            accountId == null ||
+            String.isBlank(street) ||
+            String.isBlank(city) ||
+            String.isBlank(state) ||
+            String.isBlank(postalCode)
+        ) {
+            System.debug(
+                '[RatingMaster] Flood bundle skipped — Home policy ' +
+                    homeQr.Policy__c +
+                    ' missing account or Risk Address'
+            );
+            return null;
+        }
+
+        // 1. Find or create the Flood policy
+        Id floodPolicyId = findOrCreateFloodPolicy(
+            accountId,
+            street,
+            city,
+            state,
+            postalCode,
+            country,
+            homeQr.Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+            homeQr.Policy__r.VRNA__Department__c,
+            homeQr.Policy__r.VRNA__Effective_Date__c,
+            homeQr.Policy__r.VRNA__Primary_Producer__c,
+            homeQr.Policy__r.VRNA__Account_Manager__c
+        );
+        if (floodPolicyId == null) {
+            return null;
+        }
+
+        // 2. Build the Flood submission payload (Home payload with carriers swapped)
+        FloodPayloadResult floodResult = buildFloodPayloadFromHome(
+            homeSubmissionPayload,
+            homeQr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
+        );
+        if (floodResult == null || String.isBlank(floodResult.payload)) {
+            System.debug('[RatingMaster] Flood bundle skipped — failed to build Flood payload');
+            return null;
+        }
+
+        // 3. Find or create the Flood Quote Request
+        Quote_Request__c floodQr = findOrCreateFloodQuoteRequest(
+            floodPolicyId,
+            homeQr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
+        );
+        // In-memory payload — persisted later via @future so we stay DML-then-callout safe.
+        floodQr.JSON_Payload__c = floodResult.payload;
+        floodQr.Line_of_Business_Type__c = 'FLOOD';
+        floodQr.Carrier_Codes__c = floodResult.carrierCodes;
+        if (homeQr.Quick_Quote__c != null) {
+            floodQr.Quick_Quote__c = homeQr.Quick_Quote__c;
+        }
+
+        RI_RatingMasterDTO.FloodBundle bundle = new RI_RatingMasterDTO.FloodBundle();
+        bundle.floodPolicyId = floodPolicyId;
+        bundle.floodQuoteRequestId = floodQr.Id;
+        bundle.floodQr = floodQr;
+        bundle.floodPayload = floodResult.payload;
+        bundle.carrierCodes = floodResult.carrierCodes;
+        bundle.quickQuote = homeQr.Quick_Quote__c;
+        return bundle;
+    }
+
+    /**
+     * Confirm-time preparation: for each Homeowners policy in the input, find-or-create the
+     * paired Flood `VRNA__Policy__c` (full-address match, record type NOT LIKE 'Written',
+     * most recently modified wins — else insert using the user's confirmed address + the
+     * Home's account/state/department/effective date) and the paired Flood `Quote_Request__c`.
+     *
+     * `addressByPolicyId` comes straight from the multi-confirmation modal — shape:
+     *   { homePolicyId → { street, city, state, postalCode, country, type, ... } }
+     *
+     * Returns the pairings as a list of `PreparedFloodBundle` so the LWC can keep the
+     * mapping and hand the `floodQuoteRequestId` to `submitQuote` later, bypassing the
+     * submit-time `ensureFloodBundleForHome` find-or-create on the hot path.
+     *
+     * Non-Homeowners policies, incomplete confirmed addresses, and policies that fail to
+     * resolve an account are silently skipped (logged to debug).
+     */
+    public static List<RI_RatingMasterDTO.PreparedFloodBundle> prepareFloodBundlesForPolicies(
+        Map<String, Map<String, String>> addressByPolicyId
+    ) {
+        List<RI_RatingMasterDTO.PreparedFloodBundle> results = new List<RI_RatingMasterDTO.PreparedFloodBundle>();
+        if (addressByPolicyId == null || addressByPolicyId.isEmpty()) {
+            return results;
+        }
+
+        List<Id> policyIds = new List<Id>();
+        for (String pid : addressByPolicyId.keySet()) {
+            if (String.isNotBlank(pid)) {
+                policyIds.add(pid);
+            }
+        }
+        if (policyIds.isEmpty()) {
+            return results;
+        }
+
+        Map<Id, VRNA__Policy__c> homeById = new Map<Id, VRNA__Policy__c>(
+            RI_RatingMasterSelector.queryPoliciesForFloodBundle(policyIds)
+        );
+
+        // Preserve the input policy order so the result list is stable for the LWC.
+        for (String pidString : addressByPolicyId.keySet()) {
+            Id homePolicyId = (Id) pidString;
+            VRNA__Policy__c home = homeById.get(homePolicyId);
+            if (home == null) {
+                continue;
+            }
+            if (!'Homeowners'.equalsIgnoreCase(home.VRNA__Policy_Type__c)) {
+                continue;
+            }
+            Map<String, String> confirmedAddress = addressByPolicyId.get(pidString);
+            if (confirmedAddress == null) {
+                continue;
+            }
+            String street = confirmedAddress.get('street');
+            String city = confirmedAddress.get('city');
+            String state = confirmedAddress.get('state');
+            String postalCode = confirmedAddress.get('postalCode');
+            if (
+                home.VRNA__Account__c == null ||
+                String.isBlank(street) ||
+                String.isBlank(city) ||
+                String.isBlank(state) ||
+                String.isBlank(postalCode)
+            ) {
+                System.debug(
+                    '[RatingMaster] Skipping Flood prep for Home ' +
+                        homePolicyId +
+                        ' — account or confirmed address incomplete'
+                );
+                continue;
+            }
+
+            String issuingState = String.isNotBlank(home.VRNA__Policy_Issuing_State_picklist__c)
+                ? home.VRNA__Policy_Issuing_State_picklist__c
+                : state;
+
+            Id floodPolicyId = findOrCreateFloodPolicy(
+                home.VRNA__Account__c,
+                street,
+                city,
+                state,
+                postalCode,
+                confirmedAddress.get('country'),
+                issuingState,
+                home.VRNA__Department__c,
+                home.VRNA__Effective_Date__c,
+                home.VRNA__Primary_Producer__c,
+                home.VRNA__Account_Manager__c
+            );
+            if (floodPolicyId == null) {
+                continue;
+            }
+
+            Quote_Request__c floodQr = findOrCreateFloodQuoteRequest(floodPolicyId, issuingState);
+
+            RI_RatingMasterDTO.PreparedFloodBundle bundle = new RI_RatingMasterDTO.PreparedFloodBundle();
+            bundle.pairedHomePolicyId = homePolicyId;
+            bundle.floodPolicyId = floodPolicyId;
+            bundle.floodQuoteRequestId = floodQr.Id;
+            results.add(bundle);
+        }
+        System.debug('[RatingMaster] Prepared ' + results.size() + ' Flood bundles at confirm time');
+        return results;
+    }
+
+    /**
+     * Submit-time fast path. When the caller already has a pre-computed Flood QR ID (from
+     * `prepareFloodBundlesForPolicies`), this loads the Flood QR, builds the Flood payload
+     * from the Home submission payload (carriers swapped to all Phoenix Flood carriers),
+     * and returns a ready-to-submit bundle — no DML, no find-or-create.
+     */
+    public static RI_RatingMasterDTO.FloodBundle buildFloodSubmissionForQR(
+        Id floodQuoteRequestId,
+        String homeSubmissionPayload,
+        String fallbackState,
+        Boolean homeQuickQuote
+    ) {
+        if (String.isBlank(floodQuoteRequestId) || String.isBlank(homeSubmissionPayload)) {
+            return null;
+        }
+        Quote_Request__c floodQr = RI_RatingMasterSelector.queryQuoteRequest(floodQuoteRequestId);
+        if (floodQr == null) {
+            System.debug('[RatingMaster] buildFloodSubmissionForQR — Flood QR ' + floodQuoteRequestId + ' not found');
+            return null;
+        }
+
+        String state = String.isNotBlank(floodQr.Quoting_State__c) ? floodQr.Quoting_State__c : fallbackState;
+        FloodPayloadResult floodResult = buildFloodPayloadFromHome(homeSubmissionPayload, state);
+        if (floodResult == null || String.isBlank(floodResult.payload)) {
+            return null;
+        }
+
+        floodQr.JSON_Payload__c = floodResult.payload;
+        floodQr.Line_of_Business_Type__c = 'FLOOD';
+        floodQr.Carrier_Codes__c = floodResult.carrierCodes;
+        if (homeQuickQuote != null) {
+            floodQr.Quick_Quote__c = homeQuickQuote;
+        }
+
+        RI_RatingMasterDTO.FloodBundle bundle = new RI_RatingMasterDTO.FloodBundle();
+        bundle.floodPolicyId = floodQr.Policy__c;
+        bundle.floodQuoteRequestId = floodQr.Id;
+        bundle.floodQr = floodQr;
+        bundle.floodPayload = floodResult.payload;
+        bundle.carrierCodes = floodResult.carrierCodes;
+        bundle.quickQuote = homeQuickQuote;
+        return bundle;
+    }
+
+    /**
+     * Returns card data for the Quotes view's Flood section — one entry per Flood Quote_Request__c
+     * paired with any of the supplied Home policy IDs (same account).
+     */
+    public static List<RI_RatingMasterDTO.FloodCardWrapper> getFloodCardsForPolicies(List<Id> homePolicyIds) {
+        List<RI_RatingMasterDTO.FloodCardWrapper> cards = new List<RI_RatingMasterDTO.FloodCardWrapper>();
+        List<Quote_Request__c> floodQrs = RI_RatingMasterSelector.queryFloodQuoteRequestsPairedWithHomes(homePolicyIds);
+        if (floodQrs.isEmpty()) {
+            return cards;
+        }
+
+        // Map each Home policy ID to its account for pairing by address match.
+        Map<Id, VRNA__Policy__c> homeById = new Map<Id, VRNA__Policy__c>(
+            RI_RatingMasterSelector.queryPoliciesForFloodBundle(homePolicyIds)
+        );
+
+        Set<Id> usedFloodIds = new Set<Id>();
+        for (Id homePolicyId : homePolicyIds) {
+            VRNA__Policy__c home = homeById.get(homePolicyId);
+            if (home == null) {
+                continue;
+            }
+            for (Quote_Request__c floodQr : floodQrs) {
+                if (usedFloodIds.contains(floodQr.Id) || floodQr.Policy__r == null) {
+                    continue;
+                }
+                if (floodQr.Policy__r.VRNA__Account__c != home.VRNA__Account__c) {
+                    continue;
+                }
+                if (!addressesMatch(home, floodQr.Policy__r)) {
+                    continue;
+                }
+                RI_RatingMasterDTO.FloodCardWrapper card = new RI_RatingMasterDTO.FloodCardWrapper();
+                card.floodPolicyId = floodQr.Policy__c;
+                card.floodQuoteRequestId = floodQr.Id;
+                card.pairedHomePolicyId = homePolicyId;
+                card.label = 'Flood — ' + (String.isNotBlank(home.Name) ? home.Name : 'Homeowners');
+                card.hasTransaction = String.isNotBlank(floodQr.Transaction_Id__c);
+                cards.add(card);
+                usedFloodIds.add(floodQr.Id);
+                break;
+            }
+        }
+        return cards;
+    }
+
+    // ── Flood Bundle Helpers ──
+
+    private static Id findOrCreateFloodPolicy(
+        Id accountId,
+        String street,
+        String city,
+        String state,
+        String postalCode,
+        String country,
+        String issuingState,
+        String department,
+        Date effectiveDate,
+        Id primaryProducerId,
+        Id accountManagerId
+    ) {
+        VRNA__Policy__c existing = RI_RatingMasterSelector.queryFloodPolicyByAccountAndAddress(
+            accountId,
+            street,
+            city,
+            state,
+            postalCode
+        );
+        if (existing != null) {
+            // Sync the reused Flood's effective date to the Home's confirmed date
+            // so the two policies don't drift. Don't touch Producer / Account
+            // Manager — they may have been set deliberately on the existing record.
+            if (effectiveDate != null && existing.VRNA__Effective_Date__c != effectiveDate) {
+                existing.VRNA__Effective_Date__c = effectiveDate;
+                update existing;
+                System.debug(
+                    '[RatingMaster] Synced effective date on existing Flood policy ' +
+                        existing.Id +
+                        ' to ' +
+                        effectiveDate
+                );
+            } else {
+                System.debug(
+                    '[RatingMaster] Reusing existing Flood policy ' + existing.Id + ' for account ' + accountId
+                );
+            }
+            return existing.Id;
+        }
+
+        VRNA__Policy__c flood = new VRNA__Policy__c();
+        flood.VRNA__Account__c = accountId;
+        flood.VRNA__Policy_Type__c = 'Flood';
+        flood.VRNA__Department__c = String.isNotBlank(department) ? department : 'Personal';
+        flood.VRNA__Policy_Issuing_State_picklist__c = String.isNotBlank(issuingState) ? issuingState : state;
+        flood.VRNA__Effective_Date__c = effectiveDate;
+        flood.VRNA__Status__c = 'Pre-Qualification';
+        flood.Creation_Source__c = 'QuickCreate';
+        flood.RecordTypeId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', 'Prospective_PL');
+        flood.Risk_Address__Street__s = street;
+        flood.Risk_Address__City__s = city;
+        flood.Risk_Address__StateCode__s = state;
+        flood.Risk_Address__PostalCode__s = postalCode;
+        if (String.isNotBlank(country)) {
+            flood.Risk_Address__CountryCode__s = country;
+        }
+        if (primaryProducerId != null) {
+            flood.VRNA__Primary_Producer__c = primaryProducerId;
+        }
+        if (accountManagerId != null) {
+            flood.VRNA__Account_Manager__c = accountManagerId;
+        }
+        insert flood;
+        System.debug(
+            '[RatingMaster] Created new Flood policy ' +
+                flood.Id +
+                ' for account ' +
+                accountId +
+                ' @ ' +
+                street +
+                ', ' +
+                city +
+                ', ' +
+                state +
+                ' ' +
+                postalCode
+        );
+        return flood.Id;
+    }
+
+    private static Quote_Request__c findOrCreateFloodQuoteRequest(Id floodPolicyId, String state) {
+        Quote_Request__c existing = RI_RatingMasterSelector.queryLatestQuoteRequestForPolicy(floodPolicyId);
+        if (existing != null) {
+            System.debug(
+                '[RatingMaster] Reusing existing Flood Quote_Request ' + existing.Id + ' for policy ' + floodPolicyId
+            );
+            return existing;
+        }
+        Quote_Request__c floodQr = new Quote_Request__c(
+            Policy__c = floodPolicyId,
+            Line_of_Business_Type__c = 'FLOOD',
+            Quoting_State__c = state,
+            Status__c = 'Beginning Quoting',
+            Source__c = 'QuickCreate',
+            Quick_Quote__c = false
+        );
+        insert floodQr;
+        System.debug('[RatingMaster] Created new Flood Quote_Request ' + floodQr.Id + ' for policy ' + floodPolicyId);
+        return floodQr;
+    }
+
+    /**
+     * Clones the Home submission payload and produces a Flood submission payload:
+     *  - `carriers` array is replaced with every Flood carrier Phoenix returns for the state
+     *  - `policyData.statusOfTransaction.lineOfBusiness` is switched from 'HOME' to 'FLOOD'
+     * Returns both the serialized payload and the comma-joined carrier code list so the
+     * caller can stamp Carrier_Codes__c on the Flood Quote_Request__c.
+     */
+    private static FloodPayloadResult buildFloodPayloadFromHome(String homeSubmissionPayload, String state) {
+        Map<String, Object> payload;
+        try {
+            payload = (Map<String, Object>) JSON.deserializeUntyped(homeSubmissionPayload);
+        } catch (Exception e) {
+            System.debug(
+                LoggingLevel.WARN,
+                '[RatingMaster] Could not parse Home submission payload for Flood clone: ' + e.getMessage()
+            );
+            return null;
+        }
+
+        // Prism's Flood endpoint rejects the submission when lineOfBusiness is left as
+        // 'HOME' (the URL path is /quote/flood). Swap it in the cloned payload.
+        Object policyDataObj = payload.get('policyData');
+        if (policyDataObj instanceof Map<String, Object>) {
+            Map<String, Object> policyData = (Map<String, Object>) policyDataObj;
+            Object sotObj = policyData.get('statusOfTransaction');
+            if (sotObj instanceof Map<String, Object>) {
+                ((Map<String, Object>) sotObj).put('lineOfBusiness', 'FLOOD');
+            }
+        }
+
+        List<RI_RatingMasterDTO.PhoenixCarrier> floodCarriers = RI_RatingMasterPhoenixService.getCarriers('FLOOD', state);
+        List<Map<String, String>> carrierEntries = new List<Map<String, String>>();
+        List<String> carrierCodes = new List<String>();
+        for (RI_RatingMasterDTO.PhoenixCarrier carrier : floodCarriers) {
+            if (String.isNotBlank(carrier.carrierCode)) {
+                carrierEntries.add(new Map<String, String>{ 'code' => carrier.carrierCode });
+                carrierCodes.add(carrier.carrierCode);
+            }
+        }
+        payload.put('carriers', carrierEntries);
+        System.debug(
+            '[RatingMaster] Flood payload: ' +
+                carrierEntries.size() +
+                ' carriers from Phoenix for state ' +
+                state +
+                ' (no Carrier_Attribute__c filter)'
+        );
+
+        FloodPayloadResult result = new FloodPayloadResult();
+        result.payload = JSON.serialize(payload);
+        result.carrierCodes = String.join(carrierCodes, ',');
+        return result;
+    }
+
+    private class FloodPayloadResult {
+        String payload;
+        String carrierCodes;
+    }
+
+    private static Boolean addressesMatch(VRNA__Policy__c home, VRNA__Policy__c flood) {
+        return stringEquals(home.Risk_Address__Street__s, flood.Risk_Address__Street__s) &&
+            stringEquals(home.Risk_Address__City__s, flood.Risk_Address__City__s) &&
+            stringEquals(home.Risk_Address__StateCode__s, flood.Risk_Address__StateCode__s) &&
+            stringEquals(home.Risk_Address__PostalCode__s, flood.Risk_Address__PostalCode__s);
+    }
+
+    private static Boolean stringEquals(String a, String b) {
+        return a == null ? b == null : a.equals(b);
+    }
+
+    /**
      * Bulk updates VRNA__Effective_Date__c across multiple policies.
      * Input: policyId → ISO date string (yyyy-MM-dd).
      */

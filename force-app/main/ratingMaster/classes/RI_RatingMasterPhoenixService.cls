@@ -6,11 +6,17 @@
 public with sharing class RI_RatingMasterPhoenixService {
     private static final String CARRIERS_ENDPOINT = '/phoenix/api/v2/line-of-business/{0}/carriers';
     private static final String STATE_PARAM = '?stateOrProvinceCode=';
-    private static final Set<String> SUPPORTED_INTEGRATION_TYPES = new Set<String>{ 'EZLYNX' };
+    // Flood carriers are DIRECT-integrated, not EZLYNX, so DIRECT is opened up for FLOOD only.
+    // Every other LOB keeps EZLYNX-only filtering.
+    private static final String FLOOD_LOB = 'FLOOD';
+    private static final Set<String> BASE_INTEGRATION_TYPES = new Set<String>{ 'EZLYNX' };
+    private static final Set<String> FLOOD_INTEGRATION_TYPES = new Set<String>{ 'EZLYNX', 'DIRECT' };
 
     /**
      * Fetches available carriers from Phoenix API for a given LOB and state.
-     * Filters results to only EZLYNX and DIRECT integration types.
+     * Filters results to the integration types supported for that LOB:
+     *   - FLOOD: EZLYNX + DIRECT (Flood carriers ship as DIRECT)
+     *   - everything else: EZLYNX only
      *
      * @param lobCode Phoenix LOB code (HOME, AUTO, FLOOD, etc.)
      * @param stateCode US state ISO code (GA, FL, TX, etc.)
@@ -29,8 +35,17 @@ public with sharing class RI_RatingMasterPhoenixService {
         );
         System.debug('[Phoenix] Deserialized ' + allCarriers.size() + ' total carriers from response');
 
-        List<RI_RatingMasterDTO.PhoenixCarrier> filtered = filterBySupportedIntegrationType(allCarriers);
-        System.debug('[Phoenix] After EZLYNX/DIRECT filter: ' + filtered.size() + ' carriers');
+        Set<String> allowedTypes = getAllowedIntegrationTypes(lobCode);
+        List<RI_RatingMasterDTO.PhoenixCarrier> filtered = filterBySupportedIntegrationType(allCarriers, allowedTypes);
+        System.debug(
+            '[Phoenix] After integration filter (' +
+                String.join(new List<String>(allowedTypes), '/') +
+                ') for LOB ' +
+                lobCode +
+                ': ' +
+                filtered.size() +
+                ' carriers'
+        );
 
         return filtered;
     }
@@ -84,24 +99,32 @@ public with sharing class RI_RatingMasterPhoenixService {
         return RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 
+    private static Set<String> getAllowedIntegrationTypes(String lobCode) {
+        return FLOOD_LOB.equalsIgnoreCase(lobCode) ? FLOOD_INTEGRATION_TYPES : BASE_INTEGRATION_TYPES;
+    }
+
     private static List<RI_RatingMasterDTO.PhoenixCarrier> filterBySupportedIntegrationType(
-        List<RI_RatingMasterDTO.PhoenixCarrier> carriers
+        List<RI_RatingMasterDTO.PhoenixCarrier> carriers,
+        Set<String> allowedTypes
     ) {
         List<RI_RatingMasterDTO.PhoenixCarrier> filtered = new List<RI_RatingMasterDTO.PhoenixCarrier>();
         for (RI_RatingMasterDTO.PhoenixCarrier carrier : carriers) {
-            if (hasSupportedIntegrationType(carrier)) {
+            if (hasSupportedIntegrationType(carrier, allowedTypes)) {
                 filtered.add(carrier);
             }
         }
         return filtered;
     }
 
-    private static Boolean hasSupportedIntegrationType(RI_RatingMasterDTO.PhoenixCarrier carrier) {
+    private static Boolean hasSupportedIntegrationType(
+        RI_RatingMasterDTO.PhoenixCarrier carrier,
+        Set<String> allowedTypes
+    ) {
         if (carrier.jurisdictions == null) {
             return false;
         }
         for (RI_RatingMasterDTO.PhoenixJurisdiction jurisdiction : carrier.jurisdictions) {
-            if (SUPPORTED_INTEGRATION_TYPES.contains(jurisdiction.integrationType)) {
+            if (allowedTypes.contains(jurisdiction.integrationType)) {
                 return true;
             }
         }

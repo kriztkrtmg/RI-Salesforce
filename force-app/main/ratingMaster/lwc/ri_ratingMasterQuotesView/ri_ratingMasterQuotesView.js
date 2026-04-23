@@ -17,21 +17,43 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         this._initPolicyCards();
     }
 
+    // Array of { floodQuoteRequestId, floodPolicyId, pairedHomePolicyId, label, hasTransaction }
+    // Flood is auto-bundled on Home submit; these cards poll Prism directly (no resubmit).
+    @api
+    get floodCards() {
+        return this._floodCards;
+    }
+    set floodCards(value) {
+        this._floodCards = value || [];
+        this._initFloodCards();
+    }
+
     @api submitOnLoad = false;
 
     _policies = [];
+    _floodCards = [];
     @track policyCards = [];
+    @track floodPolicyCards = [];
     @track isAddQuoteModalOpen = false;
     @track addQuotePolicyId;
     @track addQuotePolicyLabel = '';
 
-    _retryTimers = {}; // per-policy timers
-    _retryCounts = {}; // per-policy retry counts
+    _retryTimers = {}; // per-card (policyId or floodQrId) timers
+    _retryCounts = {}; // per-card retry counts
     _initialized = false;
+    // Track which cards have already had their carriers loaded / Prism submit
+    // kicked off. The parent re-renders whenever floodCards reloads, and that
+    // re-emits `policies` as a fresh array reference — without these guards we
+    // would re-submit to Prism and wipe results on every parent re-render.
+    _carriersLoadedFor = new Set();
+    _submitDispatchedFor = new Set();
+    _floodPollStartedFor = new Set();
+    _floodCarriersLoadedFor = new Set();
 
     connectedCallback() {
         this._initialized = true;
         this._initPolicyCards();
+        this._initFloodCards();
     }
 
     disconnectedCallback() {
@@ -42,30 +64,223 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         if (!this._initialized || this._policies.length === 0) {
             return;
         }
-        this.policyCards = this._policies.map((p) => ({
-            policyId: p.id,
-            policyLabel: p.label,
-            quoteRequestId: p.quoteRequestId || null,
-            proposedCarriers: [],
-            prismResults: [],
-            combinedQuotes: [],
-            isFetchingQuotes: false,
-            fetchingStatusText: '',
-            submitError: null,
-            isLoading: true
-        }));
-
-        // Load data for each policy
-        this._policies.forEach((p) => {
-            this._loadProposedCarriers(p.id);
+        // Merge into existing cards by policyId so in-flight state (prismResults,
+        // isFetchingQuotes, submitError) survives parent re-renders.
+        const existingByPolicyId = {};
+        for (const c of this.policyCards) {
+            existingByPolicyId[c.policyId] = c;
+        }
+        this.policyCards = this._policies.map((p) => {
+            const existing = existingByPolicyId[p.id];
+            if (existing) {
+                return {
+                    ...existing,
+                    policyLabel: p.label,
+                    quoteRequestId: p.quoteRequestId || existing.quoteRequestId || null,
+                    pairedFloodQuoteRequestId:
+                        p.pairedFloodQuoteRequestId || existing.pairedFloodQuoteRequestId || null
+                };
+            }
+            return {
+                policyId: p.id,
+                policyLabel: p.label,
+                quoteRequestId: p.quoteRequestId || null,
+                pairedFloodQuoteRequestId: p.pairedFloodQuoteRequestId || null,
+                proposedCarriers: [],
+                prismResults: [],
+                combinedQuotes: [],
+                isFetchingQuotes: false,
+                fetchingStatusText: '',
+                submitError: null,
+                isLoading: true
+            };
         });
 
-        // Submit to Prism in parallel for every policy that has a quoteRequestId
+        // Load proposed carriers once per policy.
+        this._policies.forEach((p) => {
+            if (!this._carriersLoadedFor.has(p.id)) {
+                this._carriersLoadedFor.add(p.id);
+                this._loadProposedCarriers(p.id);
+            }
+        });
+
+        // Submit to Prism exactly once per policy per session.
         if (this.submitOnLoad) {
             this.policyCards
-                .filter((c) => !!c.quoteRequestId)
-                .forEach((c) => this._submitAndPoll(c.policyId));
+                .filter((c) => !!c.quoteRequestId && !this._submitDispatchedFor.has(c.policyId))
+                .forEach((c) => {
+                    this._submitDispatchedFor.add(c.policyId);
+                    this._submitAndPoll(c.policyId);
+                });
         }
+    }
+
+    // ── Flood Card Lifecycle ──
+
+    _initFloodCards() {
+        if (!this._initialized) {
+            return;
+        }
+        // Merge into existing cards by floodQuoteRequestId so in-flight polling
+        // state survives parent re-renders (parent reloads floodCards after the
+        // Home submit, which re-emits a fresh array reference here).
+        const existingByQrId = {};
+        for (const c of this.floodPolicyCards) {
+            existingByQrId[c.floodQuoteRequestId] = c;
+        }
+        this.floodPolicyCards = this._floodCards.map((c) => {
+            const existing = existingByQrId[c.floodQuoteRequestId];
+            const hasTransaction = !!c.hasTransaction || (existing && existing.hasTransaction);
+            if (existing) {
+                return {
+                    ...existing,
+                    label: c.label || existing.label,
+                    hasTransaction
+                };
+            }
+            return {
+                floodQuoteRequestId: c.floodQuoteRequestId,
+                floodPolicyId: c.floodPolicyId,
+                pairedHomePolicyId: c.pairedHomePolicyId,
+                label: c.label || 'Flood',
+                hasTransaction,
+                prismResults: [],
+                proposedCarriers: [],
+                // Polling only starts when Home is actively submitted (via
+                // _ensureFloodPolling). On revisits we hydrate from cache instead.
+                isFetchingQuotes: false,
+                fetchingStatusText: '',
+                submitError: null
+            };
+        });
+
+        // On Quotes revisit (no fresh submit), only manual Proposed_Carrier__c records
+        // are surfaced — same as Home. Live Prism results only render when Home is
+        // actively submitted, via _ensureFloodPolling.
+        this.floodPolicyCards.forEach((card) => {
+            if (card.floodPolicyId && !this._floodCarriersLoadedFor.has(card.floodPolicyId)) {
+                this._floodCarriersLoadedFor.add(card.floodPolicyId);
+                this._loadFloodProposedCarriers(card.floodQuoteRequestId, card.floodPolicyId);
+            }
+        });
+    }
+
+    async _loadFloodProposedCarriers(floodQrId, floodPolicyId) {
+        if (!floodPolicyId) return;
+        try {
+            const records = await getProposedCarriersForPolicy({ policyId: floodPolicyId });
+            const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
+            if (idx === -1) return;
+            this._updateFloodCard(idx, { proposedCarriers: records || [] });
+        } catch (e) {
+            console.error('[QuotesView] Failed to load Flood proposed carriers for', floodPolicyId, e);
+        }
+    }
+
+    async _pollFloodResults(floodQrId) {
+        const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
+        if (idx === -1) return;
+
+        try {
+            const statuses = await checkQuoteStatus({ quoteRequestId: floodQrId });
+            const retryCount = this._retryCounts[floodQrId] || 0;
+            const canRetry = retryCount < RETRY_TIMES.length;
+
+            // Empty response = Transaction_Id__c @future hasn't committed yet OR Prism
+            // returned nothing. Retry within the bounded window, then give up.
+            if (!statuses || statuses.length === 0) {
+                if (canRetry) {
+                    this._scheduleFloodRetry(floodQrId);
+                } else {
+                    await this._fetchAndDisplayFloodResults(floodQrId);
+                }
+                return;
+            }
+
+            const hasPending = statuses.some((s) => s.quoteResultStatus === 'PENDING');
+            if (!hasPending) {
+                await this._fetchAndDisplayFloodResults(floodQrId);
+            } else if (canRetry) {
+                this._scheduleFloodRetry(floodQrId);
+            } else {
+                await this._fetchAndDisplayFloodResults(floodQrId);
+            }
+        } catch (e) {
+            this._updateFloodCard(idx, {
+                submitError: e.body?.message || e.message,
+                isFetchingQuotes: false
+            });
+        }
+    }
+
+    _scheduleFloodRetry(floodQrId) {
+        const count = this._retryCounts[floodQrId] || 0;
+        const delay = RETRY_TIMES[count] || 30000;
+        this._retryCounts[floodQrId] = count + 1;
+        this._retryTimers[floodQrId] = setTimeout(() => this._pollFloodResults(floodQrId), delay);
+    }
+
+    async _fetchAndDisplayFloodResults(floodQrId) {
+        const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
+        if (idx === -1) return;
+
+        try {
+            const results = await getQuoteResults({
+                quoteRequestId: floodQrId,
+                makeCallout: true
+            });
+            this._updateFloodCard(idx, {
+                prismResults: (results || []).map((r) => ({ ...r })),
+                isFetchingQuotes: false
+            });
+        } catch (e) {
+            this._updateFloodCard(idx, {
+                submitError: e.body?.message || e.message,
+                isFetchingQuotes: false
+            });
+        }
+    }
+
+    _updateFloodCard(idx, updates) {
+        this.floodPolicyCards = this.floodPolicyCards.map((c, i) =>
+            i === idx ? { ...c, ...updates } : c
+        );
+    }
+
+    // Kick off Flood polling using only the Flood QR ID. If the flood card isn't
+    // in state yet (parent's floodCards hasn't refreshed), synthesize a minimal
+    // placeholder so polling results have somewhere to render.
+    _ensureFloodPolling(floodQrId, pairedHomePolicyId, homeLabel) {
+        if (!floodQrId || this._floodPollStartedFor.has(floodQrId)) return;
+
+        const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
+        if (idx === -1) {
+            this.floodPolicyCards = [
+                ...this.floodPolicyCards,
+                {
+                    floodQuoteRequestId: floodQrId,
+                    floodPolicyId: null,
+                    pairedHomePolicyId,
+                    label: 'Flood — ' + (homeLabel || 'Homeowners'),
+                    hasTransaction: true,
+                    prismResults: [],
+                    proposedCarriers: [],
+                    isFetchingQuotes: true,
+                    fetchingStatusText: 'Waiting for Flood carrier responses...',
+                    submitError: null
+                }
+            ];
+        } else {
+            this._updateFloodCard(idx, {
+                hasTransaction: true,
+                isFetchingQuotes: true,
+                fetchingStatusText: 'Waiting for Flood carrier responses...'
+            });
+        }
+
+        this._floodPollStartedFor.add(floodQrId);
+        this._retryCounts[floodQrId] = 0;
+        this._retryTimers[floodQrId] = setTimeout(() => this._pollFloodResults(floodQrId), 3000);
     }
 
     // ── Proposed Carrier Loading ──
@@ -100,7 +315,12 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         });
 
         try {
-            const transactionId = await submitQuote({ quoteRequestId: qrId });
+            const card = this.policyCards[idx];
+            const floodQrId = card.pairedFloodQuoteRequestId || null;
+            const transactionId = await submitQuote({
+                quoteRequestId: qrId,
+                floodQuoteRequestId: floodQrId
+            });
             if (!transactionId) {
                 this._updateCard(idx, {
                     submitError: 'Quote submission failed — no transaction ID returned.',
@@ -110,7 +330,22 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             }
             this._updateCard(idx, { fetchingStatusText: 'Fetching the carrier details...' });
             this._retryCounts[policyId] = 0;
+            // Home's submit kicks off the Flood submission server-side (fast path when
+            // floodQrId was supplied, fallback otherwise). Notify the parent so it can
+            // refresh the Flood section now that Transaction_Id__c will soon be populated.
+            this.dispatchEvent(new CustomEvent('homesubmitted', { detail: { policyId } }));
             this._pollForResults(policyId);
+            // Start Flood polling right now — don't wait for the parent's flood-cards
+            // refresh. The @future that stamps Transaction_Id__c on the Flood QR hasn't
+            // committed yet, but checkQuoteStatus gracefully returns [] in that window
+            // and our retry loop picks it up once the field lands.
+            if (card.pairedFloodQuoteRequestId) {
+                this._ensureFloodPolling(
+                    card.pairedFloodQuoteRequestId,
+                    card.policyId,
+                    card.policyLabel
+                );
+            }
         } catch (e) {
             this._updateCard(idx, {
                 submitError: e.body?.message || e.message,
@@ -240,9 +475,18 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
     // ── Computed Getters ──
 
     get displayPolicyCards() {
+        // Index the already-decorated Flood cards by paired Home policy ID so each
+        // Home card can render its own nested Flood section.
+        const floodByHomeId = {};
+        for (const f of this.displayFloodCards) {
+            if (f.pairedHomePolicyId) {
+                floodByHomeId[f.pairedHomePolicyId] = f;
+            }
+        }
         return this.policyCards.map((card) => {
             const quotes = card.combinedQuotes || [];
             const hasQuotes = quotes.length > 0;
+            const floodSection = floodByHomeId[card.policyId] || null;
             return {
                 ...card,
                 hasQuotes,
@@ -251,6 +495,8 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 showHeaderButtons: !card.isFetchingQuotes && hasQuotes,
                 showCountBadge: !card.isFetchingQuotes && hasQuotes,
                 showAddButton: !card.isFetchingQuotes,
+                floodSection,
+                hasFloodSection: !!floodSection,
                 quoteCountLabel: (() => {
                     const successCount = quotes.filter(
                         (q) => q.status === 'Quoted' || q.status === 'Manual'
@@ -285,7 +531,75 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         for (const card of this.policyCards) {
             count += (card.combinedQuotes || []).filter((q) => q.selected).length;
         }
+        for (const fc of this.floodPolicyCards) {
+            count += (fc.proposedCarriers || []).filter(
+                (pc) => pc._selected === undefined ? true : pc._selected
+            ).length;
+        }
         return count;
+    }
+
+    get displayFloodCards() {
+        return this.floodPolicyCards.map((card) => {
+            const prismRows = (card.prismResults || []).map((r) => ({
+                id: 'flood-prism-' + (r.carrierCode || r.transactionId),
+                carrierName: r.carrierName || '',
+                carrierCode: r.carrierCode,
+                carrierLogoUrl: r.carrierLogoUrl || null,
+                status: r.quoteResultStatus || 'Unknown',
+                premium: r.amountPremiumTotal,
+                policyTerm: r.policyTerm || '',
+                addedDate: this._formatTodayDate(),
+                selected: r._selected !== undefined ? r._selected : r.quoteResultStatus === 'Quoted',
+                bridgeURL: r.bridgeURL || null,
+                statusText: r.statusText || null,
+                source: 'prism'
+            }));
+            const manualRows = (card.proposedCarriers || []).map((pc) => ({
+                id: pc.Id,
+                carrierName: pc.Carrier_Name__r?.Name || pc.Name || '',
+                carrierCode: null,
+                carrierLogoUrl: pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
+                status: 'Manual',
+                premium: pc.Premium__c,
+                policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
+                addedDate: this._formatDate(pc.CreatedDate),
+                selected: pc._selected !== undefined ? pc._selected : true,
+                bridgeURL: null,
+                statusText: null,
+                source: 'manual'
+            }));
+            const combined = [...prismRows, ...manualRows];
+            const display = combined.map((q) => ({
+                ...q,
+                statusBadgeClass: this._getStatusBadgeClass(q.status),
+                premiumDisplay: q.premium ? '$' + this._formatNumber(q.premium) : null,
+                termDisplay: q.policyTerm ? '/ ' + q.policyTerm : '',
+                isFailedOrNoQuote:
+                    q.status === 'Failed' ||
+                    q.status === 'Invalid Data' ||
+                    q.status === 'Timed Out' ||
+                    q.status === 'Internal Server Error' ||
+                    q.status === 'Ineligible',
+                hasError: !!q.statusText,
+                showBridge: !!q.bridgeURL && q.status === 'Quoted'
+            }));
+            const hasQuotes = display.length > 0;
+            const successCount = display.filter((q) => q.status === 'Quoted' || q.status === 'Manual').length;
+            return {
+                ...card,
+                displayQuotes: display,
+                hasQuotes,
+                showQuoteRows: !card.isFetchingQuotes && hasQuotes,
+                showEmptyState: !card.isFetchingQuotes && !hasQuotes,
+                showCountBadge: hasQuotes,
+                quoteCountLabel: successCount + ' Quote' + (successCount === 1 ? '' : 's')
+            };
+        });
+    }
+
+    get hasFloodCards() {
+        return this.floodPolicyCards && this.floodPolicyCards.length > 0;
     }
 
     // ── Public Methods ──
@@ -334,9 +648,12 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
 
     handleOpenAddQuote(event) {
         const policyId = event.currentTarget.dataset.policyId;
-        const card = this.policyCards.find((c) => c.policyId === policyId);
+        const homeCard = this.policyCards.find((c) => c.policyId === policyId);
+        const floodCard = !homeCard
+            ? this.floodPolicyCards.find((c) => c.floodPolicyId === policyId)
+            : null;
         this.addQuotePolicyId = policyId;
-        this.addQuotePolicyLabel = card?.policyLabel || '';
+        this.addQuotePolicyLabel = homeCard?.policyLabel || floodCard?.label || '';
         this.isAddQuoteModalOpen = true;
     }
 
@@ -379,6 +696,31 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         this._dispatchSelectionChange();
     }
 
+    handleFloodQuoteCheckbox(event) {
+        const quoteId = event.currentTarget.dataset.id;
+        const floodQrId = event.currentTarget.dataset.floodQrId;
+        const checked = event.target.checked;
+
+        const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
+        if (idx === -1) return;
+
+        // Flood rows come from either prismResults or proposedCarriers. Mirror the
+        // selection onto the corresponding row so displayFloodCards picks it up.
+        const card = this.floodPolicyCards[idx];
+        const updatedManual = (card.proposedCarriers || []).map((pc) =>
+            pc.Id === quoteId ? { ...pc, _selected: checked } : pc
+        );
+        const updatedPrism = (card.prismResults || []).map((r) => {
+            const rowId = 'flood-prism-' + (r.carrierCode || r.transactionId);
+            return rowId === quoteId ? { ...r, _selected: checked } : r;
+        });
+        this._updateFloodCard(idx, {
+            proposedCarriers: updatedManual,
+            prismResults: updatedPrism
+        });
+        this._dispatchSelectionChange();
+    }
+
     // ── Handlers: Add Quote Modal ──
 
     handleQuoteCreated() {
@@ -386,8 +728,15 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         this.isAddQuoteModalOpen = false;
         this.addQuotePolicyId = null;
         this.addQuotePolicyLabel = '';
-        if (policyId) {
+        if (!policyId) return;
+        // Route refresh to Home or Flood depending on which policy the modal was scoped to.
+        if (this.policyCards.some((c) => c.policyId === policyId)) {
             this._loadProposedCarriers(policyId);
+            return;
+        }
+        const floodCard = this.floodPolicyCards.find((c) => c.floodPolicyId === policyId);
+        if (floodCard) {
+            this._loadFloodProposedCarriers(floodCard.floodQuoteRequestId, floodCard.floodPolicyId);
         }
     }
 

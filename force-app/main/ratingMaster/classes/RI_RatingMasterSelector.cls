@@ -78,6 +78,124 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
+     * Active Flood policy on an account whose Risk Address matches the given street/city/state/postal.
+     * Returns the most recently modified one (LIMIT 1) so callers can quickly decide whether a new
+     * Flood policy needs to be inserted to pair with a Home quote.
+     */
+    public static VRNA__Policy__c queryFloodPolicyByAccountAndAddress(
+        Id accountId,
+        String street,
+        String city,
+        String state,
+        String postalCode
+    ) {
+        List<VRNA__Policy__c> matches = [
+            SELECT
+                Id,
+                Name,
+                LastModifiedDate,
+                VRNA__Policy_Type__c,
+                VRNA__Status__c,
+                VRNA__Account__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                VRNA__Department__c,
+                VRNA__Effective_Date__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s
+            FROM VRNA__Policy__c
+            WHERE
+                VRNA__Account__c = :accountId
+                AND VRNA__Policy_Type__c = 'Flood'
+                AND (NOT RecordType.DeveloperName LIKE '%Written%')
+                AND Risk_Address__Street__s = :street
+                AND Risk_Address__City__s = :city
+                AND Risk_Address__StateCode__s = :state
+                AND Risk_Address__PostalCode__s = :postalCode
+            ORDER BY LastModifiedDate DESC
+            LIMIT 1
+        ];
+        return matches.isEmpty() ? null : matches[0];
+    }
+
+    /**
+     * For each Home policy in the input, returns all matching Flood Quote_Request__c records
+     * whose paired Flood Policy shares the same account as a Home in the list.
+     * The Quotes view uses this to render a separate Flood section per Home.
+     */
+    public static List<Quote_Request__c> queryFloodQuoteRequestsPairedWithHomes(List<Id> homePolicyIds) {
+        if (homePolicyIds == null || homePolicyIds.isEmpty()) {
+            return new List<Quote_Request__c>();
+        }
+        Set<Id> accountIds = new Set<Id>();
+        for (VRNA__Policy__c home : [
+            SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :homePolicyIds
+        ]) {
+            if (home.VRNA__Account__c != null) {
+                accountIds.add(home.VRNA__Account__c);
+            }
+        }
+        if (accountIds.isEmpty()) {
+            return new List<Quote_Request__c>();
+        }
+        return [
+            SELECT
+                Id,
+                Name,
+                Policy__c,
+                Policy__r.Name,
+                Policy__r.VRNA__Account__c,
+                Policy__r.VRNA__Policy_Type__c,
+                Policy__r.Risk_Address__Street__s,
+                Policy__r.Risk_Address__City__s,
+                Policy__r.Risk_Address__StateCode__s,
+                Policy__r.Risk_Address__PostalCode__s,
+                Line_of_Business_Type__c,
+                Status__c,
+                Transaction_Id__c,
+                Rating_Response__c,
+                LastModifiedDate
+            FROM Quote_Request__c
+            WHERE
+                Line_of_Business_Type__c = 'FLOOD'
+                AND Policy__r.VRNA__Policy_Type__c = 'Flood'
+                AND Policy__r.VRNA__Account__c IN :accountIds
+            ORDER BY LastModifiedDate DESC
+        ];
+    }
+
+    /**
+     * Hydrates Home policies with the address + effective-date fields needed to either
+     * match or create a paired Flood policy.
+     */
+    public static List<VRNA__Policy__c> queryPoliciesForFloodBundle(List<Id> policyIds) {
+        if (policyIds == null || policyIds.isEmpty()) {
+            return new List<VRNA__Policy__c>();
+        }
+        return [
+            SELECT
+                Id,
+                Name,
+                VRNA__Policy_Type__c,
+                VRNA__Account__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                VRNA__Department__c,
+                VRNA__Effective_Date__c,
+                VRNA__Primary_Producer__c,
+                VRNA__Account_Manager__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds
+        ];
+    }
+
+    /**
      * Fetches multiple policies with Risk Address (custom fields on Policy) and
      * Mailing Address (related Account's shipping address). Used by the multi-policy
      * confirmation accordion before launching ratingMaster.
@@ -292,6 +410,16 @@ public with sharing class RI_RatingMasterSelector {
                 Rating_Response__c,
                 Policy__r.VRNA__Account__c,
                 Policy__r.VRNA__Effective_Date__c,
+                Policy__r.VRNA__Policy_Type__c,
+                Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+                Policy__r.VRNA__Department__c,
+                Policy__r.VRNA__Primary_Producer__c,
+                Policy__r.VRNA__Account_Manager__c,
+                Policy__r.Risk_Address__Street__s,
+                Policy__r.Risk_Address__City__s,
+                Policy__r.Risk_Address__StateCode__s,
+                Policy__r.Risk_Address__PostalCode__s,
+                Policy__r.Risk_Address__CountryCode__s,
                 Policy__r.Primary_Contact__c,
                 Policy__r.Primary_Contact__r.MailingStreet,
                 Policy__r.Primary_Contact__r.MailingCity,

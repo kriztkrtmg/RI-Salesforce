@@ -170,6 +170,24 @@ public with sharing class RI_RatingMasterController {
         }
     }
 
+    /**
+     * Confirm-time Flood bundle prep. Called from the multi-policy confirmation modal after
+     * the user confirms effective dates + addresses. For each Homeowners policy in the input,
+     * finds-or-creates the paired Flood policy + Flood Quote_Request__c using the user's
+     * confirmed address. Returns the pairings so the LWC can hand `floodQuoteRequestId`
+     * straight to `submitQuote` later and skip the find-or-create DML on the hot path.
+     */
+    @AuraEnabled
+    public static List<RI_RatingMasterDTO.PreparedFloodBundle> prepareFloodBundlesForPolicies(
+        Map<String, Map<String, String>> addressByPolicyId
+    ) {
+        try {
+            return RI_RatingMasterService.prepareFloodBundlesForPolicies(addressByPolicyId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     // ── New Methods for Typeahead, Journey, Address ──
 
     /**
@@ -228,9 +246,22 @@ public with sharing class RI_RatingMasterController {
     /**
      * Builds final payload and submits quote to Prism.
      * Returns the transaction ID for polling.
+     *
+     * Side-effect for Homeowners policies: also auto-bundles a Flood submission using the
+     * same Home payload with the carrier list swapped for Phoenix's Flood carriers. The
+     * Flood quote is invisible to the user in the sidebar — it surfaces only in the
+     * separate Flood section of the Quotes view.
+     *
+     * Flood branch selection:
+     *   - `floodQuoteRequestId` supplied: fast path — load the Flood QR, build+submit its
+     *     payload, no find-or-create DML.
+     *   - blank: fallback (resume after page refresh) via `ensureFloodBundleForHome`.
+     *
+     * Failures on the Flood side are logged but never bubble up, so the Home return value
+     * is never blocked.
      */
     @AuraEnabled
-    public static String submitQuote(String quoteRequestId) {
+    public static String submitQuote(String quoteRequestId, String floodQuoteRequestId) {
         try {
             Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
 
@@ -256,16 +287,92 @@ public with sharing class RI_RatingMasterController {
 
             qr.JSON_Payload__c = submissionPayload;
 
-            // Submit to Prism
+            // Flood bundle resolution:
+            //  - Fast path: a pre-computed Flood QR ID was prepared at confirm time.
+            //  - Fallback: find-or-create on the fly (e.g. resume after page refresh).
+            RI_RatingMasterDTO.FloodBundle floodBundle = null;
+            try {
+                if (String.isNotBlank(floodQuoteRequestId)) {
+                    String stateHint = qr.Policy__r != null
+                        ? qr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
+                        : null;
+                    floodBundle = RI_RatingMasterService.buildFloodSubmissionForQR(
+                        floodQuoteRequestId,
+                        submissionPayload,
+                        stateHint,
+                        qr.Quick_Quote__c
+                    );
+                } else {
+                    floodBundle = RI_RatingMasterService.ensureFloodBundleForHome(qr, submissionPayload);
+                }
+            } catch (Exception floodSetupEx) {
+                System.debug(
+                    LoggingLevel.WARN,
+                    '[RatingMaster] Flood bundle setup failed for Home QR ' +
+                        qr.Id +
+                        ': ' +
+                        floodSetupEx.getMessage()
+                );
+            }
+
+            // Submit to Prism for Home
             String transactionId = RI_RMPrismService.submitQuote(qr);
+
+            // Submit to Prism for Flood (same endpoint, LOB='flood'). Wrapped so a Flood
+            // failure never blocks the Home return value.
+            String floodTransactionId = null;
+            if (floodBundle != null && floodBundle.floodQr != null) {
+                try {
+                    floodTransactionId = RI_RMPrismService.submitQuote(floodBundle.floodQr);
+                } catch (Exception floodSubmitEx) {
+                    System.debug(
+                        LoggingLevel.WARN,
+                        '[RatingMaster] Flood Prism submit failed for Flood QR ' +
+                            floodBundle.floodQuoteRequestId +
+                            ': ' +
+                            floodSubmitEx.getMessage()
+                    );
+                }
+            }
 
             // Persist via @Future (avoids "uncommitted work pending" callout error)
             RI_RMQuoteResultHelper.updateQuoteRequestAfterSubmit(qr.Id, submissionPayload, transactionId);
+            if (floodBundle != null && floodBundle.floodQuoteRequestId != null) {
+                RI_RMQuoteResultHelper.updateFloodQuoteRequestAfterSubmit(
+                    floodBundle.floodQuoteRequestId,
+                    floodBundle.floodPayload,
+                    floodTransactionId,
+                    floodBundle.carrierCodes,
+                    floodBundle.quickQuote
+                );
+            }
 
             // Check effective date
             RI_PolicyHelper.checkIfEffectiveDateIsPastThenUpdateToNow(qr.Policy__c);
 
             return transactionId;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Returns Flood card data for the Quotes view's separate Flood section.
+     * For each Home policy in the input, returns the paired Flood Quote_Request__c
+     * (matched by account + Risk Address). One Flood card per matching Home.
+     */
+    @AuraEnabled
+    public static List<RI_RatingMasterDTO.FloodCardWrapper> getFloodCardsForPolicies(List<String> policyIds) {
+        try {
+            List<Id> ids = new List<Id>();
+            if (policyIds != null) {
+                for (String pid : policyIds) {
+                    if (String.isNotBlank(pid)) {
+                        ids.add(pid);
+                    }
+                }
+            }
+            return RI_RatingMasterService.getFloodCardsForPolicies(ids);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
@@ -300,11 +407,15 @@ public with sharing class RI_RatingMasterController {
         try {
             Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
 
-            if (!makeCallout && String.isNotBlank(qr.Rating_Response__c)) {
-                return (List<RI_RMPrismService.QuoteResultFlattenedResponse>) JSON.deserialize(
-                    qr.Rating_Response__c,
-                    List<RI_RMPrismService.QuoteResultFlattenedResponse>.class
-                );
+            // Cache-only path — never call Prism. Returns [] when nothing cached yet.
+            if (!makeCallout) {
+                if (String.isNotBlank(qr.Rating_Response__c)) {
+                    return (List<RI_RMPrismService.QuoteResultFlattenedResponse>) JSON.deserialize(
+                        qr.Rating_Response__c,
+                        List<RI_RMPrismService.QuoteResultFlattenedResponse>.class
+                    );
+                }
+                return new List<RI_RMPrismService.QuoteResultFlattenedResponse>();
             }
 
             List<RI_RMPrismService.QuoteResultFlattenedResponse> results = RI_RMPrismService.getQuoteResult(qr);
