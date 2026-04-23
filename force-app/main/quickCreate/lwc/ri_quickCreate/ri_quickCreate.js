@@ -12,9 +12,12 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 import searchAccounts from '@salesforce/apex/RI_QuickCreateController.searchAccounts';
 import getAccountById from '@salesforce/apex/RI_QuickCreateController.getAccountById';
+import getRecentAccounts from '@salesforce/apex/RI_QuickCreateController.getRecentAccounts';
 import getRawPolicies from '@salesforce/apex/RI_LinkedPolicySummaryController.getRawPolicies';
 import getOutreachesForPolicy from '@salesforce/apex/RI_OutreachFormService.getOutreachesForPolicy';
 import getChildPolicies from '@salesforce/apex/RI_QuickCreateController.getChildPolicies';
+import HEADER_DESCRIPTION from '@salesforce/label/c.RI_QuickCreate_Header_Description';
+import HEADER_LEARN_MORE_URL from '@salesforce/label/c.RI_QuickCreate_Header_LearnMoreUrl';
 
 // Constants
 const STEP_ACCOUNT_SEARCH = 'account_search';
@@ -27,9 +30,9 @@ const KEY_ESCAPE = 'Escape';
 const KEY_TAB = 'Tab';
 const DEBOUNCE_DELAY_MS = 300;
 const MIN_SEARCH_LENGTH = 3;
-const BLUR_DELAY_MS = 200;
 const PAGE_SIZE = 10;
 const SCROLL_THRESHOLD_PX = 50;
+const RECENT_ACCOUNTS_LIMIT = 5;
 
 const STATUS_COLORS = {
     'Pre-Qualification': { bg: '#F9E4D2', text: '#D1412A' },
@@ -77,12 +80,12 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Tracked State Properties
     @track currentStep = STEP_ACCOUNT_SEARCH;
     @track accounts = [];
+    @track recentAccounts = [];
     @track searchValue = '';
     @track selectedAccount = null;
     @track errorMessage = '';
     @track isSearching = false;
     @track isLoadingMore = false;
-    @track isFocused = false;
     @track activeIndex = -1;
     @track addNewHasFocus = false;
     @track _isCheckingPolicies = false;
@@ -99,11 +102,16 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     @track isIntakeFormModalOpen = false;
     @track intakeFormPolicyId = null;
 
+    // Static labels (from Custom Labels)
+    labels = {
+        headerDescription: HEADER_DESCRIPTION,
+        headerLearnMoreUrl: HEADER_LEARN_MORE_URL,
+    };
+
     // Private Properties
     _recordId = '';
     @track _parsedPolicyData = null;
     _debounceTimer = null;
-    _blurTimer = null;
     _isSelecting = false;
     _currentOffset = 0;
     _hasMoreData = false;
@@ -132,8 +140,30 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Lifecycle Hooks
     connectedCallback() {
         this.resetState();
+        this.loadRecentAccounts();
         this._handlePageFocus = this._onPageFocus.bind(this);
         window.addEventListener('focus', this._handlePageFocus);
+    }
+
+    async loadRecentAccounts() {
+        try {
+            const results = await getRecentAccounts({ maxResults: RECENT_ACCOUNTS_LIMIT });
+            const transformed = (results || []).map((account, index) =>
+                this.transformAccountForDisplay(account, index)
+            );
+            this.recentAccounts = transformed;
+            // Seed the displayed list so recent accounts render immediately
+            // when no search is active and no account is selected.
+            if (
+                !this.selectedAccount &&
+                this.searchValue.trim().length < MIN_SEARCH_LENGTH
+            ) {
+                this.accounts = [...transformed];
+            }
+        } catch (error) {
+            // eslint-disable-next-line no-console
+            console.error('Error loading recent accounts', error);
+        }
     }
 
     disconnectedCallback() {
@@ -204,16 +234,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     get showDropdown() {
-        return (
-            this.isFocused &&
-            !this.selectedAccount &&
-            (this.accounts.length > 0 ||
-                this.showAddNewOption ||
-                this.isSearching ||
-                this.isLoadingMore ||
-                (this.searchValue.length > 0 &&
-                    this.searchValue.length < MIN_SEARCH_LENGTH))
-        );
+        return !this.selectedAccount;
     }
 
     get hasAccounts() {
@@ -221,12 +242,18 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     get showAddNewOption() {
+        return !this.selectedAccount && !this.isSearching;
+    }
+
+    get isShowingRecent() {
         return (
-            this.isFocused &&
             !this.selectedAccount &&
-            !this.isSearching &&
-            this.searchValue.length > 0
+            this.searchValue.trim().length < MIN_SEARCH_LENGTH
         );
+    }
+
+    get hasSearchText() {
+        return this.searchValue.trim().length > 0;
     }
 
     get showNoResults() {
@@ -277,7 +304,6 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     get showMinCharMessage() {
         return (
-            this.isFocused &&
             !this.selectedAccount &&
             !this.isSearching &&
             this.searchValue.length > 0 &&
@@ -337,27 +363,11 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                 this.performSearch();
             }, DEBOUNCE_DELAY_MS);
         } else {
-            this.accounts = [];
+            // Below min-search length — fall back to the recent accounts list
+            // so the inline panel always shows something relevant.
+            this.accounts = [...this.recentAccounts];
             this.isSearching = false;
         }
-    }
-
-    handleInputFocus() {
-        this.isFocused = true;
-    }
-
-    handleInputBlur() {
-        if (this._isSelecting) {
-            return;
-        }
-        this.clearBlurTimer();
-        this._blurTimer = setTimeout(() => {
-            if (!this._isSelecting) {
-                this.isFocused = false;
-                this.activeIndex = -1;
-                this.addNewHasFocus = false;
-            }
-        }, BLUR_DELAY_MS);
     }
 
     handleKeyDown(event) {
@@ -399,7 +409,6 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
             case KEY_ESCAPE:
             case KEY_TAB:
                 event.preventDefault();
-                this.isFocused = false;
                 this.activeIndex = -1;
                 this.addNewHasFocus = false;
                 break;
@@ -509,7 +518,6 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
             formattedPhone: this.formatPhoneNumber(account.phone),
         };
         this.searchValue = account.name;
-        this.isFocused = false;
         this.activeIndex = -1;
         this.addNewHasFocus = false;
         this.errorMessage = '';
@@ -527,15 +535,15 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     }
 
     clearSelection() {
-        this.clearBlurTimer();
         this.selectedAccount = null;
         this.searchValue = '';
-        this.accounts = [];
+        // Restore the recent accounts list so the inline panel isn't empty
+        // while the user decides what to do next.
+        this.accounts = [...this.recentAccounts];
         this.errorMessage = '';
         this._hasSearched = false;
         this.activeIndex = -1;
         this.addNewHasFocus = false;
-        this.isFocused = true;
         this._currentOffset = 0;
         this._hasMoreData = false;
         this._currentSearchTerm = '';
@@ -555,7 +563,6 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     handleAddNew() {
         const parsedName = this.parseSearchText(this.searchValue.trim());
-        this.isFocused = false;
         this.activeIndex = -1;
         this.addNewHasFocus = false;
         this.currentStep = STEP_ACCOUNT_CREATION;
@@ -569,7 +576,6 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     handleAccountFormCancel() {
         this.currentStep = STEP_ACCOUNT_SEARCH;
-        this.isFocused = true;
         this._initialFormData = null;
     }
 
@@ -1054,13 +1060,12 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
 
     resetState() {
         this.currentStep = STEP_ACCOUNT_SEARCH;
-        this.accounts = [];
+        this.accounts = [...(this.recentAccounts || [])];
         this.searchValue = '';
         this.selectedAccount = null;
         this.errorMessage = '';
         this.isSearching = false;
         this.isLoadingMore = false;
-        this.isFocused = false;
         this.activeIndex = -1;
         this.addNewHasFocus = false;
         this._recordId = '';
@@ -1105,15 +1110,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
         }
     }
 
-    clearBlurTimer() {
-        if (this._blurTimer) {
-            clearTimeout(this._blurTimer);
-            this._blurTimer = null;
-        }
-    }
-
     clearAllTimers() {
         this.clearDebounceTimer();
-        this.clearBlurTimer();
     }
 }
