@@ -30,6 +30,11 @@
         <default>false</default>
         <label>Not Specified</label>
     </customValue>
+    <customValue>
+        <fullName>Unknown</fullName>
+        <default>false</default>
+        <label>Unknown</label>
+    </customValue>
     <description>Used across multiple objects to identify Gender</description>
     <masterLabel>Gender</masterLabel>
     <sorted>false</sorted>
