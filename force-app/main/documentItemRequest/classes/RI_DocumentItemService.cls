@@ -605,7 +605,7 @@ public without sharing class RI_DocumentItemService {
                 'SELECT Id, Name, Document_Type__c, Document_Description__c, ' +
                 'Agent_Document_Label__c, Customer_Document_Label__c, Status__c, ' +
                 'Is_Required__c, Is_Internal__c, Needs_ESign__c, VDocs_GenCode__c, ' +
-                'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, ' +
+                'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, Prior_Upload_Date__c, ' +
                 'Request_Date__c, Completed_Date__c, Source__c, Notes__c, ' +
                 'ESign_Submission_ID__c, ESign_Document_URL__c, ' +
                 'Cancelled_Date__c, Cancelled_By__c, Cancelled_By__r.Name, ' +

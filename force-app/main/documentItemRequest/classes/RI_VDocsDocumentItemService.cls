@@ -221,6 +221,7 @@ public without sharing class RI_VDocsDocumentItemService {
         item.VDocs_Document_ID__c = vdoc.docId;
         item.Uploaded_File_Name__c = vdoc.fileName;
         item.Upload_Date__c = parseUploadDate(vdoc.addDate);
+        item.Prior_Upload_Date__c = parsePriorUploadDate(vdoc.addWho);
 
         // Set status and source
         item.Status__c = 'Uploaded';
@@ -234,6 +235,27 @@ public without sharing class RI_VDocsDocumentItemService {
         item.Notes__c = vdoc.notes;
 
         return item;
+    }
+
+    /**
+     * @description Parse the prior upload date encoded in the vdocs addWho field.
+     *              Upstream sends the composite 'Display Name | YYYY-MM-DD'.
+     * @param addWho Raw addWho string from vdocs
+     * @return Date or null if not present / unparseable
+     */
+    private static Date parsePriorUploadDate(String addWho) {
+        if (String.isBlank(addWho) || !addWho.contains('|')) {
+            return null;
+        }
+        String candidate = addWho.substringAfterLast('|').trim();
+        if (String.isBlank(candidate)) {
+            return null;
+        }
+        try {
+            return Date.valueOf(candidate);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**

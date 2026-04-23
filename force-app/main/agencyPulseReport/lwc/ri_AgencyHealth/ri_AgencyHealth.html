@@ -1,6 +1,6 @@
 <template>
     <div id="agencyHealth" class="section-container">
-        <div class="section-header">
+        <div class="section-header" data-section="highlights">
             <h2 class="section-title">Agency Highlights <span class="badge badge-live">LIVE</span></h2>
         </div>
 
@@ -45,7 +45,7 @@
             </div>
 
             <!-- LOB and Carrier Charts -->
-            <h3 class="chart-section-title">Distributions <span class="badge badge-live">LIVE</span></h3>
+            <h3 class="chart-section-title" data-section="distributions">Distributions <span class="badge badge-live">LIVE</span></h3>
             <div class="charts-row">
                 <div class="chart-half" title="Your biggest lines of business ranked by premium">
                     <h3 class="chart-title">Top 10 Lines of Business by Premium</h3>
@@ -60,7 +60,7 @@
 
         <!-- Peer Benchmarks -->
         <template if:true={hasPeerBenchmarksData}>
-            <div class="peer-benchmarks-section">
+            <div class="peer-benchmarks-section" data-section="peerBenchmarks">
                 <div class="sub-section-header">
                     <h3 class="sub-section-title" title="How your agency stacks up against similar agencies">Peer Benchmarks <span class="badge badge-snap">SNAPSHOT</span></h3>
                 </div>

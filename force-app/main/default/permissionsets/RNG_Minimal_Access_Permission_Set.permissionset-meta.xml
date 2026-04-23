@@ -5557,6 +5557,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Document_Item__c.Prior_Upload_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Document_Item__c.Upload_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -13828,6 +13833,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Branch_Metric__c.Customer_Longevity__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Branch_Metric__c.Current_Month_Retention_Rate__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
