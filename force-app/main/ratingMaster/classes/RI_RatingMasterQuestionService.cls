@@ -405,10 +405,22 @@ public with sharing class RI_RatingMasterQuestionService {
         if (String.isBlank(q.acordPath)) {
             return false;
         }
-        if (!hasNestedKey(payload, q.acordPath)) {
+        String lookupPath = q.acordPath;
+        // Multi-select questions store the entire array at the path minus its trailing
+        // [index] / [$] segment. The write side (RI_RMPayloadBuilderHelper) strips the
+        // bracket suffix before putting the list under e.g. discount.discountsThatApply.
+        // Mirror that here so we read the whole List instead of descending into a
+        // single element (which would show only the first option as selected).
+        if (q.isMultiSelect) {
+            Integer bracketIdx = lookupPath.lastIndexOf('[');
+            if (bracketIdx >= 0 && lookupPath.endsWith(']')) {
+                lookupPath = lookupPath.substring(0, bracketIdx);
+            }
+        }
+        if (!hasNestedKey(payload, lookupPath)) {
             return false;
         }
-        Object storedValue = getNestedValue(payload, q.acordPath);
+        Object storedValue = getNestedValue(payload, lookupPath);
         // Key present with a null value → user cleared this answer; honor it over any fallback.
         if (storedValue == null) {
             q.answer = null;
@@ -436,6 +448,17 @@ public with sharing class RI_RatingMasterQuestionService {
             Decimal dollarValue = Decimal.valueOf(String.valueOf(storedValue));
             Decimal percentage = (dollarValue * 100).divide(dwellingLimit, 2, RoundingMode.HALF_UP);
             q.answer = percentage.stripTrailingZeros().toPlainString();
+        } else if (storedValue instanceof List<Object>) {
+            // Multi-select fields: JSON_Payload stores an array; the wrapper's
+            // `answer` is String, so join with ',' (no spaces/parens). The LWC
+            // splits on ',' to rebuild the selected set.
+            List<String> parts = new List<String>();
+            for (Object v : (List<Object>) storedValue) {
+                if (v != null) {
+                    parts.add(String.valueOf(v));
+                }
+            }
+            q.answer = String.join(parts, ',');
         } else {
             q.answer = String.valueOf(storedValue);
         }

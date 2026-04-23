@@ -238,6 +238,17 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         this._updateQuestionAnswer(uid, value === 'true');
     }
 
+    // ── Multi-select (MULTI_SELECT_CARDS) ──
+    // lightning-dual-listbox emits `event.detail.value` as an array of
+    // selected option values. Store it as a comma-joined string on the
+    // wrapper — the payload builder wraps it back to a JSON array before
+    // sending to Phoenix.
+    handleMultiSelectChange(event) {
+        const uid = event.currentTarget.dataset.id;
+        const selected = Array.isArray(event.detail?.value) ? event.detail.value : [];
+        this._updateQuestionAnswer(uid, selected.join(','));
+    }
+
     handleAnswerChange(event) {
         const uid = event.currentTarget.dataset.id;
         const value = event.detail?.value ?? event.target.value;
