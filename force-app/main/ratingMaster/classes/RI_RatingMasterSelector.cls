@@ -196,9 +196,9 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
-     * Fetches multiple policies with Risk Address (custom fields on Policy) and
-     * Mailing Address (related Account's shipping address). Used by the multi-policy
-     * confirmation accordion before launching ratingMaster.
+     * Fetches multiple policies with Risk Address for the multi-policy
+     * confirmation accordion. Only Risk Address is surfaced — Account Mailing
+     * Address is not an option in that modal.
      */
     public static List<VRNA__Policy__c> queryPoliciesForMultiConfirmation(List<String> policyIds) {
         return [
@@ -212,12 +212,7 @@ public with sharing class RI_RatingMasterSelector {
                 Risk_Address__StateCode__s,
                 Risk_Address__PostalCode__s,
                 Risk_Address__CountryCode__s,
-                VRNA__Account__c,
-                VRNA__Account__r.ShippingStreet,
-                VRNA__Account__r.ShippingCity,
-                VRNA__Account__r.ShippingStateCode,
-                VRNA__Account__r.ShippingPostalCode,
-                VRNA__Account__r.ShippingCountryCode
+                VRNA__Account__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
         ];
