@@ -841,6 +841,176 @@ public with sharing class RI_RatingMasterService {
     }
 
     /**
+     * Persists the user-edited Risk Address back onto each policy. Any policy
+     * whose address actually changed is updated; for Homeowners policies,
+     * the paired Flood (matched by the OLD Risk Address + account + non-written)
+     * is migrated to the NEW address so the pairing invariant holds.
+     *
+     * Only invoked from this flow (multi-confirm modal) — not from a generic
+     * trigger. If no paired Flood exists at the old address, nothing extra
+     * happens here; `prepareFloodBundlesForPolicies` will create one at the
+     * new address when the user clicks Confirm.
+     */
+    public static void saveRiskAddresses(Map<String, Map<String, String>> addressByPolicyId) {
+        if (addressByPolicyId == null || addressByPolicyId.isEmpty()) {
+            return;
+        }
+        List<Id> policyIds = new List<Id>();
+        for (String pid : addressByPolicyId.keySet()) {
+            if (String.isNotBlank(pid)) {
+                policyIds.add((Id) pid);
+            }
+        }
+        if (policyIds.isEmpty()) {
+            return;
+        }
+
+        Map<Id, VRNA__Policy__c> byId = new Map<Id, VRNA__Policy__c>(
+            RI_RatingMasterSelector.queryPoliciesForFloodBundle(policyIds)
+        );
+
+        List<VRNA__Policy__c> homeUpdates = new List<VRNA__Policy__c>();
+        Map<Id, Map<String, String>> oldAddressByHomeId = new Map<Id, Map<String, String>>();
+
+        for (String pidStr : addressByPolicyId.keySet()) {
+            Id pid = (Id) pidStr;
+            VRNA__Policy__c policy = byId.get(pid);
+            if (policy == null) {
+                continue;
+            }
+            Map<String, String> newAddr = addressByPolicyId.get(pidStr);
+            if (newAddr == null) {
+                continue;
+            }
+            if (riskAddressMatches(policy, newAddr)) {
+                continue;
+            }
+
+            oldAddressByHomeId.put(pid, new Map<String, String>{
+                'street' => policy.Risk_Address__Street__s,
+                'city' => policy.Risk_Address__City__s,
+                'state' => policy.Risk_Address__StateCode__s,
+                'postalCode' => policy.Risk_Address__PostalCode__s
+            });
+
+            VRNA__Policy__c u = new VRNA__Policy__c(Id = pid);
+            u.Risk_Address__Street__s = newAddr.get('street');
+            u.Risk_Address__City__s = newAddr.get('city');
+            u.Risk_Address__StateCode__s = newAddr.get('state');
+            u.Risk_Address__PostalCode__s = newAddr.get('postalCode');
+            if (String.isNotBlank(newAddr.get('country'))) {
+                u.Risk_Address__CountryCode__s = normalizeCountryCode(newAddr.get('country'));
+            }
+            homeUpdates.add(u);
+        }
+
+        if (homeUpdates.isEmpty()) {
+            return;
+        }
+        update homeUpdates;
+        System.debug('[RatingMaster] saveRiskAddresses — updated ' + homeUpdates.size() + ' policies');
+        syncFloodAddressesFromHomes(oldAddressByHomeId, addressByPolicyId, byId);
+    }
+
+    private static Boolean riskAddressMatches(VRNA__Policy__c p, Map<String, String> addr) {
+        return stringEquals(p.Risk_Address__Street__s, addr.get('street')) &&
+            stringEquals(p.Risk_Address__City__s, addr.get('city')) &&
+            stringEquals(p.Risk_Address__StateCode__s, addr.get('state')) &&
+            stringEquals(p.Risk_Address__PostalCode__s, addr.get('postalCode'));
+    }
+
+    // lightning-input-address's Google autocomplete populates Country with the
+    // full country name ('United States') when a user picks a suggestion, but
+    // Risk_Address__CountryCode__s stores the ISO short code ('US'). Normalize
+    // known full-name inputs to the code so saves don't hit picklist errors.
+    private static final Map<String, String> COUNTRY_NAME_TO_CODE = new Map<String, String>{
+        'united states' => 'US',
+        'united states of america' => 'US',
+        'usa' => 'US',
+        'u.s.a.' => 'US',
+        'u.s.' => 'US',
+        'canada' => 'CA'
+    };
+
+    private static String normalizeCountryCode(String raw) {
+        if (String.isBlank(raw)) {
+            return raw;
+        }
+        String trimmed = raw.trim();
+        // Already a 2-3 char code — just upper-case it.
+        if (trimmed.length() <= 3) {
+            return trimmed.toUpperCase();
+        }
+        String key = trimmed.toLowerCase();
+        return COUNTRY_NAME_TO_CODE.containsKey(key) ? COUNTRY_NAME_TO_CODE.get(key) : trimmed;
+    }
+
+    /**
+     * For each Home whose Risk Address changed, look up the paired Flood by the
+     * OLD address (same account, non-written). If found, migrate it to the NEW
+     * address. If not found, do nothing — Flood creation is handled later by
+     * prepareFloodBundlesForPolicies using the new address.
+     */
+    private static void syncFloodAddressesFromHomes(
+        Map<Id, Map<String, String>> oldAddressByHomeId,
+        Map<String, Map<String, String>> newAddressByPolicyId,
+        Map<Id, VRNA__Policy__c> homeById
+    ) {
+        if (oldAddressByHomeId == null || oldAddressByHomeId.isEmpty()) {
+            return;
+        }
+        List<VRNA__Policy__c> floodUpdates = new List<VRNA__Policy__c>();
+        for (Id homeId : oldAddressByHomeId.keySet()) {
+            VRNA__Policy__c home = homeById.get(homeId);
+            if (home == null) {
+                continue;
+            }
+            if (!'Homeowners'.equalsIgnoreCase(home.VRNA__Policy_Type__c)) {
+                continue;
+            }
+            if (home.VRNA__Account__c == null) {
+                continue;
+            }
+            Map<String, String> oldAddr = oldAddressByHomeId.get(homeId);
+            Map<String, String> newAddr = newAddressByPolicyId.get(homeId);
+            if (oldAddr == null || newAddr == null) {
+                continue;
+            }
+            if (String.isBlank(oldAddr.get('street'))) {
+                continue;
+            }
+
+            VRNA__Policy__c flood = RI_RatingMasterSelector.queryFloodPolicyByAccountAndAddress(
+                home.VRNA__Account__c,
+                oldAddr.get('street'),
+                oldAddr.get('city'),
+                oldAddr.get('state'),
+                oldAddr.get('postalCode')
+            );
+            if (flood == null) {
+                continue;
+            }
+            VRNA__Policy__c u = new VRNA__Policy__c(Id = flood.Id);
+            u.Risk_Address__Street__s = newAddr.get('street');
+            u.Risk_Address__City__s = newAddr.get('city');
+            u.Risk_Address__StateCode__s = newAddr.get('state');
+            u.Risk_Address__PostalCode__s = newAddr.get('postalCode');
+            if (String.isNotBlank(newAddr.get('country'))) {
+                u.Risk_Address__CountryCode__s = normalizeCountryCode(newAddr.get('country'));
+            }
+            floodUpdates.add(u);
+        }
+        if (!floodUpdates.isEmpty()) {
+            update floodUpdates;
+            System.debug(
+                '[RatingMaster] Migrated Risk Address on ' +
+                    floodUpdates.size() +
+                    ' paired Flood policies'
+            );
+        }
+    }
+
+    /**
      * Creates a Quote_Request__c and returns question headers for the LOB.
      */
     public static RI_RatingMasterDTO.StartQuotingResult startQuoting(

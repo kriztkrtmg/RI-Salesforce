@@ -1,6 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import getMultiPolicyConfirmationData from '@salesforce/apex/RI_RatingMasterController.getMultiPolicyConfirmationData';
 import saveEffectiveDates from '@salesforce/apex/RI_RatingMasterController.saveEffectiveDates';
+import saveRiskAddresses from '@salesforce/apex/RI_RatingMasterController.saveRiskAddresses';
 import prepareFloodBundlesForPolicies from '@salesforce/apex/RI_RatingMasterController.prepareFloodBundlesForPolicies';
 
 const LOB_ICONS = {
@@ -45,7 +46,9 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                     showLobWarning: false,
                     iconName: LOB_ICONS[p.lobCode] || 'utility:shield',
                     isExpanded: i === 0,
-                    isComplete: false
+                    isComplete: false,
+                    isEditingAddress: false,
+                    editForm: { street: '', city: '', state: '', postalCode: '', country: '' }
                 };
             });
             this.expandedPolicyId = this.policies[0]?.policyId || null;
@@ -137,7 +140,9 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
 
     get canConfirm() {
         return this.policies.length > 0 &&
-            this.policies.every(p => this._isPolicyComplete(p) && !p.isDuplicateAddress);
+            this.policies.every(p =>
+                this._isPolicyComplete(p) && !p.isDuplicateAddress && !p.isEditingAddress
+            );
     }
 
     get isConfirmDisabled() {
@@ -193,6 +198,90 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         this._recomputeDuplicates();
     }
 
+    // ── Address edit mode ──
+
+    handleStartEditAddress(event) {
+        // The edit button sits inside the address card <label>, which has its own
+        // click handler. Stop propagation so clicking the pencil doesn't re-select
+        // the radio.
+        event.preventDefault();
+        event.stopPropagation();
+        const policyId = event.currentTarget.dataset.id;
+        this.policies = this.policies.map(p => {
+            if (p.policyId !== policyId) return p;
+            const chosen = p.addresses.find(a => a.type === p.selectedAddressType);
+            return {
+                ...p,
+                isEditingAddress: true,
+                editForm: {
+                    street: chosen?.street || '',
+                    city: chosen?.city || '',
+                    state: chosen?.state || '',
+                    postalCode: chosen?.postalCode || '',
+                    country: chosen?.country || ''
+                }
+            };
+        });
+    }
+
+    handleCancelEditAddress(event) {
+        const policyId = event.currentTarget.dataset.id;
+        this.policies = this.policies.map(p =>
+            p.policyId === policyId ? { ...p, isEditingAddress: false } : p
+        );
+    }
+
+    handleEditAddressChange(event) {
+        const policyId = event.currentTarget.dataset.id;
+        const detail = event.detail || {};
+        this.policies = this.policies.map(p => {
+            if (p.policyId !== policyId) return p;
+            return {
+                ...p,
+                editForm: {
+                    street: detail.street || '',
+                    city: detail.city || '',
+                    state: detail.province || '',
+                    postalCode: detail.postalCode || '',
+                    country: detail.country || ''
+                }
+            };
+        });
+    }
+
+    handleSaveEditAddress(event) {
+        const policyId = event.currentTarget.dataset.id;
+        // Validate the lightning-input-address inline before applying.
+        const addrInput = this.template.querySelector(
+            `lightning-input-address[data-id="${policyId}"]`
+        );
+        if (addrInput) {
+            const valid = addrInput.checkValidity();
+            addrInput.reportValidity();
+            if (!valid) return;
+        }
+        this.policies = this.policies.map(p => {
+            if (p.policyId !== policyId) return p;
+            const f = p.editForm;
+            const updatedAddresses = p.addresses.map(a => {
+                if (a.type !== p.selectedAddressType) return a;
+                const next = {
+                    ...a,
+                    street: f.street,
+                    city: f.city,
+                    state: f.state,
+                    postalCode: f.postalCode,
+                    country: f.country
+                };
+                next.displayLine = this._buildAddressLine(next);
+                return next;
+            });
+            return { ...p, addresses: updatedAddresses, isEditingAddress: false };
+        });
+        this._recomputeCompletion();
+        this._recomputeDuplicates();
+    }
+
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
     }
@@ -239,6 +328,14 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                     };
                 }
             }
+
+            // Persist any Risk Address edits back onto the policies. The server
+            // diffs per-policy and is a no-op for unchanged addresses. It also
+            // migrates the paired Flood's Risk Address from old → new when a
+            // Homeowners policy's address changes, so we don't spawn duplicate
+            // Flood records.
+            console.log('[MultiConfirm] Saving risk addresses:', policyAddresses);
+            await saveRiskAddresses({ addressByPolicyId: policyAddresses });
 
             // Prepare the Flood bundle for any Homeowners policies while we have the
             // confirmed address — server will find-or-create the Flood policy + Flood QR

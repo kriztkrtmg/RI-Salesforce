@@ -72,34 +72,75 @@
                             <template lwc:if={p.hasAddresses}>
                                 <div class="field-group">
                                     <label class="field-label">
-                                        <span class="required-star">*</span> Select one address
+                                        <span class="required-star">*</span> Risk Address
                                     </label>
-                                    <div class="address-list">
-                                        <template for:each={p.addresses} for:item="a">
-                                            <label key={a.type}
-                                                   class={a.cardClass}
-                                                   data-id={p.policyId}
-                                                   data-type={a.type}
-                                                   onclick={handleAddressSelect}>
-                                                <input type="radio"
-                                                       class="addr-radio"
-                                                       name={p.policyId}
-                                                       checked={a.isSelected} />
-                                                <span class="addr-pin">
-                                                    <lightning-icon icon-name="utility:location" size="x-small"></lightning-icon>
-                                                </span>
-                                                <div class="addr-text">
-                                                    <span class="addr-line">{a.displayLine}</span>
-                                                    <span class="addr-sub">{a.label}</span>
-                                                </div>
-                                            </label>
+
+                                    <template lwc:if={p.isEditingAddress}>
+                                        <div class="address-edit-form">
+                                            <lightning-input-address
+                                                data-id={p.policyId}
+                                                address-label="Search Address"
+                                                street-label="Street Address"
+                                                city-label="City"
+                                                province-label="State / Province"
+                                                country-label="Country"
+                                                postal-code-label="Zip Code / Postal Code"
+                                                street={p.editForm.street}
+                                                city={p.editForm.city}
+                                                province={p.editForm.state}
+                                                country={p.editForm.country}
+                                                postal-code={p.editForm.postalCode}
+                                                onchange={handleEditAddressChange}
+                                                show-address-lookup
+                                                required>
+                                            </lightning-input-address>
+                                            <div class="edit-actions">
+                                                <button class="btn btn-outline"
+                                                        data-id={p.policyId}
+                                                        onclick={handleCancelEditAddress}>Cancel</button>
+                                                <button class="btn btn-primary"
+                                                        data-id={p.policyId}
+                                                        onclick={handleSaveEditAddress}>Save</button>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <template lwc:else>
+                                        <div class="address-list">
+                                            <template for:each={p.addresses} for:item="a">
+                                                <label key={a.type}
+                                                       class={a.cardClass}
+                                                       data-id={p.policyId}
+                                                       data-type={a.type}
+                                                       onclick={handleAddressSelect}>
+                                                    <input type="radio"
+                                                           class="addr-radio"
+                                                           name={p.policyId}
+                                                           checked={a.isSelected} />
+                                                    <span class="addr-pin">
+                                                        <lightning-icon icon-name="utility:location" size="x-small"></lightning-icon>
+                                                    </span>
+                                                    <div class="addr-text">
+                                                        <span class="addr-line">{a.displayLine}</span>
+                                                    </div>
+                                                    <template lwc:if={a.isSelected}>
+                                                        <button type="button"
+                                                                class="addr-edit-btn"
+                                                                data-id={p.policyId}
+                                                                onclick={handleStartEditAddress}
+                                                                title="Edit address">
+                                                            <lightning-icon icon-name="utility:edit" size="xx-small"></lightning-icon>
+                                                        </button>
+                                                    </template>
+                                                </label>
+                                            </template>
+                                        </div>
+                                        <template lwc:if={p.showDuplicateWarning}>
+                                            <p class="info-line info-line-warning">
+                                                <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
+                                                {p.duplicateWarning}
+                                            </p>
                                         </template>
-                                    </div>
-                                    <template lwc:if={p.showDuplicateWarning}>
-                                        <p class="info-line info-line-warning">
-                                            <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
-                                            {p.duplicateWarning}
-                                        </p>
                                     </template>
                                 </div>
                             </template>
