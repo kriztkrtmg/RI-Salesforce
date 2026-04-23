@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Agency_Horizon_Full_Access</name>
+    </customPermissions>
+    <description>Enables admin-mode Agency and Branch filter in the Agency Horizon dashboard. Assign in addition to RNG_Minimal_Access_Permission_Set, which already grants Branch_Metric__c object/field/class access.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Agency Horizon Full Access</label>
+</PermissionSet>
