@@ -22,6 +22,8 @@ import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Prio
 import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
 import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
+import { getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter } from './lifecycleAutoFilter';
+
 export default class RiLifecycleAutomationDrawer extends LightningElement {
     _showDrawer = false;
     _editingAutomationId = null;
@@ -261,6 +263,38 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         return this.questions.length > 0;
     }
 
+    /**
+     * Auto-applied lifecycle filter for the currently selected stage + period + target object.
+     * Returns null when the combo has no auto-filter mapping (non-Policy target,
+     * unmapped stage/period). AND-prepended into the persisted Where_Clause__c at save
+     * time and surfaced to the user via the merged Where Clause preview.
+     */
+    get lifecycleAutoFilter() {
+        return getLifecycleAutoFilter(this.lifecycleStage, this.period, this.selectedObjectType);
+    }
+
+    get hasLifecycleAutoFilter() {
+        return Boolean(this.lifecycleAutoFilter);
+    }
+
+    /**
+     * The exact where clause that will be persisted on save — user's conditions
+     * ANDed with any lifecycle auto-filter. Drives the Generated Where Clause
+     * preview so the user sees exactly what runs.
+     */
+    get mergedWhereClausePreview() {
+        return mergeAutoFilter(
+            this.generatedWhereClause,
+            this._lifecycleStage,
+            this._period,
+            this.selectedObjectType
+        );
+    }
+
+    get hasMergedWhereClausePreview() {
+        return Boolean(this.mergedWhereClausePreview && this.mergedWhereClausePreview.trim());
+    }
+
     get groupedQuestions() {
         const groups = [];
         const groupMap = new Map();
@@ -490,11 +524,19 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this.taskDescription = data.taskDescription || '';
             this.taskRecordType = data.taskRecordType || '';
 
-            // Load templates and questions, then parse WHERE clause into answers
+            // Load templates and questions, then parse WHERE clause into answers.
+            // Strip the auto-applied lifecycle filter first so the user sees only
+            // their own conditions; it will be re-prepended automatically on save.
             await this.loadTemplates();
             await this.loadQuestions();
-            this._parseWhereClauseIntoAnswers(data.whereClause || '');
-            this.generatedWhereClause = data.whereClause || '';
+            const userOnlyClause = stripAutoFilter(
+                data.whereClause || '',
+                this._lifecycleStage,
+                this._period,
+                this.selectedObjectType
+            );
+            this._parseWhereClauseIntoAnswers(userOnlyClause);
+            this.generatedWhereClause = userOnlyClause;
         } catch (error) {
             this.showToast('Error', error?.body?.message || 'Failed to load automation', 'error');
         } finally {
@@ -967,7 +1009,12 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 automationType: 'Custom',
                 targetAgencies: '',
                 targetProducers: '',
-                whereClause: this.generatedWhereClause,
+                whereClause: mergeAutoFilter(
+                    this.generatedWhereClause,
+                    this._lifecycleStage,
+                    this._period,
+                    this.selectedObjectType
+                ),
 
                 enableEmail: this.enableEmail,
                 emailTemplateId: this.emailTemplateId,

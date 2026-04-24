@@ -499,3 +499,13 @@
         border-bottom: 1px solid #e5e5e5;
     }
 }
+
+/* Hint under the Generated Where Clause preview when an auto-filter is applied */
+.where-clause-preview__hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #5c5c5c;
+}

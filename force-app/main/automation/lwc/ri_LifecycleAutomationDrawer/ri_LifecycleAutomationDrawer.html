@@ -197,13 +197,19 @@
                             </template>
                         </template>
 
-                        <template if:true={generatedWhereClause}>
+                        <template if:true={hasMergedWhereClausePreview}>
                             <lightning-textarea
-                                label="Generated Where Clause"
-                                value={generatedWhereClause}
+                                label="Generated Condition"
+                                value={mergedWhereClausePreview}
                                 readonly
                                 class="where-clause-preview"
                             ></lightning-textarea>
+                            <template if:true={hasLifecycleAutoFilter}>
+                                <div class="where-clause-preview__hint">
+                                    <lightning-icon icon-name="utility:lock" size="xx-small" alternative-text="Auto-applied"></lightning-icon>
+                                    <span>Includes auto-applied filter for <strong>{lifecycleAutoFilter.label}</strong> (anchor: {lifecycleAutoFilter.anchorDateLabel}).</span>
+                                </div>
+                            </template>
                         </template>
                     </div>
 
