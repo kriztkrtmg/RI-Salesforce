@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Key__c</fullName>
+    <description>Schema-defined field key (e.g. username, producerCode, appKey). Validated against Carrier_Credential_Schema__mdt.Field_Schema_JSON__c by RI_CCM_SchemaResolver.</description>
+    <externalId>false</externalId>
+    <label>Key</label>
+    <length>80</length>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

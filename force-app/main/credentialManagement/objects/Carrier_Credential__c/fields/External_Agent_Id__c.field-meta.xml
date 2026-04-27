@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>External_Agent_Id__c</fullName>
+    <description>Agent identifier within the tenant. Opaque string; uniqueness is per-tenant, not global.</description>
+    <externalId>true</externalId>
+    <label>External Agent Id</label>
+    <length>255</length>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
