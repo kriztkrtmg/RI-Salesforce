@@ -95,7 +95,7 @@
             <field>Type</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </filters>
         <filters>
