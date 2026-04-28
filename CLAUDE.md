@@ -15,7 +15,7 @@ Shared engineering knowledge lives at `~/vaults/renegade` (Obsidian + Git). Read
 - Runbooks: `~/vaults/renegade/runbooks/`
 - Incidents: `~/vaults/renegade/incidents/`
 
-This service's vault note: `~/vaults/renegade/services/salesforce-renegadevrna.md` — create if missing; update when architecture, ownership, or operational profile changes. New architectural decisions go in `~/vaults/renegade/adrs/` before implementation. Apex governor-limit playbooks belong in `~/vaults/renegade/runbooks/`.
+This service's vault note: `~/vaults/renegade/services/salesforce.md` — update when architecture, ownership, or operational profile changes. New architectural decisions go in `~/vaults/renegade/adrs/` *before* implementation. Apex governor-limit playbooks belong in `~/vaults/renegade/runbooks/`.
 
 ## Development Commands
 
@@ -90,4 +90,4 @@ LWC → Controllers (@AuraEnabled) → Services → Helpers → Selectors → Da
 - New cross-cutting architectural decision → ADR before implementation
 - Governor limit incident or playbook → `~/vaults/renegade/runbooks/`
 - Production incident → `~/vaults/renegade/incidents/`
-- Architecture or ownership change → update `services/salesforce-renegadevrna.md`
+- Architecture or ownership change → update `services/salesforce.md`
