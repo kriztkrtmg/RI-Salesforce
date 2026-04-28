@@ -3,6 +3,10 @@
     padding-bottom: 1rem;
 }
 
+[data-section] {
+    scroll-margin-top: 70px;
+}
+
 .section-header {
     margin-bottom: 1rem;
 }

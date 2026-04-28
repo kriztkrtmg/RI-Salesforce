@@ -17,7 +17,7 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
         'Benefits_Customer__c, Benefits_Policies_Count__c, Benefits_Premium__c, Benefits_Split_Percentage__c, ' +
         'Cancelled_Policies__c, Cancelled_Policies_This_Month__c, Commercial_Customer__c, Commercial_Policies_Count__c, ' +
         'Commercial_Premium__c, Commercial_Split_Percentage__c, Customer_Longevity__c, ' +
-        'Customer_Retention_Rate__c, Customers_With_Email__c, Daily_Cancelled_Policies__c, ' +
+        'Current_Month_Retention_Rate__c, Customer_Retention_Rate__c, Customers_With_Email__c, Daily_Cancelled_Policies__c, ' +
         'Daily_Lost_Customers__c, Daily_New_Customers__c, Daily_New_Policies__c, ' +
         'Daily_Renewed_Policies__c, Daily_Rewritten_Policies__c, ' +
         'Lost_Customers_Count__c, New_Customers_Count__c, New_Policies_Count__c, ' +
@@ -123,11 +123,11 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
      */
     public static List<Agency_Member__c> getAgencyMembersForUser(String userId) {
         checkAgencyMemberAccess();
-        return [SELECT Agency__c, Agency__r.Name, Agency__r.Agency_Type__c
-                FROM Agency_Member__c
-                WHERE User__c = :userId
-                  AND Active_Status__c = 'Active'
-                  AND Agency__r.Agency_Status__c = 'Active'];
+        return [
+            SELECT Agency__c, Agency__r.Name, Agency__r.Agency_Type__c
+            FROM Agency_Member__c
+            WHERE User__c = :userId AND Active_Status__c = 'Active' AND Agency__r.Agency_Status__c = 'Active'
+        ];
     }
 
     /**
@@ -362,6 +362,48 @@ public with sharing class RI_AgencyPulseReportBranchQueryService {
             buildBranchMetricWhereForAgency(agencyName) +
             ' AND IsLastDayOfMonth__c = true' +
             ' AND Snapshot_Date__c = :lastDayOfMonthBeforeLast';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get Branch_Metric__c records for the end of last month for an agency.
+     * Used to get TotalActivePoliciesLastMonthEnd for the current-month retention rate pipeline formula.
+     * E.g., if today is April 6, returns Mar 31 snapshots (last day of last month).
+     * @param agencyName Agency name to filter by
+     * @return List of records for the end of last month
+     */
+    public static List<Branch_Metric__c> getEndOfLastMonthByAgency(String agencyName) {
+        checkBranchMetricAccess();
+        Date firstOfThisMonth = Date.today().toStartOfMonth();
+        Date lastDayOfLastMonth = firstOfThisMonth.addDays(-1);
+
+        String q =
+            'SELECT Branch_Name__c, Total_Active_Policies__c' +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' +
+            buildBranchMetricWhereForAgency(agencyName) +
+            ' AND IsLastDayOfMonth__c = true' +
+            ' AND Snapshot_Date__c = :lastDayOfLastMonth';
+        return Database.query(q);
+    }
+
+    /**
+     * @description Get Branch_Metric__c end-of-month records for a specific date for an agency.
+     * Parameterized version of getEndOfLastMonthByAgency — used when the base period
+     * is not relative to today (e.g., historical retention aggregation).
+     * @param agencyName Agency name to filter by
+     * @param endOfMonthDate The exact end-of-month date to fetch
+     * @return List of records for that end-of-month date
+     */
+    public static List<Branch_Metric__c> getEndOfMonthByAgency(String agencyName, Date endOfMonthDate) {
+        checkBranchMetricAccess();
+        String q =
+            'SELECT Branch_Name__c, Total_Active_Policies__c' +
+            ' FROM Branch_Metric__c' +
+            ' WHERE ' +
+            buildBranchMetricWhereForAgency(agencyName) +
+            ' AND IsLastDayOfMonth__c = true' +
+            ' AND Snapshot_Date__c = :endOfMonthDate';
         return Database.query(q);
     }
 }

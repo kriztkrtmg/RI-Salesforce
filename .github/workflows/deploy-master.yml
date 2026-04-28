@@ -160,7 +160,7 @@ jobs:
             --username "$USERNAME_QA" \
             --alias qa
 
-          sf project deploy start --target-org qa --ignore-conflicts ${DEPLOY[@]} -w 180
+          sf project deploy start --target-org qa --ignore-conflicts ${DEPLOY[@]} --async
 
       # ── Notify Teams: Result ──
       - name: Notify Teams — Deployment Result
@@ -241,7 +241,7 @@ jobs:
             --target-org PROD \
             ${DEPLOY[@]} \
             -l RunLocalTests \
-            -w 180
+            --async
 
       # ── Notify Teams: Result ──
       - name: Notify Teams — Deployment Result

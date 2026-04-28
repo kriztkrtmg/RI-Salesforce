@@ -76,12 +76,14 @@ export default class RiTrends extends LightningElement {
 
         // New Business Premium data only reliable from April 2026 onward
         const NEW_BUSINESS_PREMIUM_START = new Date('2026-04-01');
+        // Lost Customers data only reliable from March 2026 onward
+        const LOST_CUSTOMERS_START = new Date('2026-03-01');
 
         monthMap.forEach(record => {
             const d = new Date(record.Snapshot_Date__c);
             labels.push(`${monthAbbr[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`);
             totalCustomers.push(record.Total_Customers__c ?? 0);
-            lostCustomers.push(record.Daily_Lost_Customers__c ?? 0);
+            lostCustomers.push(d >= LOST_CUSTOMERS_START ? (record.Daily_Lost_Customers__c ?? 0) : null);
             totalPolicies.push(record.Total_Active_Policies__c ?? 0);
             totalPremium.push(record.Total_Annualized_Premium__c ?? 0);
             newBusinessPolicies.push(record.Daily_New_Policies__c ?? 0);
@@ -173,7 +175,7 @@ export default class RiTrends extends LightningElement {
         
         // Filter data arrays to match valid indices
         const filteredTotalCustomers = validIndices.map(i => this.trendDataSet.totalCustomers?.[i] ?? 0);
-        const filteredLostCustomers = validIndices.map(i => this.trendDataSet.lostCustomers?.[i] ?? 0);
+        const filteredLostCustomers = validIndices.map(i => this.trendDataSet.lostCustomers?.[i] ?? null);
         const filteredTotalPolicies = validIndices.map(i => this.trendDataSet.totalPolicies?.[i] ?? 0);
         const filteredTotalPremium = validIndices.map(i => this.trendDataSet.totalPremium?.[i] ?? 0);
         const filteredNewBusinessPolicies = validIndices.map(i => this.trendDataSet.newBusinessPolicies?.[i] ?? 0);
@@ -196,7 +198,13 @@ export default class RiTrends extends LightningElement {
             this.trendDataSet = filteredTrendsData;
 
             this.renderTrendChart('totalCustomersChart', 'Total Customers', filteredTrendsData.totalCustomers, false);
-            this.renderTrendChart('lostCustomersChart', 'Lost Customers', filteredTrendsData.lostCustomers, false);
+
+            // Lost Customers — slice to only months where data is reliable (>= March 2026)
+            const lcStartIdx = filteredTrendsData.lostCustomers.findIndex(v => v != null);
+            const lcData = lcStartIdx >= 0 ? filteredTrendsData.lostCustomers.slice(lcStartIdx) : [];
+            const lcLabels = lcStartIdx >= 0 ? validLabels.slice(lcStartIdx) : [];
+            this.renderTrendChart('lostCustomersChart', 'Lost Customers', lcData, false, lcLabels);
+
             this.renderTrendChart('newBusinessPoliciesChart', 'Total New Business Policies', filteredTrendsData.newBusinessPolicies, false);
 
             // New Business Premium — slice to only months where data is reliable (>= April 2026)
