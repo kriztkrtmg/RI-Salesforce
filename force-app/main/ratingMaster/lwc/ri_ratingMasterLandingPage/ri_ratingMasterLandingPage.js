@@ -70,7 +70,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track quotingCarriers = [];
     @track exploreCarriers = [];
     @track isExploreExpanded = false;
-    @track isFullQuote = true;
+    @track isFullQuote = false;
     @track allCarriersSelected = true;
     @track isLoading = false;
     @track error;
@@ -246,7 +246,8 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 this._policyQuoteRequestIds[this.selectedPolicyId] = session.quoteRequestId;
                 this.questionHeaders = session.headers || [];
                 this.hasExistingSession = true;
-                this.isFullQuote = session.isFullQuote !== false;
+                // Full-quote feature not yet shipped — force quick-quote regardless of saved session value.
+                this.isFullQuote = false;
                 this.updateSelectedPolicyNavItems();
 
                 if (session.resumeHeaderIndex >= 0) {
