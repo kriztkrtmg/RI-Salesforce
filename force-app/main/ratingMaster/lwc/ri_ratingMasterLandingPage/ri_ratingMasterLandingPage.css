@@ -919,6 +919,13 @@
     border-color: #232A40;
 }
 
+.col-portal .portal-link,
+.col-portal .portal-link:hover,
+.col-portal .portal-link:focus,
+.col-portal .portal-link:visited {
+    text-decoration: none;
+}
+
 /* ── Column 3: Right Panel ── */
 
 .right-panel {

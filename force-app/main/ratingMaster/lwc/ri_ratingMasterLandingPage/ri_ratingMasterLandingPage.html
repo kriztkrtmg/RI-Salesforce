@@ -361,20 +361,28 @@
                                                 </div>
                                             </td>
                                             <td class="col-appointment">
-                                                <template lwc:if={carrier.isAppointed}>
-                                                    <span class="appt-yes">Yes</span>
-                                                </template>
-                                                <template lwc:else>
-                                                    <span class="appt-request-text">Request</span>
-                                                </template>
+                                                <c-carrier-appointment-request-controller
+                                                    account-id={carrier.carrierAccountId}
+                                                    record-status={carrier.appointmentStatus}
+                                                    set-request={carrier.setRequest}
+                                                    onsetrequest={handleRequestAppointment}>
+                                                </c-carrier-appointment-request-controller>
                                             </td>
-                                            <td class="col-commission">{carrier.commission}</td>
+                                            <td class="col-commission">
+                                                <c-quoting-commission-info-controller
+                                                    rich-text-content={carrier.commissionStatement}
+                                                    text-content={carrier.commission}>
+                                                </c-quoting-commission-info-controller>
+                                            </td>
                                             <td class="col-portal">
-                                                <button class="btn btn-outline-table"
-                                                        data-url={carrier.portalUrl}
-                                                        onclick={handleVisitCarrier}>
-                                                    Visit Carrier
-                                                </button>
+                                                <template lwc:if={carrier.portalUrl}>
+                                                    <a class="btn btn-outline-table portal-link"
+                                                       href={carrier.portalUrl}
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        Visit Carrier
+                                                    </a>
+                                                </template>
                                             </td>
                                         </tr>
                                     </template>

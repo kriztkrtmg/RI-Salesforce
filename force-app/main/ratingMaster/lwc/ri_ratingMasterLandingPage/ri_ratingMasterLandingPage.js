@@ -458,11 +458,19 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return sorted.map((c, i) => ({
             ...c,
             hasLogo: !!c.logoUrl,
+            portalUrl: this._normalizePortalUrl(c.portalUrl),
             popularityPillClass:
                 'popularity-pill' +
                 (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
             popularityLabel: (c.popularity || 0) + '%'
         }));
+    }
+
+    _normalizePortalUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (!trimmed) return '';
+        return trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
     }
 
     get chevronClass() {
@@ -786,13 +794,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     handleToggleExplore() {
         this.isExploreExpanded = !this.isExploreExpanded;
-    }
-
-    handleVisitCarrier(event) {
-        const url = event.currentTarget.dataset.url;
-        if (url && url !== '#') {
-            window.open(url, '_blank');
-        }
     }
 
     handleRequestAppointment(event) {
