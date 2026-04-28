@@ -1,4 +1,5 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
@@ -6,8 +7,9 @@ import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterContro
 import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
 import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
 import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController.getFloodCardsForPolicies';
+import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 
-const DEV_POLICY_IDS = ['a0WOu000002xTWHMA2', 'a0WOu000002xTXtMAM'];
+const DEV_POLICY_IDS = ['a0WOu000002yTu1MAE', 'a0WOu000002xTXtMAM'];
 
 const LOB_MAP = {
     'Homeowners': 'HOME',
@@ -88,6 +90,32 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // sidebar never shows Flood.
     @track floodCards = [];
     _carrierDataUnavailable = false;
+
+    // Back-office permission set bypasses appointment requirement and hides the column.
+    @track hideAppointment = false;
+
+    // Appointment request modal state
+    @track openSetRequest = false;
+    @track activeCarrierAccountId;
+    @track activePolicyType;
+    @track activeRiskState;
+
+    // Set/Edit Login modal state — driven by ri_credentialModal
+    @track openSetLogin = false;
+    @track activeLoginCarrier;
+    @track activeLoginState = '';
+    @track activeLoginPolicyType = '';
+    @track activeLoginMode = 'add';
+
+    @wire(hasBackOfficePermission)
+    wiredBackOfficePermission({ data, error }) {
+        if (data !== undefined) {
+            this.hideAppointment = data === true;
+        } else if (error) {
+            console.error('[RatingMaster] hasBackOfficePermission failed:', error);
+            this.hideAppointment = false;
+        }
+    }
 
 
     connectedCallback() {
@@ -379,9 +407,37 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 'popularity-pill' +
                 (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
             popularityLabel: (c.popularity || 0) + '%',
+            appointmentStatus: c.appointmentStatus || 'Request Now',
+            setRequest: c.setRequest !== false,
             credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
             credentialAction: c.hasCredential ? 'manage' : 'setLogin'
         }));
+    }
+
+    // ── Computed: Start Quoting button ──
+
+    get startQuotingDisabled() {
+        return this.selectedCarrierCount === 0;
+    }
+
+    get startQuotingButtonClass() {
+        return 'btn btn-primary' + (this.startQuotingDisabled ? ' btn-disabled' : '');
+    }
+
+    get showAppointmentColumn() {
+        return !this.hideAppointment;
+    }
+
+    get _selectedPolicy() {
+        return this.policies.find(p => p.id === this.selectedPolicyId);
+    }
+
+    get _activePolicyState() {
+        return this._selectedPolicy?.state || '';
+    }
+
+    get _activePolicyType() {
+        return this._selectedPolicy?.policyType || '';
     }
 
     get toggleTrackClass() {
@@ -599,8 +655,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     async handleStartQuoting() {
         const selectedCarriers = this.quotingCarriers.filter(c => c.selected);
-        if (selectedCarriers.length === 0) {
-            this.error = 'Please select at least one carrier.';
+        if (!this.validateSelectedCarriers(selectedCarriers)) {
             return;
         }
         this.selectedCarrierCodes = selectedCarriers.map(c => c.carrierCode).filter(Boolean);
@@ -661,10 +716,70 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         img.parentElement.appendChild(nameSpan);
     }
 
+    validateSelectedCarriers(selectedCarriers) {
+        if (!selectedCarriers || selectedCarriers.length === 0) {
+            this._showValidationToast(
+                'Carrier(s) Selection Required',
+                'Please select one or more carriers to continue.'
+            );
+            return false;
+        }
+
+        const needsAppointment = !this.hideAppointment && selectedCarriers.some(
+            c => (c.appointmentStatus || 'Request Now') !== 'Appointed'
+        );
+        const needsCredentials = selectedCarriers.some(c => !c.hasCredential);
+
+        if (needsAppointment || needsCredentials) {
+            const issues = [];
+            if (needsAppointment) issues.push('complete carrier appointment');
+            if (needsCredentials) issues.push('set login credentials');
+            this._showValidationToast(
+                'Action Required',
+                `Please ${issues.join(' and ')} for all selected carriers before proceeding.`
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    _showValidationToast(title, message) {
+        this.dispatchEvent(new ShowToastEvent({
+            title,
+            message,
+            variant: 'warning',
+            mode: 'dismissable'
+        }));
+    }
+
     handleCredentialAction(event) {
         const carrierId = event.currentTarget.dataset.id;
         const action = event.currentTarget.dataset.action;
-        // TODO: Open credential management modal
+        const carrier = this.quotingCarriers.find(c => c.id === carrierId);
+        if (!carrier) {
+            return;
+        }
+        this.activeLoginCarrier = {
+            carrierCode: carrier.carrierCode,
+            carrierName: carrier.name
+        };
+        this.activeLoginState = this._activePolicyState || '';
+        this.activeLoginPolicyType = this._activePolicyType || '';
+        this.activeLoginMode = action === 'manage' ? 'edit' : 'add';
+        this.openSetLogin = true;
+    }
+
+    handleLoginSaved() {
+        this.openSetLogin = false;
+        this.activeLoginCarrier = null;
+        // Refresh credential status from server so the row flips Set Login → Manage.
+        this.loadCarrierDataWithSelection();
+    }
+
+    handleLoginClose() {
+        this.openSetLogin = false;
+        this.activeLoginCarrier = null;
     }
 
     // ── Handlers: Table 2 ──
@@ -681,8 +796,33 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     handleRequestAppointment(event) {
-        const carrierId = event.currentTarget.dataset.id;
-        // TODO: Open appointment request modal
+        const accountId = event.detail?.accountId;
+        if (!accountId) {
+            return;
+        }
+        this.activeCarrierAccountId = accountId;
+        this.activePolicyType = this._activePolicyType;
+        this.activeRiskState = this._activePolicyState;
+        this.openSetRequest = true;
+    }
+
+    handleAppointmentClose() {
+        this.openSetRequest = false;
+        this.activeCarrierAccountId = null;
+    }
+
+    handleAppointmentSaved() {
+        this.openSetRequest = false;
+        this.activeCarrierAccountId = null;
+        // Refresh appointment status pills from server
+        this.loadCarrierDataWithSelection();
+    }
+
+    handleSetLoading(event) {
+        // carrierAppointmentRequest fires this while it's mid-callout — surface optional spinner.
+        if (typeof event?.detail?.isLoading === 'boolean') {
+            this.isLoading = event.detail.isLoading;
+        }
     }
 
     handleBackToCarriers() {

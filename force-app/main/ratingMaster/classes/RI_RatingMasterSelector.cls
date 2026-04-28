@@ -303,6 +303,70 @@ public with sharing class RI_RatingMasterSelector {
         return result;
     }
 
+    /**
+     * Returns the Carrier_Credential_Management__mdt rows configured for the given carrier code.
+     * Caller (RI_RMCredentialHelper.pickLabel) applies state+LOB priority + Is_Default__c fallback.
+     */
+    public static List<Carrier_Credential_Management__mdt> queryCredentialLabels(String carrierCode) {
+        if (String.isBlank(carrierCode)) {
+            return new List<Carrier_Credential_Management__mdt>();
+        }
+        return [
+            SELECT
+                Carrier_Code__c,
+                Username_Label__c,
+                Username_Tooltip__c,
+                Password_Label__c,
+                Password_Tooltip__c,
+                SubCode_Label__c,
+                SubCode_Tooltip__c,
+                Applicable_States__c,
+                Applicable_Policy_Types__c,
+                Is_Default__c
+            FROM Carrier_Credential_Management__mdt
+            WHERE Carrier_Code__c = :carrierCode
+        ];
+    }
+
+    /**
+     * Returns the active Agent_Carrier_Credential__c row scoped to (agent + carrier + state + policyType),
+     * or null when none exists. Used by ri_credentialModal edit-mode prefill.
+     */
+    public static Agent_Carrier_Credential__c queryAgentCredential(
+        Id agentId,
+        String carrierCode,
+        String state,
+        String policyType
+    ) {
+        if (agentId == null || String.isBlank(carrierCode) || String.isBlank(state) || String.isBlank(policyType)) {
+            return null;
+        }
+        List<Agent_Carrier_Credential__c> rows = [
+            SELECT
+                Id,
+                Agent__c,
+                Carrier_Code__c,
+                Name_Of_Carrier__c,
+                State__c,
+                Policy_Type__c,
+                Username__c,
+                Password__c,
+                Sub_Code__c,
+                Is_Default__c,
+                LastModifiedDate
+            FROM Agent_Carrier_Credential__c
+            WHERE
+                Agent__c = :agentId
+                AND Carrier_Code__c = :carrierCode
+                AND State__c = :state
+                AND Policy_Type__c = :policyType
+                AND Is_Deleted__c = FALSE
+            ORDER BY LastModifiedDate DESC
+            LIMIT 1
+        ];
+        return rows.isEmpty() ? null : rows[0];
+    }
+
     // ── Appointments ──
 
     /**

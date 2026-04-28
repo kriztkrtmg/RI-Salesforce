@@ -837,6 +837,19 @@
     background: var(--color-gray-700);
 }
 
+.btn-primary.btn-disabled,
+.btn-primary[disabled] {
+    background: #c9c9c9;
+    color: var(--color-white);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.btn-primary.btn-disabled:hover,
+.btn-primary[disabled]:hover {
+    background: #c9c9c9;
+}
+
 .btn-outline-dark {
     padding: 8px 20px;
     font-size: 13px;
