@@ -3,18 +3,9 @@
  * Orchestrates Phoenix API + Salesforce data and merges results for the LWC.
  */
 public with sharing class RI_RatingMasterService {
-    // Appointment status mapping — maps Appointment__c.Carrier_Appointment_Status__c to UI display
-    private static final Set<String> APPOINTED_STATUSES = new Set<String>{
-        'Completed; Appointed',
-        'Completed; Just in Time Appointment',
-        'Completed; Login Only Sent'
-    };
-    private static final Set<String> IN_PROGRESS_STATUSES = new Set<String>{
-        'Applied',
-        'Followed Up',
-        'Initiated',
-        'Not Started'
-    };
+    // Appointment status display values (mirrors RI_RNQ_Config.APPOINTMENT_STATUS_MAPPING outputs)
+    private static final String APPT_STATUS_APPOINTED = 'Appointed';
+    private static final String APPT_STATUS_REQUEST_NOW = 'Request Now';
 
     /**
      * Returns policy details for the sidebar.
@@ -1141,14 +1132,12 @@ public with sharing class RI_RatingMasterService {
             allCarrierAccountIds.add(ca.Carrier__c);
         }
 
-        // Step 6: Credentials (rater carriers only)
-        Set<String> credentialedCodes = RI_RatingMasterSelector.queryCredentialedCarrierCodes(
-            UserInfo.getUserId(),
-            raterCarrierCodes
-        );
+        // Step 6: Credentials (rater carriers only) — delegate to existing quoting flow so the
+        // check is scoped by state + LOB (same source used by Market Access / quotingCarriers).
+        Set<String> credentialedCodes = buildCredentialedCarrierCodes(policyType, state, raterCarrierCodes);
 
-        // Step 7: Appointments
-        Map<Id, Boolean> appointmentMap = buildAppointmentMap(allCarrierAccountIds, state);
+        // Step 7: Appointments — reuse RNQ status engine so display states match Market Access pattern
+        Map<Id, RI_RNQ_AppointmentRequestDto> appointmentMap = buildAppointmentMap(allCarrierAccountIds, state);
 
         // Step 8: Market share
         Map<Id, Decimal> marketShareMap = buildMarketShareMap(allCarrierAccountIds, policyType, state);
@@ -1183,7 +1172,7 @@ public with sharing class RI_RatingMasterService {
         List<Carrier_Attribute__c> attributes,
         Map<String, RI_RatingMasterDTO.PhoenixCarrier> phoenixMap,
         Set<String> credentialedCodes,
-        Map<Id, Boolean> appointmentMap,
+        Map<Id, RI_RNQ_AppointmentRequestDto> appointmentMap,
         Map<Id, Decimal> marketShareMap,
         Boolean includeCredentials
     ) {
@@ -1207,8 +1196,16 @@ public with sharing class RI_RatingMasterService {
                 row.logoUrl = ca.Carrier__r.VRNA__Company_Logo_URL__c;
             }
 
-            // Appointment status
-            row.isAppointed = appointmentMap.containsKey(ca.Carrier__c) ? appointmentMap.get(ca.Carrier__c) : false;
+            // Appointment status — default to Request Now when no record exists
+            RI_RNQ_AppointmentRequestDto apptDto = appointmentMap.get(ca.Carrier__c);
+            if (apptDto != null) {
+                row.appointmentStatus = apptDto.appointmentStatus;
+                row.setRequest = apptDto.setRequest;
+            } else {
+                row.appointmentStatus = APPT_STATUS_REQUEST_NOW;
+                row.setRequest = true;
+            }
+            row.isAppointed = (row.appointmentStatus == APPT_STATUS_APPOINTED);
 
             // Market share → popularity
             row.popularity = marketShareMap.containsKey(ca.Carrier__c) ? marketShareMap.get(ca.Carrier__c) : 0;
@@ -1223,17 +1220,40 @@ public with sharing class RI_RatingMasterService {
         return rows;
     }
 
-    private static Map<Id, Boolean> buildAppointmentMap(Set<Id> carrierAccountIds, String state) {
-        Map<Id, Boolean> result = new Map<Id, Boolean>();
+    private static Set<String> buildCredentialedCarrierCodes(String policyType, String state, Set<String> raterCarrierCodes) {
+        Set<String> result = new Set<String>();
+        if (raterCarrierCodes == null || raterCarrierCodes.isEmpty() ||
+            String.isBlank(policyType) || String.isBlank(state)) {
+            return result;
+        }
+        try {
+            // Same source the quoting tool uses — filters by Agent + Carrier + State + Policy Type.
+            // setlogin == false means a credential record exists for that scope.
+            for (RI_QuotingCredsController.CarrierCredentialsWrapper w :
+                 RI_QuotingCredsController.getCarriersForQuoting(policyType, state)) {
+                if (w != null && w.setlogin == false && raterCarrierCodes.contains(w.carriercode)) {
+                    result.add(w.carriercode);
+                }
+            }
+        } catch (Exception ex) {
+            // Unsupported policy type / Enigma failure — fall back to "no credentials" so user is
+            // prompted to set login rather than being silently let through.
+        }
+        return result;
+    }
+
+    private static Map<Id, RI_RNQ_AppointmentRequestDto> buildAppointmentMap(Set<Id> carrierAccountIds, String state) {
+        Map<Id, RI_RNQ_AppointmentRequestDto> result = new Map<Id, RI_RNQ_AppointmentRequestDto>();
         if (carrierAccountIds.isEmpty()) {
             return result;
         }
-        for (Appointment__c appt : RI_RatingMasterSelector.queryAppointments(carrierAccountIds, state)) {
-            String status = appt.Carrier_Appointment_Status__c;
-            if (APPOINTED_STATUSES.contains(status)) {
-                result.put(appt.Carrier__c, true);
-            } else if (!result.containsKey(appt.Carrier__c) && IN_PROGRESS_STATUSES.contains(status)) {
-                result.put(appt.Carrier__c, false);
+        List<String> idList = new List<String>();
+        for (Id cid : carrierAccountIds) {
+            idList.add(String.valueOf(cid));
+        }
+        for (RI_RNQ_AppointmentRequestDto dto : RI_RNQCarrierAppointment.getCarrierAppointmentRequests(idList, state)) {
+            if (dto != null && dto.carrierAccountId != null) {
+                result.put((Id) dto.carrierAccountId, dto);
             }
         }
         return result;

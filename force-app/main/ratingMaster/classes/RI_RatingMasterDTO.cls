@@ -49,6 +49,10 @@ public with sharing class RI_RatingMasterDTO {
         @AuraEnabled
         public Boolean isAppointed;
         @AuraEnabled
+        public String appointmentStatus; // Appointed | In Progress | Request Now
+        @AuraEnabled
+        public Boolean setRequest;
+        @AuraEnabled
         public Boolean hasCredential;
         @AuraEnabled
         public String portalUrl;
@@ -252,6 +256,44 @@ public with sharing class RI_RatingMasterDTO {
     // ── Questions: now in RI_RMQuestionWrapper (standalone class) ──
     // ── Choices: now in RI_RMChoiceWrapper (standalone class) ──
     // ── Phoenix response parsing: now in RI_RMQuestionApiResponse (standalone class) ──
+
+    // ── Carrier Credential Management (used by ri_credentialModal) ──
+
+    public class CredentialContext {
+        @AuraEnabled
+        public CredentialLabel labels;
+        @AuraEnabled
+        public CredentialRecord existing; // null when no saved credential for this scope
+    }
+
+    public class CredentialLabel {
+        @AuraEnabled
+        public String usernameLabel;
+        @AuraEnabled
+        public String usernameTooltip;
+        @AuraEnabled
+        public String passwordLabel;
+        @AuraEnabled
+        public String passwordTooltip;
+        @AuraEnabled
+        public String subcodeLabel; // empty/null → LWC hides the subcode field
+        @AuraEnabled
+        public String subcodeTooltip;
+    }
+
+    public class CredentialRecord {
+        @AuraEnabled
+        public String recordId;
+        @AuraEnabled
+        public String username;
+        @AuraEnabled
+        public String password; // already decrypted server-side
+        @AuraEnabled
+        public String subcode;
+    }
+
+    // CredentialPayload was moved to top-level class RI_RMCredentialPayload — Apex's
+    // @AuraEnabled parameter deserializer silently drops fields on inner-class DTOs.
 
     // ── LOB Mapping ──
 

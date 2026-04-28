@@ -226,7 +226,9 @@
                                 <p class="section-subtitle">{selectedCarrierLabel}</p>
                             </div>
                         </div>
-                        <button class="btn btn-primary" onclick={handleStartQuoting}>Start Quoting &rarr;</button>
+                        <button class={startQuotingButtonClass}
+                                disabled={startQuotingDisabled}
+                                onclick={handleStartQuoting}>Start Quoting &rarr;</button>
                     </div>
 
                     <div class="toggle-row">
@@ -254,7 +256,7 @@
                                     </th>
                                     <th class="col-carrier">Carrier</th>
                                     <th class="col-popularity">Popularity</th>
-                                    <th class="col-appointment">Appointment</th>
+                                    <th lwc:if={showAppointmentColumn} class="col-appointment">Appointment</th>
                                     <th class="col-commission">Commission</th>
                                     <th class="col-credentials">Credentials</th>
                                 </tr>
@@ -286,17 +288,20 @@
                                                 <span class="popularity-label">{carrier.popularityLabel}</span>
                                             </div>
                                         </td>
-                                        <td class="col-appointment">
-                                            <template lwc:if={carrier.isAppointed}>
-                                                <span class="appt-yes">Yes</span>
-                                            </template>
-                                            <template lwc:else>
-                                                <button class="appt-request"
-                                                        data-id={carrier.id}
-                                                        onclick={handleRequestAppointment}>Request</button>
-                                            </template>
+                                        <td lwc:if={showAppointmentColumn} class="col-appointment">
+                                            <c-carrier-appointment-request-controller
+                                                account-id={carrier.carrierAccountId}
+                                                record-status={carrier.appointmentStatus}
+                                                set-request={carrier.setRequest}
+                                                onsetrequest={handleRequestAppointment}>
+                                            </c-carrier-appointment-request-controller>
                                         </td>
-                                        <td class="col-commission">{carrier.commission}</td>
+                                        <td class="col-commission">
+                                            <c-quoting-commission-info-controller
+                                                rich-text-content={carrier.commissionStatement}
+                                                text-content={carrier.commission}>
+                                            </c-quoting-commission-info-controller>
+                                        </td>
                                         <td class="col-credentials">
                                             <button class="btn btn-outline-table"
                                                     data-id={carrier.id}
@@ -426,4 +431,25 @@
 
         </div>
     </div>
+
+    <template lwc:if={openSetRequest}>
+        <c-carrier-appointment-request
+            account-id={activeCarrierAccountId}
+            policy-type={activePolicyType}
+            quoting-state={activeRiskState}
+            onsetloading={handleSetLoading}
+            onclosemodal={handleAppointmentClose}
+            onsaverequest={handleAppointmentSaved}>
+        </c-carrier-appointment-request>
+    </template>
+
+    <c-ri_credential-modal
+        is-open={openSetLogin}
+        carrier={activeLoginCarrier}
+        state={activeLoginState}
+        policy-type={activeLoginPolicyType}
+        mode={activeLoginMode}
+        oncredentialsaved={handleLoginSaved}
+        onclose={handleLoginClose}>
+    </c-ri_credential-modal>
 </template>

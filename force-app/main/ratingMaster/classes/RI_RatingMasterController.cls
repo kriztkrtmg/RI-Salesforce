@@ -523,4 +523,57 @@ public with sharing class RI_RatingMasterController {
             throw new AuraHandledException(e.getMessage());
         }
     }
+
+    // ── Carrier Credential Management (used by ri_credentialModal) ──
+
+    /**
+     * Single round-trip used when the credential modal opens. Returns dynamic labels resolved
+     * from Carrier_Credential_Management__mdt (state+LOB priority + Is_Default__c fallback) plus
+     * the existing credential row for this scope when one exists (password decrypted server-side).
+     */
+    @AuraEnabled
+    public static RI_RatingMasterDTO.CredentialContext getCredentialContext(
+        String carrierCode,
+        String carrierName,
+        String state,
+        String policyType
+    ) {
+        try {
+            return RI_RMCredentialService.getContext(carrierCode, carrierName, state, policyType);
+        } catch (Exception e) {
+            throw buildAuraException(e);
+        }
+    }
+
+    @AuraEnabled
+    public static void saveCredential(RI_RMCredentialPayload payload) {
+        try {
+            RI_RMCredentialService.save(payload);
+        } catch (Exception e) {
+            throw buildAuraException('saveCredential', e);
+        }
+    }
+
+    @AuraEnabled
+    public static void updateCredential(RI_RMCredentialPayload payload) {
+        try {
+            RI_RMCredentialService.updateCredential(payload);
+        } catch (Exception e) {
+            throw buildAuraException('updateCredential', e);
+        }
+    }
+
+    private static AuraHandledException buildAuraException(Exception e) {
+        return buildAuraException('getCredentialContext', e);
+    }
+
+    private static AuraHandledException buildAuraException(String label, Exception e) {
+        String causeMsg = e == null || String.isBlank(e.getMessage()) ? 'unknown' : e.getMessage();
+        String causeType = e == null ? 'null' : e.getTypeName();
+        String msg = '[' + label + '] ' + causeType + ': ' + causeMsg;
+        System.debug(LoggingLevel.ERROR, 'RI_RatingMasterController ' + msg + '\n' + (e == null ? '' : e.getStackTraceString()));
+        AuraHandledException aex = new AuraHandledException(msg);
+        aex.setMessage(msg);
+        return aex;
+    }
 }
