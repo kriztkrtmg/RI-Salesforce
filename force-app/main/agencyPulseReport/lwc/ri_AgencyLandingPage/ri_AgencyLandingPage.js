@@ -26,6 +26,7 @@ import getRetentionRateComparison from '@salesforce/apex/RI_AgencyPulseReportCon
 
 import { getRecord } from 'lightning/uiRecordApi';
 import USER_ID from '@salesforce/user/Id';
+import hasAgencyHorizonFullAccess from '@salesforce/customPermission/RNG_Agency_Horizon_Full_Access';
 
 const USER_FIELDS = [
     'User.Profile.Name',
@@ -95,7 +96,8 @@ export default class RiAgencyLandingPage extends LightningElement {
     wiredUser({ error, data }) {
         if (data) {
             this.userProfile = data.fields.Profile.value.fields.Name.value;
-            this.adminMode = this.profileToGrantFullAccess.includes(this.userProfile);
+            this.adminMode = hasAgencyHorizonFullAccess
+                || this.profileToGrantFullAccess.includes(this.userProfile);
             this.getAllBranches();
         }
     }

@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Ranjan Koirala
  * @group             :
- * @last modified on  : 03-06-2026
+ * @last modified on  : 04-23-2026
  * @last modified by  : Ranjan Koirala
  **/
 @IsTest
@@ -365,7 +365,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
         platformPolicy.VRNA__Account__c = testAccount.Id;
         platformPolicy.VRNA__Account_Manager__c = accountManager1.Id;
         platformPolicy.VRNA__Primary_Producer__c = accountManager1.Id;
-        platformPolicy.VRNA__Agency__c = null;
+        platformPolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
         platformPolicy.VRNA__Branch__c = 'Platform';
         platformPolicy.Related_Branch__c = branch.Id;
         platformPolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
