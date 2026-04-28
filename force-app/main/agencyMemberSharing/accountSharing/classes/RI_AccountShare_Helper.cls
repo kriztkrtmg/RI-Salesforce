@@ -216,7 +216,7 @@ public with sharing class RI_AccountShare_Helper {
      */
     private static Boolean isPlatformOrHiveAgency(Agency__c agency, Account account) {
         return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
-            agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM) && account.Branch__c == 'Platform';
+            agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM) && account.Agency__c == 'Renegade Insurance LLC';
     }
 
     /**
