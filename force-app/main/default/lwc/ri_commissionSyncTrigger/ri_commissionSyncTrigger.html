@@ -1,0 +1,61 @@
+<template>
+    <lightning-card title="Commission Sync" icon-name="utility:sync">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <p class="slds-m-bottom_small">
+                Run the on-demand commission disbursement. You will receive an email when it
+                completes.
+            </p>
+
+            <template if:true={lastError}>
+                <div
+                    class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error slds-m-bottom_small"
+                    role="alert"
+                >
+                    <span class="slds-assistive-text">Error</span>
+                    <span class="slds-m-right_x-small"
+                        ><lightning-icon
+                            icon-name="utility:error"
+                            alternative-text="Error"
+                            size="x-small"
+                            variant="inverse"
+                        ></lightning-icon
+                    ></span>
+                    <h2 class="error-message">{lastError}</h2>
+                    <button
+                        class="slds-button slds-button_icon slds-notify__close slds-button_icon-inverse"
+                        onclick={dismissError}
+                        title="Close"
+                    >
+                        <lightning-icon
+                            icon-name="utility:close"
+                            alternative-text="Close"
+                            size="x-small"
+                            variant="inverse"
+                        ></lightning-icon>
+                    </button>
+                </div>
+            </template>
+
+            <lightning-button
+                label={buttonLabel}
+                variant="brand"
+                onclick={handleClick}
+                disabled={buttonDisabled}
+            ></lightning-button>
+
+            <template if:true={isProcessing}>
+                <lightning-spinner
+                    alternative-text="Submitting..."
+                    size="small"
+                    class="slds-m-left_small"
+                ></lightning-spinner>
+            </template>
+
+            <template if:true={lockStatusLine}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                    {lockStatusLine}
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
