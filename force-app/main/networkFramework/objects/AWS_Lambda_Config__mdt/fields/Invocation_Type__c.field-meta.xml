@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Invocation_Type__c</fullName>
+    <description>AWS Lambda invocation type. Event = async (returns 202), RequestResponse = sync (returns 200 with result).</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Invocation Type</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Event</fullName>
+                <default>true</default>
+                <label>Event</label>
+            </value>
+            <value>
+                <fullName>RequestResponse</fullName>
+                <default>false</default>
+                <label>RequestResponse</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
