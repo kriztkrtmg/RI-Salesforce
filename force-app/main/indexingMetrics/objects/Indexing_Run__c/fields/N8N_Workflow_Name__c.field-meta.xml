@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>N8N_Workflow_Name__c</fullName>
+    <description>Name of the originating n8n workflow (e.g. "Indexing Automation - Main Flow" vs "Email Attachments To Leads v2"). Lets dashboards segment metrics by source flow.</description>
+    <externalId>false</externalId>
+    <label>n8n Workflow Name</label>
+    <length>120</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
