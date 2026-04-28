@@ -18,6 +18,46 @@ public with sharing class RI_QuickCreateController {
     };
 
     /**
+     * @description Returns the most recently viewed Accounts eligible for Quick Create,
+     *              preserving LastViewedDate ordering.
+     * @param maxResults The maximum number of records to return (null/<=0 defaults to 5)
+     * @return List of AccountWrapper records ordered by most recently viewed first
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<AccountWrapper> getRecentAccounts(Integer maxResults) {
+        Integer lim = (maxResults != null && maxResults > 0) ? maxResults : 5;
+        try {
+            List<Account> accounts = [
+                SELECT
+                    Id,
+                    Name,
+                    RecordType.DeveloperName,
+                    Phone,
+                    VRNA__Email__c,
+                    BillingStreet,
+                    BillingCity,
+                    BillingState,
+                    BillingStateCode,
+                    BillingPostalCode
+                FROM Account
+                WHERE LastViewedDate != NULL AND RecordType.DeveloperName IN :ELIGIBLE_RECORD_TYPES
+                WITH USER_MODE
+                ORDER BY LastViewedDate DESC
+                LIMIT :lim
+            ];
+
+            List<AccountWrapper> results = new List<AccountWrapper>();
+            for (Account acc : accounts) {
+                results.add(createAccountWrapper(acc));
+            }
+            return results;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error loading recent accounts: ' + e.getMessage());
+            return new List<AccountWrapper>();
+        }
+    }
+
+    /**
      * @description Searches for accounts matching the search term.
      *              Also searches related contacts (first name, last name, email, phone)
      * @param searchTerm The search term to search for

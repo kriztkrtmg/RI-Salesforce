@@ -7,7 +7,7 @@
     ISPICKVAL(VRNA__Branch__c, &quot;JSI &amp; Associates, LLC&quot;),
     &quot;Mon-Fri, 10:00 AM - 6:00 PM EST&quot;,
     IF(
-        ISPICKVAL(VRNA__Branch__c, &quot;Platform&quot;),
+        ISPICKVAL(VRNA__Agency__c, &quot;Renegade Insurance LLC&quot;),
         IF(
             ISPICKVAL(VRNA__Department__c, &quot;Personal&quot;),
             &quot;Mon-Fri, 8:00 AM - 6:00 PM EST&quot;,

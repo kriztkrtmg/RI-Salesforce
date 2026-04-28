@@ -116,10 +116,10 @@
             <name>Platform</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Policy_Record.VRNA__Branch__c</leftValueReference>
+                <leftValueReference>Get_Policy_Record.VRNA__Agency__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Platform</stringValue>
+                    <stringValue>Renegade Insurance LLC</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -195,10 +195,10 @@
             <name>Platform_Policy</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Policy_Record.VRNA__Branch__c</leftValueReference>
+                <leftValueReference>Get_Policy_Record.VRNA__Agency__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Platform</stringValue>
+                    <stringValue>Renegade Insurance LLC</stringValue>
                 </rightValue>
             </conditions>
             <conditions>

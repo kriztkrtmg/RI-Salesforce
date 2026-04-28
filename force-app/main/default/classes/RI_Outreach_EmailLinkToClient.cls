@@ -149,7 +149,7 @@ public with sharing class RI_Outreach_EmailLinkToClient {
             for (VRNA__Policy__c policy : [
                 SELECT Id
                 FROM VRNA__Policy__c
-                WHERE Id IN :policyIds AND VRNA__Branch__c = 'Platform'
+                WHERE Id IN :policyIds AND VRNA__Agency__c = 'Renegade Insurance LLC'
             ]) {
                 platformIds.add(policy.Id);
             }

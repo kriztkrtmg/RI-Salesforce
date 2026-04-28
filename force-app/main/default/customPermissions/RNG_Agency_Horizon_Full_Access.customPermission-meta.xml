@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Grants full Agency and Branch filter visibility in the Agency Horizon dashboard, bypassing Agency_Member__c-based scoping. Intended for users who require org-wide oversight of agency performance.</description>
+    <isLicensed>false</isLicensed>
+    <label>RNG Agency Horizon Full Access</label>
+</CustomPermission>

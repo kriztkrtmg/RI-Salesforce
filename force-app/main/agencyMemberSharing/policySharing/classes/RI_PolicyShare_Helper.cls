@@ -262,7 +262,7 @@ public with sharing class RI_PolicyShare_Helper {
     private static Boolean isPlatformOrHiveAgency(Agency__c agency, VRNA__Policy__c policy) {
         return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
             agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM) &&
-            policy.VRNA__Branch__c == 'Platform';
+            policy.VRNA__Agency__c == 'Renegade Insurance LLC';
     }
 
     /**
