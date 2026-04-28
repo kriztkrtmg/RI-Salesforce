@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Note_Created__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Set to true when the VRNA__RI_Note__c was created successfully for this attachment.</description>
+    <externalId>false</externalId>
+    <label>Note Created</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Summary_Remarks__c</fullName>
+    <description>Plain-text mirror of the user-facing summary email body for this run. Intended for triage; truncated to 32,000 chars by n8n before posting.</description>
+    <externalId>false</externalId>
+    <label>Summary Remarks</label>
+    <length>32000</length>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
+</CustomField>
