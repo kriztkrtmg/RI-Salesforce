@@ -520,6 +520,10 @@
     background: var(--color-green);
 }
 
+.toggle-track--locked {
+    cursor: not-allowed;
+}
+
 .toggle-thumb {
     position: absolute;
     top: 2px;
@@ -1291,5 +1295,3 @@
 .quoterush-btn:hover {
     background: var(--color-gray-50);
 }
-
-
