@@ -1295,3 +1295,71 @@
 .quoterush-btn:hover {
     background: var(--color-gray-50);
 }
+
+/* ── Nested Flood subsection inside the rater card ──
+   Mirrors the Quotes view's flood-nested treatment so the carrier-selection page
+   and the quotes view share the same visual language for the auto-bundled Flood. */
+.flood-nested {
+    margin: 16px 16px 20px;
+    background: #f4f2fb;
+    border: 1px solid #e6e1f5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.flood-nested-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid #e6e1f5;
+}
+
+.flood-nested-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.flood-nested-title {
+    font-size: 15px;
+    font-weight: 590;
+    line-height: 22px;
+    color: #191919;
+}
+
+.flood-recommended-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 17px;
+    color: #4338ca;
+    background: #e0e7ff;
+    border-radius: 9999px;
+}
+
+.flood-nested-subtitle {
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.flood-table-wrapper {
+    background: transparent;
+    padding: 0;
+}
+
+.flood-table {
+    background: transparent;
+}
+
+.flood-table thead tr {
+    background: #ece7f7;
+}
+
+.flood-table tbody tr:hover {
+    background: #ebe5f9;
+}

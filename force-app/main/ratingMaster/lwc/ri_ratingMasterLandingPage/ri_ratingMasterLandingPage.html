@@ -262,7 +262,7 @@
                     </div>
 
 
-                    <div class="table-wrapper">
+                    <div class="table-wrapper" data-section="home">
                         <table class="data-table">
                             <thead>
                                 <tr>
@@ -335,6 +335,90 @@
                             </tbody>
                         </table>
                     </div>
+                    <!-- Flood carrier subsection — nested inside the rater card when policy is Homeowners -->
+                    <template lwc:if={hasFloodSection}>
+                        <div class="flood-nested">
+                            <div class="flood-nested-header">
+                                <div class="flood-nested-header-left">
+                                    <span class="flood-nested-title">Flood Insurance</span>
+                                    <span class="flood-recommended-pill">Mandatory with Home</span>
+                                </div>
+                            </div>
+                            <div class="table-wrapper flood-table-wrapper">
+                                <table class="data-table flood-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="col-check">
+                                                <label class="checkbox-label">
+                                                    <input type="checkbox"
+                                                           checked={allFloodCarriersSelected}
+                                                           onchange={handleSelectAllFloodCarriers} />
+                                                    <span class="checkbox-custom header-check"></span>
+                                                </label>
+                                            </th>
+                                            <th class="col-carrier">Carrier</th>
+                                            <th class="col-popularity">Popularity</th>
+                                            <th lwc:if={showAppointmentColumn} class="col-appointment">Appointment</th>
+                                            <th class="col-commission">Commission</th>
+                                            <th class="col-credentials">Credentials</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={displayFloodCarriers} for:item="carrier">
+                                            <tr key={carrier.id}>
+                                                <td class="col-check">
+                                                    <label class="checkbox-label">
+                                                        <input type="checkbox"
+                                                               checked={carrier.selected}
+                                                               data-id={carrier.id}
+                                                               onchange={handleFloodCarrierSelect} />
+                                                        <span class="checkbox-custom"></span>
+                                                    </label>
+                                                </td>
+                                                <td class="col-carrier">
+                                                    <div class="carrier-identity">
+                                                        <template lwc:if={carrier.hasLogo}>
+                                                            <img class="carrier-logo" src={carrier.logoUrl} alt={carrier.name} onerror={handleLogoError} data-id={carrier.id} />
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <span class="carrier-name bold">{carrier.name}</span>
+                                                        </template>
+                                                    </div>
+                                                </td>
+                                                <td class="col-popularity">
+                                                    <div class={carrier.popularityPillClass}>
+                                                        <span class="popularity-label">{carrier.popularityLabel}</span>
+                                                    </div>
+                                                </td>
+                                                <td lwc:if={showAppointmentColumn} class="col-appointment">
+                                                    <c-carrier-appointment-request-controller
+                                                        account-id={carrier.carrierAccountId}
+                                                        record-status={carrier.appointmentStatus}
+                                                        set-request={carrier.setRequest}
+                                                        onsetrequest={handleFloodRequestAppointment}>
+                                                    </c-carrier-appointment-request-controller>
+                                                </td>
+                                                <td class="col-commission">
+                                                    <c-quoting-commission-info-controller
+                                                        rich-text-content={carrier.commissionStatement}
+                                                        text-content={carrier.commission}>
+                                                    </c-quoting-commission-info-controller>
+                                                </td>
+                                                <td class="col-credentials">
+                                                    <button class="btn btn-outline-table"
+                                                            data-id={carrier.id}
+                                                            data-action={carrier.credentialAction}
+                                                            onclick={handleFloodCredentialAction}>
+                                                        {carrier.credentialLabel}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </template>
                 </section>
                 </template>
 
