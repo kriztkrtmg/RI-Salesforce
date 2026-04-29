@@ -19,6 +19,9 @@
                     </div>
                     <div class="policy-card-header-right">
                         <template lwc:if={card.showHeaderButtons}>
+                            <!-- Sync from QuoteRush — temporarily disabled while QuoteRush
+                                 integration is on hold. Re-enable by removing the wrapping
+                                 comment markers.
                             <button class="btn-pill" onclick={handleSyncFromQuoteRush}>
                                 Sync from QuoteRush
                                 <svg class="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -27,6 +30,7 @@
                                     <path d="M3.48 5.25C3.72793 4.55328 4.16278 3.93996 4.73672 3.47745C5.31066 3.01493 6.00168 2.72121 6.73301 2.62764C7.46434 2.53408 8.20812 2.64441 8.88126 2.94621C9.5544 3.24801 10.1311 3.72969 10.547 4.33917L11.667 5.83333M2.33366 8.16667L3.45366 9.66083C3.86958 10.2703 4.44627 10.752 5.11941 11.0538C5.79255 11.3556 6.53633 11.4659 7.26766 11.3724C7.99899 11.2788 8.69001 10.9851 9.26395 10.5226C9.83789 10.06 10.2727 9.44672 10.5207 8.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                             </button>
+                            -->
                             <button class="btn-pill" data-policy-id={card.policyId} onclick={handleRequote}>
                                 Requote
                                 <svg class="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -168,15 +172,17 @@
                                 <span class="flood-recommended-pill">Recommended with Home</span>
                             </div>
                             <div class="flood-nested-header-right">
-                                <button class="btn-icon-circle"
-                                        data-policy-id={card.floodSection.floodPolicyId}
-                                        onclick={handleOpenAddQuote}
-                                        title="Add Quote">
-                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M7 1.16667V12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <path d="M1.16667 7H12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                </button>
+                                <template lwc:if={card.floodSection.showAddButton}>
+                                    <button class="btn-icon-circle"
+                                            data-policy-id={card.floodSection.floodPolicyId}
+                                            onclick={handleOpenAddQuote}
+                                            title="Add Quote">
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 1.16667V12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M1.16667 7H12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </template>
                             </div>
                         </div>
 
