@@ -14,6 +14,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CHARTJS from '@salesforce/resourceUrl/chartjs';
 import getAvailableBranches from '@salesforce/apex/RI_AgencyPulseReportController.getAvailableBranches';
 import getBranchForUser from '@salesforce/apex/RI_AgencyPulseReportController.getBranchForUser';
+import isUserPlatformOnly from '@salesforce/apex/RI_AgencyPulseReportController.isUserPlatformOnly';
 import getAgencyBranchMap from '@salesforce/apex/RI_AgencyPulseReportController.getAgencyBranchMap';
 import getBranchMetricRecords from '@salesforce/apex/RI_AgencyPulseReportController.getBranchMetricRecords';
 import getComparisonMetrics from '@salesforce/apex/RI_AgencyPulseReportController.getComparisonMetrics';
@@ -191,20 +192,21 @@ export default class RiAgencyLandingPage extends LightningElement {
     }
 
     getAllBranchesForFiltering() {
-        getBranchForUser({ userId: this.userId }).then(result => {
-            const userBranchNames = result;
-            this.branchOptions = this._allBranchOptions.filter(branch => userBranchNames.includes(branch.value));
-
-            // Hide dashboard for Platform-only users
-            if (userBranchNames.length > 0 && userBranchNames.every(b => b === 'Platform')) {
+        isUserPlatformOnly({ userId: this.userId }).then(platformOnly => {
+            if (platformOnly) {
+                // Hide dashboard — user's Employee Account Branch is "Platform"
                 this.isPlatformUser = true;
                 return;
             }
+            return getBranchForUser({ userId: this.userId }).then(result => {
+                const userBranchNames = result;
+                this.branchOptions = this._allBranchOptions.filter(branch => userBranchNames.includes(branch.value));
 
-            if (this.branchOptions.length > 0 && !this.selectedBranch) {
-                this.selectedBranch = this.branchOptions[0].value;
-                setTimeout(() => this.loadData(), 100);
-            }
+                if (this.branchOptions.length > 0 && !this.selectedBranch) {
+                    this.selectedBranch = this.branchOptions[0].value;
+                    setTimeout(() => this.loadData(), 100);
+                }
+            });
         }).catch(error => {
             this.showError('Error loading corresponding branch', error.body?.message || error.message);
         });
