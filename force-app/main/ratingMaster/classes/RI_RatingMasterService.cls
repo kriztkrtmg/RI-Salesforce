@@ -644,6 +644,11 @@ public with sharing class RI_RatingMasterService {
             ((Map<String, Object>) sotObj).put('lineOfBusiness', 'FLOOD');
         }
 
+        // prism-next's Flood schema requires `flood.policyData.dwell.location.address`.
+        // Use the root address (the risk/mailing address already on the payload) as the
+        // dwelling location address.
+        injectFloodDwellLocation(payload);
+
         List<RI_RatingMasterDTO.PhoenixCarrier> floodCarriers = RI_RatingMasterPhoenixService.getCarriers('FLOOD', state);
         List<Map<String, String>> carrierEntries = new List<Map<String, String>>();
         List<String> carrierCodes = new List<String>();
@@ -664,6 +669,53 @@ public with sharing class RI_RatingMasterService {
     private class FloodPayloadResult {
         String payload;
         String carrierCodes;
+    }
+
+    private static final Set<String> FLOOD_LOCATION_ADDRESS_KEYS = new Set<String>{
+        'line1',
+        'line2',
+        'city',
+        'county',
+        'postalCode',
+        'stateOrProvinceCode'
+    };
+
+    /**
+     * Ensures `flood.policyData.dwell.location.address` is present, copying from the
+     * root `address` block already on the cloned payload. prism-next's Flood validator
+     * rejects the request without it.
+     */
+    private static void injectFloodDwellLocation(Map<String, Object> payload) {
+        Object floodObj = payload.get('flood');
+        Object addrObj = payload.get('address');
+        if (!(floodObj instanceof Map<String, Object>) || !(addrObj instanceof Map<String, Object>)) {
+            return;
+        }
+        Map<String, Object> floodSection = (Map<String, Object>) floodObj;
+        Map<String, Object> policyData = (Map<String, Object>) floodSection.get('policyData');
+        if (policyData == null) {
+            policyData = new Map<String, Object>();
+            floodSection.put('policyData', policyData);
+        }
+        Map<String, Object> dwell = (Map<String, Object>) policyData.get('dwell');
+        if (dwell == null) {
+            dwell = new Map<String, Object>();
+            policyData.put('dwell', dwell);
+        }
+        Map<String, Object> location = (Map<String, Object>) dwell.get('location');
+        if (location == null) {
+            location = new Map<String, Object>();
+            dwell.put('location', location);
+        }
+        Map<String, Object> rootAddr = (Map<String, Object>) addrObj;
+        Map<String, Object> dwellingAddr = new Map<String, Object>();
+        for (String key : FLOOD_LOCATION_ADDRESS_KEYS) {
+            Object value = rootAddr.get(key);
+            if (value != null) {
+                dwellingAddr.put(key, value);
+            }
+        }
+        location.put('address', dwellingAddr);
     }
 
     private static Boolean addressesMatch(VRNA__Policy__c home, VRNA__Policy__c flood) {
