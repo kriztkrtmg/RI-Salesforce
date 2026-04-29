@@ -634,6 +634,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 showQuoteRows: !card.isFetchingQuotes && hasQuotes,
                 showEmptyState: !card.isFetchingQuotes && !hasQuotes,
                 showCountBadge: hasQuotes,
+                // Match the Home/Auto rule: hide the manual "+" while results are still
+                // in flight; reveal it once the polling/result fetch settles.
+                showAddButton: !card.isFetchingQuotes,
                 quoteCountLabel: successCount + ' Quote' + (successCount === 1 ? '' : 's')
             };
         });
