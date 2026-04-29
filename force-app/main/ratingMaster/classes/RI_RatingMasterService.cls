@@ -618,8 +618,9 @@ public with sharing class RI_RatingMasterService {
 
     /**
      * Clones the Home submission payload and produces a Flood submission payload:
+     *  - prism-next LOB section is moved from `home` → `flood`
+     *  - `statusOfTransaction.lineOfBusiness` is switched from 'HOME' to 'FLOOD'
      *  - `carriers` array is replaced with every Flood carrier Phoenix returns for the state
-     *  - `policyData.statusOfTransaction.lineOfBusiness` is switched from 'HOME' to 'FLOOD'
      * Returns both the serialized payload and the comma-joined carrier code list so the
      * caller can stamp Carrier_Codes__c on the Flood Quote_Request__c.
      */
@@ -631,15 +632,16 @@ public with sharing class RI_RatingMasterService {
             return null;
         }
 
-        // Prism's Flood endpoint rejects the submission when lineOfBusiness is left as
-        // 'HOME' (the URL path is /quote/flood). Swap it in the cloned payload.
-        Object policyDataObj = payload.get('policyData');
-        if (policyDataObj instanceof Map<String, Object>) {
-            Map<String, Object> policyData = (Map<String, Object>) policyDataObj;
-            Object sotObj = policyData.get('statusOfTransaction');
-            if (sotObj instanceof Map<String, Object>) {
-                ((Map<String, Object>) sotObj).put('lineOfBusiness', 'FLOOD');
-            }
+        // prism-next nests policyData under the LOB section. Rename `home` → `flood`
+        // so the Flood endpoint sees `flood.policyData`.
+        if (payload.containsKey('home')) {
+            payload.put('flood', payload.remove('home'));
+        }
+
+        // Top-level statusOfTransaction.lineOfBusiness must match the LOB section.
+        Object sotObj = payload.get('statusOfTransaction');
+        if (sotObj instanceof Map<String, Object>) {
+            ((Map<String, Object>) sotObj).put('lineOfBusiness', 'FLOOD');
         }
 
         List<RI_RatingMasterDTO.PhoenixCarrier> floodCarriers = RI_RatingMasterPhoenixService.getCarriers('FLOOD', state);

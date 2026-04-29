@@ -68,7 +68,6 @@ public with sharing class RI_RMCalloutServicesUtil {
         Map<String, Object> statusOfTransaction = new Map<String, Object>();
         statusOfTransaction.put('transactionId', quoteRequest.Policy__r.VRNA__Account__c);
         statusOfTransaction.put('effectiveDate', RI_PolicyHelper.determineEffectiveDate(quoteRequest));
-        statusOfTransaction.put('businessPurposeTypeCode', 'NBQ');
         statusOfTransaction.put('lineOfBusiness', quoteRequest.Line_of_Business_Type__c);
         return statusOfTransaction;
     }

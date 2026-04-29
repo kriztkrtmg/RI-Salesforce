@@ -41,6 +41,10 @@ public class RI_RMPayloadGenerator {
     /**
      * Main build method. Reads existing payload, processes questions, merges, adds carriers + address.
      * For follow-ups: deep-merges triggering question's policyData with stored policyData.
+     *
+     * Phoenix question/follow-up builds keep the legacy flat shape: { policyData, carriers, address }.
+     * Final Prism submission build (finalBuildForQuoteSubmission=true) emits the prism-next shape:
+     *   { auto|home|flood: { policyData }, carriers, address, statusOfTransaction }
      */
     public String build() {
         Map<String, Object> objectPayload = new Map<String, Object>();
@@ -49,6 +53,21 @@ public class RI_RMPayloadGenerator {
         // Policy Data
         if (String.isNotBlank(this.quoteRequest.JSON_Payload__c)) {
             objectPayload = (Map<String, Object>) JSON.deserializeUntyped(this.quoteRequest.JSON_Payload__c);
+            // Strip leftover top-level statusOfTransaction from a previous final-submit
+            // build before we re-process for question flows, so it never leaks back into
+            // Phoenix bodies.
+            objectPayload.remove(STATUS_TRANSACTION_KEY);
+
+            // Unwrap any prism-next LOB section so we can operate on a flat policyData.
+            String lobSection = lobSectionKey();
+            if (objectPayload.containsKey(lobSection) && objectPayload.get(lobSection) instanceof Map<String, Object>) {
+                Map<String, Object> lobMap = (Map<String, Object>) objectPayload.get(lobSection);
+                if (lobMap.containsKey(POLICY_DATA_KEY)) {
+                    objectPayload.put(POLICY_DATA_KEY, lobMap.get(POLICY_DATA_KEY));
+                }
+                objectPayload.remove(lobSection);
+            }
+
             if (objectPayload.containsKey(POLICY_DATA_KEY)) {
                 Map<String, Object> policyData = (Map<String, Object>) objectPayload.get(POLICY_DATA_KEY);
                 if (!this.useExistingPolicyData) {
@@ -66,12 +85,6 @@ public class RI_RMPayloadGenerator {
                 } else {
                     policyData.putAll(
                         RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, policyData)
-                    );
-                }
-                if (this.finalBuildForQuoteSubmission) {
-                    policyData.put(
-                        STATUS_TRANSACTION_KEY,
-                        RI_RMCalloutServicesUtil.buildStatusTransactionNode(quoteRequest)
                     );
                 }
                 buildDefaultPayload = false;
@@ -103,6 +116,25 @@ public class RI_RMPayloadGenerator {
             objectPayload.put(ADDRESS_KEY, RI_RMCalloutServicesUtil.buildAddressNode(quoteRequest));
         }
 
+        if (this.finalBuildForQuoteSubmission) {
+            // prism-next: nest policyData under auto/home/flood and lift statusOfTransaction to root.
+            Object policyDataObj = objectPayload.remove(POLICY_DATA_KEY);
+            objectPayload.put(
+                lobSectionKey(),
+                new Map<String, Object>{ POLICY_DATA_KEY => policyDataObj }
+            );
+            objectPayload.put(
+                STATUS_TRANSACTION_KEY,
+                RI_RMCalloutServicesUtil.buildStatusTransactionNode(quoteRequest)
+            );
+        }
+
         return JSON.serialize(objectPayload);
+    }
+
+    private String lobSectionKey() {
+        return String.isNotBlank(this.quoteRequest.Line_of_Business_Type__c)
+            ? this.quoteRequest.Line_of_Business_Type__c.toLowerCase()
+            : '';
     }
 }
