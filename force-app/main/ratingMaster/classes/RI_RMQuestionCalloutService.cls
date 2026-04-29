@@ -34,6 +34,7 @@ public class RI_RMQuestionCalloutService {
             // Strip internal metadata keys before sending to Phoenix
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(quoteRequest.JSON_Payload__c);
             payload.remove('_formEntryData');
+            payload.remove('_floodCarrierCodes');
             // Unwrap prism-next shape (LOB-nested policyData, root statusOfTransaction)
             // back to flat policyData so Phoenix accepts the body. Deep-merges with any
             // newer flat policyData written by saveAnswers since the last submit.

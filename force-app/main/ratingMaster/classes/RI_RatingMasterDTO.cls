@@ -29,6 +29,10 @@ public with sharing class RI_RatingMasterDTO {
         public List<CarrierRow> raterCarriers;
         @AuraEnabled
         public List<CarrierRow> exploreCarriers;
+        // Populated only when the policy is Homeowners — Flood carriers (FLOOD LOB) for the
+        // same state, so the LWC can render a paired Flood selection table.
+        @AuraEnabled
+        public List<CarrierRow> floodCarriers;
     }
 
     public class CarrierRow {
@@ -233,6 +237,10 @@ public with sharing class RI_RatingMasterDTO {
         public List<QuestionHeaderWrapper> headers;
         @AuraEnabled
         public Integer resumeHeaderIndex; // which header to resume at (-1 = carrier selection)
+        // User-selected Flood carrier codes stashed on the Home QR's payload so the
+        // landing page can re-mark the Flood table on resume.
+        @AuraEnabled
+        public List<String> floodCarrierCodes;
     }
 
     // ── Quoting Start (returned to LWC) ──

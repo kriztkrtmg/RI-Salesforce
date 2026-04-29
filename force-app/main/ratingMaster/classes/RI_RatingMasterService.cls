@@ -47,6 +47,7 @@ public with sharing class RI_RatingMasterService {
         session.status = qr.Status__c;
         session.carrierCodes = qr.Carrier_Codes__c;
         session.isFullQuote = qr.Quick_Quote__c != true;
+        session.floodCarrierCodes = readFloodCarrierCodes(qr.JSON_Payload__c);
 
         // Fetch headers for this LOB, filtered by full quote flag
         String lobCode = qr.Line_of_Business_Type__c;
@@ -87,7 +88,8 @@ public with sharing class RI_RatingMasterService {
     public static List<RI_RatingMasterDTO.QuestionHeaderWrapper> updateQuoteRequestCarriers(
         String quoteRequestId,
         List<String> carrierCodes,
-        Boolean isFullQuote
+        Boolean isFullQuote,
+        List<String> floodCarrierCodes
     ) {
         Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
         if (qr == null) {
@@ -100,6 +102,7 @@ public with sharing class RI_RatingMasterService {
 
         // Update carriers array in JSON_Payload__c — include fullQuote per carrier
         // so Phoenix returns the correct question set on the next category fetch.
+        // Also re-stash _floodCarrierCodes if the user changed the Flood selection.
         if (String.isNotBlank(qr.JSON_Payload__c)) {
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
             List<Map<String, Object>> carriers = new List<Map<String, Object>>();
@@ -110,6 +113,7 @@ public with sharing class RI_RatingMasterService {
                 });
             }
             payload.put('carriers', carriers);
+            putFloodCarrierCodes(payload, floodCarrierCodes);
             qr.JSON_Payload__c = JSON.serialize(payload);
         }
 
@@ -320,10 +324,14 @@ public with sharing class RI_RatingMasterService {
             return null;
         }
 
-        // 2. Build the Flood submission payload (Home payload with carriers swapped)
+        // 2. Build the Flood submission payload (Home payload with carriers swapped to
+        // the user-selected Flood codes stashed on the Home QR — falls back to all
+        // Phoenix Flood carriers when no selection has been stashed).
+        List<String> userSelectedFloodCodes = readFloodCarrierCodes(homeQr.JSON_Payload__c);
         FloodPayloadResult floodResult = buildFloodPayloadFromHome(
             homeSubmissionPayload,
-            homeQr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
+            homeQr.Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+            userSelectedFloodCodes
         );
         if (floodResult == null || String.isBlank(floodResult.payload)) {
             return null;
@@ -441,6 +449,20 @@ public with sharing class RI_RatingMasterService {
 
             Quote_Request__c floodQr = findOrCreateFloodQuoteRequest(floodPolicyId, issuingState);
 
+            // Apply the user-selected Flood carrier codes stashed on the Home QR so the
+            // Flood QR's Carrier_Codes__c reflects the agent's selection at submit time.
+            Quote_Request__c homeQr = RI_RatingMasterSelector.queryLatestQuoteRequestForPolicy(homePolicyId);
+            if (homeQr != null) {
+                List<String> selectedCodes = readFloodCarrierCodes(homeQr.JSON_Payload__c);
+                if (!selectedCodes.isEmpty()) {
+                    String joined = String.join(selectedCodes, ',');
+                    if (joined != floodQr.Carrier_Codes__c) {
+                        floodQr.Carrier_Codes__c = joined;
+                        update floodQr;
+                    }
+                }
+            }
+
             RI_RatingMasterDTO.PreparedFloodBundle bundle = new RI_RatingMasterDTO.PreparedFloodBundle();
             bundle.pairedHomePolicyId = homePolicyId;
             bundle.floodPolicyId = floodPolicyId;
@@ -471,7 +493,18 @@ public with sharing class RI_RatingMasterService {
         }
 
         String state = String.isNotBlank(floodQr.Quoting_State__c) ? floodQr.Quoting_State__c : fallbackState;
-        FloodPayloadResult floodResult = buildFloodPayloadFromHome(homeSubmissionPayload, state);
+        // Prefer the Flood QR's already-stamped Carrier_Codes__c (set by
+        // prepareFloodBundlesForPolicies from the Home QR's stash). Fall back to reading
+        // the Home submission payload's `_floodCarrierCodes` directly when the field
+        // hasn't been populated yet (legacy QRs).
+        List<String> userSelectedFloodCodes = String.isNotBlank(floodQr.Carrier_Codes__c)
+            ? floodQr.Carrier_Codes__c.split(',')
+            : readFloodCarrierCodes(homeSubmissionPayload);
+        FloodPayloadResult floodResult = buildFloodPayloadFromHome(
+            homeSubmissionPayload,
+            state,
+            userSelectedFloodCodes
+        );
         if (floodResult == null || String.isBlank(floodResult.payload)) {
             return null;
         }
@@ -599,6 +632,76 @@ public with sharing class RI_RatingMasterService {
         return flood.Id;
     }
 
+    /**
+     * The Home QR persists the user-selected Flood carrier codes under this internal
+     * root key so the selection survives resume. It is stripped before any external
+     * (Phoenix or Prism) call — same pattern as `_formEntryData`.
+     */
+    public static final String FLOOD_CARRIER_CODES_KEY = '_floodCarrierCodes';
+
+    /**
+     * Returns a JSON payload string with `_floodCarrierCodes` set to the supplied list.
+     * Accepts an empty/blank input payload and produces a minimal map containing only
+     * the stash key.
+     */
+    private static String stashFloodCarrierCodes(String payloadJson, List<String> floodCarrierCodes) {
+        Map<String, Object> payload = String.isNotBlank(payloadJson)
+            ? (Map<String, Object>) JSON.deserializeUntyped(payloadJson)
+            : new Map<String, Object>();
+        putFloodCarrierCodes(payload, floodCarrierCodes);
+        return JSON.serialize(payload);
+    }
+
+    /**
+     * Sets / clears the `_floodCarrierCodes` stash on an in-memory payload map.
+     * `null` leaves the key untouched (so we don't blow away an earlier stash when a
+     * caller doesn't pass codes); an empty list explicitly clears the stash.
+     */
+    private static void putFloodCarrierCodes(Map<String, Object> payload, List<String> floodCarrierCodes) {
+        if (payload == null || floodCarrierCodes == null) {
+            return;
+        }
+        if (floodCarrierCodes.isEmpty()) {
+            payload.remove(FLOOD_CARRIER_CODES_KEY);
+            return;
+        }
+        List<String> cleaned = new List<String>();
+        for (String code : floodCarrierCodes) {
+            if (String.isNotBlank(code)) {
+                cleaned.add(code.trim());
+            }
+        }
+        if (cleaned.isEmpty()) {
+            payload.remove(FLOOD_CARRIER_CODES_KEY);
+        } else {
+            payload.put(FLOOD_CARRIER_CODES_KEY, cleaned);
+        }
+    }
+
+    /**
+     * Reads the user-selected Flood carrier codes stashed on a Home QR's payload JSON.
+     * Returns an empty list when the key is missing or the payload is blank/invalid.
+     */
+    public static List<String> readFloodCarrierCodes(String payloadJson) {
+        List<String> codes = new List<String>();
+        if (String.isBlank(payloadJson)) {
+            return codes;
+        }
+        try {
+            Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
+            Object stashed = payload.get(FLOOD_CARRIER_CODES_KEY);
+            if (stashed instanceof List<Object>) {
+                for (Object o : (List<Object>) stashed) {
+                    if (o != null && String.isNotBlank(String.valueOf(o))) {
+                        codes.add(String.valueOf(o));
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return codes;
+    }
+
     private static Quote_Request__c findOrCreateFloodQuoteRequest(Id floodPolicyId, String state) {
         Quote_Request__c existing = RI_RatingMasterSelector.queryLatestQuoteRequestForPolicy(floodPolicyId);
         if (existing != null) {
@@ -620,11 +723,17 @@ public with sharing class RI_RatingMasterService {
      * Clones the Home submission payload and produces a Flood submission payload:
      *  - prism-next LOB section is moved from `home` → `flood`
      *  - `statusOfTransaction.lineOfBusiness` is switched from 'HOME' to 'FLOOD'
-     *  - `carriers` array is replaced with every Flood carrier Phoenix returns for the state
+     *  - `carriers` array is replaced with the user-selected Flood carrier codes
+     *    (or, when the caller passes none, every Flood carrier Phoenix returns —
+     *    legacy auto-bundle fallback).
      * Returns both the serialized payload and the comma-joined carrier code list so the
      * caller can stamp Carrier_Codes__c on the Flood Quote_Request__c.
      */
-    private static FloodPayloadResult buildFloodPayloadFromHome(String homeSubmissionPayload, String state) {
+    private static FloodPayloadResult buildFloodPayloadFromHome(
+        String homeSubmissionPayload,
+        String state,
+        List<String> userSelectedFloodCodes
+    ) {
         Map<String, Object> payload;
         try {
             payload = (Map<String, Object>) JSON.deserializeUntyped(homeSubmissionPayload);
@@ -649,16 +758,35 @@ public with sharing class RI_RatingMasterService {
         // dwelling location address.
         injectFloodDwellLocation(payload);
 
-        List<RI_RatingMasterDTO.PhoenixCarrier> floodCarriers = RI_RatingMasterPhoenixService.getCarriers('FLOOD', state);
         List<Map<String, String>> carrierEntries = new List<Map<String, String>>();
         List<String> carrierCodes = new List<String>();
-        for (RI_RatingMasterDTO.PhoenixCarrier carrier : floodCarriers) {
-            if (String.isNotBlank(carrier.carrierCode)) {
-                carrierEntries.add(new Map<String, String>{ 'code' => carrier.carrierCode });
-                carrierCodes.add(carrier.carrierCode);
+        if (userSelectedFloodCodes != null && !userSelectedFloodCodes.isEmpty()) {
+            for (String code : userSelectedFloodCodes) {
+                if (String.isNotBlank(code)) {
+                    String trimmed = code.trim();
+                    carrierEntries.add(new Map<String, String>{ 'code' => trimmed });
+                    carrierCodes.add(trimmed);
+                }
+            }
+        }
+        if (carrierCodes.isEmpty()) {
+            // Fallback to all Phoenix Flood carriers — preserves legacy behavior when no
+            // user selection has been stashed (e.g. older Quote_Request__c records).
+            List<RI_RatingMasterDTO.PhoenixCarrier> floodCarriers = RI_RatingMasterPhoenixService.getCarriers(
+                'FLOOD',
+                state
+            );
+            for (RI_RatingMasterDTO.PhoenixCarrier carrier : floodCarriers) {
+                if (String.isNotBlank(carrier.carrierCode)) {
+                    carrierEntries.add(new Map<String, String>{ 'code' => carrier.carrierCode });
+                    carrierCodes.add(carrier.carrierCode);
+                }
             }
         }
         payload.put('carriers', carrierEntries);
+
+        // Strip the internal stash before sending downstream — same pattern as _formEntryData.
+        payload.remove(FLOOD_CARRIER_CODES_KEY);
 
         FloodPayloadResult result = new FloodPayloadResult();
         result.payload = JSON.serialize(payload);
@@ -1029,7 +1157,8 @@ public with sharing class RI_RatingMasterService {
         String policyId,
         List<String> carrierCodes,
         Boolean isFullQuote,
-        Map<String, String> addressData
+        Map<String, String> addressData,
+        List<String> floodCarrierCodes
     ) {
         VRNA__Policy__c policy = RI_RatingMasterSelector.queryPolicy(policyId);
         if (policy == null) {
@@ -1052,8 +1181,11 @@ public with sharing class RI_RatingMasterService {
             carrierCodesStr,
             isFullQuote
         );
-        // Save the initial payload and mark stage
-        qr.JSON_Payload__c = initialPayload;
+        // Save the initial payload and mark stage. Stash the user-selected Flood carrier
+        // codes (if any) under _floodCarrierCodes so they survive resume and can be applied
+        // to the paired Flood Quote_Request__c at confirm/submit time. Stripped before
+        // sending to Phoenix or Prism (same pattern as _formEntryData).
+        qr.JSON_Payload__c = stashFloodCarrierCodes(initialPayload, floodCarrierCodes);
         qr.Last_Stage__c = 'Carrier Selection';
         // Link the user-selected Property__c so Phase 2 prefill prefers that specific record.
         // addressData may carry 'selectedPropertyId' when the user chose from the dropdown.
@@ -1217,7 +1349,62 @@ public with sharing class RI_RatingMasterService {
             false
         );
 
+        // Flood section — only when the parent policy is Homeowners. Flood is auto-bundled
+        // with Home; the LWC renders this as a paired carrier table so the agent can pick
+        // which Flood carriers to quote (and manage their credentials) before submitting.
+        wrapper.floodCarriers = new List<RI_RatingMasterDTO.CarrierRow>();
+        if ('Homeowners'.equalsIgnoreCase(policyType)) {
+            wrapper.floodCarriers = buildFloodCarrierRows(state, department);
+        }
+
         return wrapper;
+    }
+
+    private static List<RI_RatingMasterDTO.CarrierRow> buildFloodCarrierRows(String state, String department) {
+        List<RI_RatingMasterDTO.PhoenixCarrier> floodPhoenixCarriers = RI_RatingMasterPhoenixService.getCarriers(
+            'FLOOD',
+            state
+        );
+        if (floodPhoenixCarriers == null || floodPhoenixCarriers.isEmpty()) {
+            return new List<RI_RatingMasterDTO.CarrierRow>();
+        }
+        Set<String> floodPhoenixCodes = RI_RatingMasterPhoenixService.extractCarrierCodes(floodPhoenixCarriers);
+        Map<String, RI_RatingMasterDTO.PhoenixCarrier> floodPhoenixMap = new Map<String, RI_RatingMasterDTO.PhoenixCarrier>();
+        for (RI_RatingMasterDTO.PhoenixCarrier pc : floodPhoenixCarriers) {
+            floodPhoenixMap.put(pc.carrierCode, pc);
+        }
+
+        List<Carrier_Attribute__c> floodAttributes = RI_RatingMasterSelector.queryRaterCarriers(
+            floodPhoenixCodes,
+            state,
+            'Flood',
+            department
+        );
+        if (floodAttributes.isEmpty()) {
+            return new List<RI_RatingMasterDTO.CarrierRow>();
+        }
+
+        Set<Id> floodCarrierAccountIds = new Set<Id>();
+        Set<String> floodCarrierCodes = new Set<String>();
+        for (Carrier_Attribute__c ca : floodAttributes) {
+            floodCarrierAccountIds.add(ca.Carrier__c);
+            if (String.isNotBlank(ca.Quoting_Carrier_Code__c)) {
+                floodCarrierCodes.add(ca.Quoting_Carrier_Code__c);
+            }
+        }
+
+        Set<String> floodCredentialedCodes = buildCredentialedCarrierCodes('Flood', state, floodCarrierCodes);
+        Map<Id, RI_RNQ_AppointmentRequestDto> floodAppointmentMap = buildAppointmentMap(floodCarrierAccountIds, state);
+        Map<Id, Decimal> floodMarketShareMap = buildMarketShareMap(floodCarrierAccountIds, 'Flood', state);
+
+        return buildCarrierRows(
+            floodAttributes,
+            floodPhoenixMap,
+            floodCredentialedCodes,
+            floodAppointmentMap,
+            floodMarketShareMap,
+            true
+        );
     }
 
     // ── Private Builders ──

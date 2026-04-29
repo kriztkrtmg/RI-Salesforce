@@ -97,6 +97,7 @@ public class RI_RMPayloadGenerator {
 
         // Strip internal metadata keys before sending to external APIs
         objectPayload.remove('_formEntryData');
+        objectPayload.remove('_floodCarrierCodes');
 
         // Repair any known multi-select fields that older saves may have written
         // as VALUE_STRING. deepMerge above preserves stored values that the new

@@ -69,6 +69,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track selectedPolicyId;
     @track quotingCarriers = [];
     @track exploreCarriers = [];
+    // Flood carriers (only populated when the policy is Homeowners). Mirrors the
+    // quotingCarriers shape so the Flood table can reuse the same row template.
+    @track floodCarriers = [];
+    @track allFloodCarriersSelected = false;
     @track isExploreExpanded = false;
     @track isFullQuote = false;
     @track allCarriersSelected = true;
@@ -215,19 +219,28 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 ...c,
                 commission: c.commission || c.commissionStatement || ''
             }));
+            this.floodCarriers = (result.floodCarriers || []).map(c => ({
+                ...c,
+                selected: true,
+                commission: c.commission || c.commissionStatement || ''
+            }));
             this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
+            this.allFloodCarriersSelected = this.floodCarriers.length > 0
+                && this.floodCarriers.every(c => c.selected);
             this.isExploreExpanded = false;
             console.log('[RatingMaster] Tables populated — quoting:', this.quotingCarriers.length, ', explore:', this.exploreCarriers.length);
         } catch (e) {
             console.error('[RatingMaster] Failed to load carrier data:', e);
             this.quotingCarriers = [];
             this.exploreCarriers = [];
+            this.floodCarriers = [];
         } finally {
             this.isLoading = false;
             // If no carriers available, skip carrier view entirely
             if (
                 this.quotingCarriers.length === 0 &&
                 this.exploreCarriers.length === 0 &&
+                this.floodCarriers.length === 0 &&
                 this.currentView === 'carriers'
             ) {
                 this._carrierDataUnavailable = true;
@@ -415,10 +428,47 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         }));
     }
 
+    // ── Computed: Flood section ──
+
+    get hasFloodSection() {
+        return this._activePolicyType === 'Homeowners' && this.floodCarriers.length > 0;
+    }
+
+    get selectedFloodCarrierCount() {
+        return this.floodCarriers.filter(c => c.selected).length;
+    }
+
+    get displayFloodCarriers() {
+        const sorted = [...this.floodCarriers].sort(
+            (a, b) => (b.popularity || 0) - (a.popularity || 0)
+        );
+        const topPopularity = sorted.length > 0 ? (sorted[0].popularity || 0) : 0;
+        return sorted.map((c, i) => ({
+            ...c,
+            hasLogo: !!c.logoUrl,
+            popularityPillClass:
+                'popularity-pill' +
+                (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
+            popularityLabel: (c.popularity || 0) + '%',
+            appointmentStatus: c.appointmentStatus || 'Request Now',
+            setRequest: c.setRequest !== false,
+            credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
+            credentialAction: c.hasCredential ? 'manage' : 'setLogin'
+        }));
+    }
+
     // ── Computed: Start Quoting button ──
 
     get startQuotingDisabled() {
-        return this.selectedCarrierCount === 0;
+        if (this.selectedCarrierCount === 0) {
+            return true;
+        }
+        // Homeowners must also have at least one Flood carrier selected — Flood is
+        // auto-bundled with Home and required by business rule.
+        if (this.hasFloodSection && this.selectedFloodCarrierCount === 0) {
+            return true;
+        }
+        return false;
     }
 
     get startQuotingButtonClass() {
@@ -658,30 +708,80 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
     }
 
+    handleSelectAllFloodCarriers(event) {
+        const checked = event.target.checked;
+        this.allFloodCarriersSelected = checked;
+        this.floodCarriers = this.floodCarriers.map(c => ({ ...c, selected: checked }));
+    }
+
+    handleFloodCarrierSelect(event) {
+        const carrierId = event.currentTarget.dataset.id;
+        this.floodCarriers = this.floodCarriers.map(c =>
+            c.id === carrierId ? { ...c, selected: !c.selected } : c
+        );
+        this.allFloodCarriersSelected = this.floodCarriers.length > 0
+            && this.floodCarriers.every(c => c.selected);
+    }
+
+    handleFloodCredentialAction(event) {
+        const carrierId = event.currentTarget.dataset.id;
+        const action = event.currentTarget.dataset.action;
+        const carrier = this.floodCarriers.find(c => c.id === carrierId);
+        if (!carrier) {
+            return;
+        }
+        this.activeLoginCarrier = {
+            carrierCode: carrier.carrierCode,
+            carrierName: carrier.name
+        };
+        this.activeLoginState = this._activePolicyState || '';
+        this.activeLoginPolicyType = 'Flood';
+        this.activeLoginMode = action === 'manage' ? 'edit' : 'add';
+        this.openSetLogin = true;
+    }
+
+    handleFloodRequestAppointment(event) {
+        const accountId = event.detail?.accountId;
+        if (!accountId) {
+            return;
+        }
+        this.activeCarrierAccountId = accountId;
+        this.activePolicyType = 'Flood';
+        this.activeRiskState = this._activePolicyState;
+        this.openSetRequest = true;
+    }
+
     handleFullQuoteToggle() {
         this.isFullQuote = !this.isFullQuote;
     }
 
     async handleStartQuoting() {
         const selectedCarriers = this.quotingCarriers.filter(c => c.selected);
-        if (!this.validateSelectedCarriers(selectedCarriers)) {
+        const selectedFloodCarriers = this.hasFloodSection
+            ? this.floodCarriers.filter(c => c.selected)
+            : [];
+        if (!this.validateSelectedCarriers(selectedCarriers, selectedFloodCarriers)) {
             return;
         }
         this.selectedCarrierCodes = selectedCarriers.map(c => c.carrierCode).filter(Boolean);
+        const selectedFloodCarrierCodes = selectedFloodCarriers
+            .map(c => c.carrierCode)
+            .filter(Boolean);
         this.isLoading = true;
         this.error = null;
         try {
             let quoteRequestId = this.hasExistingSession ? this.quoteRequestId : null;
             let headers;
             if (quoteRequestId) {
-                console.log('[RatingMaster] Updating existing QR:', quoteRequestId);
+                console.log('[RatingMaster] Updating existing QR:', quoteRequestId, ', flood:', selectedFloodCarrierCodes);
                 headers = await updateQuoteRequestCarriers({
                     quoteRequestId,
                     carrierCodes: this.selectedCarrierCodes,
-                    isFullQuote: this.isFullQuote
+                    isFullQuote: this.isFullQuote,
+                    floodCarrierCodes: selectedFloodCarrierCodes
                 });
             } else {
-                console.log('[RatingMaster] Creating QR — policy:', this.selectedPolicyId, ', carriers:', this.selectedCarrierCodes);
+                console.log('[RatingMaster] Creating QR — policy:', this.selectedPolicyId, ', carriers:', this.selectedCarrierCodes, ', flood:', selectedFloodCarrierCodes);
                 const addr = this.selectedAddresses?.[this.selectedPolicyId] || {};
                 const addressData = {
                     street: addr.street || '',
@@ -694,7 +794,8 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                     policyId: this.selectedPolicyId,
                     carrierCodes: this.selectedCarrierCodes,
                     isFullQuote: this.isFullQuote,
-                    addressData
+                    addressData,
+                    floodCarrierCodes: selectedFloodCarrierCodes
                 });
                 quoteRequestId = result.quoteRequestId;
                 headers = result.headers;
@@ -725,7 +826,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         img.parentElement.appendChild(nameSpan);
     }
 
-    validateSelectedCarriers(selectedCarriers) {
+    validateSelectedCarriers(selectedCarriers, selectedFloodCarriers) {
         if (!selectedCarriers || selectedCarriers.length === 0) {
             this._showValidationToast(
                 'Carrier(s) Selection Required',
@@ -734,10 +835,23 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             return false;
         }
 
-        const needsAppointment = !this.hideAppointment && selectedCarriers.some(
+        // Homeowners requires at least one Flood carrier — Flood is auto-bundled with
+        // Home and the business rule requires we always submit one.
+        if (this.hasFloodSection && (!selectedFloodCarriers || selectedFloodCarriers.length === 0)) {
+            this._showValidationToast(
+                'Flood Carrier Required',
+                'Please select at least one Flood carrier to continue.'
+            );
+            return false;
+        }
+
+        const allSelected = selectedFloodCarriers
+            ? [...selectedCarriers, ...selectedFloodCarriers]
+            : selectedCarriers;
+        const needsAppointment = !this.hideAppointment && allSelected.some(
             c => (c.appointmentStatus || 'Request Now') !== 'Appointed'
         );
-        const needsCredentials = selectedCarriers.some(c => !c.hasCredential);
+        const needsCredentials = allSelected.some(c => !c.hasCredential);
 
         if (needsAppointment || needsCredentials) {
             const issues = [];
@@ -949,6 +1063,16 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
             console.log('[RatingMaster] Saved carrier codes from QR:', [...savedCodes]);
 
+            // Flood selection comes from getQuotingSession's floodCarrierCodes (stashed
+            // on the Home QR's JSON_Payload__c).
+            const savedFloodCodes = new Set();
+            if (this.hasExistingSession && this.quoteRequestId) {
+                const session = await getQuotingSession({ policyId: this.selectedPolicyId });
+                if (session.floodCarrierCodes) {
+                    session.floodCarrierCodes.forEach(c => savedFloodCodes.add(c));
+                }
+            }
+
             this.quotingCarriers = (result.raterCarriers || []).map(c => ({
                 ...c,
                 selected: savedCodes.size > 0 ? savedCodes.has(c.carrierCode) : true,
@@ -958,7 +1082,14 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 ...c,
                 commission: c.commission || c.commissionStatement || ''
             }));
+            this.floodCarriers = (result.floodCarriers || []).map(c => ({
+                ...c,
+                selected: savedFloodCodes.size > 0 ? savedFloodCodes.has(c.carrierCode) : true,
+                commission: c.commission || c.commissionStatement || ''
+            }));
             this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
+            this.allFloodCarriersSelected = this.floodCarriers.length > 0
+                && this.floodCarriers.every(c => c.selected);
             this.isExploreExpanded = false;
 
             console.log('[RatingMaster] Carriers loaded with selection — selected:', this.quotingCarriers.filter(c => c.selected).length, '/', this.quotingCarriers.length);

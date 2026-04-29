@@ -49,10 +49,17 @@ public with sharing class RI_RatingMasterController {
         String policyId,
         List<String> carrierCodes,
         Boolean isFullQuote,
-        Map<String, String> addressData
+        Map<String, String> addressData,
+        List<String> floodCarrierCodes
     ) {
         try {
-            return RI_RatingMasterService.startQuoting(policyId, carrierCodes, isFullQuote, addressData);
+            return RI_RatingMasterService.startQuoting(
+                policyId,
+                carrierCodes,
+                isFullQuote,
+                addressData,
+                floodCarrierCodes
+            );
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
@@ -92,10 +99,16 @@ public with sharing class RI_RatingMasterController {
     public static List<RI_RatingMasterDTO.QuestionHeaderWrapper> updateQuoteRequestCarriers(
         String quoteRequestId,
         List<String> carrierCodes,
-        Boolean isFullQuote
+        Boolean isFullQuote,
+        List<String> floodCarrierCodes
     ) {
         try {
-            return RI_RatingMasterService.updateQuoteRequestCarriers(quoteRequestId, carrierCodes, isFullQuote);
+            return RI_RatingMasterService.updateQuoteRequestCarriers(
+                quoteRequestId,
+                carrierCodes,
+                isFullQuote,
+                floodCarrierCodes
+            );
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
