@@ -1,7 +1,18 @@
 /**
- * Cloned from RI_QuoteSubmissionCalloutService for ratingMaster independence.
- * Business logic for Prism quote submission, status polling, and result parsing.
- * Contains all DTOs for Prism API responses.
+ * Service layer over RI_RMPrismCalloutHelper for prism-next.
+ *
+ * prism-next response envelope: { status, data, meta }. Each helper here unwraps `data`
+ * and adapts the new shapes (overallStatus, carrierData[], producerInfo, policyTerm
+ * object, etc.) to the existing internal DTO contract consumed by the LWC and
+ * RI_RMQuoteResultHelper. That keeps the migration localized to this file + the
+ * callout helper + the payload generator; downstream code reads the same DTO shapes
+ * it always has.
+ *
+ * Status mapping (prism-next → internal):
+ *   PROCESSING → PENDING          (polling continues)
+ *   SUCCEEDED  → QUOTE_RECEIVED   ('Quoted')
+ *   FAILED     → FAILED           ('Failed')
+ *   TIMEOUT    → PENDING          (flattened to 'Timed Out' in the result path)
  */
 @SuppressWarnings('PMD.ExcessivePublicCount, PMD.NcssConstructorCount')
 public class RI_RMPrismService {
@@ -25,26 +36,32 @@ public class RI_RMPrismService {
         INELIGIBLE => 'Ineligible'
     };
 
+    static final Map<String, String> CARRIER_STATUS_MAP = new Map<String, String>{
+        'PROCESSING' => QUOTE_PENDING,
+        'SUCCEEDED' => QUOTE_RECEIVED,
+        'FAILED' => QUOTE_FAILED,
+        'TIMEOUT' => QUOTE_PENDING
+    };
+
     /**
-     * Submits quote to Prism and returns the transaction ID for polling.
+     * Submits quote to prism-next and returns the transaction ID for polling.
      */
     public static String submitQuote(Quote_Request__c quoteRequest) {
-        String response = '';
+        String transactionId = '';
         try {
-            String responseString = RI_RMPrismCalloutHelper.sendQuote(
-                quoteRequest.Line_of_Business_Type__c.toLowerCase(),
-                quoteRequest.JSON_Payload__c
-            );
-            QuoteTransactionResponse responseWrapper = (QuoteTransactionResponse) JSON.deserialize(
+            String responseString = RI_RMPrismCalloutHelper.sendQuote(quoteRequest.JSON_Payload__c);
+            QuoteSubmissionEnvelope envelope = (QuoteSubmissionEnvelope) JSON.deserialize(
                 responseString,
-                QuoteTransactionResponse.class
+                QuoteSubmissionEnvelope.class
             );
-            response = responseWrapper.ratingTransactionId;
+            if (envelope != null && envelope.data != null) {
+                transactionId = envelope.data.transaction_id;
+            }
         } catch (Exception ex) {
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
         }
-        return response;
+        return transactionId;
     }
 
     /**
@@ -53,30 +70,125 @@ public class RI_RMPrismService {
     public static List<QuoteResultFlattenedResponse> getQuoteResult(Quote_Request__c quoteRequest) {
         List<QuoteResultFlattenedResponse> flattenedResponses = new List<QuoteResultFlattenedResponse>();
         String response = RI_RMPrismCalloutHelper.getQuoteResult(quoteRequest.Transaction_Id__c);
-        List<QuoteResultResponse> quoteResults = (List<QuoteResultResponse>) JSON.deserialize(
-            response,
-            List<QuoteResultResponse>.class
-        );
-        for (QuoteResultResponse resultResponse : quoteResults) {
-            flattenedResponses.add(new QuoteResultFlattenedResponse(resultResponse));
+        QuoteResultEnvelope envelope = (QuoteResultEnvelope) JSON.deserialize(response, QuoteResultEnvelope.class);
+        if (envelope == null || envelope.data == null || envelope.data.carrierData == null) {
+            return flattenedResponses;
+        }
+        for (CarrierQuote carrier : envelope.data.carrierData) {
+            flattenedResponses.add(new QuoteResultFlattenedResponse(envelope.data.transactionId, carrier));
         }
         return flattenedResponses;
     }
 
     /**
-     * Gets lightweight status check per carrier (for polling).
+     * Gets lightweight status check per carrier (for polling). Flattens the prism-next
+     * single-result envelope into one QuoteStatusResponse per carrier so the polling
+     * loop stays unchanged.
      */
     public static List<QuoteStatusResponse> getQuoteStatusResults(Quote_Request__c quoteRequest) {
+        List<QuoteStatusResponse> responses = new List<QuoteStatusResponse>();
         String response = RI_RMPrismCalloutHelper.getQuoteResultStatus(quoteRequest.Transaction_Id__c);
-        return (List<QuoteStatusResponse>) JSON.deserialize(response, List<QuoteStatusResponse>.class);
+        QuoteStatusEnvelope envelope = (QuoteStatusEnvelope) JSON.deserialize(response, QuoteStatusEnvelope.class);
+        if (envelope == null || envelope.data == null || envelope.data.carrierData == null) {
+            return responses;
+        }
+        String txId = envelope.data.transactionId;
+        for (CarrierStatus carrier : envelope.data.carrierData) {
+            QuoteStatusResponse out = new QuoteStatusResponse();
+            out.transactionId = txId;
+            out.quoteResultStatus = mapCarrierStatus(carrier.status);
+            CarrierData cd = new CarrierData();
+            cd.carrierCode = carrier.carrierCode;
+            cd.carrierName = carrier.carrierName;
+            out.carrierData = cd;
+            responses.add(out);
+        }
+        return responses;
     }
 
-    // ── DTOs ──
+    private static String mapCarrierStatus(String prismNextStatus) {
+        if (String.isBlank(prismNextStatus)) {
+            return QUOTE_PENDING;
+        }
+        String mapped = CARRIER_STATUS_MAP.get(prismNextStatus.toUpperCase());
+        return mapped != null ? mapped : prismNextStatus;
+    }
 
-    public class QuoteTransactionResponse {
+    // ── prism-next response envelopes (private wire shapes) ──
+
+    private class QuoteSubmissionEnvelope {
+        public Integer status;
+        public SubmissionData data;
+    }
+
+    private class SubmissionData {
+        public String transaction_id;
+    }
+
+    private class QuoteStatusEnvelope {
+        public Integer status;
+        public StatusData data;
+    }
+
+    private class StatusData {
+        public String transactionId;
+        public String overallStatus;
+        public List<CarrierStatus> carrierData;
+    }
+
+    private class CarrierStatus {
+        public String carrierCode;
+        public String carrierName;
         public String status;
-        public String ratingTransactionId;
     }
+
+    private class QuoteResultEnvelope {
+        public Integer status;
+        public ResultData data;
+    }
+
+    private class ResultData {
+        public String transactionId;
+        public String overallStatus;
+        public List<CarrierQuote> carrierData;
+    }
+
+    private class CarrierQuote {
+        public String carrierCode;
+        public String carrierName;
+        public String status;
+        public String statusText;
+        public Double premium;
+        public Double premiumTotal;
+        public Boolean bindable;
+        public String bridgeUrl;
+        public PolicyTerm policyTerm;
+        public List<PaymentPlanWire> paymentPlans;
+        public List<CarrierErrorWire> errors;
+        public String quotedAt;
+    }
+
+    private class PolicyTerm {
+        public Integer months;
+        public String effectiveDate;
+        public String expirationDate;
+    }
+
+    private class PaymentPlanWire {
+        public String planName;
+        public Double totalAmount;
+        public Double downPayment;
+        public Double installmentPayment;
+        public Integer numPayments;
+        public List<Double> payAmounts;
+    }
+
+    private class CarrierErrorWire {
+        public String stage;
+        public String message;
+    }
+
+    // ── Public DTOs preserved for LWC + downstream callers ──
 
     public class QuoteStatusResponse {
         @AuraEnabled
@@ -85,33 +197,6 @@ public class RI_RMPrismService {
         public String quoteResultStatus;
         @AuraEnabled
         public CarrierData carrierData;
-    }
-
-    public class QuoteResultResponse {
-        @AuraEnabled
-        public String transactionId;
-        @AuraEnabled
-        public Double amountPremium;
-        @AuraEnabled
-        public Double amountPremiumTotal;
-        @AuraEnabled
-        public String bridgeURL;
-        @AuraEnabled
-        public String policyTerm;
-        @AuraEnabled
-        public List<CarrierErrors> quoteResponseCarrierErrors;
-        @AuraEnabled
-        public CarrierData carrierData;
-        @AuraEnabled
-        public Boolean bindable;
-        @AuraEnabled
-        public String rawResponse;
-        @AuraEnabled
-        public String quoteResultStatus;
-        @AuraEnabled
-        public String statusText;
-        @AuraEnabled
-        public List<PaymentPlan> paymentPlans;
     }
 
     public class QuoteResultFlattenedResponse {
@@ -141,64 +226,94 @@ public class RI_RMPrismService {
         public String statusText;
         @AuraEnabled
         public String quoteResultStatusIco;
+        @AuraEnabled
+        public List<PaymentPlan> paymentPlans;
 
-        public QuoteResultFlattenedResponse(QuoteResultResponse response) {
-            this.transactionId = response.transactionId;
-            this.amountPremium = response.amountPremium;
-            // Clearcover only returns amountPremium on success
-            this.amountPremiumTotal = response.amountPremiumTotal == null &&
-                response.amountPremium != null
-                ? response.amountPremium
-                : response.amountPremiumTotal;
-            this.bridgeURL = response.bridgeURL;
-            this.policyTerm = QUOTE_RESULT_TRANSLATED_FIELDS.containsKey(response.policyTerm)
-                ? QUOTE_RESULT_TRANSLATED_FIELDS.get(response.policyTerm)
-                : response.policyTerm;
-            this.carrierId = response.carrierData?.carrierId;
-            this.carrierName = response.carrierData?.carrierName;
-            this.carrierCode = response.carrierData?.carrierCode;
-            this.bindable = response.bindable;
-            this.rawResponse = response.rawResponse;
+        public QuoteResultFlattenedResponse() {
+        }
+
+        public QuoteResultFlattenedResponse(String txId, CarrierQuote carrier) {
+            this.transactionId = txId;
+            this.amountPremium = carrier.premium;
+            this.amountPremiumTotal = carrier.premiumTotal == null && carrier.premium != null
+                ? carrier.premium
+                : carrier.premiumTotal;
+            this.bridgeURL = carrier.bridgeUrl;
+            this.policyTerm = formatPolicyTerm(carrier.policyTerm);
+            this.carrierName = carrier.carrierName;
+            this.carrierCode = carrier.carrierCode;
+            this.bindable = carrier.bindable == true;
+            this.rawResponse = null;
+            this.paymentPlans = mapPaymentPlans(carrier.paymentPlans);
+
+            String internalStatus = mapCarrierStatus(carrier.status);
+            this.quoteResultStatus = QUOTE_RESULT_TRANSLATED_FIELDS.containsKey(internalStatus)
+                ? QUOTE_RESULT_TRANSLATED_FIELDS.get(internalStatus)
+                : internalStatus;
+            this.statusText = carrier.statusText != null ? carrier.statusText : firstErrorMessage(carrier.errors);
             this.quoteResultStatusIco = 'action:priority';
-            this.statusText = response.statusText;
-            this.quoteResultStatus = QUOTE_RESULT_TRANSLATED_FIELDS.containsKey(response.quoteResultStatus)
-                ? QUOTE_RESULT_TRANSLATED_FIELDS.get(response.quoteResultStatus)
-                : response.quoteResultStatus;
 
-            if (response.quoteResultStatus == QUOTE_FAILED) {
+            if (internalStatus == QUOTE_FAILED) {
                 this.quoteResultStatusIco = 'action:close';
-            } else if (response.quoteResultStatus == INVALID_DATA) {
+            } else if (internalStatus == INVALID_DATA) {
                 this.quoteResultStatusIco = 'action:close';
-                if (response.statusText != null) {
-                    if (response.statusText.contains('System.Exception:')) {
-                        this.statusText = response.statusText.substringBetween('System.Exception:', ' --->');
-                    } else if (response.statusText.contains('\n')) {
-                        this.statusText = response.statusText.substringAfter('\n');
+                if (this.statusText != null) {
+                    if (this.statusText.contains('System.Exception:')) {
+                        this.statusText = this.statusText.substringBetween('System.Exception:', ' --->');
+                    } else if (this.statusText.contains('\n')) {
+                        this.statusText = this.statusText.substringAfter('\n');
                     }
                 }
-            } else if (response.quoteResultStatus == QUOTE_PENDING) {
+            } else if (internalStatus == QUOTE_PENDING) {
                 this.quoteResultStatusIco = 'action:close';
                 this.statusText = 'Quote has timed out from Carrier.';
-            } else if (response.quoteResultStatus == INTERNAL_SERVER_ERROR) {
+            } else if (internalStatus == INTERNAL_SERVER_ERROR) {
                 this.quoteResultStatusIco = 'action:close';
                 this.statusText = 'Internal Server Error.';
-            } else if (response.quoteResultStatus == UNKNOWN) {
+            } else if (internalStatus == UNKNOWN) {
                 this.quoteResultStatusIco = 'action:close';
                 this.statusText = 'Unknown Error Occurred.';
-            } else if (response.quoteResultStatus == QUOTE_RECEIVED) {
+            } else if (internalStatus == QUOTE_RECEIVED) {
                 this.quoteResultStatusIco = 'action:approval';
                 this.statusText = '';
             }
         }
-    }
 
-    public class CarrierErrors {
-        @AuraEnabled
-        public String errorCode;
-        @AuraEnabled
-        public String errorDescription;
-        @AuraEnabled
-        public String errorDump;
+        private String formatPolicyTerm(PolicyTerm term) {
+            if (term == null || term.months == null) {
+                return null;
+            }
+            if (term.months == 6) {
+                return '6 Months';
+            }
+            if (term.months == 12) {
+                return '12 Months';
+            }
+            return term.months + ' Months';
+        }
+
+        private List<PaymentPlan> mapPaymentPlans(List<PaymentPlanWire> wirePlans) {
+            List<PaymentPlan> out = new List<PaymentPlan>();
+            if (wirePlans == null) {
+                return out;
+            }
+            for (PaymentPlanWire pp : wirePlans) {
+                PaymentPlan dto = new PaymentPlan();
+                dto.description = pp.planName;
+                dto.numPayments = pp.numPayments;
+                dto.totalAmount = pp.totalAmount;
+                dto.payAmount = pp.payAmounts;
+                out.add(dto);
+            }
+            return out;
+        }
+
+        private String firstErrorMessage(List<CarrierErrorWire> errors) {
+            if (errors == null || errors.isEmpty()) {
+                return null;
+            }
+            return errors[0].message;
+        }
     }
 
     public class CarrierData {
