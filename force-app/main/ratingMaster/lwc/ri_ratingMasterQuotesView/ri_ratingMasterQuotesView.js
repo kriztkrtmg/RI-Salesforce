@@ -185,6 +185,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             const statuses = await checkQuoteStatus({ quoteRequestId: floodQrId });
             const retryCount = this._retryCounts[floodQrId] || 0;
             const canRetry = retryCount < RETRY_TIMES.length;
+            console.log('[prism-next] Flood checkQuoteStatus', {
+                floodQrId,
+                attempt: retryCount,
+                statuses
+            });
 
             // Empty response = Transaction_Id__c @future hasn't committed yet OR Prism
             // returned nothing. Retry within the bounded window, then give up.
@@ -229,6 +234,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 quoteRequestId: floodQrId,
                 makeCallout: true
             });
+            console.log('[prism-next] Flood getQuoteResults', { floodQrId, results });
             this._updateFloodCard(idx, {
                 prismResults: (results || []).map((r) => ({ ...r })),
                 isFetchingQuotes: false
@@ -343,6 +349,12 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 quoteRequestId: qrId,
                 floodQuoteRequestId: floodQrId
             });
+            console.log('[prism-next] submitQuote → transactionId', {
+                policyId,
+                qrId,
+                floodQrId,
+                transactionId
+            });
             if (!transactionId) {
                 this._updateCard(idx, {
                     submitError: 'Quote submission failed — no transaction ID returned.',
@@ -385,6 +397,12 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
 
         try {
             const statuses = await checkQuoteStatus({ quoteRequestId: qrId });
+            console.log('[prism-next] Home checkQuoteStatus', {
+                policyId,
+                qrId,
+                attempt: this._retryCounts[policyId],
+                statuses
+            });
 
             if (!statuses || statuses.length === 0) {
                 this._scheduleRetry(policyId);
@@ -427,6 +445,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 quoteRequestId: qrId,
                 makeCallout: true
             });
+            console.log('[prism-next] Home getQuoteResults', { policyId, qrId, results });
             this._updateCard(idx, {
                 prismResults: (results || []).map((r) => ({ ...r })),
                 isFetchingQuotes: false

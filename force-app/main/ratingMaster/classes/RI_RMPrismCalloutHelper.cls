@@ -6,13 +6,13 @@
  */
 public class RI_RMPrismCalloutHelper {
     static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-    static final String QUOTE_PATH = '/api/v2/quote/';
-    static final String QUOTE_RESULT_PATH = '/api/v2/quote/result/{0}';
-    static final String QUOTE_RESULT_STATUS_PATH = '/api/v2/quote/result/status/{0}';
+    static final String QUOTE_PATH = '/prism-next/api/v2/quote/';
+    static final String QUOTE_RESULT_PATH = '/prism-next/api/v2/quote/result/{0}';
+    static final String QUOTE_RESULT_STATUS_PATH = '/prism-next/api/v2/quote/result/status/{0}';
 
     /**
      * Submits a quote to prism-next.
-     * POST /api/v2/quote/
+     * POST /prism-next/api/v2/quote/
      */
     public static String sendQuote(String payload) {
         String submissionEndpoint = settings.Renegade_Base_URL__c + QUOTE_PATH;
@@ -26,7 +26,7 @@ public class RI_RMPrismCalloutHelper {
 
     /**
      * Gets full quote results from prism-next.
-     * GET /api/v2/quote/result/{transactionId}
+     * GET /prism-next/api/v2/quote/result/{transactionId}
      */
     public static String getQuoteResult(String transactionId) {
         String endpoint =
@@ -40,7 +40,7 @@ public class RI_RMPrismCalloutHelper {
 
     /**
      * Gets quote status (lightweight polling check).
-     * GET /api/v2/quote/result/status/{transactionId}
+     * GET /prism-next/api/v2/quote/result/status/{transactionId}
      */
     public static String getQuoteResultStatus(String transactionId) {
         String endpoint =

@@ -22,6 +22,11 @@ public with sharing class RI_RatingMasterQuestionService {
             ? (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c)
             : new Map<String, Object>();
 
+        // After a submit, JSON_Payload__c is in the prism-next shape (statusOfTransaction
+        // at root, policyData nested under the LOB section). Unwrap to flat shape; if a
+        // partial flat policyData is also present, deep-merge so newer answers survive.
+        RI_RMPayloadBuilderHelper.unwrapPrismNextShape(payload, qr.Line_of_Business_Type__c);
+
         if (answeredQuestions != null && !answeredQuestions.isEmpty()) {
             // Answers go under "policyData" — Phoenix expects this structure
             Map<String, Object> policyData;

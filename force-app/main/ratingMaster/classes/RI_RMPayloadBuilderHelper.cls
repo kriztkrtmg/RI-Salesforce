@@ -207,6 +207,44 @@ public class RI_RMPayloadBuilderHelper {
     }
 
     /**
+     * After a Prism submission, JSON_Payload__c is in the prism-next shape
+     * (statusOfTransaction at root, policyData nested under the LOB section).
+     * Phoenix and the legacy answer-merge logic expect a flat shape.
+     *
+     * If a partial flat policyData is also present (e.g. from a saveAnswers run
+     * after the submit), this preserves both: the LOB-nested policyData is the
+     * base, and the flat one wins on conflict.
+     */
+    public static void unwrapPrismNextShape(Map<String, Object> payload, String lobValue) {
+        if (payload == null) {
+            return;
+        }
+        payload.remove('statusOfTransaction');
+        if (String.isBlank(lobValue)) {
+            return;
+        }
+        String lobSection = lobValue.toLowerCase();
+        Object lobObj = payload.get(lobSection);
+        if (!(lobObj instanceof Map<String, Object>)) {
+            return;
+        }
+        Map<String, Object> lobMap = (Map<String, Object>) lobObj;
+        Object lobPolicyData = lobMap.get('policyData');
+        if (lobPolicyData instanceof Map<String, Object>) {
+            Object existingFlat = payload.get('policyData');
+            if (existingFlat instanceof Map<String, Object>) {
+                payload.put(
+                    'policyData',
+                    deepMerge((Map<String, Object>) lobPolicyData, (Map<String, Object>) existingFlat)
+                );
+            } else {
+                payload.put('policyData', lobPolicyData);
+            }
+        }
+        payload.remove(lobSection);
+    }
+
+    /**
      * Recursively merges two maps. Nested maps are merged; other values are overwritten.
      */
     public static Map<String, Object> deepMerge(Map<String, Object> original, Map<String, Object> newMap) {

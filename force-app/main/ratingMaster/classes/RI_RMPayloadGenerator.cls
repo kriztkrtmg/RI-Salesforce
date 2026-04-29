@@ -53,23 +53,19 @@ public class RI_RMPayloadGenerator {
         // Policy Data
         if (String.isNotBlank(this.quoteRequest.JSON_Payload__c)) {
             objectPayload = (Map<String, Object>) JSON.deserializeUntyped(this.quoteRequest.JSON_Payload__c);
-            // Strip leftover top-level statusOfTransaction from a previous final-submit
-            // build before we re-process for question flows, so it never leaks back into
-            // Phoenix bodies.
-            objectPayload.remove(STATUS_TRANSACTION_KEY);
-
-            // Unwrap any prism-next LOB section so we can operate on a flat policyData.
-            String lobSection = lobSectionKey();
-            if (objectPayload.containsKey(lobSection) && objectPayload.get(lobSection) instanceof Map<String, Object>) {
-                Map<String, Object> lobMap = (Map<String, Object>) objectPayload.get(lobSection);
-                if (lobMap.containsKey(POLICY_DATA_KEY)) {
-                    objectPayload.put(POLICY_DATA_KEY, lobMap.get(POLICY_DATA_KEY));
-                }
-                objectPayload.remove(lobSection);
-            }
+            // After a final-submit, JSON_Payload__c is in the prism-next shape. Unwrap
+            // back to flat policyData so question-flow merges operate on the same shape
+            // they always have. Deep-merges any post-submit partial flat policyData.
+            RI_RMPayloadBuilderHelper.unwrapPrismNextShape(
+                objectPayload,
+                this.quoteRequest.Line_of_Business_Type__c
+            );
 
             if (objectPayload.containsKey(POLICY_DATA_KEY)) {
                 Map<String, Object> policyData = (Map<String, Object>) objectPayload.get(POLICY_DATA_KEY);
+                // Legacy generator nested statusOfTransaction inside policyData. prism-next
+                // expects it at the root only — strip the inner copy so it doesn't ship.
+                policyData.remove(STATUS_TRANSACTION_KEY);
                 if (!this.useExistingPolicyData) {
                     // For follow-ups: build policyData from triggering question, then deep-merge with existing
                     Map<String, Object> quoteSubmissionData = RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(

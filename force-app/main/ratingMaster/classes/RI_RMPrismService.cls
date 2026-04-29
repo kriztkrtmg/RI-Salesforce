@@ -43,25 +43,83 @@ public class RI_RMPrismService {
         'TIMEOUT' => QUOTE_PENDING
     };
 
+    public class PrismNextException extends Exception {
+    }
+
     /**
      * Submits quote to prism-next and returns the transaction ID for polling.
+     * On non-2xx, parses the prism-next RFC 7807 error envelope and throws a
+     * PrismNextException with a readable message so the LWC can show what failed.
      */
     public static String submitQuote(Quote_Request__c quoteRequest) {
-        String transactionId = '';
         try {
             String responseString = RI_RMPrismCalloutHelper.sendQuote(quoteRequest.JSON_Payload__c);
             QuoteSubmissionEnvelope envelope = (QuoteSubmissionEnvelope) JSON.deserialize(
                 responseString,
                 QuoteSubmissionEnvelope.class
             );
-            if (envelope != null && envelope.data != null) {
-                transactionId = envelope.data.transaction_id;
+            if (envelope == null || envelope.data == null || String.isBlank(envelope.data.transaction_id)) {
+                throw new PrismNextException('prism-next returned no transaction_id: ' + responseString);
             }
+            return envelope.data.transaction_id;
         } catch (Exception ex) {
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
+            throw new PrismNextException(formatPrismNextError(ex.getMessage()));
         }
-        return transactionId;
+    }
+
+    /**
+     * Extracts the JSON body from RI_HttpCalloutUtility's exception message
+     * ("...With Response: {...}") and reduces it to a short, actionable string.
+     * Falls back to the raw message when the body is missing or unparseable.
+     */
+    private static String formatPrismNextError(String exMessage) {
+        if (String.isBlank(exMessage)) {
+            return 'Quote submission failed.';
+        }
+        Integer markerIdx = exMessage.indexOf('With Response:');
+        if (markerIdx < 0) {
+            return exMessage;
+        }
+        String body = exMessage.substring(markerIdx + 'With Response:'.length()).trim();
+        try {
+            ErrorEnvelope err = (ErrorEnvelope) JSON.deserialize(body, ErrorEnvelope.class);
+            if (err == null) {
+                return exMessage;
+            }
+            String summary = String.isNotBlank(err.detail) ? err.detail : err.title;
+            if (String.isBlank(summary)) {
+                summary = 'prism-next returned ' + err.status;
+            }
+            if (err.errors != null && !err.errors.isEmpty()) {
+                List<String> details = new List<String>();
+                for (ErrorEntry entry : err.errors) {
+                    String prefix = String.isNotBlank(entry.field) ? entry.field + ': ' : '';
+                    details.add(prefix + (entry.message != null ? entry.message : ''));
+                }
+                summary += ' — ' + String.join(details, '; ');
+            }
+            return summary;
+        } catch (Exception parseEx) {
+            return exMessage;
+        }
+    }
+
+    private class ErrorEnvelope {
+        public String type;
+        public String title;
+        public Integer status;
+        public String detail;
+        public String code;
+        public String trace_id;
+        public List<ErrorEntry> errors;
+    }
+
+    private class ErrorEntry {
+        public String field;
+        public String code;
+        public String message;
     }
 
     /**
