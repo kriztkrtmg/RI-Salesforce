@@ -537,6 +537,36 @@ public with sharing class RI_RatingMasterController {
         }
     }
 
+    /**
+     * Async kickoff for prefill APIs after the multi-confirm modal saves Risk
+     * Addresses. Branches per LOB inside RI_Lookup_Service: AUTO → vehicle/driver
+     * prefill, HOME/FLOOD → property prefill. Sources the request address from
+     * the policy's Risk Address (NOT Account shipping) so the user's confirmed
+     * edits actually drive the prefill call. Same-address Home+Flood pairs are
+     * deduped to one property fetch by the service. Returns immediately — work
+     * runs in @Future so the LWC can transition into the quoting workspace.
+     */
+    @AuraEnabled
+    public static void triggerAddressBasedPrefill(List<String> policyIds) {
+        try {
+            if (policyIds == null || policyIds.isEmpty()) {
+                return;
+            }
+            Set<Id> ids = new Set<Id>();
+            for (String pid : policyIds) {
+                if (String.isNotBlank(pid)) {
+                    ids.add((Id) pid);
+                }
+            }
+            if (ids.isEmpty()) {
+                return;
+            }
+            RI_Lookup_Service.lookupForPoliciesAsync(ids);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     // ── Carrier Credential Management (used by ri_credentialModal) ──
 
     /**
