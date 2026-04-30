@@ -712,7 +712,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
     }
 
     handleBridgeClick(event) {
-        console.log('[QuotesView] Bridge clicked', event.currentTarget.dataset.code);
+        const url = event.currentTarget.dataset.bridgeUrl;
+        if (!url) {
+            return;
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     handleVisitCarrier(event) {

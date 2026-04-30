@@ -106,7 +106,24 @@ public class RI_RMPayloadGenerator {
         RI_RMPayloadBuilderHelper.normalizeKnownMultiSelectPaths(objectPayload);
 
         // Carrier Data
-        objectPayload.put(CARRIER_KEY, RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
+        // For final prism-next submission, look up each selected carrier's credentials
+        // (scoped to running user + LOB) and inject them as `agentCredential` per carrier.
+        // For Phoenix-flow follow-ups, keep the legacy carrier-only shape.
+        if (this.finalBuildForQuoteSubmission) {
+            objectPayload.put(
+                CARRIER_KEY,
+                RI_RMCalloutServicesUtil.buildPrismCarrierNode(
+                    quoteRequest,
+                    RI_RatingMasterSelector.queryAgentCredentialsByCarrier(
+                        UserInfo.getUserId(),
+                        quoteRequest.Line_of_Business_Type__c,
+                        toCarrierCodeSet(quoteRequest.Carrier_Codes__c)
+                    )
+                )
+            );
+        } else {
+            objectPayload.put(CARRIER_KEY, RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
+        }
 
         // Address Data
         if (!objectPayload.containsKey(ADDRESS_KEY)) {
@@ -133,5 +150,19 @@ public class RI_RMPayloadGenerator {
         return String.isNotBlank(this.quoteRequest.Line_of_Business_Type__c)
             ? this.quoteRequest.Line_of_Business_Type__c.toLowerCase()
             : '';
+    }
+
+    private static Set<String> toCarrierCodeSet(String csv) {
+        Set<String> codes = new Set<String>();
+        if (String.isBlank(csv)) {
+            return codes;
+        }
+        for (String token : csv.split(',')) {
+            String trimmed = token == null ? null : token.trim();
+            if (String.isNotBlank(trimmed)) {
+                codes.add(trimmed);
+            }
+        }
+        return codes;
     }
 }

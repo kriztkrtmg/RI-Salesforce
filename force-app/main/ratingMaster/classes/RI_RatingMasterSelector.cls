@@ -329,6 +329,40 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
+     * Returns active Agent_Carrier_Credential__c rows for the given (agent, LOB, carriers) tuple,
+     * keyed by Carrier_Code__c. Used by RI_RMPayloadGenerator to inject per-carrier credentials
+     * into the prism-next quote submission payload.
+     *
+     * If multiple rows exist for the same carrier (e.g., per-state variants), the most recently
+     * modified row wins.
+     */
+    public static Map<String, Agent_Carrier_Credential__c> queryAgentCredentialsByCarrier(
+        Id agentId,
+        String lob,
+        Set<String> carrierCodes
+    ) {
+        Map<String, Agent_Carrier_Credential__c> result = new Map<String, Agent_Carrier_Credential__c>();
+        if (agentId == null || String.isBlank(lob) || carrierCodes == null || carrierCodes.isEmpty()) {
+            return result;
+        }
+        for (Agent_Carrier_Credential__c row : [
+            SELECT Id, Carrier_Code__c, Username__c, Password__c, Sub_Code__c, LastModifiedDate
+            FROM Agent_Carrier_Credential__c
+            WHERE
+                Agent__c = :agentId
+                AND Line_of_Business__c = :lob
+                AND Carrier_Code__c IN :carrierCodes
+                AND Is_Deleted__c = FALSE
+            ORDER BY LastModifiedDate DESC
+        ]) {
+            if (!result.containsKey(row.Carrier_Code__c)) {
+                result.put(row.Carrier_Code__c, row);
+            }
+        }
+        return result;
+    }
+
+    /**
      * Returns the active Agent_Carrier_Credential__c row scoped to (agent + carrier + state + policyType),
      * or null when none exists. Used by ri_credentialModal edit-mode prefill.
      */
