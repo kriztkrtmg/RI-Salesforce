@@ -105,6 +105,21 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const headerApiName = this.currentHeader.apiName;
         console.log('[QuestionStep] Loading questions for header:', headerApiName);
         try {
+            // Prime: mirror what saveAndNavigate does before fetching questions.
+            // saveAnswers with no new answers normalizes JSON_Payload__c (strips any
+            // leftover prism-next shape from a prior submit and stamps Last_Stage__c).
+            // Without this, direct-resume to a header sometimes shows blank fields that
+            // do prefill once the user navigates away and back — Phoenix returns the
+            // prefills only after the QR is in canonical shape.
+            try {
+                await saveAnswers({
+                    quoteRequestId: this.quoteRequestId,
+                    answeredQuestionsJson: JSON.stringify([]),
+                    currentHeaderApiName: headerApiName,
+                });
+            } catch (primeErr) {
+                console.warn('[QuestionStep] Prime saveAnswers failed (non-fatal):', primeErr);
+            }
             const result = await getQuestionsForCategory({
                 quoteRequestId: this.quoteRequestId,
                 category: headerApiName,
@@ -120,7 +135,12 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 'questions (after dedupe:',
                 this.questions.length,
                 '):',
-                this.questions.map((q) => ({ id: q.questionId, label: q.presentationLabel || q.label, input: q.inputType }))
+                this.questions.map((q) => ({
+                    id: q.questionId,
+                    label: q.presentationLabel || q.label,
+                    input: q.inputType,
+                    answer: q.answer
+                }))
             );
         } catch (e) {
             this.error = e.body?.message || e.message;
