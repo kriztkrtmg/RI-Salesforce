@@ -3,6 +3,7 @@ import getMultiPolicyConfirmationData from '@salesforce/apex/RI_RatingMasterCont
 import saveEffectiveDates from '@salesforce/apex/RI_RatingMasterController.saveEffectiveDates';
 import saveRiskAddresses from '@salesforce/apex/RI_RatingMasterController.saveRiskAddresses';
 import prepareFloodBundlesForPolicies from '@salesforce/apex/RI_RatingMasterController.prepareFloodBundlesForPolicies';
+import triggerAddressBasedPrefill from '@salesforce/apex/RI_RatingMasterController.triggerAddressBasedPrefill';
 
 const LOB_ICONS = {
     HOME: 'utility:home',
@@ -347,6 +348,27 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                 console.log('[MultiConfirm] Prepared Flood bundles:', floodBundles);
             } catch (floodErr) {
                 console.warn('[MultiConfirm] Flood bundle prep failed (non-blocking):', floodErr);
+            }
+
+            // Kick off Risk-Address-based prefill for every confirmed policy
+            // (Home/Auto from input + paired Flood policies created above).
+            // Runs server-side via @Future so the user proceeds immediately
+            // into the quoting workspace; assets land on the Account before
+            // the SAGE_VEHICLE / SAGE_PROPERTY question header is reached.
+            const policyIdsForPrefill = [
+                ...this.policyIds,
+                ...((floodBundles || [])
+                    .map(b => b && b.floodPolicyId)
+                    .filter(Boolean))
+            ];
+            if (policyIdsForPrefill.length > 0) {
+                triggerAddressBasedPrefill({ policyIds: policyIdsForPrefill })
+                    .catch(prefillErr => {
+                        console.warn(
+                            '[MultiConfirm] Prefill kickoff failed (non-blocking):',
+                            prefillErr
+                        );
+                    });
             }
 
             this.dispatchEvent(new CustomEvent('confirm', {
