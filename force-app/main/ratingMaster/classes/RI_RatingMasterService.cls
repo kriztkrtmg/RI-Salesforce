@@ -758,14 +758,11 @@ public with sharing class RI_RatingMasterService {
         // dwelling location address.
         injectFloodDwellLocation(payload);
 
-        List<Map<String, String>> carrierEntries = new List<Map<String, String>>();
         List<String> carrierCodes = new List<String>();
         if (userSelectedFloodCodes != null && !userSelectedFloodCodes.isEmpty()) {
             for (String code : userSelectedFloodCodes) {
                 if (String.isNotBlank(code)) {
-                    String trimmed = code.trim();
-                    carrierEntries.add(new Map<String, String>{ 'code' => trimmed });
-                    carrierCodes.add(trimmed);
+                    carrierCodes.add(code.trim());
                 }
             }
         }
@@ -778,10 +775,34 @@ public with sharing class RI_RatingMasterService {
             );
             for (RI_RatingMasterDTO.PhoenixCarrier carrier : floodCarriers) {
                 if (String.isNotBlank(carrier.carrierCode)) {
-                    carrierEntries.add(new Map<String, String>{ 'code' => carrier.carrierCode });
                     carrierCodes.add(carrier.carrierCode);
                 }
             }
+        }
+
+        // Look up FLOOD credentials for the running user across the selected carrier codes.
+        // Same shape as the prism-next Home submission build — attach `agentCredential` per
+        // carrier when one exists. Carriers without a saved credential get just `{code}`.
+        Map<String, Agent_Carrier_Credential__c> floodCreds = RI_RatingMasterSelector.queryAgentCredentialsByCarrier(
+            UserInfo.getUserId(),
+            'FLOOD',
+            new Set<String>(carrierCodes)
+        );
+        List<Map<String, Object>> carrierEntries = new List<Map<String, Object>>();
+        for (String code : carrierCodes) {
+            Map<String, Object> entry = new Map<String, Object>{ 'code' => code };
+            Agent_Carrier_Credential__c cred = floodCreds.get(code);
+            if (cred != null) {
+                entry.put(
+                    'agentCredential',
+                    new Map<String, Object>{
+                        'username' => cred.Username__c,
+                        'password' => cred.Password__c,
+                        'subcode' => cred.Sub_Code__c
+                    }
+                );
+            }
+            carrierEntries.add(entry);
         }
         payload.put('carriers', carrierEntries);
 
