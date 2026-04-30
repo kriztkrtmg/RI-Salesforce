@@ -152,6 +152,14 @@ public class RI_CancellationPipelineExtractorDto {
     public String followUpDateToFilter { get; set; }
 
     /**
+     * @description Spotlight Smart Filter key. Maps to Spotlight_Filter__mdt.Filter_Key__c.
+     * When set, RI_CancellationPipelineSpotlightPredicate.buildPredicate is AND-combined
+     * with existing filters in QueryService.
+     */
+    @AuraEnabled
+    public String spotlightFilterKey { get; set; }
+
+    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {

@@ -701,6 +701,13 @@ public with sharing class RI_RenewalPipelineQueryService {
                 skipExpirationDate
             );
             conditions.addAll(filterConditions);
+
+            if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
+                String spotlightClause = RI_RenewalPipelineSpotlightPredicate.buildPredicate(params.spotlightFilterKey);
+                if (String.isNotBlank(spotlightClause)) {
+                    conditions.add(spotlightClause);
+                }
+            }
             return this;
         }
 

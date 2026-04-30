@@ -1,0 +1,36 @@
+<template>
+    <template lwc:if={isVisible}>
+        <div class="info-banner" style={bannerStyle} role="status">
+            <span class="banner-accent" style={accentStyle}></span>
+            <div class="banner-content">
+                <div class="banner-left">
+                    <div class="banner-heading" style={headingStyle}>
+                        <span class="banner-icon">&#x2728;</span>
+                        <span class="banner-title">{title}</span>
+                    </div>
+                    <p class="banner-text">
+                        <span class="banner-description">{description}</span>
+                        <a
+                            href={effectiveLearnMoreUrl}
+                            class="banner-learn-more"
+                            target="_blank"
+                            rel="noopener"
+                            onclick={handleLearnMoreClick}
+                            >Learn More</a
+                        >
+                    </p>
+                </div>
+                <template lwc:if={hasActiveFilter}>
+                    <button
+                        class="banner-dismiss"
+                        type="button"
+                        aria-label="Dismiss banner"
+                        onclick={handleDismiss}
+                    >
+                        &times;
+                    </button>
+                </template>
+            </div>
+        </div>
+    </template>
+</template>

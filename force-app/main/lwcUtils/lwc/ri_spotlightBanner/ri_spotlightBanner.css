@@ -1,0 +1,102 @@
+:host {
+    display: block;
+    font-family:
+        'Inter',
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+}
+
+.info-banner {
+    box-sizing: border-box;
+    display: flex;
+    align-items: stretch;
+    padding: 0;
+    border: 1px solid;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.banner-accent {
+    width: 3px;
+    flex: none;
+}
+
+.banner-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+    padding: 10px 14px;
+}
+
+.banner-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.banner-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.banner-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner-title {
+    line-height: 1.3;
+}
+
+.banner-text {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #6b7280;
+}
+
+.banner-description {
+    margin-right: 4px;
+}
+
+.banner-learn-more {
+    color: #2563eb;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.banner-learn-more:hover {
+    opacity: 0.8;
+}
+
+.banner-dismiss {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    color: #6b7280;
+    opacity: 0.7;
+    padding: 0 4px;
+    align-self: flex-start;
+    flex: none;
+}
+
+.banner-dismiss:hover {
+    opacity: 1;
+}

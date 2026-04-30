@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Prospect - Monoline Cross Sell</label>
+    <protected>false</protected>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Prospect</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">monolineCrossSell</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Cross-sell — monoline, quote the bundle</value>
+    </values>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">Single-line prospects where there's an opportunity to quote a second line. Bundling improves close rate and long-term retention. Ask about the other line during the submission process.</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Info</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">3.0</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

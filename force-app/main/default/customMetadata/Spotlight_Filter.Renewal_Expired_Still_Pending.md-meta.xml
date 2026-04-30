@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Renewal - Expired Still Pending</label>
+    <protected>false</protected>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Renewal</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">expiredStillPending</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Expired — still pending past expiry</value>
+    </values>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">These policies have passed their expiration date and have not been renewed yet. The client may still be without coverage. Work these immediately — every day past expiry is a day the client is exposed and the agency carries E&amp;O risk.</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Critical</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

@@ -818,6 +818,14 @@ public with sharing class RI_CancellationPipelineQueryService {
             List<String> filterConditions = RI_CancellationPipelineFilterBuilder.buildFilterConditions(params);
             conditions.addAll(filterConditions);
 
+            // Add Spotlight Smart Filter predicate if a filter key was provided
+            if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
+                String spotlightClause = RI_CancellationPipelineSpotlightPred.buildPredicate(params.spotlightFilterKey);
+                if (String.isNotBlank(spotlightClause)) {
+                    conditions.add(spotlightClause);
+                }
+            }
+
             return this;
         }
 

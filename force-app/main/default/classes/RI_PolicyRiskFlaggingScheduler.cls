@@ -30,6 +30,9 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             'People_Related_Risk__c, ' +
             'Documents_Related_Risk__c, ' +
             'Risk_Profile_Related_Risk__c, ' +
+            'Service_Related_Risks__c, ' +
+            'VRNA__Effective_Date__c, ' +
+            'VRNA__Expiration_Date__c, ' +
             'Risk_Category__c ' +
             'FROM VRNA__Policy__c ' +
             'WHERE CCV_Policy__c = FALSE ' +
@@ -65,6 +68,7 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
         );
         policiesToUpdate = RI_PaymentRelatedRiskFlaggingHelper.processPaymentRelatedRiskFlags(scope, policiesToUpdate);
         policiesToUpdate = RI_PeopleRelatedRiskFlaggingHelper.processPeopleRelatedRiskFlags(scope, policiesToUpdate);
+        policiesToUpdate = RI_ServiceRelatedRiskFlaggingHelper.processServiceRelatedRiskFlags(scope, policiesToUpdate);
 
         List<VRNA__Policy__c> policiesToUpdateList = policiesToUpdate.values();
 

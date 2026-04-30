@@ -103,7 +103,8 @@ public with sharing class RI_PolicyRiskCategoryHelper {
             policy.Engagement_Related_Risk__c,
             policy.Payment_Related_Risk__c,
             policy.People_Related_Risk__c,
-            policy.Risk_Profile_Related_Risk__c
+            policy.Risk_Profile_Related_Risk__c,
+            policy.Service_Related_Risks__c
         };
 
         for (String fieldVal : fieldValues) {
