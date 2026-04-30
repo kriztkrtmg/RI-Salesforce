@@ -107,9 +107,9 @@
                     </button>
                     <template lwc:if={isQuotingExpanded}>
                         <div class="section-content">
-                            <template lwc:if={hasPolicies}>
+                            <template lwc:if={hasQuotingPolicies}>
                                 <div class="policy-list">
-                                    <template for:each={policies} for:item="policy">
+                                    <template for:each={quotingPolicies} for:item="policy">
                                         <div key={policy.id} class={policy.quotingItemClass}>
                                             <label class="policy-label">
                                                 <input
