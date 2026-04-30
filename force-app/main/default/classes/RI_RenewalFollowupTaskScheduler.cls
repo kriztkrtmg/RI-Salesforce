@@ -5,12 +5,16 @@
  *              Only blocks task creation if specific conflicting task types exist:
  *              - Renewal, Non-Renewal, Non Renewal (all policies)
  *              - Cancellation, Payment Status Task (excluding Commercial Lines and Trucking policies)
+ *              Branches listed in EXCLUDED_BRANCHES are skipped entirely (e.g. HIG Advisors LLC per VRNA-11587).
  * @author Sumee
  */
 public without sharing class RI_RenewalFollowupTaskScheduler implements Schedulable {
     private static final Id RECORD_TYPE_ID = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
         .get('Renewal_FollowUp_Task')
         .getRecordTypeId();
+
+    @TestVisible
+    private static final Set<String> EXCLUDED_BRANCHES = new Set<String>{ 'HIG Advisors LLC' };
 
     /**
      * Validates CRUD permissions for required objects
@@ -110,6 +114,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
                 VRNA__Expiration_Date__c IN :new List<Date>{ clCheckDate, plCheckDate, plHomeCheckDate }
                 AND CCV_Policy__c = FALSE
                 AND RecordType.Name IN ('Written PL', 'Written CL', 'Written Benefits')
+                AND VRNA__Branch__c NOT IN :EXCLUDED_BRANCHES
                 AND (VRNA__Cancellation_Date__c = NULL
                 OR VRNA__Cancellation_Date__c > :today)
         ];
