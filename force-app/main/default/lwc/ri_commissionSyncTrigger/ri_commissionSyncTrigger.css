@@ -1,0 +1,7 @@
+.slds-card {
+    min-height: 120px;
+}
+
+.error-message {
+    font-weight: normal;
+}

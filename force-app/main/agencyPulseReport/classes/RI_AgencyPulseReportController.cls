@@ -523,55 +523,79 @@ public with sharing class RI_AgencyPulseReportController {
 
     /**
      * @description Get list of branch names accessible to a given user via Agency_Member__c.
-     * Maps agency membership to actual branch names based on Agency_Type__c:
-     * - Retail/Franchise → agency name = branch name
-     * - Platform/Hive → branch is always "Platform"
-     * Same pattern as Goal Setting (RI_GoalSettingController / RI_GoalActualsScheduler).
-     * Also checks Branch_Metric__c for matching branches under the agency name.
+     * Hybrid resolution preserves multi-agency dropdown for Retail/Franchise members while
+     * letting Hive/Platform members map to a real Branch_Metric branch when one exists:
+     *   - Retail/Franchise → agency name (each membership contributes its own dropdown entry)
+     *   - Hive/Platform   → Employee Account.Branch__c (real branch when available, "Platform"
+     *                       when not — see isUserPlatformOnly() for exclusion gating)
      * @param userId Id of the user to look up
-     * @return List of branch name strings
+     * @return List of branch name strings (distinct, non-blank)
      */
     @AuraEnabled(cacheable=true)
     public static List<String> getBranchForUser(String userId) {
         Set<String> branches = new Set<String>();
         try {
-            Set<String> agencyNames = new Set<String>();
-            for (
-                Agency_Member__c agencyMember : RI_AgencyPulseReportBranchQueryService.getAgencyMembersForUser(userId)
-            ) {
-                if (agencyMember.Agency__c == null) {
-                    continue;
-                }
-
-                String agencyType = agencyMember.Agency__r.Agency_Type__c;
-                String agencyName = agencyMember.Agency__r.Name;
-
-                // Retail/Franchise → Agency Name is the Branch Name
-                // Platform/Hive → Branch is always "Platform"
+            for (Agency_Member__c m : [
+                SELECT Agency__r.Name, Agency__r.Agency_Type__c, Employee_Record_Account__r.Branch__c
+                FROM Agency_Member__c
+                WHERE
+                    User__c = :userId
+                    AND Active_Status__c = 'Active'
+                    AND Agency__r.Agency_Status__c = 'Active'
+                    AND Employee_Record_Account__c != NULL
+            ]) {
+                String agencyType = m.Agency__r.Agency_Type__c;
+                String resolvedBranch;
                 if (
                     agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
                     agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
                 ) {
-                    branches.add(agencyName);
+                    resolvedBranch = m.Agency__r.Name;
                 } else {
-                    branches.add('Platform');
+                    resolvedBranch = m.Employee_Record_Account__r.Branch__c;
                 }
-                agencyNames.add(agencyName);
-            }
-
-            // Also find branches from Branch_Metric__c where Agency__c matches
-            if (!agencyNames.isEmpty()) {
-                Map<String, List<String>> agencyBranchMap = getAgencyBranchMap();
-                for (String agencyName : agencyNames) {
-                    if (agencyBranchMap.containsKey(agencyName)) {
-                        branches.addAll(agencyBranchMap.get(agencyName));
-                    }
+                if (String.isNotBlank(resolvedBranch)) {
+                    branches.add(resolvedBranch);
                 }
             }
-
             return new List<String>(branches);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching branch for user: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Determines if a user is a "Platform-only" user (i.e., every active
+     * Agency_Member__c → Employee Account has Branch__c = "Platform"). Used by the Agency
+     * Horizon LWC to hide the dashboard for users who don't have any real branch assignment.
+     * Returns false if the user has no active Agency_Member__c records or if any of their
+     * memberships point to an Employee Account with a non-Platform branch.
+     * @param userId Id of the user to look up
+     * @return True only if every membership's Employee Account.Branch__c equals "Platform"
+     */
+    @AuraEnabled(cacheable=true)
+    public static Boolean isUserPlatformOnly(String userId) {
+        try {
+            List<Agency_Member__c> members = [
+                SELECT Employee_Record_Account__r.Branch__c
+                FROM Agency_Member__c
+                WHERE
+                    User__c = :userId
+                    AND Active_Status__c = 'Active'
+                    AND Agency__r.Agency_Status__c = 'Active'
+                    AND Employee_Record_Account__c != NULL
+            ];
+            if (members.isEmpty()) {
+                return false;
+            }
+            for (Agency_Member__c m : members) {
+                if (m.Employee_Record_Account__r.Branch__c != 'Platform') {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error checking platform-only status: ' + e.getMessage());
         }
     }
 
