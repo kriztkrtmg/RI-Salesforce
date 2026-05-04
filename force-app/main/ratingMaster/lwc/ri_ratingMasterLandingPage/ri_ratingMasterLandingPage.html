@@ -58,7 +58,9 @@
                                     </svg>
                                     <span class="policy-label">{policy.label}</span>
                                 </div>
+                                <!-- Progress badge hidden until percent-complete logic is wired up.
                                 <span class={policy.progressBadgeClass}>{policy.progressLabel}</span>
+                                -->
                             </div>
 
                             <template lwc:if={policy.isExpanded}>
@@ -123,48 +125,12 @@
                             quote-request-id={quoteRequestId}
                             headers={questionHeaders}
                             initial-header-index={resumeHeaderIndex}
+                            is-last-policy={isLastPolicy}
                             onback={handleBackToCarriers}
                             onsubmit={handleQuestionSubmit}
                             onheaderchange={handleHeaderChange}>
                         </c-ri_rating-master-question-step>
                     </section>
-                </template>
-
-                <!-- ═══ SUMMARY VIEW ═══ -->
-                <template lwc:if={isSummaryView}>
-                    <section class="section-card summary-section">
-                        <div class="section-header">
-                            <div class="section-header-left">
-                                <div>
-                                    <h2 class="section-title">Summary</h2>
-                                    <p class="section-subtitle">Review your answers before proceeding</p>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Summary content will be added in a future iteration -->
-                    </section>
-
-                    <div class="bottom-navigation">
-                        <div class="nav-content-wrapper">
-                            <div class="nav-left">
-                                <button type="button" class="back-button" onclick={handleSummaryBack}>
-                                    &larr; Back
-                                </button>
-                            </div>
-                            <div class="nav-right">
-                                <template lwc:if={isLastPolicy}>
-                                    <button type="button" class="continue-button" onclick={handleSummaryContinue}>
-                                        Submit &rarr;
-                                    </button>
-                                </template>
-                                <template lwc:else>
-                                    <button type="button" class="continue-button" onclick={handleSummaryContinue}>
-                                        Go to Next Policy &rarr;
-                                    </button>
-                                </template>
-                            </div>
-                        </div>
-                    </div>
                 </template>
 
                 <!-- ═══ QUOTES VIEW ═══ -->

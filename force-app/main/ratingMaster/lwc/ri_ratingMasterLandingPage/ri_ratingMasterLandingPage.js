@@ -19,7 +19,6 @@ const LOB_MAP = {
 };
 
 const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
-const SUMMARY_NAV_INDEX = -2;
 
 export default class Ri_ratingMasterLandingPage extends LightningElement {
     @api
@@ -294,7 +293,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     updateSelectedPolicyNavItems() {
         const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
         if (idx < 0) return;
-        const isOnSummary = this.currentView === 'summary';
         const navItems = [];
         if (!this._carrierDataUnavailable) {
             navItems.push({
@@ -310,17 +308,8 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             label: h.label,
             navIndex: i,
             isActive: i === this.activeHeaderIndex,
-            isCompleted: isOnSummary || (this.currentView === 'questions' && i < this.activeHeaderIndex)
+            isCompleted: this.currentView === 'questions' && i < this.activeHeaderIndex
         })));
-        if (this.questionHeaders.length > 0) {
-            navItems.push({
-                id: 'nav-summary',
-                label: 'Summary',
-                navIndex: SUMMARY_NAV_INDEX,
-                isActive: isOnSummary,
-                isCompleted: false
-            });
-        }
         this.policies = this.policies.map((p, i) =>
             i === idx ? { ...p, navItems } : p
         );
@@ -340,16 +329,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             // "Select Carriers" clicked
             if (this.currentView !== 'carriers') {
                 this.handleBackToCarriers();
-            }
-            return;
-        }
-
-        if (navIndex === SUMMARY_NAV_INDEX) {
-            // "Summary" clicked — only navigate if we have question headers loaded
-            if (this.questionHeaders.length > 0 && this.currentView !== 'summary') {
-                this.currentView = 'summary';
-                this.activeHeaderIndex = SUMMARY_NAV_INDEX;
-                this.updateSelectedPolicyNavItems();
             }
             return;
         }
@@ -570,10 +549,6 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.currentView === 'questions';
     }
 
-
-    get isSummaryView() {
-        return this.currentView === 'summary';
-    }
 
     get nextPolicyId() {
         const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
@@ -959,22 +934,13 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // ── Prism: Submit triggers Quotes tab ──
 
     handleQuestionSubmit() {
-        // Navigate to Summary page after all questions are answered
-        this.currentView = 'summary';
-        this.activeHeaderIndex = SUMMARY_NAV_INDEX;
-        this.updateSelectedPolicyNavItems();
+        // After the last question header is answered, advance directly to the next
+        // policy's carriers (if any) or to the Quotes view. The Summary step was
+        // removed pending future enhancement.
+        return this._advanceAfterQuestions();
     }
 
-    handleSummaryBack() {
-        // Return to the last question header
-        const lastIdx = this.questionHeaders.length - 1;
-        this.currentView = 'questions';
-        this.activeHeaderIndex = lastIdx;
-        this.resumeHeaderIndex = lastIdx;
-        this.updateSelectedPolicyNavItems();
-    }
-
-    async handleSummaryContinue() {
+    async _advanceAfterQuestions() {
         const nextId = this.nextPolicyId;
         if (nextId) {
             // Navigate to next policy's carrier selection

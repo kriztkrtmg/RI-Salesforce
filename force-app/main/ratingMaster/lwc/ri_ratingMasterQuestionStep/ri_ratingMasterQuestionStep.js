@@ -18,6 +18,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     @api quoteRequestId;
     @api headers = [];
     @api initialHeaderIndex = 0;
+    @api isLastPolicy = false;
+
+    get submitButtonLabel() {
+        return this.isLastPolicy ? 'Submit' : 'Go to Next Policy';
+    }
 
     @track currentHeaderIndex = 0;
     @track questions = [];
