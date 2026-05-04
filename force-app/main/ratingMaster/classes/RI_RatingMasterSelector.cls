@@ -401,6 +401,48 @@ public with sharing class RI_RatingMasterSelector {
         return rows.isEmpty() ? null : rows[0];
     }
 
+    /**
+     * Returns the set of Carrier_Code__c values that have an active Agent_Carrier_Credential__c
+     * row for the given (agent + state + policyType) scope, restricted to the supplied carrier
+     * codes. Used by the rater table to flip "Set Login" → "Manage" on rows where the agent
+     * already saved credentials.
+     *
+     * Source-of-truth match with RI_RMCredentialService.save / getContext, which both work
+     * directly against this SObject.
+     */
+    public static Set<String> queryCredentialedCarrierCodes(
+        Id agentId,
+        String state,
+        String policyType,
+        Set<String> carrierCodes
+    ) {
+        Set<String> result = new Set<String>();
+        if (
+            agentId == null ||
+            String.isBlank(state) ||
+            String.isBlank(policyType) ||
+            carrierCodes == null ||
+            carrierCodes.isEmpty()
+        ) {
+            return result;
+        }
+        for (Agent_Carrier_Credential__c row : [
+            SELECT Carrier_Code__c
+            FROM Agent_Carrier_Credential__c
+            WHERE
+                Agent__c = :agentId
+                AND State__c = :state
+                AND Policy_Type__c = :policyType
+                AND Carrier_Code__c IN :carrierCodes
+                AND Is_Deleted__c = FALSE
+        ]) {
+            if (String.isNotBlank(row.Carrier_Code__c)) {
+                result.add(row.Carrier_Code__c);
+            }
+        }
+        return result;
+    }
+
     // ── Appointments ──
 
     /**

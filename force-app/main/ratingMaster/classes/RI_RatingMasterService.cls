@@ -1483,25 +1483,15 @@ public with sharing class RI_RatingMasterService {
     }
 
     private static Set<String> buildCredentialedCarrierCodes(String policyType, String state, Set<String> raterCarrierCodes) {
-        Set<String> result = new Set<String>();
-        if (raterCarrierCodes == null || raterCarrierCodes.isEmpty() ||
-            String.isBlank(policyType) || String.isBlank(state)) {
-            return result;
-        }
-        try {
-            // Same source the quoting tool uses — filters by Agent + Carrier + State + Policy Type.
-            // setlogin == false means a credential record exists for that scope.
-            for (RI_QuotingCredsController.CarrierCredentialsWrapper w :
-                 RI_QuotingCredsController.getCarriersForQuoting(policyType, state)) {
-                if (w != null && w.setlogin == false && raterCarrierCodes.contains(w.carriercode)) {
-                    result.add(w.carriercode);
-                }
-            }
-        } catch (Exception ex) {
-            // Unsupported policy type / Enigma failure — fall back to "no credentials" so user is
-            // prompted to set login rather than being silently let through.
-        }
-        return result;
+        // Source-of-truth = Agent_Carrier_Credential__c (where RI_RMCredentialService.save writes
+        // and where RI_RMPayloadGenerator reads at quote time). Reading from Enigma here would
+        // disagree with what the modal just persisted and the row would stay on "Set Login".
+        return RI_RatingMasterSelector.queryCredentialedCarrierCodes(
+            UserInfo.getUserId(),
+            state,
+            policyType,
+            raterCarrierCodes
+        );
     }
 
     private static Map<Id, RI_RNQ_AppointmentRequestDto> buildAppointmentMap(Set<Id> carrierAccountIds, String state) {
