@@ -27,7 +27,11 @@ public with sharing class RI_RenewalPipelineQueryService {
             String.isNotBlank(params?.followUpDateFromFilter) || String.isNotBlank(params?.followUpDateToFilter);
 
         // Skip base expiration date range if either custom expiration OR follow-up date is provided
-        Boolean skipDefaultExpirationDateRange = hasCustomExpirationDateFilter || hasFollowUpDateFilter;
+        Boolean hasSpotlightFilter = String.isNotBlank(params?.spotlightFilterKey);
+        Boolean skipDefaultExpirationDateRange =
+            hasCustomExpirationDateFilter ||
+            hasFollowUpDateFilter ||
+            hasSpotlightFilter;
 
         // Build base query - add quick filters immediately after base conditions
         queryBuilder.selectFields(RI_RenewalPipelineConstants.POLICY_QUERY_FIELDS)
@@ -84,7 +88,11 @@ public with sharing class RI_RenewalPipelineQueryService {
             String.isNotBlank(params?.followUpDateFromFilter) || String.isNotBlank(params?.followUpDateToFilter);
 
         // Skip base expiration date range if either custom expiration OR follow-up date is provided
-        Boolean skipDefaultExpirationDateRange = hasCustomExpirationDateFilter || hasFollowUpDateFilter;
+        Boolean hasSpotlightFilter = String.isNotBlank(params?.spotlightFilterKey);
+        Boolean skipDefaultExpirationDateRange =
+            hasCustomExpirationDateFilter ||
+            hasFollowUpDateFilter ||
+            hasSpotlightFilter;
 
         // Build count query - add quick filters immediately after base conditions
         queryBuilder.selectCount()
@@ -119,7 +127,11 @@ public with sharing class RI_RenewalPipelineQueryService {
                 String.isNotBlank(params?.followUpDateFromFilter) || String.isNotBlank(params?.followUpDateToFilter);
 
             // Skip base expiration date range if either custom expiration OR follow-up date is provided
-            Boolean skipDefaultExpirationDateRange = hasCustomExpirationDateFilter || hasFollowUpDateFilter;
+            Boolean hasSpotlightFilter = String.isNotBlank(params?.spotlightFilterKey);
+            Boolean skipDefaultExpirationDateRange =
+                hasCustomExpirationDateFilter ||
+                hasFollowUpDateFilter ||
+                hasSpotlightFilter;
 
             // Get basic counts
             Integer totalPolicies = getTotalPoliciesCount(params, skipDefaultExpirationDateRange);
