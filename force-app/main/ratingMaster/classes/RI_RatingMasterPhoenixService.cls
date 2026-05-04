@@ -12,6 +12,10 @@ public with sharing class RI_RatingMasterPhoenixService {
     private static final Set<String> BASE_INTEGRATION_TYPES = new Set<String>{ 'EZLYNX' };
     private static final Set<String> FLOOD_INTEGRATION_TYPES = new Set<String>{ 'EZLYNX', 'DIRECT' };
 
+    private static final String SERVICE_KEY = 'Phoenix';
+    private static final Integer HTTP_UNAUTHORIZED = 401;
+    private static final Integer HTTP_TIMEOUT_MS = 30000;
+
     /**
      * Fetches available carriers from Phoenix API for a given LOB and state.
      * Filters results to the integration types supported for that LOB:
@@ -66,16 +70,15 @@ public with sharing class RI_RatingMasterPhoenixService {
     }
 
     private static String doGet(String endpoint) {
-        HttpRequest req = new HttpRequest();
-        req.setEndpoint(endpoint);
-        req.setMethod('GET');
-        req.setTimeout(30000);
-        req.setHeader('Content-Type', 'application/json');
-        req.setHeader('Accept', '*/*');
-        req.setHeader('Authorization', 'Bearer ' + getAuthToken());
+        String token = RI_Auth0TokenService.getToken(SERVICE_KEY);
+        HttpResponse res = sendOnce(endpoint, token);
 
-        Http http = new Http();
-        HttpResponse res = http.send(req);
+        if (res.getStatusCode() == HTTP_UNAUTHORIZED) {
+            // Cached token may have been revoked / rotated server-side. Force a fresh mint
+            // and retry exactly once.
+            String freshToken = RI_Auth0TokenService.getTokenForceRefresh(SERVICE_KEY);
+            res = sendOnce(endpoint, freshToken);
+        }
 
         if (res.getStatusCode() != 200) {
             throw new CalloutException('Phoenix API error: ' + res.getStatusCode() + ' - ' + res.getBody());
@@ -83,8 +86,15 @@ public with sharing class RI_RatingMasterPhoenixService {
         return res.getBody();
     }
 
-    private static String getAuthToken() {
-        return RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+    private static HttpResponse sendOnce(String endpoint, String token) {
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(endpoint);
+        req.setMethod('GET');
+        req.setTimeout(HTTP_TIMEOUT_MS);
+        req.setHeader('Content-Type', 'application/json');
+        req.setHeader('Accept', '*/*');
+        req.setHeader('Authorization', 'Bearer ' + token);
+        return new Http().send(req);
     }
 
     private static Set<String> getAllowedIntegrationTypes(String lobCode) {
