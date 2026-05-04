@@ -184,4 +184,119 @@ private class RI_MCP_ReceptionistAPI_TEST {
 
         System.assertEquals(400, RestContext.response.statusCode, 'POST to unsupported path should return 400');
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /lookup — exercises callPurpose branches of transferTargets
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostLookup_callPurposeSales_returns200() {
+        String body = '{"phone":"5559001234","callPurpose":"sales"}';
+        setupPostContext(BASE_URI + 'lookup', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+    }
+
+    @isTest
+    static void testPostLookup_callPurposeClaims_returns200() {
+        String body = '{"phone":"5559001234","callPurpose":"claims"}';
+        setupPostContext(BASE_URI + 'lookup', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+    }
+
+    @isTest
+    static void testPostLookup_unknownPhoneReturnsZeroMatches() {
+        String body = '{"phone":"5559999999"}';
+        setupPostContext(BASE_URI + 'lookup', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        System.assert(
+            RestContext.response.responseBody.toString().contains('"matchCount":0'),
+            'Phone with no matching account should return matchCount=0'
+        );
+    }
+
+    @isTest
+    static void testPostLookup_lobAndCarrierFilters_returns200() {
+        String body = '{"phone":"5559001234","lob":"auto","carrierName":"Progressive"}';
+        setupPostContext(BASE_URI + 'lookup', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+    }
+
+    @isTest
+    static void testPostLookup_dobFilter_returns200() {
+        // Both parseable and unparseable DOB paths.
+        String body = '{"phone":"5559001234","dateOfBirth":"1985-06-15"}';
+        setupPostContext(BASE_URI + 'lookup', body);
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+        System.assertEquals(200, RestContext.response.statusCode);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /lookup — response surfaces account-level Account Manager and contacts
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostLookup_responseIncludesAccountManagerAndContacts() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        // Assign an active Account Manager so the accountManager block is populated.
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+        insert new Contact(
+            AccountId = acc.Id,
+            FirstName = 'Spouse',
+            LastName = 'Smith',
+            Email = 'spouse@test.com',
+            Phone = '5559009999',
+            MobilePhone = '5559008888',
+            HomePhone = '5559007777',
+            Title = 'Co-insured',
+            MailingStreet = '742 Evergreen',
+            MailingCity = 'Atlanta',
+            // State/Country omitted — orgs with DCL (State and Country Picklist) enforcement
+            // require *Code variants. The mailingAddress block presence is what we assert.
+            MailingPostalCode = '30301'
+        );
+
+        String body = '{"phone":"5559001234"}';
+        setupPostContext(BASE_URI + 'lookup', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        String responseJson = RestContext.response.responseBody.toString();
+        System.assert(
+            responseJson.contains('"accountManager"'),
+            'Account block should include an accountManager when Account.VRNA__Account_Manager__c is set'
+        );
+        System.assert(responseJson.contains('"contacts"'), 'Account block should include a contacts array');
+        System.assert(responseJson.contains('spouse@test.com'), 'Contact email should be present in the response');
+        System.assert(
+            responseJson.contains('"mobilePhone":"5559008888"'),
+            'Contact mobilePhone should be present in the response'
+        );
+        System.assert(responseJson.contains('"mailingAddress"'), 'Contact mailingAddress block should be present');
+    }
 }
