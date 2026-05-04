@@ -1270,6 +1270,10 @@
             <fullName>Increased_Usage_or_Exposure</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Market_Changes</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Signed_Application_provided__c</picklist>
