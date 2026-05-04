@@ -356,9 +356,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             return;
         }
         Property__c prop;
-        List<Property__c> found = [
-            SELECT Id FROM Property__c WHERE Policy__c = :policyId LIMIT 1
-        ];
+        List<Property__c> found = [SELECT Id FROM Property__c WHERE Policy__c = :policyId LIMIT 1];
         prop = found.isEmpty() ? new Property__c() : found[0];
         prop.Policy__c = policyId;
         prop.Account__c = accountId;
@@ -399,9 +397,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
         if (policy.mortgagee != null) {
             prop.Mortgagee_Full_Name__c = policy.mortgagee.name;
         }
-        Database.SaveResult sr = prop.Id == null
-            ? Database.insert(prop, false)
-            : Database.update(prop, false);
+        Database.SaveResult sr = prop.Id == null ? Database.insert(prop, false) : Database.update(prop, false);
         if (!sr.isSuccess()) {
             String err = '';
             for (Database.Error e : sr.getErrors()) {
@@ -517,7 +513,10 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
 
     private Boolean hasCallback() {
         List<Quote_Request__c> envelopes = [
-            SELECT Callback_Url__c FROM Quote_Request__c WHERE Id = :envelopeId LIMIT 1
+            SELECT Callback_Url__c
+            FROM Quote_Request__c
+            WHERE Id = :envelopeId
+            LIMIT 1
         ];
         if (envelopes.isEmpty()) {
             return false;

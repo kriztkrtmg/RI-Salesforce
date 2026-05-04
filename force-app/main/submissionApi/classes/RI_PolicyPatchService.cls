@@ -17,10 +17,7 @@ public without sharing class RI_PolicyPatchService {
         return policy;
     }
 
-    public static List<RI_Coverage__c> patchCoverages(
-        String legacyPolicyId,
-        RI_PolicyPatchDTO.CoverageCollection dto
-    ) {
+    public static List<RI_Coverage__c> patchCoverages(String legacyPolicyId, RI_PolicyPatchDTO.CoverageCollection dto) {
         VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
         if (dto == null || dto.coverages == null || dto.coverages.isEmpty()) {
             throw new RI_MissingParamException('coverages[] is required');
@@ -55,10 +52,7 @@ public without sharing class RI_PolicyPatchService {
         return records;
     }
 
-    public static List<Driver__c> patchDrivers(
-        String legacyPolicyId,
-        RI_PolicyPatchDTO.DriverCollection dto
-    ) {
+    public static List<Driver__c> patchDrivers(String legacyPolicyId, RI_PolicyPatchDTO.DriverCollection dto) {
         VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
         if (dto == null || dto.drivers == null || dto.drivers.isEmpty()) {
             throw new RI_MissingParamException('drivers[] is required');
@@ -78,7 +72,10 @@ public without sharing class RI_PolicyPatchService {
             sf.Last_Name__c = d.lastName;
             sf.Middle_Name__c = d.middleName;
             if (String.isNotBlank(d.dateOfBirth)) {
-                try { sf.Date_of_Birth__c = Date.valueOf(d.dateOfBirth); } catch (Exception ignored) {}
+                try {
+                    sf.Date_of_Birth__c = Date.valueOf(d.dateOfBirth);
+                } catch (Exception ignored) {
+                }
             }
             sf.Driver_License__c = d.licenseNumber;
             sf.State__c = d.licenseState;
@@ -95,10 +92,7 @@ public without sharing class RI_PolicyPatchService {
         return records;
     }
 
-    public static List<Vehicle__c> patchVehicles(
-        String legacyPolicyId,
-        RI_PolicyPatchDTO.VehicleCollection dto
-    ) {
+    public static List<Vehicle__c> patchVehicles(String legacyPolicyId, RI_PolicyPatchDTO.VehicleCollection dto) {
         VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
         if (dto == null || dto.vehicles == null || dto.vehicles.isEmpty()) {
             throw new RI_MissingParamException('vehicles[] is required');
@@ -141,9 +135,19 @@ public without sharing class RI_PolicyPatchService {
             throw new RI_MissingParamException('legacyPolicyId path parameter is required');
         }
         List<VRNA__Policy__c> found = [
-            SELECT Id, Legacy_PolicyId__c, VRNA__Account__c, VRNA__Policy_Number__c, VRNA__Status__c,
-                   VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c,
-                   VRNA__Initial_Premium_Amount__c, VRNA__Billing_Frequency__c, VRNA__Billing_Type__c
+            SELECT
+                Id,
+                Legacy_PolicyId__c,
+                VRNA__Account__c,
+                VRNA__Policy_Number__c,
+                VRNA__Status__c,
+                VRNA__Effective_Date__c,
+                VRNA__Expiration_Date__c,
+                VRNA__Date_First_Written__c,
+                VRNA__Initial_Premium_Amount__c,
+                VRNA__Billing_Frequency__c,
+                VRNA__Billing_Type__c,
+                LastModifiedDate
             FROM VRNA__Policy__c
             WHERE Legacy_PolicyId__c = :legacyPolicyId
             LIMIT 1
@@ -155,23 +159,40 @@ public without sharing class RI_PolicyPatchService {
     }
 
     private static void apply(VRNA__Policy__c policy, RI_PolicyPatchDTO dto) {
-        if (String.isNotBlank(dto.policyNumber)) { policy.VRNA__Policy_Number__c = dto.policyNumber; }
-        if (String.isNotBlank(dto.status)) { policy.VRNA__Status__c = dto.status; }
+        if (String.isNotBlank(dto.policyNumber)) {
+            policy.VRNA__Policy_Number__c = dto.policyNumber;
+        }
+        if (String.isNotBlank(dto.status)) {
+            policy.VRNA__Status__c = dto.status;
+        }
         if (String.isNotBlank(dto.effectiveDate)) {
-            try { policy.VRNA__Effective_Date__c = Date.valueOf(dto.effectiveDate); } catch (Exception ignored) {}
+            try {
+                policy.VRNA__Effective_Date__c = Date.valueOf(dto.effectiveDate);
+            } catch (Exception ignored) {
+            }
         }
         if (String.isNotBlank(dto.expirationDate)) {
-            try { policy.VRNA__Expiration_Date__c = Date.valueOf(dto.expirationDate); } catch (Exception ignored) {}
+            try {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(dto.expirationDate);
+            } catch (Exception ignored) {
+            }
         }
         if (String.isNotBlank(dto.boundDate)) {
-            try { policy.VRNA__Date_First_Written__c = Date.valueOf(dto.boundDate); } catch (Exception ignored) {}
+            try {
+                policy.VRNA__Date_First_Written__c = Date.valueOf(dto.boundDate);
+            } catch (Exception ignored) {
+            }
         }
         if (dto.premium != null && dto.premium.annual != null) {
             policy.VRNA__Initial_Premium_Amount__c = dto.premium.annual;
         }
         if (dto.billing != null) {
-            if (String.isNotBlank(dto.billing.frequency)) { policy.VRNA__Billing_Frequency__c = dto.billing.frequency; }
-            if (String.isNotBlank(dto.billing.type)) { policy.VRNA__Billing_Type__c = dto.billing.type; }
+            if (String.isNotBlank(dto.billing.frequency)) {
+                policy.VRNA__Billing_Frequency__c = dto.billing.frequency;
+            }
+            if (String.isNotBlank(dto.billing.type)) {
+                policy.VRNA__Billing_Type__c = dto.billing.type;
+            }
         }
     }
 }

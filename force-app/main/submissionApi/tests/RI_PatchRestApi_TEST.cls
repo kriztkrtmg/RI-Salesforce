@@ -5,14 +5,20 @@ private class RI_PatchRestApi_TEST {
         User admin = RI_SubmissionApi_TestData.adminUser();
         System.runAs(admin) {
             Account a = new Account(
-                Name = 'REST Test', Legacy_AccountId__c = 'acc-rest',
-                VRNA__First_Name__c = 'R', VRNA__Last_Name__c = 'U',
-                VRNA__Email__c = 'r@example.com', Phone = '5550004444'
+                Name = 'REST Test',
+                Legacy_AccountId__c = 'acc-rest',
+                VRNA__First_Name__c = 'R',
+                VRNA__Last_Name__c = 'U',
+                VRNA__Email__c = 'r@example.com',
+                Phone = '5550004444'
             );
             insert a;
             Contact c = new Contact(
-                AccountId = a.Id, Legacy_ContactId__c = 'ctc-rest',
-                FirstName = 'X', LastName = 'Y', Email = 'xy@example.com'
+                AccountId = a.Id,
+                Legacy_ContactId__c = 'ctc-rest',
+                FirstName = 'X',
+                LastName = 'Y',
+                Email = 'xy@example.com'
             );
             insert c;
             VRNA__Policy__c p = new VRNA__Policy__c(
@@ -40,7 +46,7 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void accountPatchUpdatesAndReturns200() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            setRest('PATCH', '/api/v1/accounts/acc-rest', '{"phone":"5557778888"}');
+            setRest('PATCH', '/api/v2/accounts/acc-rest', '{"phone":"5557778888"}');
             RI_AccountRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
             Account a = [SELECT Phone FROM Account WHERE Legacy_AccountId__c = 'acc-rest'];
@@ -51,7 +57,7 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void accountPatchUnknownReturnsConflict() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            setRest('PATCH', '/api/v1/accounts/nope', '{"phone":"5550000000"}');
+            setRest('PATCH', '/api/v2/accounts/nope', '{"phone":"5550000000"}');
             RI_AccountRestApi.handlePatch();
             System.assertEquals(409, RestContext.response.statusCode);
         }
@@ -60,7 +66,7 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void contactPatchUpdatesAndReturns200() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            setRest('PATCH', '/api/v1/contacts/ctc-rest', '{"role":"spouse","isPrimary":true}');
+            setRest('PATCH', '/api/v2/contacts/ctc-rest', '{"role":"spouse","isPrimary":true}');
             RI_ContactRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
             Contact c = [SELECT Contact_Role__c, Is_Primary__c FROM Contact WHERE Legacy_ContactId__c = 'ctc-rest'];
@@ -72,10 +78,14 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void policyPatchUpdates() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            setRest('PATCH', '/api/v1/policies/pol-rest', '{"policyNumber":"PN-1"}');
+            setRest('PATCH', '/api/v2/policies/pol-rest', '{"policyNumber":"PN-1"}');
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
-            VRNA__Policy__c p = [SELECT VRNA__Policy_Number__c FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-rest'];
+            VRNA__Policy__c p = [
+                SELECT VRNA__Policy_Number__c
+                FROM VRNA__Policy__c
+                WHERE Legacy_PolicyId__c = 'pol-rest'
+            ];
             System.assertEquals('PN-1', p.VRNA__Policy_Number__c);
         }
     }
@@ -84,7 +94,7 @@ private class RI_PatchRestApi_TEST {
     static void policyPatchCoverages() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body = '{"coverages":[{"legacyCoverageId":"cov-r-1","type":"bodily_injury_liability","perOccurrenceLimit":300000}]}';
-            setRest('PATCH', '/api/v1/policies/pol-rest/coverages', body);
+            setRest('PATCH', '/api/v2/policies/pol-rest/coverages', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
             System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Legacy_CoverageId__c = 'cov-r-1']);
@@ -95,7 +105,7 @@ private class RI_PatchRestApi_TEST {
     static void policyPatchDriversWithAccount() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body = '{"drivers":[{"legacyDriverId":"drv-r-1","firstName":"A","lastName":"B","licenseNumber":"CO-R1","licenseState":"CO","isPrimary":true,"relationship":"insured"}]}';
-            setRest('PATCH', '/api/v1/policies/pol-rest/drivers', body);
+            setRest('PATCH', '/api/v2/policies/pol-rest/drivers', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
             System.assertEquals(1, [SELECT COUNT() FROM Driver__c WHERE Legacy_DriverId__c = 'drv-r-1']);
@@ -106,7 +116,7 @@ private class RI_PatchRestApi_TEST {
     static void policyPatchVehicles() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body = '{"vehicles":[{"legacyVehicleId":"veh-r-1","vin":"1HGCV1F34LA000001","year":2024,"make":"Honda","model":"Accord","usage":"pleasure","ownershipType":"owned"}]}';
-            setRest('PATCH', '/api/v1/policies/pol-rest/vehicles', body);
+            setRest('PATCH', '/api/v2/policies/pol-rest/vehicles', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
             System.assertEquals(1, [SELECT COUNT() FROM Vehicle__c WHERE Legacy_VehicleId__c = 'veh-r-1']);
@@ -115,7 +125,7 @@ private class RI_PatchRestApi_TEST {
 
     @IsTest
     static void policyPatchMissingIdReturns400() {
-        setRest('PATCH', '/api/v1/policies', '{}');
+        setRest('PATCH', '/api/v2/policies', '{}');
         RI_PolicyRestApi.handlePatch();
         System.assertEquals(400, RestContext.response.statusCode);
     }

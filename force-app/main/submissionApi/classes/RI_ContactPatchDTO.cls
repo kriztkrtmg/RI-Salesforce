@@ -1,5 +1,5 @@
 /**
- * @description Partial Contact update payload for PATCH /api/v1/contacts/{legacyContactId}.
+ * @description Partial Contact update payload for PATCH /api/v2/contacts/{legacyContactId}.
  */
 @SuppressWarnings('PMD.FieldNamingConventions')
 public class RI_ContactPatchDTO {

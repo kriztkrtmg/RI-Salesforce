@@ -136,11 +136,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validatePolicy(
-        RI_SubmissionPolicyDTO.PolicyDTO p,
-        String prefix,
-        List<String> errors
-    ) {
+    private static void validatePolicy(RI_SubmissionPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
         if (p == null) {
             errors.add(prefix + ' is null');
             return;
@@ -168,11 +164,7 @@ public class RI_SubmissionApiValidator {
         validateLobSpecific(p, prefix, errors);
     }
 
-    private static void validateLobSpecific(
-        RI_SubmissionPolicyDTO.PolicyDTO p,
-        String prefix,
-        List<String> errors
-    ) {
+    private static void validateLobSpecific(RI_SubmissionPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
         String lob = p.lineOfBusiness == null ? '' : p.lineOfBusiness.toLowerCase();
         switch on lob {
             when 'personal_auto', 'commercial_auto' {
@@ -198,12 +190,20 @@ public class RI_SubmissionApiValidator {
                 validateBeneficiaries(p.beneficiaries, prefix + '.beneficiaries', errors);
             }
             when 'workers_compensation' {
-                if (p.workersComp == null || p.workersComp.classificationCodes == null || p.workersComp.classificationCodes.isEmpty()) {
+                if (
+                    p.workersComp == null ||
+                    p.workersComp.classificationCodes == null ||
+                    p.workersComp.classificationCodes.isEmpty()
+                ) {
                     errors.add(prefix + '.workersComp.classificationCodes[] must have at least one entry');
                 }
             }
             when 'umbrella' {
-                if (p.umbrella == null || p.umbrella.underlyingPolicies == null || p.umbrella.underlyingPolicies.isEmpty()) {
+                if (
+                    p.umbrella == null ||
+                    p.umbrella.underlyingPolicies == null ||
+                    p.umbrella.underlyingPolicies.isEmpty()
+                ) {
                     errors.add(prefix + '.umbrella.underlyingPolicies[] must have at least one entry');
                 }
             }
@@ -242,7 +242,14 @@ public class RI_SubmissionApiValidator {
                     continue;
                 }
                 if (!licenseSet.contains(v.primaryDriverRef)) {
-                    errors.add(prefix + '.vehicles[' + i + '].primaryDriverRef "' + v.primaryDriverRef + '" does not match any driver.licenseNumber');
+                    errors.add(
+                        prefix +
+                            '.vehicles[' +
+                            i +
+                            '].primaryDriverRef "' +
+                            v.primaryDriverRef +
+                            '" does not match any driver.licenseNumber'
+                    );
                 }
             }
         }

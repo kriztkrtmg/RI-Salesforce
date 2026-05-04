@@ -66,8 +66,16 @@ public without sharing class RI_SubmissionIngestService {
     private static String generateSubmissionId() {
         Blob random = Crypto.generateAesKey(128);
         String hex = EncodingUtil.convertToHex(random);
-        return 'sub-' + hex.substring(0, 8) + '-' + hex.substring(8, 12) + '-' + hex.substring(12, 16) +
-            '-' + hex.substring(16, 20) + '-' + hex.substring(20, 32);
+        return 'sub-' +
+            hex.substring(0, 8) +
+            '-' +
+            hex.substring(8, 12) +
+            '-' +
+            hex.substring(12, 16) +
+            '-' +
+            hex.substring(16, 20) +
+            '-' +
+            hex.substring(20, 32);
     }
 
     private static Quote_Request__c findEnvelopeBySubmissionId(String submissionId) {
@@ -75,8 +83,7 @@ public without sharing class RI_SubmissionIngestService {
             return null;
         }
         List<Quote_Request__c> found = [
-            SELECT Id, Submission_Id__c, Ingest_Status__c, Ingest_Result_JSON__c,
-                   Callback_Url__c, Account__c
+            SELECT Id, Submission_Id__c, Ingest_Status__c, Ingest_Result_JSON__c, Callback_Url__c, Account__c
             FROM Quote_Request__c
             WHERE Submission_Id__c = :submissionId
             LIMIT 1
@@ -111,7 +118,11 @@ public without sharing class RI_SubmissionIngestService {
         return acct;
     }
 
-    private static void applyAccountFields(Account acct, RI_SubmissionDTO.AccountDTO a, RI_SubmissionDTO.BusinessDTO biz) {
+    public static void applyAccountFields(
+        Account acct,
+        RI_SubmissionDTO.AccountDTO a,
+        RI_SubmissionDTO.BusinessDTO biz
+    ) {
         Boolean isCommercial = a.type == 'commercial';
         String displayName;
         if (isCommercial && biz != null && String.isNotBlank(biz.legalName)) {
@@ -282,12 +293,7 @@ public without sharing class RI_SubmissionIngestService {
         envelope.Callback_Deliveries_JSON__c = '[]';
     }
 
-    private static List<Id> enqueuePolicyJobs(
-        RI_SubmissionDTO dto,
-        String submissionId,
-        Id accountId,
-        Id envelopeId
-    ) {
+    private static List<Id> enqueuePolicyJobs(RI_SubmissionDTO dto, String submissionId, Id accountId, Id envelopeId) {
         List<Id> jobIds = new List<Id>();
         Integer total = dto.policies.size();
         for (Integer i = 0; i < total; i++) {

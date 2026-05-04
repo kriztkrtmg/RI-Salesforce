@@ -9,29 +9,32 @@ private class RI_SubmissionPolicyQueueable_TEST {
     static void upsertsPolicyAndChildren() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
-                Name = 'Test', Legacy_AccountId__c = 'acc-pq-1',
-                VRNA__First_Name__c = 'T', VRNA__Last_Name__c = 'User',
-                VRNA__Email__c = 't@example.com', Phone = '5555550000'
+                Name = 'Test',
+                Legacy_AccountId__c = 'acc-pq-1',
+                VRNA__First_Name__c = 'T',
+                VRNA__Last_Name__c = 'User',
+                VRNA__Email__c = 't@example.com',
+                Phone = '5555550000'
             );
             insert a;
             Quote_Request__c envelope = new Quote_Request__c(
-                Submission_Id__c = 'sub-pq-1', Ingest_Status__c = 'processing',
-                Ingest_Result_JSON__c = '[]', Account__c = a.Id
+                Submission_Id__c = 'sub-pq-1',
+                Ingest_Status__c = 'processing',
+                Ingest_Result_JSON__c = '[]',
+                Account__c = a.Id
             );
             insert envelope;
 
-            RI_SubmissionPolicyDTO.PolicyDTO policy =
-                RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-pq-1');
+            RI_SubmissionPolicyDTO.PolicyDTO policy = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-pq-1');
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(
-                policy, 0, 1, a.Id, envelope.Id, 'sub-pq-1', true
-            ));
+            System.enqueueJob(new RI_SubmissionPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-1', true));
             Test.stopTest();
 
             List<VRNA__Policy__c> policies = [
                 SELECT Id, Legacy_PolicyId__c, VRNA__Account__c, Submission_Id__c, VRNA__Policy_Type__c
-                FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = :policy.legacyPolicyId
+                FROM VRNA__Policy__c
+                WHERE Legacy_PolicyId__c = :policy.legacyPolicyId
             ];
             System.assertEquals(1, policies.size(), 'policy should be upserted');
             System.assertEquals(a.Id, policies[0].VRNA__Account__c);
@@ -43,7 +46,9 @@ private class RI_SubmissionPolicyQueueable_TEST {
             System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Policy__c = :policyId]);
 
             Quote_Request__c finalEnv = [
-                SELECT Ingest_Status__c, Ingest_Result_JSON__c FROM Quote_Request__c WHERE Id = :envelope.Id
+                SELECT Ingest_Status__c, Ingest_Result_JSON__c
+                FROM Quote_Request__c
+                WHERE Id = :envelope.Id
             ];
             System.assertEquals('completed', finalEnv.Ingest_Status__c);
             System.assert(finalEnv.Ingest_Result_JSON__c.contains('"status":"ok"'), finalEnv.Ingest_Result_JSON__c);
@@ -54,28 +59,29 @@ private class RI_SubmissionPolicyQueueable_TEST {
     static void vehicleMapsToDriverByLicense() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
-                Name = 'Test2', Legacy_AccountId__c = 'acc-pq-2',
-                VRNA__First_Name__c = 'T', VRNA__Last_Name__c = 'U',
-                VRNA__Email__c = 't2@example.com', Phone = '5555550001'
+                Name = 'Test2',
+                Legacy_AccountId__c = 'acc-pq-2',
+                VRNA__First_Name__c = 'T',
+                VRNA__Last_Name__c = 'U',
+                VRNA__Email__c = 't2@example.com',
+                Phone = '5555550001'
             );
             insert a;
             Quote_Request__c envelope = new Quote_Request__c(
-                Submission_Id__c = 'sub-pq-2', Ingest_Status__c = 'processing',
-                Ingest_Result_JSON__c = '[]', Account__c = a.Id
+                Submission_Id__c = 'sub-pq-2',
+                Ingest_Status__c = 'processing',
+                Ingest_Result_JSON__c = '[]',
+                Account__c = a.Id
             );
             insert envelope;
 
             RI_SubmissionPolicyDTO.PolicyDTO policy = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-pq-2');
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(
-                policy, 0, 1, a.Id, envelope.Id, 'sub-pq-2', true
-            ));
+            System.enqueueJob(new RI_SubmissionPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-2', true));
             Test.stopTest();
 
-            List<Vehicle__c> vs = [
-                SELECT Primary_Driver__c FROM Vehicle__c WHERE Legacy_VehicleId__c = 'veh-1'
-            ];
+            List<Vehicle__c> vs = [SELECT Primary_Driver__c FROM Vehicle__c WHERE Legacy_VehicleId__c = 'veh-1'];
             System.assertEquals(1, vs.size());
             System.assertNotEquals(null, vs[0].Primary_Driver__c, 'Primary driver should resolve from licenseNumber');
         }
@@ -85,13 +91,19 @@ private class RI_SubmissionPolicyQueueable_TEST {
     static void homeownersPolicyWithPropertyAndMortgagee() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
-                Name = 'H', Legacy_AccountId__c = 'acc-ho', VRNA__First_Name__c = 'H',
-                VRNA__Last_Name__c = 'O', VRNA__Email__c = 'ho@example.com', Phone = '5550009999'
+                Name = 'H',
+                Legacy_AccountId__c = 'acc-ho',
+                VRNA__First_Name__c = 'H',
+                VRNA__Last_Name__c = 'O',
+                VRNA__Email__c = 'ho@example.com',
+                Phone = '5550009999'
             );
             insert a;
             Quote_Request__c env = new Quote_Request__c(
-                Submission_Id__c = 'sub-ho', Ingest_Status__c = 'processing',
-                Ingest_Result_JSON__c = '[]', Account__c = a.Id
+                Submission_Id__c = 'sub-ho',
+                Ingest_Status__c = 'processing',
+                Ingest_Result_JSON__c = '[]',
+                Account__c = a.Id
             );
             insert env;
 
@@ -123,13 +135,19 @@ private class RI_SubmissionPolicyQueueable_TEST {
     static void bopPolicyWithLocations() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
-                Name = 'B', Legacy_AccountId__c = 'acc-bp', VRNA__First_Name__c = 'B',
-                VRNA__Last_Name__c = 'P', VRNA__Email__c = 'bp@example.com', Phone = '5550007777'
+                Name = 'B',
+                Legacy_AccountId__c = 'acc-bp',
+                VRNA__First_Name__c = 'B',
+                VRNA__Last_Name__c = 'P',
+                VRNA__Email__c = 'bp@example.com',
+                Phone = '5550007777'
             );
             insert a;
             Quote_Request__c env = new Quote_Request__c(
-                Submission_Id__c = 'sub-bp', Ingest_Status__c = 'processing',
-                Ingest_Result_JSON__c = '[]', Account__c = a.Id
+                Submission_Id__c = 'sub-bp',
+                Ingest_Status__c = 'processing',
+                Ingest_Result_JSON__c = '[]',
+                Account__c = a.Id
             );
             insert env;
 
@@ -161,13 +179,19 @@ private class RI_SubmissionPolicyQueueable_TEST {
     static void lifePolicyStagesDetailsJson() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
-                Name = 'L', Legacy_AccountId__c = 'acc-lf', VRNA__First_Name__c = 'L',
-                VRNA__Last_Name__c = 'F', VRNA__Email__c = 'lf@example.com', Phone = '5550008888'
+                Name = 'L',
+                Legacy_AccountId__c = 'acc-lf',
+                VRNA__First_Name__c = 'L',
+                VRNA__Last_Name__c = 'F',
+                VRNA__Email__c = 'lf@example.com',
+                Phone = '5550008888'
             );
             insert a;
             Quote_Request__c env = new Quote_Request__c(
-                Submission_Id__c = 'sub-lf', Ingest_Status__c = 'processing',
-                Ingest_Result_JSON__c = '[]', Account__c = a.Id
+                Submission_Id__c = 'sub-lf',
+                Ingest_Status__c = 'processing',
+                Ingest_Result_JSON__c = '[]',
+                Account__c = a.Id
             );
             insert env;
 
@@ -193,7 +217,10 @@ private class RI_SubmissionPolicyQueueable_TEST {
             Test.stopTest();
 
             VRNA__Policy__c policy = [
-                SELECT Policy_Details_JSON__c FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-lf-1' LIMIT 1
+                SELECT Policy_Details_JSON__c
+                FROM VRNA__Policy__c
+                WHERE Legacy_PolicyId__c = 'pol-lf-1'
+                LIMIT 1
             ];
             System.assert(policy.Policy_Details_JSON__c.contains('lifeInsured'), policy.Policy_Details_JSON__c);
             System.assert(policy.Policy_Details_JSON__c.contains('beneficiaries'), policy.Policy_Details_JSON__c);
@@ -204,13 +231,19 @@ private class RI_SubmissionPolicyQueueable_TEST {
     static void policyFailureMarksEnvelopeFailed() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
-                Name = 'FF', Legacy_AccountId__c = 'acc-ff', VRNA__First_Name__c = 'F',
-                VRNA__Last_Name__c = 'F', VRNA__Email__c = 'ff@example.com', Phone = '5550006666'
+                Name = 'FF',
+                Legacy_AccountId__c = 'acc-ff',
+                VRNA__First_Name__c = 'F',
+                VRNA__Last_Name__c = 'F',
+                VRNA__Email__c = 'ff@example.com',
+                Phone = '5550006666'
             );
             insert a;
             Quote_Request__c env = new Quote_Request__c(
-                Submission_Id__c = 'sub-ff', Ingest_Status__c = 'processing',
-                Ingest_Result_JSON__c = '[]', Account__c = a.Id
+                Submission_Id__c = 'sub-ff',
+                Ingest_Status__c = 'processing',
+                Ingest_Result_JSON__c = '[]',
+                Account__c = a.Id
             );
             insert env;
 

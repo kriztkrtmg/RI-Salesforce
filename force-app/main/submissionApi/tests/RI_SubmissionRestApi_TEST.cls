@@ -1,6 +1,6 @@
 @IsTest
 private class RI_SubmissionRestApi_TEST {
-    private static final String BASE_PATH = '/api/v1/submissions';
+    private static final String BASE_PATH = '/api/v2/submissions';
 
     @TestSetup
     static void setup() {
@@ -35,7 +35,8 @@ private class RI_SubmissionRestApi_TEST {
 
             System.assertEquals(206, RestContext.response.statusCode, 'expected partial-success accepted response');
             List<Quote_Request__c> envelopes = [
-                SELECT Id, Submission_Id__c, Ingest_Status__c FROM Quote_Request__c
+                SELECT Id, Submission_Id__c, Ingest_Status__c
+                FROM Quote_Request__c
                 WHERE Submission_Id__c = 'sub-a'
             ];
             System.assertEquals(1, envelopes.size());

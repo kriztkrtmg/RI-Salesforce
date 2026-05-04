@@ -9,7 +9,10 @@ public class RI_SubmissionApi_TestData {
      */
     public static User adminUser() {
         List<User> existing = [
-            SELECT Id FROM User WHERE Username = 'submissionApiAdmin@renegadeinsurance.com.test' LIMIT 1
+            SELECT Id
+            FROM User
+            WHERE Username = 'submissionApiAdmin@renegadeinsurance.com.test'
+            LIMIT 1
         ];
         if (!existing.isEmpty()) {
             return existing[0];
@@ -28,7 +31,8 @@ public class RI_SubmissionApi_TestData {
         );
         insert u;
         List<PermissionSet> sets = [
-            SELECT Id FROM PermissionSet
+            SELECT Id
+            FROM PermissionSet
             WHERE Name IN ('RNG_Bypass_Validations', 'RNG_System_Admin_Additional_Permissions')
         ];
         List<PermissionSetAssignment> psa = new List<PermissionSetAssignment>();
@@ -67,7 +71,12 @@ public class RI_SubmissionApi_TestData {
     }
 
     public static RI_SubmissionDTO.ContactDTO buildContact(
-        String first, String last, Boolean isPrimary, String role, String email, String legacyId
+        String first,
+        String last,
+        Boolean isPrimary,
+        String role,
+        String email,
+        String legacyId
     ) {
         RI_SubmissionDTO.ContactDTO c = new RI_SubmissionDTO.ContactDTO();
         c.legacyContactId = legacyId;

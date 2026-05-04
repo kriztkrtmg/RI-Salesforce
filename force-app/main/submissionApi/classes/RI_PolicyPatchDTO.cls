@@ -1,5 +1,5 @@
 /**
- * @description Partial Policy update payload for PATCH /api/v1/policies/{legacyPolicyId}.
+ * @description Partial Policy update payload for PATCH /api/v2/policies/{legacyPolicyId}.
  *              Also holds the collection wrappers for the child-collection PATCH routes.
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.FieldNamingConventions')

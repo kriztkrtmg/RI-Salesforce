@@ -195,64 +195,96 @@ private class RI_SubmissionApiValidator_TEST {
     static void missingCoveragesFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-nc', 'acct-nc');
         dto.policies[0].coverages = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('coverages')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('coverages'));
+        }
     }
 
     @IsTest
     static void missingEffectiveDateFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ne', 'acct-ne');
         dto.policies[0].effectiveDate = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('effectiveDate')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('effectiveDate'));
+        }
     }
 
     @IsTest
     static void missingCarrierFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-mc', 'acct-mc');
         dto.policies[0].carrier = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('carrier')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('carrier'));
+        }
     }
 
     @IsTest
     static void missingPremiumFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-mp', 'acct-mp');
         dto.policies[0].premium = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('premium')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('premium'));
+        }
     }
 
     @IsTest
     static void missingBillingFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-mb', 'acct-mb');
         dto.policies[0].billing = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('billing')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('billing'));
+        }
     }
 
     @IsTest
     static void emptyPoliciesFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ep', 'acct-ep');
         dto.policies = new List<RI_SubmissionPolicyDTO.PolicyDTO>();
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('policies[]')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('policies[]'));
+        }
     }
 
     @IsTest
     static void missingContactsFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ec', 'acct-ec');
         dto.contacts = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('contacts[]')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('contacts[]'));
+        }
     }
 
     @IsTest
     static void missingSubmissionMetaFails() {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ms', 'acct-ms');
         dto.submission = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('submission')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('submission'));
+        }
     }
 
     @IsTest
@@ -262,8 +294,12 @@ private class RI_SubmissionApiValidator_TEST {
         dto.account.mailingAddress.city = null;
         dto.account.mailingAddress.state = null;
         dto.account.mailingAddress.postalCode = null;
-        try { RI_SubmissionApiValidator.validate(dto); System.assert(false); }
-        catch (RI_MissingParamException e) { System.assert(e.getMessage().contains('.street')); }
+        try {
+            RI_SubmissionApiValidator.validate(dto);
+            System.assert(false);
+        } catch (RI_MissingParamException e) {
+            System.assert(e.getMessage().contains('.street'));
+        }
     }
 
     @IsTest

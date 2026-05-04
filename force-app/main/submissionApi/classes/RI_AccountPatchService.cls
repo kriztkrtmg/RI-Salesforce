@@ -11,11 +11,28 @@ public without sharing class RI_AccountPatchService {
             throw new RI_MissingParamException('PATCH body is required');
         }
         List<Account> found = [
-            SELECT Id, Name, Phone, VRNA__Email__c, VRNA__First_Name__c, VRNA__Last_Name__c,
-                   VRNA__Birthdate__c, Customer_Status__c, VRNA__Referral_Source__c,
-                   VRAS__Payment_Preference__c,
-                   ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry,
-                   BillingStreet, BillingCity, BillingState, BillingPostalCode, BillingCountry
+            SELECT
+                Id,
+                Name,
+                Phone,
+                VRNA__Email__c,
+                VRNA__First_Name__c,
+                VRNA__Last_Name__c,
+                VRNA__Birthdate__c,
+                Customer_Status__c,
+                VRNA__Referral_Source__c,
+                VRAS__Payment_Preference__c,
+                ShippingStreet,
+                ShippingCity,
+                ShippingState,
+                ShippingPostalCode,
+                ShippingCountry,
+                BillingStreet,
+                BillingCity,
+                BillingState,
+                BillingPostalCode,
+                BillingCountry,
+                LastModifiedDate
             FROM Account
             WHERE Legacy_AccountId__c = :legacyAccountId
             LIMIT 1
@@ -68,17 +85,37 @@ public without sharing class RI_AccountPatchService {
 
     private static void applyAddress(Account acct, RI_SubmissionDTO.Address addr, String prefix) {
         if (prefix == 'Shipping') {
-            if (String.isNotBlank(addr.street)) { acct.ShippingStreet = addr.street; }
-            if (String.isNotBlank(addr.city)) { acct.ShippingCity = addr.city; }
-            if (String.isNotBlank(addr.state)) { acct.ShippingStateCode = addr.state; }
-            if (String.isNotBlank(addr.postalCode)) { acct.ShippingPostalCode = addr.postalCode; }
-            if (String.isNotBlank(addr.country)) { acct.ShippingCountryCode = addr.country; }
+            if (String.isNotBlank(addr.street)) {
+                acct.ShippingStreet = addr.street;
+            }
+            if (String.isNotBlank(addr.city)) {
+                acct.ShippingCity = addr.city;
+            }
+            if (String.isNotBlank(addr.state)) {
+                acct.ShippingStateCode = addr.state;
+            }
+            if (String.isNotBlank(addr.postalCode)) {
+                acct.ShippingPostalCode = addr.postalCode;
+            }
+            if (String.isNotBlank(addr.country)) {
+                acct.ShippingCountryCode = addr.country;
+            }
         } else {
-            if (String.isNotBlank(addr.street)) { acct.BillingStreet = addr.street; }
-            if (String.isNotBlank(addr.city)) { acct.BillingCity = addr.city; }
-            if (String.isNotBlank(addr.state)) { acct.BillingStateCode = addr.state; }
-            if (String.isNotBlank(addr.postalCode)) { acct.BillingPostalCode = addr.postalCode; }
-            if (String.isNotBlank(addr.country)) { acct.BillingCountryCode = addr.country; }
+            if (String.isNotBlank(addr.street)) {
+                acct.BillingStreet = addr.street;
+            }
+            if (String.isNotBlank(addr.city)) {
+                acct.BillingCity = addr.city;
+            }
+            if (String.isNotBlank(addr.state)) {
+                acct.BillingStateCode = addr.state;
+            }
+            if (String.isNotBlank(addr.postalCode)) {
+                acct.BillingPostalCode = addr.postalCode;
+            }
+            if (String.isNotBlank(addr.country)) {
+                acct.BillingCountryCode = addr.country;
+            }
         }
     }
 }

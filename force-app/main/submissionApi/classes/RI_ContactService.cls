@@ -1,0 +1,176 @@
+/**
+ * @description CRUD service for the Contact REST mirror.
+ *              Pairs with RI_ContactRestApi (POST/GET/DELETE) and reuses
+ *              RI_ContactPatchService for PATCH. External callers identify
+ *              records by Legacy_ContactId__c — never by Salesforce Id.
+ *
+ *              Contact has no status/active field, so DELETE issues a
+ *              Database.delete which moves the row to the recycle bin
+ *              (recoverable for 15 days).
+ */
+@SuppressWarnings('PMD.ApexCRUDViolation')
+public without sharing class RI_ContactService {
+    @TestVisible
+    private static final Integer DEFAULT_LIMIT = 50;
+    @TestVisible
+    private static final Integer MAX_LIMIT = 200;
+
+    /**
+     * @description Creates a Contact under an Account identified by legacyAccountId.
+     *              Conflicts on Legacy_ContactId__c return 409.
+     */
+    public static Contact create(String legacyAccountId, RI_SubmissionDTO.ContactDTO dto) {
+        if (dto == null) {
+            throw new RI_MissingParamException('Request body is required');
+        }
+        if (String.isBlank(legacyAccountId)) {
+            throw new RI_MissingParamException('accountLegacyId is required');
+        }
+        if (String.isBlank(dto.firstName) || String.isBlank(dto.lastName)) {
+            throw new RI_MissingParamException('contact.firstName and contact.lastName are required');
+        }
+        Id accountId = resolveAccountId(legacyAccountId);
+        if (String.isNotBlank(dto.legacyContactId) && existsByLegacyId(dto.legacyContactId)) {
+            throw new RI_ConflictException('Contact already exists with legacyContactId=' + dto.legacyContactId);
+        }
+        Contact c = new Contact();
+        c.AccountId = accountId;
+        c.Legacy_AccountId__c = legacyAccountId;
+        applyFields(c, dto);
+        Database.insert(c, true);
+        return c;
+    }
+
+    /**
+     * @description Returns a single Contact keyed by Legacy_ContactId__c.
+     */
+    public static Contact read(String legacyContactId) {
+        if (String.isBlank(legacyContactId)) {
+            throw new RI_MissingParamException('legacyContactId is required');
+        }
+        List<Contact> found = querySelectContacts(
+            'WHERE Legacy_ContactId__c = :legacyContactId LIMIT 1',
+            new Map<String, Object>{ 'legacyContactId' => legacyContactId }
+        );
+        if (found.isEmpty()) {
+            throw new RI_ConflictException('No Contact matches legacyContactId=' + legacyContactId);
+        }
+        return found[0];
+    }
+
+    /**
+     * @description Returns a paginated Contact list, optionally scoped to an Account.
+     */
+    public static Map<String, Object> findAll(
+        Integer queryLimit,
+        Integer queryOffset,
+        String accountLegacyId,
+        String role
+    ) {
+        Integer effectiveLimit = clampLimit(queryLimit);
+        Integer effectiveOffset = queryOffset == null || queryOffset < 0 ? 0 : queryOffset;
+
+        List<String> wheres = new List<String>{ 'Legacy_ContactId__c != NULL' };
+        Map<String, Object> binds = new Map<String, Object>();
+        if (String.isNotBlank(accountLegacyId)) {
+            wheres.add('Legacy_AccountId__c = :accountLegacyId');
+            binds.put('accountLegacyId', accountLegacyId);
+        }
+        if (String.isNotBlank(role)) {
+            wheres.add('Contact_Role__c = :role');
+            binds.put('role', role);
+        }
+        String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
+
+        binds.put('queryLimit', effectiveLimit);
+        binds.put('queryOffset', effectiveOffset);
+        List<Contact> items = querySelectContacts(
+            whereClause + ' ORDER BY LastModifiedDate DESC LIMIT :queryLimit OFFSET :queryOffset',
+            binds
+        );
+        Integer total = Database.countQueryWithBinds(
+            'SELECT COUNT() FROM Contact ' + whereClause,
+            binds,
+            AccessLevel.SYSTEM_MODE
+        );
+
+        Map<String, Object> result = new Map<String, Object>();
+        result.put('items', items);
+        result.put('totalCount', total);
+        result.put('queryLimit', effectiveLimit);
+        result.put('queryOffset', effectiveOffset);
+        return result;
+    }
+
+    /**
+     * @description Soft-delete: moves the Contact to the recycle bin (recoverable 15 days).
+     */
+    public static Contact softDelete(String legacyContactId) {
+        Contact c = read(legacyContactId);
+        Database.delete(c, true);
+        return c;
+    }
+
+    @TestVisible
+    private static Integer clampLimit(Integer requested) {
+        if (requested == null || requested <= 0) {
+            return DEFAULT_LIMIT;
+        }
+        return requested > MAX_LIMIT ? MAX_LIMIT : requested;
+    }
+
+    private static Boolean existsByLegacyId(String legacyContactId) {
+        return ![SELECT Id FROM Contact WHERE Legacy_ContactId__c = :legacyContactId LIMIT 1].isEmpty();
+    }
+
+    private static Id resolveAccountId(String legacyAccountId) {
+        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :legacyAccountId LIMIT 1];
+        if (found.isEmpty()) {
+            throw new RI_ConflictException('No Account matches legacyAccountId=' + legacyAccountId);
+        }
+        return found[0].Id;
+    }
+
+    private static void applyFields(Contact c, RI_SubmissionDTO.ContactDTO dto) {
+        if (String.isNotBlank(dto.legacyContactId)) {
+            c.Legacy_ContactId__c = dto.legacyContactId;
+        }
+        c.FirstName = dto.firstName;
+        c.LastName = dto.lastName;
+        c.Email = dto.email;
+        c.Phone = dto.phone;
+        c.MobilePhone = dto.mobilePhone;
+        if (String.isNotBlank(dto.dateOfBirth)) {
+            try {
+                c.Birthdate = Date.valueOf(dto.dateOfBirth);
+            } catch (Exception ignored) {
+            }
+        }
+        if (String.isNotBlank(dto.gender)) {
+            c.RI_Gender__c = dto.gender;
+        }
+        if (String.isNotBlank(dto.maritalStatus)) {
+            c.RI_Marital_Status__c = dto.maritalStatus;
+        }
+        c.Occupation__c = dto.occupation;
+        c.Contact_Role__c = dto.role;
+        c.Is_Primary__c = dto.isPrimary == true;
+        if (dto.consent != null) {
+            c.AllowTexting__c = dto.consent.allowTexting == true;
+            c.Allow_Email__c = dto.consent.allowEmail == true;
+            c.Allow_Voice__c = dto.consent.allowVoice == true;
+        }
+    }
+
+    private static List<Contact> querySelectContacts(String tail, Map<String, Object> binds) {
+        String soql =
+            'SELECT Id, Legacy_ContactId__c, Legacy_AccountId__c, AccountId, ' +
+            'FirstName, LastName, Email, Phone, MobilePhone, Birthdate, ' +
+            'RI_Gender__c, RI_Marital_Status__c, Occupation__c, Contact_Role__c, Is_Primary__c, ' +
+            'AllowTexting__c, Allow_Email__c, Allow_Voice__c, ' +
+            'CreatedDate, LastModifiedDate ' +
+            'FROM Contact ' +
+            tail;
+        return Database.queryWithBinds(soql, binds, AccessLevel.SYSTEM_MODE);
+    }
+}

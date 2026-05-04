@@ -19,9 +19,7 @@ private class RI_SubmissionWebhookQueueable_TEST {
         RI_SubmissionWebhookService.enqueueDelivery(env.Id, 'sub-wh-1', 'policy.completed', data, 1);
         Test.stopTest();
 
-        env = [
-            SELECT Callback_Status__c, Callback_Deliveries_JSON__c FROM Quote_Request__c WHERE Id = :env.Id
-        ];
+        env = [SELECT Callback_Status__c, Callback_Deliveries_JSON__c FROM Quote_Request__c WHERE Id = :env.Id];
         System.assertEquals('delivered', env.Callback_Status__c);
         System.assert(env.Callback_Deliveries_JSON__c.contains('"success":true'), env.Callback_Deliveries_JSON__c);
     }
@@ -50,10 +48,15 @@ private class RI_SubmissionWebhookQueueable_TEST {
         // context only allows one chained Queueable which would conflict with Test.stopTest.
         Test.startTest();
         RI_SubmissionWebhookQueueable.testMock = new FailingMock();
-        System.enqueueJob(new RI_SubmissionWebhookQueueable(
-            env.Id, 'dlv-1', 'policy.failed', '{"event":"policy.failed"}',
-            RI_SubmissionWebhookService.MAX_ATTEMPTS
-        ));
+        System.enqueueJob(
+            new RI_SubmissionWebhookQueueable(
+                env.Id,
+                'dlv-1',
+                'policy.failed',
+                '{"event":"policy.failed"}',
+                RI_SubmissionWebhookService.MAX_ATTEMPTS
+            )
+        );
         Test.stopTest();
 
         env = [SELECT Callback_Status__c, Callback_Deliveries_JSON__c FROM Quote_Request__c WHERE Id = :env.Id];
@@ -75,7 +78,13 @@ private class RI_SubmissionWebhookQueueable_TEST {
 
         Test.startTest();
         RI_SubmissionWebhookQueueable.testMock = new RI_SubmissionApi_MockOk();
-        RI_SubmissionWebhookService.enqueueDelivery(env.Id, 'sub-wh-3', 'policy.completed', new Map<String, Object>(), 1);
+        RI_SubmissionWebhookService.enqueueDelivery(
+            env.Id,
+            'sub-wh-3',
+            'policy.completed',
+            new Map<String, Object>(),
+            1
+        );
         Test.stopTest();
 
         env = [SELECT Callback_Status__c FROM Quote_Request__c WHERE Id = :env.Id];
@@ -96,7 +105,13 @@ private class RI_SubmissionWebhookQueueable_TEST {
 
         Test.startTest();
         RI_SubmissionWebhookQueueable.testMock = new RI_SubmissionApi_MockOk();
-        RI_SubmissionWebhookService.enqueueDelivery(env.Id, 'sub-wh-4', 'submission.completed', new Map<String, Object>(), 1);
+        RI_SubmissionWebhookService.enqueueDelivery(
+            env.Id,
+            'sub-wh-4',
+            'submission.completed',
+            new Map<String, Object>(),
+            1
+        );
         Test.stopTest();
 
         env = [SELECT Callback_Status__c FROM Quote_Request__c WHERE Id = :env.Id];
@@ -105,7 +120,13 @@ private class RI_SubmissionWebhookQueueable_TEST {
 
     @IsTest
     static void enqueueDeliveryWithNullEnvelopeReturnsNull() {
-        Id jobId = RI_SubmissionWebhookService.enqueueDelivery(null, 'x', 'policy.completed', new Map<String, Object>(), 1);
+        Id jobId = RI_SubmissionWebhookService.enqueueDelivery(
+            null,
+            'x',
+            'policy.completed',
+            new Map<String, Object>(),
+            1
+        );
         System.assertEquals(null, jobId);
     }
 

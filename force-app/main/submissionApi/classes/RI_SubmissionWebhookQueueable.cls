@@ -77,15 +77,22 @@ public without sharing class RI_SubmissionWebhookQueueable implements Queueable,
             setStatus(envelope.Id, 'delivering');
         } else {
             setStatus(envelope.Id, 'failed');
-            Logger.warn('Webhook delivery exhausted retries for submission ' + envelope.Submission_Id__c + ' event ' + eventName);
+            Logger.warn(
+                'Webhook delivery exhausted retries for submission ' + envelope.Submission_Id__c + ' event ' + eventName
+            );
             Logger.saveLog();
         }
     }
 
     private Quote_Request__c loadEnvelope() {
         List<Quote_Request__c> rows = [
-            SELECT Id, Submission_Id__c, Callback_Url__c, Callback_Headers_JSON__c,
-                   Callback_Secret__c, Callback_Deliveries_JSON__c
+            SELECT
+                Id,
+                Submission_Id__c,
+                Callback_Url__c,
+                Callback_Headers_JSON__c,
+                Callback_Secret__c,
+                Callback_Deliveries_JSON__c
             FROM Quote_Request__c
             WHERE Id = :envelopeId
             LIMIT 1
@@ -129,7 +136,10 @@ public without sharing class RI_SubmissionWebhookQueueable implements Queueable,
 
     private void appendDelivery(Id envId, Integer status, String responseSnippet, Boolean success) {
         List<Quote_Request__c> rows = [
-            SELECT Id, Callback_Deliveries_JSON__c FROM Quote_Request__c WHERE Id = :envId FOR UPDATE
+            SELECT Id, Callback_Deliveries_JSON__c
+            FROM Quote_Request__c
+            WHERE Id = :envId
+            FOR UPDATE
         ];
         if (rows.isEmpty()) {
             return;

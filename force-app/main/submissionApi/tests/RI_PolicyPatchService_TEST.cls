@@ -5,9 +5,12 @@ private class RI_PolicyPatchService_TEST {
         User admin = RI_SubmissionApi_TestData.adminUser();
         System.runAs(admin) {
             Account a = new Account(
-                Name = 'PP Test', Legacy_AccountId__c = 'acc-pp',
-                VRNA__First_Name__c = 'PP', VRNA__Last_Name__c = 'User',
-                VRNA__Email__c = 'pp@example.com', Phone = '5550002222'
+                Name = 'PP Test',
+                Legacy_AccountId__c = 'acc-pp',
+                VRNA__First_Name__c = 'PP',
+                VRNA__Last_Name__c = 'User',
+                VRNA__Email__c = 'pp@example.com',
+                Phone = '5550002222'
             );
             insert a;
             VRNA__Policy__c p = new VRNA__Policy__c(
@@ -31,7 +34,9 @@ private class RI_PolicyPatchService_TEST {
             VRNA__Policy__c result = RI_PolicyPatchService.patch('pol-pp-1', dto);
             Test.stopTest();
             VRNA__Policy__c reloaded = [
-                SELECT VRNA__Policy_Number__c, VRNA__Status__c FROM VRNA__Policy__c WHERE Id = :result.Id
+                SELECT VRNA__Policy_Number__c, VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE Id = :result.Id
             ];
             System.assertEquals('POL-NEW-001', reloaded.VRNA__Policy_Number__c);
         }

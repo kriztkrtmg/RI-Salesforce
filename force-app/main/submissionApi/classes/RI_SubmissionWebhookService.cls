@@ -91,7 +91,15 @@ public without sharing class RI_SubmissionWebhookService {
     private static String newDeliveryId() {
         Blob random = Crypto.generateAesKey(128);
         String hex = EncodingUtil.convertToHex(random);
-        return 'dlv-' + hex.substring(0, 8) + '-' + hex.substring(8, 12) + '-' + hex.substring(12, 16) +
-            '-' + hex.substring(16, 20) + '-' + hex.substring(20, 32);
+        return 'dlv-' +
+            hex.substring(0, 8) +
+            '-' +
+            hex.substring(8, 12) +
+            '-' +
+            hex.substring(12, 16) +
+            '-' +
+            hex.substring(16, 20) +
+            '-' +
+            hex.substring(20, 32);
     }
 }

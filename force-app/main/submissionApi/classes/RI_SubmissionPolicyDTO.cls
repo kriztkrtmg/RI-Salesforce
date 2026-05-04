@@ -7,7 +7,6 @@
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions, PMD.CyclomaticComplexity')
 public class RI_SubmissionPolicyDTO {
-
     public class PolicyDTO {
         public String legacyPolicyId;
         public String lineOfBusiness;

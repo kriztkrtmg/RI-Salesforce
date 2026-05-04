@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "5b92e0e6-cf2a-4a1c-9c9b-renegade-submission-v1",
     "name": "Renegade Submission API (Orion)",
-    "description": "REST endpoints for the Renegade policy-submission ingest + PATCH APIs deployed in the Orion sandbox.\n\nAll endpoints require a Salesforce OAuth access token in the `Authorization: Bearer` header.\nThe collection variable `baseUrl` defaults to the Orion domain; override per environment.\n\nEndpoints:\n- POST /services/apexrest/api/v1/submissions            — full-schema ingest (202 + submissionId)\n- GET  /services/apexrest/api/v1/submissions/{id}       — ingest status + per-policy results\n- PATCH /services/apexrest/api/v1/accounts/{legacyId}   — partial Account update\n- PATCH /services/apexrest/api/v1/contacts/{legacyId}   — partial Contact update\n- PATCH /services/apexrest/api/v1/policies/{legacyId}   — partial Policy update\n- PATCH /services/apexrest/api/v1/policies/{legacyId}/coverages|drivers|vehicles — upsert child lists",
+    "description": "REST endpoints for the Renegade policy-submission ingest + PATCH APIs deployed in the Orion sandbox.\n\nAll endpoints require a Salesforce OAuth access token in the `Authorization: Bearer` header.\nThe collection variable `baseUrl` defaults to the Orion domain; override per environment.\n\nEndpoints:\n- POST /services/apexrest/api/v2/submissions            — full-schema ingest (202 + submissionId)\n- GET  /services/apexrest/api/v2/submissions/{id}       — ingest status + per-policy results\n- PATCH /services/apexrest/api/v2/accounts/{legacyId}   — partial Account update\n- PATCH /services/apexrest/api/v2/contacts/{legacyId}   — partial Contact update\n- PATCH /services/apexrest/api/v2/policies/{legacyId}   — partial Policy update\n- PATCH /services/apexrest/api/v2/policies/{legacyId}/coverages|drivers|vehicles — upsert child lists",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -63,7 +63,7 @@
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/submissions",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "submissions"]
             },
@@ -80,7 +80,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/submissions/{{submissionId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions/{{submissionId}}",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "submissions", "{{submissionId}}"]
             },
@@ -98,7 +98,7 @@
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/accounts/{{legacyAccountId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/accounts/{{legacyAccountId}}",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "accounts", "{{legacyAccountId}}"]
             },
@@ -120,7 +120,7 @@
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/contacts/{{legacyContactId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/contacts/{{legacyContactId}}",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "contacts", "{{legacyContactId}}"]
             },
@@ -141,7 +141,7 @@
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/policies/{{legacyPolicyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{legacyPolicyId}}",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "policies", "{{legacyPolicyId}}"]
             },
@@ -157,7 +157,7 @@
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/policies/{{legacyPolicyId}}/coverages",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{legacyPolicyId}}/coverages",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "policies", "{{legacyPolicyId}}", "coverages"]
             },
@@ -174,7 +174,7 @@
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/policies/{{legacyPolicyId}}/drivers",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{legacyPolicyId}}/drivers",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "policies", "{{legacyPolicyId}}", "drivers"]
             },
@@ -190,7 +190,7 @@
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/policies/{{legacyPolicyId}}/vehicles",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{legacyPolicyId}}/vehicles",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "policies", "{{legacyPolicyId}}", "vehicles"]
             },
@@ -212,7 +212,7 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v1/submissions",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions",
               "host": ["{{baseUrl}}"],
               "path": ["services", "apexrest", "api", "v1", "submissions"]
             },

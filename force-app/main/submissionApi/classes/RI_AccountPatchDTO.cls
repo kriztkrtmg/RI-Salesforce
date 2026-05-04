@@ -1,5 +1,5 @@
 /**
- * @description Partial Account update payload for PATCH /api/v1/accounts/{legacyAccountId}.
+ * @description Partial Account update payload for PATCH /api/v2/accounts/{legacyAccountId}.
  *              All fields optional; null values mean "leave unchanged".
  */
 @SuppressWarnings('PMD.FieldNamingConventions')

@@ -1,16 +1,16 @@
 /**
  * @description REST endpoint for the Renegade policy-submission API.
- *              POST /api/v1/submissions                — full schema ingest (202 + submissionId)
- *              GET  /api/v1/submissions/{submissionId} — returns ingest status + per-policy results
+ *              POST /api/v2/submissions                — full schema ingest (202 + submissionId)
+ *              GET  /api/v2/submissions/{submissionId} — returns ingest status + per-policy results
  *
  *              Account + Contacts are created synchronously; each policy is enqueued into
  *              RI_SubmissionPolicyQueueable. If a callback block is present in the body,
  *              per-policy and submission-level webhook events are POSTed back to the caller.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier')
-@RestResource(urlMapping='/api/v1/submissions/*')
+@RestResource(urlMapping='/api/v2/submissions/*')
 global with sharing class RI_SubmissionRestApi {
-    private static final String BASE_PATH = '/api/v1/submissions';
+    private static final String BASE_PATH = '/api/v2/submissions';
 
     @HttpPost
     global static void handlePost() {
@@ -50,9 +50,17 @@ global with sharing class RI_SubmissionRestApi {
                 return;
             }
             List<Quote_Request__c> found = [
-                SELECT Id, Submission_Id__c, Ingest_Status__c, Ingest_Result_JSON__c,
-                       Account__c, Callback_Url__c, Callback_Status__c, Callback_Deliveries_JSON__c,
-                       CreatedDate, LastModifiedDate
+                SELECT
+                    Id,
+                    Submission_Id__c,
+                    Ingest_Status__c,
+                    Ingest_Result_JSON__c,
+                    Account__c,
+                    Callback_Url__c,
+                    Callback_Status__c,
+                    Callback_Deliveries_JSON__c,
+                    CreatedDate,
+                    LastModifiedDate
                 FROM Quote_Request__c
                 WHERE Submission_Id__c = :submissionId
                 LIMIT 1
