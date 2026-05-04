@@ -1105,30 +1105,19 @@
     </picklistValues>
     <picklistValues>
         <picklist>People_Related_Risk__c</picklist>
-        <values>
-            <fullName>Broker_of_Record_Change</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Client_Relationship_Duration_Concern</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>House_Account</fullName>
-            <default>false</default>
-        </values>
-        <values>
+                <values>
             <fullName>Inactive_Producer</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Recent_Change_in_Account_Manager</fullName>
+            <fullName>Recent_Change_in_Producer</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Recent_Change_in_Service_Staff</fullName>
             <default>false</default>
         </values>
+    
     </picklistValues>
     <picklistValues>
         <picklist>Policy_Binder_submitted__c</picklist>
