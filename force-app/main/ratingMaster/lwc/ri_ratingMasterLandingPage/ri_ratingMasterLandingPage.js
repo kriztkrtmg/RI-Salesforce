@@ -7,6 +7,7 @@ import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterContro
 import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
 import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
 import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController.getFloodCardsForPolicies';
+import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 
 const DEV_POLICY_IDS = ['a0WOu000002yTu1MAE', 'a0WOu000002xTXtMAM'];
@@ -77,6 +78,8 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track isFullQuote = false;
     @track allCarriersSelected = true;
     @track isLoading = false;
+    @track isSavingAndExiting = false;
+    @track _saveAndExitHasSelections = false;
     @track error;
     @track quoteRequestId;
     @track questionHeaders = [];
@@ -533,10 +536,13 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get showFullPageLoading() {
-        return this.isLoading;
+        return this.isLoading || this.isSavingAndExiting;
     }
 
     get fullPageLoadingText() {
+        if (this.isSavingAndExiting) {
+            return this._saveAndExitHasSelections ? 'Saving your quotes...' : 'Exiting...';
+        }
         return 'Loading carriers...';
     }
 
@@ -1028,8 +1034,33 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         }
     }
 
-    handleSaveAndExit() {
-        this.dispatchEvent(new CustomEvent('saveandexit'));
+    async handleSaveAndExit() {
+        // Branch: if the user checked any fresh-Quoted Prism rows, persist them as
+        // Proposed_Carrier__c records before navigating. Failed and Manual rows are
+        // filtered out by the QuotesView API, so saveQuotes only sees codes that
+        // RI_RMQuoteResultHelper.createProposedCarriers can map. Navigation runs
+        // regardless of save outcome — Save and Exit always exits.
+        const quotesView = this.template.querySelector('c-ri_rating-master-quotes-view');
+        const selections = quotesView ? quotesView.getFreshQuoteSelections() : [];
+
+        this._saveAndExitHasSelections = selections.length > 0;
+        this.isSavingAndExiting = true;
+        try {
+            if (selections.length > 0) {
+                try {
+                    await Promise.all(
+                        selections.map(({ quoteRequestId, carrierCodes }) =>
+                            saveQuotes({ quoteRequestId, selectedCarrierCodes: carrierCodes })
+                        )
+                    );
+                } catch (e) {
+                    console.error('[RatingMaster] saveQuotes failed during Save and Exit', e);
+                }
+            }
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+        } finally {
+            this.isSavingAndExiting = false;
+        }
     }
 
     // ── Policy Helpers ──

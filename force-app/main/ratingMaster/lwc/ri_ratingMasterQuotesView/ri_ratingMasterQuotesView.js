@@ -48,7 +48,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
     _carriersLoadedFor = new Set();
     _submitDispatchedFor = new Set();
     _floodPollStartedFor = new Set();
-    _floodCarriersLoadedFor = new Set();
+    // Tracks the last floodPolicyId we successfully kicked a load for, keyed by
+    // floodQuoteRequestId. Switches to "force reload" semantics so that a card
+    // transitioning from null (initial emission, before @future stamp) to a real
+    // Policy__c retriggers _loadFloodProposedCarriers.
+    _floodCarriersLoadedIdByQrId = {};
 
     connectedCallback() {
         this._initialized = true;
@@ -135,6 +139,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 return {
                     ...existing,
                     label: c.label || existing.label,
+                    // Prefer the latest non-null floodPolicyId. The first emission can
+                    // arrive before the @future stamp on Flood QR's Policy__c lands —
+                    // a later emission carries the real id, and we must switch to it
+                    // so _loadFloodProposedCarriers can finally run.
+                    floodPolicyId: c.floodPolicyId || existing.floodPolicyId,
                     hasTransaction
                 };
             }
@@ -158,10 +167,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         // are surfaced — same as Home. Live Prism results only render when Home is
         // actively submitted, via _ensureFloodPolling.
         this.floodPolicyCards.forEach((card) => {
-            if (card.floodPolicyId && !this._floodCarriersLoadedFor.has(card.floodPolicyId)) {
-                this._floodCarriersLoadedFor.add(card.floodPolicyId);
-                this._loadFloodProposedCarriers(card.floodQuoteRequestId, card.floodPolicyId);
-            }
+            if (!card.floodPolicyId) return;
+            const lastLoadedId = this._floodCarriersLoadedIdByQrId[card.floodQuoteRequestId];
+            if (lastLoadedId === card.floodPolicyId) return;
+            this._floodCarriersLoadedIdByQrId[card.floodQuoteRequestId] = card.floodPolicyId;
+            this._loadFloodProposedCarriers(card.floodQuoteRequestId, card.floodPolicyId);
         });
     }
 
@@ -169,6 +179,10 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         if (!floodPolicyId) return;
         try {
             const records = await getProposedCarriersForPolicy({ policyId: floodPolicyId });
+            console.log(
+                '[QuotesView] Flood proposed carriers fetch',
+                { floodQrId, floodPolicyId, recordCount: (records || []).length, records }
+            );
             const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
             if (idx === -1) return;
             this._updateFloodCard(idx, { proposedCarriers: records || [] });
@@ -306,6 +320,10 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
 
         try {
             const records = await getProposedCarriersForPolicy({ policyId });
+            console.log(
+                '[QuotesView] Home/Auto proposed carriers fetch',
+                { policyId, recordCount: (records || []).length, records }
+            );
             this._updateCard(idx, { proposedCarriers: records || [], isLoading: false });
         } catch (e) {
             console.error('[QuotesView] Failed to load proposed carriers for', policyId, e);
@@ -502,7 +520,10 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 premium: pc.Premium__c,
                 policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
                 addedDate: this._formatDate(pc.CreatedDate),
-                selected: true,
+                // Manual rows are already Proposed_Carrier__c records — don't pre-check
+                // them. Only fresh Quoted Prism rows default to checked. Save and Exit
+                // ignores Manual selections regardless.
+                selected: false,
                 bridgeURL: null,
                 statusText: null,
                 source: 'manual'
@@ -605,7 +626,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 premium: pc.Premium__c,
                 policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
                 addedDate: this._formatDate(pc.CreatedDate),
-                selected: pc._selected !== undefined ? pc._selected : true,
+                // Manual rows already exist as Proposed_Carrier__c — leave them unchecked
+                // by default. Save and Exit ignores Manual selections regardless.
+                selected: pc._selected !== undefined ? pc._selected : false,
                 bridgeURL: null,
                 statusText: null,
                 source: 'manual'
@@ -633,7 +656,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 hasQuotes,
                 showQuoteRows: !card.isFetchingQuotes && hasQuotes,
                 showEmptyState: !card.isFetchingQuotes && !hasQuotes,
-                showCountBadge: hasQuotes,
+                // Hide the count until polling settles so the badge doesn't bounce
+                // (e.g. "3 Quotes" → "4 Quotes" once Prism finishes returning rows).
+                showCountBadge: !card.isFetchingQuotes && hasQuotes,
                 // Match the Home/Auto rule: hide the manual "+" while results are still
                 // in flight; reveal it once the polling/result fetch settles.
                 showAddButton: !card.isFetchingQuotes,
@@ -652,6 +677,50 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
      * Returns selected proposal data for the Create Proposal flow.
      * Only includes Proposed_Carrier__c records (manual quotes with real IDs).
      */
+    /**
+     * Returns the carrier codes the user has checked on rows that came from a fresh
+     * Prism result and finished as 'Quoted', grouped by Quote_Request__c Id. Used by
+     * the parent Save and Exit flow to drive RI_RatingMasterController.saveQuotes —
+     * Failed and Manual rows are intentionally excluded so the parent doesn't need
+     * to filter (and so the user's check state on those rows is a no-op on save).
+     */
+    @api
+    getFreshQuoteSelections() {
+        const selections = [];
+
+        for (const card of this.policyCards) {
+            if (!card.quoteRequestId) continue;
+            const carrierCodes = (card.combinedQuotes || [])
+                .filter(
+                    (q) =>
+                        q.selected &&
+                        q.source === 'prism' &&
+                        q.status === 'Quoted' &&
+                        !!q.carrierCode
+                )
+                .map((q) => q.carrierCode);
+            if (carrierCodes.length > 0) {
+                selections.push({ quoteRequestId: card.quoteRequestId, carrierCodes });
+            }
+        }
+
+        for (const fc of this.floodPolicyCards) {
+            if (!fc.floodQuoteRequestId) continue;
+            const carrierCodes = (fc.prismResults || [])
+                .filter((r) => {
+                    const isSelected =
+                        r._selected !== undefined ? r._selected : r.quoteResultStatus === 'Quoted';
+                    return isSelected && r.quoteResultStatus === 'Quoted' && !!r.carrierCode;
+                })
+                .map((r) => r.carrierCode);
+            if (carrierCodes.length > 0) {
+                selections.push({ quoteRequestId: fc.floodQuoteRequestId, carrierCodes });
+            }
+        }
+
+        return selections;
+    }
+
     @api
     getSelectedProposalData() {
         const policiesAndProposals = {};

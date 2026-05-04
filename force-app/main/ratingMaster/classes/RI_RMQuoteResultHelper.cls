@@ -97,7 +97,9 @@ public without sharing class RI_RMQuoteResultHelper {
                 pc.Policy__c = qr.Policy__c;
                 pc.Quoting_Carrier_Code__c = result.carrierCode;
                 pc.Premium__c = result.amountPremiumTotal;
-                pc.Policy_Term__c = result.policyTerm;
+                // Normalize "12 Months" → "12" so the LWC's "/ {term} mo." template
+                // doesn't end up as "/ 12 Months mo." on the saved Manual row.
+                pc.Policy_Term__c = normalizePolicyTerm(result.policyTerm);
                 pc.Source__c = 'Quoting Tool';
                 pc.Status__c = 'Received from Carrier';
                 if (carrierAccountMap.containsKey(result.carrierCode)) {
@@ -110,5 +112,13 @@ public without sharing class RI_RMQuoteResultHelper {
         if (!toInsert.isEmpty()) {
             insert toInsert;
         }
+    }
+
+    private static String normalizePolicyTerm(String raw) {
+        if (String.isBlank(raw)) {
+            return raw;
+        }
+        String digits = raw.replaceAll('[^0-9]', '');
+        return String.isBlank(digits) ? raw : digits;
     }
 }
