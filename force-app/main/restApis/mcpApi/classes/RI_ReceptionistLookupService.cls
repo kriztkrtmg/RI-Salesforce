@@ -154,12 +154,19 @@ public with sharing class RI_ReceptionistLookupService {
                 allAccountIds.add(acc.Id);
             }
             Map<Id, List<VRNA__Policy__c>> policiesByAccountId = fetchPoliciesForAccounts(allAccountIds);
+            Map<Id, List<Contact>> contactsByAccountId = fetchContactsForAccounts(allAccountIds);
 
             // ------------------------------------------------------------------
             // Step 6 — Policy-level filters and rep enrichment
             // ------------------------------------------------------------------
-            // Collect all rep user IDs across all policies first (bulk-safe)
+            // Collect all rep user IDs across all policies AND account-level Account Managers
+            // so a single fetchUsers covers everyone the response will reference.
             Set<Id> allUserIds = collectRepUserIds(policiesByAccountId);
+            for (Account acc : accounts) {
+                if (acc.VRNA__Account_Manager__c != null) {
+                    allUserIds.add(acc.VRNA__Account_Manager__c);
+                }
+            }
             Map<Id, User> userMap = fetchUsers(allUserIds);
 
             // ------------------------------------------------------------------
@@ -175,8 +182,12 @@ public with sharing class RI_ReceptionistLookupService {
 
                 String branchPhone = String.isNotBlank(acc.Branch_Phones__c) ? acc.Branch_Phones__c : '';
 
+                List<Contact> accContacts = contactsByAccountId.containsKey(acc.Id)
+                    ? contactsByAccountId.get(acc.Id)
+                    : new List<Contact>();
+
                 AccountMatch match = new AccountMatch();
-                match.account = buildAccountMap(acc);
+                match.account = buildAccountMap(acc, userMap, accContacts);
                 match.policies = buildPolicyList(rawPolicies, userMap);
                 match.transferTargets = computeTransferTargets(rawPolicies, userMap, request.callPurpose, branchPhone);
                 response.matches.add(match);
@@ -433,6 +444,53 @@ public with sharing class RI_ReceptionistLookupService {
     }
 
     // -------------------------------------------------------------------------
+    // Bulk Contact fetch — surfaces account-level contacts in the response.
+    // RI_ContactSelector.fieldList is too narrow (no MobilePhone / HomePhone /
+    // mailing-address columns), so we issue a direct SOQL with the wider
+    // projection the receptionist needs.
+    // -------------------------------------------------------------------------
+
+    private static Map<Id, List<Contact>> fetchContactsForAccounts(Set<Id> accountIds) {
+        Map<Id, List<Contact>> result = new Map<Id, List<Contact>>();
+        if (accountIds == null || accountIds.isEmpty()) {
+            return result;
+        }
+        for (Id accId : accountIds) {
+            result.put(accId, new List<Contact>());
+        }
+        try {
+            for (Contact c : [
+                SELECT
+                    Id,
+                    AccountId,
+                    Name,
+                    FirstName,
+                    LastName,
+                    Email,
+                    Phone,
+                    MobilePhone,
+                    HomePhone,
+                    Title,
+                    MailingStreet,
+                    MailingCity,
+                    MailingState,
+                    MailingPostalCode,
+                    MailingCountry
+                FROM Contact
+                WHERE AccountId IN :accountIds
+                ORDER BY LastModifiedDate DESC
+            ]) {
+                if (result.containsKey(c.AccountId)) {
+                    result.get(c.AccountId).add(c);
+                }
+            }
+        } catch (Exception ex) {
+            Logger.warn('RI_ReceptionistLookupService: fetchContactsForAccounts failed — ' + ex.getMessage());
+        }
+        return result;
+    }
+
+    // -------------------------------------------------------------------------
     // Step 6 — Collect rep user IDs and fetch them in one shot
     // -------------------------------------------------------------------------
 
@@ -665,7 +723,7 @@ public with sharing class RI_ReceptionistLookupService {
     // Response serialisation helpers
     // -------------------------------------------------------------------------
 
-    private static Map<String, Object> buildAccountMap(Account acc) {
+    private static Map<String, Object> buildAccountMap(Account acc, Map<Id, User> userMap, List<Contact> contacts) {
         Map<String, Object> m = new Map<String, Object>();
         m.put('id', acc.Id);
         m.put('name', acc.Name);
@@ -680,7 +738,44 @@ public with sharing class RI_ReceptionistLookupService {
         m.put('branch', acc.Branch__c);
         m.put('branchPhone', acc.Branch_Phones__c);
         m.put('customerStatus', acc.Customer_Status__c);
+
+        RepInfo am = buildRepInfo(acc.VRNA__Account_Manager__c, userMap, acc.VRNA__Account_Manager__r);
+        if (am != null) {
+            m.put('accountManager', repToMap(am));
+        }
+
+        m.put('contacts', buildContactList(contacts));
         return m;
+    }
+
+    private static List<Map<String, Object>> buildContactList(List<Contact> contacts) {
+        List<Map<String, Object>> out = new List<Map<String, Object>>();
+        if (contacts == null) {
+            return out;
+        }
+        for (Contact c : contacts) {
+            Map<String, Object> cm = new Map<String, Object>();
+            cm.put('id', c.Id);
+            cm.put('name', c.Name);
+            cm.put('firstName', c.FirstName);
+            cm.put('lastName', c.LastName);
+            cm.put('email', c.Email);
+            cm.put('phone', c.Phone);
+            cm.put('mobilePhone', c.MobilePhone);
+            cm.put('homePhone', c.HomePhone);
+            cm.put('title', c.Title);
+
+            Map<String, Object> address = new Map<String, Object>();
+            address.put('street', c.MailingStreet);
+            address.put('city', c.MailingCity);
+            address.put('state', c.MailingState);
+            address.put('postalCode', c.MailingPostalCode);
+            address.put('country', c.MailingCountry);
+            cm.put('mailingAddress', address);
+
+            out.add(cm);
+        }
+        return out;
     }
 
     private static List<Map<String, Object>> buildPolicyList(List<VRNA__Policy__c> policies, Map<Id, User> userMap) {
