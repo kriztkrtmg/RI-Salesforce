@@ -188,8 +188,14 @@ public class RI_RenewalPipelineQueryFilters {
             orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_De_Population\')');
         }
 
-        // Price Increase
+        // Price Increase — categorical Premium_Increase_* flags retired with the
+        // Payment Related Risk picklist cleanup. The replacement (Renewal_Price_Increase__c
+        // formula compared against Branch_Settings__mdt.Price_Increase_Threshold__c)
+        // ships under VRNA-11534. Until then this filter is intentionally a no-op:
+        // selecting the chip adds no clause, so it does not narrow results.
         if (riskFilterSet.contains(PRICE_INCREASE)) {
+            // VRNA-11534 — re-enable original block below once replacement lands
+            /*
             List<String> priceIncreaseValues = new List<String>{
                 'Premium_Increase_0_to_14',
                 'Premium_Increase_15_to_24',
@@ -197,6 +203,7 @@ public class RI_RenewalPipelineQueryFilters {
                 'Premium_Increase_Without_Endorsement'
             };
             orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+            */
         }
 
         // Recent Claims

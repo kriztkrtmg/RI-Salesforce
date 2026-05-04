@@ -24,7 +24,7 @@
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
             <value>
-                <stringValue>Missed_Payments</stringValue>
+                <stringValue>Non_Payment_History</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -33,14 +33,14 @@
     </assignments>
     <assignments>
         <name>Add_Missed_Payments_Flag_to_a_Variable</name>
-        <label>Add Missed Payments Flag to a Variable</label>
+        <label>Add Non Payment History Flag to a Variable</label>
         <locationX>314</locationX>
         <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
             <value>
-                <stringValue>Missed_Payments</stringValue>
+                <stringValue>Non_Payment_History</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -97,7 +97,7 @@
     </decisions>
     <decisions>
         <name>Missed_Payments_Risk_Flagged</name>
-        <label>Missed Payments Risk Flagged?</label>
+        <label>Non Payment History Risk Flagged?</label>
         <locationX>248</locationX>
         <locationY>323</locationY>
         <defaultConnector>
@@ -111,7 +111,7 @@
                 <leftValueReference>$Record.VRNA__Policy__r.Payment_Related_Risk__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Missed_Payments</stringValue>
+                    <stringValue>Non_Payment_History</stringValue>
                 </rightValue>
             </conditions>
             <connector>

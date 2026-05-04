@@ -287,7 +287,10 @@ export default class RiPolicyStatusBanner extends LightningElement {
             'MULTIPLE_CLAIMS': { label: 'Has Multiple Claims', cssClass: 'pill-base multiple-claims-tag' },
             'HIGH_PREMIUM_VALUE': { label: 'High Premium Value', cssClass: 'pill-base high-premium-value-tag' },
         };
-        // Price Increase logic for priorPaymentRisk
+        // Premium_Increase_* picklist values were retired; the "Increased Premium Value"
+        // pill will be reintroduced under VRNA-11534 driven by Renewal_Price_Increase__c.
+        // Original logic preserved below as reference.
+        /*
         const priceIncreaseValues = [
             'PREMIUM_INCREASE_0_TO_14',
             'PREMIUM_INCREASE_15_TO_24',
@@ -295,12 +298,15 @@ export default class RiPolicyStatusBanner extends LightningElement {
             'PREMIUM_INCREASE_WITHOUT_ENDORSEMENT'
         ];
         const priorPaymentRiskFlags = splitFlags(this.priorPaymentRisk).map(f => f.toUpperCase());
+        */
         let pills = allFlags
             .map(flag => (flagMap[(flag || '').toUpperCase()] ? flagMap[(flag || '').toUpperCase()] : null))
             .filter(Boolean);
+        /*
         if (priorPaymentRiskFlags.some(f => priceIncreaseValues.includes(f))) {
             pills.push({ label: 'Increased Premium Value', cssClass: 'pill-base price-increase-tag' });
         }
+        */
         return pills;
     }
 }
