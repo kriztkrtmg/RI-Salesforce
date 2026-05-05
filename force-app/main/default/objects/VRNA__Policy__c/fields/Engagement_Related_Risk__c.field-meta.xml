@@ -47,11 +47,6 @@
                 <default>false</default>
                 <label>Persistent Issue</label>
             </value>
-            <value>
-                <fullName>Unresolved_Issue</fullName>
-                <default>false</default>
-                <label>Unresolved Issue</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
     <visibleLines>4</visibleLines>
