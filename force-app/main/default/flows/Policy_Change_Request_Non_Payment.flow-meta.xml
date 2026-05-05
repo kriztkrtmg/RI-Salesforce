@@ -32,7 +32,7 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Add_Missed_Payments_Flag_to_a_Variable</name>
+        <name>Add_Non_Payment_History_Flag_to_a_Variable</name>
         <label>Add Non Payment History Flag to a Variable</label>
         <locationX>314</locationX>
         <locationY>539</locationY>
@@ -90,13 +90,13 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Add_Missed_Payments_Flag_to_a_Variable</targetReference>
+                <targetReference>Add_Non_Payment_History_Flag_to_a_Variable</targetReference>
             </connector>
             <label>Empty</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Missed_Payments_Risk_Flagged</name>
+        <name>Non_Payment_History_Risk_Flagged</name>
         <label>Non Payment History Risk Flagged?</label>
         <locationX>248</locationX>
         <locationY>323</locationY>
@@ -160,7 +160,7 @@
         <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Missed_Payments_Risk_Flagged</targetReference>
+            <targetReference>Non_Payment_History_Risk_Flagged</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>

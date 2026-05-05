@@ -201,9 +201,11 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Target_Premium__c = 1200;
             renewalPolicy.VRNA__Annualized_Premium__c = 1200;
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1200; // 20% increase
-            renewalPolicy.Risk_Review_Call_Outcome_Logged__c = 'Connected'; // Prevent No_Recent_Contact flag
             renewalPolicy.VRNA__Package_Type__c = 'Package Parent'; // Prevent Monoline_Policy flag
             insert renewalPolicy;
+
+            // Seed a recent Task on the account so No_Recent_Contact flag is not set
+            insert new Task(WhatId = testAccount.Id, Subject = 'Recent contact', Status = 'Completed');
 
             Test.startTest();
 
@@ -257,8 +259,10 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Target_Premium__c = 1300;
             renewalPolicy.VRNA__Annualized_Premium__c = 1300;
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1300; // 30% increase
-            renewalPolicy.Risk_Review_Call_Outcome_Logged__c = 'Connected'; // Prevent No_Recent_Contact flag
             insert renewalPolicy;
+
+            // Seed a recent Task on the account so No_Recent_Contact flag is not set
+            insert new Task(WhatId = testAccount.Id, Subject = 'Recent contact', Status = 'Completed');
 
             // Create endorsement for the prior policy
             VRNA__Change_Request_Endorsement__c endorsement = new VRNA__Change_Request_Endorsement__c(
@@ -553,6 +557,48 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             System.assert(
                 refreshedPolicy.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
                 'Engagement risk flag should be set for policies with missing contact information.'
+            );
+
+            // Account has no Task / Call_Log / EmailMessage activity in last 180 days,
+            // so No_Recent_Contact flag should also be set.
+            System.assert(
+                refreshedPolicy.Engagement_Related_Risk__c.contains('No_Recent_Contact'),
+                'No_Recent_Contact flag should be set when account has no recent activity.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoRecentContactClearedByActivity() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
+            testPolicy.VRNA__Target_Premium__c = 1000;
+            testPolicy.VRNA__Annualized_Premium__c = 1000;
+            testPolicy.VRNA__Initial_Premium_Amount__c = 1000;
+            insert testPolicy;
+
+            // Seed a recent Task on the account
+            insert new Task(WhatId = testAccount.Id, Subject = 'Recent contact', Status = 'Completed');
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshedPolicy = [
+                SELECT Id, Engagement_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicy.Id
+                LIMIT 1
+            ];
+
+            // Account has a recent Task — No_Recent_Contact should NOT be set
+            System.assert(
+                refreshedPolicy.Engagement_Related_Risk__c == null ||
+                !refreshedPolicy.Engagement_Related_Risk__c.contains('No_Recent_Contact'),
+                'No_Recent_Contact flag should be cleared when account has recent Task activity.'
             );
         }
     }
