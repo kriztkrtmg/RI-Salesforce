@@ -402,10 +402,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>No_Cross_Sell_Products</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>No_Umbrella_Coverage</fullName>
             <default>false</default>
         </values>
