@@ -23,9 +23,33 @@ public without sharing class RI_Auth0TokenService {
     @TestVisible
     private static final String CACHE_PARTITION = 'local.auth0Tokens';
 
+    /**
+     * Test-only mock store. When a test registers a token via setMockToken,
+     * getToken/getTokenForceRefresh return it directly and skip the cache /
+     * Service_API_Setting__mdt lookup / Auth0 mint callout entirely. This
+     * matches the runtime-mock pattern used by RI_BrizaHelper.getBrizaCarrierMappers.
+     */
+    @TestVisible
+    private static Map<String, String> mockTokensByServiceKey = new Map<String, String>();
+
+    @TestVisible
+    private static void setMockToken(String serviceKey, String token) {
+        if (String.isNotBlank(serviceKey)) {
+            mockTokensByServiceKey.put(serviceKey, token);
+        }
+    }
+
+    @TestVisible
+    private static void clearMockTokens() {
+        mockTokensByServiceKey.clear();
+    }
+
     public static String getToken(String serviceKey) {
         if (String.isBlank(serviceKey)) {
             throw new RI_Auth0Exception('serviceKey is required');
+        }
+        if (Test.isRunningTest() && mockTokensByServiceKey.containsKey(serviceKey)) {
+            return mockTokensByServiceKey.get(serviceKey);
         }
         String cached = readCache(serviceKey);
         if (String.isNotBlank(cached)) {
@@ -37,6 +61,9 @@ public without sharing class RI_Auth0TokenService {
     public static String getTokenForceRefresh(String serviceKey) {
         if (String.isBlank(serviceKey)) {
             throw new RI_Auth0Exception('serviceKey is required');
+        }
+        if (Test.isRunningTest() && mockTokensByServiceKey.containsKey(serviceKey)) {
+            return mockTokensByServiceKey.get(serviceKey);
         }
         return mintAndCache(serviceKey);
     }
