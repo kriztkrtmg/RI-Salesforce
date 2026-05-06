@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Attachment_Count__c</fullName>
+    <description>Total number of attachment-row children. Roll-up summary on Indexing_Attachment_Run__c.</description>
+    <externalId>false</externalId>
+    <label>Attachment Count</label>
+    <summaryForeignKey>Indexing_Attachment_Run__c.Indexing_Run__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

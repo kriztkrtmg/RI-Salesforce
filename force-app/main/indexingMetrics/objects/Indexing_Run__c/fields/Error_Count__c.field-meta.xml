@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Error_Count__c</fullName>
+    <description>Number of attachment-row children with Status = error. Roll-up summary on Indexing_Attachment_Run__c.</description>
+    <externalId>false</externalId>
+    <label>Error Count</label>
+    <summaryFilterItems>
+        <field>Indexing_Attachment_Run__c.Status__c</field>
+        <operation>equals</operation>
+        <value>error</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Indexing_Attachment_Run__c.Indexing_Run__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>
