@@ -52,6 +52,22 @@ public without sharing class RI_QuoteFieldDefinitionSelector {
         return queryMDT(query);
     }
 
+    // Display-grouping variant used by ratingMaster — caller passes the already-translated
+    // Category__c value (e.g. "Property Information") so we don't depend on the questionApi
+    // CATEGORY_TO_DISPLAY_GROUPING map. Keeps ratingMaster isolated from the old feature.
+    public static List<Quote_Field_Definition__mdt> getDefinitionsByDisplayGrouping(String quoteType, String displayGrouping){
+        if(String.isBlank(quoteType) || String.isBlank(displayGrouping)){
+            return new List<Quote_Field_Definition__mdt>();
+        }
+        String safeType = String.escapeSingleQuotes(quoteType);
+        String safeGrouping = String.escapeSingleQuotes(displayGrouping);
+
+        String query = 'SELECT ' + String.join(getFieldList(), ',') + ' FROM Quote_Field_Definition__mdt';
+        query += ' WHERE Quote_Type__c = \'' + safeType + '\'';
+        query += ' AND Category__c = \'' + safeGrouping + '\'';
+        return queryMDT(query);
+    }
+
     static List<Quote_Field_Definition__mdt> queryMDT(String query){
         if(Test.isRunningTest()){
             return mockedData;

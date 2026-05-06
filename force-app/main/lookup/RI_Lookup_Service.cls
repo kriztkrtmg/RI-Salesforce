@@ -329,4 +329,257 @@ public with sharing class RI_Lookup_Service {
             Logger.saveLog();
         }
     }
+
+    // ── Risk-Address-based prefill (used by RatingMaster multi-confirm flow) ──
+    //
+    // The pre-existing lookupDetails(policyId) path reads the request address from
+    // policy.VRNA__Account__r.ShippingStreet/... — i.e. the Account's mailing
+    // address. For RatingMaster's multi-policy confirmation flow the user has
+    // just edited a per-policy Risk Address, so that path would silently ignore
+    // the edit. The methods below mirror that flow but source the request from
+    // policy.Risk_Address__*__s and stamp Property_*__c directly on the saved
+    // Property__c so its Unique_Key__c reflects the risk location, not mailing.
+
+    /**
+     * Async batch prefill kicked off from RatingMaster's multi-confirm modal.
+     * For each policy:
+     *   - AUTO          → vehicle/driver prefill via /api/v1/fenris/autoprefill
+     *   - HOME / FLOOD  → property prefill via /api/v1/fenris/property
+     * Same-(account, addressKey) Home+Flood pairs share a single property call.
+     *
+     * Two-phase execution: all HTTP callouts run first (Phase 1), then all DML
+     * (Phase 2). Apex disallows callouts after DML in the same transaction, so
+     * mixing them per-policy in a single loop fails with "uncommitted work
+     * pending" once the first policy's persistence runs. Per-policy errors in
+     * each phase are caught independently — one failure never blocks the rest.
+     */
+    @Future(callout=true)
+    public static void lookupForPoliciesAsync(Set<Id> policyIds) {
+        if (policyIds == null || policyIds.isEmpty()) {
+            return;
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            Logger.error('lookupForPoliciesAsync: Policy not accessible');
+            Logger.saveLog();
+            return;
+        }
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                VRNA__Account__c,
+                VRNA__Account__r.VRNA__First_Name__c,
+                VRNA__Account__r.VRNA__Last_Name__c,
+                VRNA__Account__r.VRNA__Birthdate__c,
+                VRNA__Policy_Type__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Lookup_Source__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds AND VRNA__Account__c != NULL
+        ];
+
+        // ── Phase 1: callouts only — collect responses keyed by policy. No DML. ──
+        Set<String> propertyKeysDone = new Set<String>();
+        List<AutoLookupResult> autoResults = new List<AutoLookupResult>();
+        List<PropertyLookupResult> propertyResults = new List<PropertyLookupResult>();
+
+        for (VRNA__Policy__c policy : policies) {
+            try {
+                String policyType = policy.VRNA__Policy_Type__c;
+                if ('Personal Auto'.equalsIgnoreCase(policyType)) {
+                    RI_Lookup_Auto_Prefill_Response_DTO resp = callAutoPrefillForPolicy(policy);
+                    if (resp != null) {
+                        AutoLookupResult r = new AutoLookupResult();
+                        r.policy = policy;
+                        r.response = resp;
+                        autoResults.add(r);
+                    }
+                } else if ('Homeowners'.equalsIgnoreCase(policyType) || 'Flood'.equalsIgnoreCase(policyType)) {
+                    String dedupKey = buildPropertyDedupKey(policy);
+                    if (String.isNotBlank(dedupKey) && !propertyKeysDone.contains(dedupKey)) {
+                        propertyKeysDone.add(dedupKey);
+                        RI_Lookup_Property_Response_DTO resp = callPropertyPrefillForPolicy(policy);
+                        if (resp != null) {
+                            PropertyLookupResult r = new PropertyLookupResult();
+                            r.policy = policy;
+                            r.response = resp;
+                            propertyResults.add(r);
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                Logger.error('Risk-Address callout failed for policy ' + policy.Id + ': ' + ex.getMessage());
+            }
+        }
+
+        // ── Phase 2: DML only — persist all responses now that callouts are done. ──
+        List<VRNA__Policy__c> toStamp = new List<VRNA__Policy__c>();
+
+        for (AutoLookupResult r : autoResults) {
+            try {
+                RI_LookupPersistAutoData.persistAutoPrefillDetails(r.response, r.policy.VRNA__Account__c);
+                if (String.isBlank(r.policy.Lookup_Source__c)) {
+                    toStamp.add(new VRNA__Policy__c(Id = r.policy.Id, Lookup_Source__c = 'FENRIS'));
+                }
+            } catch (Exception ex) {
+                Logger.error('Auto persist failed for policy ' + r.policy.Id + ': ' + ex.getMessage());
+            }
+        }
+
+        for (PropertyLookupResult r : propertyResults) {
+            try {
+                persistPropertyFromRiskAddress(r.policy, r.response);
+                if (String.isBlank(r.policy.Lookup_Source__c)) {
+                    toStamp.add(new VRNA__Policy__c(Id = r.policy.Id, Lookup_Source__c = 'FENRIS'));
+                }
+            } catch (Exception ex) {
+                Logger.error('Property persist failed for policy ' + r.policy.Id + ': ' + ex.getMessage());
+            }
+        }
+
+        if (!toStamp.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            try {
+                update toStamp;
+            } catch (Exception ex) {
+                Logger.error('Failed to stamp Lookup_Source__c on policies: ' + ex.getMessage());
+            }
+        }
+        Logger.saveLog();
+    }
+
+    private class AutoLookupResult {
+        public VRNA__Policy__c policy;
+        public RI_Lookup_Auto_Prefill_Response_DTO response;
+    }
+
+    private class PropertyLookupResult {
+        public VRNA__Policy__c policy;
+        public RI_Lookup_Property_Response_DTO response;
+    }
+
+    /**
+     * Builds a dedup key for property prefill — paired Home + Flood at the same
+     * Risk Address share one /property call. Returns null when required fields
+     * are missing (caller skips the call).
+     */
+    private static String buildPropertyDedupKey(VRNA__Policy__c policy) {
+        if (
+            policy.VRNA__Account__c == null ||
+            String.isBlank(policy.Risk_Address__Street__s) ||
+            String.isBlank(policy.Risk_Address__StateCode__s) ||
+            String.isBlank(policy.Risk_Address__PostalCode__s)
+        ) {
+            return null;
+        }
+        return policy.VRNA__Account__c +
+            '|' + policy.Risk_Address__Street__s.trim().toLowerCase() +
+            '|' + policy.Risk_Address__StateCode__s.trim().toUpperCase() +
+            '|' + policy.Risk_Address__PostalCode__s.trim();
+    }
+
+    /**
+     * AUTO prefill callout (Phase 1). Returns the response DTO or null. Pure
+     * callout: no DML so it can be safely batched with other callouts before
+     * any persistence runs.
+     */
+    private static RI_Lookup_Auto_Prefill_Response_DTO callAutoPrefillForPolicy(VRNA__Policy__c policy) {
+        if (policy == null || policy.VRNA__Account__r == null) {
+            return null;
+        }
+        String street = safeGet(policy.Risk_Address__Street__s);
+        String city = safeGet(policy.Risk_Address__City__s);
+        String state = safeGet(policy.Risk_Address__StateCode__s);
+        String postal = safeGet(policy.Risk_Address__PostalCode__s);
+        String firstName = safeGet(policy.VRNA__Account__r.VRNA__First_Name__c);
+        String lastName = safeGet(policy.VRNA__Account__r.VRNA__Last_Name__c);
+
+        if (
+            String.isBlank(street) ||
+            String.isBlank(state) ||
+            String.isBlank(firstName) ||
+            String.isBlank(lastName)
+        ) {
+            Logger.info('Auto Risk-Address callout skipped for policy ' + policy.Id + ': missing field(s).');
+            return null;
+        }
+
+        RI_Lookup_Auto_Prefill_Request_DTO request = new RI_Lookup_Auto_Prefill_Request_DTO();
+        RI_Lookup_Auto_Prefill_Request_DTO.Address address = new RI_Lookup_Auto_Prefill_Request_DTO.Address();
+        address.addressLine1 = street;
+        address.city = city;
+        address.state = state;
+        address.zipCode = postal;
+        RI_Lookup_Auto_Prefill_Request_DTO.Person person = new RI_Lookup_Auto_Prefill_Request_DTO.Person();
+        person.firstName = firstName;
+        person.lastName = lastName;
+        request.person = person;
+        request.address = address;
+
+        request.validate();
+        return RI_Lookup_APICallService.getAutoPrefill(request);
+    }
+
+    /**
+     * PROPERTY prefill callout (Phase 1). Returns the response DTO or null.
+     * Pure callout: no DML so it can be safely batched with other callouts
+     * before any persistence runs.
+     */
+    private static RI_Lookup_Property_Response_DTO callPropertyPrefillForPolicy(VRNA__Policy__c policy) {
+        if (policy == null || policy.VRNA__Account__c == null) {
+            return null;
+        }
+        String street = safeGet(policy.Risk_Address__Street__s);
+        String city = safeGet(policy.Risk_Address__City__s);
+        String state = safeGet(policy.Risk_Address__StateCode__s);
+        String postal = safeGet(policy.Risk_Address__PostalCode__s);
+
+        if (String.isBlank(street) || String.isBlank(state)) {
+            Logger.info('Property Risk-Address callout skipped for policy ' + policy.Id + ': missing address field(s).');
+            return null;
+        }
+
+        RI_Lookup_Property_Request_DTO request = new RI_Lookup_Property_Request_DTO();
+        request.addressLine1 = street;
+        request.city = city;
+        request.state = state;
+        request.zipCode = postal;
+        request.validate();
+
+        RI_Lookup_Property_Response_DTO response = RI_Lookup_APICallService.getPropertyDetails(request);
+        if (response == null) {
+            Logger.error('Property prefill returned null for policy ' + policy.Id);
+        }
+        return response;
+    }
+
+    /**
+     * Persists a Property__c from a property prefill response, stamping
+     * Property_Street/Postal/State directly from the Risk Address. Bypasses
+     * RI_LookupPropertyHelper.populateFieldsForUniqueKey because that helper
+     * sources address from Account.ShippingStreet, which is mailing address —
+     * wrong here, where the user just confirmed a per-policy Risk Address.
+     */
+    private static void persistPropertyFromRiskAddress(
+        VRNA__Policy__c policy,
+        RI_Lookup_Property_Response_DTO response
+    ) {
+        if (policy == null || policy.VRNA__Account__c == null || response == null) {
+            return;
+        }
+        String street = safeGet(policy.Risk_Address__Street__s);
+        String state = safeGet(policy.Risk_Address__StateCode__s);
+        String postal = safeGet(policy.Risk_Address__PostalCode__s);
+
+        Property__c property = createPropertyObject(response, policy.VRNA__Account__c);
+        property.Property_Street__c = street;
+        property.Property_Postal_Code__c = postal;
+        property.Property_State__c = state;
+
+        String propertyKey = (street + postal + state).replace(' ', '');
+        if (Schema.sObjectType.Property__c.isCreateable() && Schema.sObjectType.Property__c.isUpdateable()) {
+            RI_LookupPropertyHelper.createOrUpdateProperty(property, propertyKey);
+        }
+    }
 }

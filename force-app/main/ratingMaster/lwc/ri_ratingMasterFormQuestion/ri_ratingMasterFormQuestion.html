@@ -1,0 +1,625 @@
+<template>
+    <div class="form-question-container">
+        <!-- Loading -->
+        <template lwc:if={isLoadingAssets}>
+            <div class="asset-loading">
+                <div class="spinner"></div>
+                <span class="spinner-text">Loading...</span>
+            </div>
+        </template>
+
+        <!-- Fenris Lookup -->
+        <template lwc:if={showLookupButton}>
+            <button class="lookup-btn" onclick={handleLookup} disabled={isLoadingAssets}>
+                {lookupButtonLabel}
+            </button>
+        </template>
+
+        <!-- Lookup Results Banner -->
+        <template lwc:if={showLookupBanner}>
+            <div class="lookup-banner">
+                <span class="lookup-banner-msg">&#127881; {lookupBannerMessage}</span>
+                <div class="lookup-chips">
+                    <template for:each={_lookupChips} for:item="chip">
+                        <button key={chip.id}
+                                class="lookup-chip"
+                                data-id={chip.id}
+                                onclick={handleAddFromChip}>
+                            {chip.label}
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 1V11M1 6H11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- Add New Entry Button -->
+        <button class="add-new-btn" onclick={handleAddNew}>
+            Add New {addLabel}
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7 1.16667V12.8333M1.16667 7H12.8333" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+
+        <!-- Accordion Entry List -->
+        <template lwc:if={hasEntries}>
+            <div class="entries-list">
+                <template for:each={displayEntries} for:item="entry">
+                    <div key={entry.id} class={entry.rowClass}>
+                        <!-- Entry Header Row -->
+                        <div class="entry-header" data-id={entry.id} onclick={handleToggleExpand}>
+                            <div class="entry-header-left">
+                                <span class={entry.chevronClass}>
+                                    <svg width="12" height="8" viewBox="0 0 12 8">
+                                        <path
+                                            d="M1 1l5 5 5-5"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            fill="none"
+                                        />
+                                    </svg>
+                                </span>
+                                <div class="entry-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <circle
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="#94a3b8"
+                                            stroke-width="1.5"
+                                        />
+                                        <path
+                                            d="M8 14c0-2.2 1.8-4 4-4s4 1.8 4 4"
+                                            stroke="#94a3b8"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                        />
+                                        <circle
+                                            cx="12"
+                                            cy="8"
+                                            r="2"
+                                            stroke="#94a3b8"
+                                            stroke-width="1.5"
+                                        />
+                                    </svg>
+                                </div>
+                                <div class="entry-info">
+                                    <div class="entry-label-row">
+                                        <span class="entry-label">{entry.label}</span>
+                                        <template lwc:if={entry.showStatus}>
+                                            <span class={entry.statusClass}>
+                                                {entry.statusLabel}
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <span class="entry-subtitle">{entry.subtitle}</span>
+                                </div>
+                            </div>
+                            <div class="entry-header-right" onclick={stopPropagation}>
+                                <template lwc:if={entry.isNew}>
+                                    <button
+                                        class="entry-action-btn details"
+                                        data-id={entry.id}
+                                        onclick={handleAddDetails}
+                                    >
+                                        Add Details
+                                        <span class="add-icon-sm">+</span>
+                                    </button>
+                                </template>
+                                <template lwc:if={entry.hasData}>
+                                    <button
+                                        class="entry-action-btn edit"
+                                        data-id={entry.id}
+                                        onclick={handleEditEntry}
+                                    >
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                            <path
+                                                d="M11.5 1.5l3 3L5 14H2v-3L11.5 1.5z"
+                                                stroke="currentColor"
+                                                stroke-width="1.2"
+                                                stroke-linejoin="round"
+                                            />
+                                        </svg>
+                                    </button>
+                                </template>
+                                <button
+                                    class="entry-action-btn remove"
+                                    data-id={entry.id}
+                                    onclick={handleDeleteEntry}
+                                >
+                                    Remove
+                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                        <path
+                                            d="M2 4h10M5 4V2.5h4V4M5.5 6v5M8.5 6v5M3.5 4l.5 8.5h6l.5-8.5"
+                                            stroke="currentColor"
+                                            stroke-width="1.1"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Expanded: Inline Question Form -->
+                        <template lwc:if={entry.isExpanded}>
+                            <div class="entry-body">
+                                <div class="entry-questions">
+                                    <template for:each={displayActiveQuestions} for:item="question">
+                                        <div key={question.questionId} class="qs-field">
+                                            <label class="qs-label">
+                                                <template lwc:if={question.isRequired}>
+                                                    <span class="required-marker">*</span>
+                                                </template>
+                                                {question.label}
+                                            </label>
+
+                                            <!-- Text -->
+                                            <template lwc:if={question.isText}>
+                                                <input
+                                                    type="text"
+                                                    class="qs-input"
+                                                    value={question.value}
+                                                    placeholder={question.placeholder}
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntryAnswerChange}
+                                                    onblur={handleEntryBlur}
+                                                />
+                                            </template>
+
+                                            <!-- Typeahead -->
+                                            <template lwc:if={question.isTypeaheadQuestion}>
+                                                <div class="qs-typeahead-container">
+                                                    <input
+                                                        type="text"
+                                                        class="qs-input qs-typeahead-input"
+                                                        placeholder="Type to search..."
+                                                        data-id={question.questionId}
+                                                        oninput={handleEntryTypeaheadInput}
+                                                    />
+                                                    <template
+                                                        lwc:if={question.typeaheadResults.length}
+                                                    >
+                                                        <div class="qs-typeahead-dropdown">
+                                                            <template
+                                                                for:each={question.typeaheadResults}
+                                                                for:item="result"
+                                                            >
+                                                                <div
+                                                                    key={result.value}
+                                                                    class="qs-typeahead-option"
+                                                                    data-id={question.questionId}
+                                                                    data-value={result.value}
+                                                                    data-label={result.label}
+                                                                    onclick={handleEntryTypeaheadSelect}
+                                                                >
+                                                                    {result.label}
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </template>
+
+                                            <!-- List -->
+                                            <template lwc:if={question.isList}>
+                                                <select
+                                                    class="qs-select"
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntrySelectChange}
+                                                >
+                                                    <option value="">Select...</option>
+                                                    <template
+                                                        for:each={question.selectOptions}
+                                                        for:item="opt"
+                                                    >
+                                                        <option
+                                                            key={opt.value}
+                                                            value={opt.value}
+                                                            selected={opt.isSelected}
+                                                        >
+                                                            {opt.label}
+                                                        </option>
+                                                    </template>
+                                                </select>
+                                            </template>
+
+                                            <!-- Boolean -->
+                                            <template lwc:if={question.isBoolean}>
+                                                <div class="qs-boolean-group">
+                                                    <button
+                                                        class={question.yesBtnClass}
+                                                        data-id={question.questionId}
+                                                        data-value="true"
+                                                        onclick={handleEntryBooleanClick}
+                                                    >
+                                                        Yes
+                                                    </button>
+                                                    <button
+                                                        class={question.noBtnClass}
+                                                        data-id={question.questionId}
+                                                        data-value="false"
+                                                        onclick={handleEntryBooleanClick}
+                                                    >
+                                                        No
+                                                    </button>
+                                                </div>
+                                            </template>
+
+                                            <!-- Date -->
+                                            <template lwc:if={question.isDate}>
+                                                <input
+                                                    type="date"
+                                                    class="qs-input"
+                                                    value={question.value}
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntryAnswerChange}
+                                                />
+                                            </template>
+
+                                            <!-- Phone -->
+                                            <template lwc:if={question.isPhone}>
+                                                <input
+                                                    type="tel"
+                                                    class="qs-input"
+                                                    value={question.value}
+                                                    placeholder="(555) 555-5555"
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntryAnswerChange}
+                                                />
+                                            </template>
+
+                                            <!-- Email -->
+                                            <template lwc:if={question.isEmail}>
+                                                <input
+                                                    type="email"
+                                                    class="qs-input"
+                                                    value={question.value}
+                                                    placeholder="email@example.com"
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntryAnswerChange}
+                                                />
+                                            </template>
+
+                                            <!-- Currency -->
+                                            <template lwc:if={question.isCurrency}>
+                                                <input
+                                                    type="number"
+                                                    class="qs-input"
+                                                    value={question.value}
+                                                    placeholder="0.00"
+                                                    step="0.01"
+                                                    min="0"
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntryAnswerChange}
+                                                />
+                                            </template>
+
+                                            <!-- Percentage -->
+                                            <template lwc:if={question.isPercentage}>
+                                                <input
+                                                    type="number"
+                                                    class="qs-input"
+                                                    value={question.value}
+                                                    step={question.lwcInputNumberStep}
+                                                    min={question.lwcInputMin}
+                                                    max={question.lwcInputMax}
+                                                    data-id={question.questionId}
+                                                    onchange={handleEntryAnswerChange}
+                                                />
+                                            </template>
+
+                                            <!-- Follow-up Loading -->
+                                            <template lwc:if={question.isFollowUpLoading}>
+                                                <div class="qs-followup-loading">
+                                                    <div class="qs-followup-spinner"></div>
+                                                </div>
+                                            </template>
+
+                                            <!-- Follow-ups Level 1 -->
+                                            <template lwc:if={question.hasFollowUps}>
+                                                <div class="qs-followups">
+                                                    <template
+                                                        for:each={question.displayFollowUps}
+                                                        for:item="followUp"
+                                                    >
+                                                        <div
+                                                            key={followUp.questionId}
+                                                            class="qs-field qs-followup-field"
+                                                        >
+                                                            <label class="qs-label">
+                                                                <template
+                                                                    lwc:if={followUp.isRequired}
+                                                                >
+                                                                    <span class="required-marker">
+                                                                        *
+                                                                    </span>
+                                                                </template>
+                                                                {followUp.label}
+                                                            </label>
+                                                            <template lwc:if={followUp.isText}>
+                                                                <input
+                                                                    type="text"
+                                                                    class="qs-input"
+                                                                    value={followUp.value}
+                                                                    data-id={followUp.questionId}
+                                                                    onchange={handleEntryAnswerChange}
+                                                                    onblur={handleEntryBlur}
+                                                                />
+                                                            </template>
+                                                            <template lwc:if={followUp.isList}>
+                                                                <select
+                                                                    class="qs-select"
+                                                                    data-id={followUp.questionId}
+                                                                    onchange={handleEntrySelectChange}
+                                                                >
+                                                                    <option value="">
+                                                                        Select...
+                                                                    </option>
+                                                                    <template
+                                                                        for:each={followUp.selectOptions}
+                                                                        for:item="opt"
+                                                                    >
+                                                                        <option
+                                                                            key={opt.value}
+                                                                            value={opt.value}
+                                                                            selected={opt.isSelected}
+                                                                        >
+                                                                            {opt.label}
+                                                                        </option>
+                                                                    </template>
+                                                                </select>
+                                                            </template>
+                                                            <template lwc:if={followUp.isBoolean}>
+                                                                <div class="qs-boolean-group">
+                                                                    <button
+                                                                        class={followUp.yesBtnClass}
+                                                                        data-id={followUp.questionId}
+                                                                        data-value="true"
+                                                                        onclick={handleEntryBooleanClick}
+                                                                    >
+                                                                        Yes
+                                                                    </button>
+                                                                    <button
+                                                                        class={followUp.noBtnClass}
+                                                                        data-id={followUp.questionId}
+                                                                        data-value="false"
+                                                                        onclick={handleEntryBooleanClick}
+                                                                    >
+                                                                        No
+                                                                    </button>
+                                                                </div>
+                                                            </template>
+                                                            <template lwc:if={followUp.isDate}>
+                                                                <input
+                                                                    type="date"
+                                                                    class="qs-input"
+                                                                    value={followUp.value}
+                                                                    data-id={followUp.questionId}
+                                                                    onchange={handleEntryAnswerChange}
+                                                                />
+                                                            </template>
+                                                            <template lwc:if={followUp.isPhone}>
+                                                                <input
+                                                                    type="tel"
+                                                                    class="qs-input"
+                                                                    value={followUp.value}
+                                                                    placeholder="(555) 555-5555"
+                                                                    data-id={followUp.questionId}
+                                                                    onchange={handleEntryAnswerChange}
+                                                                />
+                                                            </template>
+                                                            <template lwc:if={followUp.isEmail}>
+                                                                <input
+                                                                    type="email"
+                                                                    class="qs-input"
+                                                                    value={followUp.value}
+                                                                    placeholder="email@example.com"
+                                                                    data-id={followUp.questionId}
+                                                                    onchange={handleEntryAnswerChange}
+                                                                />
+                                                            </template>
+                                                            <template lwc:if={followUp.isCurrency}>
+                                                                <input
+                                                                    type="number"
+                                                                    class="qs-input"
+                                                                    value={followUp.value}
+                                                                    step="0.01"
+                                                                    min="0"
+                                                                    data-id={followUp.questionId}
+                                                                    onchange={handleEntryAnswerChange}
+                                                                />
+                                                            </template>
+                                                            <template
+                                                                lwc:if={followUp.isTypeaheadQuestion}
+                                                            >
+                                                                <div class="qs-typeahead-container">
+                                                                    <input
+                                                                        type="text"
+                                                                        class="qs-input qs-typeahead-input"
+                                                                        placeholder="Type to search..."
+                                                                        data-id={followUp.questionId}
+                                                                        oninput={handleEntryTypeaheadInput}
+                                                                    />
+                                                                    <template
+                                                                        lwc:if={followUp.typeaheadResults.length}
+                                                                    >
+                                                                        <div
+                                                                            class="qs-typeahead-dropdown"
+                                                                        >
+                                                                            <template
+                                                                                for:each={followUp.typeaheadResults}
+                                                                                for:item="result"
+                                                                            >
+                                                                                <div
+                                                                                    key={result.value}
+                                                                                    class="qs-typeahead-option"
+                                                                                    data-id={followUp.questionId}
+                                                                                    data-value={result.value}
+                                                                                    data-label={result.label}
+                                                                                    onclick={handleEntryTypeaheadSelect}
+                                                                                >
+                                                                                    {result.label}
+                                                                                </div>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                            <template
+                                                                lwc:if={followUp.isFollowUpLoading}
+                                                            >
+                                                                <div class="qs-followup-loading">
+                                                                    <div
+                                                                        class="qs-followup-spinner"
+                                                                    ></div>
+                                                                </div>
+                                                            </template>
+
+                                                            <!-- Follow-ups Level 2 -->
+                                                            <template
+                                                                lwc:if={followUp.hasFollowUps}
+                                                            >
+                                                                <div
+                                                                    class="qs-followups qs-followups-level2"
+                                                                >
+                                                                    <template
+                                                                        for:each={followUp.displayFollowUps}
+                                                                        for:item="followUp2"
+                                                                    >
+                                                                        <div
+                                                                            key={followUp2.questionId}
+                                                                            class="qs-field qs-followup-field"
+                                                                        >
+                                                                            <label class="qs-label">
+                                                                                <template
+                                                                                    lwc:if={followUp2.isRequired}
+                                                                                >
+                                                                                    <span
+                                                                                        class="required-marker"
+                                                                                    >
+                                                                                        *
+                                                                                    </span>
+                                                                                </template>
+                                                                                {followUp2.label}
+                                                                            </label>
+                                                                            <template
+                                                                                lwc:if={followUp2.isText}
+                                                                            >
+                                                                                <input
+                                                                                    type="text"
+                                                                                    class="qs-input"
+                                                                                    value={followUp2.value}
+                                                                                    data-id={followUp2.questionId}
+                                                                                    onchange={handleEntryAnswerChange}
+                                                                                />
+                                                                            </template>
+                                                                            <template
+                                                                                lwc:if={followUp2.isList}
+                                                                            >
+                                                                                <select
+                                                                                    class="qs-select"
+                                                                                    data-id={followUp2.questionId}
+                                                                                    onchange={handleEntrySelectChange}
+                                                                                >
+                                                                                    <option
+                                                                                        value=""
+                                                                                    >
+                                                                                        Select...
+                                                                                    </option>
+                                                                                    <template
+                                                                                        for:each={followUp2.selectOptions}
+                                                                                        for:item="opt"
+                                                                                    >
+                                                                                        <option
+                                                                                            key={opt.value}
+                                                                                            value={opt.value}
+                                                                                            selected={opt.isSelected}
+                                                                                        >
+                                                                                            {opt.label}
+                                                                                        </option>
+                                                                                    </template>
+                                                                                </select>
+                                                                            </template>
+                                                                            <template
+                                                                                lwc:if={followUp2.isBoolean}
+                                                                            >
+                                                                                <div
+                                                                                    class="qs-boolean-group"
+                                                                                >
+                                                                                    <button
+                                                                                        class={followUp2.yesBtnClass}
+                                                                                        data-id={followUp2.questionId}
+                                                                                        data-value="true"
+                                                                                        onclick={handleEntryBooleanClick}
+                                                                                    >
+                                                                                        Yes
+                                                                                    </button>
+                                                                                    <button
+                                                                                        class={followUp2.noBtnClass}
+                                                                                        data-id={followUp2.questionId}
+                                                                                        data-value="false"
+                                                                                        onclick={handleEntryBooleanClick}
+                                                                                    >
+                                                                                        No
+                                                                                    </button>
+                                                                                </div>
+                                                                            </template>
+                                                                            <template
+                                                                                lwc:if={followUp2.isDate}
+                                                                            >
+                                                                                <input
+                                                                                    type="date"
+                                                                                    class="qs-input"
+                                                                                    value={followUp2.value}
+                                                                                    data-id={followUp2.questionId}
+                                                                                    onchange={handleEntryAnswerChange}
+                                                                                />
+                                                                            </template>
+                                                                            <template
+                                                                                lwc:if={followUp2.isCurrency}
+                                                                            >
+                                                                                <input
+                                                                                    type="number"
+                                                                                    class="qs-input"
+                                                                                    value={followUp2.value}
+                                                                                    step="0.01"
+                                                                                    min="0"
+                                                                                    data-id={followUp2.questionId}
+                                                                                    onchange={handleEntryAnswerChange}
+                                                                                />
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Entry Footer -->
+                                <div class="entry-footer">
+                                    <button class="entry-footer-btn cancel" onclick={cancelEntry}>
+                                        Cancel
+                                    </button>
+                                    <button
+                                        class="entry-footer-btn save"
+                                        onclick={saveEntryDetails}
+                                    >
+                                        Save Details
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

@@ -90,6 +90,10 @@
         <apexClass>RI_RenewalRateGoalService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Auth0_Master-Default</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Goal__c.Actual_Bound_Premium__c</field>

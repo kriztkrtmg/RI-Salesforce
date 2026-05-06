@@ -1,0 +1,21 @@
+<template>
+    <c-popup-modal is-open={isOpen} size="xlarge" onclosemodal={handleCancel}>
+        <template lwc:if={isOpen}>
+            <template lwc:if={isConfirmPhase}>
+                <c-ri_rating-master-multi-confirmation
+                    policy-ids={policyIds}
+                    oncancel={handleCancel}
+                    onconfirm={handleConfirm}
+                ></c-ri_rating-master-multi-confirmation>
+            </template>
+            <template lwc:else>
+                <c-ri_rating-master-landing-page
+                    policy-ids={policyIds}
+                    selected-addresses={_selectedAddresses}
+                    flood-bundles={_floodBundles}
+                    onsaveandexit={handleSaveAndExit}
+                ></c-ri_rating-master-landing-page>
+            </template>
+        </template>
+    </c-popup-modal>
+</template>

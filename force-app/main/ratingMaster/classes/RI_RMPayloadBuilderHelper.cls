@@ -1,0 +1,323 @@
+/**
+ * Cloned from RI_PayloadBuilderHelper for ratingMaster independence.
+ * Processes questions into nested payload, deep merge, answer type conversion.
+ */
+public class RI_RMPayloadBuilderHelper {
+    final static Map<String, String> QUESTION_PATH_TO_NODE_NAME = new Map<String, String>{
+        'addDriver' => 'drivers',
+        'addVehicle' => 'vehicles',
+        'addAccidentViolation' => 'accidentViolations'
+    };
+    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{ 'vehicles', 'drivers' };
+    final static String MAILING_ADDRESS_TYPE_CODE = 'MAILING_ADDRESS';
+
+    /**
+     * Orchestrates building the payload map from answered questions.
+     */
+    public static Map<String, Object> buildQuoteSubmissionFromQuestions(
+        List<RI_RMQuestionWrapper> questions,
+        Map<String, Object> existingData
+    ) {
+        Map<String, Object> finalPayload = new Map<String, Object>();
+        if (existingData != null && !existingData.isEmpty()) {
+            finalPayload = existingData;
+        }
+
+        Double dwellingLimit = getDwellingLimit(questions);
+
+        // Clear driverVehicles before re-processing to prevent append duplication.
+        // The array-path traversal appends to existing arrays, so without clearing,
+        // each save cycle duplicates the driver-vehicle mappings.
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
+                finalPayload.remove('driverVehicles');
+                break;
+            }
+        }
+
+        for (RI_RMQuestionWrapper currentQuestion : questions) {
+            if (canProcessQuestion(currentQuestion)) {
+                processSimpleQuestion(currentQuestion, finalPayload, dwellingLimit);
+            }
+            if (currentQuestion.hasFormQuestions && currentQuestion.formEntries != null) {
+                processFormQuestion(currentQuestion, finalPayload, existingData);
+            }
+        }
+        return finalPayload;
+    }
+
+    private static Double getDwellingLimit(List<RI_RMQuestionWrapper> questions) {
+        Double dwellingLimit = 0;
+        for (RI_RMQuestionWrapper questionWrapper : questions) {
+            if (questionWrapper.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT && questionWrapper.answer != null) {
+                dwellingLimit = Double.valueOf(questionWrapper.answer);
+                break;
+            }
+            // Multi-select questions write the whole array at the path minus its
+            // trailing [index] segment. Phoenix uses [0], [$], [] interchangeably
+            // across LOBs, so strip any bracketed suffix — not just [0].
+            if (
+                questionWrapper.isMultiSelect &&
+                questionWrapper.acordPath != null
+            ) {
+                Integer bracketIdx = questionWrapper.acordPath.lastIndexOf('[');
+                if (bracketIdx >= 0 && questionWrapper.acordPath.endsWith(']')) {
+                    questionWrapper.acordPath = questionWrapper.acordPath.substring(0, bracketIdx);
+                }
+            }
+        }
+        return dwellingLimit;
+    }
+
+    private static void processSimpleQuestion(
+        RI_RMQuestionWrapper question,
+        Map<String, Object> payload,
+        Double dwellingLimit
+    ) {
+        Object questionAnswer = getQuestionAnswer(question, dwellingLimit);
+        String[] pathParts = question.acordPath.split('\\.');
+        payload.putAll(RI_NodeTraversalHelper.traverseNodePath(new List<String>(pathParts), questionAnswer, payload));
+    }
+
+    private static Object getQuestionAnswer(RI_RMQuestionWrapper question, Double dwellingLimit) {
+        if (RI_RMQuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(question.questionId)) {
+            Decimal pct = Decimal.valueOf(question.answer);
+            return (pct * Decimal.valueOf(dwellingLimit)).divide(100, 2, RoundingMode.HALF_UP);
+        } else if (question.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
+            List<String> splitAcordPath = question.acordPath.split('\\.');
+            question.acordPath = splitAcordPath[0];
+            return new Map<String, Object>{
+                'driverId' => question.answer,
+                'vehicleId' => question.relatedSubheaderCode
+            };
+        }
+        Object answer = convertAnswerForType(question.answer, question.inputType);
+        // Phoenix expects multi-select answers as a JSON array (e.g. discountsThatApply).
+        // The UI stores them as a single string (or a comma-joined string when more than
+        // one option is allowed), so normalize to a list here.
+        if (question.isMultiSelect) {
+            return wrapAsList(answer);
+        }
+        return answer;
+    }
+
+    // Phoenix expects certain fields as JSON arrays (e.g. discountsThatApply).
+    // QRs written before the multi-select serialization fix may still hold these
+    // as VALUE_STRING in JSON_Payload__c and blow up at /questions/follow-up or
+    // /categories/{cat}/questions. Coerce known paths defensively when the
+    // payload is re-serialized for an outbound Phoenix call.
+    @TestVisible
+    private static final List<List<String>> KNOWN_MULTISELECT_PATHS = new List<List<String>>{
+        new List<String>{ 'policyData', 'discount', 'discountsThatApply' }
+    };
+
+    public static void normalizeKnownMultiSelectPaths(Map<String, Object> payload) {
+        if (payload == null) {
+            return;
+        }
+        for (List<String> path : KNOWN_MULTISELECT_PATHS) {
+            coerceStringToList(payload, path);
+        }
+    }
+
+    private static void coerceStringToList(Map<String, Object> root, List<String> path) {
+        if (root == null || path == null || path.isEmpty()) {
+            return;
+        }
+        Map<String, Object> parent = root;
+        for (Integer i = 0; i < path.size() - 1; i++) {
+            Object next = parent.get(path[i]);
+            if (!(next instanceof Map<String, Object>)) {
+                return;
+            }
+            parent = (Map<String, Object>) next;
+        }
+        String leaf = path[path.size() - 1];
+        Object val = parent.get(leaf);
+        if (!(val instanceof String)) {
+            return;
+        }
+        parent.put(leaf, wrapAsList(val));
+    }
+
+    private static List<Object> wrapAsList(Object answer) {
+        List<Object> result = new List<Object>();
+        if (answer == null) {
+            return result;
+        }
+        if (answer instanceof List<Object>) {
+            return (List<Object>) answer;
+        }
+        if (answer instanceof String) {
+            String s = (String) answer;
+            if (String.isBlank(s)) {
+                return result;
+            }
+            for (String v : s.split(',')) {
+                String trimmed = v.trim();
+                if (String.isNotBlank(trimmed)) {
+                    result.add(trimmed);
+                }
+            }
+            return result;
+        }
+        result.add(answer);
+        return result;
+    }
+
+    static Boolean canProcessQuestion(RI_RMQuestionWrapper question) {
+        return String.isNotBlank(question.acordPath) && question.answer != null && !question.hasFormQuestions;
+    }
+
+    /**
+     * Converts a raw answer to the appropriate type based on inputType.
+     * Dates → epoch, addresses → ACORD structure, years → integer, phones → stripped.
+     */
+    public static Object convertAnswerForType(Object answer, String questionType) {
+        if (answer == null || String.isBlank(questionType)) {
+            return answer;
+        }
+        if (questionType.equalsIgnoreCase('date') && (answer instanceof String)) {
+            String dateStr = (String) answer;
+            // Already an epoch number (from previous save) — pass through
+            if (dateStr.isNumeric()) {
+                return Long.valueOf(dateStr);
+            }
+            return RI_Utils.convertDateStringToEpochLong(dateStr);
+        } else if (questionType.equalsIgnoreCase('address')) {
+            if (answer instanceof Map<Object, Object>) {
+                Map<Object, Object> answerConverted = (Map<Object, Object>) answer;
+                String county = (String) answerConverted.get('county');
+                String cleanedCounty = county?.replace('County', '').trim();
+                return new Map<String, Object>{
+                    'line1' => answerConverted.get('street'),
+                    'city' => answerConverted.get('city'),
+                    'stateOrProvinceCode' => answerConverted.get('stateCode'),
+                    'postalCode' => answerConverted.get('postalCode'),
+                    'county' => cleanedCounty,
+                    'typeCode' => MAILING_ADDRESS_TYPE_CODE
+                };
+            }
+        } else if (questionType.equalsIgnoreCase('year') && (answer instanceof String)) {
+            return Integer.valueOf((String) answer);
+        } else if (questionType.equalsIgnoreCase('phone')) {
+            return RI_PhoneUtility.stripFormatting((String) answer);
+        }
+        return answer;
+    }
+
+    /**
+     * After a Prism submission, JSON_Payload__c is in the prism-next shape
+     * (statusOfTransaction at root, policyData nested under the LOB section).
+     * Phoenix and the legacy answer-merge logic expect a flat shape.
+     *
+     * If a partial flat policyData is also present (e.g. from a saveAnswers run
+     * after the submit), this preserves both: the LOB-nested policyData is the
+     * base, and the flat one wins on conflict.
+     */
+    public static void unwrapPrismNextShape(Map<String, Object> payload, String lobValue) {
+        if (payload == null) {
+            return;
+        }
+        payload.remove('statusOfTransaction');
+        if (String.isBlank(lobValue)) {
+            return;
+        }
+        String lobSection = lobValue.toLowerCase();
+        Object lobObj = payload.get(lobSection);
+        if (!(lobObj instanceof Map<String, Object>)) {
+            return;
+        }
+        Map<String, Object> lobMap = (Map<String, Object>) lobObj;
+        Object lobPolicyData = lobMap.get('policyData');
+        if (lobPolicyData instanceof Map<String, Object>) {
+            Object existingFlat = payload.get('policyData');
+            if (existingFlat instanceof Map<String, Object>) {
+                payload.put(
+                    'policyData',
+                    deepMerge((Map<String, Object>) lobPolicyData, (Map<String, Object>) existingFlat)
+                );
+            } else {
+                payload.put('policyData', lobPolicyData);
+            }
+        }
+        payload.remove(lobSection);
+    }
+
+    /**
+     * Recursively merges two maps. Nested maps are merged; other values are overwritten.
+     */
+    public static Map<String, Object> deepMerge(Map<String, Object> original, Map<String, Object> newMap) {
+        Map<String, Object> mergedMap = new Map<String, Object>();
+        mergedMap.putAll(original);
+
+        for (String key : newMap.keySet()) {
+            Object newValue = newMap.get(key);
+            if (mergedMap.containsKey(key)) {
+                Object originalValue = mergedMap.get(key);
+                if (originalValue instanceof Map<String, Object> && newValue instanceof Map<String, Object>) {
+                    mergedMap.put(key, deepMerge((Map<String, Object>) originalValue, (Map<String, Object>) newValue));
+                } else {
+                    mergedMap.put(key, newValue);
+                }
+            } else {
+                mergedMap.put(key, newValue);
+            }
+        }
+        return mergedMap;
+    }
+
+    /**
+     * Processes form questions (multi-entry like vehicles/drivers).
+     */
+    private static void processFormQuestion(
+        RI_RMQuestionWrapper question,
+        Map<String, Object> payload,
+        Map<String, Object> existingData
+    ) {
+        String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
+        if (String.isBlank(currentNodeName)) {
+            return;
+        }
+        Map<String, Object> currentQuestionMap = new Map<String, Object>();
+
+        if (existingData != null && existingData.containsKey(currentNodeName)) {
+            List<Object> currentQuestionList = (List<Object>) existingData.get(currentNodeName);
+            if (currentQuestionList != null && !currentQuestionList.isEmpty()) {
+                currentQuestionMap = (Map<String, Object>) currentQuestionList[0];
+            }
+        }
+
+        List<Map<String, Object>> allEntries = new List<Map<String, Object>>();
+        Integer entryCounter = 1;
+
+        for (List<RI_RMQuestionWrapper> formEntry : question.formEntries) {
+            Map<String, Object> temp = new Map<String, Object>();
+            for (RI_RMQuestionWrapper subQuestion : formEntry) {
+                if (subQuestion.acordPath != null) {
+                    List<String> modAcordPath = new List<String>(subQuestion.acordPath.split('\\.'));
+                    if (modAcordPath.size() > 1) {
+                        modAcordPath.remove(0);
+                    }
+                    Object subQA = convertAnswerForType(subQuestion.answer, subQuestion.inputType);
+                    temp.putAll(RI_NodeTraversalHelper.traverseNodePath(modAcordPath, subQA, temp));
+                }
+            }
+
+            if (NODE_NAMES_FOR_IDS.contains(currentNodeName)) {
+                temp.put('id', String.valueOf(entryCounter));
+            }
+
+            // Merge with existing data keys
+            for (String existingKey : currentQuestionMap.keySet()) {
+                if (!temp.containsKey(existingKey)) {
+                    temp.put(existingKey, currentQuestionMap.get(existingKey));
+                }
+            }
+
+            allEntries.add(temp);
+            entryCounter++;
+        }
+        payload.put(currentNodeName, allEntries);
+    }
+}

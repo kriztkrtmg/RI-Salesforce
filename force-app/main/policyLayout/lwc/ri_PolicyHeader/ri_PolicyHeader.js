@@ -172,6 +172,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     isCallModalOpen = false;
     isEmailModalOpen = false;
     isExploreMarketsModalOpen = false;
+    isRatingMasterFlowOpen = false;
+    ratingMasterPolicyIds = [];
     isSendProposalModalOpen = false;
     isMarkAsLostModalOpen = false;
     isMarkAsLostLoading = false;
@@ -1557,7 +1559,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     // These methods can be invoked directly by primary buttons OR via dynamic action metadata
 
     handleStartQuoting() {
-        this.isExploreMarketsModalOpen = true;
+        this.ratingMasterPolicyIds = this.recordId ? [this.recordId] : [];
+        this.isRatingMasterFlowOpen = true;
     }
 
     handleQuoteAssist() {
@@ -1685,7 +1688,8 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleAddQuote() {
-        this.isExploreMarketsModalOpen = true;
+        this.ratingMasterPolicyIds = this.recordId ? [this.recordId] : [];
+        this.isRatingMasterFlowOpen = true;
     }
 
     handleCloseRequestDocumentModal() {
@@ -2128,6 +2132,18 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
 
     handleCloseExploreMarketsModal() {
         this.isExploreMarketsModalOpen = false;
+    }
+
+    handleCloseRatingMasterFlow() {
+        this.isRatingMasterFlowOpen = false;
+        this.ratingMasterPolicyIds = [];
+    }
+
+    handleRatingMasterComplete() {
+        this.isRatingMasterFlowOpen = false;
+        this.ratingMasterPolicyIds = [];
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        setTimeout(() => window.location.reload(), 2000);
     }
 
     handleCloseSendProposalModal() {

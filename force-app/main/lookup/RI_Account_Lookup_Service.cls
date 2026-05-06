@@ -15,15 +15,29 @@ public with sharing class RI_Account_Lookup_Service {
             return false;
         }
 
-        try {
-            // Perform all callouts first
-            RI_Lookup_Property_Response_DTO propertyResponse = getPropertyResponseIfNeeded(accountId);
-            RI_Lookup_Auto_Prefill_Response_DTO autoResponse = getAutoResponseIfNeeded(accountId);
+        // Property and auto are independent products on Lookup Digital. A failure
+        // on one (e.g. Fenris property entitlement issue → 403) must not block
+        // the other from persisting. Wrap each callout in its own try so the
+        // working side still lands on the account even if the other side errors.
+        RI_Lookup_Property_Response_DTO propertyResponse = null;
+        RI_Lookup_Auto_Prefill_Response_DTO autoResponse = null;
 
-            // Then perform all DML operations
+        try {
+            propertyResponse = getPropertyResponseIfNeeded(accountId);
+        } catch (Exception e) {
+            Logger.error('Property lookup failed (continuing with auto): ' + e.getMessage());
+        }
+
+        try {
+            autoResponse = getAutoResponseIfNeeded(accountId);
+        } catch (Exception e) {
+            Logger.error('Auto lookup failed (continuing with property): ' + e.getMessage());
+        }
+
+        try {
             return processLookupResponses(propertyResponse, autoResponse, accountId);
         } catch (Exception e) {
-            Logger.error('Error in lookupDetailsForAccount, ', e);
+            Logger.error('Error persisting lookup results: ' + e.getMessage());
             return false;
         }
     }

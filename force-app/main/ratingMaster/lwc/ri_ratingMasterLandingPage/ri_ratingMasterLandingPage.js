@@ -1,0 +1,1098 @@
+import { LightningElement, api, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
+import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
+import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
+import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterController.getPoliciesWithQuoteRequests';
+import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
+import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
+import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController.getFloodCardsForPolicies';
+import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
+import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
+
+const LOB_MAP = {
+    'Homeowners': 'HOME',
+    'Personal Auto': 'AUTO',
+    'Flood': 'FLOOD'
+};
+
+const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
+
+export default class Ri_ratingMasterLandingPage extends LightningElement {
+    @api
+    get policyIds() {
+        return this._policyIds;
+    }
+    set policyIds(value) {
+        this._policyIds = value && value.length > 0 ? value : [];
+        if (this._initialized) {
+            this.loadPolicies();
+        }
+    }
+
+    // Selected address per policy, provided by the multi-confirmation modal.
+    // Shape: { [policyId]: { type, street, city, state, postalCode, country } }
+    // Consumed later when looking up / linking Property__c records.
+    @api selectedAddresses = {};
+
+    // Prepared Flood bundles from the multi-confirmation modal.
+    // Shape: [{ pairedHomePolicyId, floodPolicyId, floodQuoteRequestId }, ...]
+    // Used by quotesViewPolicies to stamp pairedFloodQuoteRequestId on each Home card so
+    // the Quotes view can pass it to submitQuote and skip the submit-time find-or-create.
+    // Same-address Homes are blocked at the multi-confirm modal, so every Home owns its
+    // own Flood QR here — no sibling suppression needed.
+    @api
+    get floodBundles() {
+        return this._floodBundles;
+    }
+    set floodBundles(value) {
+        this._floodBundles = value || [];
+        this._floodQrByHomeId = {};
+        for (const b of this._floodBundles) {
+            if (!b || !b.pairedHomePolicyId) {
+                continue;
+            }
+            this._floodQrByHomeId[b.pairedHomePolicyId] = b.floodQuoteRequestId || null;
+        }
+    }
+    _floodBundles = [];
+    _floodQrByHomeId = {};
+
+    _policyIds = [];
+    _initialized = false;
+    _policyQuoteRequestIds = {}; // policyId → quoteRequestId for all policies
+    @track _navLoading = false;
+
+    @track policies = [];
+    @track selectedPolicyId;
+    @track quotingCarriers = [];
+    @track exploreCarriers = [];
+    // Flood carriers (only populated when the policy is Homeowners). Mirrors the
+    // quotingCarriers shape so the Flood table can reuse the same row template.
+    @track floodCarriers = [];
+    @track allFloodCarriersSelected = false;
+    @track isExploreExpanded = false;
+    @track isFullQuote = false;
+    @track allCarriersSelected = true;
+    @track isLoading = false;
+    @track isSavingAndExiting = false;
+    @track _saveAndExitHasSelections = false;
+    @track error;
+    @track quoteRequestId;
+    @track questionHeaders = [];
+    @track selectedCarrierCodes = [];
+    @track resumeHeaderIndex = 0;
+    @track hasExistingSession = false;
+
+    // View state
+    @track currentView = 'carriers'; // 'carriers' | 'questions' | 'quotes'
+    @track pollingError;
+    @track _quotesSelectedCount = 0;
+    @track _quotesSubmitOnLoad = false;
+    // Flood cards passed to the Quotes view — one per Home that auto-bundled a Flood submit.
+    // Populated right before the Quotes view transition; kept separate from `policies` so the
+    // sidebar never shows Flood.
+    @track floodCards = [];
+    _carrierDataUnavailable = false;
+
+    // Back-office permission set bypasses appointment requirement and hides the column.
+    @track hideAppointment = false;
+
+    // Appointment request modal state
+    @track openSetRequest = false;
+    @track activeCarrierAccountId;
+    @track activePolicyType;
+    @track activeRiskState;
+
+    // Set/Edit Login modal state — driven by ri_credentialModal
+    @track openSetLogin = false;
+    @track activeLoginCarrier;
+    @track activeLoginState = '';
+    @track activeLoginPolicyType = '';
+    @track activeLoginMode = 'add';
+
+    @wire(hasBackOfficePermission)
+    wiredBackOfficePermission({ data, error }) {
+        if (data !== undefined) {
+            this.hideAppointment = data === true;
+        } else if (error) {
+            console.error('[RatingMaster] hasBackOfficePermission failed:', error);
+            this.hideAppointment = false;
+        }
+    }
+
+
+    connectedCallback() {
+        this._initialized = true;
+        this.loadPolicies();
+    }
+
+    // ── Data Loading ──
+
+    async loadPolicies() {
+        console.log('[RatingMaster] Loading policies for IDs:', this._policyIds);
+        try {
+            const rawResult = await getPolicyDetails({ policyIds: this._policyIds });
+            console.log('[RatingMaster] Policies loaded:', rawResult.length, rawResult);
+
+            // Flood is auto-bundled as a side-effect of Home's submit — never show it in the
+            // sidebar, even if a user accidentally selected a Flood policy in Quick Create.
+            const result = (rawResult || []).filter((p) => {
+                const lob = p.lob || LOB_MAP[p.policyType] || p.policyType;
+                return lob !== 'FLOOD';
+            });
+            if (result.length !== (rawResult || []).length) {
+                console.log(
+                    '[RatingMaster] Filtered',
+                    (rawResult || []).length - result.length,
+                    'Flood policies out of sidebar'
+                );
+            }
+
+            // Find the last policy with existing QR data to auto-select on resume
+            let startIndex = 0;
+            try {
+                const visibleIds = result.map((p) => p.id);
+                const idsWithQR = await getPoliciesWithQuoteRequests({
+                    policyIds: visibleIds,
+                });
+                const qrSet = new Set(idsWithQR || []);
+                // Walk backwards — pick the last policy that has QR data
+                for (let i = result.length - 1; i >= 0; i--) {
+                    if (qrSet.has(result[i].id)) {
+                        startIndex = i;
+                        break;
+                    }
+                }
+                console.log(
+                    '[RatingMaster] Policies with QR:',
+                    idsWithQR,
+                    '→ startIndex:',
+                    startIndex
+                );
+            } catch (e) {
+                console.warn(
+                    '[RatingMaster] QR check failed, defaulting to first policy:',
+                    e
+                );
+            }
+
+            this.policies = result.map((p, index) => ({
+                ...p,
+                lob: p.lob || LOB_MAP[p.policyType] || p.policyType,
+                label: this.buildPolicyLabel(p),
+                progress: 0,
+                isSelected: index === startIndex,
+                isExpanded: index === startIndex,
+                navItems: [{ ...DEFAULT_NAV_ITEM }]
+            }));
+            this.selectedPolicyId = this.policies[startIndex]?.id;
+            console.log('[RatingMaster] Selected policy:', this.selectedPolicyId, '(index:', startIndex, ')');
+            await this.checkExistingSession();
+            if (this.currentView === 'carriers') {
+                this.loadCarrierData();
+            }
+        } catch (e) {
+            console.error('[RatingMaster] Failed to load policies:', e);
+            this.error = e.body?.message || e.message;
+        }
+    }
+
+    async loadCarrierData() {
+        if (!this.selectedPolicyId) {
+            return;
+        }
+        console.log('[RatingMaster] Loading carrier data for policy:', this.selectedPolicyId);
+        this.isLoading = true;
+        this.error = null;
+        try {
+            const result = await getCarrierData({ policyId: this.selectedPolicyId });
+            console.log('[RatingMaster] Carrier data received — rater:', result.raterCarriers?.length, ', explore:', result.exploreCarriers?.length);
+            console.log('[RatingMaster] Rater carriers:', result.raterCarriers);
+            console.log('[RatingMaster] Explore carriers:', result.exploreCarriers);
+            this.quotingCarriers = (result.raterCarriers || []).map(c => ({
+                ...c,
+                selected: true,
+                commission: c.commission || c.commissionStatement || ''
+            }));
+            this.exploreCarriers = (result.exploreCarriers || []).map(c => ({
+                ...c,
+                commission: c.commission || c.commissionStatement || ''
+            }));
+            this.floodCarriers = (result.floodCarriers || []).map(c => ({
+                ...c,
+                selected: true,
+                commission: c.commission || c.commissionStatement || ''
+            }));
+            this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
+            this.allFloodCarriersSelected = this.floodCarriers.length > 0
+                && this.floodCarriers.every(c => c.selected);
+            this.isExploreExpanded = false;
+            console.log('[RatingMaster] Tables populated — quoting:', this.quotingCarriers.length, ', explore:', this.exploreCarriers.length);
+        } catch (e) {
+            console.error('[RatingMaster] Failed to load carrier data:', e);
+            this.quotingCarriers = [];
+            this.exploreCarriers = [];
+            this.floodCarriers = [];
+        } finally {
+            this.isLoading = false;
+            // If no carriers available, skip carrier view entirely
+            if (
+                this.quotingCarriers.length === 0 &&
+                this.exploreCarriers.length === 0 &&
+                this.floodCarriers.length === 0 &&
+                this.currentView === 'carriers'
+            ) {
+                this._carrierDataUnavailable = true;
+                this.updateSelectedPolicyNavItems();
+            }
+        }
+    }
+
+    async checkExistingSession() {
+        try {
+            const session = await getQuotingSession({ policyId: this.selectedPolicyId });
+            console.log('[RatingMaster] Session check:', session);
+
+            if (session.hasExistingSession) {
+                this.quoteRequestId = session.quoteRequestId;
+                this._policyQuoteRequestIds[this.selectedPolicyId] = session.quoteRequestId;
+                this.questionHeaders = session.headers || [];
+                this.hasExistingSession = true;
+                // Full-quote feature not yet shipped — force quick-quote regardless of saved session value.
+                this.isFullQuote = false;
+                this.updateSelectedPolicyNavItems();
+
+                if (session.resumeHeaderIndex >= 0) {
+                    // Resume at the question header where user left off
+                    this.resumeHeaderIndex = session.resumeHeaderIndex;
+                    this.currentView = 'questions';
+                    console.log('[RatingMaster] Resuming at header index:', this.resumeHeaderIndex);
+                } else {
+                    // Session exists but user was still at carrier selection
+                    this.currentView = 'carriers';
+                    console.log('[RatingMaster] Existing session at carrier selection stage');
+                }
+            } else {
+                this.hasExistingSession = false;
+                this.quoteRequestId = null;
+                this.questionHeaders = [];
+                this.resumeHeaderIndex = 0;
+                this.updateSelectedPolicyNavItems();
+            }
+        } catch (e) {
+            console.error('[RatingMaster] Session check failed:', e);
+            this.hasExistingSession = false;
+        }
+    }
+
+    @track activeHeaderIndex = -1;
+
+    updateSelectedPolicyNavItems() {
+        const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
+        if (idx < 0) return;
+        const navItems = [];
+        if (!this._carrierDataUnavailable) {
+            navItems.push({
+                id: 'nav-carriers',
+                label: 'Select Carriers',
+                navIndex: -1,
+                isActive: this.currentView === 'carriers',
+                isCompleted: this.currentView !== 'carriers'
+            });
+        }
+        navItems.push(...this.questionHeaders.map((h, i) => ({
+            id: 'nav-' + h.apiName,
+            label: h.label,
+            navIndex: i,
+            isActive: i === this.activeHeaderIndex,
+            isCompleted: this.currentView === 'questions' && i < this.activeHeaderIndex
+        })));
+        this.policies = this.policies.map((p, i) =>
+            i === idx ? { ...p, navItems } : p
+        );
+    }
+
+    handleHeaderChange(event) {
+        this.activeHeaderIndex = event.detail.index;
+        this.updateSelectedPolicyNavItems();
+    }
+
+    handleNavItemClick(event) {
+        event.stopPropagation();
+        if (this.isLoading || this._navLoading) return;
+        const navIndex = parseInt(event.currentTarget.dataset.navIndex, 10);
+
+        if (navIndex === -1) {
+            // "Select Carriers" clicked
+            if (this.currentView !== 'carriers') {
+                this.handleBackToCarriers();
+            }
+            return;
+        }
+
+        // Header clicked — tell question step to navigate without validation
+        if (this.currentView === 'carriers') {
+            this.currentView = 'questions';
+            this.resumeHeaderIndex = navIndex;
+            this.activeHeaderIndex = navIndex;
+            this.updateSelectedPolicyNavItems();
+        } else if (this.currentView === 'questions' && navIndex !== this.activeHeaderIndex) {
+            // Immediately update sidebar highlight
+            this.activeHeaderIndex = navIndex;
+            this.updateSelectedPolicyNavItems();
+
+            const questionStep = this.template.querySelector('c-ri_rating-master-question-step');
+            if (questionStep) {
+                this._navLoading = true;
+                questionStep.navigateToHeader(navIndex).finally(() => {
+                    this._navLoading = false;
+                });
+            }
+        }
+    }
+
+    buildPolicyLabel(policy) {
+        return policy.name || policy.policyType || 'Policy';
+    }
+
+    // ── Computed: Sidebar ──
+
+    get navListClass() {
+        return 'nav-list' + (this._navLoading ? ' loading' : '');
+    }
+
+    get displayPolicies() {
+        return this.policies.map(p => ({
+            ...p,
+            accordionClass: 'policy-accordion' + (p.isSelected ? ' selected' : ''),
+            lob: p.lob,
+            progressLabel: p.progress + '%',
+            progressBadgeClass: 'progress-badge' + (p.isSelected ? ' progress-badge-active' : ' progress-badge-default'),
+            displayNavItems: (p.navItems || []).map(n => ({
+                ...n,
+                itemClass: 'nav-item' + (n.isActive ? ' active' : '') + (n.isCompleted ? ' completed' : ''),
+                dotClass: 'nav-dot',
+                navIndex: String(n.navIndex)
+            }))
+        }));
+    }
+
+    // ── Computed: Table 1 ──
+
+    get selectedCarrierCount() {
+        return this.quotingCarriers.filter(c => c.selected).length;
+    }
+
+    get selectedCarrierLabel() {
+        const count = this.selectedCarrierCount;
+        return count + (count === 1 ? ' carrier' : ' carriers') + ' selected for quoting';
+    }
+
+    get displayQuotingCarriers() {
+        const sorted = [...this.quotingCarriers].sort(
+            (a, b) => (b.popularity || 0) - (a.popularity || 0)
+        );
+        const topPopularity = sorted.length > 0 ? (sorted[0].popularity || 0) : 0;
+        return sorted.map((c, i) => ({
+            ...c,
+            hasLogo: !!c.logoUrl,
+            popularityPillClass:
+                'popularity-pill' +
+                (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
+            popularityLabel: (c.popularity || 0) + '%',
+            appointmentStatus: c.appointmentStatus || 'Request Now',
+            setRequest: c.setRequest !== false,
+            credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
+            credentialAction: c.hasCredential ? 'manage' : 'setLogin'
+        }));
+    }
+
+    // ── Computed: Flood section ──
+
+    get hasFloodSection() {
+        return this._activePolicyType === 'Homeowners' && this.floodCarriers.length > 0;
+    }
+
+    get selectedFloodCarrierCount() {
+        return this.floodCarriers.filter(c => c.selected).length;
+    }
+
+    get displayFloodCarriers() {
+        const sorted = [...this.floodCarriers].sort(
+            (a, b) => (b.popularity || 0) - (a.popularity || 0)
+        );
+        const topPopularity = sorted.length > 0 ? (sorted[0].popularity || 0) : 0;
+        return sorted.map((c, i) => ({
+            ...c,
+            hasLogo: !!c.logoUrl,
+            popularityPillClass:
+                'popularity-pill' +
+                (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
+            popularityLabel: (c.popularity || 0) + '%',
+            appointmentStatus: c.appointmentStatus || 'Request Now',
+            setRequest: c.setRequest !== false,
+            credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
+            credentialAction: c.hasCredential ? 'manage' : 'setLogin'
+        }));
+    }
+
+    // ── Computed: Start Quoting button ──
+
+    get startQuotingDisabled() {
+        if (this.selectedCarrierCount === 0) {
+            return true;
+        }
+        // Homeowners must also have at least one Flood carrier selected — Flood is
+        // auto-bundled with Home and required by business rule.
+        if (this.hasFloodSection && this.selectedFloodCarrierCount === 0) {
+            return true;
+        }
+        return false;
+    }
+
+    get startQuotingButtonClass() {
+        return 'btn btn-primary' + (this.startQuotingDisabled ? ' btn-disabled' : '');
+    }
+
+    get showAppointmentColumn() {
+        return !this.hideAppointment;
+    }
+
+    get _selectedPolicy() {
+        return this.policies.find(p => p.id === this.selectedPolicyId);
+    }
+
+    get _activePolicyState() {
+        return this._selectedPolicy?.state || '';
+    }
+
+    get _activePolicyType() {
+        return this._selectedPolicy?.policyType || '';
+    }
+
+    get toggleTrackClass() {
+        return 'toggle-track' + (this.isFullQuote ? ' on' : '');
+    }
+
+    // ── Computed: Table 2 ──
+
+    get exploreMarketLabel() {
+        return this.exploreCarriers.length + ' markets available for you';
+    }
+
+    get displayExploreCarriers() {
+        const sorted = [...this.exploreCarriers].sort(
+            (a, b) => (b.popularity || 0) - (a.popularity || 0)
+        );
+        const topPopularity = sorted.length > 0 ? (sorted[0].popularity || 0) : 0;
+        return sorted.map((c, i) => ({
+            ...c,
+            hasLogo: !!c.logoUrl,
+            portalUrl: this._normalizePortalUrl(c.portalUrl),
+            popularityPillClass:
+                'popularity-pill' +
+                (i === 0 && topPopularity > 0 ? ' popularity-pill-top' : ''),
+            popularityLabel: (c.popularity || 0) + '%'
+        }));
+    }
+
+    _normalizePortalUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (!trimmed) return '';
+        return trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+    }
+
+    get chevronClass() {
+        return 'chevron' + (this.isExploreExpanded ? ' expanded' : '');
+    }
+
+    get hasError() {
+        return !!this.error;
+    }
+
+    get showFullPageLoading() {
+        return this.isLoading || this.isSavingAndExiting;
+    }
+
+    get fullPageLoadingText() {
+        if (this.isSavingAndExiting) {
+            return this._saveAndExitHasSelections ? 'Saving your quotes...' : 'Exiting...';
+        }
+        return 'Loading carriers...';
+    }
+
+    get isCarrierMode() {
+        return this.currentView === 'carriers';
+    }
+
+    get showCarrierSection() {
+        return this.currentView === 'carriers' && !this._carrierDataUnavailable;
+    }
+
+    get hasQuotingCarriers() {
+        return this.quotingCarriers.length > 0;
+    }
+
+    get hasExploreCarriers() {
+        return this.exploreCarriers.length > 0;
+    }
+
+    get isQuotesMode() {
+        return this.currentView === 'quotes';
+    }
+
+    get isQuestionsView() {
+        return this.currentView === 'questions';
+    }
+
+
+    get nextPolicyId() {
+        const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
+        if (idx >= 0 && idx < this.policies.length - 1) {
+            return this.policies[idx + 1].id;
+        }
+        return null;
+    }
+
+    get isLastPolicy() {
+        return !this.nextPolicyId;
+    }
+
+    get selectedPolicyLabel() {
+        const p = this.policies.find(p => p.id === this.selectedPolicyId);
+        return p ? p.label : '';
+    }
+
+    get selectedQuoteCount() {
+        return this._quotesSelectedCount;
+    }
+
+    get contentGridClass() {
+        return this.currentView === 'quotes' ? 'content-grid content-grid-two-col' : 'content-grid';
+    }
+
+    get showRightPanel() {
+        return this.currentView !== 'quotes';
+    }
+
+    get showInfoBanner() {
+        return this.currentView === 'carriers' || this.currentView === 'questions';
+    }
+
+    get quotesStaticItemClass() {
+        return 'static-item' + (this.currentView === 'quotes' ? ' static-item-active' : '');
+    }
+
+    get quotesViewPolicies() {
+        return this.policies.map(p => ({
+            id: p.id,
+            label: p.label,
+            quoteRequestId: this._policyQuoteRequestIds[p.id] || null,
+            // Pre-computed at multi-confirm time. When present, submitQuote takes the
+            // Flood fast path — no server-side find-or-create.
+            pairedFloodQuoteRequestId: this._floodQrByHomeId[p.id] || null
+        }));
+    }
+
+    // ── Handlers: Sidebar ──
+
+    async handlePolicySelect(event) {
+        const policyId = event.currentTarget.dataset.id;
+        if (policyId === this.selectedPolicyId && this.currentView !== 'quotes') {
+            return;
+        }
+        this.selectedPolicyId = policyId;
+        this.currentView = 'carriers';
+        this._carrierDataUnavailable = false;
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isSelected: p.id === policyId,
+            isExpanded: p.id === policyId
+        }));
+        await this.checkExistingSession();
+        if (this.currentView === 'carriers') {
+            this.loadCarrierData();
+        }
+    }
+
+    async handleQuotesNavClick() {
+        this._quotesSubmitOnLoad = false;
+        await this._loadFloodCards();
+        this.currentView = 'quotes';
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isExpanded: false
+        }));
+    }
+
+    async _loadFloodCards() {
+        const homeIds = this.policies
+            .filter((p) => (p.lob || '').toUpperCase() === 'HOME')
+            .map((p) => p.id);
+        if (homeIds.length === 0) {
+            this.floodCards = [];
+            return;
+        }
+        try {
+            const cards = await getFloodCardsForPolicies({ policyIds: homeIds });
+            this.floodCards = cards || [];
+            console.log('[RatingMaster] Loaded', this.floodCards.length, 'Flood cards for Quotes view');
+        } catch (e) {
+            console.error('[RatingMaster] Flood card fetch failed:', e);
+            this.floodCards = [];
+        }
+    }
+
+    // Quotes view emits this as soon as a Home submitQuote call returns. The Flood QR is
+    // created synchronously server-side during that same call, so right now is the first
+    // moment we can see the paired Flood cards in the database.
+    handleHomeSubmitted() {
+        this._loadFloodCards();
+    }
+
+    handleRequote(event) {
+        const policyId = event.detail?.policyId || this.selectedPolicyId;
+        this.selectedPolicyId = policyId;
+        this._quotesSubmitOnLoad = false;
+        this.activeHeaderIndex = -1;
+        this.currentView = 'carriers';
+        this.policies = this.policies.map(p => ({
+            ...p,
+            isSelected: p.id === policyId,
+            isExpanded: p.id === policyId
+        }));
+        this.updateSelectedPolicyNavItems();
+        this.loadCarrierDataWithSelection();
+    }
+
+    handleQuoteSelectionChange(event) {
+        this._quotesSelectedCount = event.detail.selectedCount;
+    }
+
+    // ── Handlers: Table 1 ──
+
+    handleSelectAllCarriers(event) {
+        const checked = event.target.checked;
+        this.allCarriersSelected = checked;
+        this.quotingCarriers = this.quotingCarriers.map(c => ({ ...c, selected: checked }));
+    }
+
+    handleCarrierSelect(event) {
+        const carrierId = event.currentTarget.dataset.id;
+        this.quotingCarriers = this.quotingCarriers.map(c =>
+            c.id === carrierId ? { ...c, selected: !c.selected } : c
+        );
+        this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
+    }
+
+    handleSelectAllFloodCarriers(event) {
+        const checked = event.target.checked;
+        this.allFloodCarriersSelected = checked;
+        this.floodCarriers = this.floodCarriers.map(c => ({ ...c, selected: checked }));
+    }
+
+    handleFloodCarrierSelect(event) {
+        const carrierId = event.currentTarget.dataset.id;
+        this.floodCarriers = this.floodCarriers.map(c =>
+            c.id === carrierId ? { ...c, selected: !c.selected } : c
+        );
+        this.allFloodCarriersSelected = this.floodCarriers.length > 0
+            && this.floodCarriers.every(c => c.selected);
+    }
+
+    handleFloodCredentialAction(event) {
+        const carrierId = event.currentTarget.dataset.id;
+        const action = event.currentTarget.dataset.action;
+        const carrier = this.floodCarriers.find(c => c.id === carrierId);
+        if (!carrier) {
+            return;
+        }
+        this.activeLoginCarrier = {
+            carrierCode: carrier.carrierCode,
+            carrierName: carrier.name
+        };
+        this.activeLoginState = this._activePolicyState || '';
+        this.activeLoginPolicyType = 'Flood';
+        this.activeLoginMode = action === 'manage' ? 'edit' : 'add';
+        this.openSetLogin = true;
+    }
+
+    handleFloodRequestAppointment(event) {
+        const accountId = event.detail?.accountId;
+        if (!accountId) {
+            return;
+        }
+        this.activeCarrierAccountId = accountId;
+        this.activePolicyType = 'Flood';
+        this.activeRiskState = this._activePolicyState;
+        this.openSetRequest = true;
+    }
+
+    handleFullQuoteToggle() {
+        this.isFullQuote = !this.isFullQuote;
+    }
+
+    async handleStartQuoting() {
+        const selectedCarriers = this.quotingCarriers.filter(c => c.selected);
+        const selectedFloodCarriers = this.hasFloodSection
+            ? this.floodCarriers.filter(c => c.selected)
+            : [];
+        if (!this.validateSelectedCarriers(selectedCarriers, selectedFloodCarriers)) {
+            return;
+        }
+        this.selectedCarrierCodes = selectedCarriers.map(c => c.carrierCode).filter(Boolean);
+        const selectedFloodCarrierCodes = selectedFloodCarriers
+            .map(c => c.carrierCode)
+            .filter(Boolean);
+        this.isLoading = true;
+        this.error = null;
+        try {
+            let quoteRequestId = this.hasExistingSession ? this.quoteRequestId : null;
+            let headers;
+            if (quoteRequestId) {
+                console.log('[RatingMaster] Updating existing QR:', quoteRequestId, ', flood:', selectedFloodCarrierCodes);
+                headers = await updateQuoteRequestCarriers({
+                    quoteRequestId,
+                    carrierCodes: this.selectedCarrierCodes,
+                    isFullQuote: this.isFullQuote,
+                    floodCarrierCodes: selectedFloodCarrierCodes
+                });
+            } else {
+                console.log('[RatingMaster] Creating QR — policy:', this.selectedPolicyId, ', carriers:', this.selectedCarrierCodes, ', flood:', selectedFloodCarrierCodes);
+                const addr = this.selectedAddresses?.[this.selectedPolicyId] || {};
+                const addressData = {
+                    street: addr.street || '',
+                    city: addr.city || '',
+                    state: addr.state || '',
+                    postalCode: addr.postalCode || '',
+                    county: ''
+                };
+                const result = await startQuoting({
+                    policyId: this.selectedPolicyId,
+                    carrierCodes: this.selectedCarrierCodes,
+                    isFullQuote: this.isFullQuote,
+                    addressData,
+                    floodCarrierCodes: selectedFloodCarrierCodes
+                });
+                quoteRequestId = result.quoteRequestId;
+                headers = result.headers;
+            }
+            this.quoteRequestId = quoteRequestId;
+            this._policyQuoteRequestIds[this.selectedPolicyId] = quoteRequestId;
+            this.questionHeaders = headers || [];
+            this.hasExistingSession = true;
+            this.resumeHeaderIndex = 0;
+            this.currentView = 'questions';
+            this.updateSelectedPolicyNavItems();
+            console.log('[RatingMaster] Start complete — QR:', quoteRequestId, ', headers:', this.questionHeaders.length);
+        } catch (e) {
+            console.error('[RatingMaster] Start quoting failed:', e);
+            this.error = e.body?.message || e.message;
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    handleLogoError(event) {
+        // Logo failed to load — hide it and show name instead
+        const img = event.target;
+        img.style.display = 'none';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'carrier-name bold';
+        nameSpan.textContent = img.alt;
+        img.parentElement.appendChild(nameSpan);
+    }
+
+    validateSelectedCarriers(selectedCarriers, selectedFloodCarriers) {
+        if (!selectedCarriers || selectedCarriers.length === 0) {
+            this._showValidationToast(
+                'Carrier(s) Selection Required',
+                'Please select one or more carriers to continue.'
+            );
+            return false;
+        }
+
+        // Homeowners requires at least one Flood carrier — Flood is auto-bundled with
+        // Home and the business rule requires we always submit one.
+        if (this.hasFloodSection && (!selectedFloodCarriers || selectedFloodCarriers.length === 0)) {
+            this._showValidationToast(
+                'Flood Carrier Required',
+                'Please select at least one Flood carrier to continue.'
+            );
+            return false;
+        }
+
+        const allSelected = selectedFloodCarriers
+            ? [...selectedCarriers, ...selectedFloodCarriers]
+            : selectedCarriers;
+        const needsAppointment = !this.hideAppointment && allSelected.some(
+            c => (c.appointmentStatus || 'Request Now') !== 'Appointed'
+        );
+        const needsCredentials = allSelected.some(c => !c.hasCredential);
+
+        if (needsAppointment || needsCredentials) {
+            const issues = [];
+            if (needsAppointment) issues.push('complete carrier appointment');
+            if (needsCredentials) issues.push('set login credentials');
+            this._showValidationToast(
+                'Action Required',
+                `Please ${issues.join(' and ')} for all selected carriers before proceeding.`
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    _showValidationToast(title, message) {
+        this.dispatchEvent(new ShowToastEvent({
+            title,
+            message,
+            variant: 'warning',
+            mode: 'dismissable'
+        }));
+    }
+
+    handleCredentialAction(event) {
+        const carrierId = event.currentTarget.dataset.id;
+        const action = event.currentTarget.dataset.action;
+        const carrier = this.quotingCarriers.find(c => c.id === carrierId);
+        if (!carrier) {
+            return;
+        }
+        this.activeLoginCarrier = {
+            carrierCode: carrier.carrierCode,
+            carrierName: carrier.name
+        };
+        this.activeLoginState = this._activePolicyState || '';
+        this.activeLoginPolicyType = this._activePolicyType || '';
+        this.activeLoginMode = action === 'manage' ? 'edit' : 'add';
+        this.openSetLogin = true;
+    }
+
+    handleLoginSaved() {
+        this.openSetLogin = false;
+        this.activeLoginCarrier = null;
+        // Refresh credential status from server so the row flips Set Login → Manage.
+        this.loadCarrierDataWithSelection();
+    }
+
+    handleLoginClose() {
+        this.openSetLogin = false;
+        this.activeLoginCarrier = null;
+    }
+
+    // ── Handlers: Table 2 ──
+
+    handleToggleExplore() {
+        this.isExploreExpanded = !this.isExploreExpanded;
+    }
+
+    handleRequestAppointment(event) {
+        const accountId = event.detail?.accountId;
+        if (!accountId) {
+            return;
+        }
+        this.activeCarrierAccountId = accountId;
+        this.activePolicyType = this._activePolicyType;
+        this.activeRiskState = this._activePolicyState;
+        this.openSetRequest = true;
+    }
+
+    handleAppointmentClose() {
+        this.openSetRequest = false;
+        this.activeCarrierAccountId = null;
+    }
+
+    handleAppointmentSaved() {
+        this.openSetRequest = false;
+        this.activeCarrierAccountId = null;
+        // Refresh appointment status pills from server
+        this.loadCarrierDataWithSelection();
+    }
+
+    handleSetLoading(event) {
+        // carrierAppointmentRequest fires this while it's mid-callout — surface optional spinner.
+        if (typeof event?.detail?.isLoading === 'boolean') {
+            this.isLoading = event.detail.isLoading;
+        }
+    }
+
+    handleBackToCarriers() {
+        this.currentView = 'carriers';
+        this.activeHeaderIndex = -1;
+        this.updateSelectedPolicyNavItems();
+        // Keep session data (quoteRequestId, questionHeaders, hasExistingSession)
+        // Reload carriers and pre-select the ones from the existing QR
+        this.loadCarrierDataWithSelection();
+    }
+
+    // ── Prism: Submit triggers Quotes tab ──
+
+    handleQuestionSubmit() {
+        // After the last question header is answered, advance directly to the next
+        // policy's carriers (if any) or to the Quotes view. The Summary step was
+        // removed pending future enhancement.
+        return this._advanceAfterQuestions();
+    }
+
+    async _advanceAfterQuestions() {
+        const nextId = this.nextPolicyId;
+        if (nextId) {
+            // Navigate to next policy's carrier selection
+            this.selectedPolicyId = nextId;
+            this.currentView = 'carriers';
+            this.activeHeaderIndex = -1;
+            this.questionHeaders = [];
+            this.quoteRequestId = null;
+            this.hasExistingSession = false;
+            this.resumeHeaderIndex = 0;
+            this.policies = this.policies.map(p => ({
+                ...p,
+                isSelected: p.id === nextId,
+                isExpanded: p.id === nextId
+            }));
+            this.updateSelectedPolicyNavItems();
+            await this.checkExistingSession();
+            if (this.currentView === 'carriers') {
+                this.loadCarrierData();
+            }
+        } else {
+            // All policies done — go to Quotes and trigger parallel Prism submissions.
+            // On resume we land on the last policy with QR data, so earlier policies
+            // may never have had checkExistingSession run for them. Backfill any
+            // missing quoteRequestIds so ri_ratingMasterQuotesView can submit all.
+            await this._ensureAllQuoteRequestIds();
+            // Flood cards are resolved after Home's submit completes, so we only prep the
+            // paired list here — the Quotes view will refresh once submissions return.
+            await this._loadFloodCards();
+            this._quotesSubmitOnLoad = true;
+            this.currentView = 'quotes';
+            this.pollingError = null;
+            this.policies = this.policies.map(p => ({
+                ...p,
+                isExpanded: false
+            }));
+        }
+    }
+
+    async _ensureAllQuoteRequestIds() {
+        const missing = this.policies.filter(p => !this._policyQuoteRequestIds[p.id]);
+        if (missing.length === 0) return;
+        const results = await Promise.all(
+            missing.map(p =>
+                getQuotingSession({ policyId: p.id })
+                    .then(session => ({ id: p.id, session }))
+                    .catch(err => {
+                        console.error('[RatingMaster] Session preload failed for', p.id, err);
+                        return { id: p.id, session: null };
+                    })
+            )
+        );
+        for (const { id, session } of results) {
+            if (session?.hasExistingSession && session.quoteRequestId) {
+                this._policyQuoteRequestIds[id] = session.quoteRequestId;
+            }
+        }
+    }
+
+    async handleSaveAndExit() {
+        // Branch: if the user checked any fresh-Quoted Prism rows, persist them as
+        // Proposed_Carrier__c records before navigating. Failed and Manual rows are
+        // filtered out by the QuotesView API, so saveQuotes only sees codes that
+        // RI_RMQuoteResultHelper.createProposedCarriers can map. Navigation runs
+        // regardless of save outcome — Save and Exit always exits.
+        const quotesView = this.template.querySelector('c-ri_rating-master-quotes-view');
+        const selections = quotesView ? quotesView.getFreshQuoteSelections() : [];
+
+        this._saveAndExitHasSelections = selections.length > 0;
+        this.isSavingAndExiting = true;
+        try {
+            if (selections.length > 0) {
+                try {
+                    await Promise.all(
+                        selections.map(({ quoteRequestId, carrierCodes }) =>
+                            saveQuotes({ quoteRequestId, selectedCarrierCodes: carrierCodes })
+                        )
+                    );
+                } catch (e) {
+                    console.error('[RatingMaster] saveQuotes failed during Save and Exit', e);
+                }
+            }
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+        } finally {
+            this.isSavingAndExiting = false;
+        }
+    }
+
+    // ── Policy Helpers ──
+
+    get _anchorPolicyId() {
+        return this.policies[0]?.id || null;
+    }
+
+    get anchorAccountId() {
+        return this.policies[0]?.accountId || '';
+    }
+
+
+    async loadCarrierDataWithSelection() {
+        if (!this.selectedPolicyId) {
+            return;
+        }
+        this.isLoading = true;
+        this.error = null;
+        try {
+            const result = await getCarrierData({ policyId: this.selectedPolicyId });
+
+            // Get carrier codes from existing session to mark them as selected
+            const savedCodes = new Set();
+            if (this.hasExistingSession && this.quoteRequestId) {
+                const session = await getQuotingSession({ policyId: this.selectedPolicyId });
+                if (session.carrierCodes) {
+                    session.carrierCodes.split(',').forEach(c => savedCodes.add(c.trim()));
+                }
+            }
+
+            console.log('[RatingMaster] Saved carrier codes from QR:', [...savedCodes]);
+
+            // Flood selection comes from getQuotingSession's floodCarrierCodes (stashed
+            // on the Home QR's JSON_Payload__c).
+            const savedFloodCodes = new Set();
+            if (this.hasExistingSession && this.quoteRequestId) {
+                const session = await getQuotingSession({ policyId: this.selectedPolicyId });
+                if (session.floodCarrierCodes) {
+                    session.floodCarrierCodes.forEach(c => savedFloodCodes.add(c));
+                }
+            }
+
+            this.quotingCarriers = (result.raterCarriers || []).map(c => ({
+                ...c,
+                selected: savedCodes.size > 0 ? savedCodes.has(c.carrierCode) : true,
+                commission: c.commission || c.commissionStatement || ''
+            }));
+            this.exploreCarriers = (result.exploreCarriers || []).map(c => ({
+                ...c,
+                commission: c.commission || c.commissionStatement || ''
+            }));
+            this.floodCarriers = (result.floodCarriers || []).map(c => ({
+                ...c,
+                selected: savedFloodCodes.size > 0 ? savedFloodCodes.has(c.carrierCode) : true,
+                commission: c.commission || c.commissionStatement || ''
+            }));
+            this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
+            this.allFloodCarriersSelected = this.floodCarriers.length > 0
+                && this.floodCarriers.every(c => c.selected);
+            this.isExploreExpanded = false;
+
+            console.log('[RatingMaster] Carriers loaded with selection — selected:', this.quotingCarriers.filter(c => c.selected).length, '/', this.quotingCarriers.length);
+        } catch (e) {
+            console.error('[RatingMaster] Failed to load carriers with selection:', e);
+            this.error = e.body?.message || e.message;
+        } finally {
+            this.isLoading = false;
+        }
+    }
+}
