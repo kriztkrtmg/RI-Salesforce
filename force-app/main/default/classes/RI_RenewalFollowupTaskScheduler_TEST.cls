@@ -32,6 +32,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
             writtenPLPolicy.VRNA__Account_Manager__c = adminUser.Id;
             writtenPLPolicy.VRNA__Package_Type__c = 'Monoline';
             writtenPLPolicy.VRNA__Department__c = 'Personal';
+            writtenPLPolicy.VRNA__Branch__c = 'Platform';
             insert writtenPLPolicy;
 
             VRNA__Policy__c writtenCLPolicy = RI_TestUtility.createPolicyWithRecordType(
@@ -45,6 +46,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
             writtenCLPolicy.VRNA__Account_Manager__c = adminUser.Id;
             writtenCLPolicy.VRNA__Package_Type__c = 'Monoline';
             writtenCLPolicy.VRNA__Department__c = 'Commercial';
+            writtenCLPolicy.VRNA__Branch__c = 'Platform';
             insert writtenCLPolicy;
 
             VRNA__Policy__c writtenBenefitsPolicy = RI_TestUtility.createPolicyWithRecordType(
@@ -57,6 +59,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
             writtenBenefitsPolicy.VRNA__Account_Manager__c = adminUser.Id;
             writtenBenefitsPolicy.VRNA__Package_Type__c = 'Monoline';
             writtenBenefitsPolicy.VRNA__Department__c = 'Benefits';
+            writtenBenefitsPolicy.VRNA__Branch__c = 'Platform';
             insert writtenBenefitsPolicy;
 
             // Create open tasks for one of the policies
@@ -219,6 +222,44 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
             tasks.size(),
             'There should be 2 renewal tasks created (excluding the non-Commercial policy with Cancellation task).'
         );
+    }
+
+    @isTest
+    static void testSkipTaskCreationForHIGAdvisorsBranch() {
+        VRNA__Policy__c higPolicy = [
+            SELECT Id, VRNA__Branch__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Account__r.Name = 'Renegade Test Account PL'
+            LIMIT 1
+        ];
+        higPolicy.VRNA__Branch__c = 'HIG Advisors LLC';
+        update higPolicy;
+
+        DateTime futureDate = DateTime.now().addDays(1);
+        Integer year = futureDate.year();
+        Integer month = futureDate.month();
+        Integer day = futureDate.day();
+        Test.startTest();
+        System.schedule(
+            'Test RI_RenewalFollowupTaskScheduler Job',
+            '0 0 0 ' + day + ' ' + month + ' ? ' + year,
+            new RI_RenewalFollowupTaskScheduler()
+        );
+        Test.stopTest();
+
+        List<Task> tasks = [
+            SELECT Id, WhatId
+            FROM Task
+            WHERE Subject LIKE 'Renewal Follow-up%' AND WhatId = :higPolicy.Id
+        ];
+        System.assertEquals(0, tasks.size(), 'No renewal task should be created for HIG Advisors LLC branch policies.');
+
+        List<Task> otherTasks = [
+            SELECT Id
+            FROM Task
+            WHERE Subject LIKE 'Renewal Follow-up%' AND WhatId != :higPolicy.Id
+        ];
+        System.assertEquals(2, otherTasks.size(), 'Other branches should still receive renewal tasks.');
     }
 
     @isTest

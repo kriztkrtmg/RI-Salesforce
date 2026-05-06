@@ -5,6 +5,10 @@
         <name>RNG_Finance</name>
     </customPermissions>
     <description>Grants the Finance Team access to key financial data, including read and edit permissions across relevant objects, enabling effective financial management.</description>
+    <classAccesses>
+        <apexClass>RI_CommissionSyncController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Account_Type__c</field>
@@ -15,6 +19,10 @@
         <field>Account.Ascend_id__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>AWS_Lambda-AWS_Lambda_Principal</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Finance User</label>
 </PermissionSet>

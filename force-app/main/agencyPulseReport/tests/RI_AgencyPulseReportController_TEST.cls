@@ -710,14 +710,13 @@ private class RI_AgencyPulseReportController_TEST {
         }
     }
 
-    // ─── getBranchForUser — Platform type agency
+    // ─── getBranchForUser — Platform type agency, Employee Branch = "Platform"
 
     @IsTest
     static void testGetBranchForUserPlatformType() {
         User adminUser = RI_TestUtility.createAdminUser();
 
         System.runAs(adminUser) {
-            // Create Agency with Platform type
             Agency__c platformAgency = new Agency__c(
                 Name = 'Martin Rubin - RPF',
                 Agency_Type__c = 'Platform',
@@ -725,11 +724,11 @@ private class RI_AgencyPulseReportController_TEST {
             );
             insert platformAgency;
 
-            // Create Employee Account so Active_Status__c formula evaluates to 'Active'
             Account empAcct = RI_TestUtility.createEmployeeAccount('Platform Emp', adminUser.Id);
+            empAcct.Agency__c = 'Renegade Insurance LLC';
+            empAcct.Branch__c = 'Platform';
             insert empAcct;
 
-            // Create Agency Member linking admin user to this agency
             Agency_Member__c member = new Agency_Member__c(
                 Agency__c = platformAgency.Id,
                 User__c = adminUser.Id,
@@ -740,29 +739,31 @@ private class RI_AgencyPulseReportController_TEST {
 
             Test.startTest();
             List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Boolean platformOnly = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
             Test.stopTest();
 
-            System.assert(branches.contains('Platform'), 'Platform type agency should map to Platform branch');
-            System.assert(!branches.contains('Martin Rubin - RPF'), 'Should NOT return agency name as branch');
+            System.assert(branches.contains('Platform'), 'Branch should reflect Employee Account Branch__c = Platform');
+            System.assertEquals(true, platformOnly, 'isUserPlatformOnly should be true when Branch__c = Platform');
         }
     }
 
-    // ─── getBranchForUser — Retail type agency (direct match) ───────────────
+    // ─── getBranchForUser — Retail type agency (Employee Branch = agency name) ──
 
     @IsTest
     static void testGetBranchForUserRetailType() {
         User adminUser = RI_TestUtility.createAdminUser();
 
         System.runAs(adminUser) {
-            // Create Agency with Retail type — name matches a branch
             Agency__c retailAgency = new Agency__c(
-                Name = 'Branch A',
+                Name = 'Mindful Insurance Group',
                 Agency_Type__c = 'Retail',
                 Agency_Status__c = 'Active'
             );
             insert retailAgency;
 
             Account empAcct = RI_TestUtility.createEmployeeAccount('Retail Emp', adminUser.Id);
+            empAcct.Agency__c = 'Renegade Insurance LLC';
+            empAcct.Branch__c = 'Mindful Insurance Group';
             insert empAcct;
 
             Agency_Member__c member = new Agency_Member__c(
@@ -775,9 +776,14 @@ private class RI_AgencyPulseReportController_TEST {
 
             Test.startTest();
             List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Boolean platformOnly = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
             Test.stopTest();
 
-            System.assert(branches.contains('Branch A'), 'Retail type should return agency name as branch');
+            System.assert(
+                branches.contains('Mindful Insurance Group'),
+                'Branch should reflect Employee Account Branch__c'
+            );
+            System.assertEquals(false, platformOnly, 'isUserPlatformOnly should be false for non-Platform branch');
         }
     }
 
@@ -789,13 +795,15 @@ private class RI_AgencyPulseReportController_TEST {
 
         System.runAs(adminUser) {
             Agency__c franchiseAgency = new Agency__c(
-                Name = 'Windi Attales',
+                Name = 'Roberts Insurance',
                 Agency_Type__c = 'Franchise',
                 Agency_Status__c = 'Active'
             );
             insert franchiseAgency;
 
             Account empAcct = RI_TestUtility.createEmployeeAccount('Franchise Emp', adminUser.Id);
+            empAcct.Agency__c = 'Renegade Insurance LLC';
+            empAcct.Branch__c = 'Roberts Insurance';
             insert empAcct;
 
             Agency_Member__c member = new Agency_Member__c(
@@ -808,13 +816,15 @@ private class RI_AgencyPulseReportController_TEST {
 
             Test.startTest();
             List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Boolean platformOnly = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
             Test.stopTest();
 
-            System.assert(branches.contains('Windi Attales'), 'Franchise type should return agency name as branch');
+            System.assert(branches.contains('Roberts Insurance'), 'Branch should reflect Employee Account Branch__c');
+            System.assertEquals(false, platformOnly, 'isUserPlatformOnly should be false for non-Platform branch');
         }
     }
 
-    // ─── getBranchForUser — Multiple agencies (Platform + Retail) ───────────
+    // ─── getBranchForUser — Multiple agencies (mixed branches) ──────────────
 
     @IsTest
     static void testGetBranchForUserMultipleAgencies() {
@@ -827,24 +837,90 @@ private class RI_AgencyPulseReportController_TEST {
                 Agency_Status__c = 'Active'
             );
             Agency__c retailAgency = new Agency__c(
-                Name = 'Branch B',
+                Name = 'Contractors Insurance Group',
                 Agency_Type__c = 'Retail',
                 Agency_Status__c = 'Active'
             );
             insert new List<Agency__c>{ platformAgency, retailAgency };
 
-            Account empAcct = RI_TestUtility.createEmployeeAccount('Multi Emp', adminUser.Id);
-            insert empAcct;
+            Account platformEmp = RI_TestUtility.createEmployeeAccount('Platform Emp Multi', adminUser.Id);
+            platformEmp.Agency__c = 'Renegade Insurance LLC';
+            platformEmp.Branch__c = 'Platform';
+            Account retailEmp = RI_TestUtility.createEmployeeAccount('Retail Emp Multi', adminUser.Id);
+            retailEmp.Agency__c = 'Renegade Insurance LLC';
+            retailEmp.Branch__c = 'Contractors Insurance Group';
+            insert new List<Account>{ platformEmp, retailEmp };
 
             insert new List<Agency_Member__c>{
                 new Agency_Member__c(
                     Agency__c = platformAgency.Id,
                     User__c = adminUser.Id,
                     Agency_Member_Role__c = 'Producer',
-                    Employee_Record_Account__c = empAcct.Id
+                    Employee_Record_Account__c = platformEmp.Id
                 ),
                 new Agency_Member__c(
                     Agency__c = retailAgency.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Producer',
+                    Employee_Record_Account__c = retailEmp.Id
+                )
+            };
+
+            Test.startTest();
+            List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Boolean platformOnly = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
+            Test.stopTest();
+
+            System.assert(branches.contains('Platform'), 'Should include Platform from Platform-branch employee');
+            System.assert(
+                branches.contains('Contractors Insurance Group'),
+                'Should include Contractors Insurance Group from Retail-branch employee'
+            );
+            System.assertEquals(
+                false,
+                platformOnly,
+                'isUserPlatformOnly should be false when at least one branch is non-Platform'
+            );
+        }
+    }
+
+    // ─── getBranchForUser — Multiple Retail/Franchise agencies (Dawn/Angela case) ─
+    // Tests the hybrid resolution: 2 different Retail agencies sharing one Employee Account
+    // should produce 2 distinct dropdown options (one per agency name), even though their
+    // Employee Branch is identical.
+
+    @IsTest
+    static void testGetBranchForUserMultipleRetailAgencies() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            Agency__c retail1 = new Agency__c(
+                Name = 'Mindful Insurance Group',
+                Agency_Type__c = 'Retail',
+                Agency_Status__c = 'Active'
+            );
+            Agency__c retail2 = new Agency__c(
+                Name = 'Roberts Insurance',
+                Agency_Type__c = 'Retail',
+                Agency_Status__c = 'Active'
+            );
+            insert new List<Agency__c>{ retail1, retail2 };
+
+            // Single shared Employee Account, both memberships reference it
+            Account empAcct = RI_TestUtility.createEmployeeAccount('Multi Retail Emp', adminUser.Id);
+            empAcct.Agency__c = 'Renegade Insurance LLC';
+            empAcct.Branch__c = 'Mindful Insurance Group';
+            insert empAcct;
+
+            insert new List<Agency_Member__c>{
+                new Agency_Member__c(
+                    Agency__c = retail1.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Producer',
+                    Employee_Record_Account__c = empAcct.Id
+                ),
+                new Agency_Member__c(
+                    Agency__c = retail2.Id,
                     User__c = adminUser.Id,
                     Agency_Member_Role__c = 'Producer',
                     Employee_Record_Account__c = empAcct.Id
@@ -853,11 +929,135 @@ private class RI_AgencyPulseReportController_TEST {
 
             Test.startTest();
             List<String> branches = RI_AgencyPulseReportController.getBranchForUser(adminUser.Id);
+            Boolean platformOnly = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
             Test.stopTest();
 
-            System.assert(branches.contains('Platform'), 'Should include Platform from Platform-type agency');
-            System.assert(branches.contains('Branch B'), 'Should include Branch B from Retail-type agency');
-            System.assert(!branches.contains('Some Producer - RPF'), 'Should NOT include Platform agency name');
+            System.assertEquals(
+                2,
+                branches.size(),
+                'Two Retail agency memberships should produce 2 distinct branches (preserves multi-agency dropdown)'
+            );
+            System.assert(branches.contains('Mindful Insurance Group'), 'Should include first Retail agency name');
+            System.assert(branches.contains('Roberts Insurance'), 'Should include second Retail agency name');
+            System.assertEquals(false, platformOnly, 'Retail user should never be flagged as Platform-only');
+        }
+    }
+
+    // ─── isUserPlatformOnly — all memberships have Branch=Platform ──────────
+
+    @IsTest
+    static void testIsUserPlatformOnlyAllPlatform() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            Agency__c agency1 = new Agency__c(
+                Name = 'Agency 1',
+                Agency_Type__c = 'Platform',
+                Agency_Status__c = 'Active'
+            );
+            Agency__c agency2 = new Agency__c(Name = 'Agency 2', Agency_Type__c = 'Hive', Agency_Status__c = 'Active');
+            insert new List<Agency__c>{ agency1, agency2 };
+
+            Account emp1 = RI_TestUtility.createEmployeeAccount('Emp 1', adminUser.Id);
+            emp1.Agency__c = 'Renegade Insurance LLC';
+            emp1.Branch__c = 'Platform';
+            Account emp2 = RI_TestUtility.createEmployeeAccount('Emp 2', adminUser.Id);
+            emp2.Agency__c = 'Renegade Insurance LLC';
+            emp2.Branch__c = 'Platform';
+            insert new List<Account>{ emp1, emp2 };
+
+            insert new List<Agency_Member__c>{
+                new Agency_Member__c(
+                    Agency__c = agency1.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Producer',
+                    Employee_Record_Account__c = emp1.Id
+                ),
+                new Agency_Member__c(
+                    Agency__c = agency2.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Hive Manager',
+                    Employee_Record_Account__c = emp2.Id
+                )
+            };
+
+            Test.startTest();
+            Boolean result = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
+            Test.stopTest();
+
+            System.assertEquals(
+                true,
+                result,
+                'When every membership has Branch=Platform, isUserPlatformOnly should be true'
+            );
+        }
+    }
+
+    // ─── isUserPlatformOnly — no memberships ────────────────────────────────
+
+    @IsTest
+    static void testIsUserPlatformOnlyNoMembership() {
+        User currentUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(currentUser) {
+            Test.startTest();
+            Boolean result = RI_AgencyPulseReportController.isUserPlatformOnly(UserInfo.getUserId());
+            Test.stopTest();
+
+            System.assertEquals(false, result, 'User with no Agency_Member records should return false');
+        }
+    }
+
+    // ─── isUserPlatformOnly — at least one real branch ──────────────────────
+
+    @IsTest
+    static void testIsUserPlatformOnlyMixedBranches() {
+        User adminUser = RI_TestUtility.createAdminUser();
+
+        System.runAs(adminUser) {
+            Agency__c platformAgency = new Agency__c(
+                Name = 'Platform Agency',
+                Agency_Type__c = 'Platform',
+                Agency_Status__c = 'Active'
+            );
+            Agency__c hiveAgency = new Agency__c(
+                Name = 'Hive Agency LLC',
+                Agency_Type__c = 'Hive',
+                Agency_Status__c = 'Active'
+            );
+            insert new List<Agency__c>{ platformAgency, hiveAgency };
+
+            Account platformEmp = RI_TestUtility.createEmployeeAccount('Platform Emp', adminUser.Id);
+            platformEmp.Agency__c = 'Renegade Insurance LLC';
+            platformEmp.Branch__c = 'Platform';
+            Account hiveEmp = RI_TestUtility.createEmployeeAccount('Hive Emp', adminUser.Id);
+            hiveEmp.Agency__c = 'Renegade Insurance LLC';
+            hiveEmp.Branch__c = 'Mindful Insurance Group';
+            insert new List<Account>{ platformEmp, hiveEmp };
+
+            insert new List<Agency_Member__c>{
+                new Agency_Member__c(
+                    Agency__c = platformAgency.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Producer',
+                    Employee_Record_Account__c = platformEmp.Id
+                ),
+                new Agency_Member__c(
+                    Agency__c = hiveAgency.Id,
+                    User__c = adminUser.Id,
+                    Agency_Member_Role__c = 'Hive Manager',
+                    Employee_Record_Account__c = hiveEmp.Id
+                )
+            };
+
+            Test.startTest();
+            Boolean result = RI_AgencyPulseReportController.isUserPlatformOnly(adminUser.Id);
+            Test.stopTest();
+
+            System.assertEquals(
+                false,
+                result,
+                'When at least one membership has a non-Platform branch, isUserPlatformOnly should be false'
+            );
         }
     }
 

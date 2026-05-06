@@ -4,64 +4,54 @@
  */
 @SuppressWarnings('PMD.ApexSuggestUsingNamedCred')
 public with sharing class RI_RenewalSummaryCalloutService {
-	/**
-	 * Sends summary request for each policy and parses the response to extract useful information.
-	 *
-	 * @param summaryRequestBodies Map of policy Ids to their structured data (as JSON).
-	 */
-	public static final String RENEWAL_URI = 'api/v1/docuparser/policydifferences';
-	public static final String COMPARE_URI = 'api/v1/docuparser/compare';
+    /**
+     * Sends summary request for each policy and parses the response to extract useful information.
+     *
+     * @param summaryRequestBodies Map of policy Ids to their structured data (as JSON).
+     */
+    public static final String RENEWAL_URI = 'api/v1/docuparser/policydifferences';
+    public static final String COMPARE_URI = 'api/v1/docuparser/compare';
 
-	public static RI_KaleidoscopeSummaryResponse.Data callOut(
-		String requestBody,
-		RI_Kaleidoscope_Creds__c settings,
-		String summaryType
-	) {
-		Logger.info('Renewal Summary Request Bodies: ' + requestBody);
-		String token;
-		try {
-			token = RI_KaleidoscopeHTTPService.getToken(settings);
-			if (token == null) {
-				return null;
-			}
-		} catch (Exception e) {
-			Logger.error('Failed to retrieve Kaleidoscope token: ' + e.getMessage());
-			return null;
-		}
+    public static RI_KaleidoscopeSummaryResponse.Data callOut(
+        String requestBody,
+        RI_Kaleidoscope_Creds__c settings,
+        String summaryType
+    ) {
+        Logger.info('Renewal Summary Request Bodies: ' + requestBody);
 
-		Http http = new Http();
+        String endpoint = settings.url__c + (summaryType == 'RENEWAL' ? RENEWAL_URI : COMPARE_URI);
 
-		HttpRequest req = new HttpRequest();
-		req.setEndpoint(settings.url__c + (summaryType == 'RENEWAL' ? RENEWAL_URI : COMPARE_URI));
-		req.setMethod('POST');
-		req.setHeader('Content-Type', 'application/json');
-		req.setHeader('Authorization', 'Bearer ' + token);
-		req.setTimeout(120000);
-		req.setBody(requestBody);
+        try {
+            HTTPResponse res = RI_KaleidoscopeHTTPService.sendWithTokenRefresh(settings, endpoint, requestBody, 120000);
+            Logger.info('API Response for policy: ' + res.getBody());
 
-		try {
-			HTTPResponse res = http.send(req);
-			Logger.info('API Response for policy: ' + res.getBody());
+            if (res.getStatusCode() != 200) {
+                Logger.error(
+                    'Kaleidoscope renewal call failed. Status: ' +
+                        res.getStatusCode() +
+                        ' - ' +
+                        res.getStatus() +
+                        '. Body: ' +
+                        res.getBody()
+                );
+                return null;
+            }
 
-			RI_KaleidoscopeSummaryResponse parsedResponse = (RI_KaleidoscopeSummaryResponse) JSON.deserialize(
-				res.getBody(),
-				RI_KaleidoscopeSummaryResponse.class
-			);
+            RI_KaleidoscopeSummaryResponse parsedResponse = (RI_KaleidoscopeSummaryResponse) JSON.deserialize(
+                res.getBody(),
+                RI_KaleidoscopeSummaryResponse.class
+            );
 
-			if (parsedResponse != null && parsedResponse.data != null) {
-				String comparisonId = parsedResponse.data.comparison_id;
-				String comparisonResult = parsedResponse.data.comparison_result;
-				// Store or log the summary information
-				Logger.info('Comparison ID: ' + comparisonId);
-				Logger.info('Comparison Result: ' + comparisonResult);
-				return parsedResponse.data;
-			} else {
-				Logger.warn('Parsed response missing result');
-			}
-		} catch (Exception ex) {
-			Logger.error('Error calling API: ' + ex.getMessage());
-		}
+            if (parsedResponse != null && parsedResponse.data != null) {
+                Logger.info('Comparison ID: ' + parsedResponse.data.comparison_id);
+                Logger.info('Comparison Result: ' + parsedResponse.data.comparison_result);
+                return parsedResponse.data;
+            }
+            Logger.warn('Parsed response missing result');
+        } catch (Exception ex) {
+            Logger.error('Error calling API: ' + ex.getMessage());
+        }
 
-		return null;
-	}
+        return null;
+    }
 }
