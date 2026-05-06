@@ -752,6 +752,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
     }
 
+    async handleSaveAndExit() {
+        this.isLoading = true;
+        this.error = null;
+        try {
+            const answeredQuestions = this._collectAllCurrentAnswers();
+            await saveAnswers({
+                quoteRequestId: this.quoteRequestId,
+                answeredQuestionsJson: JSON.stringify(answeredQuestions),
+                currentHeaderApiName: this.currentHeader.apiName,
+            });
+        } catch (e) {
+            console.error('[RatingMaster] Save and Exit save failed', e);
+        } finally {
+            this.isLoading = false;
+            this.dispatchEvent(new CustomEvent('saveandexit'));
+        }
+    }
+
     async handleSubmit() {
         if (!this.validateRequired()) return;
         this.isLoading = true;
