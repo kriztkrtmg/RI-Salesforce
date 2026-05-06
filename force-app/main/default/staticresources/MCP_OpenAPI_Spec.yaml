@@ -4304,6 +4304,46 @@ components:
               type: string
             customerStatus:
               type: string
+            accountManager:
+              $ref: '#/components/schemas/RepInfo'
+              description: Account-level Account Manager (resolved from Account.VRNA__Account_Manager__c). Omitted when none assigned.
+            contacts:
+              type: array
+              description: All Contacts under this Account, ordered most-recently-modified first.
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  email:
+                    type: string
+                  phone:
+                    type: string
+                  mobilePhone:
+                    type: string
+                  homePhone:
+                    type: string
+                  title:
+                    type: string
+                  mailingAddress:
+                    type: object
+                    properties:
+                      street:
+                        type: string
+                      city:
+                        type: string
+                      state:
+                        type: string
+                      postalCode:
+                        type: string
+                      country:
+                        type: string
         policies:
           type: array
           items:

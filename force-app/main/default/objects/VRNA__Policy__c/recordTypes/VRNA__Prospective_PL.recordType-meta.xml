@@ -1660,7 +1660,27 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>A%26A Insurance Group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aardvark Risk Management LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Acceptance Realty %26 Insurance Corp</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Active Auto Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>AGILE LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>A%26J Insurance agency LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1672,6 +1692,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Alpha Advantage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <default>false</default>
+            <fullName>Anthony Fauci LLC</fullName>
+        </values>
+        <values>
             <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
             <default>false</default>
         </values>
@@ -1680,7 +1708,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Arc Unlimited LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Barbara Mack Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Barrow Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>BEAM Small Business Consulting%2C LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1697,6 +1737,14 @@
         </values>
         <values>
             <fullName>Bound Insurance Agency, INC.</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bright Insurance %26 Financial Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Butler-Mckenzie Insurance Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1720,11 +1768,35 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Deanne Rhode LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>DESI INSURANCE SERVICES LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Donna Susan Gage</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Durbin Creek Insurance</fullName>
             <default>false</default>
         </values>
         <values>
+            <default>false</default>
+            <fullName>Eddy Edward Santos LLC</fullName>
+        </values>
+        <values>
+            <fullName>Emilan Premium LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>First Avenue Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Florida Quality Insurance LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1736,6 +1808,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>FZCT LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Galaxy Quote LLC</fullName>
             <default>false</default>
         </values>
@@ -1744,15 +1820,11 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Genesis Insurance Services%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Golden Insurance</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HIG Advisors LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HIG Insurance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1764,7 +1836,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>HIG Advisors LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <default>false</default>
+            <fullName>Hilliard Arline LLC</fullName>
+        </values>
+        <values>
             <fullName>Hithkari, Inc</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Huong Lan Nguyen Insurance Agency LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1776,7 +1864,27 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insure Me Solutions LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Janine Barsanti Agency Ltd</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Janus Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Jharper Brokers Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>JMH Enterprise LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>John Helm LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1788,7 +1896,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Janus Insurance Group</fullName>
+            <fullName>Kenya Batey Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Kisilevich Insurance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>LAG GROUP CORP</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1808,7 +1924,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Lionheart financial group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>LOWER INSURANCE%2C INC%2E</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Loyalty Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Martin Rubin LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1836,6 +1964,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Natty K Solutions LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Pari Business Group</fullName>
             <default>false</default>
         </values>
@@ -1848,6 +1980,18 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Practical Risk Management Inc</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Redwood Insurance Agency%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Risk Exchange Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>RLP Insurance Inc</fullName>
             <default>false</default>
         </values>
@@ -1857,6 +2001,14 @@
         </values>
         <values>
             <fullName>Roberts Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Safe Haven Associates%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sandro Chavannes LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1880,7 +2032,35 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Sylvia Acosta LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Thacker Insurance Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>The Ace Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>The Allen Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>The Carlin Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>THE GARLAND AGENCY%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>The Karpis Insurance Agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>The Page Team LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1892,11 +2072,31 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Truong Insurance %26 Finance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tu %26 Lynn Nguyen</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>TurnPro Risk Advisors LLC</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>TURWALL LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>United Insurance Group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Van Anglin LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vanguard Insurance And Financial Services%2C LLC</fullName>
             <default>false</default>
         </values>
         <values>
