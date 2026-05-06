@@ -4,10 +4,38 @@
  *   - No_Endorsement_Or_Claim_This_Term — set when policy has no Finished/Pushed endorsement and no claim.
  *   - Endorsements_This_Term — set when an Endorsement PCH exists with effective date in the policy term.
  *     Once set, never removed (factual record of term activity).
+ *   - Open_Service_Requests — set when policy has at least one Task with Status != 'Completed'
+ *     and Service_Request_Type__c in OPEN_SERVICE_REQUEST_TYPES. Cleared when none remain open.
  */
 public with sharing class RI_ServiceRelatedRiskFlaggingHelper {
     private static final String FLAG_NO_ENDORSEMENT_OR_CLAIM = 'No_Endorsement_Or_Claim_This_Term';
     private static final String FLAG_ENDORSEMENTS_THIS_TERM = 'Endorsements_This_Term';
+    private static final String FLAG_OPEN_SERVICE_REQUESTS = 'Open_Service_Requests';
+
+    /**
+     * Service Request types that count as "open service requests" for the policy.
+     * Excludes pure informational queries (Policy Related Query, Policy Payment Inquiry,
+     * New Policy Inquiry, General Inquiry).
+     */
+    private static final Set<String> OPEN_SERVICE_REQUEST_TYPES = new Set<String>{
+        'Cancellation',
+        'Mortgagee Change',
+        'Billing Inquiry',
+        'Change Request',
+        'Certificates',
+        'Carrier Underwriting Memos',
+        'Renewal Query',
+        'Remarket Request',
+        'Claim',
+        'Beat the Premium',
+        'Renewals Related',
+        'Inspection Related',
+        'ID Cards / Proof of Insurance',
+        'Add / Remove Vehicles',
+        'Add / Remove Drivers',
+        'Scheduled a call',
+        'Quote Accepted'
+    };
 
     /**
      * @description Processes service-related risk flags for a list of policies.
@@ -27,13 +55,21 @@ public with sharing class RI_ServiceRelatedRiskFlaggingHelper {
         Set<Id> policiesWithFinishedEndorsement = fetchPoliciesWithFinishedEndorsement(scope);
         Set<Id> policiesWithClaim = fetchPoliciesWithClaim(scope);
         Set<Id> policiesWithEndorsementThisTerm = fetchPoliciesWithEndorsementThisTerm(scope);
+        Set<Id> policiesWithOpenServiceRequest = fetchPoliciesWithOpenServiceRequest(scope);
 
         for (VRNA__Policy__c policy : scope) {
             Boolean hasFinishedEndorsement = policiesWithFinishedEndorsement.contains(policy.Id);
             Boolean hasClaim = policiesWithClaim.contains(policy.Id);
             Boolean hasEndorsementThisTerm = policiesWithEndorsementThisTerm.contains(policy.Id);
+            Boolean hasOpenServiceRequest = policiesWithOpenServiceRequest.contains(policy.Id);
 
-            Set<String> newFlags = evaluateFlags(policy, hasFinishedEndorsement, hasClaim, hasEndorsementThisTerm);
+            Set<String> newFlags = evaluateFlags(
+                policy,
+                hasFinishedEndorsement,
+                hasClaim,
+                hasEndorsementThisTerm,
+                hasOpenServiceRequest
+            );
             String existingFlags = policy.Service_Related_Risks__c;
 
             if (RI_PolicyRiskFlagging.isNotEqual(newFlags, existingFlags)) {
@@ -52,7 +88,8 @@ public with sharing class RI_ServiceRelatedRiskFlaggingHelper {
         VRNA__Policy__c policy,
         Boolean hasFinishedEndorsement,
         Boolean hasClaim,
-        Boolean hasEndorsementThisTerm
+        Boolean hasEndorsementThisTerm,
+        Boolean hasOpenServiceRequest
     ) {
         Set<String> flags = new Set<String>();
         if (policy == null) {
@@ -72,6 +109,13 @@ public with sharing class RI_ServiceRelatedRiskFlaggingHelper {
         // Endorsements_This_Term — set when present, never removed (factual record of term activity)
         if (hasEndorsementThisTerm) {
             flags.add(FLAG_ENDORSEMENTS_THIS_TERM);
+        }
+
+        // Open_Service_Requests — set when at least one open SR Task exists; cleared otherwise
+        if (hasOpenServiceRequest) {
+            flags.add(FLAG_OPEN_SERVICE_REQUESTS);
+        } else {
+            flags.remove(FLAG_OPEN_SERVICE_REQUESTS);
         }
 
         return flags;
@@ -128,6 +172,35 @@ public with sharing class RI_ServiceRelatedRiskFlaggingHelper {
             Date pchDate = pch.VRNA__Endorsement_Effective_Date__c;
             if (pchDate >= policy.VRNA__Effective_Date__c && pchDate <= policy.VRNA__Expiration_Date__c) {
                 result.add(pch.VRNA__Policy__c);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * @description Returns IDs of policies that have at least one open
+     * (Status != 'Completed') Task whose Service_Request_Type__c is one of the
+     * actionable service-request types. WhatId must point to the policy.
+     * Drives the Open_Service_Requests flag.
+     */
+    private static Set<Id> fetchPoliciesWithOpenServiceRequest(List<VRNA__Policy__c> scope) {
+        Set<Id> result = new Set<Id>();
+        Set<Id> policyIds = new Map<Id, VRNA__Policy__c>(scope).keySet();
+        if (policyIds.isEmpty()) {
+            return result;
+        }
+
+        for (Task t : [
+            SELECT WhatId
+            FROM Task
+            WHERE
+                WhatId IN :policyIds
+                AND Status != 'Completed'
+                AND Service_Request_Type__c IN :OPEN_SERVICE_REQUEST_TYPES
+        ]) {
+            if (t.WhatId != null) {
+                result.add(t.WhatId);
             }
         }
 
