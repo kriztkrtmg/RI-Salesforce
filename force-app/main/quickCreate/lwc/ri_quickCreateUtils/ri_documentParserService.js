@@ -8,6 +8,7 @@
  * @module ri_documentParserService
  */
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
+import refreshBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.refreshBearerToken';
 import getBaseUrl from '@salesforce/apex/RI_SmartProposalTokenService.getBaseUrl';
 
 // =========================================================================
@@ -31,29 +32,32 @@ export async function parseDocument(file, onStateChange) {
     notify({ isParsing: true, error: null });
 
     try {
-        const [token, baseUrl] = await Promise.all([
+        const [initialToken, baseUrl] = await Promise.all([
             getBearerToken(),
             getBaseUrl(),
         ]);
+        const tokenRef = { current: initialToken };
 
         const apiUrl = constructApiUrl(baseUrl, 'api/v1/docuparser/analyze');
 
-        const formData = new FormData();
-        formData.append('files', file);
-        formData.append('doc_type', 'POLICY_DOC');
-        formData.append('user', token);
+        const buildAnalyzeRequest = (bearer) => {
+            const formData = new FormData();
+            formData.append('files', file);
+            formData.append('doc_type', 'POLICY_DOC');
+            formData.append('user', bearer);
+            return {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${bearer}` },
+                body: formData,
+            };
+        };
 
-        const analyzeResponse = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}` },
-            body: formData,
-        });
-
-        if (!analyzeResponse.ok) {
-            throw new Error(
-                'Unable to process the document. Please ensure it is a valid policy document.'
-            );
-        }
+        const analyzeResponse = await fetchWithAuthRetry(
+            apiUrl,
+            buildAnalyzeRequest,
+            tokenRef,
+            'Unable to process the document. Please ensure it is a valid policy document.'
+        );
 
         const analyzeResult = await analyzeResponse.json();
         const resultId = analyzeResult?.data?.[0]?.result_id;
@@ -69,20 +73,21 @@ export async function parseDocument(file, onStateChange) {
         await delay(timeoutMs);
 
         const resultUrl = constructApiUrl(baseUrl, 'api/v1/docuparser/result');
-        const resultResponse = await fetch(resultUrl, {
+        const buildResultRequest = (bearer) => ({
             method: 'POST',
             headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${bearer}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ result_ids: [resultId] }),
         });
 
-        if (!resultResponse.ok) {
-            throw new Error(
-                'Document parsing could not be completed. Please try again.'
-            );
-        }
+        const resultResponse = await fetchWithAuthRetry(
+            resultUrl,
+            buildResultRequest,
+            tokenRef,
+            'Document parsing could not be completed. Please try again.'
+        );
 
         const resultJson = await resultResponse.json();
         const payload = resultJson?.data?.results?.[0];
@@ -279,6 +284,34 @@ function parseAddress(addressString) {
 // =========================================================================
 // HELPERS
 // =========================================================================
+
+/**
+ * Issues a fetch and, if Kaleidoscope responds with 401, refreshes the bearer token
+ * once and retries the same request. Any non-OK response after the (optional) retry
+ * is converted into an Error using `errorMessage`.
+ *
+ * @param {string} url - Endpoint to call.
+ * @param {(token: string) => RequestInit} buildRequest - Builds the fetch options for a token.
+ *   Called once initially and again on retry with the refreshed token, since FormData/body
+ *   streams cannot be reused across fetch calls.
+ * @param {{ current: string }} tokenRef - Mutable holder so the refreshed token is shared
+ *   across subsequent calls in the same parse session.
+ * @param {string} errorMessage - User-facing message when the request ultimately fails.
+ * @returns {Promise<Response>}
+ */
+async function fetchWithAuthRetry(url, buildRequest, tokenRef, errorMessage) {
+    let response = await fetch(url, buildRequest(tokenRef.current));
+
+    if (response.status === 401) {
+        tokenRef.current = await refreshBearerToken();
+        response = await fetch(url, buildRequest(tokenRef.current));
+    }
+
+    if (!response.ok) {
+        throw new Error(errorMessage);
+    }
+    return response;
+}
 
 function constructApiUrl(baseUrl, endpoint) {
     const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
