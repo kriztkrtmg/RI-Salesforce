@@ -10,8 +10,6 @@ import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController
 import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 
-const DEV_POLICY_IDS = ['a0WOu000002yTu1MAE', 'a0WOu000002xTXtMAM'];
-
 const LOB_MAP = {
     'Homeowners': 'HOME',
     'Personal Auto': 'AUTO',
@@ -26,7 +24,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this._policyIds;
     }
     set policyIds(value) {
-        this._policyIds = value && value.length > 0 ? value : DEV_POLICY_IDS;
+        this._policyIds = value && value.length > 0 ? value : [];
         if (this._initialized) {
             this.loadPolicies();
         }
@@ -60,7 +58,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     _floodBundles = [];
     _floodQrByHomeId = {};
 
-    _policyIds = DEV_POLICY_IDS;
+    _policyIds = [];
     _initialized = false;
     _policyQuoteRequestIds = {}; // policyId → quoteRequestId for all policies
     @track _navLoading = false;
