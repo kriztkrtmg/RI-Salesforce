@@ -19,9 +19,34 @@
                 <label>AAD Group LLC</label>
             </value>
             <value>
+                <fullName>A&amp;A Insurance Group LLC</fullName>
+                <default>false</default>
+                <label>A&amp;A Insurance Group LLC</label>
+            </value>
+            <value>
+                <fullName>Aardvark Risk Management LLC</fullName>
+                <default>false</default>
+                <label>Aardvark Risk Management LLC</label>
+            </value>
+            <value>
+                <fullName>Acceptance Realty &amp; Insurance Corp</fullName>
+                <default>false</default>
+                <label>Acceptance Realty &amp; Insurance Corp</label>
+            </value>
+            <value>
                 <fullName>Active Auto Insurance</fullName>
                 <default>false</default>
                 <label>Active Auto Insurance</label>
+            </value>
+            <value>
+                <fullName>AGILE LLC</fullName>
+                <default>false</default>
+                <label>AGILE LLC</label>
+            </value>
+            <value>
+                <fullName>A&amp;J Insurance agency LLC</fullName>
+                <default>false</default>
+                <label>A&amp;J Insurance agency LLC</label>
             </value>
             <value>
                 <fullName>All Coverage Insurance Solutions, Inc.</fullName>
@@ -34,6 +59,16 @@
                 <label>All-Star Insurance</label>
             </value>
             <value>
+                <fullName>Alpha Advantage</fullName>
+                <default>false</default>
+                <label>Alpha Advantage</label>
+            </value>
+            <value>
+                <fullName>Anthony Fauci LLC</fullName>
+                <default>false</default>
+                <label>Anthony Fauci LLC</label>
+            </value>
+            <value>
                 <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
                 <default>false</default>
                 <label>Apex P&amp;C Insurance Agency LLC</label>
@@ -44,9 +79,24 @@
                 <label>ApexShield</label>
             </value>
             <value>
+                <fullName>Arc Unlimited LLC</fullName>
+                <default>false</default>
+                <label>Arc Unlimited LLC</label>
+            </value>
+            <value>
                 <fullName>Barbara Mack Insurance Agency</fullName>
                 <default>false</default>
                 <label>Barbara Mack Insurance Agency</label>
+            </value>
+            <value>
+                <fullName>Barrow Insurance</fullName>
+                <default>false</default>
+                <label>Barrow Insurance</label>
+            </value>
+            <value>
+                <fullName>BEAM Small Business Consulting, LLC</fullName>
+                <default>false</default>
+                <label>BEAM Small Business Consulting, LLC</label>
             </value>
             <value>
                 <fullName>Bellwether Risk Management, LLC</fullName>
@@ -67,6 +117,16 @@
                 <fullName>Bound Insurance Agency, INC.</fullName>
                 <default>false</default>
                 <label>Bound Insurance Agency, INC.</label>
+            </value>
+            <value>
+                <fullName>Bright Insurance &amp; Financial Services LLC</fullName>
+                <default>false</default>
+                <label>Bright Insurance &amp; Financial Services LLC</label>
+            </value>
+            <value>
+                <fullName>Butler-Mckenzie Insurance Services LLC</fullName>
+                <default>false</default>
+                <label>Butler-Mckenzie Insurance Services LLC</label>
             </value>
             <value>
                 <fullName>CDM INS. &amp; FIN. SVCS CORPORATION</fullName>
@@ -94,14 +154,44 @@
                 <label>Contractors Insurance Group</label>
             </value>
             <value>
+                <fullName>Deanne Rhode LLC</fullName>
+                <default>false</default>
+                <label>Deanne Rhode LLC</label>
+            </value>
+            <value>
+                <fullName>DESI INSURANCE SERVICES LLC</fullName>
+                <default>false</default>
+                <label>DESI INSURANCE SERVICES LLC</label>
+            </value>
+            <value>
+                <fullName>Donna Susan Gage</fullName>
+                <default>false</default>
+                <label>Donna Susan Gage</label>
+            </value>
+            <value>
                 <fullName>Durbin Creek Insurance</fullName>
                 <default>false</default>
                 <label>Durbin Creek Insurance</label>
             </value>
             <value>
+                <fullName>Eddy Edward Santos LLC</fullName>
+                <default>false</default>
+                <label>Eddy Edward Santos LLC</label>
+            </value>
+            <value>
+                <fullName>Emilan Premium LLC</fullName>
+                <default>false</default>
+                <label>Emilan Premium LLC</label>
+            </value>
+            <value>
                 <fullName>First Avenue Insurance</fullName>
                 <default>false</default>
                 <label>First Avenue Insurance</label>
+            </value>
+            <value>
+                <fullName>Florida Quality Insurance LLC</fullName>
+                <default>false</default>
+                <label>Florida Quality Insurance LLC</label>
             </value>
             <value>
                 <fullName>Florida United Insurance</fullName>
@@ -114,6 +204,11 @@
                 <label>Friendly Global Insurance Corp</label>
             </value>
             <value>
+                <fullName>FZCT LLC</fullName>
+                <default>false</default>
+                <label>FZCT LLC</label>
+            </value>
+            <value>
                 <fullName>Galaxy Quote LLC</fullName>
                 <default>false</default>
                 <label>Galaxy Quote LLC</label>
@@ -124,19 +219,14 @@
                 <label>Gary L Harrington Insurance</label>
             </value>
             <value>
+                <fullName>Genesis Insurance Services, LLC</fullName>
+                <default>false</default>
+                <label>Genesis Insurance Services, LLC</label>
+            </value>
+            <value>
                 <fullName>Golden Insurance</fullName>
                 <default>false</default>
                 <label>Golden Insurance</label>
-            </value>
-            <value>
-                <fullName>HIG Advisors LLC</fullName>
-                <default>false</default>
-                <label>HIG Advisors LLC</label>
-            </value>
-            <value>
-                <fullName>HIG Insurance</fullName>
-                <default>false</default>
-                <label>HIG Insurance</label>
             </value>
             <value>
                 <fullName>Harun Ciplak</fullName>
@@ -149,9 +239,29 @@
                 <label>Hello Insurance LLC</label>
             </value>
             <value>
+                <fullName>HIG Advisors LLC</fullName>
+                <default>false</default>
+                <label>HIG Advisors LLC</label>
+            </value>
+            <value>
+                <fullName>HIG Insurance</fullName>
+                <default>false</default>
+                <label>HIG Insurance</label>
+            </value>
+            <value>
+                <fullName>Hilliard Arline LLC</fullName>
+                <default>false</default>
+                <label>Hilliard Arline LLC</label>
+            </value>
+            <value>
                 <fullName>Hithkari, Inc</fullName>
                 <default>false</default>
                 <label>Hithkari, Inc</label>
+            </value>
+            <value>
+                <fullName>Huong Lan Nguyen Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Huong Lan Nguyen Insurance Agency LLC</label>
             </value>
             <value>
                 <fullName>Insurance Eagle, LLC</fullName>
@@ -164,9 +274,34 @@
                 <label>Insurance Holding Co.</label>
             </value>
             <value>
+                <fullName>Insure Me Solutions LLC</fullName>
+                <default>false</default>
+                <label>Insure Me Solutions LLC</label>
+            </value>
+            <value>
+                <fullName>Janine Barsanti Agency Ltd</fullName>
+                <default>false</default>
+                <label>Janine Barsanti Agency Ltd</label>
+            </value>
+            <value>
+                <fullName>Janus Insurance Group</fullName>
+                <default>false</default>
+                <label>Janus Insurance Group</label>
+            </value>
+            <value>
+                <fullName>Jharper Brokers Agency LLC</fullName>
+                <default>false</default>
+                <label>Jharper Brokers Agency LLC</label>
+            </value>
+            <value>
                 <fullName>JMH Enterprise LLC</fullName>
                 <default>false</default>
                 <label>JMH Enterprise LLC</label>
+            </value>
+            <value>
+                <fullName>John Helm LLC</fullName>
+                <default>false</default>
+                <label>John Helm LLC</label>
             </value>
             <value>
                 <fullName>JSI &amp; Associates, LLC</fullName>
@@ -179,9 +314,19 @@
                 <label>JTB INSURANCE SERVICES LLC</label>
             </value>
             <value>
-                <fullName>Janus Insurance Group</fullName>
+                <fullName>Kenya Batey Insurance</fullName>
                 <default>false</default>
-                <label>Janus Insurance Group</label>
+                <label>Kenya Batey Insurance</label>
+            </value>
+            <value>
+                <fullName>Kisilevich Insurance Services LLC</fullName>
+                <default>false</default>
+                <label>Kisilevich Insurance Services LLC</label>
+            </value>
+            <value>
+                <fullName>LAG GROUP CORP</fullName>
+                <default>false</default>
+                <label>LAG GROUP CORP</label>
             </value>
             <value>
                 <fullName>Lauderdale Lakes</fullName>
@@ -204,9 +349,24 @@
                 <label>Leon Insurance</label>
             </value>
             <value>
+                <fullName>Lionheart financial group LLC</fullName>
+                <default>false</default>
+                <label>Lionheart financial group LLC</label>
+            </value>
+            <value>
+                <fullName>LOWER INSURANCE, INC.</fullName>
+                <default>false</default>
+                <label>LOWER INSURANCE, INC.</label>
+            </value>
+            <value>
                 <fullName>Loyalty Insurance LLC</fullName>
                 <default>false</default>
                 <label>Loyalty Insurance LLC</label>
+            </value>
+            <value>
+                <fullName>Martin Rubin LLC</fullName>
+                <default>false</default>
+                <label>Martin Rubin LLC</label>
             </value>
             <value>
                 <fullName>Maximum Value Insurance</fullName>
@@ -239,6 +399,11 @@
                 <label>Munoz &amp; Munoz LLC</label>
             </value>
             <value>
+                <fullName>Natty K Solutions LLC</fullName>
+                <default>false</default>
+                <label>Natty K Solutions LLC</label>
+            </value>
+            <value>
                 <fullName>Pari Business Group</fullName>
                 <default>false</default>
                 <label>Pari Business Group</label>
@@ -254,6 +419,21 @@
                 <label>Platform</label>
             </value>
             <value>
+                <fullName>Practical Risk Management Inc</fullName>
+                <default>false</default>
+                <label>Practical Risk Management Inc</label>
+            </value>
+            <value>
+                <fullName>Redwood Insurance Agency, LLC</fullName>
+                <default>false</default>
+                <label>Redwood Insurance Agency, LLC</label>
+            </value>
+            <value>
+                <fullName>Risk Exchange Agency LLC</fullName>
+                <default>false</default>
+                <label>Risk Exchange Agency LLC</label>
+            </value>
+            <value>
                 <fullName>RLP Insurance Inc</fullName>
                 <default>false</default>
                 <label>RLP Insurance Inc</label>
@@ -267,6 +447,16 @@
                 <fullName>Roberts Insurance</fullName>
                 <default>false</default>
                 <label>Roberts Insurance</label>
+            </value>
+            <value>
+                <fullName>Safe Haven Associates, LLC</fullName>
+                <default>false</default>
+                <label>Safe Haven Associates, LLC</label>
+            </value>
+            <value>
+                <fullName>Sandro Chavannes LLC</fullName>
+                <default>false</default>
+                <label>Sandro Chavannes LLC</label>
             </value>
             <value>
                 <fullName>Savannah</fullName>
@@ -294,9 +484,44 @@
                 <label>Sundance Marketing Consultants Inc</label>
             </value>
             <value>
+                <fullName>Sylvia Acosta LLC</fullName>
+                <default>false</default>
+                <label>Sylvia Acosta LLC</label>
+            </value>
+            <value>
+                <fullName>Thacker Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Thacker Insurance Agency LLC</label>
+            </value>
+            <value>
                 <fullName>The Ace Group</fullName>
                 <default>false</default>
                 <label>The Ace Group</label>
+            </value>
+            <value>
+                <fullName>The Allen Group</fullName>
+                <default>false</default>
+                <label>The Allen Group</label>
+            </value>
+            <value>
+                <fullName>The Carlin Agency LLC</fullName>
+                <default>false</default>
+                <label>The Carlin Agency LLC</label>
+            </value>
+            <value>
+                <fullName>THE GARLAND AGENCY, LLC</fullName>
+                <default>false</default>
+                <label>THE GARLAND AGENCY, LLC</label>
+            </value>
+            <value>
+                <fullName>The Karpis Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>The Karpis Insurance Agency LLC</label>
+            </value>
+            <value>
+                <fullName>The Page Team LLC</fullName>
+                <default>false</default>
+                <label>The Page Team LLC</label>
             </value>
             <value>
                 <fullName>Torch Insurance Group</fullName>
@@ -309,14 +534,39 @@
                 <label>Trueguard Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>Truong Insurance &amp; Finance Services LLC</fullName>
+                <default>false</default>
+                <label>Truong Insurance &amp; Finance Services LLC</label>
+            </value>
+            <value>
+                <fullName>Tu &amp; Lynn Nguyen</fullName>
+                <default>false</default>
+                <label>Tu &amp; Lynn Nguyen</label>
+            </value>
+            <value>
                 <fullName>TurnPro Risk Advisors LLC</fullName>
                 <default>false</default>
                 <label>TurnPro Risk Advisors LLC</label>
             </value>
             <value>
+                <fullName>TURWALL LLC</fullName>
+                <default>false</default>
+                <label>TURWALL LLC</label>
+            </value>
+            <value>
                 <fullName>United Insurance Group LLC</fullName>
                 <default>false</default>
                 <label>United Insurance Group LLC</label>
+            </value>
+            <value>
+                <fullName>Van Anglin LLC</fullName>
+                <default>false</default>
+                <label>Van Anglin LLC</label>
+            </value>
+            <value>
+                <fullName>Vanguard Insurance And Financial Services, LLC</fullName>
+                <default>false</default>
+                <label>Vanguard Insurance And Financial Services, LLC</label>
             </value>
             <value>
                 <fullName>Vest Agency</fullName>
@@ -583,6 +833,54 @@
         <!-- Renegade Insurance LLC -->
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>A&amp;A Insurance Group LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>A&amp;J Insurance agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Aardvark Risk Management LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Acceptance Realty &amp; Insurance Corp</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>AGILE LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Alpha Advantage</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Anthony Fauci LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Arc Unlimited LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Barrow Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>BEAM Small Business Consulting, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Bright Insurance &amp; Financial Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Butler-Mckenzie Insurance Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>CDM INS. &amp; FIN. SVCS CORPORATION</valueName>
         </valueSettings>
         <valueSettings>
@@ -591,7 +889,91 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Deanne Rhode LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>DESI INSURANCE SERVICES LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Donna Susan Gage</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Eddy Edward Santos LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Emilan Premium LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Florida Quality Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>FZCT LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Genesis Insurance Services, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Hilliard Arline LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Huong Lan Nguyen Insurance Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Insure Me Solutions LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Janine Barsanti Agency Ltd</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Jharper Brokers Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>John Helm LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Kenya Batey Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Kisilevich Insurance Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>LAG GROUP CORP</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Lionheart financial group LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>LOWER INSURANCE, INC.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Martin Rubin LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Mindful Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Natty K Solutions LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
@@ -599,7 +981,75 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Practical Risk Management Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Redwood Insurance Agency, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Risk Exchange Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Roberts Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Safe Haven Associates, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Sandro Chavannes LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Sylvia Acosta LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Thacker Insurance Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>The Allen Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>The Carlin Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>THE GARLAND AGENCY, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>The Karpis Insurance Agency LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>The Page Team LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Truong Insurance &amp; Finance Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Tu &amp; Lynn Nguyen</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>TURWALL LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Van Anglin LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Vanguard Insurance And Financial Services, LLC</valueName>
         </valueSettings>
 
         <!-- Renegade Wholesale -->
