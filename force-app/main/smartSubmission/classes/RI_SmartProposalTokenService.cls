@@ -30,8 +30,26 @@ public with sharing class RI_SmartProposalTokenService {
         }
 
         // Step 2: Retrieve Bearer Token
-        String token = RI_KaleidoscopeHTTPService.getToken(settings);
+        String token = RI_KaleidoscopeHTTPService.getToken(settings, false);
         return token;
+    }
+
+    /**
+     * @description
+     * Forces a fresh Bearer token by bypassing the org cache and re-authenticating with
+     * Kaleidoscope. Intended for callers that just received a 401 from a downstream
+     * Kaleidoscope call and need to retry with a new token.
+     *
+     * @return A freshly issued Bearer token.
+     * @throws AuraHandledException If required configuration is missing or auth fails.
+     */
+    @AuraEnabled(cacheable=false)
+    public static String refreshBearerToken() {
+        RI_Kaleidoscope_Creds__c settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
+        if (settings == null || String.isBlank(settings.url__c)) {
+            throw new AuraHandledException('Missing Kaleidoscope API URL in settings.');
+        }
+        return RI_KaleidoscopeHTTPService.getToken(settings, true);
     }
 
     /**
