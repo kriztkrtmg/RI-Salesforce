@@ -36,6 +36,7 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             'Account_Manager_Changed_Date__c, ' +
             'VRNA__Effective_Date__c, ' +
             'VRNA__Expiration_Date__c, ' +
+            'Active_Policy__c, ' +
             'Risk_Category__c ' +
             'FROM VRNA__Policy__c ' +
             'WHERE CCV_Policy__c = FALSE ' +

@@ -369,6 +369,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             testPolicy.VRNA__Package_Type__c = 'Monoline';
             testPolicy.VRNA__Target_Premium__c = 1000;
             testPolicy.VRNA__Annualized_Premium__c = 1000;
+            testPolicy.Active_Policy__c = true;
             insert testPolicy;
 
             Test.startTest();
@@ -390,10 +391,196 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 refreshedPolicy.Coverage_Related_Risk__c.contains('Monoline_Policy'),
                 'Coverage risk flag should be set for monoline policies.'
             );
+            // Account has no umbrella policy → No_Umbrella_Coverage should also be set
+            System.assert(
+                refreshedPolicy.Coverage_Related_Risk__c.contains('No_Umbrella_Coverage'),
+                'No_Umbrella_Coverage should be set when account has no active umbrella policy.'
+            );
             System.assertEquals(
                 'High',
                 refreshedPolicy.Risk_Category__c,
                 'Risk category should be High for monoline policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesClearedWhenAccountHasMultiple() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c p1 = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            p1.VRNA__Package_Type__c = 'Package Parent';
+            p1.VRNA__Target_Premium__c = 1500;
+            p1.VRNA__Annualized_Premium__c = 1500;
+            p1.VRNA__Initial_Premium_Amount__c = 1500;
+            p1.Active_Policy__c = true;
+
+            VRNA__Policy__c p2 = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            p2.VRNA__Package_Type__c = 'Package Parent';
+            p2.VRNA__Target_Premium__c = 1200;
+            p2.VRNA__Annualized_Premium__c = 1200;
+            p2.VRNA__Initial_Premium_Amount__c = 1200;
+            p2.Active_Policy__c = true;
+
+            insert new List<VRNA__Policy__c>{ p1, p2 };
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :p1.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c == null ||
+                !refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should be cleared when account has 2+ active policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesSetWhenAccountHasOne() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c only = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            only.VRNA__Package_Type__c = 'Package Parent';
+            only.VRNA__Target_Premium__c = 1500;
+            only.VRNA__Annualized_Premium__c = 1500;
+            only.VRNA__Initial_Premium_Amount__c = 1500;
+            only.Active_Policy__c = true;
+            insert only;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :only.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c != null &&
+                refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should be set when account has only 1 active policy.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesNotSetWhenPolicyInactive() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c only = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            only.VRNA__Package_Type__c = 'Package Parent';
+            only.VRNA__Target_Premium__c = 1500;
+            only.VRNA__Annualized_Premium__c = 1500;
+            only.VRNA__Initial_Premium_Amount__c = 1500;
+            only.Active_Policy__c = false;
+            insert only;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :only.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c == null ||
+                !refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should not be set on an inactive policy even if account has no other active policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoUmbrellaCoverageSetOnInactivePolicyWhenAccountLacksUmbrella() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c regularPolicy = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            regularPolicy.VRNA__Package_Type__c = 'Package Parent';
+            regularPolicy.VRNA__Target_Premium__c = 1500;
+            regularPolicy.VRNA__Annualized_Premium__c = 1500;
+            regularPolicy.VRNA__Initial_Premium_Amount__c = 1500;
+            regularPolicy.Active_Policy__c = false;
+            insert regularPolicy;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :regularPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c != null &&
+                refreshed.Coverage_Related_Risk__c.contains('No_Umbrella_Coverage'),
+                'No_Umbrella_Coverage should be set on every policy (active or inactive) when the account has no active umbrella.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoUmbrellaCoverageClearedWhenUmbrellaExists() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c regularPolicy = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            regularPolicy.VRNA__Package_Type__c = 'Package Parent';
+            regularPolicy.VRNA__Target_Premium__c = 1500;
+            regularPolicy.VRNA__Annualized_Premium__c = 1500;
+            regularPolicy.VRNA__Initial_Premium_Amount__c = 1500;
+            insert regularPolicy;
+
+            // Active umbrella policy on the same account
+            VRNA__Policy__c umbrellaPolicy = createStandardPolicy('Personal Umbrella', POLICY_PROSPECTIVE_PL);
+            umbrellaPolicy.VRNA__Package_Type__c = 'Package Parent';
+            umbrellaPolicy.VRNA__Target_Premium__c = 500;
+            umbrellaPolicy.VRNA__Annualized_Premium__c = 500;
+            umbrellaPolicy.VRNA__Initial_Premium_Amount__c = 500;
+            umbrellaPolicy.Active_Policy__c = true;
+            insert umbrellaPolicy;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :regularPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c == null ||
+                !refreshed.Coverage_Related_Risk__c.contains('No_Umbrella_Coverage'),
+                'No_Umbrella_Coverage should be cleared when account has an active Personal Umbrella policy.'
             );
         }
     }
