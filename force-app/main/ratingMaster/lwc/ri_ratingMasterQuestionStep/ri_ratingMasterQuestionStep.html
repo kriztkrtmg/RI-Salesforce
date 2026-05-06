@@ -204,18 +204,32 @@
                             />
                         </template>
 
-                        <!-- Percentage -->
+                        <!-- Percentage (Slider, 10% intervals) -->
                         <template lwc:if={question.isPercentage}>
-                            <input
-                                type="number"
-                                class="qs-input"
-                                value={question.value}
-                                step={question.lwcInputNumberStep}
-                                min={question.lwcInputMin}
-                                max={question.lwcInputMax}
-                                data-id={question._uid}
-                                onchange={handleAnswerChange}
-                            />
+                            <div class="qs-percent-slider">
+                                <div class="qs-percent-slider-labels">
+                                    <template for:each={question.percentSliderLabels} for:item="lbl">
+                                        <span key={lbl.value} class={lbl.cls}>{lbl.value}</span>
+                                    </template>
+                                </div>
+                                <div class="qs-percent-track-wrap">
+                                    <input
+                                        type="range"
+                                        class="qs-percent-range"
+                                        value={question.percentSliderValue}
+                                        min={question.lwcInputMin}
+                                        max={question.lwcInputMax}
+                                        step="10"
+                                        style={question.percentSliderFillStyle}
+                                        data-id={question._uid}
+                                        oninput={handleAnswerChange}
+                                        onchange={handleAnswerChange}
+                                    />
+                                    <template for:each={question.percentSliderTicks} for:item="tick">
+                                        <span key={tick.value} class={tick.cls} style={tick.style}></span>
+                                    </template>
+                                </div>
+                            </div>
                         </template>
 
                         <!-- Follow-up Loading Spinner -->

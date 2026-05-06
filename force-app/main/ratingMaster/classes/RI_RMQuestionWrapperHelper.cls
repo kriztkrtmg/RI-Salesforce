@@ -23,15 +23,15 @@ public class RI_RMQuestionWrapperHelper {
 
     public static Map<String, Integer> minValuesByQuestionIds = new Map<String, Integer>{
         RI_QIDs.QUESTION_ID_OTHER_STRUCTURES_LIMIT => 10,
-        RI_QIDs.QUESTION_ID_PERSONAL_PROPERTY_LIMIT => 20,
+        RI_QIDs.QUESTION_ID_PERSONAL_PROPERTY_LIMIT => 10,
         RI_QIDs.QUESTION_ID_LOSS_OF_USE_LIMIT => 10,
         RI_QIDs.QUESTION_ID_NUMBER_OF_OCCUPANTS => 1
     };
 
     public static Map<String, Integer> maxValuesByQuestionIds = new Map<String, Integer>{
         RI_QIDs.QUESTION_ID_OTHER_STRUCTURES_LIMIT => 100,
-        RI_QIDs.QUESTION_ID_PERSONAL_PROPERTY_LIMIT => 80,
-        RI_QIDs.QUESTION_ID_LOSS_OF_USE_LIMIT => 80
+        RI_QIDs.QUESTION_ID_PERSONAL_PROPERTY_LIMIT => 100,
+        RI_QIDs.QUESTION_ID_LOSS_OF_USE_LIMIT => 100
     };
 
     public static Map<String, Date> maxDatesByQuestionIds = new Map<String, Date>{

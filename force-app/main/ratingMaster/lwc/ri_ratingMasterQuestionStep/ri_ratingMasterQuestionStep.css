@@ -184,6 +184,116 @@
     background: #fef2f2;
 }
 
+/* Percentage Slider (Coverage B/C/D) */
+
+.qs-percent-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding: 4px 0;
+}
+
+.qs-percent-slider-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    width: 100%;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 12px;
+    color: #475569;
+}
+
+.qs-percent-label {
+    flex: 0 0 auto;
+    text-align: center;
+    color: #94a3b8;
+    transition: color 0.15s ease, font-weight 0.15s ease;
+}
+
+.qs-percent-label--filled {
+    color: #57b9ff;
+    font-weight: 600;
+}
+
+.qs-percent-track-wrap {
+    position: relative;
+    width: 100%;
+    padding: 7px 0;
+}
+
+.qs-percent-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: #e6e9f0;
+    outline: none;
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+}
+
+.qs-percent-tick {
+    position: absolute;
+    top: 48%;
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    background: #94a3b8;
+    border: none;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
+    box-sizing: border-box;
+}
+
+.qs-percent-tick--filled {
+    background: #ffffff;
+}
+
+.qs-percent-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #57b9ff;
+    border: 3px solid #57b9ff;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: transform 0.1s ease;
+}
+
+.qs-percent-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+}
+
+.qs-percent-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #57b9ff;
+    border: 3px solid #57b9ff;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: transform 0.1s ease;
+}
+
+.qs-percent-range::-moz-range-thumb:hover {
+    transform: scale(1.1);
+}
+
+.qs-percent-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgba(87, 185, 255, 0.35);
+}
+
+.qs-percent-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px rgba(87, 185, 255, 0.35);
+}
+
 /* Boolean Yes/No Buttons */
 
 .qs-boolean-group {

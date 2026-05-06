@@ -75,7 +75,7 @@ const configureQuestion = (q) => {
                         case 'PERCENTAGE':
                             q.lwcInputMin = q.minValue;
                             q.lwcInputMax = q.maxValue;
-                            q.lwcInputNumberStep = q.step;
+                            q.lwcInputNumberStep = 10;
                             q.lwcInputFormat =
                                 NUMBER_INPUT_TYPE_TO_FORMATTER.get(
                                     'PERCENTAGE'
@@ -196,6 +196,44 @@ const configureForRatingMaster = (q) => {
     q.isEmail = q.lwcInputType === 'email';
     q.isCurrency = type === 'currency';
     q.isPercentage = type === 'percentage';
+    if (q.isPercentage) {
+        const sliderVal = val !== '' ? Number(val) : Number(q.lwcInputMin);
+        q.percentSliderValue = Number.isFinite(sliderVal) ? sliderVal : Number(q.lwcInputMin);
+        // Snap to nearest 10 for legacy values that pre-date the slider step
+        q.percentSliderValue = Math.round(q.percentSliderValue / 10) * 10;
+        const min = Number(q.lwcInputMin);
+        const max = Number(q.lwcInputMax);
+        const range = max - min;
+        // Inline gradient so the filled portion left of the thumb tracks the value
+        const filled = range > 0
+            ? ((q.percentSliderValue - min) / range) * 100
+            : 0;
+        q.percentSliderFillStyle =
+            `background: linear-gradient(to right, #57b9ff 0%, #57b9ff ${filled}%, #e6e9f0 ${filled}%, #e6e9f0 100%);`;
+        // Interior tick checkpoints at every 10% step — skip endpoints (they
+        // sit right under the static end labels).
+        const ticks = [];
+        const labels = [];
+        if (range > 0) {
+            for (let v = min; v <= max; v += 10) {
+                const isFilled = v <= q.percentSliderValue;
+                labels.push({
+                    value: v,
+                    cls: 'qs-percent-label' + (isFilled ? ' qs-percent-label--filled' : ''),
+                });
+                if (v > min && v < max) {
+                    const left = ((v - min) / range) * 100;
+                    ticks.push({
+                        value: v,
+                        style: `left: ${left}%;`,
+                        cls: 'qs-percent-tick' + (isFilled ? ' qs-percent-tick--filled' : ''),
+                    });
+                }
+            }
+        }
+        q.percentSliderTicks = ticks;
+        q.percentSliderLabels = labels;
+    }
     q.isAddress = !!q.useLwcInputAddress;
     q.isText =
         q.useLwcInput &&
