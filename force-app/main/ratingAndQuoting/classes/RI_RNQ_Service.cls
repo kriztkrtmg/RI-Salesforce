@@ -4,6 +4,10 @@
  * @group Rating and Quoting
  */
 public class RI_RNQ_Service {
+    private static final String SERVICE_KEY = 'Phoenix';
+    private static final Integer HTTP_UNAUTHORIZED = 401;
+    private static final Integer HTTP_TIMEOUT_MS = 30000;
+
     private static Renegade_Org_Settings__c settings;
 
     /**
@@ -21,12 +25,7 @@ public class RI_RNQ_Service {
             carriersEndpoint += RI_RNQ_Config.STATE_PARAMS + stateCode;
         }
 
-        // Reused code from RI_LOBCarrierService.cls > getLOBCarriers > performGetRequest
-        String response = performGetRequest(carriersEndpoint);
-
-        if (String.isBlank(response)) {
-            return new List<RI_LOBCarrier>();
-        }
+        String response = doGet(carriersEndpoint);
 
         List<RI_LOBCarrier> responseCarriers = (List<RI_LOBCarrier>) JSON.deserialize(
             response,
@@ -36,33 +35,30 @@ public class RI_RNQ_Service {
         return responseCarriers;
     }
 
-    /**
-     * @description Performs a GET request to retrieve carrier information
-     * @param carriersEndpoint The endpoint URL for the request
-     * @return String The response from the API
-     */
-    private static String performGetRequest(String carriersEndpoint) {
-        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
-        params.setUrlOrNamedCredential(carriersEndpoint);
-        params.setHeaderMap(
-            new Map<String, Object>{
-                'Content-Type' => 'application/json',
-                'Accept' => '*/*',
-                'Authorization' => getToken()
-            }
-        );
-        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
+    private static String doGet(String endpoint) {
+        String token = RI_Auth0TokenService.getToken(SERVICE_KEY);
+        HttpResponse res = sendOnce(endpoint, token);
 
-        String response = (String) RI_HttpCalloutUtility.doGet(params);
-        return response;
+        if (res.getStatusCode() == HTTP_UNAUTHORIZED) {
+            String freshToken = RI_Auth0TokenService.getTokenForceRefresh(SERVICE_KEY);
+            res = sendOnce(endpoint, freshToken);
+        }
+
+        if (res.getStatusCode() != 200) {
+            throw new CalloutException('Phoenix API error: ' + res.getStatusCode() + ' - ' + res.getBody());
+        }
+        return res.getBody();
     }
 
-    /**
-     * @description Returns the Bearer token for Renegade API authentication
-     * @return The Bearer token string
-     */
-    private static String getToken() {
-        return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+    private static HttpResponse sendOnce(String endpoint, String token) {
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(endpoint);
+        req.setMethod('GET');
+        req.setTimeout(HTTP_TIMEOUT_MS);
+        req.setHeader('Content-Type', 'application/json');
+        req.setHeader('Accept', '*/*');
+        req.setHeader('Authorization', 'Bearer ' + token);
+        return new Http().send(req);
     }
 
     /**

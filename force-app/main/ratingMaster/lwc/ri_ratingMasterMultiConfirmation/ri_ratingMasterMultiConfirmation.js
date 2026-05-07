@@ -43,7 +43,10 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                     ...p,
                     addresses,
                     selectedAddressType: defaultAddress,
-                    effectiveDate: p.effectiveDate || this.todaysDate,
+                    effectiveDate:
+                        p.effectiveDate && p.effectiveDate >= this.todaysDate
+                            ? p.effectiveDate
+                            : this.todaysDate,
                     showLobWarning: false,
                     iconName: LOB_ICONS[p.lobCode] || 'utility:shield',
                     isExpanded: i === 0,
