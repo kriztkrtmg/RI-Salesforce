@@ -3,7 +3,7 @@
     <fullName>Rating__c</fullName>
     <description>Rating for the Carrier to get a quote</description>
     <externalId>false</externalId>
-    <label>Accepting NB Appetite ?</label>
+    <label>New Business</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
