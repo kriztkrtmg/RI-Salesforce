@@ -6447,6 +6447,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Indexing_Attachment_Run__c.File_Hash__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Indexing_Attachment_Run__c.Handler_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
