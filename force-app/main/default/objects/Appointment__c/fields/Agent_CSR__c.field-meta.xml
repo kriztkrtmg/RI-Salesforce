@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agent_CSR__c</fullName>
+    <externalId>false</externalId>
+    <formula
+    >IF(NOT(ISBLANK(Agent__r.Customer_Service_Rep__c)), Agent__r.Customer_Service_Rep__r.FirstName &amp; &apos; &apos; &amp; Agent__r.Customer_Service_Rep__r.LastName, Agent__r.CL_Customer_Service_Rep__r.FirstName &amp; &apos; &apos; &amp; Agent__r.CL_Customer_Service_Rep__r.LastName)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <label>CSR</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
