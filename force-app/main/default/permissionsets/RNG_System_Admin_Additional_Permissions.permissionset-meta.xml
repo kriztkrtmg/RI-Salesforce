@@ -6481,6 +6481,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Carrier_Non_Renewal__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Carrier_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7172,6 +7177,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Prior_Term_Claims__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Previous_Term_Carrier_Non_Renewed__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

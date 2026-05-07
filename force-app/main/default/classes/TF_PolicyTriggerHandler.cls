@@ -25,6 +25,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         // Set NB Follow Up Date to today for new Prospective policies
         TF_PolicyFieldUpdateService.updateNBFollowUpDate(newPolicies);
+
+        // Block clone/copy paths from leaking Carrier_Non_Renewal__c = true onto a fresh shell
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(newPolicies);
     }
 
     /**
