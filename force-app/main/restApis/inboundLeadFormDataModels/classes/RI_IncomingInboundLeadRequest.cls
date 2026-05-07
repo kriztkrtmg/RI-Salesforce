@@ -370,6 +370,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
         List<Database.Error> errors = new List<Database.Error>();
         Database.UpsertResult ur = Database.upsert(account, false);
         if (ur.isSuccess()) {
+            // Newly-inserted account: derive Primary Producer / AM / CSR from the producer's
+            // Employee Account so downstream Policy creation in mapAndSavePolicy can copy them.
+            // Skipped for the duplicate-match branch below to preserve existing assignments on
+            // an established customer's account.
+            RI_QuickSubmissionAccountManagerHelper.assignAccountManagerAndCSR(account);
             return account;
         } else {
             errors.addAll(ur.getErrors());
