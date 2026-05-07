@@ -178,9 +178,9 @@ public class RI_RenewalPipelineQueryFilters {
         Set<String> riskFilterSet = new Set<String>(riskFlagFilters);
         List<String> orConditions = new List<String>();
 
-        // Carrier Non Renewal
+        // Carrier Non Renewal — picklist value retired; filter on the dedicated Boolean field.
         if (riskFilterSet.contains(CARRIER_NON_RENEWAL)) {
-            orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
+            orConditions.add('Carrier_Non_Renewal__c = TRUE');
         }
 
         // Depopulation
@@ -194,7 +194,7 @@ public class RI_RenewalPipelineQueryFilters {
         // ships under VRNA-11534. Until then this filter is intentionally a no-op:
         // selecting the chip adds no clause, so it does not narrow results.
         if (riskFilterSet.contains(PRICE_INCREASE)) {
-            // VRNA-11534 — re-enable original block below once replacement lands
+            // re-enable original block below once replacement lands
             /*
             List<String> priceIncreaseValues = new List<String>{
                 'Premium_Increase_0_to_14',

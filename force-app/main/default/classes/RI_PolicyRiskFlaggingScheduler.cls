@@ -18,10 +18,14 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             'VRNA__Initial_Premium_Amount__c, ' +
             'VRNA__Prior_Expired_Policy__c, ' +
             'VRNA__Primary_Producer__c, ' +
+            'VRNA__Issuing_Carrier__c, ' +
             'Billed_Via_Broker__c, ' +
             'Risk_Review_Call_Outcome_Logged__c, ' +
             'VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c, ' +
             'VRNA__Prior_Expired_Policy__r.VRNA__Annualized_Premium__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Agency_Business_Type__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, ' +
             'Payment_Related_Risk__c, ' +
             'Engagement_Related_Risk__c, ' +
             'Claims_Related_Risk__c, ' +

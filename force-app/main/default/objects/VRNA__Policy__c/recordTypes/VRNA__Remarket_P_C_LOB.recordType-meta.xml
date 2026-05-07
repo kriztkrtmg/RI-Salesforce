@@ -139,14 +139,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Carrier_Non_Renewal</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Excess_and_Surplus</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Lapsed_Policy_History</fullName>
             <default>false</default>
         </values>
