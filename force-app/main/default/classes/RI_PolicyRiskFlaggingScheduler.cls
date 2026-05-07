@@ -31,6 +31,7 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             'Documents_Related_Risk__c, ' +
             'Risk_Profile_Related_Risk__c, ' +
             'Service_Related_Risks__c, ' +
+            'Prior_Term_Claims__c, ' +
             'Producer_Changed_Date__c, ' +
             'CSR_Changed_Date__c, ' +
             'Account_Manager_Changed_Date__c, ' +
@@ -73,6 +74,7 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
         policiesToUpdate = RI_PaymentRelatedRiskFlaggingHelper.processPaymentRelatedRiskFlags(scope, policiesToUpdate);
         policiesToUpdate = RI_PeopleRelatedRiskFlaggingHelper.processPeopleRelatedRiskFlags(scope, policiesToUpdate);
         policiesToUpdate = RI_ServiceRelatedRiskFlaggingHelper.processServiceRelatedRiskFlags(scope, policiesToUpdate);
+        policiesToUpdate = RI_PriorTermClaimsHelper.processPriorTermClaims(scope, policiesToUpdate);
 
         List<VRNA__Policy__c> policiesToUpdateList = policiesToUpdate.values();
 

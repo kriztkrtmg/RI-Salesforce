@@ -1189,6 +1189,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PriorTermClaimsHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_ProductOffering_TaskHandler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -10389,6 +10393,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Service_Related_Risks__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Prior_Term_Claims__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
