@@ -45,7 +45,7 @@ public class RI_SubmissionApi_TestData {
         return u;
     }
 
-    public static RI_SubmissionDTO buildPersonalAutoSubmission(String submissionId, String legacyAccountId) {
+    public static RI_SubmissionDTO buildPersonalAutoSubmission(String submissionId, String accountId) {
         RI_SubmissionDTO dto = new RI_SubmissionDTO();
 
         dto.submission = new RI_SubmissionDTO.Submission();
@@ -54,7 +54,7 @@ public class RI_SubmissionApi_TestData {
         dto.submission.agentCode = 'AGT-001';
 
         dto.account = new RI_SubmissionDTO.AccountDTO();
-        dto.account.legacyAccountId = legacyAccountId;
+        dto.account.accountId = accountId;
         dto.account.type = 'individual';
         dto.account.firstName = 'James';
         dto.account.lastName = 'Richardson';
@@ -66,7 +66,7 @@ public class RI_SubmissionApi_TestData {
             buildContact('James', 'Richardson', true, 'primary_insured', 'james@example.com', 'c-1')
         };
 
-        dto.policies = new List<RI_SubmissionPolicyDTO.PolicyDTO>{ buildPersonalAutoPolicy(legacyAccountId) };
+        dto.policies = new List<RI_SubmissionPolicyDTO.PolicyDTO>{ buildPersonalAutoPolicy(accountId) };
         return dto;
     }
 
@@ -79,7 +79,7 @@ public class RI_SubmissionApi_TestData {
         String legacyId
     ) {
         RI_SubmissionDTO.ContactDTO c = new RI_SubmissionDTO.ContactDTO();
-        c.legacyContactId = legacyId;
+        c.contactId = legacyId;
         c.firstName = first;
         c.lastName = last;
         c.email = email;
@@ -102,9 +102,9 @@ public class RI_SubmissionApi_TestData {
         return a;
     }
 
-    public static RI_SubmissionPolicyDTO.PolicyDTO buildPersonalAutoPolicy(String legacyAccountId) {
+    public static RI_SubmissionPolicyDTO.PolicyDTO buildPersonalAutoPolicy(String accountId) {
         RI_SubmissionPolicyDTO.PolicyDTO p = new RI_SubmissionPolicyDTO.PolicyDTO();
-        p.legacyPolicyId = 'pol-' + legacyAccountId + '-pa';
+        p.policyId = 'pol-' + accountId + '-pa';
         p.lineOfBusiness = 'personal_auto';
         p.department = 'personal';
         p.effectiveDate = '2026-04-15';
@@ -124,7 +124,7 @@ public class RI_SubmissionApi_TestData {
         p.billing.type = 'direct_bill';
 
         RI_SubmissionPolicyDTO.Driver d = new RI_SubmissionPolicyDTO.Driver();
-        d.legacyDriverId = 'drv-1';
+        d.driverId = 'drv-1';
         d.firstName = 'James';
         d.lastName = 'Richardson';
         d.dateOfBirth = '1985-06-15';
@@ -135,7 +135,7 @@ public class RI_SubmissionApi_TestData {
         p.drivers = new List<RI_SubmissionPolicyDTO.Driver>{ d };
 
         RI_SubmissionPolicyDTO.Vehicle v = new RI_SubmissionPolicyDTO.Vehicle();
-        v.legacyVehicleId = 'veh-1';
+        v.vehicleId = 'veh-1';
         v.vin = '1HGCV1F34LA000001';
         v.year = 2024;
         v.make = 'Honda';

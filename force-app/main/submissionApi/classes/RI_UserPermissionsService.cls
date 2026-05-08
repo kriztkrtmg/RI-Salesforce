@@ -26,6 +26,7 @@ public without sharing class RI_UserPermissionsService {
         'Account',
         'Contact',
         'VRNA__Policy__c',
+        'Submission__c',
         'Quote_Request__c',
         'Agency__c',
         'Agency_Member__c'

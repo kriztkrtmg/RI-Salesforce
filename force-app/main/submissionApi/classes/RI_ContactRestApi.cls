@@ -3,9 +3,9 @@
  *
  *              POST   /api/v2/contacts                        — create Contact under accountLegacyId
  *              GET    /api/v2/contacts                        — list (?limit, ?offset, ?accountLegacyId, ?role)
- *              GET    /api/v2/contacts/{legacyContactId}      — read single
- *              PATCH  /api/v2/contacts/{legacyContactId}      — partial update (existing behavior)
- *              DELETE /api/v2/contacts/{legacyContactId}      — soft delete (recycle bin)
+ *              GET    /api/v2/contacts/{contactId}      — read single
+ *              PATCH  /api/v2/contacts/{contactId}      — partial update (existing behavior)
+ *              DELETE /api/v2/contacts/{contactId}      — soft delete (recycle bin)
  *
  *              Externals key on Legacy_ContactId__c. Salesforce Ids are not returned.
  */
@@ -31,7 +31,7 @@ global with sharing class RI_ContactRestApi {
             }
             Contact created = RI_ContactService.create(body.accountLegacyId, body.contact);
             Map<String, Object> data = new Map<String, Object>{
-                'legacyContactId' => created.Legacy_ContactId__c,
+                'contactId' => created.Legacy_ContactId__c,
                 'accountLegacyId' => body.accountLegacyId
             };
             sendSuccess(RI_ResponseCode.CREATED, 'Contact created', data);
@@ -48,12 +48,12 @@ global with sharing class RI_ContactRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String legacyContactId = extractPathId(req.requestURI);
-            if (String.isBlank(legacyContactId)) {
+            String contactId = extractPathId(req.requestURI);
+            if (String.isBlank(contactId)) {
                 handleList(req);
                 return;
             }
-            Contact record = RI_ContactService.read(legacyContactId);
+            Contact record = RI_ContactService.read(contactId);
             sendSuccess(RI_ResponseCode.OK, 'ok', toMap(RI_ContactReadDTO.fromRecord(record)));
         } catch (RI_ConflictException e) {
             sendError(RI_ResponseCode.NOT_FOUND, e.getMessage());
@@ -70,12 +70,12 @@ global with sharing class RI_ContactRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String legacyContactId = extractPathId(req.requestURI);
+            String contactId = extractPathId(req.requestURI);
             String rawBody = req.requestBody == null ? '' : req.requestBody.toString();
             RI_ContactPatchDTO dto = (RI_ContactPatchDTO) JSON.deserialize(rawBody, RI_ContactPatchDTO.class);
-            Contact result = RI_ContactPatchService.patch(legacyContactId, dto);
+            Contact result = RI_ContactPatchService.patch(contactId, dto);
             Map<String, Object> data = new Map<String, Object>{
-                'legacyContactId' => legacyContactId,
+                'contactId' => contactId,
                 'updatedAt' => result.LastModifiedDate
             };
             sendSuccess(RI_ResponseCode.OK, 'Contact updated', data);
@@ -92,13 +92,13 @@ global with sharing class RI_ContactRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String legacyContactId = extractPathId(req.requestURI);
-            if (String.isBlank(legacyContactId)) {
-                sendError(RI_ResponseCode.BAD_REQUEST, 'legacyContactId path parameter is required');
+            String contactId = extractPathId(req.requestURI);
+            if (String.isBlank(contactId)) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'contactId path parameter is required');
                 return;
             }
-            RI_ContactService.softDelete(legacyContactId);
-            Map<String, Object> data = new Map<String, Object>{ 'legacyContactId' => legacyContactId };
+            RI_ContactService.softDelete(contactId);
+            Map<String, Object> data = new Map<String, Object>{ 'contactId' => contactId };
             sendSuccess(RI_ResponseCode.OK, 'Contact soft-deleted', data);
         } catch (RI_ConflictException e) {
             sendError(RI_ResponseCode.NOT_FOUND, e.getMessage());

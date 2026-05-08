@@ -56,7 +56,7 @@ private class RI_PolicyCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-pol-1","policy":{' +
-                '"legacyPolicyId":"pol-new-1","lineOfBusiness":"personal_auto","department":"personal",' +
+                '"policyId":"pol-new-1","lineOfBusiness":"personal_auto","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15",' +
                 '"status":"Submission to Underwriters",' +
                 '"premium":{"annual":2450},' +
@@ -80,7 +80,7 @@ private class RI_PolicyCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-pol-1","policy":{' +
-                '"legacyPolicyId":"pol-list-1","lineOfBusiness":"personal_auto","department":"personal",' +
+                '"policyId":"pol-list-1","lineOfBusiness":"personal_auto","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15"}}';
             setRest('POST', BASE_PATH, body, null);
             RI_PolicyRestApi.handlePost();
@@ -93,7 +93,7 @@ private class RI_PolicyCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"missing-acct","policy":{' +
-                '"legacyPolicyId":"pol-orphan","lineOfBusiness":"personal_auto","department":"personal",' +
+                '"policyId":"pol-orphan","lineOfBusiness":"personal_auto","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15"}}';
             setRest('POST', BASE_PATH, body, null);
             RI_PolicyRestApi.handlePost();
@@ -115,7 +115,7 @@ private class RI_PolicyCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-pol-1","policy":{' +
-                '"legacyPolicyId":"pol-bad-1","department":"personal",' +
+                '"policyId":"pol-bad-1","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15"}}';
             setRest('POST', BASE_PATH, body, null);
             RI_PolicyRestApi.handlePost();
@@ -130,7 +130,7 @@ private class RI_PolicyCrudRestApi_TEST {
             RI_PolicyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('pol-list-1'), 'Body should include legacyPolicyId');
+            System.assert(body.contains('pol-list-1'), 'Body should include policyId');
             System.assert(!body.contains('"id":"a0'), 'Body should not expose Salesforce Id');
         }
     }

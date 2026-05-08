@@ -3,9 +3,9 @@
  *              Null fields in the DTO leave the underlying field unchanged.
  */
 public without sharing class RI_AccountPatchService {
-    public static Account patch(String legacyAccountId, RI_AccountPatchDTO dto) {
-        if (String.isBlank(legacyAccountId)) {
-            throw new RI_MissingParamException('legacyAccountId path parameter is required');
+    public static Account patch(String accountId, RI_AccountPatchDTO dto) {
+        if (String.isBlank(accountId)) {
+            throw new RI_MissingParamException('accountId path parameter is required');
         }
         if (dto == null) {
             throw new RI_MissingParamException('PATCH body is required');
@@ -34,11 +34,11 @@ public without sharing class RI_AccountPatchService {
                 BillingCountry,
                 LastModifiedDate
             FROM Account
-            WHERE Legacy_AccountId__c = :legacyAccountId
+            WHERE Legacy_AccountId__c = :accountId
             LIMIT 1
         ];
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Account matches legacyAccountId=' + legacyAccountId);
+            throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }
         Account acct = found[0];
         apply(acct, dto);

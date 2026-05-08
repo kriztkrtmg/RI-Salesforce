@@ -8,7 +8,7 @@
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions, PMD.CyclomaticComplexity')
 public class RI_SubmissionPolicyDTO {
     public class PolicyDTO {
-        public String legacyPolicyId;
+        public String policyId;
         public String lineOfBusiness;
         public String department;
         public String effectiveDate;
@@ -117,7 +117,7 @@ public class RI_SubmissionPolicyDTO {
     }
 
     public class Driver {
-        public String legacyDriverId;
+        public String driverId;
         public String firstName;
         public String middleName;
         public String lastName;
@@ -138,7 +138,7 @@ public class RI_SubmissionPolicyDTO {
     }
 
     public class Vehicle {
-        public String legacyVehicleId;
+        public String vehicleId;
         public String vin;
         public Integer year;
         public String make;
@@ -187,6 +187,41 @@ public class RI_SubmissionPolicyDTO {
         public Integer halfBaths;
         public String roofMaterial;
         public String exteriorWall;
+        public PropertyBasement basement;
+        public PropertyHvac hvac;
+        public PropertyElectrical electrical;
+        public PropertySecurity security;
+        public PropertyFireProtection fireProtection;
+        public PropertyExposures exposures;
+    }
+
+    public class PropertyBasement {
+        public Boolean present;
+        public String type;
+    }
+
+    public class PropertyHvac {
+        public String airConditioning;
+    }
+
+    public class PropertyElectrical {
+        public Boolean updated;
+        public Integer updateYear;
+    }
+
+    public class PropertySecurity {
+        public Boolean burglarAlarm;
+        public String doorLocks;
+    }
+
+    public class PropertyFireProtection {
+        public Integer distanceToHydrantFt;
+        public Decimal distanceToStationMiles;
+    }
+
+    public class PropertyExposures {
+        public Boolean businessOnPremises;
+        public String animals;
     }
 
     public class PropertyValuation {
@@ -203,7 +238,7 @@ public class RI_SubmissionPolicyDTO {
     }
 
     public class Location {
-        public String legacyLocationId;
+        public String locationId;
         public RI_SubmissionDTO.Address address;
         public Boolean isPrimary;
         public String buildingOwnership;
@@ -235,6 +270,7 @@ public class RI_SubmissionPolicyDTO {
     }
 
     public class Beneficiary {
+        public String beneficiaryId;
         public String firstName;
         public String middleName;
         public String lastName;
@@ -242,6 +278,9 @@ public class RI_SubmissionPolicyDTO {
         public Decimal percentage;
         public String type;
         public String dateOfBirth;
+        // Per ADR-006 D3: ssn is accepted by the schema but rejected by the validator.
+        // Never persisted; field exists only so the API surface matches the spec.
+        public String ssn;
     }
 
     public class WorkersComp {
@@ -288,13 +327,15 @@ public class RI_SubmissionPolicyDTO {
         public String radiusOfOperation;
         public List<String> commoditiesHauled;
         public Integer annualMileage;
-        public Boolean hazmatCertified;
+        // CAP-canonical spelling per ADR-006 D4. Treated as the contract name even though
+        // it looks like a typo; the API surface mirrors CAP exactly.
+        public Boolean hazmtCertified;
         public Integer numPowerUnits;
         public Integer numTrailers;
     }
 
     public class Coverage {
-        public String legacyCoverageId;
+        public String coverageId;
         public String type;
         public String coverageCode;
         public Decimal perPersonLimit;
@@ -305,6 +346,7 @@ public class RI_SubmissionPolicyDTO {
         public String deductibleType;
         public Decimal faceAmount;
         public Decimal dailyLimit;
+        public Decimal perDisablementLimit;
         public Integer maxDays;
         public String appliesTo;
         public Integer waitingPeriodDays;

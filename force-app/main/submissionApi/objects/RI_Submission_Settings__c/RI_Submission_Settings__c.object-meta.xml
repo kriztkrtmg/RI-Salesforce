@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Per-org switches for the Submission API ingest. See ADR-009 (DedupeEnabled__c is the feature flag for per-object duplicate detection).</description>
+    <enableFeeds>false</enableFeeds>
+    <label>Submission Settings</label>
+    <visibility>Public</visibility>
+</CustomObject>

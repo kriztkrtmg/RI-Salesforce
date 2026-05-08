@@ -2,12 +2,13 @@
  * @description Async per-policy processor for the Submission API.
  *              Upserts VRNA__Policy__c and its children (coverages, locations,
  *              drivers, vehicles, property, proposed carriers), writes LOB-specific
- *              sub-trees to Policy_Details_JSON__c, appends per-policy result to the
- *              Quote_Request__c envelope, and dispatches webhook events when requested.
- *              One Queueable per policy to keep governor-limit headroom.
+ *              sub-trees to Policy_Details_JSON__c, and appends per-policy result to the
+ *              Submission__c envelope. One Queueable per policy to keep governor-limit
+ *              headroom. Migrated to Submission__c in Phase 1 (see ADR-011); the
+ *              callback/webhook dispatch path was removed.
  */
 @SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity, PMD.ExcessiveClassLength, PMD.ApexCRUDViolation')
-public without sharing class RI_SubmissionPolicyQueueable implements Queueable, Database.AllowsCallouts {
+public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
     private static final Map<String, String> OWNERSHIP_MAP = new Map<String, String>{
         'owned' => 'OWNNOPAYMENT',
         'financed' => 'OWNMAKINGPAYMENT',
@@ -55,29 +56,22 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
     public void execute(QueueableContext ctx) {
         Map<String, Object> eventData = new Map<String, Object>();
         eventData.put('policyIndex', policyIndex);
-        eventData.put('legacyPolicyId', policy == null ? null : policy.legacyPolicyId);
-        String event;
+        eventData.put('policyId', policy == null ? null : policy.policyId);
         try {
             VRNA__Policy__c upserted = upsertPolicy();
-            eventData.put('policyId', upserted.Id);
+            eventData.put('salesforcePolicyId', upserted.Id);
             eventData.put('lineOfBusiness', policy.lineOfBusiness);
             upsertChildren(upserted);
             eventData.put('status', 'ok');
-            event = 'policy.completed';
             appendResult(eventData);
         } catch (Exception e) {
             Logger.error('Submission policy queueable failed: ' + e.getMessage() + ' | policyIndex=' + policyIndex);
             eventData.put('status', 'failed');
             eventData.put('error', e.getMessage());
-            event = 'policy.failed';
             appendResult(eventData);
         } finally {
             if (isLast) {
                 finalizeEnvelope();
-            }
-            dispatchWebhook(event, eventData);
-            if (isLast) {
-                dispatchSubmissionCompleted();
             }
             Logger.saveLog();
         }
@@ -85,11 +79,12 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
 
     private VRNA__Policy__c upsertPolicy() {
         VRNA__Policy__c p = new VRNA__Policy__c();
-        if (String.isNotBlank(policy.legacyPolicyId)) {
-            p.Legacy_PolicyId__c = policy.legacyPolicyId;
+        if (String.isNotBlank(policy.policyId)) {
+            p.Legacy_PolicyId__c = policy.policyId;
         }
         p.VRNA__Account__c = accountId;
         p.Submission_Id__c = submissionId;
+        p.Submission__c = envelopeId;
         p.Creation_Source__c = RI_SubmissionIngestService.POLICY_CREATION_SOURCE;
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
@@ -186,6 +181,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
         Map<String, Id> driverByLicense = upsertDrivers(policyRec.Id);
         upsertVehicles(policyRec.Id, driverByLicense);
         upsertProperty(policyRec.Id);
+        upsertBeneficiaries(policyRec.Id);
         upsertQuotedCarriers(policyRec.Id);
     }
 
@@ -201,9 +197,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             RI_Coverage__c sf = new RI_Coverage__c();
             sf.Policy__c = policyId;
             sf.Coverage_Type__c = c.type;
-            sf.Legacy_CoverageId__c = String.isNotBlank(c.legacyCoverageId)
-                ? c.legacyCoverageId
-                : policy.legacyPolicyId + ':' + c.type;
+            sf.Legacy_CoverageId__c = String.isNotBlank(c.coverageId) ? c.coverageId : policy.policyId + ':' + c.type;
             sf.Coverage_Code__c = c.coverageCode;
             sf.Per_Person_Limit__c = c.perPersonLimit;
             sf.Per_Occurrence_Limit__c = c.perOccurrenceLimit;
@@ -213,6 +207,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             sf.Deductible_Type__c = c.deductibleType;
             sf.Face_Amount__c = c.faceAmount;
             sf.Daily_Limit__c = c.dailyLimit;
+            sf.Per_Disablement_Limit__c = c.perDisablementLimit;
             sf.Max_Days__c = c.maxDays;
             sf.Applies_To__c = c.appliesTo;
             sf.Waiting_Period_Days__c = c.waitingPeriodDays;
@@ -236,9 +231,9 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             }
             RI_Location__c sf = new RI_Location__c();
             sf.Policy__c = policyId;
-            sf.Legacy_LocationId__c = String.isNotBlank(loc.legacyLocationId)
-                ? loc.legacyLocationId
-                : policy.legacyPolicyId + ':loc:' + idx;
+            sf.Legacy_LocationId__c = String.isNotBlank(loc.locationId)
+                ? loc.locationId
+                : policy.policyId + ':loc:' + idx;
             sf.Is_Primary__c = loc.isPrimary == true;
             if (loc.address != null) {
                 sf.Street__c = loc.address.street;
@@ -278,9 +273,9 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             Driver__c sf = new Driver__c();
             sf.Policy__c = policyId;
             sf.Account__c = accountId;
-            sf.Legacy_DriverId__c = String.isNotBlank(d.legacyDriverId)
-                ? d.legacyDriverId
-                : policy.legacyPolicyId + ':drv:' + d.licenseNumber;
+            sf.Legacy_DriverId__c = String.isNotBlank(d.driverId)
+                ? d.driverId
+                : policy.policyId + ':drv:' + d.licenseNumber;
             sf.First_Name__c = d.firstName;
             sf.Middle_Name__c = d.middleName;
             sf.Last_Name__c = d.lastName;
@@ -321,9 +316,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             Vehicle__c sf = new Vehicle__c();
             sf.Policy__c = policyId;
             sf.Account__c = accountId;
-            sf.Legacy_VehicleId__c = String.isNotBlank(v.legacyVehicleId)
-                ? v.legacyVehicleId
-                : policy.legacyPolicyId + ':veh:' + v.vin;
+            sf.Legacy_VehicleId__c = String.isNotBlank(v.vehicleId) ? v.vehicleId : policy.policyId + ':veh:' + v.vin;
             sf.VIN__c = v.vin;
             sf.Year__c = v.year == null ? null : String.valueOf(v.year);
             sf.Make__c = v.make;
@@ -397,6 +390,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
         if (policy.mortgagee != null) {
             prop.Mortgagee_Full_Name__c = policy.mortgagee.name;
         }
+        applyPropertySubObjects(prop, policy.property);
         Database.SaveResult sr = prop.Id == null ? Database.insert(prop, false) : Database.update(prop, false);
         if (!sr.isSuccess()) {
             String err = '';
@@ -405,6 +399,86 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             }
             Logger.warn('Property upsert rejected: ' + err);
             throw new CalloutException('Property upsert rejected: ' + err);
+        }
+    }
+
+    private void applyPropertySubObjects(Property__c prop, RI_SubmissionPolicyDTO.Property pdto) {
+        if (pdto == null) {
+            return;
+        }
+        if (pdto.basement != null) {
+            prop.Basement__c = pdto.basement.present == true;
+            if (isActivePicklistValue(Property__c.Basement_Type__c, pdto.basement.type)) {
+                prop.Basement_Type__c = pdto.basement.type;
+            }
+        }
+        if (
+            pdto.hvac != null && isActivePicklistValue(Property__c.Air_Conditioning_Type__c, pdto.hvac.airConditioning)
+        ) {
+            prop.Air_Conditioning_Type__c = pdto.hvac.airConditioning;
+        }
+        if (pdto.security != null) {
+            // Property__c.Burglar_Protection_Device__c and Door_Locks__c are Checkbox columns
+            // — they only carry "is there one", not the spec's richer string. Map presence ⇒ true.
+            if (pdto.security.burglarAlarm != null) {
+                prop.Burglar_Protection_Device__c = pdto.security.burglarAlarm == true;
+            }
+            if (String.isNotBlank(pdto.security.doorLocks)) {
+                prop.Door_Locks__c = true;
+            }
+        }
+        if (pdto.fireProtection != null) {
+            prop.Distance_To_Fire_Hydrant__c = pdto.fireProtection.distanceToHydrantFt == null
+                ? null
+                : Decimal.valueOf(pdto.fireProtection.distanceToHydrantFt);
+            prop.Distance_To_Fire_Station__c = pdto.fireProtection.distanceToStationMiles;
+        }
+        if (pdto.exposures != null) {
+            prop.Business_On_Premises__c = pdto.exposures.businessOnPremises == true;
+            // Animal_Exposure__c is a Checkbox: presence of any animal classification ⇒ true.
+            if (String.isNotBlank(pdto.exposures.animals)) {
+                prop.Animal_Exposure__c = true;
+            }
+        }
+        // electrical.updated / updateYear → no direct columns yet; deferred to a Phase 2 follow-up
+        // per ADR-011 §D7. Left unmapped intentionally; the validator does not require these.
+    }
+
+    private void upsertBeneficiaries(Id policyId) {
+        if (policy.beneficiaries == null || policy.beneficiaries.isEmpty()) {
+            return;
+        }
+        List<RI_Beneficiary__c> records = new List<RI_Beneficiary__c>();
+        for (RI_SubmissionPolicyDTO.Beneficiary b : policy.beneficiaries) {
+            if (b == null) {
+                continue;
+            }
+            RI_Beneficiary__c sf = new RI_Beneficiary__c();
+            sf.Policy__c = policyId;
+            sf.Submission__c = envelopeId;
+            sf.Legacy_BeneficiaryId__c = String.isNotBlank(b.beneficiaryId)
+                ? b.beneficiaryId
+                : policy.policyId +
+                  ':ben:' +
+                  (b.lastName == null ? '' : b.lastName) +
+                  ':' +
+                  (b.firstName == null ? '' : b.firstName);
+            sf.First_Name__c = b.firstName;
+            sf.Middle_Name__c = b.middleName;
+            sf.Last_Name__c = b.lastName;
+            sf.Date_of_Birth__c = parseDate(b.dateOfBirth);
+            if (isActivePicklistValue(RI_Beneficiary__c.Relationship__c, b.relationship)) {
+                sf.Relationship__c = b.relationship;
+            }
+            sf.Percentage__c = b.percentage;
+            if (isActivePicklistValue(RI_Beneficiary__c.Type__c, b.type)) {
+                sf.Type__c = b.type;
+            }
+            // ssn: never persisted (validator rejects non-null values per ADR-006 D3)
+            records.add(sf);
+        }
+        if (!records.isEmpty()) {
+            Database.upsert(records, RI_Beneficiary__c.Legacy_BeneficiaryId__c, false);
         }
     }
 
@@ -433,45 +507,45 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
     }
 
     private void appendResult(Map<String, Object> resultEntry) {
-        List<Quote_Request__c> envelopes = [
-            SELECT Id, Ingest_Result_JSON__c
-            FROM Quote_Request__c
+        List<Submission__c> envelopes = [
+            SELECT Id, Policy_Outcomes_JSON__c
+            FROM Submission__c
             WHERE Id = :envelopeId
             FOR UPDATE
         ];
         if (envelopes.isEmpty()) {
             return;
         }
-        Quote_Request__c env = envelopes[0];
+        Submission__c env = envelopes[0];
         List<Object> current = new List<Object>();
-        if (String.isNotBlank(env.Ingest_Result_JSON__c)) {
+        if (String.isNotBlank(env.Policy_Outcomes_JSON__c)) {
             try {
-                current = (List<Object>) JSON.deserializeUntyped(env.Ingest_Result_JSON__c);
+                current = (List<Object>) JSON.deserializeUntyped(env.Policy_Outcomes_JSON__c);
             } catch (Exception e) {
                 current = new List<Object>();
             }
         }
         current.add(resultEntry);
-        env.Ingest_Result_JSON__c = JSON.serialize(current);
+        env.Policy_Outcomes_JSON__c = JSON.serialize(current);
         Database.update(env, false);
     }
 
     private void finalizeEnvelope() {
-        List<Quote_Request__c> envelopes = [
-            SELECT Id, Ingest_Result_JSON__c
-            FROM Quote_Request__c
+        List<Submission__c> envelopes = [
+            SELECT Id, Policy_Outcomes_JSON__c
+            FROM Submission__c
             WHERE Id = :envelopeId
             LIMIT 1
         ];
         if (envelopes.isEmpty()) {
             return;
         }
-        Quote_Request__c env = envelopes[0];
+        Submission__c env = envelopes[0];
         Boolean anyFailed = false;
         Boolean anyOk = false;
-        if (String.isNotBlank(env.Ingest_Result_JSON__c)) {
+        if (String.isNotBlank(env.Policy_Outcomes_JSON__c)) {
             try {
-                for (Object o : (List<Object>) JSON.deserializeUntyped(env.Ingest_Result_JSON__c)) {
+                for (Object o : (List<Object>) JSON.deserializeUntyped(env.Policy_Outcomes_JSON__c)) {
                     Map<String, Object> entry = (Map<String, Object>) o;
                     if ('failed' == entry.get('status')) {
                         anyFailed = true;
@@ -491,37 +565,6 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable, 
             env.Ingest_Status__c = 'completed';
         }
         Database.update(env, false);
-    }
-
-    private void dispatchWebhook(String event, Map<String, Object> data) {
-        if (!hasCallback()) {
-            return;
-        }
-        RI_SubmissionWebhookService.enqueueDelivery(envelopeId, submissionId, event, data, 1);
-    }
-
-    private void dispatchSubmissionCompleted() {
-        if (!hasCallback()) {
-            return;
-        }
-        Map<String, Object> summary = new Map<String, Object>();
-        summary.put('submissionId', submissionId);
-        summary.put('envelopeId', envelopeId);
-        summary.put('accountId', accountId);
-        RI_SubmissionWebhookService.enqueueDelivery(envelopeId, submissionId, 'submission.completed', summary, 1);
-    }
-
-    private Boolean hasCallback() {
-        List<Quote_Request__c> envelopes = [
-            SELECT Callback_Url__c
-            FROM Quote_Request__c
-            WHERE Id = :envelopeId
-            LIMIT 1
-        ];
-        if (envelopes.isEmpty()) {
-            return false;
-        }
-        return String.isNotBlank(envelopes[0].Callback_Url__c);
     }
 
     private static Date parseDate(String iso) {

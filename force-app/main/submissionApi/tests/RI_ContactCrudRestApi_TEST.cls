@@ -60,7 +60,7 @@ private class RI_ContactCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-ctc-1","contact":{' +
-                '"legacyContactId":"ctc-new-1","firstName":"New","lastName":"Person",' +
+                '"contactId":"ctc-new-1","firstName":"New","lastName":"Person",' +
                 '"email":"new@example.com","role":"primary_insured","isPrimary":true,' +
                 '"consent":{"allowTexting":true,"allowEmail":true,"allowVoice":false}}}';
             setRest('POST', BASE_PATH, body, null);
@@ -82,7 +82,7 @@ private class RI_ContactCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-ctc-1","contact":{' +
-                '"legacyContactId":"ctc-list-1","firstName":"Dup","lastName":"Person",' +
+                '"contactId":"ctc-list-1","firstName":"Dup","lastName":"Person",' +
                 '"email":"dup@example.com","role":"primary_insured","isPrimary":true}}';
             setRest('POST', BASE_PATH, body, null);
             RI_ContactRestApi.handlePost();
@@ -95,7 +95,7 @@ private class RI_ContactCrudRestApi_TEST {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"no-such-acct","contact":{' +
-                '"legacyContactId":"ctc-orphan","firstName":"X","lastName":"Y",' +
+                '"contactId":"ctc-orphan","firstName":"X","lastName":"Y",' +
                 '"email":"x@example.com","role":"primary_insured","isPrimary":true}}';
             setRest('POST', BASE_PATH, body, null);
             RI_ContactRestApi.handlePost();
@@ -130,7 +130,7 @@ private class RI_ContactCrudRestApi_TEST {
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('ctc-list-1'), 'Body should include legacyContactId');
+            System.assert(body.contains('ctc-list-1'), 'Body should include contactId');
             System.assert(!body.contains('"id":"003'), 'Body should not expose Salesforce Id');
         }
     }

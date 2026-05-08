@@ -93,7 +93,7 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void policyPatchCoverages() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            String body = '{"coverages":[{"legacyCoverageId":"cov-r-1","type":"bodily_injury_liability","perOccurrenceLimit":300000}]}';
+            String body = '{"coverages":[{"coverageId":"cov-r-1","type":"bodily_injury_liability","perOccurrenceLimit":300000}]}';
             setRest('PATCH', '/api/v2/policies/pol-rest/coverages', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -104,7 +104,7 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void policyPatchDriversWithAccount() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            String body = '{"drivers":[{"legacyDriverId":"drv-r-1","firstName":"A","lastName":"B","licenseNumber":"CO-R1","licenseState":"CO","isPrimary":true,"relationship":"insured"}]}';
+            String body = '{"drivers":[{"driverId":"drv-r-1","firstName":"A","lastName":"B","licenseNumber":"CO-R1","licenseState":"CO","isPrimary":true,"relationship":"insured"}]}';
             setRest('PATCH', '/api/v2/policies/pol-rest/drivers', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -115,7 +115,7 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void policyPatchVehicles() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            String body = '{"vehicles":[{"legacyVehicleId":"veh-r-1","vin":"1HGCV1F34LA000001","year":2024,"make":"Honda","model":"Accord","usage":"pleasure","ownershipType":"owned"}]}';
+            String body = '{"vehicles":[{"vehicleId":"veh-r-1","vin":"1HGCV1F34LA000001","year":2024,"make":"Honda","model":"Accord","usage":"pleasure","ownershipType":"owned"}]}';
             setRest('PATCH', '/api/v2/policies/pol-rest/vehicles', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);

@@ -41,19 +41,19 @@ public without sharing class RI_PolicyApiService {
         if (String.isBlank(accountLegacyId)) {
             throw new RI_MissingParamException('accountLegacyId is required');
         }
-        if (String.isBlank(dto.legacyPolicyId)) {
-            throw new RI_MissingParamException('policy.legacyPolicyId is required');
+        if (String.isBlank(dto.policyId)) {
+            throw new RI_MissingParamException('policy.policyId is required');
         }
         if (String.isBlank(dto.lineOfBusiness)) {
             throw new RI_MissingParamException('policy.lineOfBusiness is required');
         }
-        if (existsByLegacyId(dto.legacyPolicyId)) {
-            throw new RI_ConflictException('Policy already exists with legacyPolicyId=' + dto.legacyPolicyId);
+        if (existsByLegacyId(dto.policyId)) {
+            throw new RI_ConflictException('Policy already exists with policyId=' + dto.policyId);
         }
         Id accountId = resolveAccountId(accountLegacyId);
 
         VRNA__Policy__c p = new VRNA__Policy__c();
-        p.Legacy_PolicyId__c = dto.legacyPolicyId;
+        p.Legacy_PolicyId__c = dto.policyId;
         p.Legacy_AccountId__c = accountLegacyId;
         p.VRNA__Account__c = accountId;
         p.Creation_Source__c = RI_SubmissionIngestService.POLICY_CREATION_SOURCE;
@@ -76,16 +76,16 @@ public without sharing class RI_PolicyApiService {
         return p;
     }
 
-    public static VRNA__Policy__c read(String legacyPolicyId) {
-        if (String.isBlank(legacyPolicyId)) {
-            throw new RI_MissingParamException('legacyPolicyId is required');
+    public static VRNA__Policy__c read(String policyId) {
+        if (String.isBlank(policyId)) {
+            throw new RI_MissingParamException('policyId is required');
         }
         List<VRNA__Policy__c> found = querySelectPolicies(
-            'WHERE Legacy_PolicyId__c = :legacyPolicyId LIMIT 1',
-            new Map<String, Object>{ 'legacyPolicyId' => legacyPolicyId }
+            'WHERE Legacy_PolicyId__c = :policyId LIMIT 1',
+            new Map<String, Object>{ 'policyId' => policyId }
         );
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Policy matches legacyPolicyId=' + legacyPolicyId);
+            throw new RI_ConflictException('No Policy matches policyId=' + policyId);
         }
         return found[0];
     }
@@ -141,8 +141,8 @@ public without sharing class RI_PolicyApiService {
     /**
      * @description Soft-delete: sets VRNA__Status__c = 'Cancelled'. Hard delete is not exposed.
      */
-    public static VRNA__Policy__c softDelete(String legacyPolicyId) {
-        VRNA__Policy__c p = read(legacyPolicyId);
+    public static VRNA__Policy__c softDelete(String policyId) {
+        VRNA__Policy__c p = read(policyId);
         p.VRNA__Status__c = SOFT_DELETE_STATUS;
         Database.update(p, true);
         return p;
@@ -156,14 +156,14 @@ public without sharing class RI_PolicyApiService {
         return requested > MAX_LIMIT ? MAX_LIMIT : requested;
     }
 
-    private static Boolean existsByLegacyId(String legacyPolicyId) {
-        return ![SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = :legacyPolicyId LIMIT 1].isEmpty();
+    private static Boolean existsByLegacyId(String policyId) {
+        return ![SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = :policyId LIMIT 1].isEmpty();
     }
 
-    private static Id resolveAccountId(String legacyAccountId) {
-        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :legacyAccountId LIMIT 1];
+    private static Id resolveAccountId(String accountId) {
+        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :accountId LIMIT 1];
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Account matches legacyAccountId=' + legacyAccountId);
+            throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }
         return found[0].Id;
     }

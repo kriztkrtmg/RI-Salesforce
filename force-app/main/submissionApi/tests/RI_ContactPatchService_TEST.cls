@@ -119,7 +119,7 @@ private class RI_ContactPatchService_TEST {
             RI_ContactPatchService.patch(null, new RI_ContactPatchDTO());
             System.assert(false);
         } catch (RI_MissingParamException e) {
-            System.assert(e.getMessage().contains('legacyContactId'), e.getMessage());
+            System.assert(e.getMessage().contains('contactId'), e.getMessage());
         }
     }
 

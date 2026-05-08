@@ -5,8 +5,8 @@
  */
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.TooManyFields')
 public class RI_PolicyReadDTO {
-    public String legacyPolicyId;
-    public String legacyAccountId;
+    public String policyId;
+    public String accountId;
     public String policyNumber;
     public String status;
     public String policyType;
@@ -24,8 +24,8 @@ public class RI_PolicyReadDTO {
 
     public static RI_PolicyReadDTO fromRecord(VRNA__Policy__c p) {
         RI_PolicyReadDTO dto = new RI_PolicyReadDTO();
-        dto.legacyPolicyId = p.Legacy_PolicyId__c;
-        dto.legacyAccountId = p.Legacy_AccountId__c;
+        dto.policyId = p.Legacy_PolicyId__c;
+        dto.accountId = p.Legacy_AccountId__c;
         dto.policyNumber = p.VRNA__Policy_Number__c;
         dto.status = p.VRNA__Status__c;
         dto.policyType = p.VRNA__Policy_Type__c;

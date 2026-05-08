@@ -10,7 +10,6 @@ public class RI_SubmissionDTO {
     public BusinessDTO business;
     public List<ContactDTO> contacts;
     public List<RI_SubmissionPolicyDTO.PolicyDTO> policies;
-    public Callback callback;
 
     public class Submission {
         public String submissionId;
@@ -21,14 +20,8 @@ public class RI_SubmissionDTO {
         public String remarks;
     }
 
-    public class Callback {
-        public String url;
-        public Map<String, String> headers;
-        public String secret;
-    }
-
     public class AccountDTO {
-        public String legacyAccountId;
+        public String accountId;
         public String type;
         public String firstName;
         public String middleName;
@@ -62,7 +55,7 @@ public class RI_SubmissionDTO {
     }
 
     public class ContactDTO {
-        public String legacyContactId;
+        public String contactId;
         public String firstName;
         public String middleName;
         public String lastName;

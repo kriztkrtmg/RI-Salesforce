@@ -2,9 +2,9 @@
  * @description Applies a partial update to a Contact identified by Legacy_ContactId__c.
  */
 public without sharing class RI_ContactPatchService {
-    public static Contact patch(String legacyContactId, RI_ContactPatchDTO dto) {
-        if (String.isBlank(legacyContactId)) {
-            throw new RI_MissingParamException('legacyContactId path parameter is required');
+    public static Contact patch(String contactId, RI_ContactPatchDTO dto) {
+        if (String.isBlank(contactId)) {
+            throw new RI_MissingParamException('contactId path parameter is required');
         }
         if (dto == null) {
             throw new RI_MissingParamException('PATCH body is required');
@@ -29,11 +29,11 @@ public without sharing class RI_ContactPatchService {
                 Allow_Voice__c,
                 LastModifiedDate
             FROM Contact
-            WHERE Legacy_ContactId__c = :legacyContactId
+            WHERE Legacy_ContactId__c = :contactId
             LIMIT 1
         ];
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Contact matches legacyContactId=' + legacyContactId);
+            throw new RI_ConflictException('No Contact matches contactId=' + contactId);
         }
         Contact c = found[0];
         apply(c, dto);

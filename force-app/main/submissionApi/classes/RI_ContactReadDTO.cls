@@ -5,8 +5,8 @@
  */
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.TooManyFields')
 public class RI_ContactReadDTO {
-    public String legacyContactId;
-    public String legacyAccountId;
+    public String contactId;
+    public String accountId;
     public String firstName;
     public String lastName;
     public String email;
@@ -30,8 +30,8 @@ public class RI_ContactReadDTO {
 
     public static RI_ContactReadDTO fromRecord(Contact c) {
         RI_ContactReadDTO dto = new RI_ContactReadDTO();
-        dto.legacyContactId = c.Legacy_ContactId__c;
-        dto.legacyAccountId = c.Legacy_AccountId__c;
+        dto.contactId = c.Legacy_ContactId__c;
+        dto.accountId = c.Legacy_AccountId__c;
         dto.firstName = c.FirstName;
         dto.lastName = c.LastName;
         dto.email = c.Email;

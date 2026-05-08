@@ -46,7 +46,7 @@ private class RI_AccountPatchService_TEST {
             RI_AccountPatchService.patch(null, new RI_AccountPatchDTO());
             System.assert(false);
         } catch (RI_MissingParamException e) {
-            System.assert(e.getMessage().contains('legacyAccountId'), e.getMessage());
+            System.assert(e.getMessage().contains('accountId'), e.getMessage());
         }
     }
 

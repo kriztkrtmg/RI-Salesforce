@@ -4,21 +4,21 @@
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_PolicyPatchService {
-    public static VRNA__Policy__c patch(String legacyPolicyId, RI_PolicyPatchDTO dto) {
-        if (String.isBlank(legacyPolicyId)) {
-            throw new RI_MissingParamException('legacyPolicyId path parameter is required');
+    public static VRNA__Policy__c patch(String policyId, RI_PolicyPatchDTO dto) {
+        if (String.isBlank(policyId)) {
+            throw new RI_MissingParamException('policyId path parameter is required');
         }
         if (dto == null) {
             throw new RI_MissingParamException('PATCH body is required');
         }
-        VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
+        VRNA__Policy__c policy = loadPolicy(policyId);
         apply(policy, dto);
         Database.update(policy, true);
         return policy;
     }
 
-    public static List<RI_Coverage__c> patchCoverages(String legacyPolicyId, RI_PolicyPatchDTO.CoverageCollection dto) {
-        VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
+    public static List<RI_Coverage__c> patchCoverages(String policyId, RI_PolicyPatchDTO.CoverageCollection dto) {
+        VRNA__Policy__c policy = loadPolicy(policyId);
         if (dto == null || dto.coverages == null || dto.coverages.isEmpty()) {
             throw new RI_MissingParamException('coverages[] is required');
         }
@@ -30,9 +30,7 @@ public without sharing class RI_PolicyPatchService {
             RI_Coverage__c sf = new RI_Coverage__c();
             sf.Policy__c = policy.Id;
             sf.Coverage_Type__c = c.type;
-            sf.Legacy_CoverageId__c = String.isNotBlank(c.legacyCoverageId)
-                ? c.legacyCoverageId
-                : legacyPolicyId + ':' + c.type;
+            sf.Legacy_CoverageId__c = String.isNotBlank(c.coverageId) ? c.coverageId : policyId + ':' + c.type;
             sf.Coverage_Code__c = c.coverageCode;
             sf.Per_Person_Limit__c = c.perPersonLimit;
             sf.Per_Occurrence_Limit__c = c.perOccurrenceLimit;
@@ -52,8 +50,8 @@ public without sharing class RI_PolicyPatchService {
         return records;
     }
 
-    public static List<Driver__c> patchDrivers(String legacyPolicyId, RI_PolicyPatchDTO.DriverCollection dto) {
-        VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
+    public static List<Driver__c> patchDrivers(String policyId, RI_PolicyPatchDTO.DriverCollection dto) {
+        VRNA__Policy__c policy = loadPolicy(policyId);
         if (dto == null || dto.drivers == null || dto.drivers.isEmpty()) {
             throw new RI_MissingParamException('drivers[] is required');
         }
@@ -65,9 +63,7 @@ public without sharing class RI_PolicyPatchService {
             Driver__c sf = new Driver__c();
             sf.Policy__c = policy.Id;
             sf.Account__c = policy.VRNA__Account__c;
-            sf.Legacy_DriverId__c = String.isNotBlank(d.legacyDriverId)
-                ? d.legacyDriverId
-                : legacyPolicyId + ':drv:' + d.licenseNumber;
+            sf.Legacy_DriverId__c = String.isNotBlank(d.driverId) ? d.driverId : policyId + ':drv:' + d.licenseNumber;
             sf.First_Name__c = d.firstName;
             sf.Last_Name__c = d.lastName;
             sf.Middle_Name__c = d.middleName;
@@ -92,8 +88,8 @@ public without sharing class RI_PolicyPatchService {
         return records;
     }
 
-    public static List<Vehicle__c> patchVehicles(String legacyPolicyId, RI_PolicyPatchDTO.VehicleCollection dto) {
-        VRNA__Policy__c policy = loadPolicy(legacyPolicyId);
+    public static List<Vehicle__c> patchVehicles(String policyId, RI_PolicyPatchDTO.VehicleCollection dto) {
+        VRNA__Policy__c policy = loadPolicy(policyId);
         if (dto == null || dto.vehicles == null || dto.vehicles.isEmpty()) {
             throw new RI_MissingParamException('vehicles[] is required');
         }
@@ -105,9 +101,7 @@ public without sharing class RI_PolicyPatchService {
             Vehicle__c sf = new Vehicle__c();
             sf.Policy__c = policy.Id;
             sf.Account__c = policy.VRNA__Account__c;
-            sf.Legacy_VehicleId__c = String.isNotBlank(v.legacyVehicleId)
-                ? v.legacyVehicleId
-                : legacyPolicyId + ':veh:' + v.vin;
+            sf.Legacy_VehicleId__c = String.isNotBlank(v.vehicleId) ? v.vehicleId : policyId + ':veh:' + v.vin;
             sf.VIN__c = v.vin;
             sf.Year__c = v.year == null ? null : String.valueOf(v.year);
             sf.Make__c = v.make;
@@ -130,9 +124,9 @@ public without sharing class RI_PolicyPatchService {
         return records;
     }
 
-    private static VRNA__Policy__c loadPolicy(String legacyPolicyId) {
-        if (String.isBlank(legacyPolicyId)) {
-            throw new RI_MissingParamException('legacyPolicyId path parameter is required');
+    private static VRNA__Policy__c loadPolicy(String policyId) {
+        if (String.isBlank(policyId)) {
+            throw new RI_MissingParamException('policyId path parameter is required');
         }
         List<VRNA__Policy__c> found = [
             SELECT
@@ -149,11 +143,11 @@ public without sharing class RI_PolicyPatchService {
                 VRNA__Billing_Type__c,
                 LastModifiedDate
             FROM VRNA__Policy__c
-            WHERE Legacy_PolicyId__c = :legacyPolicyId
+            WHERE Legacy_PolicyId__c = :policyId
             LIMIT 1
         ];
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Policy matches legacyPolicyId=' + legacyPolicyId);
+            throw new RI_ConflictException('No Policy matches policyId=' + policyId);
         }
         return found[0];
     }

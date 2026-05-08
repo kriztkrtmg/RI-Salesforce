@@ -49,7 +49,7 @@ private class RI_AccountCrudRestApi_TEST {
     static void postCreatesAndReturns201() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
-                '{"account":{"legacyAccountId":"acc-new-1","type":"individual",' +
+                '{"account":{"accountId":"acc-new-1","type":"individual",' +
                 '"firstName":"New","lastName":"Customer","email":"new@example.com","phone":"5559990001",' +
                 '"mailingAddress":{"street":"1 Way","city":"Denver","state":"CO","postalCode":"80202"}}}';
             setRest('POST', BASE_PATH, body, null);
@@ -63,7 +63,7 @@ private class RI_AccountCrudRestApi_TEST {
     static void postDuplicateLegacyIdReturns409() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
-                '{"account":{"legacyAccountId":"acc-list-1","type":"individual",' +
+                '{"account":{"accountId":"acc-list-1","type":"individual",' +
                 '"firstName":"Dup","lastName":"User","email":"dup@example.com","phone":"5559990002",' +
                 '"mailingAddress":{"street":"1 Way","city":"Denver","state":"CO","postalCode":"80202"}}}';
             setRest('POST', BASE_PATH, body, null);
@@ -85,7 +85,7 @@ private class RI_AccountCrudRestApi_TEST {
     static void postCommercialIncludesBusinessFields() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             String body =
-                '{"account":{"legacyAccountId":"acc-com-1","type":"commercial",' +
+                '{"account":{"accountId":"acc-com-1","type":"commercial",' +
                 '"firstName":"Acme","lastName":"Inc","email":"ops@acme.com","phone":"5552220001",' +
                 '"mailingAddress":{"street":"1 Way","city":"Denver","state":"CO","postalCode":"80202"}},' +
                 // entityType omitted: VRNA__Organization_Type__c is a restricted picklist whose
@@ -112,7 +112,7 @@ private class RI_AccountCrudRestApi_TEST {
             RI_AccountRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('acc-list-1'), 'Body should include legacyAccountId');
+            System.assert(body.contains('acc-list-1'), 'Body should include accountId');
             System.assert(!body.contains('"id":"001'), 'Body should not expose Salesforce Id');
         }
     }

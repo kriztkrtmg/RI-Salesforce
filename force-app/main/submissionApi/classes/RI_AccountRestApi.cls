@@ -3,9 +3,9 @@
  *
  *              POST   /api/v2/accounts                       — create Account (+ optional business block)
  *              GET    /api/v2/accounts                       — list (?limit, ?offset, ?status)
- *              GET    /api/v2/accounts/{legacyAccountId}     — read single
- *              PATCH  /api/v2/accounts/{legacyAccountId}     — partial update (existing behavior)
- *              DELETE /api/v2/accounts/{legacyAccountId}     — soft delete (Customer_Status__c = Inactive)
+ *              GET    /api/v2/accounts/{accountId}     — read single
+ *              PATCH  /api/v2/accounts/{accountId}     — partial update (existing behavior)
+ *              DELETE /api/v2/accounts/{accountId}     — soft delete (Customer_Status__c = Inactive)
  *
  *              External callers identify rows by Legacy_AccountId__c.
  *              Salesforce Ids are never returned in response bodies.
@@ -31,7 +31,7 @@ global with sharing class RI_AccountRestApi {
                 return;
             }
             Account created = RI_AccountService.create(body.account, body.business);
-            Map<String, Object> data = new Map<String, Object>{ 'legacyAccountId' => created.Legacy_AccountId__c };
+            Map<String, Object> data = new Map<String, Object>{ 'accountId' => created.Legacy_AccountId__c };
             sendSuccess(RI_ResponseCode.CREATED, 'Account created', data);
         } catch (Exception e) {
             Logger.error('Account POST failure: ' + e.getMessage());
@@ -46,12 +46,12 @@ global with sharing class RI_AccountRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String legacyAccountId = extractPathId(req.requestURI);
-            if (String.isBlank(legacyAccountId)) {
+            String accountId = extractPathId(req.requestURI);
+            if (String.isBlank(accountId)) {
                 handleList(req);
                 return;
             }
-            Account record = RI_AccountService.read(legacyAccountId);
+            Account record = RI_AccountService.read(accountId);
             sendSuccess(RI_ResponseCode.OK, 'ok', toMap(RI_AccountReadDTO.fromRecord(record)));
         } catch (RI_ConflictException e) {
             sendError(RI_ResponseCode.NOT_FOUND, e.getMessage());
@@ -68,12 +68,12 @@ global with sharing class RI_AccountRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String legacyAccountId = extractPathId(req.requestURI);
+            String accountId = extractPathId(req.requestURI);
             String rawBody = req.requestBody == null ? '' : req.requestBody.toString();
             RI_AccountPatchDTO dto = (RI_AccountPatchDTO) JSON.deserialize(rawBody, RI_AccountPatchDTO.class);
-            Account result = RI_AccountPatchService.patch(legacyAccountId, dto);
+            Account result = RI_AccountPatchService.patch(accountId, dto);
             Map<String, Object> data = new Map<String, Object>();
-            data.put('legacyAccountId', legacyAccountId);
+            data.put('accountId', accountId);
             data.put('updatedAt', result.LastModifiedDate);
             sendSuccess(RI_ResponseCode.OK, 'Account updated', data);
         } catch (Exception e) {
@@ -89,14 +89,14 @@ global with sharing class RI_AccountRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String legacyAccountId = extractPathId(req.requestURI);
-            if (String.isBlank(legacyAccountId)) {
-                sendError(RI_ResponseCode.BAD_REQUEST, 'legacyAccountId path parameter is required');
+            String accountId = extractPathId(req.requestURI);
+            if (String.isBlank(accountId)) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'accountId path parameter is required');
                 return;
             }
-            Account result = RI_AccountService.softDelete(legacyAccountId);
+            Account result = RI_AccountService.softDelete(accountId);
             Map<String, Object> data = new Map<String, Object>{
-                'legacyAccountId' => result.Legacy_AccountId__c,
+                'accountId' => result.Legacy_AccountId__c,
                 'status' => result.Customer_Status__c
             };
             sendSuccess(RI_ResponseCode.OK, 'Account soft-deleted', data);

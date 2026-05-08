@@ -3,12 +3,12 @@
  *
  *              POST   /api/v2/policies                                   — create policy under accountLegacyId
  *              GET    /api/v2/policies                                   — list (?limit, ?offset, ?accountLegacyId, ?status, ?lineOfBusiness)
- *              GET    /api/v2/policies/{legacyPolicyId}                  — read single
- *              PATCH  /api/v2/policies/{legacyPolicyId}                  — partial update
- *              PATCH  /api/v2/policies/{legacyPolicyId}/coverages        — upsert coverage list
- *              PATCH  /api/v2/policies/{legacyPolicyId}/drivers          — upsert driver list
- *              PATCH  /api/v2/policies/{legacyPolicyId}/vehicles         — upsert vehicle list
- *              DELETE /api/v2/policies/{legacyPolicyId}                  — soft delete (VRNA__Status__c=Cancelled)
+ *              GET    /api/v2/policies/{policyId}                  — read single
+ *              PATCH  /api/v2/policies/{policyId}                  — partial update
+ *              PATCH  /api/v2/policies/{policyId}/coverages        — upsert coverage list
+ *              PATCH  /api/v2/policies/{policyId}/drivers          — upsert driver list
+ *              PATCH  /api/v2/policies/{policyId}/vehicles         — upsert vehicle list
+ *              DELETE /api/v2/policies/{policyId}                  — soft delete (VRNA__Status__c=Cancelled)
  *
  *              Externals key on Legacy_PolicyId__c. Salesforce Ids are not returned.
  */
@@ -37,7 +37,7 @@ global with sharing class RI_PolicyRestApi {
             }
             VRNA__Policy__c created = RI_PolicyApiService.create(body.accountLegacyId, body.policy);
             Map<String, Object> data = new Map<String, Object>{
-                'legacyPolicyId' => created.Legacy_PolicyId__c,
+                'policyId' => created.Legacy_PolicyId__c,
                 'accountLegacyId' => body.accountLegacyId
             };
             sendSuccess(RI_ResponseCode.CREATED, 'Policy created', data);
@@ -55,7 +55,7 @@ global with sharing class RI_PolicyRestApi {
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
             Route route = parseRoute(req.requestURI);
-            if (route == null || String.isBlank(route.legacyPolicyId)) {
+            if (route == null || String.isBlank(route.policyId)) {
                 handleList(req);
                 return;
             }
@@ -63,7 +63,7 @@ global with sharing class RI_PolicyRestApi {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'GET sub-resource not supported');
                 return;
             }
-            VRNA__Policy__c record = RI_PolicyApiService.read(route.legacyPolicyId);
+            VRNA__Policy__c record = RI_PolicyApiService.read(route.policyId);
             sendSuccess(RI_ResponseCode.OK, 'ok', toMap(RI_PolicyReadDTO.fromRecord(record)));
         } catch (RI_ConflictException e) {
             sendError(RI_ResponseCode.NOT_FOUND, e.getMessage());
@@ -81,8 +81,8 @@ global with sharing class RI_PolicyRestApi {
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
             Route route = parseRoute(req.requestURI);
-            if (route == null || String.isBlank(route.legacyPolicyId)) {
-                sendError(RI_ResponseCode.BAD_REQUEST, 'legacyPolicyId is required in path');
+            if (route == null || String.isBlank(route.policyId)) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'policyId is required in path');
                 return;
             }
             String rawBody = req.requestBody == null ? '' : req.requestBody.toString();
@@ -95,7 +95,7 @@ global with sharing class RI_PolicyRestApi {
                         normalized,
                         RI_PolicyPatchDTO.CoverageCollection.class
                     );
-                    List<RI_Coverage__c> saved = RI_PolicyPatchService.patchCoverages(route.legacyPolicyId, dto);
+                    List<RI_Coverage__c> saved = RI_PolicyPatchService.patchCoverages(route.policyId, dto);
                     data = new Map<String, Object>{ 'coverageCount' => saved.size() };
                     message = 'Coverages upserted';
                 }
@@ -104,7 +104,7 @@ global with sharing class RI_PolicyRestApi {
                         normalized,
                         RI_PolicyPatchDTO.DriverCollection.class
                     );
-                    List<Driver__c> saved = RI_PolicyPatchService.patchDrivers(route.legacyPolicyId, dto);
+                    List<Driver__c> saved = RI_PolicyPatchService.patchDrivers(route.policyId, dto);
                     data = new Map<String, Object>{ 'driverCount' => saved.size() };
                     message = 'Drivers upserted';
                 }
@@ -113,15 +113,15 @@ global with sharing class RI_PolicyRestApi {
                         normalized,
                         RI_PolicyPatchDTO.VehicleCollection.class
                     );
-                    List<Vehicle__c> saved = RI_PolicyPatchService.patchVehicles(route.legacyPolicyId, dto);
+                    List<Vehicle__c> saved = RI_PolicyPatchService.patchVehicles(route.policyId, dto);
                     data = new Map<String, Object>{ 'vehicleCount' => saved.size() };
                     message = 'Vehicles upserted';
                 }
                 when else {
                     RI_PolicyPatchDTO dto = (RI_PolicyPatchDTO) JSON.deserialize(normalized, RI_PolicyPatchDTO.class);
-                    VRNA__Policy__c saved = RI_PolicyPatchService.patch(route.legacyPolicyId, dto);
+                    VRNA__Policy__c saved = RI_PolicyPatchService.patch(route.policyId, dto);
                     data = new Map<String, Object>{
-                        'legacyPolicyId' => route.legacyPolicyId,
+                        'policyId' => route.policyId,
                         'updatedAt' => saved.LastModifiedDate
                     };
                     message = 'Policy updated';
@@ -145,17 +145,17 @@ global with sharing class RI_PolicyRestApi {
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
             Route route = parseRoute(req.requestURI);
-            if (route == null || String.isBlank(route.legacyPolicyId)) {
-                sendError(RI_ResponseCode.BAD_REQUEST, 'legacyPolicyId is required in path');
+            if (route == null || String.isBlank(route.policyId)) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'policyId is required in path');
                 return;
             }
             if (String.isNotBlank(route.subResource)) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'DELETE sub-resource not supported');
                 return;
             }
-            VRNA__Policy__c result = RI_PolicyApiService.softDelete(route.legacyPolicyId);
+            VRNA__Policy__c result = RI_PolicyApiService.softDelete(route.policyId);
             Map<String, Object> data = new Map<String, Object>{
-                'legacyPolicyId' => result.Legacy_PolicyId__c,
+                'policyId' => result.Legacy_PolicyId__c,
                 'status' => result.VRNA__Status__c
             };
             sendSuccess(RI_ResponseCode.OK, 'Policy soft-deleted', data);
@@ -192,7 +192,7 @@ global with sharing class RI_PolicyRestApi {
 
     @TestVisible
     private class Route {
-        public String legacyPolicyId;
+        public String policyId;
         public String subResource;
     }
 
@@ -205,10 +205,10 @@ global with sharing class RI_PolicyRestApi {
         Route r = new Route();
         Integer slash = tail.indexOf('/');
         if (slash < 0) {
-            r.legacyPolicyId = RI_RestPathUtil.decodePathSegment(tail);
+            r.policyId = RI_RestPathUtil.decodePathSegment(tail);
             r.subResource = null;
         } else {
-            r.legacyPolicyId = RI_RestPathUtil.decodePathSegment(tail.substring(0, slash));
+            r.policyId = RI_RestPathUtil.decodePathSegment(tail.substring(0, slash));
             // Sub-resource is a fixed keyword (coverages|drivers|vehicles), no decode needed.
             r.subResource = tail.substring(slash + 1).toLowerCase();
         }

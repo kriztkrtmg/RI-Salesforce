@@ -5,7 +5,7 @@
  */
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.TooManyFields')
 public class RI_AccountReadDTO {
-    public String legacyAccountId;
+    public String accountId;
     public String name;
     public String firstName;
     public String lastName;
@@ -40,7 +40,7 @@ public class RI_AccountReadDTO {
 
     public static RI_AccountReadDTO fromRecord(Account a) {
         RI_AccountReadDTO dto = new RI_AccountReadDTO();
-        dto.legacyAccountId = a.Legacy_AccountId__c;
+        dto.accountId = a.Legacy_AccountId__c;
         dto.name = a.Name;
         dto.firstName = a.VRNA__First_Name__c;
         dto.lastName = a.VRNA__Last_Name__c;

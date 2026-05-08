@@ -20,13 +20,13 @@ public without sharing class RI_AccountService {
         if (dto == null) {
             throw new RI_MissingParamException('Request body is required');
         }
-        if (String.isBlank(dto.legacyAccountId)) {
-            throw new RI_MissingParamException('account.legacyAccountId is required');
+        if (String.isBlank(dto.accountId)) {
+            throw new RI_MissingParamException('account.accountId is required');
         }
-        if (existsByLegacyId(dto.legacyAccountId)) {
-            throw new RI_ConflictException('Account already exists with legacyAccountId=' + dto.legacyAccountId);
+        if (existsByLegacyId(dto.accountId)) {
+            throw new RI_ConflictException('Account already exists with accountId=' + dto.accountId);
         }
-        Account acct = new Account(Legacy_AccountId__c = dto.legacyAccountId);
+        Account acct = new Account(Legacy_AccountId__c = dto.accountId);
         RI_SubmissionIngestService.applyAccountFields(acct, dto, biz);
         Database.insert(acct, true);
         return acct;
@@ -36,16 +36,16 @@ public without sharing class RI_AccountService {
      * @description Returns a single Account keyed by Legacy_AccountId__c.
      *              Throws RI_ConflictException (treated as 404 by caller) if absent.
      */
-    public static Account read(String legacyAccountId) {
-        if (String.isBlank(legacyAccountId)) {
-            throw new RI_MissingParamException('legacyAccountId is required');
+    public static Account read(String accountId) {
+        if (String.isBlank(accountId)) {
+            throw new RI_MissingParamException('accountId is required');
         }
         List<Account> found = querySelectAccounts(
-            'WHERE Legacy_AccountId__c = :legacyAccountId LIMIT 1',
-            new Map<String, Object>{ 'legacyAccountId' => legacyAccountId }
+            'WHERE Legacy_AccountId__c = :accountId LIMIT 1',
+            new Map<String, Object>{ 'accountId' => accountId }
         );
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Account matches legacyAccountId=' + legacyAccountId);
+            throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }
         return found[0];
     }
@@ -94,16 +94,16 @@ public without sharing class RI_AccountService {
      * @description Soft-deletes an Account by setting Customer_Status__c=Inactive.
      *              Hard delete is intentionally not exposed.
      */
-    public static Account softDelete(String legacyAccountId) {
-        Account acct = read(legacyAccountId);
+    public static Account softDelete(String accountId) {
+        Account acct = read(accountId);
         acct.Customer_Status__c = SOFT_DELETE_STATUS;
         Database.update(acct, true);
         return acct;
     }
 
     @TestVisible
-    private static Boolean existsByLegacyId(String legacyAccountId) {
-        return ![SELECT Id FROM Account WHERE Legacy_AccountId__c = :legacyAccountId LIMIT 1].isEmpty();
+    private static Boolean existsByLegacyId(String accountId) {
+        return ![SELECT Id FROM Account WHERE Legacy_AccountId__c = :accountId LIMIT 1].isEmpty();
     }
 
     @TestVisible

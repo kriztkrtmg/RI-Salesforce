@@ -1,7 +1,9 @@
 /**
  * @description Validates an RI_SubmissionDTO payload against the Submission API schema.
- *              Throws RI_MissingParamException with a joined list of every offending field
- *              in one pass, following the convention used by RI_WholesaleValidator.
+ *              Collects all violations in one pass, then throws a single
+ *              RI_SubmissionValidationException carrying a list of structured
+ *              {code, message, fields} errors (per ADR-007). The REST endpoint
+ *              translates those into the response envelope's `errors[]` array.
  */
 @SuppressWarnings('PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity, PMD.NcssMethodCount, PMD.CognitiveComplexity')
 public class RI_SubmissionApiValidator {
@@ -20,7 +22,15 @@ public class RI_SubmissionApiValidator {
      */
     public static void validate(RI_SubmissionDTO dto) {
         if (dto == null) {
-            throw new RI_MissingParamException('Submission payload cannot be null');
+            throw new RI_SubmissionValidationException(
+                new List<RI_SubmissionValidationException.ValidationError>{
+                    new RI_SubmissionValidationException.ValidationError(
+                        RI_SubmissionErrorCode.MISSING_REQUIRED_FIELD,
+                        'Submission payload cannot be null',
+                        ''
+                    )
+                }
+            );
         }
         List<String> errors = new List<String>();
         validateSubmissionBlock(dto.submission, errors);
@@ -30,11 +40,61 @@ public class RI_SubmissionApiValidator {
             validateBusiness(dto.business, errors);
         }
         validatePolicies(dto.policies, errors);
-        validateCallback(dto.callback, errors);
 
         if (!errors.isEmpty()) {
-            throw new RI_MissingParamException('Submission validation failed: ' + String.join(errors, '; '));
+            throw new RI_SubmissionValidationException(toStructured(errors));
         }
+    }
+
+    /**
+     * @description Translates the working-list of message strings into the
+     *              structured {code, message, fields} shape the REST API returns.
+     *              Codes are derived heuristically from the message content;
+     *              individual validate methods are free to refactor toward
+     *              pushing structured errors directly in a follow-up.
+     */
+    @TestVisible
+    private static List<RI_SubmissionValidationException.ValidationError> toStructured(List<String> messages) {
+        List<RI_SubmissionValidationException.ValidationError> out = new List<RI_SubmissionValidationException.ValidationError>();
+        for (String msg : messages) {
+            String fieldPath = extractFieldPath(msg);
+            String code = deriveCode(msg);
+            out.add(new RI_SubmissionValidationException.ValidationError(code, msg, fieldPath));
+        }
+        return out;
+    }
+
+    private static String extractFieldPath(String msg) {
+        if (String.isBlank(msg)) {
+            return '';
+        }
+        // A field path is the leading whitespace-delimited token if it looks dotted/bracketed
+        Integer space = msg.indexOf(' ');
+        String head = space < 0 ? msg : msg.substring(0, space);
+        if (head.contains('.') || head.contains('[')) {
+            return head;
+        }
+        return '';
+    }
+
+    private static String deriveCode(String msg) {
+        String m = msg == null ? '' : msg.toLowerCase();
+        if (m.contains('not accepted') && m.contains('ssn')) {
+            return RI_SubmissionErrorCode.SSN_NOT_ACCEPTED;
+        }
+        if (m.contains('does not match') || m.contains('must total') || m.contains('must contain exactly')) {
+            return RI_SubmissionErrorCode.INCONSISTENT_FIELDS;
+        }
+        if (m.contains('must have at least one entry') || m.contains('with at least one entry')) {
+            return RI_SubmissionErrorCode.MISSING_LOB_BLOCK;
+        }
+        if (m.contains('is required for ')) {
+            return RI_SubmissionErrorCode.MISSING_LOB_BLOCK;
+        }
+        if (m.contains('is required') || m.contains('is null')) {
+            return RI_SubmissionErrorCode.MISSING_REQUIRED_FIELD;
+        }
+        return RI_SubmissionErrorCode.INVALID_FORMAT;
     }
 
     private static void validateSubmissionBlock(RI_SubmissionDTO.Submission sub, List<String> errors) {
@@ -55,9 +115,8 @@ public class RI_SubmissionApiValidator {
             errors.add('account is required');
             return;
         }
-        if (String.isBlank(acc.legacyAccountId)) {
-            errors.add('account.legacyAccountId is required');
-        }
+        // Phase 4 (ADR-008): accountId is optional on input. Server generates
+        // when omitted and returns the value in the response.
         if (String.isBlank(acc.type)) {
             errors.add('account.type is required');
         }
@@ -141,9 +200,8 @@ public class RI_SubmissionApiValidator {
             errors.add(prefix + ' is null');
             return;
         }
-        if (String.isBlank(p.legacyPolicyId)) {
-            errors.add(prefix + '.legacyPolicyId is required');
-        }
+        // Phase 4 (ADR-008): policyId is optional on input. Server generates
+        // when omitted; the response carries the resulting policyId.
         if (String.isBlank(p.lineOfBusiness)) {
             errors.add(prefix + '.lineOfBusiness is required');
         }
@@ -265,12 +323,18 @@ public class RI_SubmissionApiValidator {
             return;
         }
         Decimal primarySum = 0;
-        for (RI_SubmissionPolicyDTO.Beneficiary b : benes) {
+        for (Integer i = 0; i < benes.size(); i++) {
+            RI_SubmissionPolicyDTO.Beneficiary b = benes[i];
             if (b == null) {
                 continue;
             }
             if (b.type == 'primary' && b.percentage != null) {
                 primarySum += b.percentage;
+            }
+            // Per ADR-006 D3: ssn must never be persisted. Reject at the boundary so
+            // callers learn quickly that the field is unsupported.
+            if (String.isNotBlank(b.ssn)) {
+                errors.add(prefix + '[' + i + '].ssn is not accepted by this API; collect SSN offline');
             }
         }
         if (primarySum != 100) {
@@ -328,6 +392,10 @@ public class RI_SubmissionApiValidator {
         if (p.annual == null) {
             errors.add(prefix + '.annual is required');
         }
+        // Phase 2: Premium.currency is now required (Phase 3 will enrich with code/fields[]).
+        if (String.isBlank(p.currencyIso)) {
+            errors.add(prefix + '.currency is required');
+        }
     }
 
     private static void validateBilling(RI_SubmissionPolicyDTO.Billing b, String prefix, List<String> errors) {
@@ -340,17 +408,6 @@ public class RI_SubmissionApiValidator {
         }
         if (String.isBlank(b.type)) {
             errors.add(prefix + '.type is required');
-        }
-    }
-
-    private static void validateCallback(RI_SubmissionDTO.Callback cb, List<String> errors) {
-        if (cb == null) {
-            return;
-        }
-        if (String.isBlank(cb.url)) {
-            errors.add('callback.url is required when callback block is present');
-        } else if (!cb.url.startsWithIgnoreCase('https://')) {
-            errors.add('callback.url must use HTTPS');
         }
     }
 }

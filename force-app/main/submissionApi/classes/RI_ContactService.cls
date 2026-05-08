@@ -16,26 +16,26 @@ public without sharing class RI_ContactService {
     private static final Integer MAX_LIMIT = 200;
 
     /**
-     * @description Creates a Contact under an Account identified by legacyAccountId.
+     * @description Creates a Contact under an Account identified by accountId.
      *              Conflicts on Legacy_ContactId__c return 409.
      */
-    public static Contact create(String legacyAccountId, RI_SubmissionDTO.ContactDTO dto) {
+    public static Contact create(String accountId, RI_SubmissionDTO.ContactDTO dto) {
         if (dto == null) {
             throw new RI_MissingParamException('Request body is required');
         }
-        if (String.isBlank(legacyAccountId)) {
+        if (String.isBlank(accountId)) {
             throw new RI_MissingParamException('accountLegacyId is required');
         }
         if (String.isBlank(dto.firstName) || String.isBlank(dto.lastName)) {
             throw new RI_MissingParamException('contact.firstName and contact.lastName are required');
         }
-        Id accountId = resolveAccountId(legacyAccountId);
-        if (String.isNotBlank(dto.legacyContactId) && existsByLegacyId(dto.legacyContactId)) {
-            throw new RI_ConflictException('Contact already exists with legacyContactId=' + dto.legacyContactId);
+        Id sfAccountId = resolveAccountId(accountId);
+        if (String.isNotBlank(dto.contactId) && existsByLegacyId(dto.contactId)) {
+            throw new RI_ConflictException('Contact already exists with contactId=' + dto.contactId);
         }
         Contact c = new Contact();
-        c.AccountId = accountId;
-        c.Legacy_AccountId__c = legacyAccountId;
+        c.AccountId = sfAccountId;
+        c.Legacy_AccountId__c = accountId;
         applyFields(c, dto);
         Database.insert(c, true);
         return c;
@@ -44,16 +44,16 @@ public without sharing class RI_ContactService {
     /**
      * @description Returns a single Contact keyed by Legacy_ContactId__c.
      */
-    public static Contact read(String legacyContactId) {
-        if (String.isBlank(legacyContactId)) {
-            throw new RI_MissingParamException('legacyContactId is required');
+    public static Contact read(String contactId) {
+        if (String.isBlank(contactId)) {
+            throw new RI_MissingParamException('contactId is required');
         }
         List<Contact> found = querySelectContacts(
-            'WHERE Legacy_ContactId__c = :legacyContactId LIMIT 1',
-            new Map<String, Object>{ 'legacyContactId' => legacyContactId }
+            'WHERE Legacy_ContactId__c = :contactId LIMIT 1',
+            new Map<String, Object>{ 'contactId' => contactId }
         );
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Contact matches legacyContactId=' + legacyContactId);
+            throw new RI_ConflictException('No Contact matches contactId=' + contactId);
         }
         return found[0];
     }
@@ -105,8 +105,8 @@ public without sharing class RI_ContactService {
     /**
      * @description Soft-delete: moves the Contact to the recycle bin (recoverable 15 days).
      */
-    public static Contact softDelete(String legacyContactId) {
-        Contact c = read(legacyContactId);
+    public static Contact softDelete(String contactId) {
+        Contact c = read(contactId);
         Database.delete(c, true);
         return c;
     }
@@ -119,21 +119,21 @@ public without sharing class RI_ContactService {
         return requested > MAX_LIMIT ? MAX_LIMIT : requested;
     }
 
-    private static Boolean existsByLegacyId(String legacyContactId) {
-        return ![SELECT Id FROM Contact WHERE Legacy_ContactId__c = :legacyContactId LIMIT 1].isEmpty();
+    private static Boolean existsByLegacyId(String contactId) {
+        return ![SELECT Id FROM Contact WHERE Legacy_ContactId__c = :contactId LIMIT 1].isEmpty();
     }
 
-    private static Id resolveAccountId(String legacyAccountId) {
-        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :legacyAccountId LIMIT 1];
+    private static Id resolveAccountId(String accountId) {
+        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :accountId LIMIT 1];
         if (found.isEmpty()) {
-            throw new RI_ConflictException('No Account matches legacyAccountId=' + legacyAccountId);
+            throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }
         return found[0].Id;
     }
 
     private static void applyFields(Contact c, RI_SubmissionDTO.ContactDTO dto) {
-        if (String.isNotBlank(dto.legacyContactId)) {
-            c.Legacy_ContactId__c = dto.legacyContactId;
+        if (String.isNotBlank(dto.contactId)) {
+            c.Legacy_ContactId__c = dto.contactId;
         }
         c.FirstName = dto.firstName;
         c.LastName = dto.lastName;

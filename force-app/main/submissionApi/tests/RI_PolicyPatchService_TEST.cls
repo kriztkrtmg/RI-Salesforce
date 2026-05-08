@@ -48,7 +48,7 @@ private class RI_PolicyPatchService_TEST {
             RI_PolicyPatchDTO.CoverageCollection dto = new RI_PolicyPatchDTO.CoverageCollection();
             dto.coverages = new List<RI_SubmissionPolicyDTO.Coverage>();
             RI_SubmissionPolicyDTO.Coverage c = new RI_SubmissionPolicyDTO.Coverage();
-            c.legacyCoverageId = 'cov-pp-1';
+            c.coverageId = 'cov-pp-1';
             c.type = 'bodily_injury_liability';
             c.perOccurrenceLimit = 300000;
             dto.coverages.add(c);
@@ -69,7 +69,7 @@ private class RI_PolicyPatchService_TEST {
             RI_PolicyPatchDTO.DriverCollection dto = new RI_PolicyPatchDTO.DriverCollection();
             dto.drivers = new List<RI_SubmissionPolicyDTO.Driver>();
             RI_SubmissionPolicyDTO.Driver d = new RI_SubmissionPolicyDTO.Driver();
-            d.legacyDriverId = 'drv-pp-1';
+            d.driverId = 'drv-pp-1';
             d.firstName = 'Jane';
             d.lastName = 'Driver';
             d.licenseNumber = 'CO-X';
@@ -90,7 +90,7 @@ private class RI_PolicyPatchService_TEST {
             RI_PolicyPatchDTO.VehicleCollection dto = new RI_PolicyPatchDTO.VehicleCollection();
             dto.vehicles = new List<RI_SubmissionPolicyDTO.Vehicle>();
             RI_SubmissionPolicyDTO.Vehicle v = new RI_SubmissionPolicyDTO.Vehicle();
-            v.legacyVehicleId = 'veh-pp-1';
+            v.vehicleId = 'veh-pp-1';
             v.vin = '1HGCV1F34LA000001';
             v.year = 2024;
             v.make = 'Honda';
