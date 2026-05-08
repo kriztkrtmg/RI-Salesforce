@@ -1,23 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Renewal_Price_Increase__c</fullName>
-    <description>Percentage change between this policy's initial premium and the prior expired policy's initial premium. Used by Renewal Spotlight Filters #4 and #5.</description>
+    <description>Percentage change between this policy&apos;s initial premium and the prior expired policy&apos;s initial premium.</description>
     <externalId>false</externalId>
     <formula>IF(
     OR(
-        ISBLANK(Prior_Policy_Initial_Premium_Amount__c),
-        Prior_Policy_Initial_Premium_Amount__c = 0,
+        ISBLANK(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c),
+        VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c = 0,
         ISBLANK(VRNA__Initial_Premium_Amount__c)
     ),
     NULL,
-    (VRNA__Initial_Premium_Amount__c - Prior_Policy_Initial_Premium_Amount__c) / Prior_Policy_Initial_Premium_Amount__c
+    IF(
+        AND(
+            ABS((VRNA__Initial_Premium_Amount__c - VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) / VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) &gt; 0,
+            ABS((VRNA__Initial_Premium_Amount__c - VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) / VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) &lt; 1
+        ),
+        &quot;0&quot; &amp; TEXT(ROUND(ABS((VRNA__Initial_Premium_Amount__c - VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) / VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c), 2)) &amp; &quot;%&quot;,
+        TEXT(ROUND(ABS((VRNA__Initial_Premium_Amount__c - VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) / VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c), 2)) &amp; &quot;%&quot;
+    )
 )</formula>
-    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Renewal Price Increase</label>
-    <precision>18</precision>
     <required>false</required>
-    <scale>4</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Percent</type>
+    <type>Text</type>
+    <unique>false</unique>
 </CustomField>

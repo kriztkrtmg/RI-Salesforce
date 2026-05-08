@@ -56,6 +56,17 @@ public with sharing class RI_AthenaRecommendationController {
             }
             String response = RI_AthenaRecommendationService.getRecommendations(payload, workflowSource);
 
+            // Page-view write-through: persist count + sum of estimated_premium onto policies for this
+            // account using the response we already have (no extra callout). Failures here must never
+            // break the page render — they are logged and swallowed.
+            try {
+                RI_CrossSellAggregationHelper.persistFromResponse(accountId, response);
+            } catch (Exception persistError) {
+                Logger.error(
+                    'Cross-sell persist on page view failed for ' + accountId + ': ' + persistError.getMessage()
+                );
+            }
+
             return response;
         } catch (AuraHandledException e) {
             // Re-throw known handled exceptions
