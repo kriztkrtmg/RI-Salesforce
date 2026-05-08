@@ -20,6 +20,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     @api headers = [];
     @api initialHeaderIndex = 0;
     @api isLastPolicy = false;
+    // The address the user confirmed for the active policy in the multi-confirmation
+    // step. Address-type questions are read-only here, so we render this instead of
+    // letting the user re-enter it.
+    @api confirmedAddress;
 
     get submitButtonLabel() {
         return this.isLastPolicy ? 'Submit' : 'Go to Next Policy';
@@ -79,12 +83,34 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     get displayQuestions() {
+        const addressText = this._formatConfirmedAddress();
         return this.questions.map((q) => {
             const mapped = JSON.parse(JSON.stringify(q));
             configureForRatingMaster(mapped);
             this._injectTypeaheadResults(mapped);
+            this._injectAddressDisplay(mapped, addressText);
             return mapped;
         });
+    }
+
+    _injectAddressDisplay(q, addressText) {
+        if (q.isAddress) {
+            q.addressDisplayText = addressText || q.answer || '';
+        }
+        if (q.displayFollowUps) {
+            q.displayFollowUps.forEach((fq) => this._injectAddressDisplay(fq, addressText));
+        }
+    }
+
+    _formatConfirmedAddress() {
+        const a = this.confirmedAddress;
+        if (!a) {
+            return '';
+        }
+        const cityStateZip = [a.city, [a.state, a.postalCode].filter(Boolean).join(' ').trim()]
+            .filter(Boolean)
+            .join(', ');
+        return [a.street, cityStateZip].filter(Boolean).join(', ');
     }
 
     _injectTypeaheadResults(q) {

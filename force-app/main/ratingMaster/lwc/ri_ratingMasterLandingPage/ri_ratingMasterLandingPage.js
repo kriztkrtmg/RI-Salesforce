@@ -471,6 +471,13 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this._selectedPolicy?.policyType || '';
     }
 
+    get activePolicyConfirmedAddress() {
+        if (!this.selectedPolicyId) {
+            return null;
+        }
+        return this.selectedAddresses?.[this.selectedPolicyId] || null;
+    }
+
     get toggleTrackClass() {
         return 'toggle-track' + (this.isFullQuote ? ' on' : '');
     }
