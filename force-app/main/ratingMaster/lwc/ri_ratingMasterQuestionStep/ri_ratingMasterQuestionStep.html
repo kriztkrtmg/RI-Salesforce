@@ -204,18 +204,37 @@
                             />
                         </template>
 
-                        <!-- Percentage -->
+                        <!-- Percentage (Slider, 10% intervals) -->
                         <template lwc:if={question.isPercentage}>
-                            <input
-                                type="number"
-                                class="qs-input"
-                                value={question.value}
-                                step={question.lwcInputNumberStep}
-                                min={question.lwcInputMin}
-                                max={question.lwcInputMax}
-                                data-id={question._uid}
-                                onchange={handleAnswerChange}
-                            />
+                            <div class="qs-percent-slider">
+                                <div class="qs-percent-slider-labels">
+                                    <template for:each={question.percentSliderLabels} for:item="lbl">
+                                        <span key={lbl.value} class={lbl.cls}>{lbl.value}</span>
+                                    </template>
+                                </div>
+                                <div class="qs-percent-track-wrap">
+                                    <input
+                                        type="range"
+                                        class="qs-percent-range"
+                                        value={question.percentSliderValue}
+                                        min={question.lwcInputMin}
+                                        max={question.lwcInputMax}
+                                        step="10"
+                                        style={question.percentSliderFillStyle}
+                                        data-id={question._uid}
+                                        oninput={handleAnswerChange}
+                                        onchange={handleAnswerChange}
+                                    />
+                                    <template for:each={question.percentSliderTicks} for:item="tick">
+                                        <span key={tick.value} class={tick.cls} style={tick.style}></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Inline Phoenix validation error (top-level) -->
+                        <template lwc:if={question.validationFailedMessage}>
+                            <div class="qs-field-error">{question.validationFailedMessage}</div>
                         </template>
 
                         <!-- Follow-up Loading Spinner -->
@@ -364,6 +383,11 @@
                                             </div>
                                         </template>
 
+                                        <!-- Inline Phoenix validation error (level 1) -->
+                                        <template lwc:if={followUp.validationFailedMessage}>
+                                            <div class="qs-field-error">{followUp.validationFailedMessage}</div>
+                                        </template>
+
                                         <!-- Follow-up Loading Spinner (level 1) -->
                                         <template lwc:if={followUp.isFollowUpLoading}>
                                             <div class="qs-followup-loading">
@@ -461,6 +485,11 @@
                                                                 onchange={handleAnswerChange}
                                                             />
                                                         </template>
+
+                                                        <!-- Inline Phoenix validation error (level 2) -->
+                                                        <template lwc:if={followUp2.validationFailedMessage}>
+                                                            <div class="qs-field-error">{followUp2.validationFailedMessage}</div>
+                                                        </template>
                                                     </div>
                                                 </template>
                                             </div>
@@ -488,6 +517,17 @@
                     </button>
                 </div>
                 <div class="nav-right">
+                    <button
+                        type="button"
+                        class="save-exit-button"
+                        disabled={isLoading}
+                        onclick={handleSaveAndExit}
+                    >
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M8.91154 0V3.66154C8.91154 3.93077 8.69615 4.17308 8.4 4.17308H2.66538C2.39615 4.17308 2.15385 3.95769 2.15385 3.66154V0H1.07692C0.484615 0 0 0.484615 0 1.07692V10.7692C0 11.3615 0.484615 11.8462 1.07692 11.8462H10.7692C11.3615 11.8462 11.8462 11.3615 11.8462 10.7692V1.93846L9.90769 0H8.91154ZM10.7961 10.2576C10.7961 10.5269 10.5807 10.7692 10.2845 10.7692H1.58836C1.31913 10.7692 1.07682 10.5538 1.07682 10.2576V5.76147C1.07682 5.49224 1.29221 5.24993 1.58836 5.24993H10.2845C10.5537 5.24993 10.7961 5.46532 10.7961 5.76147V10.2576ZM5.59985 2.58462C5.59985 2.85385 5.81523 3.09615 6.11139 3.09615H7.34985C7.61908 3.09615 7.86139 2.88077 7.86139 2.58462V0H5.62677L5.59985 2.58462Z" fill="#232A40"/>
+                        </svg>
+                        Save and Exit
+                    </button>
                     <template lwc:if={hasNext}>
                         <button
                             type="button"

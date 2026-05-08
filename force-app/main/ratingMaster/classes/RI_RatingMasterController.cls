@@ -526,6 +526,30 @@ public with sharing class RI_RatingMasterController {
     }
 
     /**
+     * Posts the user's latest answers to Phoenix /validations. Returns the input
+     * questions decorated with validationFailedMessage on each failed item; an
+     * unchanged list (no failures) means all answers are valid. No DML — safe to
+     * call from the LWC before saveAnswers without triggering "uncommitted work
+     * pending" on the subsequent callout.
+     */
+    @AuraEnabled(cacheable=false)
+    public static List<RI_RMQuestionWrapper> validateAnswers(
+        String quoteRequestId,
+        String category,
+        String answeredQuestionsJson
+    ) {
+        try {
+            List<RI_RMQuestionWrapper> answeredQuestions = (List<RI_RMQuestionWrapper>) JSON.deserialize(
+                answeredQuestionsJson,
+                List<RI_RMQuestionWrapper>.class
+            );
+            return RI_RatingMasterQuestionService.validateAnswers(quoteRequestId, category, answeredQuestions);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
      * Runs Fenris lookup to discover vehicles/drivers for the policy's account.
      */
     @AuraEnabled

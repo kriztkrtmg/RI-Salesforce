@@ -320,4 +320,26 @@ public class RI_RMPayloadBuilderHelper {
         }
         payload.put(currentNodeName, allEntries);
     }
+
+    /**
+     * Removes agentCredential from each carriers[] entry in-place.
+     * Phoenix /validations rejects payloads that include it, but the same body
+     * is reused across rating + validations callouts, so we strip on the way to
+     * /validations only. Safe to call on a payload with no carriers / empty
+     * carriers / no agentCredential — all are no-ops.
+     */
+    public static void stripAgentCredentials(Map<String, Object> payload) {
+        if (payload == null) {
+            return;
+        }
+        Object carriersRaw = payload.get('carriers');
+        if (!(carriersRaw instanceof List<Object>)) {
+            return;
+        }
+        for (Object c : (List<Object>) carriersRaw) {
+            if (c instanceof Map<String, Object>) {
+                ((Map<String, Object>) c).remove('agentCredential');
+            }
+        }
+    }
 }

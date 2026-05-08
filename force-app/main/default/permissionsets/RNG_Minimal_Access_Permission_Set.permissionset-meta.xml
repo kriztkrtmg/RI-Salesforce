@@ -1961,6 +1961,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_RatingMasterQuestionServiceHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_RatingMasterSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -2038,6 +2042,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_RMQuoteResultHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_RMValidationFailedMessage</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <customMetadataTypeAccesses>

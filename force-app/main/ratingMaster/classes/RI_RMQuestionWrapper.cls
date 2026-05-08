@@ -107,8 +107,20 @@ public class RI_RMQuestionWrapper {
     public Boolean isSSN { get; set; }
     @AuraEnabled
     public Boolean isCurrency { get; set; }
+    // Runtime failure text shown to the user after a validation call returns an error.
     @AuraEnabled
     public String validationFailedMessage { get; set; }
+
+    // Phoenix-supplied rule (template, not a runtime failure):
+    //   validationCondition.operator + validationCondition.constantValue + validationMessage
+    @AuraEnabled
+    public String validationOperator { get; set; }
+    @AuraEnabled
+    public List<String> validationConstantValues { get; set; }
+    @AuraEnabled
+    public String validationMessage { get; set; }
+    @AuraEnabled
+    public Boolean generateRegexUsingParentAnswer { get; set; }
 
     /**
      * Constructor from Phoenix API response question object.
@@ -167,6 +179,16 @@ public class RI_RMQuestionWrapper {
         this.isSSN = question.presentation.inputType == 'SSN' || question.presentation.inputType == 'FEIN';
         this.isCurrency = question.presentation.inputType == 'CURRENCY';
 
+        // Phoenix-supplied validation rule (operator/constantValue/message). constantValue
+        // arrives as a String for scalar rules and a List for membership rules — normalize
+        // to List<String> so the LWC and validator paths see a single shape.
+        this.validationMessage = question.validationMessage;
+        this.generateRegexUsingParentAnswer = question.generateRegexUsingParentAnswer;
+        if (question.validationCondition != null) {
+            this.validationOperator = question.validationCondition.operator;
+            this.validationConstantValues = normalizeConstantValue(question.validationCondition.constantValue);
+        }
+
         // Form Details
         if (question.type == 'MULTI_FORM_INPUT') {
             this.hasFormQuestions =
@@ -188,8 +210,16 @@ public class RI_RMQuestionWrapper {
         // Follow ups
         this.controllingQuestions = question.controllingQuestions;
 
-        // Global Flags
-        this.hasValidation = allowPastDate || isPhoneNumber || isEmailAddress || isSSN || isCurrency;
+        // Global Flags. Honor Phoenix's `validation` flag as authoritative — the legacy
+        // input-type OR remains as a fallback for input-type-derived UX hints (date pickers,
+        // phone formatting) when Phoenix sent no rule.
+        this.hasValidation =
+            (question.hasValidation == true) ||
+            allowPastDate ||
+            isPhoneNumber ||
+            isEmailAddress ||
+            isSSN ||
+            isCurrency;
         this.isRequired = question.presentation.mandatory;
         this.hasFollowUp = question.hasFollowup;
         this.isMultiSelect =
@@ -245,6 +275,27 @@ public class RI_RMQuestionWrapper {
             return null;
         }
         return raw;
+    }
+
+    /**
+     * Phoenix sends validationCondition.constantValue as either a scalar
+     * ("NEXT_FULL_DATE") or a List (allowed-values membership). Collapse to
+     * List<String> so downstream consumers see one shape.
+     */
+    private static List<String> normalizeConstantValue(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof List<Object>) {
+            List<String> out = new List<String>();
+            for (Object o : (List<Object>) raw) {
+                if (o != null) {
+                    out.add(String.valueOf(o));
+                }
+            }
+            return out;
+        }
+        return new List<String>{ String.valueOf(raw) };
     }
 
     /**
