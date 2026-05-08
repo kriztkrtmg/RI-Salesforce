@@ -55,7 +55,6 @@
                     
                     <c-carrier-selection-controller class="carrierSelector" provider-options={providerOptions} selected-providers={_selectedProviderCodes} onselected={handleProviderSelection}></c-carrier-selection-controller>
                     <br>
-                    <!-- <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table> -->
                 </div>
             </template>
             <template if:false={providersAvailable}>
@@ -109,8 +108,6 @@
                                         onfailedquoteselected={handleFailedQuoteSelected}
                                         onshowerror={handleShowError}>
             </c-quote-presentation-table>
-            <!-- <p style="font-weight: bold;text-align: left;margin-top: 15px;margin-bottom: 15px;margin-left: 6px;">Didn’t get the quote you wanted? Check out the carriers below.</p>
-            <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table> -->
             <div slot="actions">
                 <lightning-button label="Save Quotes" onclick={handleSavePresentedQuotes}></lightning-button>
             </div>
