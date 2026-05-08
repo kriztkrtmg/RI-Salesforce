@@ -114,6 +114,11 @@ private class RI_AccountCrudRestApi_TEST {
             String body = RestContext.response.responseBody.toString();
             System.assert(body.contains('acc-list-1'), 'Body should include accountId');
             System.assert(!body.contains('"id":"001'), 'Body should not expose Salesforce Id');
+            // Account read DTO must surface the individual|commercial type
+            System.assert(
+                body.contains('"type":"individual"') || body.contains('"type":"commercial"'),
+                'Body should include account.type: ' + body
+            );
         }
     }
 

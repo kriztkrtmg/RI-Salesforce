@@ -7,6 +7,7 @@
 public class RI_AccountReadDTO {
     public String accountId;
     public String name;
+    public String type;
     public String firstName;
     public String lastName;
     public String email;
@@ -42,6 +43,9 @@ public class RI_AccountReadDTO {
         RI_AccountReadDTO dto = new RI_AccountReadDTO();
         dto.accountId = a.Legacy_AccountId__c;
         dto.name = a.Name;
+        // Derive 'individual' | 'commercial' from the business-block fields. Same heuristic
+        // RI_SubmissionIngestService uses on the write side; keeps read/write symmetric.
+        dto.type = isCommercialAccount(a) ? 'commercial' : 'individual';
         dto.firstName = a.VRNA__First_Name__c;
         dto.lastName = a.VRNA__Last_Name__c;
         dto.email = a.VRNA__Email__c;
@@ -91,6 +95,12 @@ public class RI_AccountReadDTO {
             out.add(fromRecord(a));
         }
         return out;
+    }
+
+    private static Boolean isCommercialAccount(Account a) {
+        return String.isNotBlank(a.VRNA__D_B_A__c) ||
+            String.isNotBlank(a.VRNA__Federal_TaxID__c) ||
+            String.isNotBlank(a.VRNA__Organization_Type__c);
     }
 
     private static AddressProjection projectAddress(
