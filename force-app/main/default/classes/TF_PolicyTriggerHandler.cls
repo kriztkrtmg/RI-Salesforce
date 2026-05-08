@@ -28,6 +28,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         // Block clone/copy paths from leaking Carrier_Non_Renewal__c = true onto a fresh shell
         TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(newPolicies);
+
+        // LOB Tag (Anchor / CrossSell) — tags fresh-account policies based on bundle priority + lineage carry-over
+        RI_LOBTaggingService.applyTagsOnInsert((List<VRNA__Policy__c>) newPolicies);
     }
 
     /**

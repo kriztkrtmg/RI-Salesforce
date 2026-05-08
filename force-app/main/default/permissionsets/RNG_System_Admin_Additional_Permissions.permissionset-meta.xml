@@ -71,6 +71,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_LOBTaggingService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_GoalActualsScheduler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
