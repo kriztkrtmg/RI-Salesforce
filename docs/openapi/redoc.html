@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Renegade Submission &amp; Mirror API – ReDoc</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:300,400,700" rel="stylesheet" />
+    <style>
+        body { margin: 0; padding: 0; }
+    </style>
+</head>
+<body>
+    <!--
+        Render the Submission & v2-mirror OpenAPI spec.
+
+        Local preview:
+            cd docs/openapi && npx http-server . -p 8080
+            # then open http://localhost:8080/redoc.html
+
+        On Salesforce (after deploy):
+            <redoc spec-url="/resource/Submission_API_OpenAPI_Spec"></redoc>
+    -->
+    <redoc spec-url="./submission-api.yaml"></redoc>
+    <script src="https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"></script>
+</body>
+</html>

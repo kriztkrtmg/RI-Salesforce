@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Renegade Submission &amp; Mirror API – Swagger UI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
+    <style>
+        body { margin: 0; padding: 0; }
+    </style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js" charset="UTF-8"></script>
+    <script>
+        window.addEventListener('load', () => {
+            window.ui = SwaggerUIBundle({
+                url: './submission-api.yaml',
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                docExpansion: 'list',
+                defaultModelsExpandDepth: 1,
+                defaultModelExpandDepth: 2,
+                tryItOutEnabled: false,
+                persistAuthorization: true,
+                presets: [SwaggerUIBundle.presets.apis],
+                layout: 'BaseLayout',
+            });
+        });
+    </script>
+</body>
+</html>

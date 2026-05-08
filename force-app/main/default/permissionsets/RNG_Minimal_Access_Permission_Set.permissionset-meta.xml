@@ -6605,6 +6605,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Indexing_Attachment_Run__c.Request_Hash__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Indexing_Attachment_Run__c.Request_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
