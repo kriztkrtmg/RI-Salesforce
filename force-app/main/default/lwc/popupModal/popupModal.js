@@ -81,6 +81,13 @@ export default class PopupModal extends LightningElement {
         window.scrollTo(0, this.scrollPosition);
     }
 
+    @api scrollContentToTop() {
+        const content = this.template.querySelector('.modal-content');
+        if (content) {
+            content.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
     @api handleClose() {
         this.isClosing = true;
         setTimeout(() => {

@@ -897,9 +897,17 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
      * picks the wrong one (often a non-scrolling inner div). Explicit walk-up:
      * find the first ancestor with overflow-y auto/scroll AND actual overflow,
      * then scrollTo({top: 0}) on it. Crosses shadow boundaries via .host.
+     * Also fires a composed/bubbling event so a slotting modal (popupModal via
+     * ri_ratingMasterFlow) can scroll its own .modal-content — that container
+     * lives off our parent chain and the walk-up cannot reach it.
      * setTimeout(0) lets LWC re-render materialize the banner before we measure.
      */
     _scrollErrorIntoView() {
+        // Notify any slotting container (e.g. popupModal) to scroll itself.
+        this.dispatchEvent(new CustomEvent('scrolltotop', {
+            bubbles: true,
+            composed: true
+        }));
         setTimeout(() => {
             let el = this.template.host;
             while (el) {

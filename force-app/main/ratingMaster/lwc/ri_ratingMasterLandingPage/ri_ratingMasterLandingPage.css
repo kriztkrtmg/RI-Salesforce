@@ -1102,6 +1102,60 @@
     background: var(--color-gray-50);
 }
 
+/* ── Inline Validation Banner (carrier table) ── */
+
+.inline-validation-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    background: #FCEBC8;
+    border: 1px solid #F0C97A;
+    border-radius: 6px;
+}
+
+.inline-validation-banner__icon {
+    flex-shrink: 0;
+    --sds-c-icon-color-foreground-default: #8B5A00;
+    margin-top: 2px;
+}
+
+.inline-validation-banner__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.inline-validation-banner__title {
+    margin: 0 0 2px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #4A2D00;
+    line-height: 20px;
+}
+
+.inline-validation-banner__message {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: #4A2D00;
+    line-height: 18px;
+}
+
+.inline-validation-banner__close {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+    --sds-c-icon-color-foreground-default: #4A2D00;
+}
+
+.inline-validation-banner__close:hover {
+    background: rgba(74, 45, 0, 0.08);
+}
+
 /* ── Quotes Error Banner (stays in parent) ── */
 
 .quotes-error-banner {
