@@ -2,8 +2,6 @@ public class RI_ApiError {
     private final String stacktrace;
     private final String type;
     private final String message;
-    // Submission API structured error code (e.g. MISSING_REQUIRED_FIELD). See ADR-007.
-    private final String code;
 
     //SaveResult Error options
     private final List<String> fields;
@@ -20,21 +18,6 @@ public class RI_ApiError {
         this.fields = error.getFields();
         this.message = error.getMessage();
         this.statusCode = error.getStatusCode().name();
-    }
-
-    /**
-     * @description Structured-error constructor for the Submission API validator.
-     *              Carries a stable error code, a human message, and a list of
-     *              JSON-pointer-ish field paths into the request body.
-     */
-    public RI_ApiError(String code, String message, List<String> fields) {
-        this.code = code;
-        this.message = message;
-        this.fields = fields == null ? new List<String>() : fields;
-    }
-
-    public String getCode() {
-        return code;
     }
 
     public String getMessage() {

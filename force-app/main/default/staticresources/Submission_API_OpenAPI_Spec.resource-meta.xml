@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
-    <cacheControl>Public</cacheControl>
-    <contentType>text/yaml</contentType>
-    <description>OpenAPI 3.0.3 specification for the Renegade Submission &amp; v2 mirror REST API. Source of truth lives at force-app/main/submissionApi/docs/openapi.yaml.</description>
-</StaticResource>

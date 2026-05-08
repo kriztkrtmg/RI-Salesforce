@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Legacy_ContactId__c</fullName>
-    <description>External id for the Submission API. Length 64 supports prefix+UUID format ctc-&lt;32hex&gt; per ADR-008.</description>
     <externalId>true</externalId>
     <label>Legacy Contact Id</label>
-    <length>64</length>
+    <length>18</length>
     <required>false</required>
     <type>Text</type>
     <unique>true</unique>

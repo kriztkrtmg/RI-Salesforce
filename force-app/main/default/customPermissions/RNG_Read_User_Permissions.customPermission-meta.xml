@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Grants the bearer access to GET /api/v1/users/{username}/permissions and the corresponding /check endpoint. Assign only to admin-level integration users — exposing a permissions catalog to other callers is a security risk.</description>
-    <isLicensed>false</isLicensed>
-    <label>Read User Permissions (REST Mirror)</label>
-</CustomPermission>

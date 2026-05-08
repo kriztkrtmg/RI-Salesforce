@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Legacy_AccountId__c</fullName>
-    <description>The Legacy Account Id from Renegade&apos;s previous and third party systems. Length expanded to 64 to accommodate prefix+UUID externally-generated ids (acct-&lt;32hex&gt;) per ADR-008.</description>
+    <description>The Legacy Account Id from Renegade&apos;s previous and third party systems. Making this 36 characters to accommodate UUIDs.</description>
     <externalId>true</externalId>
     <inlineHelpText>The Legacy Account Id from Renegade&apos;s previous implementation.</inlineHelpText>
     <label>Legacy Account Id</label>
-    <length>64</length>
+    <length>36</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Text</type>
