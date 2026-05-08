@@ -101,6 +101,12 @@ public class RI_RMQuestionApiResponse {
         public DefaultAnswer defaultAnswer;
         @AuraEnabled
         public String directDependentQuestionId;
+        @AuraEnabled
+        public ValidationConditionObject validationCondition;
+        @AuraEnabled
+        public String validationMessage;
+        @AuraEnabled
+        public Boolean generateRegexUsingParentAnswer;
     }
 
     public class PropagationObject {
@@ -113,6 +119,17 @@ public class RI_RMQuestionApiResponse {
         public String operator;
         @AuraEnabled
         public List<String> constantValue;
+    }
+
+    // Phoenix attaches validation rules per question: {operator, constantValue}.
+    // constantValue arrives as a scalar String for some rules (e.g. "NEXT_FULL_DATE")
+    // and as a JSON array for others — typed as Object so JSON.deserialize accepts
+    // either shape; the wrapper normalizes to List<String>.
+    public class ValidationConditionObject {
+        @AuraEnabled
+        public String operator;
+        @AuraEnabled
+        public Object constantValue;
     }
 
     public class PresentationObject {

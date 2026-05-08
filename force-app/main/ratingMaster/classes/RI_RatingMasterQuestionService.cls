@@ -148,6 +148,42 @@ public with sharing class RI_RatingMasterQuestionService {
     }
 
     /**
+     * Validates the user's latest answers against Phoenix's per-question rules
+     * (e.g. valuePurchaseDate must be ≤ next-year-from-today). Posts to /validations
+     * and decorates the input list with validationFailedMessage on each failed
+     * question. No DML — safe to call before saveAnswers from the LWC.
+     *
+     * Phoenix evaluates the whole payload at once, so `category` is informational
+     * only (kept for parity with the LWC call shape; logged for traceability).
+     * Recurses into followUps and formEntryMap entries via the helper walker.
+     */
+    public static List<RI_RMQuestionWrapper> validateAnswers(
+        String quoteRequestId,
+        String category,
+        List<RI_RMQuestionWrapper> answeredQuestions
+    ) {
+        Quote_Request__c qr = RI_RatingMasterSelector.queryQuoteRequest(quoteRequestId);
+        if (qr == null) {
+            throw new AuraHandledException('Quote Request not found: ' + quoteRequestId);
+        }
+        if (answeredQuestions == null || answeredQuestions.isEmpty()) {
+            return answeredQuestions;
+        }
+
+        List<RI_RMValidationFailedMessage> failures = RI_RMQuestionCalloutService.validateAnswers(
+            qr,
+            answeredQuestions
+        );
+        if (failures == null || failures.isEmpty()) {
+            return answeredQuestions;
+        }
+
+        Map<String, String> messageMap = RI_RatingMasterQuestionServiceHelper.toMessageMap(failures);
+        RI_RatingMasterQuestionServiceHelper.attachValidationMessages(answeredQuestions, messageMap);
+        return answeredQuestions;
+    }
+
+    /**
      * Validates all headers have their required questions answered.
      * Returns a list of header labels that have unanswered required questions.
      */

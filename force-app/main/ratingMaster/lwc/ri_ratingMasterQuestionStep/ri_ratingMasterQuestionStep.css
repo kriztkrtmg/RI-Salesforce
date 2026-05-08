@@ -184,6 +184,17 @@
     background: #fef2f2;
 }
 
+/* Per-field inline error message rendered under the input when Phoenix
+   /validations returns an errorMessage for that question. */
+.qs-field-error {
+    display: block;
+    color: #b91c1c;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
 /* Percentage Slider (Coverage B/C/D) */
 
 .qs-percent-slider {

@@ -232,6 +232,11 @@
                             </div>
                         </template>
 
+                        <!-- Inline Phoenix validation error (top-level) -->
+                        <template lwc:if={question.validationFailedMessage}>
+                            <div class="qs-field-error">{question.validationFailedMessage}</div>
+                        </template>
+
                         <!-- Follow-up Loading Spinner -->
                         <template lwc:if={question.isFollowUpLoading}>
                             <div class="qs-followup-loading">
@@ -378,6 +383,11 @@
                                             </div>
                                         </template>
 
+                                        <!-- Inline Phoenix validation error (level 1) -->
+                                        <template lwc:if={followUp.validationFailedMessage}>
+                                            <div class="qs-field-error">{followUp.validationFailedMessage}</div>
+                                        </template>
+
                                         <!-- Follow-up Loading Spinner (level 1) -->
                                         <template lwc:if={followUp.isFollowUpLoading}>
                                             <div class="qs-followup-loading">
@@ -474,6 +484,11 @@
                                                                 data-id={followUp2._uid}
                                                                 onchange={handleAnswerChange}
                                                             />
+                                                        </template>
+
+                                                        <!-- Inline Phoenix validation error (level 2) -->
+                                                        <template lwc:if={followUp2.validationFailedMessage}>
+                                                            <div class="qs-field-error">{followUp2.validationFailedMessage}</div>
                                                         </template>
                                                     </div>
                                                 </template>

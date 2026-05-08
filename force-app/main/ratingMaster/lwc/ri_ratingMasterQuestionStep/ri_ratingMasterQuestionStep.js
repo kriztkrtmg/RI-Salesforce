@@ -7,6 +7,7 @@ import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.get
 import getChoicesForDependentQuestion from '@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion';
 import getChoicesForTypeahead from '@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead';
 import validateAllHeaders from '@salesforce/apex/RI_RatingMasterController.validateAllHeaders';
+import validateAnswers from '@salesforce/apex/RI_RatingMasterController.validateAnswers';
 
 const TYPEAHEAD_DELAY = 500;
 const TYPEAHEAD_MIN_CHARS = 3;
@@ -445,8 +446,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         this.questions = this.questions.map((q) => {
             if (q._uid === uid) {
                 const updated = q.hasFollowUp
-                    ? { ...q, answer: value, followUps: [] }
-                    : { ...q, answer: value };
+                    ? { ...q, answer: value, validationFailedMessage: null, followUps: [] }
+                    : { ...q, answer: value, validationFailedMessage: null };
                 if (q.hasFollowUp) parentWithFollowUp = updated;
                 if (q.hasDependentQuestion) journeyQuestion = updated;
                 return updated;
@@ -458,8 +459,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 const updatedFollowUps = q.followUps.map((fq) => {
                     if (fq._uid === uid) {
                         const updated = fq.hasFollowUp
-                            ? { ...fq, answer: value, followUps: [] }
-                            : { ...fq, answer: value };
+                            ? { ...fq, answer: value, validationFailedMessage: null, followUps: [] }
+                            : { ...fq, answer: value, validationFailedMessage: null };
                         if (fq.hasFollowUp) followUpParent = updated;
                         if (fq.hasDependentQuestion) followUpJourney = updated;
                         return updated;
@@ -470,7 +471,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                             ...fq,
                             followUps: fq.followUps.map((fq2) =>
                                 fq2._uid === uid
-                                    ? { ...fq2, answer: value }
+                                    ? { ...fq2, answer: value, validationFailedMessage: null }
                                     : fq2
                             ),
                         };
@@ -714,10 +715,32 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
             return;
         }
+
+        // Phase 1 — Phoenix-side rule check. Wrapped in its own loading state so
+        // the user sees a spinner during the callout, but kept OUT of the navigation
+        // try/finally below — that finally calls autoLoadFollowUps(), which would
+        // otherwise re-spin the propagation-question loaders for every still-valid
+        // answer when validation fails.
+        const answeredQuestions = this._collectAllCurrentAnswers();
         this.isLoading = true;
         this.error = null;
+        let phoenixOk = false;
         try {
-            const answeredQuestions = this._collectAllCurrentAnswers();
+            phoenixOk = await this._validateAnswersWithPhoenix(answeredQuestions, nextCategory);
+        } finally {
+            // On failure clear the spinner so inline errors are visible. On success
+            // we leave it true and Phase 2 takes over — avoids a flicker.
+            if (!phoenixOk) this.isLoading = false;
+        }
+        if (!phoenixOk) {
+            this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
+            return;
+        }
+
+        // Phase 2 — save + fetch next category. autoLoadFollowUps in the finally
+        // is correct here: we're navigating, so the new category's propagation
+        // questions legitimately need to load their follow-ups.
+        try {
             await saveAnswers({
                 quoteRequestId: this.quoteRequestId,
                 answeredQuestionsJson: JSON.stringify(answeredQuestions),
@@ -734,6 +757,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: nextIndex } }));
         } catch (e) {
             this.error = e.body?.message || e.message;
+            this._scrollErrorIntoView();
             // Revert sidebar on error
             this.dispatchEvent(new CustomEvent('headerchange', { detail: { index: this.currentHeaderIndex } }));
         } finally {
@@ -772,11 +796,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     async handleSubmit() {
         if (!this.validateRequired()) return;
+        // Phase 1 — Phoenix-side rule check before final save+submit. Must precede
+        // saveAnswers (DML). Wrapped so the user sees a spinner during the callout.
+        const answeredQuestions = this._collectAllCurrentAnswers();
         this.isLoading = true;
         this.error = null;
+        let phoenixOk = false;
         try {
-            // Save final answers
-            const answeredQuestions = this._collectAllCurrentAnswers();
+            phoenixOk = await this._validateAnswersWithPhoenix(
+                answeredQuestions,
+                this.currentHeader?.apiName || ''
+            );
+        } finally {
+            if (!phoenixOk) this.isLoading = false;
+        }
+        if (!phoenixOk) return;
+
+        try {
+            // Save final answers (already collected above for the validation call)
             await saveAnswers({
                 quoteRequestId: this.quoteRequestId,
                 answeredQuestionsJson: JSON.stringify(answeredQuestions),
@@ -806,6 +843,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             );
         } catch (e) {
             this.error = e.body?.message || e.message;
+            this._scrollErrorIntoView();
         } finally {
             this.isLoading = false;
         }
@@ -844,10 +882,47 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
                 );
             }
             this.error = parts.join(' ');
+            this._scrollErrorIntoView();
             return false;
         }
         this.error = null;
         return true;
+    }
+
+    /**
+     * Scrolls the actual scrollable ancestor to top so the error banner is visible
+     * after the user clicks Continue from deep in the form. We can't rely on
+     * scrollIntoView here because Salesforce LEX nests this component inside
+     * several parent containers and the browser's auto-scroll-container detection
+     * picks the wrong one (often a non-scrolling inner div). Explicit walk-up:
+     * find the first ancestor with overflow-y auto/scroll AND actual overflow,
+     * then scrollTo({top: 0}) on it. Crosses shadow boundaries via .host.
+     * setTimeout(0) lets LWC re-render materialize the banner before we measure.
+     */
+    _scrollErrorIntoView() {
+        setTimeout(() => {
+            let el = this.template.host;
+            while (el) {
+                const styles = window.getComputedStyle(el);
+                const overflowY = styles.overflowY;
+                const isScrollable =
+                    (overflowY === 'auto' || overflowY === 'scroll') &&
+                    el.scrollHeight > el.clientHeight;
+                if (isScrollable) {
+                    el.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+                if (el.parentElement) {
+                    el = el.parentElement;
+                } else if (el.parentNode && el.parentNode.host) {
+                    el = el.parentNode.host;
+                } else {
+                    break;
+                }
+            }
+            // Fallback: window itself is the scroll container
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 0);
     }
 
     _findMissingRequired(questions, skipTypes, missing) {
@@ -861,6 +936,111 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             }
             if (q.followUps?.length > 0) {
                 this._findMissingRequired(q.followUps, skipTypes, missing);
+            }
+        }
+    }
+
+    /**
+     * Posts the user's latest answers to Phoenix /validations and decorates
+     * this.questions with validationFailedMessage on each failed item. Returns
+     * true if all answers passed (caller proceeds), false if any failed (caller
+     * aborts). Network failures are non-blocking — log + return true so a flaky
+     * /validations doesn't strand the user.
+     */
+    async _validateAnswersWithPhoenix(answeredQuestions, category) {
+        let response;
+        try {
+            response = await validateAnswers({
+                quoteRequestId: this.quoteRequestId,
+                category: category || '',
+                answeredQuestionsJson: JSON.stringify(answeredQuestions),
+            });
+        } catch (e) {
+            console.warn('[RatingMaster] /validations callout failed; allowing save', e);
+            return true;
+        }
+
+        const messageMap = {};
+        this._collectFailureMessages(response, messageMap);
+        this._clearValidationFailedMessages(this.questions);
+
+        if (Object.keys(messageMap).length === 0) {
+            this.questions = [...this.questions]; // re-render to clear stale errors
+            this.error = null;
+            return true;
+        }
+
+        this._applyValidationFailedMessages(this.questions, messageMap);
+        this.questions = [...this.questions];
+
+        // Top banner mirrors the required-field summary: short, directive, lists
+        // the offending field labels so the user sees what to fix without hunting.
+        // Per-field Phoenix messages still render inline below each input.
+        const failedIds = new Set(Object.keys(messageMap));
+        const labelByQuestionId = new Map();
+        this._collectLabelsForQuestionIds(this.questions, failedIds, labelByQuestionId);
+        const labels = [...failedIds].map((id) => labelByQuestionId.get(id) || id);
+        this.error = `Please correct: ${labels.join(', ')}`;
+        this._scrollErrorIntoView();
+        return false;
+    }
+
+    _collectLabelsForQuestionIds(questions, ids, out) {
+        if (!questions) return;
+        for (const q of questions) {
+            if (q?.questionId && ids.has(q.questionId) && !out.has(q.questionId)) {
+                out.set(q.questionId, q.label || q.questionId);
+            }
+            if (q?.followUps?.length) {
+                this._collectLabelsForQuestionIds(q.followUps, ids, out);
+            }
+            if (q?.formEntryMap) {
+                for (const key in q.formEntryMap) {
+                    this._collectLabelsForQuestionIds(q.formEntryMap[key], ids, out);
+                }
+            }
+        }
+    }
+
+    _collectFailureMessages(questions, out) {
+        if (!questions) return;
+        for (const q of questions) {
+            if (q?.questionId && q.validationFailedMessage) {
+                out[q.questionId] = q.validationFailedMessage;
+            }
+            if (q?.followUps?.length) this._collectFailureMessages(q.followUps, out);
+            if (q?.formEntryMap) {
+                for (const key in q.formEntryMap) {
+                    this._collectFailureMessages(q.formEntryMap[key], out);
+                }
+            }
+        }
+    }
+
+    _applyValidationFailedMessages(questions, messageMap) {
+        if (!questions) return;
+        for (const q of questions) {
+            if (q?.questionId && messageMap[q.questionId]) {
+                q.validationFailedMessage = messageMap[q.questionId];
+            }
+            if (q?.followUps?.length) this._applyValidationFailedMessages(q.followUps, messageMap);
+            if (q?.formEntryMap) {
+                for (const key in q.formEntryMap) {
+                    this._applyValidationFailedMessages(q.formEntryMap[key], messageMap);
+                }
+            }
+        }
+    }
+
+    _clearValidationFailedMessages(questions) {
+        if (!questions) return;
+        for (const q of questions) {
+            if (q?.validationFailedMessage) q.validationFailedMessage = null;
+            if (q?.followUps?.length) this._clearValidationFailedMessages(q.followUps);
+            if (q?.formEntryMap) {
+                for (const key in q.formEntryMap) {
+                    this._clearValidationFailedMessages(q.formEntryMap[key]);
+                }
             }
         }
     }

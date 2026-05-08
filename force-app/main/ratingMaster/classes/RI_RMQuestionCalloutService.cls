@@ -29,6 +29,48 @@ public class RI_RMQuestionCalloutService {
         );
     }
 
+    /**
+     * Posts the user's latest answers to Phoenix `/validations`. Phoenix evaluates the
+     * `validationCondition` rules attached to each question and returns one element per
+     * failed answer; empty array = all valid. Builds the body via PayloadGenerator with
+     * setUseExistingPolicyData(true) so prior answers carried in JSON_Payload__c are merged
+     * with the new ones, then strips agentCredential per the /validations contract.
+     */
+    public static List<RI_RMValidationFailedMessage> validateAnswers(
+        Quote_Request__c quoteRequest,
+        List<RI_RMQuestionWrapper> answeredQuestions
+    ) {
+        String payloadJson = new RI_RMPayloadGenerator()
+            .setQuestions(answeredQuestions)
+            .setQuoteRequest(quoteRequest)
+            .setUseExistingPolicyData(true)
+            .build();
+
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
+        payload.remove('_formEntryData');
+        payload.remove('_floodCarrierCodes');
+        RI_RMPayloadBuilderHelper.stripAgentCredentials(payload);
+
+        String response = RI_RMQuestionCalloutHelper.validateAnswers(
+            quoteRequest.Line_of_Business_Type__c,
+            JSON.serialize(payload)
+        );
+
+        if (String.isBlank(response) || response.trim() == '[]') {
+            return new List<RI_RMValidationFailedMessage>();
+        }
+        try {
+            return (List<RI_RMValidationFailedMessage>) JSON.deserialize(
+                response,
+                List<RI_RMValidationFailedMessage>.class
+            );
+        } catch (Exception e) {
+            Logger.error('Failed to deserialize /validations response: ' + e.getMessage(), e);
+            Logger.saveLog();
+            return new List<RI_RMValidationFailedMessage>();
+        }
+    }
+
     private static String buildJsonPayloadFromRequest(Quote_Request__c quoteRequest) {
         if (String.isNotBlank(quoteRequest.JSON_Payload__c)) {
             // Strip internal metadata keys before sending to Phoenix

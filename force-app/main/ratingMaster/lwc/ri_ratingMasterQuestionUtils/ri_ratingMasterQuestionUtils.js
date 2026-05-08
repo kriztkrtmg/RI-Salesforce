@@ -39,6 +39,51 @@ const NUMBER_INPUT_TYPE_TO_FORMATTER = new Map([
 var DT = new Date();
 const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, '0')}-${String(DT.getDate()).padStart(2, '0')}`;
 
+const NEXT_YEAR_DATE = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+})();
+
+// Phoenix's validationCondition.constantValue may be a sentinel string instead
+// of a literal — resolve known sentinels to a concrete YYYY-MM-DD string.
+const resolveDateSentinel = (raw) => {
+    if (raw == null) return null;
+    const s = String(raw).toUpperCase();
+    if (s === 'TODAY' || s === 'NOW') return TODAY_DATE;
+    if (s === 'NEXT_FULL_DATE') return NEXT_YEAR_DATE;
+    return raw;
+};
+
+// Map Phoenix's validationCondition (operator + constantValue) to native
+// lightning-input validators where the operator translates cleanly. Phoenix's
+// rule reads as `<constant> <op> <answer>`, e.g. GREATER_THAN_EQUAL with
+// constant=NEXT_FULL_DATE means constant >= answer ⇒ answer ≤ constant ⇒ MAX.
+// Operators that don't map cleanly (IN, NOT_IN, NOT_EQUAL) are skipped here
+// and rely on the server-side /validations call instead.
+const applyPhoenixValidationHints = (q) => {
+    if (!q || !q.validationOperator) return;
+    const constants = q.validationConstantValues || [];
+    if (constants.length === 0) return;
+    const constant = constants[0];
+    const op = q.validationOperator;
+    const isDate = q.lwcInputType === 'date' || q.inputType === 'date';
+
+    if (op === 'GREATER_THAN_EQUAL' || op === 'GREATER_THAN') {
+        const resolved = isDate ? resolveDateSentinel(constant) : constant;
+        if (resolved != null) q.lwcInputMax = resolved;
+    } else if (op === 'LESS_THAN_EQUAL' || op === 'LESS_THAN') {
+        const resolved = isDate ? resolveDateSentinel(constant) : constant;
+        if (resolved != null) q.lwcInputMin = resolved;
+    } else if (op === 'MATCHES_REGEX' || op === 'REGEX') {
+        q.lwcInputPattern = constant;
+    }
+
+    if (q.validationMessage) {
+        q.lwcInputMismatchPatternMessage = q.validationMessage;
+    }
+};
+
 /**
  * Configures a Phoenix question wrapper for LWC rendering.
  * Sets input types, validation, choices, recursively configures follow-ups.
@@ -103,7 +148,12 @@ const configureQuestion = (q) => {
                     }
                     if (q.inputType === 'integer') {
                         q.lwcInputPattern = '[0-9]*';
-                        q.value = q.answer ? q.answer.toString() : null;
+                        // Use null-check (not falsy) — 0 is a legitimate integer
+                        // answer (e.g. Number of Apartments=0). The previous
+                        // q.answer ? truthy-check stripped it back to null on
+                        // every re-configure, which fired whenever a sibling
+                        // hasFollowUp question caused a re-fetch.
+                        q.value = q.answer != null ? q.answer.toString() : null;
                     }
                     break;
                 case 'date':
@@ -140,6 +190,10 @@ const configureQuestion = (q) => {
                 q.value = 'false';
             }
         }
+
+        // Phoenix-driven validation hints — must run after the input-type defaults
+        // so it can override hardcoded patterns/messages with what Phoenix sent.
+        applyPhoenixValidationHints(q);
 
         if (q.hasFormQuestions && q.formQuestions) {
             for (let formQuestion of q.formQuestions) {
