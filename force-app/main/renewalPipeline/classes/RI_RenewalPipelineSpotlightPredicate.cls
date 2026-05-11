@@ -9,13 +9,6 @@
  * record where Branch_Key__c = 'Default' as the fallback.
  */
 public with sharing class RI_RenewalPipelineSpotlightPredicate {
-    public static final String KEY_EXPIRED_STILL_PENDING = 'expiredStillPending';
-    public static final String KEY_NON_RENEWALS_NOT_EXPIRED = 'nonRenewalsNotExpired';
-    public static final String KEY_NON_RENEWALS_NO_QUOTE = 'nonRenewalsNoQuote';
-    public static final String KEY_PRICE_INCREASE_NO_ENDORSEMENT = 'priceIncreaseNoEndorsement';
-    public static final String KEY_PRICE_INCREASE_ABOVE_THRESHOLD = 'priceIncreaseAboveThreshold';
-    public static final String KEY_ES_MORTGAGE_MANUAL_PAY = 'esMortgageManualPay';
-
     private static final String DEFAULT_BRANCH_KEY = 'Default';
 
     /**

@@ -10,14 +10,16 @@
                     </div>
                     <p class="banner-text">
                         <span class="banner-description">{description}</span>
-                        <a
-                            href={effectiveLearnMoreUrl}
-                            class="banner-learn-more"
-                            target="_blank"
-                            rel="noopener"
-                            onclick={handleLearnMoreClick}
-                            >Learn More</a
-                        >
+                        <template lwc:if={hasLearnMore}>
+                            <a
+                                href={effectiveLearnMoreUrl}
+                                class="banner-learn-more"
+                                target="_blank"
+                                rel="noopener"
+                                onclick={handleLearnMoreClick}
+                                >Learn More</a
+                            >
+                        </template>
                     </p>
                 </div>
                 <template lwc:if={hasActiveFilter}>

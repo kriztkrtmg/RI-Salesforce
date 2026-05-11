@@ -229,7 +229,12 @@ public with sharing class RI_LOBTaggingService {
     private static void tagFreshBundle(List<VRNA__Policy__c> bundle) {
         VRNA__Policy__c anchor = pickAnchor(bundle);
         if (anchor == null) {
-            return; // specialty-only bundle on a fresh account - left untagged (deferred)
+            // No PL/CL bundle match - fall back to alphabetical-by-policy-type tiebreak
+            // so any first policy on a fresh account still becomes the Anchor.
+            anchor = pickAlphabeticalFallback(bundle);
+        }
+        if (anchor == null) {
+            return;
         }
         anchor.Policy_Identifier_Tag__c = TAG_ANCHOR;
         for (VRNA__Policy__c sibling : bundle) {
@@ -237,6 +242,22 @@ public with sharing class RI_LOBTaggingService {
                 sibling.Policy_Identifier_Tag__c = TAG_CROSS_SELL;
             }
         }
+    }
+
+    private static VRNA__Policy__c pickAlphabeticalFallback(List<VRNA__Policy__c> bundle) {
+        VRNA__Policy__c best = null;
+        for (VRNA__Policy__c p : bundle) {
+            if (best == null || compareType(p, best) < 0) {
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    private static Integer compareType(VRNA__Policy__c a, VRNA__Policy__c b) {
+        String aType = a.VRNA__Policy_Type__c == null ? '' : a.VRNA__Policy_Type__c;
+        String bType = b.VRNA__Policy_Type__c == null ? '' : b.VRNA__Policy_Type__c;
+        return aType.compareTo(bType);
     }
 
     /**

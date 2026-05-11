@@ -23,8 +23,6 @@ const PIPELINE_DEFAULTS = {
     },
 };
 
-const DEFAULT_LEARN_MORE_URL =
-    'https://renegadeinsurance.atlassian.net/browse/VRNA-11518';
 
 export default class RiSpotlightBanner extends LightningElement {
     @api pipeline;
@@ -64,7 +62,11 @@ export default class RiSpotlightBanner extends LightningElement {
     }
 
     get effectiveLearnMoreUrl() {
-        return this.learnMoreUrl || DEFAULT_LEARN_MORE_URL;
+        return this.learnMoreUrl || '';
+    }
+
+    get hasLearnMore() {
+        return !!this.learnMoreUrl;
     }
 
     get pipelineDefaults() {

@@ -4,12 +4,6 @@
  * existing base/quick/advanced filters. Filter keys mirror Spotlight_Filter__mdt.Filter_Key__c.
  */
 public with sharing class RI_CancellationPipelineSpotlightPred {
-    public static final String KEY_NEW_NOTICES_7_DAYS = 'newNotices7Days';
-    public static final String KEY_NON_PAYMENT_SAVEABLE = 'nonPaymentSaveable';
-    public static final String KEY_UW_CANCELLATION_NO_REMARKET = 'uwCancellationNoRemarket';
-    public static final String KEY_CANCELLED_NO_LOST_REASON_90 = 'cancelledNoLostReason90Days';
-    public static final String KEY_LOST_FOR_PRICE_30 = 'lostForPrice30Days';
-
     /**
      * @description Returns the SOQL WHERE fragment for a given Spotlight filter key.
      * @param filterKey Filter_Key__c from Spotlight_Filter__mdt

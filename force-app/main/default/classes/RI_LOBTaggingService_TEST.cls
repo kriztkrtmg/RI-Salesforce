@@ -98,17 +98,55 @@ private class RI_LOBTaggingService_TEST {
     }
 
     @IsTest
-    static void specialtyOnlyBundleLeavesUntagged() {
+    static void singleSpecialtyOnFreshAccountIsAnchor() {
+        Account acc = getTestAccount();
+        VRNA__Policy__c accident = buildPLPolicy(acc.Id, 'Accident', 200);
+
+        Test.startTest();
+        RI_LOBTaggingService.applyTagsOnInsert(new List<VRNA__Policy__c>{ accident });
+        Test.stopTest();
+
+        System.assertEquals(
+            'Anchor',
+            accident.Policy_Identifier_Tag__c,
+            'Single specialty policy on fresh account becomes Anchor via alphabetical fallback'
+        );
+    }
+
+    @IsTest
+    static void specialtyOnlyBundleAlphabeticalAnchor() {
         Account acc = getTestAccount();
         VRNA__Policy__c animalLiab = buildPLPolicy(acc.Id, 'Animal Liability', 200);
         VRNA__Policy__c travel = buildPLPolicy(acc.Id, 'Travel', 100);
 
         Test.startTest();
-        RI_LOBTaggingService.applyTagsOnInsert(new List<VRNA__Policy__c>{ animalLiab, travel });
+        RI_LOBTaggingService.applyTagsOnInsert(new List<VRNA__Policy__c>{ travel, animalLiab });
         Test.stopTest();
 
-        System.assertEquals(null, animalLiab.Policy_Identifier_Tag__c, 'No PL/CL priority match -> untagged');
-        System.assertEquals(null, travel.Policy_Identifier_Tag__c, 'No PL/CL priority match -> untagged');
+        System.assertEquals(
+            'Anchor',
+            animalLiab.Policy_Identifier_Tag__c,
+            'Animal Liability sorts before Travel alphabetically -> Anchor'
+        );
+        System.assertEquals('CrossSell', travel.Policy_Identifier_Tag__c, 'Lower-ranked specialty becomes CrossSell');
+    }
+
+    @IsTest
+    static void mixedBundleAndSpecialtyBundlePriorityWins() {
+        Account acc = getTestAccount();
+        VRNA__Policy__c accident = buildPLPolicy(acc.Id, 'Accident', 200);
+        VRNA__Policy__c home = buildPLPolicy(acc.Id, 'Homeowners', 1500);
+
+        Test.startTest();
+        RI_LOBTaggingService.applyTagsOnInsert(new List<VRNA__Policy__c>{ accident, home });
+        Test.stopTest();
+
+        System.assertEquals(
+            'Anchor',
+            home.Policy_Identifier_Tag__c,
+            'Bundle priority beats alphabetical fallback when a PL/CL LOB is present'
+        );
+        System.assertEquals('CrossSell', accident.Policy_Identifier_Tag__c);
     }
 
     @IsTest
