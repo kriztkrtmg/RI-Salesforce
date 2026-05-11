@@ -13,7 +13,7 @@ public with sharing class RI_PolicyRiskCategoryHelper {
     private static final Map<String, RiskFlagMeta> FLAG_METADATA = new Map<String, RiskFlagMeta>{
         // 'Carrier_Non_Renewal' => new RiskFlagMeta('Critical', 1),
         'Monoline_Policy' => new RiskFlagMeta('High', 2),
-        // 'Premium_Increase_Greater_Than_25' => new RiskFlagMeta('High', 2),  // VRNA-11534 — picklist value retired; restore via Renewal_Price_Increase__c rewrite
+        // 'Premium_Increase_Greater_Than_25' => new RiskFlagMeta('High', 2),  // VRNA-11534 — picklist value retired; restore via Renewal_Price_Increase_Pct__c rewrite
         'Inactive_Producer' => new RiskFlagMeta('High', 2),
         'Recent_Change_in_Producer' => new RiskFlagMeta('High', 2),
         'Recent_Change_in_Service_Staff' => new RiskFlagMeta('High', 2),

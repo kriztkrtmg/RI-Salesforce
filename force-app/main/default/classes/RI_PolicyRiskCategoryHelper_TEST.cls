@@ -51,7 +51,7 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
      * Premium_Increase_* picklist values were retired with the Payment Related Risk
      * cleanup. The Moderate / Low / mixed-precedence tests below depended on those
      * flags. Re-enable (and rewrite, since no Moderate/Low flags exist in the map
-     * anymore) under VRNA-11534 once the Renewal_Price_Increase__c-based replacement
+     * anymore) under VRNA-11534 once the Renewal_Price_Increase_Pct__c-based replacement
      * lands.
      *
     @isTest

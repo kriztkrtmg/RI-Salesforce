@@ -288,7 +288,7 @@ export default class RiPolicyStatusBanner extends LightningElement {
             'HIGH_PREMIUM_VALUE': { label: 'High Premium Value', cssClass: 'pill-base high-premium-value-tag' },
         };
         // Premium_Increase_* picklist values were retired; the "Increased Premium Value"
-        // pill will be reintroduced under VRNA-11534 driven by Renewal_Price_Increase__c.
+        // pill will be reintroduced under VRNA-11534 driven by Renewal_Price_Increase_Pct__c.
         // Original logic preserved below as reference.
         /*
         const priceIncreaseValues = [

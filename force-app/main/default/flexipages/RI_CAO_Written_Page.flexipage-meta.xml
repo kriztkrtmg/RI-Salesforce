@@ -3059,6 +3059,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Renewal_Price_Increase_Pct__c</fieldItem>
+                <identifier>RecordRenewal_Price_Increase_Pct_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__House__c</fieldItem>
                 <identifier>RecordVRNA_House_cField2</identifier>
             </fieldInstance>

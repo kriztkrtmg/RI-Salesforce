@@ -173,7 +173,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     /*
      * Premium_Increase_* picklist values were retired with the Payment Related Risk
      * cleanup. The two premium-increase scheduler tests below are commented out;
-     * re-enable (and update to the Renewal_Price_Increase__c-based logic) under VRNA-11534.
+     * re-enable (and update to the Renewal_Price_Increase_Pct__c-based logic)
      *
     @IsTest
     static void testPaymentRelatedRiskFlagging() {

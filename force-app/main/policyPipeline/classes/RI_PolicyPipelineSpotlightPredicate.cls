@@ -44,14 +44,16 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
                     'AND (NB_Policy_Follow_Up_Date__c = null OR NB_Policy_Follow_Up_Date__c < TODAY))';
             }
             when 'monolineCrossSell' {
-                return '(Coverage_Related_Risk__c INCLUDES (\'Monoline_Policy\') ' + 'AND ' + NOT_TERMINAL_CLAUSE + ')';
+                return '(Policy_Identifier_Tag__c = \'CrossSell\' ' +
+                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\'))';
             }
             when 'winBack' {
-                return '(Policy_Identifier_Tag__c = \'Winback\' AND ' + NOT_TERMINAL_CLAUSE + ')';
+                return '(Policy_Identifier_Tag__c = \'Winback\' ' +
+                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\'))';
             }
             when 'writtenLast30Pending' {
                 return '(VRNA__Status__c = \'Written (Sold)\' ' +
-                    'AND VRNA__Date_First_Written__c >= LAST_N_DAYS:30 ' +
+                    'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
                     'AND Documents_Related_Risk__c != null)';
             }
             when else {

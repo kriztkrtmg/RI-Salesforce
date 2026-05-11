@@ -48,7 +48,52 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_Monoline_Cross_Sell'));
 
         System.assertNotEquals(null, pred);
-        System.assert(pred.contains('Monoline_Policy'), 'Fragment should reference Monoline_Policy risk');
+        System.assert(pred.contains('CrossSell'), 'Fragment should reference CrossSell tag');
+        System.assert(pred.contains('Not Written (Not Sold)'), 'Fragment should exclude Not Written policies');
+    }
+
+    @IsTest
+    static void monolineCrossSell_crossSellPolicyAppears() {
+        Account acc = RI_TestUtility.createAccount('CrossSell Test');
+        insert acc;
+
+        // CrossSell policy in an active stage — should appear
+        VRNA__Policy__c crossSellPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        crossSellPolicy.Policy_Identifier_Tag__c = 'CrossSell';
+        insert crossSellPolicy;
+
+        // Non-CrossSell policy — should NOT appear
+        VRNA__Policy__c anchorPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        anchorPolicy.Policy_Identifier_Tag__c = 'Anchor';
+        insert anchorPolicy;
+
+        // CrossSell but terminal status — should NOT appear
+        VRNA__Policy__c lostPolicy = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
+        lostPolicy.Policy_Identifier_Tag__c = 'CrossSell';
+        insert lostPolicy;
+
+        Test.startTest();
+        String predicate = RI_PolicyPipelineSpotlightPredicate.buildPredicate(
+            filterKey('Prospect_Monoline_Cross_Sell')
+        );
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c ' +
+                'WHERE Id IN (\'' +
+                crossSellPolicy.Id +
+                '\',\'' +
+                anchorPolicy.Id +
+                '\',\'' +
+                lostPolicy.Id +
+                '\') ' +
+                'AND ' +
+                predicate
+        );
+        Test.stopTest();
+
+        Set<Id> resultIds = new Map<Id, VRNA__Policy__c>(results).keySet();
+        System.assert(resultIds.contains(crossSellPolicy.Id), 'CrossSell policy SHOULD appear');
+        System.assert(!resultIds.contains(anchorPolicy.Id), 'Non-CrossSell policy should NOT appear');
+        System.assert(!resultIds.contains(lostPolicy.Id), 'Not Written CrossSell policy should NOT appear');
     }
 
     @IsTest
@@ -57,6 +102,57 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
 
         System.assertNotEquals(null, pred);
         System.assert(pred.contains('Winback'), 'Fragment should reference Winback tag');
+        System.assert(pred.contains('Not Written (Not Sold)'), 'Fragment should exclude Not Written policies');
+    }
+
+    @IsTest
+    static void winBack_winbackPolicyAppears() {
+        Account acc = RI_TestUtility.createAccount('Winback Test');
+        insert acc;
+
+        // Winback in active stage — should appear
+        VRNA__Policy__c winbackPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        winbackPolicy.Policy_Identifier_Tag__c = 'Winback';
+        insert winbackPolicy;
+
+        // Winback that is Written (Sold) — should also appear (not excluded by new logic)
+        VRNA__Policy__c writtenWinback = RI_TestUtility.createPolicy(acc.Id, 'Written (Sold)', false);
+        writtenWinback.Policy_Identifier_Tag__c = 'Winback';
+        insert writtenWinback;
+
+        // Winback that is Not Written — should NOT appear
+        VRNA__Policy__c lostWinback = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
+        lostWinback.Policy_Identifier_Tag__c = 'Winback';
+        insert lostWinback;
+
+        // Non-winback policy — should NOT appear
+        VRNA__Policy__c anchorPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        anchorPolicy.Policy_Identifier_Tag__c = 'Anchor';
+        insert anchorPolicy;
+
+        Test.startTest();
+        String predicate = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_Win_Back'));
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c ' +
+                'WHERE Id IN (\'' +
+                winbackPolicy.Id +
+                '\',\'' +
+                writtenWinback.Id +
+                '\',\'' +
+                lostWinback.Id +
+                '\',\'' +
+                anchorPolicy.Id +
+                '\') ' +
+                'AND ' +
+                predicate
+        );
+        Test.stopTest();
+
+        Set<Id> resultIds = new Map<Id, VRNA__Policy__c>(results).keySet();
+        System.assert(resultIds.contains(winbackPolicy.Id), 'Active Winback SHOULD appear');
+        System.assert(resultIds.contains(writtenWinback.Id), 'Written (Sold) Winback SHOULD appear');
+        System.assert(!resultIds.contains(lostWinback.Id), 'Not Written Winback should NOT appear');
+        System.assert(!resultIds.contains(anchorPolicy.Id), 'Non-Winback policy should NOT appear');
     }
 
     @IsTest
@@ -66,6 +162,10 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         System.assertNotEquals(null, pred);
         System.assert(pred.contains('LAST_N_DAYS:30'), 'Fragment should reference 30-day window');
         System.assert(pred.contains('Written (Sold)'), 'Fragment should reference Written (Sold) status');
+        System.assert(
+            pred.contains('Submitted_Date__c'),
+            'Fragment should use Submitted_Date__c not VRNA__Date_First_Written__c'
+        );
     }
 
     @IsTest

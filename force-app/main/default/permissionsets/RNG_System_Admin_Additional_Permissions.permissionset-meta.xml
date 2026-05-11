@@ -7239,7 +7239,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.Renewal_Price_Increase__c</field>
+        <field>VRNA__Policy__c.Renewal_Price_Increase_Pct__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -607,7 +607,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
         this.spotlightCopy = bannerCopy || null;
         this.spotlightUrgency = urgency || null;
         this.spotlightLearnMoreUrl = learnMoreUrl || null;
-        this.init();
+        this.resetToFirstPageAndRefresh();
     }
 
     /**

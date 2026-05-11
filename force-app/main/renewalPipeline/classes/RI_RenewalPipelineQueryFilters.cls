@@ -189,7 +189,7 @@ public class RI_RenewalPipelineQueryFilters {
         }
 
         // Price Increase — categorical Premium_Increase_* flags retired with the
-        // Payment Related Risk picklist cleanup. The replacement (Renewal_Price_Increase__c
+        // Payment Related Risk picklist cleanup. The replacement (Renewal_Price_Increase_Pct__c
         // formula compared against Branch_Settings__mdt.Price_Increase_Threshold__c)
         // ships under VRNA-11534. Until then this filter is intentionally a no-op:
         // selecting the chip adds no clause, so it does not narrow results.

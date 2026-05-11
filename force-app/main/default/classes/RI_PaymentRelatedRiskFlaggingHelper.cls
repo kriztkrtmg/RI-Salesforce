@@ -13,7 +13,6 @@
  * Premium increase flag computation (Premium_Increase_0_to_14, _15_to_24,
  * _Greater_Than_25, _Without_Endorsement) was disabled when those picklist values
  * were retired. The categorical brackets are being replaced by the continuous
- * Renewal_Price_Increase__c formula plus Branch_Settings__mdt threshold under
  * VRNA-11534. The original implementation is also preserved at the bottom of
  * this file as a comment block.
  */
@@ -102,8 +101,8 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
 
     /*
      * --------------------------------------------------------------------------
-     * Premium-increase implementation preserved below. Re-enable under VRNA-11534
-     * once Renewal_Price_Increase__c + Branch_Settings__mdt replacement lands.
+     * Premium-increase implementation preserved below.
+     * once Renewal_Price_Increase_Pct__c
      * --------------------------------------------------------------------------
      *
      * public static Map<Id, VRNA__Policy__c> processPaymentRelatedRiskFlagsLegacy(
