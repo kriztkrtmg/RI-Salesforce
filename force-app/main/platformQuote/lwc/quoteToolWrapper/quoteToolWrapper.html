@@ -37,12 +37,6 @@
                     </c-quote-wizard>
                 </template>
                 <template if:false={quoteEligibility}>
-                    <!-- <template if:true={renegadeAppointedProviderOptions} >
-                        <div class="slds-text-heading_small slds-m-top_small slds-text-align_left" style="margin:5px">
-                            Explore available carrier options for your policy.<br/>
-                        </div>
-                        <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table>
-                    </template> -->
                     <template if:false={renegadeAppointedProviderOptions} >
                         <lightning-card icon-name="standard:incident" title="No Carriers Available">
                             <p class="slds-p-horizontal_small">
@@ -80,10 +74,6 @@
                         fetch-results={showQuoteResults}
                         display-only="true">
                     </c-quote-presentation-table>
-                    <!-- <template if:true={renegadeAppointedProviderOptions} >
-                        <p style="font-weight: bold;text-align: left;margin-top: 15px;margin-bottom: 15px;margin-left: 6px;">Didn’t get the quote you wanted? Check out the carriers below.</p>
-                        <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table>
-                    </template> -->
 				</div>
 				<div class="slds-modal__footer hidden"></div>
 			</div>
