@@ -59,7 +59,6 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         eventData.put('policyId', policy == null ? null : policy.policyId);
         try {
             VRNA__Policy__c upserted = upsertPolicy();
-            eventData.put('salesforcePolicyId', upserted.Id);
             eventData.put('lineOfBusiness', policy.lineOfBusiness);
             upsertChildren(upserted);
             eventData.put('status', 'ok');

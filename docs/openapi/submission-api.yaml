@@ -6,23 +6,20 @@ info:
   description: |
     REST API exposing the Renegade Submission ingest pipeline and the v2 mirror
     surface for Account, Contact, Policy, Agency, Producer, Sub-Producer, and
-    User Permissions. Backed by Salesforce Apex REST resources under
-    `force-app/main/submissionApi/classes/`.
+    User Permissions.
 
     ## Conventions
 
     - **External-id keying**: every resource is addressed by an external id
       exposed as `accountId`, `contactId`, `policyId`, `externalAgencyId`, or
-      `Username` (User-derived endpoints). These map internally to
-      `Legacy_AccountId__c`, `Legacy_ContactId__c`, `Legacy_PolicyId__c`,
-      `External_Agency_Id__c` respectively. The raw Salesforce 18-char Id is
-      never exposed in response bodies. On submission ingest, `accountId`,
+      `Username` (User-derived endpoints). The internal system id is never
+      exposed in response bodies. On submission ingest, `accountId`,
       `contactId`, and `policyId` are optional — when omitted, the server
       generates new external ids and returns them in the response.
     - **Soft delete**: DELETE flips a status field rather than physically
-      removing the row (`Customer_Status__c=Inactive`,
-      `VRNA__Status__c=Cancelled`, `Agency_Status__c=Closed`). Contact has no
-      status field so DELETE moves the row to the recycle bin (15-day window).
+      removing the row (account status set to Inactive, policy status set to
+      Cancelled, agency status set to Closed). Contact has no status field so
+      DELETE moves the row to the recycle bin (15-day window).
     - **Pagination**: list endpoints accept `limit` (default 50, max 200) and
       `offset` (default 0). The total row count is returned both in the body
       (`totalCount`) and as the `X-Total-Count` response header.
@@ -31,8 +28,8 @@ info:
     - **Path encoding**: path segments are RFC-3986 decoded by the server.
       Both `+` literal and `%2B` percent-encoded forms are accepted in
       usernames and other ids that may contain reserved characters.
-    - **Authorization**: all endpoints require a Salesforce OAuth bearer
-      token. The User Permissions endpoint additionally requires the
+    - **Authorization**: all endpoints require an OAuth bearer token. The User
+      Permissions endpoint additionally requires the
       `RNG_Read_User_Permissions` custom permission on the integration user.
 
   contact:
@@ -41,12 +38,12 @@ info:
     name: Proprietary
 
 servers:
-  - url: https://{instance}.salesforce.com/services/apexrest
-    description: Salesforce Apex REST base URL
+  - url: https://{instance}.my.salesforce.com/services/apexrest
+    description: Renegade API base URL
     variables:
       instance:
-        default: renegadeinsurancellc--orion.sandbox.my
-        description: Your Salesforce my-domain (e.g. `renegadeinsurancellc--orion.sandbox.my`).
+        default: renegadeinsurancellc--orion.sandbox
+        description: Your org domain (e.g. `renegadeinsurancellc--orion.sandbox`).
 
 security:
   - BearerAuth: []
@@ -56,41 +53,32 @@ tags:
     description: |
       Idempotent submission ingest envelope. Account + Contacts are created
       synchronously; each policy is enqueued for async processing.
-      Apex class — `RI_SubmissionRestApi`
   - name: Accounts
     description: |
-      Full CRUD mirror of Account, keyed on `Legacy_AccountId__c`.
-      Apex class — `RI_AccountRestApi`
+      Full CRUD mirror of Account, keyed on the account external id.
   - name: Contacts
     description: |
-      Full CRUD mirror of Contact, keyed on `Legacy_ContactId__c`.
-      Apex class — `RI_ContactRestApi`
+      Full CRUD mirror of Contact, keyed on the contact external id.
   - name: Policies
     description: |
-      Full CRUD mirror of `VRNA__Policy__c`, keyed on `Legacy_PolicyId__c`.
+      Full CRUD mirror of Policy, keyed on the policy external id.
       Coverages, drivers, and vehicles are managed via PATCH sub-resources.
-      Apex class — `RI_PolicyRestApi`
   - name: Agencies
     description: |
-      Full CRUD mirror of `Agency__c`, keyed on `External_Agency_Id__c`.
-      Apex class — `RI_AgencyRestApi`
+      Full CRUD mirror of Agency, keyed on the agency external id.
   - name: Producers
     description: |
-      Read-only view of producer Users (User where `VRNA__Producer__c = true`),
-      keyed on `Username`.
-      Apex class — `RI_ProducerRestApi`
+      Read-only view of producer users, keyed on `Username`.
   - name: Sub-Producers
     description: |
-      Read-only view of users joined to an Agency through `Agency_Member__c`,
+      Read-only view of users joined to an Agency through an agency membership,
       keyed on `Username`.
-      Apex class — `RI_SubProducerRestApi`
   - name: User Permissions
     description: |
       Effective permissions snapshot for a user — profile, role, business
       flags, permission sets, custom permissions, object permissions, FLS,
       and agency memberships. Gated by the `RNG_Read_User_Permissions`
       custom permission on the caller.
-      Apex class — `RI_UserPermissionsRestApi`
 
 paths:
   # =========================================================================
@@ -315,7 +303,7 @@ paths:
 
     delete:
       operationId: softDeleteAccount
-      summary: Soft-delete (sets `Customer_Status__c=Inactive`)
+      summary: Soft-delete (sets account status to Inactive)
       tags: [Accounts]
       responses:
         '200':
@@ -381,7 +369,7 @@ paths:
         - in: query
           name: role
           schema: { type: string }
-          description: Filter on `Contact_Role__c`
+          description: Filter on contact role
       responses:
         '200':
           description: Paginated contact list
@@ -472,8 +460,8 @@ paths:
       operationId: createPolicy
       summary: Create a Policy shell under an Account
       description: |
-        Creates the `VRNA__Policy__c` shell only. Coverages, drivers, and
-        vehicles are managed through the PATCH sub-resources below.
+        Creates the policy shell only. Coverages, drivers, and vehicles are
+        managed through the PATCH sub-resources below.
       tags: [Policies]
       requestBody:
         required: true
@@ -513,7 +501,7 @@ paths:
         - in: query
           name: status
           schema: { type: string }
-          description: Filter on `VRNA__Status__c` (e.g. "Written (Sold)")
+          description: Filter on policy status (e.g. "Written (Sold)")
         - in: query
           name: lineOfBusiness
           schema:
@@ -531,9 +519,7 @@ paths:
                 umbrella,
                 trucking,
               ]
-          description: |
-            Maps to `VRNA__Policy_Type__c` via the LOB→type table.
-            Raw `VRNA__Policy_Type__c` values also accepted.
+          description: Filter on line of business.
       responses:
         '200':
           description: Paginated policy list
@@ -598,7 +584,7 @@ paths:
 
     delete:
       operationId: softDeletePolicy
-      summary: Soft-delete (sets `VRNA__Status__c=Cancelled`)
+      summary: Soft-delete (sets policy status to Cancelled)
       tags: [Policies]
       responses:
         '200':
@@ -736,10 +722,10 @@ paths:
       operationId: listPolicyQuotes
       summary: List proposed carrier quotes for a Policy
       description: |
-        Read-only projection of `Proposed_Carrier__c` rows attached to the policy.
-        Symmetric with the inbound `policy.quotedCarriers[]` write path. Quote
-        creation/update is not part of the Submission API — write paths live on
-        the MCP API.
+        Read-only projection of proposed carrier quote records attached to the
+        policy. Symmetric with the inbound `policy.quotedCarriers[]` write
+        path. Quote creation/update is not part of the Submission API — write
+        paths live on the MCP API.
       tags: [Policies]
       responses:
         '200':
@@ -767,7 +753,7 @@ paths:
       operationId: listPolicyDocuments
       summary: List document items for a Policy
       description: |
-        Read-only projection of `Document_Item__c` rows linked to the policy.
+        Read-only projection of document item records linked to the policy.
         Document creation/upload/status updates live on the MCP API.
       tags: [Policies]
       responses:
@@ -796,9 +782,9 @@ paths:
       operationId: listPolicyChanges
       summary: List change requests / endorsements for a Policy
       description: |
-        Read-only projection of `VRNA__Change_Request_Endorsement__c` rows linked
-        to the policy. Change request creation/state transitions live on the
-        MCP API; this endpoint exposes them so integrators can round-trip.
+        Read-only projection of policy change / endorsement records linked to
+        the policy. Change request creation/state transitions live on the MCP
+        API; this endpoint exposes them so integrators can round-trip.
       tags: [Policies]
       responses:
         '200':
@@ -934,7 +920,7 @@ paths:
 
     delete:
       operationId: softDeleteAgency
-      summary: Soft-delete (sets `Agency_Status__c=Closed`)
+      summary: Soft-delete (sets agency status to Closed)
       tags: [Agencies]
       responses:
         '200':
@@ -961,9 +947,9 @@ paths:
       operationId: listProducers
       summary: List producer Users
       description: |
-        Returns Users where `VRNA__Producer__c = true`. Read-only by design;
-        creating/modifying Users via REST is not exposed because license,
-        profile, and role assignment must happen through the platform UI.
+        Returns producer users. Read-only by design; creating/modifying users
+        via REST is not exposed because license, profile, and role assignment
+        must happen through the platform UI.
       tags: [Producers]
       parameters:
         - $ref: '#/components/parameters/Limit'
@@ -1016,7 +1002,7 @@ paths:
   /api/v2/sub-producers:
     get:
       operationId: listSubProducers
-      summary: List Agency_Member memberships
+      summary: List agency memberships
       tags: [Sub-Producers]
       parameters:
         - $ref: '#/components/parameters/Limit'
@@ -1028,7 +1014,7 @@ paths:
         - in: query
           name: activeOnly
           schema: { type: boolean, default: false }
-          description: Filter to `Active_Status__c = 'Active'` (formula off the Employee Account's active flag)
+          description: Filter to members with an active status
       responses:
         '200':
           description: Paginated membership list
@@ -1092,8 +1078,9 @@ paths:
           name: objects
           schema: { type: string }
           description: |
-            Comma-separated SObject API names. Defaults to a curated set:
-            `Account,Contact,VRNA__Policy__c,Quote_Request__c,Agency__c,Agency_Member__c`.
+            Comma-separated object API names. Defaults to a curated set covering
+            accounts, contacts, policies, quote requests, agencies, and agency
+            memberships.
         - in: query
           name: includeFls
           schema: { type: boolean, default: false }
@@ -1164,7 +1151,7 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: Salesforce OAuth Access Token
+      bearerFormat: OAuth 2.0 Access Token
 
   parameters:
     Limit:
@@ -1206,8 +1193,8 @@ components:
       required: true
       schema: { type: string }
       description: |
-        Salesforce User.Username. Both literal `+` and percent-encoded `%2B`
-        are accepted (the server applies RFC-3986 path-segment decoding).
+        User username. Both literal `+` and percent-encoded `%2B` are accepted
+        (the server applies RFC-3986 path-segment decoding).
 
   responses:
     BadRequest:
@@ -1500,8 +1487,8 @@ components:
       type: object
       properties:
         submissionId: { type: string }
-        accountId:    { type: string, description: 'Salesforce Id of the upserted Account (envelope-internal use)' }
-        envelopeId:   { type: string, description: 'Salesforce Id of the Quote_Request__c envelope row' }
+        accountId:    { type: string, description: 'External account id of the upserted account' }
+        envelopeId:   { type: string, description: 'Internal id of the submission envelope record (never exposed in downstream calls)' }
         contactIds:   { type: array, items: { type: string } }
         policyJobIds: { type: array, items: { type: string } }
         ingestStatus: { type: string, enum: [processing, partial, completed, failed] }
@@ -1599,7 +1586,7 @@ components:
           enum: [processing, partial, completed, failed]
         envelopeId:
           type: string
-          description: Salesforce Id of the underlying `Quote_Request__c` envelope row
+          description: Internal id of the submission envelope record
         accountId:
           type: string
           description: External account id (`accountId`) the envelope resolved to
@@ -1622,12 +1609,11 @@ components:
           items:
             type: object
             properties:
-              policyIndex:        { type: integer }
-              policyId:           { type: string }
-              salesforcePolicyId: { type: string, description: 'Internal Salesforce Id (envelope-internal use)' }
-              lineOfBusiness:     { type: string }
-              status:             { type: string, enum: [ok, failed] }
-              error:              { type: string, description: 'Present when status = failed' }
+              policyIndex:    { type: integer }
+              policyId:       { type: string }
+              lineOfBusiness: { type: string }
+              status:         { type: string, enum: [ok, failed] }
+              error:          { type: string, description: 'Present when status = failed' }
         duplicates:
           $ref: '#/components/schemas/DuplicateSummary'
 
@@ -1667,27 +1653,26 @@ components:
           type: string
           enum: [individual, commercial]
           description: |
-            Derived from the Account's RecordType.DeveloperName.
-            `commercial` for VRNA__Business_Account_* record types;
-            `individual` for VRNA__Individual_Account_*.
-        prefix: { type: string, nullable: true, description: 'VRNA__Prefix__c' }
+            Derived from the account record type. `commercial` for business /
+            commercial account types; `individual` for individual account types.
+        prefix: { type: string, nullable: true }
         firstName: { type: string }
-        middleName: { type: string, nullable: true, description: 'VRNA__Middle_Name__c' }
+        middleName: { type: string, nullable: true }
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
-        cellPhone: { type: string, nullable: true, description: 'VRNA__Cell_Phone__c' }
-        gender: { type: string, nullable: true, description: 'VRNA__Gender__c' }
+        cellPhone: { type: string, nullable: true }
+        gender: { type: string, nullable: true }
         dateOfBirth: { type: string, format: date, nullable: true }
-        customerTier: { type: string, nullable: true, description: 'Customer_Tier__c picklist value' }
+        customerTier: { type: string, nullable: true, description: 'Customer tier picklist value' }
         automatedInsuredCommunication: { type: boolean, nullable: true }
         vipAccount: { type: boolean, nullable: true }
-        houseAccount: { type: boolean, nullable: true, description: 'VRNA__House_Account__c' }
-        popUpAlert: { type: string, nullable: true, description: 'VRNA__Pop_up_Alert__c' }
-        notes: { type: string, nullable: true, description: 'VRNA__Notes__c (free-form long text)' }
-        languagePreference: { type: string, nullable: true, description: 'Language_Preference__c' }
-        dotNumber: { type: string, nullable: true, description: 'DOT_Number__c (trucking accounts)' }
-        mcNumber: { type: string, nullable: true, description: 'MC_Number__c (trucking accounts)' }
+        houseAccount: { type: boolean, nullable: true }
+        popUpAlert: { type: string, nullable: true }
+        notes: { type: string, nullable: true, description: 'Free-form notes' }
+        languagePreference: { type: string, nullable: true }
+        dotNumber: { type: string, nullable: true, description: 'USDOT number (trucking accounts)' }
+        mcNumber: { type: string, nullable: true, description: 'Motor Carrier number (trucking accounts)' }
         referralSource: { type: string, nullable: true }
         agency: { type: string, nullable: true }
         branch: { type: string, nullable: true }
@@ -1695,28 +1680,28 @@ components:
         totalInForcePLPolicies:
           type: number
           nullable: true
-          description: 'VRNA__Total_In_Force_PL_Policies__c (count of in-force personal-lines policies).'
+          description: 'Count of in-force personal-lines policies on this account.'
         totalInForceCLPolicies:
           type: number
           nullable: true
-          description: 'VRNA__Total_In_Force_CL_Policies__c (count of in-force commercial-lines policies).'
+          description: 'Count of in-force commercial-lines policies on this account.'
         totalPolicies:
           type: number
           nullable: true
-          description: 'VRNA__Total_Policies__c (all policies on this account).'
+          description: 'Total number of policies on this account.'
         totalCancelledNonRenewedPolicies:
           type: number
           nullable: true
-          description: 'VRNA__Total_Cancelled_Non_Renewed_Policies__c.'
+          description: 'Count of cancelled or non-renewed policies on this account.'
         nextRenewalDate:
           type: string
           format: date
           nullable: true
-          description: 'VRNA__Next_Renewal_Date__c — soonest upcoming policy renewal.'
+          description: 'Soonest upcoming policy renewal date.'
         recordType:
           type: string
           nullable: true
-          description: 'RecordType.DeveloperName (e.g. VRNA__Individual_Account_Customer)'
+          description: 'Account record type name'
         primaryProducer:
           $ref: '#/components/schemas/UserRef'
         accountManager:
@@ -1747,8 +1732,8 @@ components:
       type: object
       nullable: true
       description: |
-        Compact projection of a Salesforce User reference. The Salesforce User
-        Id is never exposed; callers identify users by Username.
+        Compact projection of a user reference. The internal system id is never
+        exposed; callers identify users by username.
       properties:
         username: { type: string }
         fullName: { type: string }
@@ -1758,37 +1743,38 @@ components:
       type: object
       nullable: true
       description: |
-        Compact projection of an Account reference (used for VRNA__Sub_Producer__c,
-        which is an Account lookup, not a User lookup).
+        Compact projection of an account reference (used for sub-producer and
+        billing company lookups, which are account relationships, not user
+        relationships).
       properties:
-        accountId: { type: string, description: 'Legacy_AccountId__c external id' }
+        accountId: { type: string, description: 'Account external id' }
         name:      { type: string }
 
     CarrierRef:
       type: object
       nullable: true
       description: |
-        Compact projection of a carrier Account reference (used for
-        VRNA__Issuing_Carrier__c). Carriers are Accounts with a populated
-        `Carrier_Short_Name__c` — that short name is the external write key.
+        Compact projection of a carrier account reference (used for the issuing
+        carrier lookup). The carrier code is the external write key.
       properties:
-        code: { type: string, description: 'Carrier_Short_Name__c — the API write key.' }
-        name: { type: string, description: 'Account.Name of the carrier.' }
+        code: { type: string, description: 'Carrier code — the API write key.' }
+        name: { type: string, description: 'Carrier name.' }
 
     PolicyRef:
       type: object
       nullable: true
       description: |
-        Compact projection of a related Policy (used for VRNA__Prior_Expired_Policy__c
-        and VRNA__Superseded_By__c). External keys are Legacy_PolicyId__c values.
+        Compact projection of a related policy reference (used for prior expired
+        policy and superseded-by policy lookups). External keys are policy
+        external ids.
       properties:
-        policyId:     { type: string, description: 'Legacy_PolicyId__c — the API write key.' }
-        policyNumber: { type: string, description: 'VRNA__Policy_Number__c.' }
+        policyId:     { type: string, description: 'Policy external id — the API write key.' }
+        policyNumber: { type: string, description: 'Policy number.' }
 
     NaicsRef:
       type: object
       nullable: true
-      description: 'Projection of the Business_NAICS_Code__c lookup target.'
+      description: 'Projection of the linked business NAICS code record.'
       properties:
         code:          { type: string }
         description:   { type: string }
@@ -1896,23 +1882,20 @@ components:
         ## CCV policies
 
         CCV policies (`flags.isCCV: true`) are **accepted on POST** and
-        persisted as `CCV_Policy__c=true` on the Salesforce record, but they
-        are **filtered out of every read path** (GET /policies and
-        GET /policies/{id}). To retrieve them, query Salesforce directly.
+        persisted internally, but they are **filtered out of every read path**
+        (GET /policies and GET /policies/{id}). Contact Renegade Engineering
+        if you need to retrieve CCV policies.
 
         ## Schedules
 
-        When the submission ingest creates Driver__c / Vehicle__c / Property__c
-        records, it also creates matching VRNA__PL_Schedule__c (drivers,
-        locations) and VRNA__PL_Vehicle__c records with the
-        `PL_*_Assets__c` back-pointer set so the BeforeInsert trigger does not
-        produce duplicate assets. The schedule field mappings come from the
-        existing `Field_Pairing__mdt` custom metadata.
+        When the submission ingest creates driver, vehicle, and property
+        records, matching schedule records are also created automatically.
+        The field mappings come from platform configuration metadata.
 
         ## Agency Meta
 
-        On reads, when the policy's `branch` matches a `Agency_Meta__c.Agency_Name__c`
-        record, the response includes an `agencyMeta` block with phone, timing,
+        On reads, when the policy's `branch` matches an agency metadata record,
+        the response includes an `agencyMeta` block with phone, timing,
         assignment type, etc.
       required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress, carrier, premium, billing, coverages]
       properties:
@@ -1965,67 +1948,66 @@ components:
         coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
         quotedCarriers:   { type: array, items: { $ref: '#/components/schemas/QuotedCarrier' } }
         # ---- Column-backed metadata (in/out) ----
-        cancellationDate:    { type: string, format: date, description: 'Maps to VRNA__Cancellation_Date__c' }
-        cancellationReason:  { type: string, nullable: true, description: 'Picklist — VRNA__Cancellation_Reason__c' }
-        agency:              { type: string, description: 'Picklist — VRNA__Agency__c' }
-        branch:              { type: string, description: 'Picklist — VRNA__Branch__c. Matched against Agency_Meta__c on read.' }
-        paymentType:         { type: string, description: 'Picklist — Payment_Type__c' }
-        policyIssuingState:  { type: string, description: 'Picklist — VRNA__Policy_Issuing_State_picklist__c' }
-        limitCategory:       { type: string, description: 'Picklist — Limit_Category__c' }
-        oldProducer:         { type: string, description: 'Text — Old_Producer__c' }
-        agencyCode:          { type: string, nullable: true, description: 'Text — VRNA__Agency_Code__c' }
+        cancellationDate:    { type: string, format: date, description: 'Cancellation date' }
+        cancellationReason:  { type: string, nullable: true, description: 'Cancellation reason' }
+        agency:              { type: string, description: 'Agency picklist value' }
+        branch:              { type: string, description: 'Branch picklist value. Matched against agency metadata records on read.' }
+        paymentType:         { type: string, description: 'Payment type' }
+        policyIssuingState:  { type: string, description: 'Policy issuing state' }
+        limitCategory:       { type: string, description: 'Limit category' }
+        oldProducer:         { type: string, description: 'Prior producer name (free text)' }
+        agencyCode:          { type: string, nullable: true, description: 'Agency code' }
         house:
           type: boolean
           nullable: true
           description: |
-            Checkbox — VRNA__House__c. On write, also accepts the string `'true'`/`'false'`
+            House policy flag. On write, also accepts the string `'true'`/`'false'`
             and overlaps with `flags.isHouse` (flags wins if both are set).
         # ---- Lookup-backed fields ----
         # Symmetric on the wire: POST may send either a bare string (the external
         # key) or the structured object form (same shape returned on GET). The
-        # server resolves the key to the SF Id either way.
-        #   Bare-string keys: Username (User lookups), accountId (Account
-        #   lookups), Carrier short-name code (Issuing Carrier), policyId
-        #   (Policy lookups).
+        # server resolves the key internally either way.
+        #   Bare-string keys: Username (user lookups), accountId (account
+        #   lookups), carrier code (issuing carrier), policyId (policy lookups).
         primaryProducer:
           oneOf:
             - type: string
-              description: 'POST: User Username (bare-string back-compat). Writes to VRNA__Primary_Producer__c.'
+              description: 'POST: user username (bare-string back-compat).'
             - $ref: '#/components/schemas/UserRef'
         customerServiceRep:
           oneOf:
             - type: string
-              description: 'POST: User Username (bare-string back-compat). Writes to Customer_Service_Representative__c.'
+              description: 'POST: user username (bare-string back-compat).'
             - $ref: '#/components/schemas/UserRef'
         accountManager:
           oneOf:
             - type: string
-              description: 'POST: User Username (bare-string back-compat). Writes to VRNA__Account_Manager__c.'
+              description: 'POST: user username (bare-string back-compat).'
             - $ref: '#/components/schemas/UserRef'
         subProducer:
           oneOf:
             - type: string
-              description: 'POST: accountId (bare-string back-compat). Writes to VRNA__Sub_Producer__c.'
+              description: 'POST: accountId (bare-string back-compat).'
             - $ref: '#/components/schemas/AccountRef'
         billingCompany:
           oneOf:
             - type: string
-              description: 'POST: accountId (bare-string back-compat). Writes to VRNA__Billing_Company__c.'
+              description: 'POST: accountId (bare-string back-compat).'
             - $ref: '#/components/schemas/AccountRef'
         issuingCarrier:
           oneOf:
             - type: string
-              description: 'POST: carrier short-name code (bare-string back-compat). Writes to VRNA__Issuing_Carrier__c.'
+              description: 'POST: carrier code (bare-string back-compat).'
             - $ref: '#/components/schemas/CarrierRef'
         priorExpiredPolicy:
           oneOf:
             - type: string
-              description: 'POST: policyId / Legacy_PolicyId__c (bare-string back-compat). Writes to VRNA__Prior_Expired_Policy__c.'
+              description: 'POST: policy external id (bare-string back-compat).'
             - $ref: '#/components/schemas/PolicyRef'
         supersededBy:
           oneOf:
             - type: string
-              description: 'POST: policyId / Legacy_PolicyId__c (bare-string back-compat). Writes to VRNA__Superseded_By__c.'
+              description: 'POST: policy external id (bare-string back-compat).'
             - $ref: '#/components/schemas/PolicyRef'
         # ---- Read-only projections ----
         owner:
@@ -2034,20 +2016,20 @@ components:
           $ref: '#/components/schemas/UserRef'
         agencyMeta:
           $ref: '#/components/schemas/AgencyMetaRef'
-        # ---- JSON-stashed fields (Policy_Details_JSON__c, no SF column) ----
-        submittedBy:        { type: string, description: 'Free-text submitter identity (not a User lookup). Stashed in Policy_Details_JSON__c.' }
+        # ---- Free-form submitter identity ----
+        submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup).' }
         # ---- Outbound only ----
-        annualPremium:        { type: number, description: 'Read-only on output (`VRNA__Initial_Premium_Amount__c`)' }
-        annualizedPremium:    { type: number, nullable: true, description: 'Read-only on output (`VRNA__Annualized_Premium__c`)' }
-        targetPremium:        { type: number, nullable: true, description: 'Read-only on output (`VRNA__Target_Premium__c`). Overlaps with premium.target.' }
-        renewalSummary:       { type: string, nullable: true, description: 'Read-only on output (`Renewal_Summary__c`).' }
-        comparisonSummary:    { type: string, nullable: true, description: 'Read-only on output (`Comparison_Summary__c`).' }
-        policySummary:        { type: string, nullable: true, description: 'Read-only on output (`Policy_Summary__c`).' }
+        annualPremium:        { type: number, description: 'Read-only on output — initial annual premium amount.' }
+        annualizedPremium:    { type: number, nullable: true, description: 'Read-only on output — annualized premium.' }
+        targetPremium:        { type: number, nullable: true, description: 'Read-only on output — target premium. Overlaps with premium.target.' }
+        renewalSummary:       { type: string, nullable: true, description: 'Read-only on output — renewal summary text.' }
+        comparisonSummary:    { type: string, nullable: true, description: 'Read-only on output — comparison summary text.' }
+        policySummary:        { type: string, nullable: true, description: 'Read-only on output — policy summary text.' }
         billingFrequency:     { type: string, description: 'Read-only on output' }
         billingType:          { type: string, description: 'Read-only on output' }
-        payMode:              { type: string, description: 'Read-only on output. Source: Pay_Mode__c.' }
-        billedViaBroker:      { type: boolean, description: 'Read-only on output. Source: Billed_Via_Broker__c.' }
-        submissionId:         { type: string, description: 'Read-only on output (links policy to its envelope; NOT a Submitted-By User reference)' }
+        payMode:              { type: string, description: 'Read-only on output — pay mode.' }
+        billedViaBroker:      { type: boolean, description: 'Read-only on output — indicates broker billing.' }
+        submissionId:         { type: string, description: 'Read-only on output — links policy to its submission envelope.' }
         creationSource:       { type: string, description: 'Read-only on output' }
         createdAt:            { type: string, format: date-time }
         updatedAt:            { type: string, format: date-time }
@@ -2056,38 +2038,38 @@ components:
       type: object
       nullable: true
       description: |
-        Compact projection of Agency_Meta__c surfaced on policy reads when
-        `policy.branch` matches `Agency_Meta__c.Agency_Name__c`.
+        Compact projection of agency metadata surfaced on policy reads when
+        `policy.branch` matches an agency metadata record.
       properties:
         agencyName:           { type: string }
         phone:                { type: string }
         timing:               { type: string }
         assignmentType:       { type: string }
-        insuredCommunication: { type: boolean, description: 'Source: Agency_Meta__c.Insured_Communication__c (Checkbox)' }
+        insuredCommunication: { type: boolean, description: 'Insured communication flag' }
         obQueueId:            { type: string }
 
     PolicyQuote:
       type: object
       description: |
-        Read-only projection of a `Proposed_Carrier__c` row attached to a
+        Read-only projection of a proposed carrier quote record attached to a
         policy. Mirrors the shape of inbound `policy.quotedCarriers[]` so
         round-trips don't lose information.
       properties:
-        name:        { type: string, description: 'Carrier_Name__c' }
-        code:        { type: string, description: 'Quoting_Carrier_Code__c' }
+        name:        { type: string, description: 'Carrier name' }
+        code:        { type: string, description: 'Quoting carrier code' }
         premium:     { type: number, nullable: true }
         status:      { type: string, nullable: true }
-        term:        { type: string, nullable: true, description: 'Policy_Term__c' }
+        term:        { type: string, nullable: true, description: 'Policy term' }
         comments:    { type: string, nullable: true }
         source:      { type: string, nullable: true }
-        competitive: { type: boolean, nullable: true, description: 'Competitive_Quote_Flag__c' }
+        competitive: { type: boolean, nullable: true, description: 'Competitive quote flag' }
         createdAt:   { type: string, format: date-time }
         updatedAt:   { type: string, format: date-time }
 
     PolicyDocument:
       type: object
       description: |
-        Read-only projection of a `Document_Item__c` linked to a policy. Document
+        Read-only projection of a document item linked to a policy. Document
         management (request, upload, status update) is on the MCP API; this is
         a passive surface for integrators.
       properties:
@@ -2110,15 +2092,15 @@ components:
     PolicyChange:
       type: object
       description: |
-        Read-only projection of a `VRNA__Change_Request_Endorsement__c` linked
-        to a policy. Endorsement creation lives on the MCP API; this surface
-        is exposed so Submission integrators can discover related changes.
+        Read-only projection of a policy change / endorsement record linked to
+        a policy. Endorsement creation lives on the MCP API; this surface is
+        exposed so Submission integrators can discover related changes.
       properties:
         name:                     { type: string }
-        type:                     { type: string, nullable: true, description: 'VRNA__Type__c' }
-        cancellationMethod:       { type: string, nullable: true, description: 'VRNA__Cancellation_Method__c' }
-        cancellationReason:       { type: string, nullable: true, description: 'VRNA__Cancellation_Reason__c' }
-        endorsementEffectiveDate: { type: string, format: date, nullable: true, description: 'VRNA__Endorsement_Effective_Date__c' }
+        type:                     { type: string, nullable: true, description: 'Change type' }
+        cancellationMethod:       { type: string, nullable: true, description: 'Cancellation method' }
+        cancellationReason:       { type: string, nullable: true, description: 'Cancellation reason' }
+        endorsementEffectiveDate: { type: string, format: date, nullable: true, description: 'Endorsement effective date' }
         createdAt:                { type: string, format: date-time }
         updatedAt:                { type: string, format: date-time }
 
@@ -2579,7 +2561,7 @@ components:
         - $ref: '#/components/schemas/AgencyWriteRequest'
         - type: object
           properties:
-            uniqueAgencyId: { type: string, description: '`Unique_Agency_ID__c` formula (read-only)' }
+            uniqueAgencyId: { type: string, description: 'Unique agency identifier formula value (read-only)' }
             currentStatus:  { type: string, enum: [Contract Signed, Onboarded, Offboarded, Retail Setup] }
             agencySequence: { type: string }
             createdAt:      { type: string, format: date-time }
@@ -2682,11 +2664,11 @@ components:
           items: { type: string }
         customPermissions:
           type: array
-          description: 'API names (with namespace prefix where applicable)'
+          description: 'API names of assigned custom permissions'
           items: { type: string }
         objectPermissions:
           type: object
-          description: Map keyed by SObject API name
+          description: Map keyed by object name
           additionalProperties:
             type: object
             properties:
@@ -2698,7 +2680,7 @@ components:
               modifyAll: { type: boolean }
         fieldPermissions:
           type: object
-          description: 'Present only when `?includeFls=true`. Keyed by SObject API name → field API name → {read, edit}.'
+          description: 'Present only when `?includeFls=true`. Keyed by object name → field name → {read, edit}.'
           additionalProperties:
             type: object
             additionalProperties:
