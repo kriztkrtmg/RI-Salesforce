@@ -147,7 +147,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>Renegade not appointed with this carrier or requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
+            <errorMessage>Renegade not appointed with this carrier for requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -170,7 +170,7 @@
         <locationX>50</locationX>
         <locationY>2495</locationY>
         <customErrorMessages>
-            <errorMessage>Agent has no licenses set up for the agent. Set up licensing in Salesforce before submitting this request.</errorMessage>
+            <errorMessage>Agent has no licenses configured in Salesforce. Set up licenses &amp; resubmit.</errorMessage>
             <fieldSelection>Agent__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
