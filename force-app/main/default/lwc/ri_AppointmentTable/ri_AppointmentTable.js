@@ -20,7 +20,14 @@ export default class Ri_AppointmentTable extends LightningElement {
 			sortable: true,
 			sortFieldName: "AppointmentName"
 		},
-		{ label: "Carrier", fieldName: "CarrierName", sortable: true },
+		{
+			label: "Carrier",
+			fieldName: "CarrierUrl",
+			type: "url",
+			typeAttributes: { label: { fieldName: "CarrierName" }, target: "_self" },
+			sortable: true,
+			sortFieldName: "CarrierName"
+		},
 		{
 			label: "Carrier Code",
 			fieldName: "CarrierCodeUrl",
@@ -31,7 +38,15 @@ export default class Ri_AppointmentTable extends LightningElement {
 		},
 		{ label: "Carrier Code Type", fieldName: "Carrier_Code_Type__c", sortable: true },
 		{ label: "State", fieldName: "State__c", sortable: true },
-		{ label: "Carrier Appointment Status", fieldName: "Carrier_Appointment_Status__c", sortable: true }
+		{ label: "Carrier Appointment Status", fieldName: "Carrier_Appointment_Status__c", sortable: true },
+		{
+			label: "Request",
+			fieldName: "RequestUrl",
+			type: "url",
+			typeAttributes: { label: { fieldName: "RequestName" }, target: "_self" },
+			sortable: true,
+			sortFieldName: "RequestName"
+		}
 	];
 
 	@wire(getAppointmentsByAgent, { agentId: "$recordId" })
@@ -45,14 +60,17 @@ export default class Ri_AppointmentTable extends LightningElement {
 					Id: appointment.Id,
 					AppointmentUrl: `/lightning/r/${appointment.Id}/view`,
 					AppointmentName: appointment.Name,
-					CarrierName: appointment.Carrier__r.Name,
+					CarrierUrl: appointment.Carrier__c ? `/lightning/r/${appointment.Carrier__c}/view` : "",
+					CarrierName: appointment.Carrier__c ? appointment.Carrier__r.Name : "",
 					CarrierCodeUrl: appointment.Carrier_Code__c
 						? `/lightning/r/${appointment.Carrier_Code__c}/view`
 						: "",
 					CarrierCodeName: appointment.Carrier_Code__c ? appointment.Carrier_Code__r.Name : "",
 					Carrier_Code_Type__c: appointment.Carrier_Code_Type__c,
 					State__c: appointment.State__c,
-					Carrier_Appointment_Status__c: appointment.Carrier_Appointment_Status__c
+					Carrier_Appointment_Status__c: appointment.Carrier_Appointment_Status__c,
+					RequestUrl: appointment.Request__c ? `/lightning/r/${appointment.Request__c}/view` : "",
+					RequestName: appointment.Request__c ? appointment.Request__r.Name : ""
 				}));
 			}
 			this.error = undefined;
