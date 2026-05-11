@@ -4,6 +4,9 @@
  *              POST   /api/v2/policies                                   — create policy under accountLegacyId
  *              GET    /api/v2/policies                                   — list (?limit, ?offset, ?accountLegacyId, ?status, ?lineOfBusiness)
  *              GET    /api/v2/policies/{policyId}                  — read single
+ *              GET    /api/v2/policies/{policyId}/quotes           — list Proposed_Carrier__c (read-only)
+ *              GET    /api/v2/policies/{policyId}/documents        — list Document_Item__c (read-only)
+ *              GET    /api/v2/policies/{policyId}/changes          — list VRNA__Change_Request_Endorsement__c (read-only)
  *              PATCH  /api/v2/policies/{policyId}                  — partial update
  *              PATCH  /api/v2/policies/{policyId}/coverages        — upsert coverage list
  *              PATCH  /api/v2/policies/{policyId}/drivers          — upsert driver list
@@ -30,6 +33,10 @@ global with sharing class RI_PolicyRestApi {
                 return;
             }
             String normalized = RI_SubmissionRestApi.normalizeReservedKeys(rawBody);
+            // Lookup-backed identity fields accept either bare strings or
+            // objects on the wire; pre-normalize so the DTO sees a consistent
+            // object form.
+            normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(normalized);
             CreateRequest body = (CreateRequest) JSON.deserialize(normalized, CreateRequest.class);
             if (body == null || body.policy == null) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'policy block is required');
@@ -60,7 +67,7 @@ global with sharing class RI_PolicyRestApi {
                 return;
             }
             if (String.isNotBlank(route.subResource)) {
-                sendError(RI_ResponseCode.BAD_REQUEST, 'GET sub-resource not supported');
+                handleGetSubResource(route);
                 return;
             }
             VRNA__Policy__c record = RI_PolicyApiService.read(route.policyId);
@@ -166,6 +173,29 @@ global with sharing class RI_PolicyRestApi {
             RI_ApiResponseHelper.setResponse(new RI_ErrorResponse(e));
         } finally {
             Logger.saveLog();
+        }
+    }
+
+    private static void handleGetSubResource(Route route) {
+        switch on route.subResource {
+            when 'quotes' {
+                List<RI_PolicyRelatedDTO.QuoteRef> items = RI_PolicyRelatedService.readQuotes(route.policyId);
+                Map<String, Object> data = new Map<String, Object>{ 'items' => items, 'totalCount' => items.size() };
+                sendSuccess(RI_ResponseCode.OK, 'ok', data);
+            }
+            when 'documents' {
+                List<RI_PolicyRelatedDTO.DocumentRef> items = RI_PolicyRelatedService.readDocuments(route.policyId);
+                Map<String, Object> data = new Map<String, Object>{ 'items' => items, 'totalCount' => items.size() };
+                sendSuccess(RI_ResponseCode.OK, 'ok', data);
+            }
+            when 'changes' {
+                List<RI_PolicyRelatedDTO.ChangeRef> items = RI_PolicyRelatedService.readChanges(route.policyId);
+                Map<String, Object> data = new Map<String, Object>{ 'items' => items, 'totalCount' => items.size() };
+                sendSuccess(RI_ResponseCode.OK, 'ok', data);
+            }
+            when else {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'GET sub-resource not supported: ' + route.subResource);
+            }
         }
     }
 

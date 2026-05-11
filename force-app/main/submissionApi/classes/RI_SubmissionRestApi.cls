@@ -104,6 +104,9 @@ global with sharing class RI_SubmissionRestApi {
             return null;
         }
         String normalized = normalizeReservedKeys(rawBody);
+        // Accept lookup-backed policy identity fields as either bare strings
+        // (back-compat) or objects (symmetric with response).
+        normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(normalized);
         try {
             return (RI_SubmissionDTO) JSON.deserialize(normalized, RI_SubmissionDTO.class);
         } catch (Exception e) {

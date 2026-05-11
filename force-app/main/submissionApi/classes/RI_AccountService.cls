@@ -134,6 +134,11 @@ public without sharing class RI_AccountService {
     }
 
     private static List<Account> querySelectAccounts(String tail, Map<String, Object> binds) {
+        // Optional Account fields surfaced via MCP that may or may not be in the org's
+        // managed-package version. Filter through Schema describe so dry-run never
+        // fails on a missing column.
+        String optionalFields = String.join(filterPresentAccountFields(OPTIONAL_ACCOUNT_FIELDS), ', ');
+        String optionalClause = String.isBlank(optionalFields) ? '' : optionalFields + ', ';
         String soql =
             'SELECT Id, Name, Legacy_AccountId__c, Phone, ' +
             'VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, VRNA__Birthdate__c, ' +
@@ -152,9 +157,45 @@ public without sharing class RI_AccountService {
             'VRNA__D_B_A__c, VRNA__Federal_TaxID__c, VRNA__Organization_Type__c, ' +
             'ShippingStreet, ShippingCity, ShippingStateCode, ShippingPostalCode, ShippingCountryCode, ' +
             'BillingStreet, BillingCity, BillingStateCode, BillingPostalCode, BillingCountryCode, ' +
+            optionalClause +
             'CreatedDate, LastModifiedDate ' +
             'FROM Account ' +
             tail;
         return Database.queryWithBinds(soql, binds, AccessLevel.SYSTEM_MODE);
+    }
+
+    // Managed-package fields referenced by the MCP API spec. Each may or may not be
+    // installed in this org; querySelectAccounts filters this list through Schema
+    // describe before constructing the SOQL.
+    @TestVisible
+    private static final List<String> OPTIONAL_ACCOUNT_FIELDS = new List<String>{
+        'VRNA__Total_In_Force_PL_Policies__c',
+        'VRNA__Total_In_Force_CL_Policies__c',
+        'VRNA__Total_Policies__c',
+        'VRNA__Total_Cancelled_Non_Renewed_Policies__c',
+        'VRNA__Next_Renewal_Date__c',
+        'VRNA__House_Account__c',
+        'VRNA__Pop_up_Alert__c',
+        'VRNA__Notes__c',
+        'Language_Preference__c',
+        'VRNA__Cell_Phone__c',
+        'VRNA__Middle_Name__c',
+        'VRNA__Prefix__c',
+        'VRNA__Gender__c'
+    };
+
+    private static Map<String, Schema.SObjectField> accountFieldMap;
+
+    private static List<String> filterPresentAccountFields(List<String> candidates) {
+        if (accountFieldMap == null) {
+            accountFieldMap = Schema.SObjectType.Account.fields.getMap();
+        }
+        List<String> present = new List<String>();
+        for (String f : candidates) {
+            if (accountFieldMap.containsKey(f.toLowerCase())) {
+                present.add(f);
+            }
+        }
+        return present;
     }
 }

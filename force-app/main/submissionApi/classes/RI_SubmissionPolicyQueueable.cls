@@ -178,23 +178,51 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         if (policy.flags != null && policy.flags.isCCV != null) {
             p.CCV_Policy__c = policy.flags.isCCV;
         }
-        // Lookup-backed fields: resolve caller-supplied external keys to SF Ids.
-        // Username → User Id for VRNA__Primary_Producer__c / Customer_Service_Representative__c.
-        // accountId → Account Id for VRNA__Sub_Producer__c / VRNA__Billing_Company__c.
+        // Lookup-backed fields: resolve caller-supplied external keys to SF Ids in
+        // bulk SOQL passes (one per parent SObject type), then assign. Each inbound
+        // wrapper exposes the resolution key under a single field:
+        //   UserIn.username, AccountIn.accountId, PolicyIn.policyId, CarrierIn.code.
+        String primaryProducerKey = userKey(policy.primaryProducer);
+        String customerServiceRepKey = userKey(policy.customerServiceRep);
+        String accountManagerKey = userKey(policy.accountManager);
+        String subProducerKey = accountKey(policy.subProducer);
+        String billingCompanyKey = accountKey(policy.billingCompany);
+        String priorExpiredPolicyKey = policyKey(policy.priorExpiredPolicy);
+        String supersededByKey = policyKey(policy.supersededBy);
+        String issuingCarrierKey = carrierKey(policy.issuingCarrier);
+        if (String.isBlank(issuingCarrierKey) && policy.carrier != null) {
+            issuingCarrierKey = policy.carrier.code;
+        }
+
         Set<String> usernames = new Set<String>();
         Set<String> accountExtIds = new Set<String>();
-        if (String.isNotBlank(policy.primaryProducer)) {
-            usernames.add(policy.primaryProducer);
+        Set<String> policyExtIds = new Set<String>();
+        Set<String> carrierCodes = new Set<String>();
+        if (String.isNotBlank(primaryProducerKey)) {
+            usernames.add(primaryProducerKey);
         }
-        if (String.isNotBlank(policy.customerServiceRep)) {
-            usernames.add(policy.customerServiceRep);
+        if (String.isNotBlank(customerServiceRepKey)) {
+            usernames.add(customerServiceRepKey);
         }
-        if (String.isNotBlank(policy.subProducer)) {
-            accountExtIds.add(policy.subProducer);
+        if (String.isNotBlank(accountManagerKey)) {
+            usernames.add(accountManagerKey);
         }
-        if (String.isNotBlank(policy.billingCompany)) {
-            accountExtIds.add(policy.billingCompany);
+        if (String.isNotBlank(subProducerKey)) {
+            accountExtIds.add(subProducerKey);
         }
+        if (String.isNotBlank(billingCompanyKey)) {
+            accountExtIds.add(billingCompanyKey);
+        }
+        if (String.isNotBlank(priorExpiredPolicyKey)) {
+            policyExtIds.add(priorExpiredPolicyKey);
+        }
+        if (String.isNotBlank(supersededByKey)) {
+            policyExtIds.add(supersededByKey);
+        }
+        if (String.isNotBlank(issuingCarrierKey)) {
+            carrierCodes.add(issuingCarrierKey);
+        }
+
         Map<String, Id> userByUsername = new Map<String, Id>();
         if (!usernames.isEmpty()) {
             for (User u : [SELECT Id, Username FROM User WHERE Username IN :usernames]) {
@@ -211,17 +239,75 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
                 accountByLegacyId.put(a.Legacy_AccountId__c, a.Id);
             }
         }
-        if (String.isNotBlank(policy.primaryProducer) && userByUsername.containsKey(policy.primaryProducer)) {
-            p.VRNA__Primary_Producer__c = userByUsername.get(policy.primaryProducer);
+        Map<String, Id> policyByLegacyId = new Map<String, Id>();
+        if (!policyExtIds.isEmpty()) {
+            for (VRNA__Policy__c policyRec : [
+                SELECT Id, Legacy_PolicyId__c
+                FROM VRNA__Policy__c
+                WHERE Legacy_PolicyId__c IN :policyExtIds
+            ]) {
+                policyByLegacyId.put(policyRec.Legacy_PolicyId__c, policyRec.Id);
+            }
         }
-        if (String.isNotBlank(policy.customerServiceRep) && userByUsername.containsKey(policy.customerServiceRep)) {
-            p.Customer_Service_Representative__c = userByUsername.get(policy.customerServiceRep);
+        Map<String, Id> carrierByCode = new Map<String, Id>();
+        if (!carrierCodes.isEmpty()) {
+            // Resolve carrier by Carrier_Short_Name__c (used internally as the carrier code).
+            for (Account a : [
+                SELECT Id, Carrier_Short_Name__c
+                FROM Account
+                WHERE Carrier_Short_Name__c IN :carrierCodes
+            ]) {
+                if (String.isNotBlank(a.Carrier_Short_Name__c)) {
+                    carrierByCode.put(a.Carrier_Short_Name__c, a.Id);
+                }
+            }
         }
-        if (String.isNotBlank(policy.subProducer) && accountByLegacyId.containsKey(policy.subProducer)) {
-            p.VRNA__Sub_Producer__c = accountByLegacyId.get(policy.subProducer);
+
+        if (String.isNotBlank(primaryProducerKey) && userByUsername.containsKey(primaryProducerKey)) {
+            p.VRNA__Primary_Producer__c = userByUsername.get(primaryProducerKey);
         }
-        if (String.isNotBlank(policy.billingCompany) && accountByLegacyId.containsKey(policy.billingCompany)) {
-            p.VRNA__Billing_Company__c = accountByLegacyId.get(policy.billingCompany);
+        if (String.isNotBlank(customerServiceRepKey) && userByUsername.containsKey(customerServiceRepKey)) {
+            p.Customer_Service_Representative__c = userByUsername.get(customerServiceRepKey);
+        }
+        if (String.isNotBlank(accountManagerKey) && userByUsername.containsKey(accountManagerKey)) {
+            p.VRNA__Account_Manager__c = userByUsername.get(accountManagerKey);
+        }
+        if (String.isNotBlank(subProducerKey) && accountByLegacyId.containsKey(subProducerKey)) {
+            p.VRNA__Sub_Producer__c = accountByLegacyId.get(subProducerKey);
+        }
+        if (String.isNotBlank(billingCompanyKey) && accountByLegacyId.containsKey(billingCompanyKey)) {
+            p.VRNA__Billing_Company__c = accountByLegacyId.get(billingCompanyKey);
+        }
+        if (String.isNotBlank(priorExpiredPolicyKey) && policyByLegacyId.containsKey(priorExpiredPolicyKey)) {
+            p.VRNA__Prior_Expired_Policy__c = policyByLegacyId.get(priorExpiredPolicyKey);
+        }
+        if (String.isNotBlank(supersededByKey) && policyByLegacyId.containsKey(supersededByKey)) {
+            p.VRNA__Superseded_By__c = policyByLegacyId.get(supersededByKey);
+        }
+        if (String.isNotBlank(issuingCarrierKey) && carrierByCode.containsKey(issuingCarrierKey)) {
+            p.VRNA__Issuing_Carrier__c = carrierByCode.get(issuingCarrierKey);
+        }
+
+        // Text + boolean + premium columns that don't need ID resolution
+        if (String.isNotBlank(policy.agencyCode)) {
+            p.VRNA__Agency_Code__c = policy.agencyCode;
+        }
+        if (String.isNotBlank(policy.cancellationReason)) {
+            p.VRNA__Cancellation_Reason__c = policy.cancellationReason;
+        }
+        if (policy.premium != null && policy.premium.target != null) {
+            p.VRNA__Target_Premium__c = policy.premium.target;
+        }
+        // VRNA__House__c — driven by flags.isHouse or the explicit string `house`.
+        Boolean houseValue = null;
+        if (policy.flags != null && policy.flags.isHouse != null) {
+            houseValue = policy.flags.isHouse;
+        }
+        if (String.isNotBlank(policy.house)) {
+            houseValue = 'true'.equalsIgnoreCase(policy.house);
+        }
+        if (houseValue != null) {
+            p.VRNA__House__c = houseValue;
         }
 
         Map<String, Object> detailJson = policy.toPolicyDetailJson();
@@ -878,5 +964,24 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             activeValuesCache.put(cacheKey, values);
         }
         return values.contains(value);
+    }
+
+    // Lookup-Ref accessors. Each returns the resolution key on the Ref
+    // (Username / Legacy_AccountId__c / Legacy_PolicyId__c / Carrier code),
+    // or null if the Ref is missing.
+    private static String userKey(RI_PolicyReadDTO.UserRef ref) {
+        return ref == null ? null : ref.username;
+    }
+
+    private static String accountKey(RI_PolicyReadDTO.AccountRef ref) {
+        return ref == null ? null : ref.accountId;
+    }
+
+    private static String policyKey(RI_PolicyReadDTO.PolicyRef ref) {
+        return ref == null ? null : ref.policyId;
+    }
+
+    private static String carrierKey(RI_PolicyReadDTO.CarrierRef ref) {
+        return ref == null ? null : ref.code;
     }
 }

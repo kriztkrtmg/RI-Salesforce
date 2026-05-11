@@ -23,7 +23,8 @@ private class RI_PolicyReadDTO_TEST {
             VRNA__Policy_Number__c = 'PR-001',
             VRNA__Branch__c = 'Test Branch RDT',
             Old_Producer__c = 'Jane Doe',
-            Policy_Details_JSON__c = '{"submittedBy":"alice","issuingCarrier":"Geico","accountManager":"Bob","priorExpiredPolicy":"PEP-1","supersededBy":"SUP-1","agencyCode":"AC-1","house":"true"}'
+            // submittedBy is the only field still JSON-stashed.
+            Policy_Details_JSON__c = '{"submittedBy":"alice"}'
         );
         insert policy;
 
@@ -37,54 +38,34 @@ private class RI_PolicyReadDTO_TEST {
         insert am;
     }
 
+    private static String policyQueryTail() {
+        return ' FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = :pid LIMIT 1';
+    }
+
+    private static VRNA__Policy__c fetchPolicy(String pid) {
+        // Use the same field set the production SOQL uses; staying in sync avoids
+        // ClassCastException from getSObject when the relationship wasn't queried.
+        String soql =
+            'SELECT Id, Legacy_PolicyId__c, Legacy_AccountId__c, VRNA__Status__c, VRNA__Policy_Number__c, ' +
+            'VRNA__Branch__c, Old_Producer__c, Submission_Id__c, Submission__c, Policy_Details_JSON__c, ' +
+            'CreatedDate, LastModifiedDate, CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
+            'OwnerId, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Sub_Producer__c, ' +
+            'VRNA__Billing_Company__c, VRNA__Account__c, VRNA__Policy_Type__c, VRNA__Department__c, ' +
+            'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c, ' +
+            'VRNA__Cancellation_Date__c, VRNA__Cancellation_Reason__c, VRNA__Initial_Premium_Amount__c, ' +
+            'VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
+            'VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, Payment_Type__c, Pay_Mode__c, ' +
+            'Billed_Via_Broker__c, CCV_Policy__c, VRNA__Agency__c, VRNA__Agency_Code__c, VRNA__House__c, ' +
+            'VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, Risk_Address__c, Creation_Source__c, ' +
+            'VRNA__Account_Manager__c, VRNA__Issuing_Carrier__c, VRNA__Prior_Expired_Policy__c, VRNA__Superseded_By__c, ' +
+            'Renewal_Summary__c, Comparison_Summary__c, Policy_Summary__c ' +
+            'FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = :pid LIMIT 1';
+        return Database.queryWithBinds(soql, new Map<String, Object>{ 'pid' => pid }, AccessLevel.SYSTEM_MODE);
+    }
+
     @IsTest
     static void fromRecordsProjectsAllNewFields() {
-        VRNA__Policy__c p = [
-            SELECT
-                Id,
-                Legacy_PolicyId__c,
-                Legacy_AccountId__c,
-                VRNA__Status__c,
-                VRNA__Policy_Number__c,
-                VRNA__Branch__c,
-                Old_Producer__c,
-                Submission_Id__c,
-                Submission__c,
-                Policy_Details_JSON__c,
-                CreatedDate,
-                LastModifiedDate,
-                CreatedById,
-                CreatedBy.Username,
-                CreatedBy.Name,
-                CreatedBy.Email,
-                OwnerId,
-                VRNA__Primary_Producer__c,
-                Customer_Service_Representative__c,
-                VRNA__Sub_Producer__c,
-                VRNA__Billing_Company__c,
-                VRNA__Account__c,
-                VRNA__Policy_Type__c,
-                VRNA__Department__c,
-                VRNA__Effective_Date__c,
-                VRNA__Expiration_Date__c,
-                VRNA__Date_First_Written__c,
-                VRNA__Cancellation_Date__c,
-                VRNA__Initial_Premium_Amount__c,
-                VRNA__Billing_Frequency__c,
-                VRNA__Billing_Type__c,
-                Payment_Type__c,
-                Pay_Mode__c,
-                Billed_Via_Broker__c,
-                CCV_Policy__c,
-                VRNA__Agency__c,
-                VRNA__Policy_Issuing_State_picklist__c,
-                Limit_Category__c,
-                Risk_Address__c,
-                Creation_Source__c
-            FROM VRNA__Policy__c
-            WHERE Legacy_PolicyId__c = 'pol-read-1'
-            LIMIT 1
-        ];
+        VRNA__Policy__c p = fetchPolicy('pol-read-1');
         Test.startTest();
         List<RI_PolicyReadDTO> dtos = RI_PolicyReadDTO.fromRecords(new List<VRNA__Policy__c>{ p });
         Test.stopTest();
@@ -96,14 +77,20 @@ private class RI_PolicyReadDTO_TEST {
         System.assertEquals('Test Branch RDT', dto.branch);
         System.assertEquals('Jane Doe', dto.oldProducer);
 
-        // JSON-stashed fields
+        // submittedBy is still JSON-stashed
         System.assertEquals('alice', dto.submittedBy);
-        System.assertEquals('Geico', dto.issuingCarrier);
-        System.assertEquals('Bob', dto.accountManager);
-        System.assertEquals('PEP-1', dto.priorExpiredPolicy);
-        System.assertEquals('SUP-1', dto.supersededBy);
-        System.assertEquals('AC-1', dto.agencyCode);
-        System.assertEquals('true', dto.house);
+
+        // Lookup-backed fields are null when no lookup is set (the test record
+        // doesn't populate User/Account/Policy/Carrier lookups).
+        System.assertEquals(null, dto.issuingCarrier);
+        System.assertEquals(null, dto.accountManager);
+        System.assertEquals(null, dto.priorExpiredPolicy);
+        System.assertEquals(null, dto.supersededBy);
+
+        // New scalar column-backed fields project (may be null if unset).
+        // Just verify the projection path didn't throw.
+        System.assertEquals(null, dto.cancellationReason);
+        System.assertEquals(null, dto.agencyCode);
 
         // Agency Meta lookup
         System.assertNotEquals(null, dto.agencyMeta, 'expected agencyMeta block');
@@ -118,52 +105,7 @@ private class RI_PolicyReadDTO_TEST {
 
     @IsTest
     static void fromRecordSingleArgPerformsItsOwnAgencyLookup() {
-        VRNA__Policy__c p = [
-            SELECT
-                Id,
-                Legacy_PolicyId__c,
-                Legacy_AccountId__c,
-                VRNA__Status__c,
-                VRNA__Policy_Number__c,
-                VRNA__Branch__c,
-                Old_Producer__c,
-                Submission_Id__c,
-                Submission__c,
-                Policy_Details_JSON__c,
-                CreatedDate,
-                LastModifiedDate,
-                CreatedById,
-                CreatedBy.Username,
-                CreatedBy.Name,
-                CreatedBy.Email,
-                OwnerId,
-                VRNA__Primary_Producer__c,
-                Customer_Service_Representative__c,
-                VRNA__Sub_Producer__c,
-                VRNA__Billing_Company__c,
-                VRNA__Account__c,
-                VRNA__Policy_Type__c,
-                VRNA__Department__c,
-                VRNA__Effective_Date__c,
-                VRNA__Expiration_Date__c,
-                VRNA__Date_First_Written__c,
-                VRNA__Cancellation_Date__c,
-                VRNA__Initial_Premium_Amount__c,
-                VRNA__Billing_Frequency__c,
-                VRNA__Billing_Type__c,
-                Payment_Type__c,
-                Pay_Mode__c,
-                Billed_Via_Broker__c,
-                CCV_Policy__c,
-                VRNA__Agency__c,
-                VRNA__Policy_Issuing_State_picklist__c,
-                Limit_Category__c,
-                Risk_Address__c,
-                Creation_Source__c
-            FROM VRNA__Policy__c
-            WHERE Legacy_PolicyId__c = 'pol-read-1'
-            LIMIT 1
-        ];
+        VRNA__Policy__c p = fetchPolicy('pol-read-1');
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(p);
         System.assertEquals('pol-read-1', dto.policyId);
         System.assertNotEquals(null, dto.agencyMeta);
@@ -180,52 +122,7 @@ private class RI_PolicyReadDTO_TEST {
             VRNA__Status__c = 'Submission to Underwriters'
         );
         insert p2;
-        VRNA__Policy__c queried = [
-            SELECT
-                Id,
-                Legacy_PolicyId__c,
-                Legacy_AccountId__c,
-                VRNA__Status__c,
-                VRNA__Policy_Number__c,
-                VRNA__Branch__c,
-                Old_Producer__c,
-                Submission_Id__c,
-                Submission__c,
-                Policy_Details_JSON__c,
-                CreatedDate,
-                LastModifiedDate,
-                CreatedById,
-                CreatedBy.Username,
-                CreatedBy.Name,
-                CreatedBy.Email,
-                OwnerId,
-                VRNA__Primary_Producer__c,
-                Customer_Service_Representative__c,
-                VRNA__Sub_Producer__c,
-                VRNA__Billing_Company__c,
-                VRNA__Account__c,
-                VRNA__Policy_Type__c,
-                VRNA__Department__c,
-                VRNA__Effective_Date__c,
-                VRNA__Expiration_Date__c,
-                VRNA__Date_First_Written__c,
-                VRNA__Cancellation_Date__c,
-                VRNA__Initial_Premium_Amount__c,
-                VRNA__Billing_Frequency__c,
-                VRNA__Billing_Type__c,
-                Payment_Type__c,
-                Pay_Mode__c,
-                Billed_Via_Broker__c,
-                CCV_Policy__c,
-                VRNA__Agency__c,
-                VRNA__Policy_Issuing_State_picklist__c,
-                Limit_Category__c,
-                Risk_Address__c,
-                Creation_Source__c
-            FROM VRNA__Policy__c
-            WHERE Id = :p2.Id
-            LIMIT 1
-        ];
+        VRNA__Policy__c queried = fetchPolicy('pol-read-2');
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
         System.assertEquals('pol-read-2', dto.policyId);
         System.assertEquals(null, dto.agencyMeta);
@@ -234,6 +131,9 @@ private class RI_PolicyReadDTO_TEST {
         System.assertEquals(null, dto.primaryProducer);
         System.assertEquals(null, dto.subProducer);
         System.assertEquals(null, dto.billingCompany);
+        System.assertEquals(null, dto.accountManager);
+        System.assertEquals(null, dto.priorExpiredPolicy);
+        System.assertEquals(null, dto.supersededBy);
     }
 
     @IsTest
@@ -246,52 +146,7 @@ private class RI_PolicyReadDTO_TEST {
             Policy_Details_JSON__c = '{ this is not valid json'
         );
         insert p3;
-        VRNA__Policy__c queried = [
-            SELECT
-                Id,
-                Legacy_PolicyId__c,
-                Legacy_AccountId__c,
-                VRNA__Status__c,
-                VRNA__Policy_Number__c,
-                VRNA__Branch__c,
-                Old_Producer__c,
-                Submission_Id__c,
-                Submission__c,
-                Policy_Details_JSON__c,
-                CreatedDate,
-                LastModifiedDate,
-                CreatedById,
-                CreatedBy.Username,
-                CreatedBy.Name,
-                CreatedBy.Email,
-                OwnerId,
-                VRNA__Primary_Producer__c,
-                Customer_Service_Representative__c,
-                VRNA__Sub_Producer__c,
-                VRNA__Billing_Company__c,
-                VRNA__Account__c,
-                VRNA__Policy_Type__c,
-                VRNA__Department__c,
-                VRNA__Effective_Date__c,
-                VRNA__Expiration_Date__c,
-                VRNA__Date_First_Written__c,
-                VRNA__Cancellation_Date__c,
-                VRNA__Initial_Premium_Amount__c,
-                VRNA__Billing_Frequency__c,
-                VRNA__Billing_Type__c,
-                Payment_Type__c,
-                Pay_Mode__c,
-                Billed_Via_Broker__c,
-                CCV_Policy__c,
-                VRNA__Agency__c,
-                VRNA__Policy_Issuing_State_picklist__c,
-                Limit_Category__c,
-                Risk_Address__c,
-                Creation_Source__c
-            FROM VRNA__Policy__c
-            WHERE Id = :p3.Id
-            LIMIT 1
-        ];
+        VRNA__Policy__c queried = fetchPolicy('pol-read-3');
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
         System.assertEquals('pol-read-3', dto.policyId);
         // The malformed JSON should NOT cause an exception; submittedBy etc. just stay null.

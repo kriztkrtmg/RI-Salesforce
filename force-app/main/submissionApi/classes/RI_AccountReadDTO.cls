@@ -13,14 +13,22 @@ public class RI_AccountReadDTO {
     public String accountId;
     public String name;
     public String type; // 'individual' | 'commercial'
+    public String prefix;
     public String firstName;
+    public String middleName;
     public String lastName;
     public String email;
     public String phone;
+    public String cellPhone;
+    public String gender;
     public String dateOfBirth;
     public String customerTier;
     public Boolean automatedInsuredCommunication;
     public Boolean vipAccount;
+    public Boolean houseAccount;
+    public String popUpAlert;
+    public String notes;
+    public String languagePreference;
     public String dotNumber;
     public String mcNumber;
     public String referralSource;
@@ -28,6 +36,12 @@ public class RI_AccountReadDTO {
     public String branch;
     public String creationSource;
     public String recordType;
+    // Aggregates surfaced via MCP — number of policies in various states.
+    public Decimal totalInForcePLPolicies;
+    public Decimal totalInForceCLPolicies;
+    public Decimal totalPolicies;
+    public Decimal totalCancelledNonRenewedPolicies;
+    public String nextRenewalDate;
     public UserRef primaryProducer;
     public UserRef accountManager;
     public UserRef customerServiceRep;
@@ -77,14 +91,28 @@ public class RI_AccountReadDTO {
         dto.accountId = a.Legacy_AccountId__c;
         dto.name = a.Name;
         dto.type = deriveType(a);
+        dto.prefix = (String) safeGet(a, 'VRNA__Prefix__c');
         dto.firstName = a.VRNA__First_Name__c;
+        dto.middleName = (String) safeGet(a, 'VRNA__Middle_Name__c');
         dto.lastName = a.VRNA__Last_Name__c;
         dto.email = a.VRNA__Email__c;
         dto.phone = a.Phone;
+        dto.cellPhone = (String) safeGet(a, 'VRNA__Cell_Phone__c');
+        dto.gender = (String) safeGet(a, 'VRNA__Gender__c');
         dto.dateOfBirth = a.VRNA__Birthdate__c == null ? null : String.valueOf(a.VRNA__Birthdate__c);
         dto.customerTier = a.Customer_Tier__c;
         dto.automatedInsuredCommunication = a.Automated_Insured_Communication__c;
         dto.vipAccount = a.VIP_Account__c;
+        dto.houseAccount = (Boolean) safeGet(a, 'VRNA__House_Account__c');
+        dto.popUpAlert = (String) safeGet(a, 'VRNA__Pop_up_Alert__c');
+        dto.notes = (String) safeGet(a, 'VRNA__Notes__c');
+        dto.languagePreference = (String) safeGet(a, 'Language_Preference__c');
+        dto.totalInForcePLPolicies = (Decimal) safeGet(a, 'VRNA__Total_In_Force_PL_Policies__c');
+        dto.totalInForceCLPolicies = (Decimal) safeGet(a, 'VRNA__Total_In_Force_CL_Policies__c');
+        dto.totalPolicies = (Decimal) safeGet(a, 'VRNA__Total_Policies__c');
+        dto.totalCancelledNonRenewedPolicies = (Decimal) safeGet(a, 'VRNA__Total_Cancelled_Non_Renewed_Policies__c');
+        Object nrd = safeGet(a, 'VRNA__Next_Renewal_Date__c');
+        dto.nextRenewalDate = nrd == null ? null : String.valueOf(nrd);
         dto.dotNumber = a.DOT_Number__c;
         dto.mcNumber = a.MC_Number__c;
         dto.referralSource = a.VRNA__Referral_Source__c;
@@ -163,6 +191,14 @@ public class RI_AccountReadDTO {
         return String.isNotBlank(a.VRNA__D_B_A__c) ||
             String.isNotBlank(a.VRNA__Federal_TaxID__c) ||
             String.isNotBlank(a.VRNA__Organization_Type__c);
+    }
+
+    private static Object safeGet(SObject rec, String fieldName) {
+        try {
+            return rec.get(fieldName);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static UserRef projectUser(User u) {

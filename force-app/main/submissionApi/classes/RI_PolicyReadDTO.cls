@@ -1,12 +1,14 @@
 /**
  * @description Outbound projection of VRNA__Policy__c for the REST mirror.
  *              Salesforce Ids are never exposed; only Legacy_PolicyId__c
- *              and Legacy_AccountId__c round-trip. User Ids project as
- *              UserRef objects keyed on Username; Account Ids project as
- *              AccountRef objects keyed on Legacy_AccountId__c.
+ *              and Legacy_AccountId__c round-trip. Lookup-backed identity
+ *              fields project as structured Ref objects (UserRef keyed on
+ *              Username, AccountRef keyed on Legacy_AccountId__c, CarrierRef
+ *              keyed on Carrier_Short_Name__c, PolicyRef keyed on
+ *              Legacy_PolicyId__c).
  *
- *              JSON-only fields (issuingCarrier, accountManager, etc.) round-trip
- *              through Policy_Details_JSON__c.
+ *              submittedBy is still JSON-stashed (no dedicated SF column).
+ *              All other lookup/metadata fields now read from real columns.
  *
  *              Agency Meta details (phone, timing, etc.) are surfaced when the
  *              policy's VRNA__Branch__c value matches a Agency_Meta__c record
@@ -24,7 +26,10 @@ public class RI_PolicyReadDTO {
     public String expirationDate;
     public String boundDate;
     public String cancellationDate;
+    public String cancellationReason;
     public Decimal annualPremium;
+    public Decimal annualizedPremium;
+    public Decimal targetPremium;
     public String billingFrequency;
     public String billingType;
     public String paymentType;
@@ -32,25 +37,29 @@ public class RI_PolicyReadDTO {
     public Boolean billedViaBroker;
     public String agency;
     public String branch;
+    public String agencyCode;
+    public Boolean house;
     public String policyIssuingState;
     public String limitCategory;
     public String oldProducer;
     public UserRef primaryProducer;
     public UserRef customerServiceRep;
+    public UserRef accountManager;
     public AccountRef subProducer;
     public AccountRef billingCompany;
+    public CarrierRef issuingCarrier;
+    public PolicyRef priorExpiredPolicy;
+    public PolicyRef supersededBy;
     public UserRef owner;
     public UserRef createdBy;
     public AddressRef riskAddress;
     public AgencyMetaRef agencyMeta;
+    // Read-only summaries
+    public String renewalSummary;
+    public String comparisonSummary;
+    public String policySummary;
     // JSON-stashed (no SF column)
     public String submittedBy;
-    public String issuingCarrier;
-    public String accountManager;
-    public String priorExpiredPolicy;
-    public String supersededBy;
-    public String agencyCode;
-    public String house;
     // Envelope linkage
     public String submissionId;
     public String creationSource;
@@ -66,6 +75,16 @@ public class RI_PolicyReadDTO {
     public class AccountRef {
         public String accountId;
         public String name;
+    }
+
+    public class CarrierRef {
+        public String code;
+        public String name;
+    }
+
+    public class PolicyRef {
+        public String policyId;
+        public String policyNumber;
     }
 
     public class AddressRef {
@@ -107,7 +126,10 @@ public class RI_PolicyReadDTO {
         dto.cancellationDate = p.VRNA__Cancellation_Date__c == null
             ? null
             : String.valueOf(p.VRNA__Cancellation_Date__c);
+        dto.cancellationReason = (String) safeGet(p, 'VRNA__Cancellation_Reason__c');
         dto.annualPremium = p.VRNA__Initial_Premium_Amount__c;
+        dto.annualizedPremium = (Decimal) safeGet(p, 'VRNA__Annualized_Premium__c');
+        dto.targetPremium = (Decimal) safeGet(p, 'VRNA__Target_Premium__c');
         dto.billingFrequency = p.VRNA__Billing_Frequency__c;
         dto.billingType = p.VRNA__Billing_Type__c;
         dto.paymentType = p.Payment_Type__c;
@@ -115,17 +137,26 @@ public class RI_PolicyReadDTO {
         dto.billedViaBroker = p.Billed_Via_Broker__c;
         dto.agency = p.VRNA__Agency__c;
         dto.branch = p.VRNA__Branch__c;
+        dto.agencyCode = (String) safeGet(p, 'VRNA__Agency_Code__c');
+        dto.house = (Boolean) safeGet(p, 'VRNA__House__c');
         dto.policyIssuingState = p.VRNA__Policy_Issuing_State_picklist__c;
         dto.limitCategory = p.Limit_Category__c;
         dto.oldProducer = p.Old_Producer__c;
         dto.primaryProducer = projectUserSafe(p, 'VRNA__Primary_Producer__r');
         dto.customerServiceRep = projectUserSafe(p, 'Customer_Service_Representative__r');
+        dto.accountManager = projectUserSafe(p, 'VRNA__Account_Manager__r');
         dto.subProducer = projectAccountSafe(p, 'VRNA__Sub_Producer__r');
         dto.billingCompany = projectAccountSafe(p, 'VRNA__Billing_Company__r');
+        dto.issuingCarrier = projectCarrierSafe(p, 'VRNA__Issuing_Carrier__r');
+        dto.priorExpiredPolicy = projectPolicySafe(p, 'VRNA__Prior_Expired_Policy__r');
+        dto.supersededBy = projectPolicySafe(p, 'VRNA__Superseded_By__r');
         // Owner is polymorphic (User or Group); only project when it's actually a User.
         dto.owner = projectUserSafe(p, 'Owner');
         dto.createdBy = projectUserSafe(p, 'CreatedBy');
         dto.riskAddress = projectRiskAddress(p);
+        dto.renewalSummary = (String) safeGet(p, 'Renewal_Summary__c');
+        dto.comparisonSummary = (String) safeGet(p, 'Comparison_Summary__c');
+        dto.policySummary = (String) safeGet(p, 'Policy_Summary__c');
 
         // Agency Meta: match VRNA__Branch__c against Agency_Meta__c.Agency_Name__c.
         if (String.isNotBlank(p.VRNA__Branch__c) && agencyMetaByBranch != null) {
@@ -142,7 +173,7 @@ public class RI_PolicyReadDTO {
             }
         }
 
-        // JSON-stashed fields from Policy_Details_JSON__c
+        // submittedBy is still JSON-stashed (no dedicated SF column for it).
         applyDetailJson(dto, p.Policy_Details_JSON__c);
 
         dto.submissionId = p.Submission_Id__c;
@@ -226,6 +257,38 @@ public class RI_PolicyReadDTO {
         }
     }
 
+    private static CarrierRef projectCarrierSafe(VRNA__Policy__c p, String relName) {
+        try {
+            SObject related = p.getSObject(relName);
+            if (related == null || !(related instanceof Account)) {
+                return null;
+            }
+            Account a = (Account) related;
+            CarrierRef ref = new CarrierRef();
+            ref.code = (String) safeGet(a, 'Carrier_Short_Name__c');
+            ref.name = a.Name;
+            return ref;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static PolicyRef projectPolicySafe(VRNA__Policy__c p, String relName) {
+        try {
+            SObject related = p.getSObject(relName);
+            if (related == null || !(related instanceof VRNA__Policy__c)) {
+                return null;
+            }
+            VRNA__Policy__c rel = (VRNA__Policy__c) related;
+            PolicyRef ref = new PolicyRef();
+            ref.policyId = rel.Legacy_PolicyId__c;
+            ref.policyNumber = rel.VRNA__Policy_Number__c;
+            return ref;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private static AddressRef projectRiskAddress(VRNA__Policy__c p) {
         // Risk_Address__c is a compound Address field. The Apex cast can fail
         // when the runtime returns a typed object that isn't directly cast-able
@@ -252,6 +315,14 @@ public class RI_PolicyReadDTO {
         return null;
     }
 
+    private static Object safeGet(SObject rec, String fieldName) {
+        try {
+            return rec.get(fieldName);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private static void applyDetailJson(RI_PolicyReadDTO dto, String rawJson) {
         if (String.isBlank(rawJson)) {
             return;
@@ -263,12 +334,6 @@ public class RI_PolicyReadDTO {
             }
             Map<String, Object> detailMap = (Map<String, Object>) parsed;
             dto.submittedBy = stringFrom(detailMap, 'submittedBy');
-            dto.issuingCarrier = stringFrom(detailMap, 'issuingCarrier');
-            dto.accountManager = stringFrom(detailMap, 'accountManager');
-            dto.priorExpiredPolicy = stringFrom(detailMap, 'priorExpiredPolicy');
-            dto.supersededBy = stringFrom(detailMap, 'supersededBy');
-            dto.agencyCode = stringFrom(detailMap, 'agencyCode');
-            dto.house = stringFrom(detailMap, 'house');
         } catch (Exception ignored) {
             // ignore parse errors — JSON content is best-effort metadata
         }

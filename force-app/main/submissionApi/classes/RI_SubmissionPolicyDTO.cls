@@ -34,23 +34,27 @@ public class RI_SubmissionPolicyDTO {
         public String policyIssuingState;
         public String limitCategory;
         public String oldProducer;
-        // Lookup-backed external ids — callers send the external key (Username for User lookups,
-        // accountId for Account lookups); the server resolves and writes the SF Id.
-        public String primaryProducer; // Username → VRNA__Primary_Producer__c
-        public String subProducer; // accountId → VRNA__Sub_Producer__c
-        public String customerServiceRep; // Username → Customer_Service_Representative__c
-        public String billingCompany; // accountId → VRNA__Billing_Company__c
-        // JSON-only fields — no dedicated SF column. Stashed in Policy_Details_JSON__c
-        // and round-tripped on read.
-        public String issuingCarrier;
-        public String accountManager;
-        public String priorExpiredPolicy;
-        public String supersededBy;
-        public String agencyCode;
-        // Optional: caller may explicitly mark the policy as a House placeholder.
-        // The legacy flags.isHouse boolean still works; this string-style allows
-        // callers to send 'true'/'false' for symmetry with the other JSON-stashed
-        // identity fields.
+        public String cancellationReason; // → VRNA__Cancellation_Reason__c
+        // Lookup-backed identity fields. Callers may send either:
+        //   - bare string (back-compat): the external key value, e.g. "bob@x.com"
+        //   - structured object (preferred, symmetric with the response): the
+        //     same Ref shape returned on read (UserRef/AccountRef/CarrierRef/
+        //     PolicyRef), with the resolution key field populated.
+        // The REST controller pre-normalizes string → object before deserialize
+        // via RI_SubmissionPolicyDTO.normalizeLookupRefs, so both wire forms
+        // produce the same Apex shape. Read and write share these types — no
+        // separate inbound classes.
+        public RI_PolicyReadDTO.UserRef primaryProducer; // username → VRNA__Primary_Producer__c
+        public RI_PolicyReadDTO.AccountRef subProducer; // accountId → VRNA__Sub_Producer__c
+        public RI_PolicyReadDTO.UserRef customerServiceRep; // username → Customer_Service_Representative__c
+        public RI_PolicyReadDTO.AccountRef billingCompany; // accountId → VRNA__Billing_Company__c
+        public RI_PolicyReadDTO.CarrierRef issuingCarrier; // carrier code → VRNA__Issuing_Carrier__c
+        public RI_PolicyReadDTO.UserRef accountManager; // username → VRNA__Account_Manager__c
+        public RI_PolicyReadDTO.PolicyRef priorExpiredPolicy; // policyId → VRNA__Prior_Expired_Policy__c
+        public RI_PolicyReadDTO.PolicyRef supersededBy; // policyId → VRNA__Superseded_By__c
+        // Text-only fields (no dedicated lookup)
+        public String agencyCode; // → VRNA__Agency_Code__c
+        // VRNA__House__c is a Checkbox; accept string 'true'/'false' or also derived from flags.isHouse
         public String house;
 
         // Personal auto / commercial auto / trucking
@@ -111,27 +115,10 @@ public class RI_SubmissionPolicyDTO {
             if (generalLiability != null) {
                 out.put('generalLiability', generalLiability);
             }
-            // JSON-stashed identity / metadata fields with no dedicated SF column
+            // submittedBy stays in JSON-stash (no dedicated SF column for it).
+            // All other identity/metadata fields now have real columns and are written there.
             if (String.isNotBlank(submittedBy)) {
                 out.put('submittedBy', submittedBy);
-            }
-            if (String.isNotBlank(issuingCarrier)) {
-                out.put('issuingCarrier', issuingCarrier);
-            }
-            if (String.isNotBlank(accountManager)) {
-                out.put('accountManager', accountManager);
-            }
-            if (String.isNotBlank(priorExpiredPolicy)) {
-                out.put('priorExpiredPolicy', priorExpiredPolicy);
-            }
-            if (String.isNotBlank(supersededBy)) {
-                out.put('supersededBy', supersededBy);
-            }
-            if (String.isNotBlank(agencyCode)) {
-                out.put('agencyCode', agencyCode);
-            }
-            if (String.isNotBlank(house)) {
-                out.put('house', house);
             }
             return out;
         }
@@ -141,6 +128,77 @@ public class RI_SubmissionPolicyDTO {
         public String name;
         public String code;
         public String quoteNumber;
+    }
+
+    /**
+     * @description Pre-normalizes raw inbound JSON so that lookup-backed policy
+     *              fields can accept either a bare string (back-compat) or a
+     *              structured object (preferred, symmetric with response). The
+     *              normalizer walks every PolicyDTO node and converts:
+     *                "issuingCarrier": "ACME"        →  {"code": "ACME"}
+     *                "primaryProducer": "bob@x"      →  {"username": "bob@x"}
+     *                "subProducer": "acc-1"          →  {"accountId": "acc-1"}
+     *                "priorExpiredPolicy": "pol-1"   →  {"policyId": "pol-1"}
+     *              Existing object forms are left untouched.
+     *
+     *              The body may be either a single PolicyDTO (POST /policies)
+     *              or a submission envelope containing `policies[]` (POST
+     *              /submissions); the normalizer handles both shapes.
+     */
+    public static String normalizeLookupRefs(String rawJson) {
+        if (String.isBlank(rawJson)) {
+            return rawJson;
+        }
+        Object parsed;
+        try {
+            parsed = JSON.deserializeUntyped(rawJson);
+        } catch (Exception ignored) {
+            return rawJson; // malformed JSON — let downstream surface the error.
+        }
+        if (!(parsed instanceof Map<String, Object>)) {
+            return rawJson;
+        }
+        Map<String, Object> root = (Map<String, Object>) parsed;
+        walkAndNormalize(root);
+        return JSON.serialize(root);
+    }
+
+    // Per-field key used when a caller sends a bare string instead of an object.
+    private static final Map<String, String> STRING_TO_OBJECT_KEY = new Map<String, String>{
+        'issuingCarrier' => 'code',
+        'primaryProducer' => 'username',
+        'customerServiceRep' => 'username',
+        'accountManager' => 'username',
+        'subProducer' => 'accountId',
+        'billingCompany' => 'accountId',
+        'priorExpiredPolicy' => 'policyId',
+        'supersededBy' => 'policyId'
+    };
+
+    private static void walkAndNormalize(Map<String, Object> node) {
+        // A policy node has these direct keys (e.g., issuingCarrier). Normalize them.
+        for (String fieldName : STRING_TO_OBJECT_KEY.keySet()) {
+            if (!node.containsKey(fieldName)) {
+                continue;
+            }
+            Object val = node.get(fieldName);
+            if (val instanceof String) {
+                String keyField = STRING_TO_OBJECT_KEY.get(fieldName);
+                node.put(fieldName, new Map<String, Object>{ keyField => (String) val });
+            }
+        }
+        // Recurse into nested containers — envelope.policy / envelope.policies[]
+        // / any other policy-bearing structure all reach a PolicyDTO node this way.
+        if (node.containsKey('policy') && node.get('policy') instanceof Map<String, Object>) {
+            walkAndNormalize((Map<String, Object>) node.get('policy'));
+        }
+        if (node.containsKey('policies') && node.get('policies') instanceof List<Object>) {
+            for (Object item : (List<Object>) node.get('policies')) {
+                if (item instanceof Map<String, Object>) {
+                    walkAndNormalize((Map<String, Object>) item);
+                }
+            }
+        }
     }
 
     public class Premium {

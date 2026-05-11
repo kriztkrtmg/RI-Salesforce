@@ -260,20 +260,27 @@ public without sharing class RI_PolicyApiService {
             'SELECT Id, Legacy_PolicyId__c, Legacy_AccountId__c, VRNA__Account__c, ' +
             'VRNA__Policy_Number__c, VRNA__Status__c, VRNA__Policy_Type__c, VRNA__Department__c, ' +
             'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c, ' +
-            'VRNA__Cancellation_Date__c, ' +
-            'VRNA__Initial_Premium_Amount__c, VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, ' +
+            'VRNA__Cancellation_Date__c, VRNA__Cancellation_Reason__c, ' +
+            'VRNA__Initial_Premium_Amount__c, VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
+            'VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, ' +
             'Payment_Type__c, Pay_Mode__c, Billed_Via_Broker__c, CCV_Policy__c, ' +
-            'VRNA__Agency__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, ' +
+            'VRNA__Agency__c, VRNA__Branch__c, VRNA__Agency_Code__c, VRNA__House__c, ' +
+            'VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, ' +
             'Old_Producer__c, ' +
             'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, ' +
+            'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Username, VRNA__Account_Manager__r.Name, VRNA__Account_Manager__r.Email, ' +
             'Customer_Service_Representative__c, Customer_Service_Representative__r.Username, Customer_Service_Representative__r.Name, Customer_Service_Representative__r.Email, ' +
             'VRNA__Sub_Producer__c, VRNA__Sub_Producer__r.Legacy_AccountId__c, VRNA__Sub_Producer__r.Name, ' +
             'VRNA__Billing_Company__c, VRNA__Billing_Company__r.Legacy_AccountId__c, VRNA__Billing_Company__r.Name, ' +
+            'VRNA__Issuing_Carrier__c, VRNA__Issuing_Carrier__r.Carrier_Short_Name__c, VRNA__Issuing_Carrier__r.Name, ' +
+            'VRNA__Prior_Expired_Policy__c, VRNA__Prior_Expired_Policy__r.Legacy_PolicyId__c, VRNA__Prior_Expired_Policy__r.VRNA__Policy_Number__c, ' +
+            'VRNA__Superseded_By__c, VRNA__Superseded_By__r.Legacy_PolicyId__c, VRNA__Superseded_By__r.VRNA__Policy_Number__c, ' +
             // OwnerId is polymorphic (User or Queue/Group); TYPEOF safely traverses the User case.
             // CreatedById is always User but we treat it the same for symmetry.
             'TYPEOF Owner WHEN User THEN Username, Name, Email END, OwnerId, ' +
             'CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
             'Risk_Address__c, ' +
+            'Renewal_Summary__c, Comparison_Summary__c, Policy_Summary__c, ' +
             'Policy_Details_JSON__c, ' +
             'Submission_Id__c, Submission__c, Creation_Source__c, ' +
             'CreatedDate, LastModifiedDate ' +
