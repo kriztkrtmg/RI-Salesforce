@@ -36,6 +36,7 @@ public class RI_AccountReadDTO {
     public String agency;
     public String branch;
     public String branchPhone;
+    public RI_PolicyReadDTO.AgencyMetaRef agencyMeta;
     public String creationSource;
     public String recordType;
     // Aggregates surfaced via MCP — number of policies in various states.
@@ -132,8 +133,11 @@ public class RI_AccountReadDTO {
         dto.totalCancelledNonRenewedPolicies = (Decimal) safeGet(a, 'VRNA__Total_Cancelled_Non_Renewed_Policies__c');
         Object nrd = safeGet(a, 'VRNA__Next_Renewal_Date__c');
         dto.nextRenewalDate = nrd == null ? null : String.valueOf(nrd);
-        // Branch phone resolved from agency metadata when the branch name matches.
-        dto.branchPhone = lookupBranchPhone(a.Branch__c);
+        // Agency metadata resolved from the branch name. `branchPhone` is a
+        // flat convenience copy of agencyMeta.phone for call-routing displays
+        // that don't want to drill into the nested block.
+        dto.agencyMeta = lookupAgencyMeta(a.Branch__c);
+        dto.branchPhone = dto.agencyMeta == null ? null : dto.agencyMeta.phone;
         dto.dotNumber = a.DOT_Number__c;
         dto.mcNumber = a.MC_Number__c;
         dto.referralSource = a.VRNA__Referral_Source__c;
@@ -223,22 +227,35 @@ public class RI_AccountReadDTO {
     }
 
     /**
-     * @description Resolves the branch phone by matching the account's branch
-     *              against agency metadata records (`Agency_Name__c`). Best-effort:
+     * @description Resolves agency metadata (phone, timing, assignment type,
+     *              insured-communication flag, OB queue id) by matching the
+     *              account's branch against the agency metadata table. Same
+     *              shape as the Policy read's agencyMeta. Best-effort —
      *              returns null when the metadata isn't readable.
      */
-    private static String lookupBranchPhone(String branchName) {
+    private static RI_PolicyReadDTO.AgencyMetaRef lookupAgencyMeta(String branchName) {
         if (String.isBlank(branchName)) {
             return null;
         }
         try {
             List<Agency_Meta__c> rows = [
-                SELECT Phone__c
+                SELECT Agency_Name__c, Phone__c, Timing__c, Assignment_Type__c, Insured_Communication__c, OB_Queue_Id__c
                 FROM Agency_Meta__c
                 WHERE Agency_Name__c = :branchName
                 LIMIT 1
             ];
-            return rows.isEmpty() ? null : rows[0].Phone__c;
+            if (rows.isEmpty()) {
+                return null;
+            }
+            Agency_Meta__c meta = rows[0];
+            RI_PolicyReadDTO.AgencyMetaRef ref = new RI_PolicyReadDTO.AgencyMetaRef();
+            ref.agencyName = meta.Agency_Name__c;
+            ref.phone = meta.Phone__c;
+            ref.timing = meta.Timing__c;
+            ref.assignmentType = meta.Assignment_Type__c;
+            ref.insuredCommunication = meta.Insured_Communication__c;
+            ref.obQueueId = meta.OB_Queue_Id__c;
+            return ref;
         } catch (Exception ignored) {
             return null;
         }

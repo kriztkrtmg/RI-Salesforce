@@ -1698,9 +1698,10 @@ components:
           type: string
           nullable: true
           description: |
-            Phone number for the branch, resolved from agency metadata where
-            the metadata record's name matches `branch`. Useful for call-routing
-            displays without having to look up the agency separately.
+            Flat convenience copy of `agencyMeta.phone`. Provided so call-routing
+            displays don't have to drill into the nested block.
+        agencyMeta:
+          $ref: '#/components/schemas/AgencyMetaRef'
         creationSource: { type: string, nullable: true }
         totalInForcePLPolicies:
           type: number

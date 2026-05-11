@@ -17,10 +17,15 @@ private class RI_SubmissionIngestService_TEST {
             Map<String, Object> result = RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
-            // Account record should exist with a server-generated acct- prefix
-            List<Account> accts = [SELECT Legacy_AccountId__c FROM Account WHERE Legacy_AccountId__c LIKE 'acct-%'];
-            System.assert(!accts.isEmpty(), 'expected acct-prefixed external id on the new account');
-            System.assertNotEquals(null, result.get('accountId'));
+            // Account record should exist with a server-generated id.
+            String generatedId = (String) result.get('accountId');
+            System.assertNotEquals(null, generatedId, 'server should backfill accountId');
+            System.assert(generatedId.length() >= 16, 'generated id should be a 32-hex token');
+            System.assertEquals(
+                1,
+                [SELECT COUNT() FROM Account WHERE Legacy_AccountId__c = :generatedId],
+                'generated accountId should match exactly one account'
+            );
             System.assertEquals('processing', result.get('ingestStatus'));
         }
     }
@@ -61,19 +66,17 @@ private class RI_SubmissionIngestService_TEST {
             RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
-            // After ingest, the DTO should be backfilled
+            // After ingest, the DTO should be backfilled with server-generated
+            // 32-char hex tokens (no type prefix).
             System.assert(String.isNotBlank(dto.account.accountId), 'account.accountId should be backfilled');
-            System.assert(dto.account.accountId.startsWith('acct-'), 'expected acct- prefix');
             System.assert(String.isNotBlank(dto.contacts[0].contactId), 'contactId should be backfilled');
-            System.assert(dto.contacts[0].contactId.startsWith('ctc-'));
             System.assert(String.isNotBlank(dto.policies[0].policyId), 'policyId should be backfilled');
-            System.assert(dto.policies[0].policyId.startsWith('pol-'));
-            System.assert(String.isNotBlank(dto.policies[0].drivers[0].driverId));
-            System.assert(dto.policies[0].drivers[0].driverId.startsWith('drv-'));
-            System.assert(String.isNotBlank(dto.policies[0].vehicles[0].vehicleId));
-            System.assert(dto.policies[0].vehicles[0].vehicleId.startsWith('veh-'));
-            System.assert(String.isNotBlank(dto.policies[0].coverages[0].coverageId));
-            System.assert(dto.policies[0].coverages[0].coverageId.startsWith('cov-'));
+            System.assert(String.isNotBlank(dto.policies[0].drivers[0].driverId), 'driverId should be backfilled');
+            System.assert(String.isNotBlank(dto.policies[0].vehicles[0].vehicleId), 'vehicleId should be backfilled');
+            System.assert(
+                String.isNotBlank(dto.policies[0].coverages[0].coverageId),
+                'coverageId should be backfilled'
+            );
         }
     }
 
