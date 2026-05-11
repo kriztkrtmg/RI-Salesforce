@@ -131,6 +131,99 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
                 }
             }
         }
+        // --- Column-backed fields added per QA feedback -------------------------
+        if (String.isNotBlank(policy.cancellationDate)) {
+            p.VRNA__Cancellation_Date__c = parseDate(policy.cancellationDate);
+        }
+        if (String.isNotBlank(policy.agency) && isActivePicklistValue(VRNA__Policy__c.VRNA__Agency__c, policy.agency)) {
+            p.VRNA__Agency__c = policy.agency;
+        }
+        if (String.isNotBlank(policy.branch) && isActivePicklistValue(VRNA__Policy__c.VRNA__Branch__c, policy.branch)) {
+            p.VRNA__Branch__c = policy.branch;
+        }
+        if (
+            String.isNotBlank(policy.paymentType) &&
+            isActivePicklistValue(VRNA__Policy__c.Payment_Type__c, policy.paymentType)
+        ) {
+            p.Payment_Type__c = policy.paymentType;
+        }
+        if (
+            String.isNotBlank(policy.policyIssuingState) &&
+            isActivePicklistValue(VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c, policy.policyIssuingState)
+        ) {
+            p.VRNA__Policy_Issuing_State_picklist__c = policy.policyIssuingState;
+        }
+        if (
+            String.isNotBlank(policy.limitCategory) &&
+            isActivePicklistValue(VRNA__Policy__c.Limit_Category__c, policy.limitCategory)
+        ) {
+            p.Limit_Category__c = policy.limitCategory;
+        }
+        if (String.isNotBlank(policy.oldProducer)) {
+            p.Old_Producer__c = policy.oldProducer;
+        }
+        if (policy.billing != null && String.isNotBlank(policy.billing.payMode)) {
+            String pm = capitalize(policy.billing.payMode);
+            if (isActivePicklistValue(VRNA__Policy__c.Pay_Mode__c, pm)) {
+                p.Pay_Mode__c = pm;
+            }
+        }
+        // Flag/checkbox columns
+        if (policy.flags != null) {
+            if (policy.flags.billedViaBroker != null) {
+                p.Billed_Via_Broker__c = policy.flags.billedViaBroker;
+            }
+        }
+        // CCV_Policy__c — accepted on write; filtered on read (per ADR; user's request).
+        if (policy.flags != null && policy.flags.isCCV != null) {
+            p.CCV_Policy__c = policy.flags.isCCV;
+        }
+        // Lookup-backed fields: resolve caller-supplied external keys to SF Ids.
+        // Username → User Id for VRNA__Primary_Producer__c / Customer_Service_Representative__c.
+        // accountId → Account Id for VRNA__Sub_Producer__c / VRNA__Billing_Company__c.
+        Set<String> usernames = new Set<String>();
+        Set<String> accountExtIds = new Set<String>();
+        if (String.isNotBlank(policy.primaryProducer)) {
+            usernames.add(policy.primaryProducer);
+        }
+        if (String.isNotBlank(policy.customerServiceRep)) {
+            usernames.add(policy.customerServiceRep);
+        }
+        if (String.isNotBlank(policy.subProducer)) {
+            accountExtIds.add(policy.subProducer);
+        }
+        if (String.isNotBlank(policy.billingCompany)) {
+            accountExtIds.add(policy.billingCompany);
+        }
+        Map<String, Id> userByUsername = new Map<String, Id>();
+        if (!usernames.isEmpty()) {
+            for (User u : [SELECT Id, Username FROM User WHERE Username IN :usernames]) {
+                userByUsername.put(u.Username, u.Id);
+            }
+        }
+        Map<String, Id> accountByLegacyId = new Map<String, Id>();
+        if (!accountExtIds.isEmpty()) {
+            for (Account a : [
+                SELECT Id, Legacy_AccountId__c
+                FROM Account
+                WHERE Legacy_AccountId__c IN :accountExtIds
+            ]) {
+                accountByLegacyId.put(a.Legacy_AccountId__c, a.Id);
+            }
+        }
+        if (String.isNotBlank(policy.primaryProducer) && userByUsername.containsKey(policy.primaryProducer)) {
+            p.VRNA__Primary_Producer__c = userByUsername.get(policy.primaryProducer);
+        }
+        if (String.isNotBlank(policy.customerServiceRep) && userByUsername.containsKey(policy.customerServiceRep)) {
+            p.Customer_Service_Representative__c = userByUsername.get(policy.customerServiceRep);
+        }
+        if (String.isNotBlank(policy.subProducer) && accountByLegacyId.containsKey(policy.subProducer)) {
+            p.VRNA__Sub_Producer__c = accountByLegacyId.get(policy.subProducer);
+        }
+        if (String.isNotBlank(policy.billingCompany) && accountByLegacyId.containsKey(policy.billingCompany)) {
+            p.VRNA__Billing_Company__c = accountByLegacyId.get(policy.billingCompany);
+        }
+
         Map<String, Object> detailJson = policy.toPolicyDetailJson();
         if (!detailJson.isEmpty()) {
             p.Policy_Details_JSON__c = JSON.serialize(detailJson);
@@ -159,6 +252,24 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
                 if (ex.getMessage().contains('VRNA__Status__c')) {
                     p.VRNA__Status__c = null;
                 }
+                if (ex.getMessage().contains('VRNA__Agency__c')) {
+                    p.VRNA__Agency__c = null;
+                }
+                if (ex.getMessage().contains('VRNA__Branch__c')) {
+                    p.VRNA__Branch__c = null;
+                }
+                if (ex.getMessage().contains('Payment_Type__c')) {
+                    p.Payment_Type__c = null;
+                }
+                if (ex.getMessage().contains('Pay_Mode__c')) {
+                    p.Pay_Mode__c = null;
+                }
+                if (ex.getMessage().contains('VRNA__Policy_Issuing_State_picklist__c')) {
+                    p.VRNA__Policy_Issuing_State_picklist__c = null;
+                }
+                if (ex.getMessage().contains('Limit_Category__c')) {
+                    p.Limit_Category__c = null;
+                }
                 doPolicyUpsert(p, extIdField);
             } else {
                 throw ex;
@@ -180,9 +291,13 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         upsertLocations(policyRec.Id);
         Map<String, Id> driverByLicense = upsertDrivers(policyRec.Id);
         upsertVehicles(policyRec.Id, driverByLicense);
-        upsertProperty(policyRec.Id);
+        Id propertyId = upsertProperty(policyRec.Id);
         upsertBeneficiaries(policyRec.Id);
         upsertQuotedCarriers(policyRec.Id);
+        // After all asset records exist, mirror them onto the underwriting
+        // schedule (VRNA__PL_Schedule__c / VRNA__PL_Vehicle__c). The PL_*_Assets__c
+        // back-pointers tell the BeforeInsert trigger NOT to create duplicate assets.
+        createSchedulesForAssets(policyRec.Id, propertyId);
     }
 
     private void upsertCoverages(Id policyId) {
@@ -344,9 +459,9 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         }
     }
 
-    private void upsertProperty(Id policyId) {
+    private Id upsertProperty(Id policyId) {
         if (policy.property == null) {
-            return;
+            return null;
         }
         Property__c prop;
         List<Property__c> found = [SELECT Id FROM Property__c WHERE Policy__c = :policyId LIMIT 1];
@@ -400,6 +515,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             Logger.warn('Property upsert rejected: ' + err);
             throw new CalloutException('Property upsert rejected: ' + err);
         }
+        return prop.Id;
     }
 
     private void applyPropertySubObjects(Property__c prop, RI_SubmissionPolicyDTO.Property pdto) {
@@ -504,6 +620,159 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         if (!records.isEmpty()) {
             Database.insert(records, false);
         }
+    }
+
+    /**
+     * @description Creates VRNA__PL_Schedule__c (drivers, locations) and VRNA__PL_Vehicle__c
+     *              records to mirror the asset records into the underwriting schedule.
+     *              Each schedule record is created with PL_*_Assets__c back-pointing at the
+     *              existing asset so the BeforeInsert trigger does NOT create a duplicate.
+     *              Field-to-field mappings come from Field_Pairing__mdt via RI_ScheduleHelper.
+     */
+    private void createSchedulesForAssets(Id policyId, Id propertyId) {
+        List<SObject> schedulesToInsert = new List<SObject>();
+
+        // Drivers → VRNA__PL_Schedule__c (PL Drivers record type)
+        if (policy.drivers != null && !policy.drivers.isEmpty()) {
+            // Re-fetch the inserted Driver__c records (we need their Ids).
+            Map<String, Driver__c> driversByLicense = new Map<String, Driver__c>();
+            for (Driver__c d : [
+                SELECT
+                    Id,
+                    Driver_License__c,
+                    First_Name__c,
+                    Middle_Name__c,
+                    Last_Name__c,
+                    Date_of_Birth__c,
+                    Date_First_Licensed__c,
+                    State__c,
+                    Occupation__c
+                FROM Driver__c
+                WHERE Policy__c = :policyId
+            ]) {
+                if (String.isNotBlank(d.Driver_License__c)) {
+                    driversByLicense.put(d.Driver_License__c, d);
+                }
+            }
+            for (RI_SubmissionPolicyDTO.Driver dto : policy.drivers) {
+                if (dto == null || String.isBlank(dto.licenseNumber)) {
+                    continue;
+                }
+                Driver__c sfDriver = driversByLicense.get(dto.licenseNumber);
+                if (sfDriver == null) {
+                    continue;
+                }
+                try {
+                    VRNA__PL_Schedule__c sched = RI_ScheduleHelper.createScheduleFromObjectWithType('Driver', sfDriver);
+                    sched.VRNA__Policy__c = policyId;
+                    sched.PL_Driver_Assets__c = sfDriver.Id; // prevents trigger from creating a duplicate Driver
+                    schedulesToInsert.add(sched);
+                } catch (Exception e) {
+                    Logger.warn('Skipping driver schedule for ' + dto.licenseNumber + ': ' + e.getMessage());
+                }
+            }
+        }
+
+        // Property (homeowners) → VRNA__PL_Schedule__c (Locations record type)
+        if (propertyId != null) {
+            List<Property__c> propRows = [
+                SELECT
+                    Id,
+                    Year_Built__c,
+                    Square_Footage__c,
+                    Property_Street__c,
+                    Property_City__c,
+                    Property_State__c,
+                    Property_Postal_Code__c
+                FROM Property__c
+                WHERE Id = :propertyId
+                LIMIT 1
+            ];
+            if (!propRows.isEmpty()) {
+                try {
+                    VRNA__PL_Schedule__c sched = RI_ScheduleHelper.createScheduleFromObjectWithType(
+                        'Property',
+                        propRows[0]
+                    );
+                    sched.VRNA__Policy__c = policyId;
+                    sched.PL_Property_Assets__c = propRows[0].Id;
+                    schedulesToInsert.add(sched);
+                } catch (Exception e) {
+                    Logger.warn('Skipping property schedule: ' + e.getMessage());
+                }
+            }
+        }
+
+        if (!schedulesToInsert.isEmpty()) {
+            Database.insert(schedulesToInsert, false);
+        }
+
+        // Vehicles → VRNA__PL_Vehicle__c
+        if (policy.vehicles != null && !policy.vehicles.isEmpty()) {
+            Map<String, Vehicle__c> vehiclesByVin = new Map<String, Vehicle__c>();
+            for (Vehicle__c v : [
+                SELECT Id, VIN__c, Year__c, Make__c, Model__c, Annual_Mileage__c, Vehicle_Usage_Code__c
+                FROM Vehicle__c
+                WHERE Policy__c = :policyId
+            ]) {
+                if (String.isNotBlank(v.VIN__c)) {
+                    vehiclesByVin.put(v.VIN__c, v);
+                }
+            }
+            List<VRNA__PL_Vehicle__c> plVehicles = new List<VRNA__PL_Vehicle__c>();
+            for (RI_SubmissionPolicyDTO.Vehicle dto : policy.vehicles) {
+                if (dto == null || String.isBlank(dto.vin)) {
+                    continue;
+                }
+                Vehicle__c sfVehicle = vehiclesByVin.get(dto.vin);
+                if (sfVehicle == null) {
+                    continue;
+                }
+                try {
+                    VRNA__PL_Vehicle__c plVeh = (VRNA__PL_Vehicle__c) buildPlVehicle(sfVehicle, policyId);
+                    if (plVeh != null) {
+                        plVehicles.add(plVeh);
+                    }
+                } catch (Exception e) {
+                    Logger.warn('Skipping vehicle schedule for ' + dto.vin + ': ' + e.getMessage());
+                }
+            }
+            if (!plVehicles.isEmpty()) {
+                Database.insert(plVehicles, false);
+            }
+        }
+    }
+
+    private VRNA__PL_Vehicle__c buildPlVehicle(Vehicle__c sfVehicle, Id policyId) {
+        VRNA__PL_Vehicle__c plVeh = new VRNA__PL_Vehicle__c();
+        // PL_Vehicle_Assets__c points back at the existing Vehicle__c so the BeforeInsert
+        // trigger does not create a duplicate asset.
+        plVeh.PL_Vehicle_Assets__c = sfVehicle.Id;
+        // Apply Field_Pairing__mdt mappings (Vehicle ↔ PL_Vehicle) where applicable.
+        List<Field_Pairing__mdt> pairings = RI_ScheduleHelper.filterPairings(
+            RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'),
+            'PL_Vehicle'
+        );
+        for (Field_Pairing__mdt p : pairings) {
+            Object val = sfVehicle.get(p.Field_1__c);
+            if (val == null) {
+                continue;
+            }
+            try {
+                plVeh.put(p.Field_2__c, RI_ScheduleHelper.convertValue(val, p));
+            } catch (Exception e) {
+                // skip unmappable
+            }
+        }
+        // VRNA__PL_Vehicle__c parent link to policy. Field name varies by managed-package
+        // version; use put() with try/catch to be tolerant.
+        try {
+            plVeh.put('VRNA__Policy__c', policyId);
+        } catch (Exception ignored) {
+            // some versions of the package may not expose a Policy__c field on PL_Vehicle directly;
+            // the back-pointer on the Vehicle__c (Policy__c) is the authoritative link in that case.
+        }
+        return plVeh;
     }
 
     private void appendResult(Map<String, Object> resultEntry) {

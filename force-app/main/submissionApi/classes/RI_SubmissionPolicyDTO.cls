@@ -23,6 +23,35 @@ public class RI_SubmissionPolicyDTO {
         public String boundDate;
         public String remarks;
         public Flags flags;
+        public String cancellationDate;
+        // Submitter identity. Free-form text — not a User lookup. Server stores
+        // verbatim and echoes it back on read.
+        public String submittedBy;
+        // Column-backed metadata
+        public String agency;
+        public String branch;
+        public String paymentType;
+        public String policyIssuingState;
+        public String limitCategory;
+        public String oldProducer;
+        // Lookup-backed external ids — callers send the external key (Username for User lookups,
+        // accountId for Account lookups); the server resolves and writes the SF Id.
+        public String primaryProducer; // Username → VRNA__Primary_Producer__c
+        public String subProducer; // accountId → VRNA__Sub_Producer__c
+        public String customerServiceRep; // Username → Customer_Service_Representative__c
+        public String billingCompany; // accountId → VRNA__Billing_Company__c
+        // JSON-only fields — no dedicated SF column. Stashed in Policy_Details_JSON__c
+        // and round-tripped on read.
+        public String issuingCarrier;
+        public String accountManager;
+        public String priorExpiredPolicy;
+        public String supersededBy;
+        public String agencyCode;
+        // Optional: caller may explicitly mark the policy as a House placeholder.
+        // The legacy flags.isHouse boolean still works; this string-style allows
+        // callers to send 'true'/'false' for symmetry with the other JSON-stashed
+        // identity fields.
+        public String house;
 
         // Personal auto / commercial auto / trucking
         public List<Driver> drivers;
@@ -81,6 +110,28 @@ public class RI_SubmissionPolicyDTO {
             }
             if (generalLiability != null) {
                 out.put('generalLiability', generalLiability);
+            }
+            // JSON-stashed identity / metadata fields with no dedicated SF column
+            if (String.isNotBlank(submittedBy)) {
+                out.put('submittedBy', submittedBy);
+            }
+            if (String.isNotBlank(issuingCarrier)) {
+                out.put('issuingCarrier', issuingCarrier);
+            }
+            if (String.isNotBlank(accountManager)) {
+                out.put('accountManager', accountManager);
+            }
+            if (String.isNotBlank(priorExpiredPolicy)) {
+                out.put('priorExpiredPolicy', priorExpiredPolicy);
+            }
+            if (String.isNotBlank(supersededBy)) {
+                out.put('supersededBy', supersededBy);
+            }
+            if (String.isNotBlank(agencyCode)) {
+                out.put('agencyCode', agencyCode);
+            }
+            if (String.isNotBlank(house)) {
+                out.put('house', house);
             }
             return out;
         }

@@ -1751,6 +1751,28 @@ components:
         - `trucking` → `truckingOperations`
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
+
+        ## CCV policies
+
+        CCV policies (`flags.isCCV: true`) are **accepted on POST** and
+        persisted as `CCV_Policy__c=true` on the Salesforce record, but they
+        are **filtered out of every read path** (GET /policies and
+        GET /policies/{id}). To retrieve them, query Salesforce directly.
+
+        ## Schedules
+
+        When the submission ingest creates Driver__c / Vehicle__c / Property__c
+        records, it also creates matching VRNA__PL_Schedule__c (drivers,
+        locations) and VRNA__PL_Vehicle__c records with the
+        `PL_*_Assets__c` back-pointer set so the BeforeInsert trigger does not
+        produce duplicate assets. The schedule field mappings come from the
+        existing `Field_Pairing__mdt` custom metadata.
+
+        ## Agency Meta
+
+        On reads, when the policy's `branch` matches a `Agency_Meta__c.Agency_Name__c`
+        record, the response includes an `agencyMeta` block with phone, timing,
+        assignment type, etc.
       required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress, carrier, premium, billing, coverages]
       properties:
         policyId:
@@ -1801,14 +1823,76 @@ components:
         # Shared
         coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
         quotedCarriers:   { type: array, items: { $ref: '#/components/schemas/QuotedCarrier' } }
-        # Outbound only
+        # ---- Column-backed metadata (in/out) ----
+        cancellationDate:  { type: string, format: date, description: 'Maps to VRNA__Cancellation_Date__c' }
+        agency:            { type: string, description: 'Picklist — VRNA__Agency__c' }
+        branch:            { type: string, description: 'Picklist — VRNA__Branch__c. Matched against Agency_Meta__c on read.' }
+        paymentType:       { type: string, description: 'Picklist — Payment_Type__c' }
+        policyIssuingState: { type: string, description: 'Picklist — VRNA__Policy_Issuing_State_picklist__c' }
+        limitCategory:     { type: string, description: 'Picklist — Limit_Category__c' }
+        oldProducer:       { type: string, description: 'Text — Old_Producer__c' }
+        # ---- Lookup-backed fields ----
+        # On POST: send the external key (Username or accountId). Server resolves to SF Id.
+        # On GET: server returns the projected object.
+        primaryProducer:
+          oneOf:
+            - type: string
+              description: 'POST: User Username to write to VRNA__Primary_Producer__c'
+            - $ref: '#/components/schemas/UserRef'
+        customerServiceRep:
+          oneOf:
+            - type: string
+              description: 'POST: User Username to write to Customer_Service_Representative__c'
+            - $ref: '#/components/schemas/UserRef'
+        subProducer:
+          oneOf:
+            - type: string
+              description: 'POST: accountId to write to VRNA__Sub_Producer__c'
+            - $ref: '#/components/schemas/AccountRef'
+        billingCompany:
+          oneOf:
+            - type: string
+              description: 'POST: accountId to write to VRNA__Billing_Company__c'
+            - $ref: '#/components/schemas/AccountRef'
+        # ---- Read-only projections ----
+        owner:
+          $ref: '#/components/schemas/UserRef'
+        createdBy:
+          $ref: '#/components/schemas/UserRef'
+        agencyMeta:
+          $ref: '#/components/schemas/AgencyMetaRef'
+        # ---- JSON-stashed fields (Policy_Details_JSON__c, no SF column) ----
+        submittedBy:        { type: string, description: 'Free-text submitter identity (not a User lookup).' }
+        issuingCarrier:     { type: string }
+        accountManager:     { type: string, description: 'Account manager identity (text — no User lookup).' }
+        priorExpiredPolicy: { type: string }
+        supersededBy:       { type: string }
+        agencyCode:         { type: string }
+        house:              { type: string, description: 'Stringified boolean — overlaps with flags.isHouse.' }
+        # ---- Outbound only ----
         annualPremium:    { type: number, description: 'Read-only on output (`VRNA__Initial_Premium_Amount__c`)' }
         billingFrequency: { type: string, description: 'Read-only on output' }
         billingType:      { type: string, description: 'Read-only on output' }
-        submissionId:     { type: string, description: 'Read-only on output (links policy to its envelope)' }
+        payMode:          { type: string, description: 'Read-only on output. Source: Pay_Mode__c.' }
+        billedViaBroker:  { type: boolean, description: 'Read-only on output. Source: Billed_Via_Broker__c.' }
+        submissionId:     { type: string, description: 'Read-only on output (links policy to its envelope; NOT a Submitted-By User reference)' }
         creationSource:   { type: string, description: 'Read-only on output' }
         createdAt:        { type: string, format: date-time }
         updatedAt:        { type: string, format: date-time }
+
+    AgencyMetaRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of Agency_Meta__c surfaced on policy reads when
+        `policy.branch` matches `Agency_Meta__c.Agency_Name__c`.
+      properties:
+        agencyName:           { type: string }
+        phone:                { type: string }
+        timing:               { type: string }
+        assignmentType:       { type: string }
+        insuredCommunication: { type: boolean, description: 'Source: Agency_Meta__c.Insured_Communication__c (Checkbox)' }
+        obQueueId:            { type: string }
 
     PolicyListResult:
       type: object

@@ -15,6 +15,12 @@ public without sharing class RI_PolicyApiService {
     private static final Integer MAX_LIMIT = 200;
     private static final String SOFT_DELETE_STATUS = 'Cancelled';
 
+    // CCV policies are filtered out of every read path. They can still be written
+    // via the submission ingest (CCV_Policy__c flag), but the API never lists or
+    // reads them back.
+    @TestVisible
+    private static final String CCV_EXCLUDE_FILTER = '(CCV_Policy__c = FALSE OR CCV_Policy__c = NULL)';
+
     private static final Map<String, String> LOB_TO_VRNA_TYPE = new Map<String, String>{
         'personal_auto' => 'Personal Auto',
         'homeowners' => 'Homeowners',
@@ -81,7 +87,7 @@ public without sharing class RI_PolicyApiService {
             throw new RI_MissingParamException('policyId is required');
         }
         List<VRNA__Policy__c> found = querySelectPolicies(
-            'WHERE Legacy_PolicyId__c = :policyId LIMIT 1',
+            'WHERE Legacy_PolicyId__c = :policyId AND ' + CCV_EXCLUDE_FILTER + ' LIMIT 1',
             new Map<String, Object>{ 'policyId' => policyId }
         );
         if (found.isEmpty()) {
@@ -100,7 +106,9 @@ public without sharing class RI_PolicyApiService {
         Integer effectiveLimit = clampLimit(queryLimit);
         Integer effectiveOffset = queryOffset == null || queryOffset < 0 ? 0 : queryOffset;
 
-        List<String> wheres = new List<String>{ 'Legacy_PolicyId__c != NULL' };
+        // CCV policies are accepted on write (CCV_Policy__c=true) but never surfaced
+        // on read (user policy decision).
+        List<String> wheres = new List<String>{ 'Legacy_PolicyId__c != NULL', CCV_EXCLUDE_FILTER };
         Map<String, Object> binds = new Map<String, Object>();
         if (String.isNotBlank(accountLegacyId)) {
             wheres.add('Legacy_AccountId__c = :accountLegacyId');
@@ -252,8 +260,22 @@ public without sharing class RI_PolicyApiService {
             'SELECT Id, Legacy_PolicyId__c, Legacy_AccountId__c, VRNA__Account__c, ' +
             'VRNA__Policy_Number__c, VRNA__Status__c, VRNA__Policy_Type__c, VRNA__Department__c, ' +
             'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c, ' +
+            'VRNA__Cancellation_Date__c, ' +
             'VRNA__Initial_Premium_Amount__c, VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, ' +
-            'VRNA__Primary_Producer__c, Submission_Id__c, Creation_Source__c, ' +
+            'Payment_Type__c, Pay_Mode__c, Billed_Via_Broker__c, CCV_Policy__c, ' +
+            'VRNA__Agency__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, ' +
+            'Old_Producer__c, ' +
+            'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, ' +
+            'Customer_Service_Representative__c, Customer_Service_Representative__r.Username, Customer_Service_Representative__r.Name, Customer_Service_Representative__r.Email, ' +
+            'VRNA__Sub_Producer__c, VRNA__Sub_Producer__r.Legacy_AccountId__c, VRNA__Sub_Producer__r.Name, ' +
+            'VRNA__Billing_Company__c, VRNA__Billing_Company__r.Legacy_AccountId__c, VRNA__Billing_Company__r.Name, ' +
+            // OwnerId is polymorphic (User or Queue/Group); TYPEOF safely traverses the User case.
+            // CreatedById is always User but we treat it the same for symmetry.
+            'TYPEOF Owner WHEN User THEN Username, Name, Email END, OwnerId, ' +
+            'CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
+            'Risk_Address__c, ' +
+            'Policy_Details_JSON__c, ' +
+            'Submission_Id__c, Submission__c, Creation_Source__c, ' +
             'CreatedDate, LastModifiedDate ' +
             'FROM VRNA__Policy__c ' +
             tail;
