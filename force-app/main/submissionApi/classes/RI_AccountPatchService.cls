@@ -21,7 +21,6 @@ public without sharing class RI_AccountPatchService {
                 VRNA__Birthdate__c,
                 Customer_Status__c,
                 VRNA__Referral_Source__c,
-                VRAS__Payment_Preference__c,
                 ShippingStreet,
                 ShippingCity,
                 ShippingState,
@@ -66,14 +65,8 @@ public without sharing class RI_AccountPatchService {
                 // ignore parse errors
             }
         }
-        if (String.isNotBlank(dto.status)) {
-            acct.Customer_Status__c = dto.status;
-        }
         if (String.isNotBlank(dto.referralSource)) {
             acct.VRNA__Referral_Source__c = dto.referralSource;
-        }
-        if (String.isNotBlank(dto.paymentPreference)) {
-            acct.VRAS__Payment_Preference__c = dto.paymentPreference;
         }
         if (dto.mailingAddress != null) {
             applyAddress(acct, dto.mailingAddress, 'Shipping');

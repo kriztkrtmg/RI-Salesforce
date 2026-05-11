@@ -12,6 +12,20 @@ public without sharing class RI_AccountService {
     private static final Integer MAX_LIMIT = 200;
     private static final String SOFT_DELETE_STATUS = 'Inactive';
 
+    // API surface is limited to Individual + Business accounts. Carrier, Employee,
+    // Vendor, Partner, Agent record types are filtered out at every read path.
+    @TestVisible
+    private static final Set<String> EXPOSED_RECORD_TYPE_PREFIXES = new Set<String>{
+        'VRNA__Individual_Account',
+        'VRNA__Business_Account',
+        'Individual_Account',
+        'Business_Account'
+    };
+
+    private static final String RECORD_TYPE_FILTER =
+        '(RecordType.DeveloperName LIKE \'%Individual_Account%\' ' +
+        'OR RecordType.DeveloperName LIKE \'%Business_Account%\')';
+
     /**
      * @description Creates an Account from a submission-shaped DTO.
      *              Conflicts on Legacy_AccountId__c return 409.
@@ -41,7 +55,7 @@ public without sharing class RI_AccountService {
             throw new RI_MissingParamException('accountId is required');
         }
         List<Account> found = querySelectAccounts(
-            'WHERE Legacy_AccountId__c = :accountId LIMIT 1',
+            'WHERE Legacy_AccountId__c = :accountId AND ' + RECORD_TYPE_FILTER + ' LIMIT 1',
             new Map<String, Object>{ 'accountId' => accountId }
         );
         if (found.isEmpty()) {
@@ -51,21 +65,26 @@ public without sharing class RI_AccountService {
     }
 
     /**
-     * @description Returns a paginated list of Accounts.
+     * @description Returns a paginated list of Accounts. Limited to Individual +
+     *              Business record types; Carrier/Employee/Vendor/Partner are
+     *              never surfaced.
      * @param queryLimit page size (default 50, max 200)
      * @param queryOffset row offset (default 0)
-     * @param status optional Customer_Status__c filter
+     * @param accountType optional 'individual' | 'commercial' filter
      * @return Map with `items` (List<Account>) and `totalCount` (Integer)
      */
-    public static Map<String, Object> findAll(Integer queryLimit, Integer queryOffset, String status) {
+    public static Map<String, Object> findAll(Integer queryLimit, Integer queryOffset, String accountType) {
         Integer effectiveLimit = clampLimit(queryLimit);
         Integer effectiveOffset = queryOffset == null || queryOffset < 0 ? 0 : queryOffset;
 
-        List<String> wheres = new List<String>{ 'Legacy_AccountId__c != NULL' };
+        List<String> wheres = new List<String>{ 'Legacy_AccountId__c != NULL', RECORD_TYPE_FILTER };
         Map<String, Object> binds = new Map<String, Object>();
-        if (String.isNotBlank(status)) {
-            wheres.add('Customer_Status__c = :status');
-            binds.put('status', status);
+        if (String.isNotBlank(accountType)) {
+            String matchToken = accountType.equalsIgnoreCase('commercial')
+                ? '%Business_Account%'
+                : '%Individual_Account%';
+            wheres.add('RecordType.DeveloperName LIKE :matchToken');
+            binds.put('matchToken', matchToken);
         }
         String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
 
@@ -118,8 +137,18 @@ public without sharing class RI_AccountService {
         String soql =
             'SELECT Id, Name, Legacy_AccountId__c, Phone, ' +
             'VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, VRNA__Birthdate__c, ' +
-            'Customer_Status__c, VRNA__Referral_Source__c, VRAS__Payment_Preference__c, ' +
+            'VRNA__Referral_Source__c, ' +
+            'Customer_Tier__c, Automated_Insured_Communication__c, VIP_Account__c, ' +
+            'DOT_Number__c, MC_Number__c, ' +
             'Agency__c, Branch__c, Creation_Source__c, ' +
+            'RecordTypeId, RecordType.DeveloperName, ' +
+            'OwnerId, Owner.Username, Owner.Name, Owner.Email, ' +
+            'CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
+            'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, ' +
+            'CL_Account_Manager__c, CL_Account_Manager__r.Username, CL_Account_Manager__r.Name, CL_Account_Manager__r.Email, ' +
+            'Customer_Service_Rep__c, Customer_Service_Rep__r.Username, Customer_Service_Rep__r.Name, Customer_Service_Rep__r.Email, ' +
+            'VRNA__Sub_Producer__c, VRNA__Sub_Producer__r.Legacy_AccountId__c, VRNA__Sub_Producer__r.Name, ' +
+            'Business_NAICS_Code__c, Business_NAICS_Code__r.NAICS_Code__c, Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.Industry_Title__c, ' +
             'VRNA__D_B_A__c, VRNA__Federal_TaxID__c, VRNA__Organization_Type__c, ' +
             'ShippingStreet, ShippingCity, ShippingStateCode, ShippingPostalCode, ShippingCountryCode, ' +
             'BillingStreet, BillingCity, BillingStateCode, BillingPostalCode, BillingCountryCode, ' +

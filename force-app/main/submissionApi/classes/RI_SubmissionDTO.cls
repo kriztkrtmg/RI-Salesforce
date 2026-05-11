@@ -31,9 +31,7 @@ public class RI_SubmissionDTO {
         public String dateOfBirth;
         public String agency;
         public String branch;
-        public String status;
         public String referralSource;
-        public String paymentPreference;
         public Address mailingAddress;
         public Address physicalAddress;
         public Address billingAddress;

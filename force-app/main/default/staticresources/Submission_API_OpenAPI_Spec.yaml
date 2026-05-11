@@ -12,10 +12,13 @@ info:
     ## Conventions
 
     - **External-id keying**: every resource is addressed by an external id
-      (`Legacy_AccountId__c`, `Legacy_ContactId__c`, `Legacy_PolicyId__c`,
-      `External_Agency_Id__c`, `Username` for User-derived endpoints) — never
-      by the raw Salesforce 18-char Id. Salesforce Ids are not exposed in
-      response bodies.
+      exposed as `accountId`, `contactId`, `policyId`, `externalAgencyId`, or
+      `Username` (User-derived endpoints). These map internally to
+      `Legacy_AccountId__c`, `Legacy_ContactId__c`, `Legacy_PolicyId__c`,
+      `External_Agency_Id__c` respectively. The raw Salesforce 18-char Id is
+      never exposed in response bodies. On submission ingest, `accountId`,
+      `contactId`, and `policyId` are optional — when omitted, the server
+      generates new external ids and returns them in the response.
     - **Soft delete**: DELETE flips a status field rather than physically
       removing the row (`Customer_Status__c=Inactive`,
       `VRNA__Status__c=Cancelled`, `Agency_Status__c=Closed`). Contact has no
@@ -52,9 +55,7 @@ tags:
   - name: Submissions
     description: |
       Idempotent submission ingest envelope. Account + Contacts are created
-      synchronously; each policy is enqueued for async processing. Optional
-      callback block enables per-policy and submission-level webhooks signed
-      with HMAC-SHA256.
+      synchronously; each policy is enqueued for async processing.
       Apex class — `RI_SubmissionRestApi`
   - name: Accounts
     description: |
@@ -102,13 +103,42 @@ paths:
       tags: [Submissions]
       description: |
         Ingests a full submission. Account + Contacts are created
-        synchronously; each policy is enqueued. If `callback.url` is present,
-        per-policy and submission-level events are POSTed back with
-        `X-Renegade-Signature` (HMAC-SHA256 of body) and `X-Renegade-Delivery`
-        headers.
+        synchronously; each policy is enqueued.
 
-        **Idempotency**: re-POSTing with the same `submission.submissionId`
-        after a completed run returns the cached result with `cached: true`.
+        ## Idempotency
+        Re-POSTing with the same `submission.submissionId` after a completed
+        run returns the cached result with `cached: true`. The envelope is
+        not re-processed.
+
+        ## Per-object duplicate detection
+        Independently of envelope-level idempotency, every object inside the
+        envelope is deduplicated against existing records before write.
+        If a match is found, the existing row is **reused or updated** rather
+        than a new one created. Match keys (in priority order):
+
+        | Object       | Primary key             | Fallback natural key                                  |
+        |--------------|-------------------------|-------------------------------------------------------|
+        | `account`    | `accountId`             | `email` + `phone`, then `firstName + lastName + dob`  |
+        | `business`   | `account.accountId`     | `fein`, then `legalName + primaryAddress.postalCode`  |
+        | `contacts[]` | `contactId`             | `email`, then `firstName + lastName + dateOfBirth`    |
+        | `policies[]` | `policyId`              | `carrier.code` + `policyNumber` (when both present)   |
+        | `drivers[]`  | `driverId`              | `licenseNumber` + `licenseState`                      |
+        | `vehicles[]` | `vehicleId`             | `vin`                                                 |
+        | `coverages[]`| `coverageId`            | `type` + `coverageCode` (within the parent policy)    |
+        | `locations[]`| `locationId`            | `address.street + postalCode` (within the parent policy) |
+        | `mortgagee`  | n/a                     | `name` + `address.postalCode`                         |
+        | `beneficiaries[]` | n/a                | `firstName + lastName + relationship`                 |
+
+        Matched rows are **updated in place** with any non-null fields from
+        the request; supplied null values do not overwrite existing data.
+        New rows are created only when no match is found. The
+        `duplicates` summary in the response itemises which objects were
+        reused vs. created so callers can audit the merge.
+
+        Same-envelope deduplication: when the array contains two entries
+        with the same natural key (e.g. two `vehicles` with the same VIN),
+        the server returns **400** with a `DUPLICATE_IN_REQUEST` error code
+        identifying the conflicting field path.
       requestBody:
         required: true
         content:
@@ -146,14 +176,21 @@ paths:
 
   /api/v2/submissions/{submissionId}:
     get:
-      operationId: getSubmissionStatus
-      summary: Get ingest status + per-policy results for a submission
+      operationId: getSubmission
+      summary: Get the full submission with ingest status and per-policy outcomes
+      description: |
+        Returns the full submission envelope as it was ingested — `account`,
+        `business`, `contacts`, and `policies` in the same shape as the POST
+        request body — augmented with ingest metadata
+        (`submissionId`, `envelopeId`, `accountId`, `ingestStatus`,
+        `createdAt`, `updatedAt`) and per-policy outcomes
+        (`policyOutcomes[]`).
       tags: [Submissions]
       parameters:
         - $ref: '#/components/parameters/SubmissionIdPath'
       responses:
         '200':
-          description: Envelope record with status, policy outcomes, and webhook deliveries
+          description: Full submission envelope with ingest status and policy outcomes
           content:
             application/json:
               schema:
@@ -161,7 +198,7 @@ paths:
                   - $ref: '#/components/schemas/ApiResponse'
                   - properties:
                       data:
-                        $ref: '#/components/schemas/SubmissionStatusResult'
+                        $ref: '#/components/schemas/SubmissionDetail'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -191,7 +228,7 @@ paths:
                       data:
                         type: object
                         properties:
-                          legacyAccountId: { type: string }
+                          accountId: { type: string }
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -205,11 +242,13 @@ paths:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
         - in: query
-          name: status
+          name: accountType
           schema:
             type: string
-            enum: [Prospect, Active, Inactive]
-          description: Optional `Customer_Status__c` filter
+            enum: [individual, commercial]
+          description: |
+            Optional filter on the derived `type`. Only Individual and Business
+            record types are ever returned regardless of this filter.
       responses:
         '200':
           description: Paginated account list
@@ -228,12 +267,12 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/accounts/{legacyAccountId}:
+  /api/v2/accounts/{accountId}:
     parameters:
-      - $ref: '#/components/parameters/LegacyAccountIdPath'
+      - $ref: '#/components/parameters/AccountIdPath'
     get:
       operationId: getAccount
-      summary: Read an Account by legacyAccountId
+      summary: Read an Account by accountId
       tags: [Accounts]
       responses:
         '200':
@@ -290,8 +329,8 @@ paths:
                       data:
                         type: object
                         properties:
-                          legacyAccountId: { type: string }
-                          status:          { type: string, example: Inactive }
+                          accountId:   { type: string }
+                          softDeleted: { type: boolean, example: true }
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -321,8 +360,8 @@ paths:
                       data:
                         type: object
                         properties:
-                          legacyContactId: { type: string }
-                          accountLegacyId: { type: string }
+                          contactId: { type: string }
+                          accountId: { type: string }
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -336,7 +375,7 @@ paths:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
         - in: query
-          name: accountLegacyId
+          name: accountId
           schema: { type: string }
           description: Filter to contacts under a specific Account
         - in: query
@@ -360,12 +399,12 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/contacts/{legacyContactId}:
+  /api/v2/contacts/{contactId}:
     parameters:
-      - $ref: '#/components/parameters/LegacyContactIdPath'
+      - $ref: '#/components/parameters/ContactIdPath'
     get:
       operationId: getContact
-      summary: Read a Contact by legacyContactId
+      summary: Read a Contact by contactId
       tags: [Contacts]
       responses:
         '200':
@@ -421,7 +460,7 @@ paths:
                       data:
                         type: object
                         properties:
-                          legacyContactId: { type: string }
+                          contactId: { type: string }
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -454,8 +493,8 @@ paths:
                       data:
                         type: object
                         properties:
-                          legacyPolicyId:  { type: string }
-                          accountLegacyId: { type: string }
+                          policyId:  { type: string }
+                          accountId: { type: string }
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -469,7 +508,7 @@ paths:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
         - in: query
-          name: accountLegacyId
+          name: accountId
           schema: { type: string }
         - in: query
           name: status
@@ -512,12 +551,12 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/policies/{legacyPolicyId}:
+  /api/v2/policies/{policyId}:
     parameters:
-      - $ref: '#/components/parameters/LegacyPolicyIdPath'
+      - $ref: '#/components/parameters/PolicyIdPath'
     get:
       operationId: getPolicy
-      summary: Read a Policy by legacyPolicyId
+      summary: Read a Policy by policyId
       tags: [Policies]
       responses:
         '200':
@@ -573,18 +612,18 @@ paths:
                       data:
                         type: object
                         properties:
-                          legacyPolicyId: { type: string }
+                          policyId: { type: string }
                           status:         { type: string, example: Cancelled }
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{legacyPolicyId}/coverages:
+  /api/v2/policies/{policyId}/coverages:
     parameters:
-      - $ref: '#/components/parameters/LegacyPolicyIdPath'
+      - $ref: '#/components/parameters/PolicyIdPath'
     patch:
       operationId: upsertCoverages
       summary: Upsert coverages under a Policy
-      description: Idempotent upsert keyed by `legacyCoverageId`.
+      description: Idempotent upsert keyed by `coverageId`.
       tags: [Policies]
       requestBody:
         required: true
@@ -615,13 +654,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{legacyPolicyId}/drivers:
+  /api/v2/policies/{policyId}/drivers:
     parameters:
-      - $ref: '#/components/parameters/LegacyPolicyIdPath'
+      - $ref: '#/components/parameters/PolicyIdPath'
     patch:
       operationId: upsertDrivers
       summary: Upsert drivers under a Policy
-      description: Idempotent upsert keyed by `legacyDriverId`.
+      description: Idempotent upsert keyed by `driverId`.
       tags: [Policies]
       requestBody:
         required: true
@@ -652,13 +691,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{legacyPolicyId}/vehicles:
+  /api/v2/policies/{policyId}/vehicles:
     parameters:
-      - $ref: '#/components/parameters/LegacyPolicyIdPath'
+      - $ref: '#/components/parameters/PolicyIdPath'
     patch:
       operationId: upsertVehicles
       summary: Upsert vehicles under a Policy
-      description: Idempotent upsert keyed by `legacyVehicleId`.
+      description: Idempotent upsert keyed by `vehicleId`.
       tags: [Policies]
       requestBody:
         required: true
@@ -1050,19 +1089,19 @@ components:
       name: submissionId
       required: true
       schema: { type: string }
-    LegacyAccountIdPath:
+    AccountIdPath:
       in: path
-      name: legacyAccountId
+      name: accountId
       required: true
       schema: { type: string }
-    LegacyContactIdPath:
+    ContactIdPath:
       in: path
-      name: legacyContactId
+      name: contactId
       required: true
       schema: { type: string }
-    LegacyPolicyIdPath:
+    PolicyIdPath:
       in: path
-      name: legacyPolicyId
+      name: policyId
       required: true
       schema: { type: string }
     ExternalAgencyIdPath:
@@ -1120,12 +1159,8 @@ components:
           source: agency_height
           agentCode: AGT-001
           channel: web
-        callback:
-          url: https://webhook.site/your-unique-id
-          headers: { Authorization: 'Bearer caller-supplied-token' }
-          secret: change-me-for-hmac
         account:
-          legacyAccountId: acc-demo-001
+          accountId: acc-demo-001
           type: individual
           firstName: James
           lastName: Richardson
@@ -1138,7 +1173,7 @@ components:
             state: CO
             postalCode: '80202'
         contacts:
-          - legacyContactId: ctc-demo-001
+          - contactId: ctc-demo-001
             firstName: James
             lastName: Richardson
             email: james.richardson@example.com
@@ -1148,7 +1183,7 @@ components:
             dateOfBirth: '1985-06-15'
             consent: { allowTexting: true, allowEmail: true, allowVoice: false }
         policies:
-          - legacyPolicyId: pol-demo-001
+          - policyId: pol-demo-001
             lineOfBusiness: personal_auto
             department: personal
             effectiveDate: '2026-04-15'
@@ -1162,7 +1197,7 @@ components:
             premium: { annual: 2450.00, currency: USD }
             billing: { frequency: monthly, type: direct_bill }
             drivers:
-              - legacyDriverId: drv-demo-1
+              - driverId: drv-demo-1
                 firstName: James
                 lastName: Richardson
                 dateOfBirth: '1985-06-15'
@@ -1171,7 +1206,7 @@ components:
                 isPrimary: true
                 relationship: insured
             vehicles:
-              - legacyVehicleId: veh-demo-1
+              - vehicleId: veh-demo-1
                 vin: 1HGCV1F34LA000001
                 year: 2024
                 make: Honda
@@ -1180,7 +1215,7 @@ components:
                 ownershipType: owned
                 primaryDriverRef: CO-1234567890
             coverages:
-              - legacyCoverageId: cov-demo-1
+              - coverageId: cov-demo-1
                 type: bodily_injury_liability
                 perPersonLimit: 100000
                 perOccurrenceLimit: 300000
@@ -1219,9 +1254,9 @@ components:
       type: object
       description: Standard ack for PATCH responses
       properties:
-        legacyAccountId: { type: string }
-        legacyContactId: { type: string }
-        legacyPolicyId:  { type: string }
+        accountId: { type: string }
+        contactId: { type: string }
+        policyId:  { type: string }
         externalAgencyId: { type: string }
         updatedAt: { type: string, format: date-time }
 
@@ -1245,8 +1280,6 @@ components:
       properties:
         submission:
           $ref: '#/components/schemas/SubmissionMeta'
-        callback:
-          $ref: '#/components/schemas/SubmissionCallback'
         account:
           $ref: '#/components/schemas/SubmissionAccountDTO'
         business:
@@ -1273,26 +1306,16 @@ components:
         submittedAt: { type: string, format: date-time }
         remarks: { type: string }
 
-    SubmissionCallback:
-      type: object
-      required: [url]
-      properties:
-        url:
-          type: string
-          format: uri
-          description: HTTPS endpoint for `policy.completed` / `policy.failed` / `submission.completed` events
-        headers:
-          type: object
-          additionalProperties: { type: string }
-        secret:
-          type: string
-          description: Symmetric secret used to sign each delivery (HMAC-SHA256, base64-encoded in `X-Renegade-Signature`)
-
     SubmissionAccountDTO:
       type: object
-      required: [legacyAccountId, type, firstName, lastName, email, phone, mailingAddress]
+      required: [type, firstName, lastName, email, phone, mailingAddress]
       properties:
-        legacyAccountId: { type: string }
+        accountId:
+          type: string
+          description: |
+            Optional client-supplied external id. Omit on first submission to
+            let the server generate one (returned in the response). Supplying
+            an existing `accountId` upserts the matching account.
         type:
           type: string
           enum: [individual, commercial]
@@ -1304,21 +1327,26 @@ components:
         dateOfBirth: { type: string, format: date }
         agency: { type: string }
         branch: { type: string }
-        status: { type: string }
         referralSource: { type: string }
-        paymentPreference: { type: string }
         mailingAddress: { $ref: '#/components/schemas/Address' }
         physicalAddress: { $ref: '#/components/schemas/Address' }
         billingAddress: { $ref: '#/components/schemas/Address' }
 
     SubmissionBusinessDTO:
       type: object
-      description: Required when `account.type = commercial`
+      description: |
+        Required when `account.type = commercial`. The server validates this
+        block conditionally — when `account.type = commercial` and `business`
+        is missing or any of (`legalName`, `entityType`, `primaryAddress`)
+        is missing, the response is **400** with a field-level validation
+        message identifying the missing field.
       required: [legalName, entityType, primaryAddress]
       properties:
         legalName: { type: string }
         dba: { type: string }
-        entityType: { type: string }
+        entityType:
+          type: string
+          enum: [llc, corporation, sole_proprietor, partnership, non_profit]
         fein: { type: string }
         yearsInBusiness: { type: integer }
         annualRevenue: { type: number }
@@ -1331,15 +1359,36 @@ components:
 
     SubmissionContactDTO:
       type: object
-      required: [firstName, lastName, isPrimary, role]
+      description: |
+        At least one contact must have `isPrimary: true`. The server returns
+        **400** when the array contains zero primary contacts or more than
+        one primary contact. `dateOfBirth` is conditionally required when the
+        contact appears as a driver or as a life insured on any policy in the
+        same envelope.
+      required: [firstName, lastName, email, isPrimary, role]
       properties:
-        legacyContactId: { type: string }
+        contactId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
-        email: { type: string }
+        email:
+          type: string
+          format: email
+          description: Required on every contact (primary and non-primary).
         isPrimary: { type: boolean }
-        role: { type: string, description: 'e.g. primary_insured, spouse, business_owner' }
+        role:
+          type: string
+          enum:
+            - primary_insured
+            - spouse
+            - dependent
+            - other
+            - business_owner
+            - officer
+            - employee
+            - authorized_representative
         phone: { type: string }
         mobilePhone: { type: string }
         dateOfBirth: { type: string, format: date }
@@ -1370,39 +1419,126 @@ components:
           type: array
           description: Per-policy results (cached replay only)
           items: { type: object }
+        duplicates:
+          $ref: '#/components/schemas/DuplicateSummary'
 
-    SubmissionStatusResult:
+    DuplicateSummary:
       type: object
+      description: |
+        Per-object summary of how each object in the envelope was resolved.
+        `created` lists objects newly inserted; `reused` lists objects matched
+        against an existing record (updated in place if any fields differed).
       properties:
-        submissionId:       { type: string }
-        envelopeId:         { type: string }
-        accountId:          { type: string }
-        ingestStatus:       { type: string, enum: [processing, partial, completed, failed] }
-        callbackStatus:     { type: string, nullable: true, enum: [pending, sent, failed, null] }
-        createdAt:          { type: string, format: date-time }
-        updatedAt:          { type: string, format: date-time }
+        account:
+          type: object
+          properties:
+            outcome: { type: string, enum: [created, reused] }
+            accountId: { type: string }
+            matchedBy: { type: string, description: 'e.g. accountId, email_phone, name_dob' }
+        business:
+          type: object
+          nullable: true
+          properties:
+            outcome: { type: string, enum: [created, reused] }
+            matchedBy: { type: string }
+        contacts:
+          type: array
+          items:
+            type: object
+            properties:
+              contactId: { type: string }
+              outcome:   { type: string, enum: [created, reused] }
+              matchedBy: { type: string }
         policies:
           type: array
           items:
             type: object
             properties:
-              policyIndex:    { type: integer }
-              legacyPolicyId: { type: string }
-              policyId:       { type: string }
-              lineOfBusiness: { type: string }
-              status:         { type: string, enum: [ok, failed] }
-              error:          { type: string }
-        callbackDeliveries:
+              policyIndex: { type: integer }
+              policyId:    { type: string }
+              outcome:     { type: string, enum: [created, reused] }
+              matchedBy:   { type: string }
+              drivers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    driverId:  { type: string }
+                    outcome:   { type: string, enum: [created, reused] }
+                    matchedBy: { type: string }
+              vehicles:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    vehicleId: { type: string }
+                    outcome:   { type: string, enum: [created, reused] }
+                    matchedBy: { type: string }
+              coverages:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    coverageId: { type: string }
+                    outcome:    { type: string, enum: [created, reused] }
+                    matchedBy:  { type: string }
+              locations:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    locationId: { type: string }
+                    outcome:    { type: string, enum: [created, reused] }
+                    matchedBy:  { type: string }
+
+    SubmissionDetail:
+      type: object
+      description: |
+        Full submission envelope as it was ingested, plus ingest metadata and
+        per-policy outcomes. The shape of `account`, `business`, `contacts`,
+        and `policies` mirrors the POST request body — every field that was
+        accepted on input is replayed back on the read, so a caller can
+        round-trip a submission for audit or diff purposes.
+      required: [submission, ingestStatus, account, contacts, policies]
+      properties:
+        submission:
+          $ref: '#/components/schemas/SubmissionMeta'
+        ingestStatus:
+          type: string
+          enum: [processing, partial, completed, failed]
+        envelopeId:
+          type: string
+          description: Salesforce Id of the underlying `Quote_Request__c` envelope row
+        accountId:
+          type: string
+          description: External account id (`accountId`) the envelope resolved to
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        account:
+          $ref: '#/components/schemas/SubmissionAccountDTO'
+        business:
+          $ref: '#/components/schemas/SubmissionBusinessDTO'
+        contacts:
           type: array
-          description: Present only when callback.url was supplied
+          items: { $ref: '#/components/schemas/SubmissionContactDTO' }
+        policies:
+          type: array
+          description: Each policy as ingested, with all LOB-specific blocks (drivers, vehicles, property, coverages, …) populated.
+          items: { $ref: '#/components/schemas/Policy' }
+        policyOutcomes:
+          type: array
+          description: Per-policy ingest results, parallel to `policies` by `policyIndex`.
           items:
             type: object
             properties:
-              event:        { type: string }
-              attempt:      { type: integer }
-              statusCode:   { type: integer }
-              deliveredAt:  { type: string, format: date-time }
-              lastError:    { type: string }
+              policyIndex:        { type: integer }
+              policyId:           { type: string }
+              salesforcePolicyId: { type: string, description: 'Internal Salesforce Id (envelope-internal use)' }
+              lineOfBusiness:     { type: string }
+              status:             { type: string, enum: [ok, failed] }
+              error:              { type: string, description: 'Present when status = failed' }
+        duplicates:
+          $ref: '#/components/schemas/DuplicateSummary'
 
     # ----- Account ----------------------------------------------------------
     AccountCreateRequest:
@@ -1422,28 +1558,59 @@ components:
         email: { type: string }
         phone: { type: string }
         dateOfBirth: { type: string, format: date }
-        status: { type: string }
         referralSource: { type: string }
-        paymentPreference: { type: string }
         mailingAddress: { $ref: '#/components/schemas/Address' }
         billingAddress: { $ref: '#/components/schemas/Address' }
 
     Account:
       type: object
+      description: |
+        Account read projection. **Scope: only Individual and Business Account
+        record types are exposed through the API.** Carrier, Employee, Vendor,
+        Partner, and Agent record types are filtered out at the selector layer
+        and will never appear in list or read responses.
       properties:
-        legacyAccountId: { type: string }
+        accountId: { type: string }
         name: { type: string }
+        type:
+          type: string
+          enum: [individual, commercial]
+          description: |
+            Derived from the Account's RecordType.DeveloperName.
+            `commercial` for VRNA__Business_Account_* record types;
+            `individual` for VRNA__Individual_Account_*.
         firstName: { type: string }
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
         dateOfBirth: { type: string, format: date, nullable: true }
-        status: { type: string, enum: [Prospect, Active, Inactive] }
+        customerTier: { type: string, nullable: true, description: 'Customer_Tier__c picklist value' }
+        automatedInsuredCommunication: { type: boolean, nullable: true }
+        vipAccount: { type: boolean, nullable: true }
+        dotNumber: { type: string, nullable: true, description: 'DOT_Number__c (trucking accounts)' }
+        mcNumber: { type: string, nullable: true, description: 'MC_Number__c (trucking accounts)' }
         referralSource: { type: string, nullable: true }
-        paymentPreference: { type: string, nullable: true }
         agency: { type: string, nullable: true }
         branch: { type: string, nullable: true }
         creationSource: { type: string, nullable: true }
+        recordType:
+          type: string
+          nullable: true
+          description: 'RecordType.DeveloperName (e.g. VRNA__Individual_Account_Customer)'
+        primaryProducer:
+          $ref: '#/components/schemas/UserRef'
+        accountManager:
+          $ref: '#/components/schemas/UserRef'
+        customerServiceRep:
+          $ref: '#/components/schemas/UserRef'
+        owner:
+          $ref: '#/components/schemas/UserRef'
+        createdBy:
+          $ref: '#/components/schemas/UserRef'
+        subProducer:
+          $ref: '#/components/schemas/AccountRef'
+        businessNaics:
+          $ref: '#/components/schemas/NaicsRef'
         business:
           type: object
           nullable: true
@@ -1456,6 +1623,36 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
+    UserRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of a Salesforce User reference. The Salesforce User
+        Id is never exposed; callers identify users by Username.
+      properties:
+        username: { type: string }
+        fullName: { type: string }
+        email:    { type: string }
+
+    AccountRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of an Account reference (used for VRNA__Sub_Producer__c,
+        which is an Account lookup, not a User lookup).
+      properties:
+        accountId: { type: string, description: 'Legacy_AccountId__c external id' }
+        name:      { type: string }
+
+    NaicsRef:
+      type: object
+      nullable: true
+      description: 'Projection of the Business_NAICS_Code__c lookup target.'
+      properties:
+        code:          { type: string }
+        description:   { type: string }
+        industryTitle: { type: string }
+
     AccountListResult:
       type: object
       properties:
@@ -1467,9 +1664,9 @@ components:
     # ----- Contact ----------------------------------------------------------
     ContactCreateRequest:
       type: object
-      required: [accountLegacyId, contact]
+      required: [accountId, contact]
       properties:
-        accountLegacyId: { type: string }
+        accountId: { type: string }
         contact: { $ref: '#/components/schemas/SubmissionContactDTO' }
 
     ContactPatchRequest:
@@ -1492,8 +1689,8 @@ components:
     Contact:
       type: object
       properties:
-        legacyContactId: { type: string }
-        legacyAccountId: { type: string }
+        contactId: { type: string }
+        accountId: { type: string }
         firstName: { type: string }
         lastName: { type: string }
         email: { type: string }
@@ -1520,9 +1717,9 @@ components:
     # ----- Policy + child collections ---------------------------------------
     PolicyCreateRequest:
       type: object
-      required: [accountLegacyId, policy]
+      required: [accountId, policy]
       properties:
-        accountLegacyId: { type: string }
+        accountId: { type: string }
         policy: { $ref: '#/components/schemas/Policy' }
 
     PolicyPatchRequest:
@@ -1542,10 +1739,24 @@ components:
 
     Policy:
       type: object
-      required: [legacyPolicyId, lineOfBusiness, department, effectiveDate, expirationDate, riskAddress, carrier, premium, billing, coverages]
+      description: |
+        LOB-specific blocks are conditionally required:
+        - `personal_auto` / `commercial_auto` / `trucking` → `drivers` (≥1) and `vehicles` (≥1)
+        - `homeowners` → `property`
+        - `life` → `lifeInsured` and `beneficiaries` (≥1, percentages must total 100)
+        - `bop` / `commercial_property` → `locations` (≥1, exactly one with `isPrimary: true`)
+        - `workers_compensation` → `workersComp`
+        - `umbrella` → `umbrella.underlyingPolicies` (≥1)
+        - `general_liability` → `generalLiability`
+        - `trucking` → `truckingOperations`
+        Missing or partial LOB blocks return **400** with a field-level
+        validation message identifying the LOB-required field.
+      required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress, carrier, premium, billing, coverages]
       properties:
-        legacyPolicyId: { type: string }
-        legacyAccountId: { type: string, description: 'Read-only on output; ignored in POST body' }
+        policyId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
+        accountId: { type: string, description: 'Read-only on output; ignored in POST body' }
         lineOfBusiness:
           type: string
           enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
@@ -1555,7 +1766,13 @@ components:
         effectiveDate:  { type: string, format: date }
         expirationDate: { type: string, format: date }
         boundDate:      { type: string, format: date }
-        term:           { type: string }
+        term:
+          type: string
+          enum: [12_months, 6_months, 10_years, 15_years, 20_years, 30_years, whole, universal, variable]
+          description: |
+            Defaults to `12_months` for property/casualty LOBs. Life uses term
+            length (`10_years`…`30_years`) or permanent variants (`whole`,
+            `universal`, `variable`).
         remarks:        { type: string }
         riskAddress:    { $ref: '#/components/schemas/Address' }
         carrier:        { $ref: '#/components/schemas/Carrier' }
@@ -1611,7 +1828,7 @@ components:
 
     Premium:
       type: object
-      required: [annual]
+      required: [annual, currency]
       properties:
         annual: { type: number }
         currency:
@@ -1628,7 +1845,13 @@ components:
         frequency: { type: string, enum: [monthly, quarterly, semi_annual, annual] }
         type:      { type: string, enum: [direct_bill, agency_bill] }
         payMode:   { type: string }
-        paymentMethod: { type: string, enum: [ach_eft, credit_card, check, cash] }
+        paymentMethod:
+          type: string
+          enum: [ach_eft, credit_card, check, mortgagee_pay]
+          description: |
+            `mortgagee_pay` is conditionally required when a `mortgagee` block
+            is present on a homeowners policy. Server returns **400** when the
+            two are inconsistent.
 
     PolicyFlags:
       type: object
@@ -1643,18 +1866,28 @@ components:
 
     Driver:
       type: object
-      required: [firstName, lastName, licenseNumber, licenseState]
+      description: |
+        Exactly one driver per policy must have `isPrimary: true`. For
+        `trucking`, `licenseClass` is additionally required (CDL).
+      required: [firstName, lastName, dateOfBirth, licenseNumber, licenseState, isPrimary, relationship]
       properties:
-        legacyDriverId: { type: string }
+        driverId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
         dateOfBirth: { type: string, format: date }
         licenseNumber: { type: string }
         licenseState: { type: string }
-        licenseClass: { type: string }
+        licenseClass:
+          type: string
+          enum: [A, B, C]
+          description: CDL class. Required for `trucking` LOB.
         isPrimary: { type: boolean }
-        relationship: { type: string }
+        relationship:
+          type: string
+          enum: [insured, spouse, dependent, other, owner, employee, subcontractor]
         gender: { type: string }
         maritalStatus: { type: string }
         licenseStatus: { type: string }
@@ -1662,23 +1895,45 @@ components:
         yearsExperience: { type: integer }
         occupation: { type: string }
         industry: { type: string }
-        mvrStatus: { type: string }
+        mvrStatus: { type: string, enum: [clean, minor_violations, major_violations] }
 
     Vehicle:
       type: object
-      required: [vin, year, make, model]
+      description: |
+        `insuredValue` is conditionally required when `ownershipType` is
+        `financed` or `leased`. For `trucking`, `gvwr` and `vehicleClass`
+        are additionally required. The server returns **400** with a
+        field-level validation message when these conditions are violated.
+      required: [vin, year, make, model, usage, ownershipType, primaryDriverRef]
       properties:
-        legacyVehicleId: { type: string }
+        vehicleId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
         vin: { type: string, description: '17-char VIN excluding I, O, Q' }
         year: { type: integer }
         make: { type: string }
         model: { type: string }
-        usage: { type: string, enum: [pleasure, commute, business, farm] }
+        usage:
+          type: string
+          enum: [pleasure, commute, business, commercial, service, delivery]
         ownershipType: { type: string, enum: [owned, financed, leased] }
         primaryDriverRef: { type: string, description: 'Driver licenseNumber of the primary driver' }
         bodyType: { type: string }
         color: { type: string }
-        vehicleType: { type: string }
+        vehicleType:
+          type: string
+          enum:
+            - private_passenger
+            - semi_truck
+            - box_truck
+            - van
+            - pickup
+            - trailer
+            - flatbed
+            - tanker
+            - refrigerated
+            - dump
+            - tow
         fuelType: { type: string }
         driveSystem: { type: string }
         annualMileage: { type: integer }
@@ -1687,9 +1942,12 @@ components:
         purchaseDate: { type: string, format: date }
         costNew: { type: number }
         insuredValue: { type: number }
-        gvwr: { type: integer }
-        vehicleClass: { type: string }
-        radiusOfOperation: { type: string }
+        gvwr: { type: integer, description: 'Gross vehicle weight rating in lbs. Required for trucking.' }
+        vehicleClass:
+          type: string
+          enum: [class_1, class_2, class_3, class_4, class_5, class_6, class_7, class_8]
+          description: Required for trucking.
+        radiusOfOperation: { type: string, enum: [local, intermediate, long_haul] }
         features: { $ref: '#/components/schemas/VehicleFeatures' }
         garageAddress: { $ref: '#/components/schemas/Address' }
 
@@ -1702,18 +1960,25 @@ components:
 
     Property:
       type: object
+      description: Required for `homeowners` LOB.
+      required: [address, dwellingType, occupancy, use, yearBuilt, squareFeet, valuation]
       properties:
         address: { $ref: '#/components/schemas/Address' }
-        dwellingType: { type: string }
-        occupancy: { type: string }
+        dwellingType:
+          type: string
+          enum: [single_family, condo, townhouse, mobile_home]
+        occupancy:
+          type: string
+          enum: [owner_occupied, tenant, seasonal]
         use:
           type: string
+          enum: [primary, secondary, seasonal]
           x-apex-mapping: use_x
           description: 'JSON key is `use`; renamed in Apex DTO to `use_x` (reserved word).'
         yearBuilt: { type: integer }
         squareFeet: { type: integer }
         valuation: { $ref: '#/components/schemas/PropertyValuation' }
-        constructionType: { type: string }
+        constructionType: { type: string, enum: [frame, masonry, mixed] }
         constructionStyle: { type: string }
         buildingQuality: { type: string }
         condition: { type: string }
@@ -1722,6 +1987,47 @@ components:
         halfBaths: { type: integer }
         roofMaterial: { type: string }
         exteriorWall: { type: string }
+        basement: { $ref: '#/components/schemas/PropertyBasement' }
+        hvac: { $ref: '#/components/schemas/PropertyHvac' }
+        electrical: { $ref: '#/components/schemas/PropertyElectrical' }
+        security: { $ref: '#/components/schemas/PropertySecurity' }
+        fireProtection: { $ref: '#/components/schemas/PropertyFireProtection' }
+        exposures: { $ref: '#/components/schemas/PropertyExposures' }
+
+    PropertyBasement:
+      type: object
+      properties:
+        present: { type: boolean }
+        type: { type: string, enum: [finished, unfinished] }
+
+    PropertyHvac:
+      type: object
+      properties:
+        airConditioning: { type: string }
+
+    PropertyElectrical:
+      type: object
+      properties:
+        updated: { type: boolean }
+        updateYear: { type: integer }
+
+    PropertySecurity:
+      type: object
+      properties:
+        burglarAlarm: { type: boolean }
+        doorLocks: { type: string }
+
+    PropertyFireProtection:
+      type: object
+      properties:
+        distanceToHydrantFt: { type: integer }
+        distanceToStationMiles: { type: number }
+
+    PropertyExposures:
+      type: object
+      properties:
+        businessOnPremises: { type: boolean }
+        animals: { type: string }
 
     PropertyValuation:
       type: object
@@ -1733,6 +2039,10 @@ components:
 
     Mortgagee:
       type: object
+      description: |
+        Optional block on homeowners. When present, `name` and `address` are
+        required and `billing.paymentMethod` should be `mortgagee_pay`.
+      required: [name, address]
       properties:
         name: { type: string }
         loanNumber: { type: string }
@@ -1740,15 +2050,24 @@ components:
 
     Location:
       type: object
+      description: |
+        For `bop`, only `address` and `isPrimary` are required. For
+        `commercial_property`, `buildingOwnership`, `yearBuilt`, `squareFeet`,
+        `constructionType`, and `occupancyType` are additionally required;
+        `buildingLimit` is conditionally required when `buildingOwnership =
+        owned`. Exactly one location per policy must have `isPrimary: true`.
+      required: [address, isPrimary]
       properties:
-        legacyLocationId: { type: string }
+        locationId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
         address: { $ref: '#/components/schemas/Address' }
         isPrimary: { type: boolean }
-        buildingOwnership: { type: string }
+        buildingOwnership: { type: string, enum: [owned, leased] }
         yearBuilt: { type: integer }
         squareFeet: { type: integer }
-        constructionType: { type: string }
-        occupancyType: { type: string }
+        constructionType: { type: string, enum: [frame, masonry, mixed, fire_resistive] }
+        occupancyType: { type: string, enum: [office, retail, warehouse, manufacturing, restaurant] }
         buildingLimit: { type: number }
         businessPersonalPropertyLimit: { type: number }
         roofYear: { type: integer }
@@ -1757,6 +2076,8 @@ components:
 
     LifeInsured:
       type: object
+      description: Required for `life` LOB.
+      required: [firstName, lastName, dateOfBirth, gender, occupation, tobaccoUse]
       properties:
         firstName: { type: string }
         middleName: { type: string }
@@ -1766,7 +2087,9 @@ components:
         maritalStatus: { type: string }
         occupation: { type: string }
         tobaccoUse: { type: boolean }
-        healthClass: { type: string }
+        healthClass:
+          type: string
+          enum: [preferred_plus, preferred, standard_plus, standard, substandard]
         heightInches: { type: integer }
         weightLbs: { type: integer }
         annualIncome: { type: number }
@@ -1774,78 +2097,114 @@ components:
 
     Beneficiary:
       type: object
+      description: |
+        At least one beneficiary is required for `life` LOB. The sum of
+        `percentage` across all beneficiaries must equal 100; the server
+        returns **400** otherwise.
+      required: [firstName, lastName, relationship, percentage, type]
       properties:
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
-        relationship: { type: string }
+        relationship:
+          type: string
+          enum: [spouse, child, parent, sibling, trust, estate, other]
         percentage: { type: number }
         type: { type: string, enum: [primary, contingent] }
         dateOfBirth: { type: string, format: date }
+        ssn:
+          type: string
+          nullable: true
+          description: |
+            Optional. Sensitive — collect offline rather than over the API.
+            Server stores only when explicitly required by the carrier.
 
     WorkersComp:
       type: object
+      description: Required for `workers_compensation` LOB.
+      required: [totalAnnualPayroll, classificationCodes]
       properties:
         totalAnnualPayroll: { type: number }
         experienceModifier: { type: number }
         classificationCodes:
           type: array
+          minItems: 1
           items:
             type: object
+            required: [code, payroll]
             properties:
-              code: { type: string }
+              code: { type: string, description: 'NCCI class code' }
               description: { type: string }
               payroll: { type: number }
-              rate: { type: number }
+              rate: { type: number, description: 'Per $100 of payroll' }
 
     Umbrella:
       type: object
+      description: Required for `umbrella` LOB.
+      required: [underlyingPolicies]
       properties:
         underlyingPolicies:
           type: array
+          minItems: 1
           items:
             type: object
+            required: [policyNumber, lineOfBusiness]
             properties:
               policyNumber: { type: string }
               lineOfBusiness: { type: string }
 
     GeneralLiability:
       type: object
+      description: Required for `general_liability` LOB.
+      required: [annualRevenue, operationsDescription]
       properties:
         annualRevenue: { type: number }
         squareFootage: { type: integer }
         numEmployees: { type: integer }
         yearsInBusiness: { type: integer }
-        priorLosses: { type: integer }
+        priorLosses: { type: integer, description: 'Number of losses in past 3 years' }
         operationsDescription: { type: string }
         additionalInsureds:
           type: array
           items:
             type: object
+            required: [name]
             properties:
               name: { type: string }
               address: { $ref: '#/components/schemas/Address' }
 
     TruckingOperations:
       type: object
+      description: |
+        Required for `trucking` LOB. Server returns **400** with a
+        field-level validation message when the LOB is `trucking` and any
+        required field is missing.
+      required: [dotNumber, operationType, radiusOfOperation, commoditiesHauled, annualMileage, numPowerUnits]
       properties:
-        dotNumber: { type: string }
-        mcNumber: { type: string }
-        operationType: { type: string }
-        radiusOfOperation: { type: string }
+        dotNumber: { type: string, description: 'USDOT number' }
+        mcNumber: { type: string, description: 'Motor Carrier number (interstate)' }
+        operationType: { type: string, enum: [for_hire, private_carrier, both] }
+        radiusOfOperation: { type: string, enum: [local, intermediate, long_haul] }
         commoditiesHauled:
           type: array
+          minItems: 1
           items: { type: string }
-        annualMileage: { type: integer }
-        hazmatCertified: { type: boolean }
-        numPowerUnits: { type: integer }
+        annualMileage: { type: integer, description: 'Total fleet miles' }
+        hazmtCertified: { type: boolean, description: 'Hazardous materials certified' }
+        numPowerUnits: { type: integer, description: 'Number of trucks/tractors' }
         numTrailers: { type: integer }
 
     Coverage:
       type: object
+      description: |
+        Different `type` values use different limit fields. The server enforces
+        per-type required fields and returns **400** with a field-level
+        validation message when the wrong combination is supplied.
       required: [type]
       properties:
-        legacyCoverageId: { type: string }
+        coverageId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
         type: { type: string }
         coverageCode: { type: string }
         perPersonLimit: { type: number }
@@ -1859,6 +2218,9 @@ components:
         deductibleType: { type: string }
         faceAmount: { type: number }
         dailyLimit: { type: number }
+        perDisablementLimit:
+          type: number
+          description: 'Used by `roadside_assistance` coverage.'
         maxDays: { type: integer }
         appliesTo: { type: string }
         waitingPeriodDays: { type: integer }

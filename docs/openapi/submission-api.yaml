@@ -242,11 +242,13 @@ paths:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
         - in: query
-          name: status
+          name: accountType
           schema:
             type: string
-            enum: [Prospect, Active, Inactive]
-          description: Optional `Customer_Status__c` filter
+            enum: [individual, commercial]
+          description: |
+            Optional filter on the derived `type`. Only Individual and Business
+            record types are ever returned regardless of this filter.
       responses:
         '200':
           description: Paginated account list
@@ -327,8 +329,8 @@ paths:
                       data:
                         type: object
                         properties:
-                          accountId: { type: string }
-                          status:          { type: string, example: Inactive }
+                          accountId:   { type: string }
+                          softDeleted: { type: boolean, example: true }
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -1325,9 +1327,7 @@ components:
         dateOfBirth: { type: string, format: date }
         agency: { type: string }
         branch: { type: string }
-        status: { type: string }
         referralSource: { type: string }
-        paymentPreference: { type: string }
         mailingAddress: { $ref: '#/components/schemas/Address' }
         physicalAddress: { $ref: '#/components/schemas/Address' }
         billingAddress: { $ref: '#/components/schemas/Address' }
@@ -1558,28 +1558,59 @@ components:
         email: { type: string }
         phone: { type: string }
         dateOfBirth: { type: string, format: date }
-        status: { type: string }
         referralSource: { type: string }
-        paymentPreference: { type: string }
         mailingAddress: { $ref: '#/components/schemas/Address' }
         billingAddress: { $ref: '#/components/schemas/Address' }
 
     Account:
       type: object
+      description: |
+        Account read projection. **Scope: only Individual and Business Account
+        record types are exposed through the API.** Carrier, Employee, Vendor,
+        Partner, and Agent record types are filtered out at the selector layer
+        and will never appear in list or read responses.
       properties:
         accountId: { type: string }
         name: { type: string }
+        type:
+          type: string
+          enum: [individual, commercial]
+          description: |
+            Derived from the Account's RecordType.DeveloperName.
+            `commercial` for VRNA__Business_Account_* record types;
+            `individual` for VRNA__Individual_Account_*.
         firstName: { type: string }
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
         dateOfBirth: { type: string, format: date, nullable: true }
-        status: { type: string, enum: [Prospect, Active, Inactive] }
+        customerTier: { type: string, nullable: true, description: 'Customer_Tier__c picklist value' }
+        automatedInsuredCommunication: { type: boolean, nullable: true }
+        vipAccount: { type: boolean, nullable: true }
+        dotNumber: { type: string, nullable: true, description: 'DOT_Number__c (trucking accounts)' }
+        mcNumber: { type: string, nullable: true, description: 'MC_Number__c (trucking accounts)' }
         referralSource: { type: string, nullable: true }
-        paymentPreference: { type: string, nullable: true }
         agency: { type: string, nullable: true }
         branch: { type: string, nullable: true }
         creationSource: { type: string, nullable: true }
+        recordType:
+          type: string
+          nullable: true
+          description: 'RecordType.DeveloperName (e.g. VRNA__Individual_Account_Customer)'
+        primaryProducer:
+          $ref: '#/components/schemas/UserRef'
+        accountManager:
+          $ref: '#/components/schemas/UserRef'
+        customerServiceRep:
+          $ref: '#/components/schemas/UserRef'
+        owner:
+          $ref: '#/components/schemas/UserRef'
+        createdBy:
+          $ref: '#/components/schemas/UserRef'
+        subProducer:
+          $ref: '#/components/schemas/AccountRef'
+        businessNaics:
+          $ref: '#/components/schemas/NaicsRef'
         business:
           type: object
           nullable: true
@@ -1591,6 +1622,36 @@ components:
         billingAddress: { $ref: '#/components/schemas/Address' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+
+    UserRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of a Salesforce User reference. The Salesforce User
+        Id is never exposed; callers identify users by Username.
+      properties:
+        username: { type: string }
+        fullName: { type: string }
+        email:    { type: string }
+
+    AccountRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of an Account reference (used for VRNA__Sub_Producer__c,
+        which is an Account lookup, not a User lookup).
+      properties:
+        accountId: { type: string, description: 'Legacy_AccountId__c external id' }
+        name:      { type: string }
+
+    NaicsRef:
+      type: object
+      nullable: true
+      description: 'Projection of the Business_NAICS_Code__c lookup target.'
+      properties:
+        code:          { type: string }
+        description:   { type: string }
+        industryTitle: { type: string }
 
     AccountListResult:
       type: object

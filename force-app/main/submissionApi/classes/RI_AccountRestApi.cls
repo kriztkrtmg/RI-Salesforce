@@ -2,7 +2,7 @@
  * @description REST mirror for Account.
  *
  *              POST   /api/v2/accounts                       — create Account (+ optional business block)
- *              GET    /api/v2/accounts                       — list (?limit, ?offset, ?status)
+ *              GET    /api/v2/accounts                       — list (?limit, ?offset, ?accountType=individual|commercial)
  *              GET    /api/v2/accounts/{accountId}     — read single
  *              PATCH  /api/v2/accounts/{accountId}     — partial update (existing behavior)
  *              DELETE /api/v2/accounts/{accountId}     — soft delete (Customer_Status__c = Inactive)
@@ -97,7 +97,7 @@ global with sharing class RI_AccountRestApi {
             Account result = RI_AccountService.softDelete(accountId);
             Map<String, Object> data = new Map<String, Object>{
                 'accountId' => result.Legacy_AccountId__c,
-                'status' => result.Customer_Status__c
+                'softDeleted' => true
             };
             sendSuccess(RI_ResponseCode.OK, 'Account soft-deleted', data);
         } catch (RI_ConflictException e) {
@@ -114,9 +114,10 @@ global with sharing class RI_AccountRestApi {
         Map<String, String> params = req.params == null ? new Map<String, String>() : req.params;
         Integer queryLimit = parseInt(params.get('limit'));
         Integer queryOffset = parseInt(params.get('offset'));
-        String status = params.get('status');
+        // accountType filter — individual | commercial (matches the spec's enum)
+        String accountType = params.get('accountType');
 
-        Map<String, Object> result = RI_AccountService.findAll(queryLimit, queryOffset, status);
+        Map<String, Object> result = RI_AccountService.findAll(queryLimit, queryOffset, accountType);
         List<Account> items = (List<Account>) result.get('items');
         Map<String, Object> data = new Map<String, Object>();
         data.put('items', RI_AccountReadDTO.fromRecords(items));

@@ -300,9 +300,6 @@ public without sharing class RI_SubmissionIngestService {
         if (String.isNotBlank(a.referralSource)) {
             acct.VRNA__Referral_Source__c = a.referralSource;
         }
-        if (String.isNotBlank(a.status)) {
-            acct.Customer_Status__c = a.status;
-        }
         applyAccountAddresses(acct, a);
         if (isCommercial && biz != null) {
             applyBusinessFields(acct, biz);

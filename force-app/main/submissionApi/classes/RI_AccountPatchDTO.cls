@@ -10,9 +10,7 @@ public class RI_AccountPatchDTO {
     public String email;
     public String phone;
     public String dateOfBirth;
-    public String status;
     public String referralSource;
-    public String paymentPreference;
     public RI_SubmissionDTO.Address mailingAddress;
     public RI_SubmissionDTO.Address billingAddress;
 }

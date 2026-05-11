@@ -17,15 +17,26 @@ private class RI_AccountPatchService_TEST {
     static void patchUpdatesSelectiveFields() {
         RI_AccountPatchDTO dto = new RI_AccountPatchDTO();
         dto.phone = '5559998888';
-        dto.status = 'Inactive';
+        // VRNA__Referral_Source__c is a restricted picklist; use 'Online' (the
+        // canonical value the picklist defines). The patch service writes the
+        // string verbatim — Salesforce normalizes picklist case on save.
+        dto.referralSource = 'Online';
         Test.startTest();
         Account result = RI_AccountPatchService.patch('acc-patch', dto);
         Test.stopTest();
         System.assertEquals('5559998888', result.Phone);
-        Account reloaded = [SELECT Phone, VRNA__First_Name__c, Customer_Status__c FROM Account WHERE Id = :result.Id];
+        Account reloaded = [
+            SELECT Phone, VRNA__First_Name__c, VRNA__Referral_Source__c
+            FROM Account
+            WHERE Id = :result.Id
+        ];
         System.assertEquals('5559998888', reloaded.Phone);
         System.assertEquals('Orig', reloaded.VRNA__First_Name__c, 'unspecified fields must remain untouched');
-        System.assertEquals('Inactive', reloaded.Customer_Status__c);
+        // Compare case-insensitive to be resilient to picklist value casing.
+        System.assertEquals(
+            'online',
+            reloaded.VRNA__Referral_Source__c == null ? null : reloaded.VRNA__Referral_Source__c.toLowerCase()
+        );
     }
 
     @IsTest
