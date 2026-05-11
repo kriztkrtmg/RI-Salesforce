@@ -45,10 +45,11 @@ public without sharing class RI_AgencyService {
         if (String.isBlank(externalAgencyId)) {
             throw new RI_MissingParamException('externalAgencyId is required');
         }
-        List<Agency__c> found = querySelect(
-            'WHERE External_Agency_Id__c = :externalAgencyId LIMIT 1',
-            new Map<String, Object>{ 'externalAgencyId' => externalAgencyId }
-        );
+        String trimmed = externalAgencyId.trim();
+        String whereClause = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? 'WHERE (Id = :externalAgencyId OR External_Agency_Id__c = :externalAgencyId) LIMIT 1'
+            : 'WHERE External_Agency_Id__c = :externalAgencyId LIMIT 1';
+        List<Agency__c> found = querySelect(whereClause, new Map<String, Object>{ 'externalAgencyId' => trimmed });
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Agency matches externalAgencyId=' + externalAgencyId);
         }

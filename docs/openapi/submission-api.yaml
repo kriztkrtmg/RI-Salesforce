@@ -1572,11 +1572,19 @@ components:
     SubmissionDetail:
       type: object
       description: |
-        Full submission envelope as it was ingested, plus ingest metadata and
-        per-policy outcomes. The shape of `account`, `business`, `contacts`,
-        and `policies` mirrors the POST request body — every field that was
-        accepted on input is replayed back on the read, so a caller can
-        round-trip a submission for audit or diff purposes.
+        Full submission envelope as it was ingested, plus ingest metadata,
+        per-policy outcomes, and **live state snapshots**.
+
+        Two views in one response:
+
+        - `account` / `business` / `contacts` / `policies` — the **input
+          envelope replay** in the same shape as the POST request body. Use
+          this for audit or diff against the live state.
+        - `currentAccount` / `currentPolicies` — **live persisted state** after
+          ingest, projected with full rep info (UserRef objects with phone +
+          8x8 Agent ID), agency metadata, lookup objects, and status fields.
+          Use this to drive UI, call routing, or anything that needs the
+          current view rather than the input.
       required: [submission, ingestStatus, account, contacts, policies]
       properties:
         submission:
@@ -1602,6 +1610,15 @@ components:
         policies:
           type: array
           description: Each policy as ingested, with all LOB-specific blocks (drivers, vehicles, property, coverages, …) populated.
+          items: { $ref: '#/components/schemas/Policy' }
+        currentAccount:
+          $ref: '#/components/schemas/Account'
+        currentPolicies:
+          type: array
+          description: |
+            Live policy snapshots for every policy linked to this submission.
+            Same shape as GET /policies/{policyId} — rep info as UserRef
+            objects, lookup fields as Ref objects, agency metadata block, etc.
           items: { $ref: '#/components/schemas/Policy' }
         policyOutcomes:
           type: array
@@ -1665,6 +1682,7 @@ components:
         gender: { type: string, nullable: true }
         dateOfBirth: { type: string, format: date, nullable: true }
         customerTier: { type: string, nullable: true, description: 'Customer tier picklist value' }
+        customerStatus: { type: string, nullable: true, description: 'Customer lifecycle status (Active, Inactive, etc.)' }
         automatedInsuredCommunication: { type: boolean, nullable: true }
         vipAccount: { type: boolean, nullable: true }
         houseAccount: { type: boolean, nullable: true }
@@ -1676,6 +1694,13 @@ components:
         referralSource: { type: string, nullable: true }
         agency: { type: string, nullable: true }
         branch: { type: string, nullable: true }
+        branchPhone:
+          type: string
+          nullable: true
+          description: |
+            Phone number for the branch, resolved from agency metadata where
+            the metadata record's name matches `branch`. Useful for call-routing
+            displays without having to look up the agency separately.
         creationSource: { type: string, nullable: true }
         totalInForcePLPolicies:
           type: number
@@ -1725,6 +1750,28 @@ components:
             entityType: { type: string }
         mailingAddress: { $ref: '#/components/schemas/Address' }
         billingAddress: { $ref: '#/components/schemas/Address' }
+        contacts:
+          type: array
+          nullable: true
+          description: |
+            Contacts linked to this account. Only populated on single-record
+            reads (`GET /accounts/{id}`, `GET /submissions/{id}.currentAccount`).
+            List endpoints (`GET /accounts`) omit this block to avoid N+1
+            queries; fetch contacts via `GET /contacts?accountId={id}` instead.
+          items:
+            type: object
+            properties:
+              contactId:     { type: string }
+              firstName:     { type: string }
+              lastName:      { type: string }
+              name:          { type: string, description: 'Salutation + first + middle + last as stored.' }
+              email:         { type: string, nullable: true }
+              phone:         { type: string, nullable: true }
+              mobilePhone:   { type: string, nullable: true }
+              homePhone:     { type: string, nullable: true }
+              title:         { type: string, nullable: true }
+              dateOfBirth:   { type: string, format: date, nullable: true }
+              mailingAddress: { $ref: '#/components/schemas/Address' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -1733,11 +1780,16 @@ components:
       nullable: true
       description: |
         Compact projection of a user reference. The internal system id is never
-        exposed; callers identify users by username.
+        exposed; callers identify users by username. Rep-info fields (`phone`,
+        `eightByEightAgentId`, `isActive`) are surfaced so the same projection
+        can drive call-routing / contact-rep displays without a second request.
       properties:
-        username: { type: string }
-        fullName: { type: string }
-        email:    { type: string }
+        username:            { type: string }
+        fullName:            { type: string }
+        email:               { type: string }
+        phone:               { type: string, nullable: true, description: 'User direct phone.' }
+        eightByEightAgentId: { type: string, nullable: true, description: '8x8 phone-system agent id for call transfer.' }
+        isActive:            { type: boolean, nullable: true, description: 'Whether the user is active.' }
 
     AccountRef:
       type: object

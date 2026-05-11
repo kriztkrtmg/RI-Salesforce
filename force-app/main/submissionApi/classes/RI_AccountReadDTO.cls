@@ -23,6 +23,7 @@ public class RI_AccountReadDTO {
     public String gender;
     public String dateOfBirth;
     public String customerTier;
+    public String customerStatus;
     public Boolean automatedInsuredCommunication;
     public Boolean vipAccount;
     public Boolean houseAccount;
@@ -34,6 +35,7 @@ public class RI_AccountReadDTO {
     public String referralSource;
     public String agency;
     public String branch;
+    public String branchPhone;
     public String creationSource;
     public String recordType;
     // Aggregates surfaced via MCP — number of policies in various states.
@@ -52,6 +54,7 @@ public class RI_AccountReadDTO {
     public BusinessProjection business;
     public AddressProjection mailingAddress;
     public AddressProjection billingAddress;
+    public List<Object> contacts;
     public Datetime createdAt;
     public Datetime updatedAt;
 
@@ -73,6 +76,9 @@ public class RI_AccountReadDTO {
         public String username;
         public String fullName;
         public String email;
+        public String phone;
+        public String eightByEightAgentId;
+        public Boolean isActive;
     }
 
     public class AccountRef {
@@ -84,6 +90,18 @@ public class RI_AccountReadDTO {
         public String code;
         public String description;
         public String industryTitle;
+    }
+
+    /**
+     * @description Single-record projection that also embeds the contacts
+     *              linked to the account. Used by single-record reads
+     *              (GET /accounts/{id}, GET /submissions/{id}.currentAccount).
+     *              List endpoints use fromRecord/fromRecords to avoid N+1.
+     */
+    public static RI_AccountReadDTO fromRecordWithContacts(Account a) {
+        RI_AccountReadDTO dto = fromRecord(a);
+        dto.contacts = loadContacts(a.Id);
+        return dto;
     }
 
     public static RI_AccountReadDTO fromRecord(Account a) {
@@ -101,6 +119,7 @@ public class RI_AccountReadDTO {
         dto.gender = (String) safeGet(a, 'VRNA__Gender__c');
         dto.dateOfBirth = a.VRNA__Birthdate__c == null ? null : String.valueOf(a.VRNA__Birthdate__c);
         dto.customerTier = a.Customer_Tier__c;
+        dto.customerStatus = (String) safeGet(a, 'Customer_Status__c');
         dto.automatedInsuredCommunication = a.Automated_Insured_Communication__c;
         dto.vipAccount = a.VIP_Account__c;
         dto.houseAccount = (Boolean) safeGet(a, 'VRNA__House_Account__c');
@@ -113,6 +132,8 @@ public class RI_AccountReadDTO {
         dto.totalCancelledNonRenewedPolicies = (Decimal) safeGet(a, 'VRNA__Total_Cancelled_Non_Renewed_Policies__c');
         Object nrd = safeGet(a, 'VRNA__Next_Renewal_Date__c');
         dto.nextRenewalDate = nrd == null ? null : String.valueOf(nrd);
+        // Branch phone resolved from agency metadata when the branch name matches.
+        dto.branchPhone = lookupBranchPhone(a.Branch__c);
         dto.dotNumber = a.DOT_Number__c;
         dto.mcNumber = a.MC_Number__c;
         dto.referralSource = a.VRNA__Referral_Source__c;
@@ -201,6 +222,89 @@ public class RI_AccountReadDTO {
         }
     }
 
+    /**
+     * @description Resolves the branch phone by matching the account's branch
+     *              against agency metadata records (`Agency_Name__c`). Best-effort:
+     *              returns null when the metadata isn't readable.
+     */
+    private static String lookupBranchPhone(String branchName) {
+        if (String.isBlank(branchName)) {
+            return null;
+        }
+        try {
+            List<Agency_Meta__c> rows = [
+                SELECT Phone__c
+                FROM Agency_Meta__c
+                WHERE Agency_Name__c = :branchName
+                LIMIT 1
+            ];
+            return rows.isEmpty() ? null : rows[0].Phone__c;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * @description Loads contacts linked to an account and projects them
+     *              through `RI_ContactReadDTO`. Best-effort — returns an empty
+     *              list when the running profile can't read the related rows.
+     */
+    @TestVisible
+    private static List<Object> loadContacts(Id accountId) {
+        List<Object> out = new List<Object>();
+        if (accountId == null) {
+            return out;
+        }
+        try {
+            for (Contact c : [
+                SELECT
+                    Id,
+                    FirstName,
+                    LastName,
+                    Name,
+                    Email,
+                    Phone,
+                    MobilePhone,
+                    HomePhone,
+                    Title,
+                    Birthdate,
+                    Legacy_ContactId__c,
+                    AccountId,
+                    MailingStreet,
+                    MailingCity,
+                    MailingState,
+                    MailingPostalCode,
+                    MailingCountry
+                FROM Contact
+                WHERE AccountId = :accountId
+                LIMIT 50
+            ]) {
+                Map<String, Object> contactDto = new Map<String, Object>();
+                contactDto.put('contactId', c.Legacy_ContactId__c);
+                contactDto.put('firstName', c.FirstName);
+                contactDto.put('lastName', c.LastName);
+                contactDto.put('name', c.Name);
+                contactDto.put('email', c.Email);
+                contactDto.put('phone', c.Phone);
+                contactDto.put('mobilePhone', c.MobilePhone);
+                contactDto.put('homePhone', c.HomePhone);
+                contactDto.put('title', c.Title);
+                contactDto.put('dateOfBirth', c.Birthdate == null ? null : String.valueOf(c.Birthdate));
+                Map<String, Object> addr = new Map<String, Object>();
+                addr.put('street', c.MailingStreet);
+                addr.put('city', c.MailingCity);
+                addr.put('state', c.MailingState);
+                addr.put('postalCode', c.MailingPostalCode);
+                addr.put('country', c.MailingCountry);
+                contactDto.put('mailingAddress', addr);
+                out.add(contactDto);
+            }
+        } catch (Exception ignored) {
+            // Best-effort — return whatever we collected before failure.
+        }
+        return out;
+    }
+
     private static UserRef projectUser(User u) {
         if (u == null) {
             return null;
@@ -209,6 +313,9 @@ public class RI_AccountReadDTO {
         ref.username = u.Username;
         ref.fullName = u.Name;
         ref.email = u.Email;
+        ref.phone = (String) safeGet(u, 'Phone');
+        ref.eightByEightAgentId = (String) safeGet(u, 'Eightx8_Agent_ID__c');
+        ref.isActive = (Boolean) safeGet(u, 'IsActive');
         return ref;
     }
 

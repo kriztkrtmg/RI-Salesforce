@@ -86,14 +86,37 @@ public without sharing class RI_PolicyApiService {
         if (String.isBlank(policyId)) {
             throw new RI_MissingParamException('policyId is required');
         }
+        String trimmed = policyId.trim();
+        // Accept either the external policy id (preferred) or the platform
+        // internal id (15/18-char alphanumeric). The internal-id form is a
+        // pragmatic fallback for integrators who only have that handle from
+        // a related system.
+        String whereClause = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? 'WHERE (Id = :policyId OR Legacy_PolicyId__c = :policyId) AND ' + CCV_EXCLUDE_FILTER + ' LIMIT 1'
+            : 'WHERE Legacy_PolicyId__c = :policyId AND ' + CCV_EXCLUDE_FILTER + ' LIMIT 1';
         List<VRNA__Policy__c> found = querySelectPolicies(
-            'WHERE Legacy_PolicyId__c = :policyId AND ' + CCV_EXCLUDE_FILTER + ' LIMIT 1',
-            new Map<String, Object>{ 'policyId' => policyId }
+            whereClause,
+            new Map<String, Object>{ 'policyId' => trimmed }
         );
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Policy matches policyId=' + policyId);
         }
         return found[0];
+    }
+
+    /**
+     * @description Returns every policy linked to a submission envelope. Used
+     *              by GET /submissions/{id} to enrich the response with live
+     *              policy state. Excludes CCV policies, same as read().
+     */
+    public static List<VRNA__Policy__c> findBySubmissionId(Id submissionId) {
+        if (submissionId == null) {
+            return new List<VRNA__Policy__c>();
+        }
+        return querySelectPolicies(
+            'WHERE Submission__c = :submissionId AND ' + CCV_EXCLUDE_FILTER + ' ORDER BY CreatedDate ASC',
+            new Map<String, Object>{ 'submissionId' => submissionId }
+        );
     }
 
     public static Map<String, Object> findAll(
@@ -267,9 +290,9 @@ public without sharing class RI_PolicyApiService {
             'VRNA__Agency__c, VRNA__Branch__c, VRNA__Agency_Code__c, VRNA__House__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, ' +
             'Old_Producer__c, ' +
-            'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, ' +
-            'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Username, VRNA__Account_Manager__r.Name, VRNA__Account_Manager__r.Email, ' +
-            'Customer_Service_Representative__c, Customer_Service_Representative__r.Username, Customer_Service_Representative__r.Name, Customer_Service_Representative__r.Email, ' +
+            'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, VRNA__Primary_Producer__r.Phone, VRNA__Primary_Producer__r.Eightx8_Agent_ID__c, VRNA__Primary_Producer__r.IsActive, ' +
+            'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Username, VRNA__Account_Manager__r.Name, VRNA__Account_Manager__r.Email, VRNA__Account_Manager__r.Phone, VRNA__Account_Manager__r.Eightx8_Agent_ID__c, VRNA__Account_Manager__r.IsActive, ' +
+            'Customer_Service_Representative__c, Customer_Service_Representative__r.Username, Customer_Service_Representative__r.Name, Customer_Service_Representative__r.Email, Customer_Service_Representative__r.Phone, Customer_Service_Representative__r.Eightx8_Agent_ID__c, Customer_Service_Representative__r.IsActive, ' +
             'VRNA__Sub_Producer__c, VRNA__Sub_Producer__r.Legacy_AccountId__c, VRNA__Sub_Producer__r.Name, ' +
             'VRNA__Billing_Company__c, VRNA__Billing_Company__r.Legacy_AccountId__c, VRNA__Billing_Company__r.Name, ' +
             'VRNA__Issuing_Carrier__c, VRNA__Issuing_Carrier__r.Carrier_Short_Name__c, VRNA__Issuing_Carrier__r.Name, ' +

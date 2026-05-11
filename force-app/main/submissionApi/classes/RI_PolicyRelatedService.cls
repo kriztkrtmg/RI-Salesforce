@@ -164,20 +164,34 @@ public without sharing class RI_PolicyRelatedService {
     }
 
     /**
-     * @description Resolves a caller-supplied Legacy_PolicyId__c to a SF Id.
-     *              Throws RI_ConflictException (mapped to 404 by callers) when
-     *              the policy can't be found.
+     * @description Resolves a caller-supplied policy id to an internal id.
+     *              Accepts either the external id (preferred) or the platform
+     *              internal id (15/18-char alphanumeric). Throws
+     *              RI_ConflictException (mapped to 404 by callers) when the
+     *              policy can't be found.
      */
     private static Id resolvePolicyId(String policyId) {
         if (String.isBlank(policyId)) {
             throw new RI_MissingParamException('policyId is required');
         }
-        List<VRNA__Policy__c> found = [
-            SELECT Id
-            FROM VRNA__Policy__c
-            WHERE Legacy_PolicyId__c = :policyId
-            LIMIT 1
-        ];
+        String trimmed = policyId.trim();
+        Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
+        List<VRNA__Policy__c> found;
+        if (internalForm) {
+            found = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE Id = :trimmed OR Legacy_PolicyId__c = :trimmed
+                LIMIT 1
+            ];
+        } else {
+            found = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE Legacy_PolicyId__c = :trimmed
+                LIMIT 1
+            ];
+        }
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Policy matches policyId=' + policyId);
         }

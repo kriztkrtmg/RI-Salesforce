@@ -128,24 +128,25 @@ public without sharing class RI_PolicyPatchService {
         if (String.isBlank(policyId)) {
             throw new RI_MissingParamException('policyId path parameter is required');
         }
-        List<VRNA__Policy__c> found = [
-            SELECT
-                Id,
-                Legacy_PolicyId__c,
-                VRNA__Account__c,
-                VRNA__Policy_Number__c,
-                VRNA__Status__c,
-                VRNA__Effective_Date__c,
-                VRNA__Expiration_Date__c,
-                VRNA__Date_First_Written__c,
-                VRNA__Initial_Premium_Amount__c,
-                VRNA__Billing_Frequency__c,
-                VRNA__Billing_Type__c,
-                LastModifiedDate
-            FROM VRNA__Policy__c
-            WHERE Legacy_PolicyId__c = :policyId
-            LIMIT 1
-        ];
+        String trimmed = policyId.trim();
+        // Accept either the external policy id or the platform internal id —
+        // same fallback rule as RI_PolicyApiService.read().
+        Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
+        String soql =
+            'SELECT Id, Legacy_PolicyId__c, VRNA__Account__c, VRNA__Policy_Number__c, ' +
+            'VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, ' +
+            'VRNA__Date_First_Written__c, VRNA__Initial_Premium_Amount__c, ' +
+            'VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, LastModifiedDate ' +
+            'FROM VRNA__Policy__c ' +
+            (internalForm
+                ? 'WHERE (Id = :trimmed OR Legacy_PolicyId__c = :trimmed) '
+                : 'WHERE Legacy_PolicyId__c = :trimmed ') +
+            'LIMIT 1';
+        List<VRNA__Policy__c> found = Database.queryWithBinds(
+            soql,
+            new Map<String, Object>{ 'trimmed' => trimmed },
+            AccessLevel.SYSTEM_MODE
+        );
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Policy matches policyId=' + policyId);
         }

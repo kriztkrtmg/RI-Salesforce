@@ -40,4 +40,21 @@ public class RI_RestPathUtil {
         }
         return String.isBlank(tail) ? null : tail;
     }
+
+    /**
+     * @description Returns true when the value matches the platform internal
+     *              id format (15 or 18 alphanumeric characters). Used by
+     *              read paths so callers can pass either the external id or
+     *              the internal id and the API resolves either form.
+     */
+    public static Boolean looksLikeInternalId(String value) {
+        if (String.isBlank(value)) {
+            return false;
+        }
+        Integer len = value.length();
+        if (len != 15 && len != 18) {
+            return false;
+        }
+        return Pattern.matches('[A-Za-z0-9]+', value);
+    }
 }

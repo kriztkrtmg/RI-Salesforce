@@ -60,30 +60,25 @@ global with sharing class RI_SubmissionRestApi {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'submissionId path parameter is required');
                 return;
             }
-            List<Submission__c> found = [
-                SELECT
-                    Id,
-                    Submission_External_Id__c,
-                    Ingest_Status__c,
-                    Policy_Outcomes_JSON__c,
-                    Canonical_Envelope_JSON__c,
-                    Duplicate_Summary_JSON__c,
-                    Raw_Payload_JSON__c,
-                    Account__c,
-                    Primary_Contact__c,
-                    Source__c,
-                    Channel__c,
-                    Agent_Code__c,
-                    Submitted_At__c,
-                    Remarks__c,
-                    API_Version__c,
-                    Cached_Replay_At__c,
-                    CreatedDate,
-                    LastModifiedDate
-                FROM Submission__c
-                WHERE Submission_External_Id__c = :submissionId
-                LIMIT 1
-            ];
+            String trimmed = submissionId.trim();
+            Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
+            String soql =
+                'SELECT Id, Submission_External_Id__c, Ingest_Status__c, ' +
+                'Policy_Outcomes_JSON__c, Canonical_Envelope_JSON__c, ' +
+                'Duplicate_Summary_JSON__c, Raw_Payload_JSON__c, Account__c, ' +
+                'Primary_Contact__c, Source__c, Channel__c, Agent_Code__c, ' +
+                'Submitted_At__c, Remarks__c, API_Version__c, ' +
+                'Cached_Replay_At__c, CreatedDate, LastModifiedDate ' +
+                'FROM Submission__c ' +
+                (internalForm
+                    ? 'WHERE (Id = :trimmed OR Submission_External_Id__c = :trimmed) '
+                    : 'WHERE Submission_External_Id__c = :trimmed ') +
+                'LIMIT 1';
+            List<Submission__c> found = Database.queryWithBinds(
+                soql,
+                new Map<String, Object>{ 'trimmed' => trimmed },
+                AccessLevel.SYSTEM_MODE
+            );
             if (found.isEmpty()) {
                 sendError(RI_ResponseCode.NOT_FOUND, 'No submission with id ' + submissionId);
                 return;
@@ -213,7 +208,49 @@ global with sharing class RI_SubmissionRestApi {
         if (String.isNotBlank(env.Duplicate_Summary_JSON__c)) {
             result.put('duplicates', parseJsonSafe(env.Duplicate_Summary_JSON__c));
         }
+
+        // Enriched live-state blocks: the original envelope above replays what
+        // the caller sent at ingest time. These additional blocks surface the
+        // CURRENT persisted state (account + policies with rep-info objects,
+        // branch metadata, status, premium) so a single read returns both the
+        // audit trail and the live view.
+        attachCurrentSnapshots(result, env);
         return result;
+    }
+
+    private static void attachCurrentSnapshots(Map<String, Object> result, Submission__c env) {
+        if (env.Account__c == null) {
+            return;
+        }
+        try {
+            // Live account snapshot, projected through RI_AccountReadDTO so the
+            // shape matches GET /accounts/{accountId} exactly (UserRef rep info
+            // with phone + 8x8 agent id, recordType, business block, etc.).
+            List<Account> accts = [
+                SELECT Legacy_AccountId__c
+                FROM Account
+                WHERE Id = :env.Account__c
+                LIMIT 1
+            ];
+            if (!accts.isEmpty() && String.isNotBlank(accts[0].Legacy_AccountId__c)) {
+                Account live = RI_AccountService.read(accts[0].Legacy_AccountId__c);
+                result.put('currentAccount', RI_AccountReadDTO.fromRecordWithContacts(live));
+            }
+        } catch (Exception ignored) {
+            // Live-state enrichment is best-effort; the replayed envelope
+            // already provides the audit view if the live read fails.
+        }
+        try {
+            // Live policy snapshots for every policy linked back to this
+            // submission envelope. Each carries the full Phase-A projection
+            // (UserRef rep info, AgencyMetaRef branch metadata, lookup objects).
+            List<VRNA__Policy__c> linked = RI_PolicyApiService.findBySubmissionId(env.Id);
+            if (!linked.isEmpty()) {
+                result.put('currentPolicies', RI_PolicyReadDTO.fromRecords(linked));
+            }
+        } catch (Exception ignored) {
+            // Same best-effort policy as above.
+        }
     }
 
     private static void sendSuccess(RI_ResponseCode code, String message, Map<String, Object> data) {

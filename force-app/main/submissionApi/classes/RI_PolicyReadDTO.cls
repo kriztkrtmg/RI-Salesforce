@@ -70,6 +70,9 @@ public class RI_PolicyReadDTO {
         public String username;
         public String fullName;
         public String email;
+        public String phone;
+        public String eightByEightAgentId;
+        public Boolean isActive;
     }
 
     public class AccountRef {
@@ -235,6 +238,9 @@ public class RI_PolicyReadDTO {
             ref.username = u.Username;
             ref.fullName = u.Name;
             ref.email = u.Email;
+            ref.phone = (String) safeGet(u, 'Phone');
+            ref.eightByEightAgentId = (String) safeGet(u, 'Eightx8_Agent_ID__c');
+            ref.isActive = (Boolean) safeGet(u, 'IsActive');
             return ref;
         } catch (Exception ignored) {
             return null;

@@ -15,10 +15,13 @@ public without sharing class RI_SubProducerService {
         if (String.isBlank(username)) {
             throw new RI_MissingParamException('username is required');
         }
-        List<Agency_Member__c> found = querySelect(
-            'WHERE User__r.Username = :username',
-            new Map<String, Object>{ 'username' => username }
-        );
+        String trimmed = username.trim();
+        // Sub-producers are keyed on the linked User's Username. Also accept the
+        // platform internal id (User Id) as a fallback.
+        String whereClause = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? 'WHERE (User__c = :username OR User__r.Username = :username)'
+            : 'WHERE User__r.Username = :username';
+        List<Agency_Member__c> found = querySelect(whereClause, new Map<String, Object>{ 'username' => trimmed });
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Sub-Producer matches username=' + username);
         }

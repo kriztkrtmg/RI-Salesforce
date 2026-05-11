@@ -15,10 +15,13 @@ public without sharing class RI_ProducerService {
         if (String.isBlank(username)) {
             throw new RI_MissingParamException('username is required');
         }
-        List<User> found = querySelect(
-            'WHERE Username = :username AND VRNA__Producer__c = true LIMIT 1',
-            new Map<String, Object>{ 'username' => username }
-        );
+        String trimmed = username.trim();
+        // Producers are keyed on Username. Also accept the platform internal
+        // id as a fallback so integrators can resolve a User by either form.
+        String whereClause = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? 'WHERE (Id = :username OR Username = :username) AND VRNA__Producer__c = true LIMIT 1'
+            : 'WHERE Username = :username AND VRNA__Producer__c = true LIMIT 1';
+        List<User> found = querySelect(whereClause, new Map<String, Object>{ 'username' => trimmed });
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Producer matches username=' + username);
         }

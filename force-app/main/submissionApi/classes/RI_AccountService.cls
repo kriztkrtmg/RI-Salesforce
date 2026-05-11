@@ -54,10 +54,12 @@ public without sharing class RI_AccountService {
         if (String.isBlank(accountId)) {
             throw new RI_MissingParamException('accountId is required');
         }
-        List<Account> found = querySelectAccounts(
-            'WHERE Legacy_AccountId__c = :accountId AND ' + RECORD_TYPE_FILTER + ' LIMIT 1',
-            new Map<String, Object>{ 'accountId' => accountId }
-        );
+        String trimmed = accountId.trim();
+        // Accept either the external account id or the platform internal id.
+        String whereClause = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? 'WHERE (Id = :accountId OR Legacy_AccountId__c = :accountId) AND ' + RECORD_TYPE_FILTER + ' LIMIT 1'
+            : 'WHERE Legacy_AccountId__c = :accountId AND ' + RECORD_TYPE_FILTER + ' LIMIT 1';
+        List<Account> found = querySelectAccounts(whereClause, new Map<String, Object>{ 'accountId' => trimmed });
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }
@@ -143,15 +145,15 @@ public without sharing class RI_AccountService {
             'SELECT Id, Name, Legacy_AccountId__c, Phone, ' +
             'VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, VRNA__Birthdate__c, ' +
             'VRNA__Referral_Source__c, ' +
-            'Customer_Tier__c, Automated_Insured_Communication__c, VIP_Account__c, ' +
+            'Customer_Tier__c, Customer_Status__c, Automated_Insured_Communication__c, VIP_Account__c, ' +
             'DOT_Number__c, MC_Number__c, ' +
             'Agency__c, Branch__c, Creation_Source__c, ' +
             'RecordTypeId, RecordType.DeveloperName, ' +
-            'OwnerId, Owner.Username, Owner.Name, Owner.Email, ' +
-            'CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
-            'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, ' +
-            'CL_Account_Manager__c, CL_Account_Manager__r.Username, CL_Account_Manager__r.Name, CL_Account_Manager__r.Email, ' +
-            'Customer_Service_Rep__c, Customer_Service_Rep__r.Username, Customer_Service_Rep__r.Name, Customer_Service_Rep__r.Email, ' +
+            'OwnerId, Owner.Username, Owner.Name, Owner.Email, Owner.Phone, Owner.Eightx8_Agent_ID__c, Owner.IsActive, ' +
+            'CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, CreatedBy.Phone, CreatedBy.Eightx8_Agent_ID__c, CreatedBy.IsActive, ' +
+            'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, VRNA__Primary_Producer__r.Phone, VRNA__Primary_Producer__r.Eightx8_Agent_ID__c, VRNA__Primary_Producer__r.IsActive, ' +
+            'CL_Account_Manager__c, CL_Account_Manager__r.Username, CL_Account_Manager__r.Name, CL_Account_Manager__r.Email, CL_Account_Manager__r.Phone, CL_Account_Manager__r.Eightx8_Agent_ID__c, CL_Account_Manager__r.IsActive, ' +
+            'Customer_Service_Rep__c, Customer_Service_Rep__r.Username, Customer_Service_Rep__r.Name, Customer_Service_Rep__r.Email, Customer_Service_Rep__r.Phone, Customer_Service_Rep__r.Eightx8_Agent_ID__c, Customer_Service_Rep__r.IsActive, ' +
             'VRNA__Sub_Producer__c, VRNA__Sub_Producer__r.Legacy_AccountId__c, VRNA__Sub_Producer__r.Name, ' +
             'Business_NAICS_Code__c, Business_NAICS_Code__r.NAICS_Code__c, Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.Industry_Title__c, ' +
             'VRNA__D_B_A__c, VRNA__Federal_TaxID__c, VRNA__Organization_Type__c, ' +

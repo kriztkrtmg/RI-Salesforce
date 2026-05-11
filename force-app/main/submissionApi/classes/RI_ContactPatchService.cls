@@ -9,29 +9,23 @@ public without sharing class RI_ContactPatchService {
         if (dto == null) {
             throw new RI_MissingParamException('PATCH body is required');
         }
-        List<Contact> found = [
-            SELECT
-                Id,
-                AccountId,
-                FirstName,
-                LastName,
-                Email,
-                Phone,
-                MobilePhone,
-                Birthdate,
-                RI_Gender__c,
-                RI_Marital_Status__c,
-                Occupation__c,
-                Contact_Role__c,
-                Is_Primary__c,
-                AllowTexting__c,
-                Allow_Email__c,
-                Allow_Voice__c,
-                LastModifiedDate
-            FROM Contact
-            WHERE Legacy_ContactId__c = :contactId
-            LIMIT 1
-        ];
+        String trimmed = contactId.trim();
+        Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
+        String soql =
+            'SELECT Id, AccountId, FirstName, LastName, Email, Phone, MobilePhone, ' +
+            'Birthdate, RI_Gender__c, RI_Marital_Status__c, Occupation__c, ' +
+            'Contact_Role__c, Is_Primary__c, AllowTexting__c, Allow_Email__c, ' +
+            'Allow_Voice__c, LastModifiedDate ' +
+            'FROM Contact ' +
+            (internalForm
+                ? 'WHERE (Id = :trimmed OR Legacy_ContactId__c = :trimmed) '
+                : 'WHERE Legacy_ContactId__c = :trimmed ') +
+            'LIMIT 1';
+        List<Contact> found = Database.queryWithBinds(
+            soql,
+            new Map<String, Object>{ 'trimmed' => trimmed },
+            AccessLevel.SYSTEM_MODE
+        );
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Contact matches contactId=' + contactId);
         }

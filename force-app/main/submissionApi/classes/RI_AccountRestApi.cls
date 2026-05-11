@@ -52,7 +52,7 @@ global with sharing class RI_AccountRestApi {
                 return;
             }
             Account record = RI_AccountService.read(accountId);
-            sendSuccess(RI_ResponseCode.OK, 'ok', toMap(RI_AccountReadDTO.fromRecord(record)));
+            sendSuccess(RI_ResponseCode.OK, 'ok', toMap(RI_AccountReadDTO.fromRecordWithContacts(record)));
         } catch (RI_ConflictException e) {
             sendError(RI_ResponseCode.NOT_FOUND, e.getMessage());
         } catch (Exception e) {

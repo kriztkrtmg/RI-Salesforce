@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "77fd066c-a4de-456f-b289-c48760665c77",
-    "name": "Renegade Submission API v2 (Orion)",
-    "description": "Renegade Submission & External-Mirror REST API v2. Backed by Apex REST resources under `force-app/main/submissionApi/classes/`.\n\n## Authentication\n\nAll endpoints require a Salesforce OAuth bearer token in the `Authorization: Bearer` header. The collection sets this from the `{{accessToken}}` variable.\n\n**Quickest way to get a token:**\n```bash\nsf org display --target-org orion --json | jq -r '.result.accessToken'\n```\nPaste the result into the collection variable `accessToken`.\n\n## Endpoints\n\n- **Submissions**: POST/GET \u2014 full schema ingest, replay\n- **Accounts/Contacts/Policies**: full CRUD (POST/GET/PATCH/DELETE) keyed on external id\n- **Policy children**: PATCH coverages/drivers/vehicles upsert\n- **Agencies**: full CRUD\n- **Producers / Sub-Producers**: read-only\n- **User Permissions**: snapshot + boolean check\n\n## Variables\n\n- `baseUrl` \u2014 defaults to Orion `my domain`\n- `accessToken` \u2014 paste OAuth bearer here\n- `submissionId`, `accountId`, `contactId`, `policyId`, `externalAgencyId`, `username` \u2014 placeholders used across requests\n",
+    "name": "Renegade Submission API v2",
+    "description": "Renegade Submission & External-Mirror REST API v2.\n\n## Authentication\n\nAll endpoints require an OAuth bearer token in the `Authorization: Bearer` header. The collection sets this from the `{{accessToken}}` variable.\n\n## Endpoints\n\n- **Submissions**: POST/GET \u2014 full schema ingest, replay\n- **Accounts/Contacts/Policies**: full CRUD (POST/GET/PATCH/DELETE) keyed on external id\n- **Policy children**: PATCH coverages/drivers/vehicles upsert\n- **Policy related (read-only)**: GET quotes, documents, changes\n- **Agencies**: full CRUD\n- **Producers / Sub-Producers**: read-only\n- **User Permissions**: snapshot + boolean check\n\n## Lookup-backed fields (Policy)\n\nFields like `primaryProducer`, `accountManager`, `issuingCarrier`, `subProducer`, `billingCompany`, `priorExpiredPolicy`, `supersededBy` accept either form on POST/PATCH:\n\n- **Bare string** (back-compat) \u2014 the external key value\n- **Structured object** \u2014 same shape returned on GET (e.g. `{\"code\": \"PROG\"}` or `{\"username\": \"user@example.com\"}`)\n\nGET always returns the structured form.\n\n## Variables\n\n- `baseUrl` \u2014 sandbox base URL (override per environment)\n- `accessToken` \u2014 paste OAuth bearer here\n- `submissionId`, `accountId`, `contactId`, `policyId`, `externalAgencyId`, `username` \u2014 placeholders used across requests\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -387,7 +387,7 @@
                 "{{accountId}}"
               ]
             },
-            "description": "Soft-delete. Sets Customer_Status__c=Inactive."
+            "description": "Soft-delete. Sets status to Inactive."
           }
         }
       ]
@@ -590,10 +590,10 @@
                 "policies"
               ]
             },
-            "description": "Creates the VRNA__Policy__c shell only. Children via PATCH sub-resources.",
+            "description": "Creates the policy shell only. Coverages, drivers, and vehicles are added via PATCH sub-resources. Demonstrates both lookup forms: structured object (preferred) for `primaryProducer`, `accountManager`, `customerServiceRep`, `issuingCarrier`; and bare-string back-compat for `subProducer`, `billingCompany`, `priorExpiredPolicy`. Also shows the new column-backed fields `cancellationReason`, `agencyCode`, `house`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"policy\": {\n    \"policyId\": \"{{policyId}}\",\n    \"lineOfBusiness\": \"personal_auto\",\n    \"department\": \"personal\",\n    \"effectiveDate\": \"2026-04-15\",\n    \"expirationDate\": \"2027-04-15\",\n    \"riskAddress\": {\n      \"street\": \"742 Evergreen Terrace\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\"\n    },\n    \"carrier\": {\n      \"name\": \"Progressive Insurance\",\n      \"code\": \"PROG\",\n      \"quoteNumber\": \"Q-PROG-2026-98765\"\n    },\n    \"premium\": {\n      \"annual\": 2450.0,\n      \"currency\": \"USD\",\n      \"target\": 2400.0\n    },\n    \"billing\": {\n      \"frequency\": \"monthly\",\n      \"type\": \"direct_bill\",\n      \"paymentMethod\": \"ach_eft\"\n    },\n    \"drivers\": [\n      {\n        \"driverId\": \"drv-demo-1\",\n        \"firstName\": \"James\",\n        \"lastName\": \"Richardson\",\n        \"dateOfBirth\": \"1985-06-15\",\n        \"licenseNumber\": \"CO-1234567890\",\n        \"licenseState\": \"CO\",\n        \"isPrimary\": true,\n        \"relationship\": \"insured\"\n      }\n    ],\n    \"vehicles\": [\n      {\n        \"vehicleId\": \"veh-demo-1\",\n        \"vin\": \"1HGCV1F34LA000001\",\n        \"year\": 2024,\n        \"make\": \"Honda\",\n        \"model\": \"Accord\",\n        \"usage\": \"pleasure\",\n        \"ownershipType\": \"owned\",\n        \"primaryDriverRef\": \"CO-1234567890\"\n      }\n    ],\n    \"coverages\": [\n      {\n        \"coverageId\": \"cov-demo-1\",\n        \"type\": \"bodily_injury_liability\",\n        \"perPersonLimit\": 100000,\n        \"perOccurrenceLimit\": 300000\n      },\n      {\n        \"coverageId\": \"cov-demo-2\",\n        \"type\": \"property_damage_liability\",\n        \"perOccurrenceLimit\": 100000\n      }\n    ]\n  }\n}"
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"policy\": {\n    \"policyId\": \"{{policyId}}\",\n    \"lineOfBusiness\": \"personal_auto\",\n    \"department\": \"personal\",\n    \"effectiveDate\": \"2026-04-15\",\n    \"expirationDate\": \"2027-04-15\",\n    \"cancellationReason\": null,\n    \"agencyCode\": \"AC-001\",\n    \"house\": false,\n    \"riskAddress\": {\n      \"street\": \"742 Evergreen Terrace\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\"\n    },\n    \"carrier\": {\n      \"name\": \"Progressive Insurance\",\n      \"code\": \"PROG\",\n      \"quoteNumber\": \"Q-PROG-2026-98765\"\n    },\n    \"premium\": {\n      \"annual\": 2450.0,\n      \"currency\": \"USD\",\n      \"target\": 2400.0\n    },\n    \"billing\": {\n      \"frequency\": \"monthly\",\n      \"type\": \"direct_bill\",\n      \"paymentMethod\": \"ach_eft\"\n    },\n    \"primaryProducer\": {\n      \"username\": \"producer@example.com\"\n    },\n    \"accountManager\": {\n      \"username\": \"am@example.com\"\n    },\n    \"customerServiceRep\": {\n      \"username\": \"csr@example.com\"\n    },\n    \"issuingCarrier\": {\n      \"code\": \"PROG\"\n    },\n    \"subProducer\": \"acc-sub-001\",\n    \"billingCompany\": \"acc-billing-001\",\n    \"priorExpiredPolicy\": \"pol-prior-001\",\n    \"drivers\": [\n      {\n        \"driverId\": \"drv-demo-1\",\n        \"firstName\": \"James\",\n        \"lastName\": \"Richardson\",\n        \"dateOfBirth\": \"1985-06-15\",\n        \"licenseNumber\": \"CO-1234567890\",\n        \"licenseState\": \"CO\",\n        \"isPrimary\": true,\n        \"relationship\": \"insured\"\n      }\n    ],\n    \"vehicles\": [\n      {\n        \"vehicleId\": \"veh-demo-1\",\n        \"vin\": \"1HGCV1F34LA000001\",\n        \"year\": 2024,\n        \"make\": \"Honda\",\n        \"model\": \"Accord\",\n        \"usage\": \"pleasure\",\n        \"ownershipType\": \"owned\",\n        \"primaryDriverRef\": \"CO-1234567890\"\n      }\n    ],\n    \"coverages\": [\n      {\n        \"coverageId\": \"cov-demo-1\",\n        \"type\": \"bodily_injury_liability\",\n        \"perPersonLimit\": 100000,\n        \"perOccurrenceLimit\": 300000\n      },\n      {\n        \"coverageId\": \"cov-demo-2\",\n        \"type\": \"property_damage_liability\",\n        \"perOccurrenceLimit\": 100000\n      }\n    ]\n  }\n}"
             }
           }
         },
@@ -727,7 +727,7 @@
                 "{{policyId}}"
               ]
             },
-            "description": "Soft-delete. Sets VRNA__Status__c=Cancelled."
+            "description": "Soft-delete. Sets status to Cancelled."
           }
         },
         {
@@ -836,6 +836,90 @@
               "mode": "raw",
               "raw": "{\n  \"vehicles\": [\n    {\n      \"vehicleId\": \"veh-demo-2\",\n      \"vin\": \"5YJ3E1EA5LF000002\",\n      \"year\": 2023,\n      \"make\": \"Toyota\",\n      \"model\": \"RAV4\",\n      \"usage\": \"commute\",\n      \"ownershipType\": \"financed\",\n      \"primaryDriverRef\": \"CO-0987654321\",\n      \"insuredValue\": 38000.0\n    }\n  ]\n}"
             }
+          }
+        },
+        {
+          "name": "GET /policies/{policyId}/quotes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/quotes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "api",
+                "v2",
+                "policies",
+                "{{policyId}}",
+                "quotes"
+              ]
+            },
+            "description": "Read-only list of proposed-carrier quotes attached to the policy.\n\nSymmetric with the inbound `policy.quotedCarriers[]` write path. Quote creation/update is not part of the Submission API."
+          }
+        },
+        {
+          "name": "GET /policies/{policyId}/documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "api",
+                "v2",
+                "policies",
+                "{{policyId}}",
+                "documents"
+              ]
+            },
+            "description": "Read-only list of document items linked to the policy. Document request/upload/status updates are not part of the Submission API."
+          }
+        },
+        {
+          "name": "GET /policies/{policyId}/changes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/changes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "api",
+                "v2",
+                "policies",
+                "{{policyId}}",
+                "changes"
+              ]
+            },
+            "description": "Read-only list of policy changes / endorsements linked to the policy. Change creation and state transitions are not part of the Submission API."
           }
         }
       ]
@@ -999,7 +1083,7 @@
                 "{{externalAgencyId}}"
               ]
             },
-            "description": "Soft-delete. Sets Agency_Status__c=Closed."
+            "description": "Soft-delete. Sets status to Closed."
           }
         }
       ]
@@ -1158,7 +1242,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/users/{{username}}/permissions?objects=Account,Contact,VRNA__Policy__c,Submission__c&includeFls=false",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/users/{{username}}/permissions?includeFls=false",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1172,10 +1256,6 @@
                 "permissions"
               ],
               "query": [
-                {
-                  "key": "objects",
-                  "value": "Account,Contact,VRNA__Policy__c,Submission__c"
-                },
                 {
                   "key": "includeFls",
                   "value": "false"

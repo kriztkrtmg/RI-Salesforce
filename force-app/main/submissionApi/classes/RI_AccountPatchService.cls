@@ -10,32 +10,24 @@ public without sharing class RI_AccountPatchService {
         if (dto == null) {
             throw new RI_MissingParamException('PATCH body is required');
         }
-        List<Account> found = [
-            SELECT
-                Id,
-                Name,
-                Phone,
-                VRNA__Email__c,
-                VRNA__First_Name__c,
-                VRNA__Last_Name__c,
-                VRNA__Birthdate__c,
-                Customer_Status__c,
-                VRNA__Referral_Source__c,
-                ShippingStreet,
-                ShippingCity,
-                ShippingState,
-                ShippingPostalCode,
-                ShippingCountry,
-                BillingStreet,
-                BillingCity,
-                BillingState,
-                BillingPostalCode,
-                BillingCountry,
-                LastModifiedDate
-            FROM Account
-            WHERE Legacy_AccountId__c = :accountId
-            LIMIT 1
-        ];
+        String trimmed = accountId.trim();
+        Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
+        String soql =
+            'SELECT Id, Name, Phone, VRNA__Email__c, VRNA__First_Name__c, ' +
+            'VRNA__Last_Name__c, VRNA__Birthdate__c, Customer_Status__c, ' +
+            'VRNA__Referral_Source__c, ShippingStreet, ShippingCity, ShippingState, ' +
+            'ShippingPostalCode, ShippingCountry, BillingStreet, BillingCity, ' +
+            'BillingState, BillingPostalCode, BillingCountry, LastModifiedDate ' +
+            'FROM Account ' +
+            (internalForm
+                ? 'WHERE (Id = :trimmed OR Legacy_AccountId__c = :trimmed) '
+                : 'WHERE Legacy_AccountId__c = :trimmed ') +
+            'LIMIT 1';
+        List<Account> found = Database.queryWithBinds(
+            soql,
+            new Map<String, Object>{ 'trimmed' => trimmed },
+            AccessLevel.SYSTEM_MODE
+        );
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }

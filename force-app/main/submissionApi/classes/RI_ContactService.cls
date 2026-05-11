@@ -48,10 +48,11 @@ public without sharing class RI_ContactService {
         if (String.isBlank(contactId)) {
             throw new RI_MissingParamException('contactId is required');
         }
-        List<Contact> found = querySelectContacts(
-            'WHERE Legacy_ContactId__c = :contactId LIMIT 1',
-            new Map<String, Object>{ 'contactId' => contactId }
-        );
+        String trimmed = contactId.trim();
+        String whereClause = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? 'WHERE (Id = :contactId OR Legacy_ContactId__c = :contactId) LIMIT 1'
+            : 'WHERE Legacy_ContactId__c = :contactId LIMIT 1';
+        List<Contact> found = querySelectContacts(whereClause, new Map<String, Object>{ 'contactId' => trimmed });
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Contact matches contactId=' + contactId);
         }

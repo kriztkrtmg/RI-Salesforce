@@ -151,28 +151,20 @@ public without sharing class RI_UserPermissionsService {
     }
 
     private static User loadUser(String username) {
-        List<User> found = [
-            SELECT
-                Id,
-                Username,
-                Name,
-                FirstName,
-                LastName,
-                Email,
-                IsActive,
-                ProfileId,
-                Profile.Name,
-                Profile.UserType,
-                UserRoleId,
-                UserRole.Name,
-                UserRole.DeveloperName,
-                VRNA__Producer__c,
-                CSR__c,
-                Is_Test_User__c
-            FROM User
-            WHERE Username = :username
-            LIMIT 1
-        ];
+        String trimmed = username == null ? null : username.trim();
+        Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
+        String soql =
+            'SELECT Id, Username, Name, FirstName, LastName, Email, IsActive, ' +
+            'ProfileId, Profile.Name, Profile.UserType, UserRoleId, UserRole.Name, ' +
+            'UserRole.DeveloperName, VRNA__Producer__c, CSR__c, Is_Test_User__c ' +
+            'FROM User ' +
+            (internalForm ? 'WHERE (Id = :trimmed OR Username = :trimmed) ' : 'WHERE Username = :trimmed ') +
+            'LIMIT 1';
+        List<User> found = Database.queryWithBinds(
+            soql,
+            new Map<String, Object>{ 'trimmed' => trimmed },
+            AccessLevel.SYSTEM_MODE
+        );
         if (found.isEmpty()) {
             throw new RI_ConflictException('No User matches username=' + username);
         }
