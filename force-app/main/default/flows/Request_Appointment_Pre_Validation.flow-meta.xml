@@ -117,7 +117,7 @@
         <locationX>380</locationX>
         <locationY>2879</locationY>
         <customErrorMessages>
-            <errorMessage>The selected agent is not licensed in all requested states ({!varLicensedMatchCount} of {!fxRequestedStatesCount} matched). Update licensing in Compliance before resubmitting.</errorMessage>
+            <errorMessage>Agent not licensed in all requested states ({!varLicensedMatchCount} of {!fxRequestedStatesCount} matched). Update licenses in Salesforce &amp; resubmit.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -132,7 +132,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>The selected carrier is not currently accepting in all requested state-LOB combinations ({!varAcceptingMatchCount} of {!fxRequiredMatchCount} accepting). Contact Carrier Operations.</errorMessage>
+            <errorMessage>Carrier not accepting appointments for requested STATES/LOBs ({!varAcceptingMatchCount} of {!fxRequiredMatchCount} accepting). Refer to the Carrier Library &amp; resubmit.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -147,7 +147,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>Renegade is not active with this carrier in all requested state-LOB combinations ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
+            <errorMessage>Renegade not appointed with this carrier or requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -158,7 +158,7 @@
         <locationX>644</locationX>
         <locationY>2279</locationY>
         <customErrorMessages>
-            <errorMessage>The selected agent has no active, non-expired licenses on file. Update licensing in Compliance before submitting this request.</errorMessage>
+            <errorMessage>Agent has no active, non-expired licenses. Update licenses in Salesforce &amp; resubmit.</errorMessage>
             <fieldSelection>Agent__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -173,7 +173,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>No appetite configuration exists for the selected carrier. Contact Carrier Operations to add a Carrier Attribute record before submitting this request.</errorMessage>
+            <errorMessage>No appetite exists for the carrier. Contact Carrier Operations.</errorMessage>
             <fieldSelection>Carrier_Name__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
