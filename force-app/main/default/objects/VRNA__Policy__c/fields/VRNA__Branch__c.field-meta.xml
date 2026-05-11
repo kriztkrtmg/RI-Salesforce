@@ -578,6 +578,11 @@
                 <label>Watchtower Insurance LLC</label>
             </value>
             <value>
+                <fullName>Wellington Insurance Group</fullName>
+                <default>false</default>
+                <label>Wellington Insurance Group</label>
+            </value>
+            <value>
                 <fullName>Windi Attales</fullName>
                 <default>false</default>
                 <label>Windi Attales</label>
@@ -819,6 +824,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Watchtower Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Wellington Insurance Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
