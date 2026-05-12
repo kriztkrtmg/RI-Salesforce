@@ -333,6 +333,25 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         this._updateQuestionAnswer(uid, answer);
     }
 
+    /**
+     * Native <input type="date"> only opens the picker when the user clicks the
+     * trailing calendar icon. Anywhere-clickable behavior maps better to the
+     * questionnaire UX, so we trigger showPicker() on every input click.
+     * showPicker() requires a user gesture (a click qualifies) and is supported
+     * in Chrome/Edge 99+, Firefox 101+, Safari 16.4+ — covers all LEX-supported
+     * browsers. Guard against unsupported runtimes and disabled inputs.
+     */
+    handleDateInputClick(event) {
+        const input = event.currentTarget;
+        if (typeof input?.showPicker !== 'function') return;
+        try {
+            input.showPicker();
+        } catch (e) {
+            // showPicker can throw on disabled inputs or outside a user gesture;
+            // silent fallback to native icon-click behavior is fine.
+        }
+    }
+
     handleAnswerBlur(event) {
         const uid = event.currentTarget.dataset.id;
         const value = event.target.value;

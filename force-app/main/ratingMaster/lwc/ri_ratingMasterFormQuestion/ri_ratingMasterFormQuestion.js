@@ -801,6 +801,22 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     // ── Question Input Handlers (inside expanded entry) ──
 
+    /**
+     * Native <input type="date"> only opens the picker on the trailing icon.
+     * Triggering showPicker() on click makes the whole field clickable to open
+     * the calendar — matches the questionnaire UX. Guard for unsupported
+     * browsers and disabled inputs.
+     */
+    handleDateInputClick(event) {
+        const input = event.currentTarget;
+        if (typeof input?.showPicker !== 'function') return;
+        try {
+            input.showPicker();
+        } catch (e) {
+            // Silent — native icon-click still works as fallback.
+        }
+    }
+
     handleEntryAnswerChange(event) {
         const questionId = event.currentTarget.dataset.id;
         const value = event.detail?.value ?? event.target.value;

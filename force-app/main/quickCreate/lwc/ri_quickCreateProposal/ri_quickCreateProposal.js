@@ -21,6 +21,14 @@ const POLICY_TYPE_ICONS = {
     default: 'standard:policy',
 };
 
+// Branded SVG icon names from ri_iconLibrary. Unknown types fall back to
+// 'document' (matches the default branch of the old ri_quickCreatePolicyIcon).
+const POLICY_TYPE_TO_ICON_NAME = {
+    Homeowners: 'home',
+    'Personal Auto': 'auto',
+    Flood: 'flood',
+};
+
 /**
  * @description Quick Create Proposal component - displays policies with their related quotes
  */
@@ -361,6 +369,7 @@ export default class Ri_quickCreateProposal extends LightningElement {
             policyName: policyType || policy.Name || 'Unknown Policy',
             policyType,
             policyIcon: this.getPolicyIcon(policyType),
+            iconName: POLICY_TYPE_TO_ICON_NAME[policyType] || 'document',
             effectiveDateFormatted: this.formatDate(
                 policy.VRNA__Effective_Date__c || policy.effectiveDate
             ),

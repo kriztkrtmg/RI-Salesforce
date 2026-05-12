@@ -256,6 +256,7 @@
                                                     value={question.value}
                                                     data-id={question.questionId}
                                                     onchange={handleEntryAnswerChange}
+                                                    onclick={handleDateInputClick}
                                                 />
                                             </template>
 
@@ -399,6 +400,7 @@
                                                                     value={followUp.value}
                                                                     data-id={followUp.questionId}
                                                                     onchange={handleEntryAnswerChange}
+                                                                    onclick={handleDateInputClick}
                                                                 />
                                                             </template>
                                                             <template lwc:if={followUp.isPhone}>
@@ -576,6 +578,7 @@
                                                                                     value={followUp2.value}
                                                                                     data-id={followUp2.questionId}
                                                                                     onchange={handleEntryAnswerChange}
+                                                                                    onclick={handleDateInputClick}
                                                                                 />
                                                                             </template>
                                                                             <template

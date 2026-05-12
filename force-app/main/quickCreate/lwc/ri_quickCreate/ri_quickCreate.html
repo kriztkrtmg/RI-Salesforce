@@ -602,9 +602,10 @@
                                         <template for:each={accountPolicies} for:item="policy">
                                             <div key={policy.id} class="opp-policy-item">
                                                 <div class="opp-policy-icon-wrapper">
-                                                    <c-ri_quick-create-policy-icon
-                                                        policy-type={policy.policyType}
-                                                    ></c-ri_quick-create-policy-icon>
+                                                    <c-ri_icon-library
+                                                        name={policy.iconName}
+                                                        size="40"
+                                                    ></c-ri_icon-library>
                                                 </div>
                                                 <div class="opp-policy-details">
                                                     <div class="opp-policy-title-row">
