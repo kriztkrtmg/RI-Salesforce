@@ -49,7 +49,7 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
                     'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\'))';
             }
             when 'writtenLast30Pending' {
-                return '(VRNA__Status__c = \'Written (Sold)\' ' +
+                return '(VRNA__Status__c = \'New\' ' +
                     'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
                     'AND Documents_Related_Risk__c != null)';
             }

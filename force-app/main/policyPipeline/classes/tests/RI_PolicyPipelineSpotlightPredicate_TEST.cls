@@ -159,7 +159,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
 
         System.assertNotEquals(null, pred);
         System.assert(pred.contains('LAST_N_DAYS:30'), 'Fragment should reference 30-day window');
-        System.assert(pred.contains('Written (Sold)'), 'Fragment should reference Written (Sold) status');
+        System.assert(pred.contains('New'), 'Fragment should reference New status');
         System.assert(
             pred.contains('Submitted_Date__c'),
             'Fragment should use Submitted_Date__c not VRNA__Date_First_Written__c'
