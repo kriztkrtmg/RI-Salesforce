@@ -47,7 +47,7 @@ private class RI_PolicyReadDTO_TEST {
         // ClassCastException from getSObject when the relationship wasn't queried.
         String soql =
             'SELECT Id, Legacy_PolicyId__c, Legacy_AccountId__c, VRNA__Status__c, VRNA__Policy_Number__c, ' +
-            'VRNA__Branch__c, Old_Producer__c, Submission_Id__c, Submission__c, Policy_Details_JSON__c, ' +
+            'VRNA__Branch__c, Old_Producer__c, Submission_Id__c, Policy_Details_JSON__c, ' +
             'CreatedDate, LastModifiedDate, CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
             'OwnerId, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Sub_Producer__c, ' +
             'VRNA__Billing_Company__c, VRNA__Account__c, VRNA__Policy_Type__c, VRNA__Department__c, ' +

@@ -1,16 +1,24 @@
 /**
- * @description REST endpoint for the Renegade policy-submission API.
- *              POST /api/v2/submissions                — full schema ingest (202 + submissionId)
- *              GET  /api/v2/submissions/{submissionId} — returns ingest status + per-policy results
+ * @description REST endpoint for the CAP (Carrier Application Platform) API.
+ *              POST /api/v2/cap               — ingest the CAP envelope
+ *                  (account + business + contacts + policies + submission meta).
+ *                  Idempotency key is `account.accountId` — same id = update.
+ *              GET  /api/v2/cap/{accountId}   — returns the merged CAP envelope:
+ *                  account, business, contacts[], policies[] live state overlaid
+ *                  on the most recent ingest replay.
  *
- *              Account + Contacts are created synchronously; each policy is enqueued into
- *              RI_SubmissionPolicyQueueable. Reads/writes use the Submission__c SObject
- *              (see ADR-011).
+ *              Account + Contacts are created synchronously; each policy is enqueued
+ *              into RI_SubmissionPolicyQueueable. Internally, each POST creates a
+ *              Submission__c snapshot for audit/outcomes/replay caching — but that
+ *              record is no longer part of the API surface.
+ *
+ *              The class is named RI_SubmissionRestApi for historical reasons; a
+ *              destructive rename to RI_CapRestApi can land in a follow-up deploy.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier')
-@RestResource(urlMapping='/api/v2/submissions/*')
+@RestResource(urlMapping='/api/v2/cap/*')
 global with sharing class RI_SubmissionRestApi {
-    private static final String BASE_PATH = '/api/v2/submissions';
+    private static final String BASE_PATH = '/api/v2/cap';
 
     @HttpPost
     global static void handlePost() {
@@ -55,42 +63,78 @@ global with sharing class RI_SubmissionRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
-            String submissionId = extractSubmissionId(req.requestURI);
-            if (String.isBlank(submissionId)) {
-                sendError(RI_ResponseCode.BAD_REQUEST, 'submissionId path parameter is required');
+            String accountId = extractAccountId(req.requestURI);
+            if (String.isBlank(accountId)) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'accountId path parameter is required');
                 return;
             }
-            String trimmed = submissionId.trim();
+            String trimmed = accountId.trim();
             Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
-            String soql =
-                'SELECT Id, Submission_External_Id__c, Ingest_Status__c, ' +
-                'Policy_Outcomes_JSON__c, Canonical_Envelope_JSON__c, ' +
-                'Duplicate_Summary_JSON__c, Raw_Payload_JSON__c, Account__c, ' +
-                'Primary_Contact__c, Source__c, Channel__c, Agent_Code__c, ' +
-                'Submitted_At__c, Remarks__c, API_Version__c, ' +
-                'Cached_Replay_At__c, CreatedDate, LastModifiedDate ' +
-                'FROM Submission__c ' +
-                (internalForm
-                    ? 'WHERE (Id = :trimmed OR Submission_External_Id__c = :trimmed) '
-                    : 'WHERE Submission_External_Id__c = :trimmed ') +
-                'LIMIT 1';
-            List<Submission__c> found = Database.queryWithBinds(
-                soql,
+            // Resolve to the SF Account Id either by external id or internal id.
+            List<Account> accts = Database.queryWithBinds(
+                'SELECT Id, Legacy_AccountId__c FROM Account ' +
+                    (internalForm
+                        ? 'WHERE (Id = :trimmed OR Legacy_AccountId__c = :trimmed) '
+                        : 'WHERE Legacy_AccountId__c = :trimmed ') +
+                    'LIMIT 1',
                 new Map<String, Object>{ 'trimmed' => trimmed },
                 AccessLevel.SYSTEM_MODE
             );
-            if (found.isEmpty()) {
-                sendError(RI_ResponseCode.NOT_FOUND, 'No submission with id ' + submissionId);
+            if (accts.isEmpty()) {
+                sendError(RI_ResponseCode.NOT_FOUND, 'No account with id ' + accountId);
                 return;
             }
-            Submission__c env = found[0];
-            sendSuccess(RI_ResponseCode.OK, 'ok', buildSubmissionDetail(env));
+            Id accountSfId = accts[0].Id;
+
+            // Latest Submission__c snapshot for this account (the ingest audit
+            // record). If none, the envelope is built from live state only.
+            List<Submission__c> snapshots = [
+                SELECT
+                    Id,
+                    Submission_External_Id__c,
+                    Ingest_Status__c,
+                    Policy_Outcomes_JSON__c,
+                    Canonical_Envelope_JSON__c,
+                    Duplicate_Summary_JSON__c,
+                    Raw_Payload_JSON__c,
+                    Account__c,
+                    Primary_Contact__c,
+                    Source__c,
+                    Channel__c,
+                    Agent_Code__c,
+                    Submitted_At__c,
+                    Remarks__c,
+                    API_Version__c,
+                    Cached_Replay_At__c,
+                    CreatedDate,
+                    LastModifiedDate
+                FROM Submission__c
+                WHERE Account__c = :accountSfId
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+            Map<String, Object> body = snapshots.isEmpty()
+                ? buildLiveOnlyDetail(accountSfId)
+                : buildSubmissionDetail(snapshots[0]);
+            sendSuccess(RI_ResponseCode.OK, 'ok', body);
         } catch (Exception e) {
-            Logger.error('Submission GET failure: ' + e.getMessage());
+            Logger.error('CAP GET failure: ' + e.getMessage());
             sendError(e);
         } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Builds a CAP envelope when no Submission__c snapshot exists
+     *              yet (account-only or live policies/contacts attached
+     *              outside the CAP ingest path). Goes through the same merge
+     *              code as a normal GET so the shape is identical, just with
+     *              empty ingest metadata.
+     */
+    private static Map<String, Object> buildLiveOnlyDetail(Id accountSfId) {
+        Submission__c stub = new Submission__c(Account__c = accountSfId);
+        return buildSubmissionDetail(stub);
     }
 
     @TestVisible
@@ -125,7 +169,7 @@ global with sharing class RI_SubmissionRestApi {
     }
 
     @TestVisible
-    private static String extractSubmissionId(String uri) {
+    private static String extractAccountId(String uri) {
         if (String.isBlank(uri)) {
             return null;
         }
@@ -308,7 +352,7 @@ global with sharing class RI_SubmissionRestApi {
         }
         // ---- Policies: match by policyId, merge live onto input ---------------
         try {
-            List<VRNA__Policy__c> linked = RI_PolicyApiService.findBySubmissionId(env.Id);
+            List<VRNA__Policy__c> linked = RI_PolicyApiService.findByAccountSfId(env.Account__c);
             if (linked.isEmpty()) {
                 return;
             }

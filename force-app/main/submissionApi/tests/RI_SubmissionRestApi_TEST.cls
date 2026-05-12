@@ -1,6 +1,6 @@
 @IsTest
 private class RI_SubmissionRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/submissions';
+    private static final String BASE_PATH = '/api/v2/cap';
 
     @TestSetup
     static void setup() {
@@ -83,19 +83,23 @@ private class RI_SubmissionRestApi_TEST {
     }
 
     @IsTest
-    static void getReturnsEnvelope() {
+    static void getReturnsEnvelopeKeyedByAccountId() {
+        // CAP GET is now keyed by accountId, not submissionId. Insert an
+        // account + its submission snapshot, then GET by Legacy_AccountId__c.
+        Account acct = new Account(Name = 'CAP GET Acct', Legacy_AccountId__c = 'acc-cap-get');
+        insert acct;
         Submission__c env = new Submission__c(
             Submission_External_Id__c = 'sub-x',
             Ingest_Status__c = 'completed',
+            Account__c = acct.Id,
             Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
         );
         insert env;
 
-        setRestContext('GET', BASE_PATH + '/sub-x', null);
+        setRestContext('GET', BASE_PATH + '/acc-cap-get', null);
         RI_SubmissionRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
-        System.assert(body.contains('"submissionId":"sub-x"'), body);
         System.assert(body.contains('"ingestStatus":"completed"'), body);
     }
 
@@ -107,8 +111,8 @@ private class RI_SubmissionRestApi_TEST {
     }
 
     @IsTest
-    static void getUnknownIdReturns404() {
-        setRestContext('GET', BASE_PATH + '/unknown', null);
+    static void getUnknownAccountReturns404() {
+        setRestContext('GET', BASE_PATH + '/no-such-account', null);
         RI_SubmissionRestApi.handleGet();
         System.assertEquals(404, RestContext.response.statusCode);
     }
@@ -182,9 +186,17 @@ private class RI_SubmissionRestApi_TEST {
             Test.stopTest();
 
             System.assertEquals(206, RestContext.response.statusCode);
-            // The new account record should have a server-generated acct- prefixed Legacy_AccountId__c
-            List<Account> accounts = [SELECT Legacy_AccountId__c FROM Account WHERE Legacy_AccountId__c LIKE 'acct-%'];
-            System.assert(!accounts.isEmpty(), 'expected at least one acct-prefixed external id');
+            // The new account record should exist; external id is server-generated.
+            List<Account> accounts = [
+                SELECT Legacy_AccountId__c
+                FROM Account
+                WHERE CreatedDate >= :System.now().addMinutes(-5)
+            ];
+            System.assert(!accounts.isEmpty(), 'expected a freshly-created account');
+            System.assert(
+                String.isNotBlank(accounts[0].Legacy_AccountId__c),
+                'server should have backfilled Legacy_AccountId__c'
+            );
         }
     }
 
@@ -192,6 +204,8 @@ private class RI_SubmissionRestApi_TEST {
 
     @IsTest
     static void getReplaysCanonicalEnvelopeAccount() {
+        Account acct = new Account(Name = 'Replay Acct', Legacy_AccountId__c = 'acc-replay');
+        insert acct;
         Submission__c env = new Submission__c(
             Submission_External_Id__c = 'sub-replay',
             Ingest_Status__c = 'completed',
@@ -199,13 +213,14 @@ private class RI_SubmissionRestApi_TEST {
             Channel__c = 'web',
             Agent_Code__c = 'AGT-Z',
             API_Version__c = 'v2.0.0',
+            Account__c = acct.Id,
             Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]',
-            Canonical_Envelope_JSON__c = '{"submission":{"submissionId":"sub-replay","source":"api","agentCode":"AGT-Z"},"account":{"accountId":"acct-r1","firstName":"James","lastName":"Richardson"},"contacts":[{"contactId":"ctc-1","firstName":"James","lastName":"Richardson","isPrimary":true}],"policies":[{"policyId":"pol-r1","lineOfBusiness":"personal_auto"}]}',
-            Duplicate_Summary_JSON__c = '{"account":{"externalId":"acct-r1","outcome":"created","matchedBy":"generated"},"contacts":[]}'
+            Canonical_Envelope_JSON__c = '{"submission":{"submissionId":"sub-replay","source":"api","agentCode":"AGT-Z"},"account":{"accountId":"acc-replay","firstName":"James","lastName":"Richardson"},"contacts":[{"contactId":"ctc-1","firstName":"James","lastName":"Richardson","isPrimary":true}],"policies":[{"policyId":"pol-r1","lineOfBusiness":"personal_auto"}]}',
+            Duplicate_Summary_JSON__c = '{"account":{"externalId":"acc-replay","outcome":"created","matchedBy":"generated"},"contacts":[]}'
         );
         insert env;
 
-        setRestContext('GET', BASE_PATH + '/sub-replay', null);
+        setRestContext('GET', BASE_PATH + '/acc-replay', null);
         RI_SubmissionRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
@@ -221,17 +236,20 @@ private class RI_SubmissionRestApi_TEST {
 
     @IsTest
     static void getReshapeUsesReconstructedDataSourceWhenNoCache() {
+        Account acct = new Account(Name = 'No Cache Acct', Legacy_AccountId__c = 'acc-noc');
+        insert acct;
         Submission__c env = new Submission__c(
             Submission_External_Id__c = 'sub-noc',
             Ingest_Status__c = 'processing',
             Source__c = 'api',
             Channel__c = 'web',
+            Account__c = acct.Id,
             Policy_Outcomes_JSON__c = '[]'
             // intentionally no Canonical_Envelope_JSON__c
         );
         insert env;
 
-        setRestContext('GET', BASE_PATH + '/sub-noc', null);
+        setRestContext('GET', BASE_PATH + '/acc-noc', null);
         RI_SubmissionRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
@@ -240,15 +258,18 @@ private class RI_SubmissionRestApi_TEST {
 
     @IsTest
     static void getReshapeFallsBackToRawPayloadWhenNoCanonicalCache() {
+        Account acct = new Account(Name = 'Raw Acct', Legacy_AccountId__c = 'acc-raw');
+        insert acct;
         Submission__c env = new Submission__c(
             Submission_External_Id__c = 'sub-raw',
             Ingest_Status__c = 'failed',
+            Account__c = acct.Id,
             Raw_Payload_JSON__c = '{"submission":{"submissionId":"sub-raw"},"account":{"firstName":"Rawly"}}',
             Policy_Outcomes_JSON__c = '[]'
         );
         insert env;
 
-        setRestContext('GET', BASE_PATH + '/sub-raw', null);
+        setRestContext('GET', BASE_PATH + '/acc-raw', null);
         RI_SubmissionRestApi.handleGet();
         String body = RestContext.response.responseBody.toString();
         System.assert(body.contains('"dataSource":"reconstructed"'), body);

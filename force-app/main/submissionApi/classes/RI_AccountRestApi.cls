@@ -11,9 +11,9 @@
  *              Salesforce Ids are never returned in response bodies.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.ExcessivePublicCount')
-@RestResource(urlMapping='/api/v2/accounts/*')
+@RestResource(urlMapping='/api/v2/cap/accounts/*')
 global with sharing class RI_AccountRestApi {
-    private static final String BASE_PATH = '/api/v2/accounts';
+    private static final String BASE_PATH = '/api/v2/cap/accounts';
 
     @HttpPost
     global static void handlePost() {

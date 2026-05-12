@@ -368,9 +368,9 @@ private class RI_SubmissionPolicyQueueable_TEST {
                     Relationship__c,
                     Percentage__c,
                     Type__c,
-                    Submission__c
+                    Policy__c
                 FROM RI_Beneficiary__c
-                WHERE Submission__c = :env.Id
+                WHERE Policy__r.Legacy_PolicyId__c = 'pol-lif'
             ];
             System.assertEquals(1, benefs.size(), 'expected one beneficiary record');
             System.assertEquals('ben-1', benefs[0].Legacy_BeneficiaryId__c);
@@ -427,10 +427,10 @@ private class RI_SubmissionPolicyQueueable_TEST {
         }
     }
 
-    // ==== Phase 1: every policy is linked to its parent Submission__c lookup ====
+    // ==== CAP: policies are reached via Account, not via a Policy.Submission__c lookup ====
 
     @IsTest
-    static void policyIsLinkedToParentSubmissionViaLookup() {
+    static void policyIsLinkedToParentAccountAndCarriesSubmissionIdGrouper() {
         System.runAs(RI_SubmissionApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'Lookup',
@@ -457,12 +457,12 @@ private class RI_SubmissionPolicyQueueable_TEST {
             Test.stopTest();
 
             List<VRNA__Policy__c> policies = [
-                SELECT Submission__c, Submission_Id__c
+                SELECT VRNA__Account__c, Submission_Id__c
                 FROM VRNA__Policy__c
                 WHERE Legacy_PolicyId__c = 'pol-lk'
             ];
             System.assertEquals(1, policies.size());
-            System.assertEquals(env.Id, policies[0].Submission__c, 'lookup should be set to the parent Submission__c');
+            System.assertEquals(a.Id, policies[0].VRNA__Account__c, 'policy should link to the account');
             System.assertEquals(
                 'sub-lk',
                 policies[0].Submission_Id__c,

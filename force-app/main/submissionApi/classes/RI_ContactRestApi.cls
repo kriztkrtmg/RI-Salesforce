@@ -10,9 +10,9 @@
  *              Externals key on Legacy_ContactId__c. Salesforce Ids are not returned.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.ExcessivePublicCount')
-@RestResource(urlMapping='/api/v2/contacts/*')
+@RestResource(urlMapping='/api/v2/cap/contacts/*')
 global with sharing class RI_ContactRestApi {
-    private static final String BASE_PATH = '/api/v2/contacts';
+    private static final String BASE_PATH = '/api/v2/cap/contacts';
 
     @HttpPost
     global static void handlePost() {

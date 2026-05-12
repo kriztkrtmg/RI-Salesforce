@@ -18,9 +18,9 @@
 @SuppressWarnings(
     'PMD.AvoidGlobalModifier, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.ExcessivePublicCount'
 )
-@RestResource(urlMapping='/api/v2/policies/*')
+@RestResource(urlMapping='/api/v2/cap/policies/*')
 global with sharing class RI_PolicyRestApi {
-    private static final String BASE_PATH = '/api/v2/policies';
+    private static final String BASE_PATH = '/api/v2/cap/policies';
 
     @HttpPost
     global static void handlePost() {

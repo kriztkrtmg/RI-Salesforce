@@ -112,17 +112,17 @@ public without sharing class RI_PolicyApiService {
     }
 
     /**
-     * @description Returns every policy linked to a submission envelope. Used
-     *              by GET /submissions/{id} to enrich the response with live
-     *              policy state. Excludes CCV policies, same as read().
+     * @description Returns every policy linked to an account. Used by the CAP
+     *              GET endpoint to enrich the response with live policy state.
+     *              Excludes CCV policies, same as read().
      */
-    public static List<VRNA__Policy__c> findBySubmissionId(Id submissionId) {
-        if (submissionId == null) {
+    public static List<VRNA__Policy__c> findByAccountSfId(Id accountSfId) {
+        if (accountSfId == null) {
             return new List<VRNA__Policy__c>();
         }
         return querySelectPolicies(
-            'WHERE Submission__c = :submissionId AND ' + CCV_EXCLUDE_FILTER + ' ORDER BY CreatedDate ASC',
-            new Map<String, Object>{ 'submissionId' => submissionId }
+            'WHERE VRNA__Account__c = :accountSfId AND ' + CCV_EXCLUDE_FILTER + ' ORDER BY CreatedDate ASC',
+            new Map<String, Object>{ 'accountSfId' => accountSfId }
         );
     }
 
@@ -312,7 +312,7 @@ public without sharing class RI_PolicyApiService {
             'Risk_Address__c, ' +
             'Renewal_Summary__c, Comparison_Summary__c, Policy_Summary__c, ' +
             'Policy_Details_JSON__c, ' +
-            'Submission_Id__c, Submission__c, Creation_Source__c, ' +
+            'Submission_Id__c, Creation_Source__c, ' +
             'CreatedDate, LastModifiedDate ' +
             'FROM VRNA__Policy__c ' +
             tail;

@@ -17,15 +17,17 @@ private class RI_SubmissionIngestService_TEST {
             Map<String, Object> result = RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
-            // Account record should exist with a server-generated id.
-            String generatedId = (String) result.get('accountId');
-            System.assertNotEquals(null, generatedId, 'server should backfill accountId');
-            System.assert(generatedId.length() >= 16, 'generated id should be a 32-hex token');
+            // Server should backfill dto.account.accountId with a 32-hex token.
+            String generatedExternalId = dto.account.accountId;
+            System.assertNotEquals(null, generatedExternalId, 'server should backfill external accountId');
+            System.assert(generatedExternalId.length() >= 16, 'generated id should be a 32-hex token');
             System.assertEquals(
                 1,
-                [SELECT COUNT() FROM Account WHERE Legacy_AccountId__c = :generatedId],
+                [SELECT COUNT() FROM Account WHERE Legacy_AccountId__c = :generatedExternalId],
                 'generated accountId should match exactly one account'
             );
+            // The result map exposes the SF Id under `accountId` (internal use).
+            System.assertNotEquals(null, result.get('accountId'));
             System.assertEquals('processing', result.get('ingestStatus'));
         }
     }

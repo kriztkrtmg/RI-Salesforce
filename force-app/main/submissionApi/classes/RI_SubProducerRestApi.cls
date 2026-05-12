@@ -11,9 +11,9 @@
  *              Externals key on Username; SF Ids never appear.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier')
-@RestResource(urlMapping='/api/v2/sub-producers/*')
+@RestResource(urlMapping='/api/v2/cap/sub-producers/*')
 global with sharing class RI_SubProducerRestApi {
-    private static final String BASE_PATH = '/api/v2/sub-producers';
+    private static final String BASE_PATH = '/api/v2/cap/sub-producers';
 
     @HttpGet
     global static void handleGet() {

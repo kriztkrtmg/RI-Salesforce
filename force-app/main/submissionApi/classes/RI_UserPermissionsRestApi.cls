@@ -18,9 +18,9 @@
  *              exposed in responses — only DeveloperNames/Names round-trip.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
-@RestResource(urlMapping='/api/v2/users/*')
+@RestResource(urlMapping='/api/v2/cap/users/*')
 global with sharing class RI_UserPermissionsRestApi {
-    private static final String BASE_PATH = '/api/v2/users';
+    private static final String BASE_PATH = '/api/v2/cap/users';
     private static final String SEGMENT_PERMISSIONS = 'permissions';
     private static final String SEGMENT_CHECK = 'check';
 

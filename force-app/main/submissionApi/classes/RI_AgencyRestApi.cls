@@ -11,9 +11,9 @@
  *              Compound Address fields are not exposed (out of scope for this mirror).
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.ExcessivePublicCount')
-@RestResource(urlMapping='/api/v2/agencies/*')
+@RestResource(urlMapping='/api/v2/cap/agencies/*')
 global with sharing class RI_AgencyRestApi {
-    private static final String BASE_PATH = '/api/v2/agencies';
+    private static final String BASE_PATH = '/api/v2/cap/agencies';
 
     @HttpPost
     global static void handlePost() {

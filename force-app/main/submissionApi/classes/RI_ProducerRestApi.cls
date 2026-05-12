@@ -10,9 +10,9 @@
  *              license, profile, and role assignment must happen out-of-band.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier')
-@RestResource(urlMapping='/api/v2/producers/*')
+@RestResource(urlMapping='/api/v2/cap/producers/*')
 global with sharing class RI_ProducerRestApi {
-    private static final String BASE_PATH = '/api/v2/producers';
+    private static final String BASE_PATH = '/api/v2/cap/producers';
 
     @HttpGet
     global static void handleGet() {

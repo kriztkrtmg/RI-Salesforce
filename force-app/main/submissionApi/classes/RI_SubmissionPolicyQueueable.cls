@@ -83,7 +83,6 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         }
         p.VRNA__Account__c = accountId;
         p.Submission_Id__c = submissionId;
-        p.Submission__c = envelopeId;
         p.Creation_Source__c = RI_SubmissionIngestService.POLICY_CREATION_SOURCE;
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
@@ -656,7 +655,6 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             }
             RI_Beneficiary__c sf = new RI_Beneficiary__c();
             sf.Policy__c = policyId;
-            sf.Submission__c = envelopeId;
             sf.Legacy_BeneficiaryId__c = String.isNotBlank(b.beneficiaryId)
                 ? b.beneficiaryId
                 : policy.policyId +
