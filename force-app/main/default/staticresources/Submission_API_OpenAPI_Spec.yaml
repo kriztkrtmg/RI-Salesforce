@@ -84,7 +84,7 @@ paths:
   # =========================================================================
   # Submissions
   # =========================================================================
-  /api/v2/submissions:
+  /api/v2/cap:
     post:
       operationId: ingestSubmission
       summary: Submit a full-schema submission envelope
@@ -162,23 +162,85 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /api/v2/submissions/{submissionId}:
+  /api/v2/cap/list:
     get:
-      operationId: getSubmission
-      summary: Get the full submission with ingest status and per-policy outcomes
+      operationId: listCap
+      summary: List CAP envelopes (paged)
       description: |
-        Returns the full submission envelope as it was ingested — `account`,
-        `business`, `contacts`, and `policies` in the same shape as the POST
-        request body — augmented with ingest metadata
-        (`submissionId`, `envelopeId`, `accountId`, `ingestStatus`,
-        `createdAt`, `updatedAt`) and per-policy outcomes
-        (`policyOutcomes[]`).
-      tags: [Submissions]
+        Returns paged CAP envelopes ordered by most recent activity. Each item
+        has the same shape as `GET /api/v2/cap/{accountId}`.
+      tags: [CAP]
       parameters:
-        - $ref: '#/components/parameters/SubmissionIdPath'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
       responses:
         '200':
-          description: Full submission envelope with ingest status and policy outcomes
+          description: Paged envelopes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/SubmissionDetail' }
+                          totalCount: { type: integer }
+                          limit:      { type: integer }
+                          offset:     { type: integer }
+
+  /api/v2/cap/search:
+    post:
+      operationId: searchCap
+      summary: Search CAP envelopes by phone / name / email / business / etc.
+      description: |
+        Multi-criteria search across accounts. Body accepts any subset of
+        the criteria below; all criteria are ANDed. Empty body returns the
+        first page (same as `/api/v2/cap/list`).
+      tags: [CAP]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CapSearchRequest' }
+      responses:
+        '200':
+          description: Search hits with full CAP envelopes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/SubmissionDetail' }
+                          totalCount: { type: integer }
+                          limit:      { type: integer }
+                          offset:     { type: integer }
+
+  /api/v2/cap/{accountId}:
+    get:
+      operationId: getCapEnvelope
+      summary: Get the CAP envelope for an account (account + business + contacts + policies)
+      description: |
+        Returns the merged CAP envelope keyed by the account external id.
+        Shape mirrors the POST request: `account`, `business`, `contacts`,
+        `policies`, `submission` (meta). Live state is overlaid on the most
+        recent input replay so callers get a single canonical view. When no
+        ingest snapshot exists yet, the envelope is built from live state alone.
+      tags: [CAP]
+      parameters:
+        - $ref: '#/components/parameters/AccountIdPath'
+      responses:
+        '200':
+          description: CAP envelope
           content:
             application/json:
               schema:
@@ -193,7 +255,7 @@ paths:
   # =========================================================================
   # Accounts
   # =========================================================================
-  /api/v2/accounts:
+  /api/v2/cap/accounts:
     post:
       operationId: createAccount
       summary: Create an Account
@@ -255,7 +317,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/accounts/{accountId}:
+  /api/v2/cap/accounts/{accountId}:
     parameters:
       - $ref: '#/components/parameters/AccountIdPath'
     get:
@@ -325,7 +387,7 @@ paths:
   # =========================================================================
   # Contacts
   # =========================================================================
-  /api/v2/contacts:
+  /api/v2/cap/contacts:
     post:
       operationId: createContact
       summary: Create a Contact under an Account
@@ -387,7 +449,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/contacts/{contactId}:
+  /api/v2/cap/contacts/{contactId}:
     parameters:
       - $ref: '#/components/parameters/ContactIdPath'
     get:
@@ -455,7 +517,7 @@ paths:
   # =========================================================================
   # Policies
   # =========================================================================
-  /api/v2/policies:
+  /api/v2/cap/policies:
     post:
       operationId: createPolicy
       summary: Create a Policy under an Account
@@ -545,7 +607,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/policies/{policyId}:
+  /api/v2/cap/policies/{policyId}:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     get:
@@ -611,7 +673,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{policyId}/coverages:
+  /api/v2/cap/policies/{policyId}/coverages:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     patch:
@@ -648,7 +710,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{policyId}/drivers:
+  /api/v2/cap/policies/{policyId}/drivers:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     patch:
@@ -685,7 +747,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{policyId}/vehicles:
+  /api/v2/cap/policies/{policyId}/vehicles:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     patch:
@@ -723,7 +785,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{policyId}/quotes:
+  /api/v2/cap/policies/{policyId}/quotes:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     get:
@@ -754,7 +816,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{policyId}/documents:
+  /api/v2/cap/policies/{policyId}/documents:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     get:
@@ -783,7 +845,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/policies/{policyId}/changes:
+  /api/v2/cap/policies/{policyId}/changes:
     parameters:
       - $ref: '#/components/parameters/PolicyIdPath'
     get:
@@ -817,7 +879,7 @@ paths:
   # Agencies
   # =========================================================================
 
-  /api/v2/agencies:
+  /api/v2/cap/agencies:
     post:
       operationId: createAgency
       summary: Create an Agency
@@ -879,7 +941,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/agencies/{externalAgencyId}:
+  /api/v2/cap/agencies/{externalAgencyId}:
     parameters:
       - $ref: '#/components/parameters/ExternalAgencyIdPath'
     get:
@@ -950,7 +1012,7 @@ paths:
   # =========================================================================
   # Producers (read-only)
   # =========================================================================
-  /api/v2/producers:
+  /api/v2/cap/producers:
     get:
       operationId: listProducers
       summary: List producer Users
@@ -983,7 +1045,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/producers/{username}:
+  /api/v2/cap/producers/{username}:
     parameters:
       - $ref: '#/components/parameters/UsernamePath'
     get:
@@ -1007,7 +1069,7 @@ paths:
   # =========================================================================
   # Sub-Producers (read-only)
   # =========================================================================
-  /api/v2/sub-producers:
+  /api/v2/cap/sub-producers:
     get:
       operationId: listSubProducers
       summary: List agency memberships
@@ -1040,7 +1102,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
-  /api/v2/sub-producers/{username}:
+  /api/v2/cap/sub-producers/{username}:
     parameters:
       - $ref: '#/components/parameters/UsernamePath'
     get:
@@ -1070,7 +1132,7 @@ paths:
   # =========================================================================
   # User Permissions
   # =========================================================================
-  /api/v2/users/{username}/permissions:
+  /api/v2/cap/users/{username}/permissions:
     parameters:
       - $ref: '#/components/parameters/UsernamePath'
     get:
@@ -1109,7 +1171,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/users/{username}/permissions/check:
+  /api/v2/cap/users/{username}/permissions/check:
     parameters:
       - $ref: '#/components/parameters/UsernamePath'
     get:
@@ -1576,6 +1638,29 @@ components:
                     locationId: { type: string }
                     outcome:    { type: string, enum: [created, reused] }
                     matchedBy:  { type: string }
+
+    CapSearchRequest:
+      type: object
+      description: |
+        Body for `POST /api/v2/cap/search`. All criteria are optional; provided
+        criteria are ANDed together. Designed for MCP-style multi-field caller
+        lookups (e.g., phone + last name + DOB).
+      properties:
+        accountId:    { type: string, description: 'Exact match on the account external id.' }
+        phone:        { type: string, description: 'Exact match on Account.Phone.' }
+        email:        { type: string, description: 'Exact match on the account email.' }
+        firstName:    { type: string, description: 'LIKE %firstName%.' }
+        lastName:     { type: string, description: 'LIKE %lastName%.' }
+        name:         { type: string, description: 'LIKE %name% against the full account name.' }
+        dateOfBirth:  { type: string, format: date, description: 'Exact DOB match.' }
+        businessName: { type: string, description: 'LIKE match against legal name or DBA.' }
+        fein:         { type: string, description: 'Exact FEIN match.' }
+        branch:       { type: string }
+        agency:       { type: string }
+        dotNumber:    { type: string, description: 'Exact DOT number match (trucking accounts).' }
+        mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
+        limit:        { type: integer, minimum: 1, maximum: 100 }
+        offset:       { type: integer, minimum: 0 }
 
     SubmissionDetail:
       type: object

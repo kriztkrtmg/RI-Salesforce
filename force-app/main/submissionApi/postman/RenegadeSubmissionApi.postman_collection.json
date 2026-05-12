@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "77fd066c-a4de-456f-b289-c48760665c77",
-    "name": "Renegade Submission API v2",
+    "name": "Renegade CAP API",
     "description": "Renegade Submission & External-Mirror REST API v2.\n\n## Authentication\n\nAll endpoints require an OAuth bearer token in the `Authorization: Bearer` header. The collection sets this from the `{{accessToken}}` variable.\n\n## Endpoints\n\n- **Submissions**: POST/GET \u2014 full schema ingest, replay\n- **Accounts/Contacts/Policies**: full CRUD (POST/GET/PATCH/DELETE) keyed on external id\n- **Policy children**: PATCH coverages/drivers/vehicles upsert\n- **Policy related (read-only)**: GET quotes, documents, changes\n- **Agencies**: full CRUD\n- **Producers / Sub-Producers**: read-only\n- **User Permissions**: snapshot + boolean check\n\n## Lookup-backed fields (Policy)\n\nFields like `primaryProducer`, `accountManager`, `issuingCarrier`, `subProducer`, `billingCompany`, `priorExpiredPolicy`, `supersededBy` accept either form on POST/PATCH:\n\n- **Bare string** (back-compat) \u2014 the external key value\n- **Structured object** \u2014 same shape returned on GET (e.g. `{\"code\": \"PROG\"}` or `{\"username\": \"user@example.com\"}`)\n\nGET always returns the structured form.\n\n## Variables\n\n- `baseUrl` \u2014 sandbox base URL (override per environment)\n- `accessToken` \u2014 paste OAuth bearer here\n- `submissionId`, `accountId`, `contactId`, `policyId`, `externalAgencyId`, `username` \u2014 placeholders used across requests\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -61,10 +61,10 @@
   },
   "item": [
     {
-      "name": "Submissions",
+      "name": "CAP",
       "item": [
         {
-          "name": "POST /submissions (personal auto)",
+          "name": "POST /cap \u2014 personal auto",
           "request": {
             "method": "POST",
             "header": [
@@ -78,7 +78,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -87,7 +87,7 @@
                 "apexrest",
                 "api",
                 "v2",
-                "submissions"
+                "cap"
               ]
             },
             "description": "Ingests a full personal-auto submission. Account + contacts upsert synchronously; the policy is enqueued. Returns 206 + accepted result on first call, 200 + cached:true on idempotent replay.",
@@ -98,7 +98,7 @@
           }
         },
         {
-          "name": "POST /submissions (homeowners)",
+          "name": "POST /cap \u2014 homeowners",
           "request": {
             "method": "POST",
             "header": [
@@ -112,7 +112,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -121,7 +121,7 @@
                 "apexrest",
                 "api",
                 "v2",
-                "submissions"
+                "cap"
               ]
             },
             "description": "Homeowners with property sub-objects (basement/hvac/security/fire/exposures) and mortgagee.",
@@ -132,7 +132,7 @@
           }
         },
         {
-          "name": "POST /submissions (life)",
+          "name": "POST /cap \u2014 life",
           "request": {
             "method": "POST",
             "header": [
@@ -146,7 +146,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -155,7 +155,7 @@
                 "apexrest",
                 "api",
                 "v2",
-                "submissions"
+                "cap"
               ]
             },
             "description": "Life insurance with lifeInsured + beneficiaries (sum percentage = 100).",
@@ -166,7 +166,7 @@
           }
         },
         {
-          "name": "POST /submissions (commercial BOP)",
+          "name": "POST /cap \u2014 commercial BOP",
           "request": {
             "method": "POST",
             "header": [
@@ -180,7 +180,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -189,7 +189,7 @@
                 "apexrest",
                 "api",
                 "v2",
-                "submissions"
+                "cap"
               ]
             },
             "description": "Commercial submission with business block, multi-location BOP policy.",
@@ -200,7 +200,7 @@
           }
         },
         {
-          "name": "GET /submissions/{submissionId}",
+          "name": "GET /cap/{accountId}",
           "request": {
             "method": "GET",
             "header": [
@@ -210,7 +210,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/submissions/{{submissionId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/{{accountId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -219,11 +219,83 @@
                 "apexrest",
                 "api",
                 "v2",
-                "submissions",
-                "{{submissionId}}"
+                "cap",
+                "{{accountId}}"
               ]
             },
             "description": "Returns the full canonical envelope as ingested (account/business/contacts/policies) plus ingest metadata (status, source, channel, agentCode), policyOutcomes[] (parallel by index) and duplicates summary. `dataSource: cached` means replayed from cache; `dataSource: reconstructed` means cache was empty."
+          }
+        },
+        {
+          "name": "GET /cap/list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/list?limit=25&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "api",
+                "v2",
+                "cap",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Paged list of CAP envelopes, most recently active first."
+          }
+        },
+        {
+          "name": "POST /cap/search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "api",
+                "v2",
+                "cap",
+                "search"
+              ]
+            },
+            "description": "Multi-criteria search across accounts. All fields optional and ANDed. Designed for MCP receptionist-style caller lookups.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"5551234567\",\n  \"lastName\": \"Richardson\",\n  \"limit\": 25\n}"
+            }
           }
         }
       ]
@@ -246,7 +318,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/accounts",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/accounts",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -255,6 +327,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "accounts"
               ]
             },
@@ -276,7 +349,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/accounts?limit=50&offset=0",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/accounts?limit=50&offset=0",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -285,6 +358,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "accounts"
               ],
               "query": [
@@ -312,7 +386,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/accounts/{{accountId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/accounts/{{accountId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -321,6 +395,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "accounts",
                 "{{accountId}}"
               ]
@@ -343,7 +418,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/accounts/{{accountId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/accounts/{{accountId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -352,6 +427,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "accounts",
                 "{{accountId}}"
               ]
@@ -374,7 +450,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/accounts/{{accountId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/accounts/{{accountId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -383,6 +459,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "accounts",
                 "{{accountId}}"
               ]
@@ -410,7 +487,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/contacts",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/contacts",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -419,6 +496,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "contacts"
               ]
             },
@@ -440,7 +518,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/contacts?limit=50&offset=0&accountId={{accountId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/contacts?limit=50&offset=0&accountId={{accountId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -449,6 +527,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "contacts"
               ],
               "query": [
@@ -480,7 +559,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/contacts/{{contactId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/contacts/{{contactId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -489,6 +568,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "contacts",
                 "{{contactId}}"
               ]
@@ -511,7 +591,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/contacts/{{contactId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/contacts/{{contactId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -520,6 +600,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "contacts",
                 "{{contactId}}"
               ]
@@ -542,7 +623,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/contacts/{{contactId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/contacts/{{contactId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -551,6 +632,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "contacts",
                 "{{contactId}}"
               ]
@@ -578,7 +660,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -587,6 +669,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies"
               ]
             },
@@ -608,7 +691,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies?limit=50&offset=0&accountId={{accountId}}&lineOfBusiness=personal_auto",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies?limit=50&offset=0&accountId={{accountId}}&lineOfBusiness=personal_auto",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -617,6 +700,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies"
               ],
               "query": [
@@ -652,7 +736,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -661,6 +745,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}"
               ]
@@ -683,7 +768,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -692,6 +777,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}"
               ]
@@ -714,7 +800,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -723,6 +809,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}"
               ]
@@ -745,7 +832,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/coverages",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}/coverages",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -754,6 +841,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}",
                 "coverages"
@@ -781,7 +869,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/drivers",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}/drivers",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -790,6 +878,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}",
                 "drivers"
@@ -817,7 +906,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/vehicles",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}/vehicles",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -826,6 +915,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}",
                 "vehicles"
@@ -849,7 +939,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/quotes",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}/quotes",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -858,6 +948,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}",
                 "quotes"
@@ -877,7 +968,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/documents",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}/documents",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -886,6 +977,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}",
                 "documents"
@@ -905,7 +997,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/policies/{{policyId}}/changes",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/policies/{{policyId}}/changes",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -914,6 +1006,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "policies",
                 "{{policyId}}",
                 "changes"
@@ -942,7 +1035,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/agencies",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/agencies",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -951,6 +1044,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "agencies"
               ]
             },
@@ -972,7 +1066,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/agencies?limit=50&agencyStatus=Active",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/agencies?limit=50&agencyStatus=Active",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -981,6 +1075,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "agencies"
               ],
               "query": [
@@ -1008,7 +1103,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/agencies/{{externalAgencyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/agencies/{{externalAgencyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1017,6 +1112,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "agencies",
                 "{{externalAgencyId}}"
               ]
@@ -1039,7 +1135,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/agencies/{{externalAgencyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/agencies/{{externalAgencyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1048,6 +1144,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "agencies",
                 "{{externalAgencyId}}"
               ]
@@ -1070,7 +1167,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/agencies/{{externalAgencyId}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/agencies/{{externalAgencyId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1079,6 +1176,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "agencies",
                 "{{externalAgencyId}}"
               ]
@@ -1102,7 +1200,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/producers?limit=50&activeOnly=true",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/producers?limit=50&activeOnly=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1111,6 +1209,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "producers"
               ],
               "query": [
@@ -1138,7 +1237,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/producers/{{username}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/producers/{{username}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1147,6 +1246,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "producers",
                 "{{username}}"
               ]
@@ -1170,7 +1270,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/sub-producers?limit=50&externalAgencyId={{externalAgencyId}}&activeOnly=true",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/sub-producers?limit=50&externalAgencyId={{externalAgencyId}}&activeOnly=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1179,6 +1279,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "sub-producers"
               ],
               "query": [
@@ -1210,7 +1311,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/sub-producers/{{username}}",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/sub-producers/{{username}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1219,6 +1320,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "sub-producers",
                 "{{username}}"
               ]
@@ -1242,7 +1344,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/users/{{username}}/permissions?includeFls=false",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/users/{{username}}/permissions?includeFls=false",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1251,6 +1353,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "users",
                 "{{username}}",
                 "permissions"
@@ -1276,7 +1379,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/services/apexrest/api/v2/users/{{username}}/permissions/check?object=Account&action=read",
+              "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/users/{{username}}/permissions/check?object=Account&action=read",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1285,6 +1388,7 @@
                 "apexrest",
                 "api",
                 "v2",
+                "cap",
                 "users",
                 "{{username}}",
                 "permissions",

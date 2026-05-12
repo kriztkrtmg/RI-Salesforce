@@ -460,6 +460,12 @@ public class RI_SubmissionPolicyDTO {
         public String appliesTo;
         public Integer waitingPeriodDays;
         public Decimal percentOfA;
+        // CAP additions — request/response only (no SF column today; stashed
+        // in Policy_Details_JSON__c). Workers comp + property-specific.
+        public Decimal perAccidentLimit;
+        public Decimal perEmployeeLimit;
+        public Decimal policyLimit;
+        public String valuationMethod; // e.g. 'replacement_cost', 'actual_cash_value'
     }
 
     public class QuotedCarrier {

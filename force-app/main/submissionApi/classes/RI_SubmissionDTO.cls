@@ -32,6 +32,8 @@ public class RI_SubmissionDTO {
         public String agency;
         public String branch;
         public String referralSource;
+        public String status; // 'active' | 'inactive' (CAP request)
+        public String paymentPreference; // e.g. 'ach_eft', 'credit_card' — request only
         public Address mailingAddress;
         public Address physicalAddress;
         public Address billingAddress;

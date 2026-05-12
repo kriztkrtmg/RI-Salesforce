@@ -27,8 +27,13 @@ global with sharing class RI_SubmissionRestApi {
         res.addHeader('Content-Type', 'application/json');
 
         try {
+            String tail = extractAccountId(req.requestURI);
             String rawBody = req.requestBody == null ? '' : req.requestBody.toString();
-            Logger.info('Received submission POST (' + rawBody.length() + ' bytes)');
+            if ('search'.equalsIgnoreCase(tail)) {
+                handleSearch(rawBody);
+                return;
+            }
+            Logger.info('Received CAP POST (' + rawBody.length() + ' bytes)');
             RI_SubmissionDTO dto = parseBody(rawBody);
             if (dto == null) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'Empty or invalid request body');
@@ -38,16 +43,41 @@ global with sharing class RI_SubmissionRestApi {
             Object cachedFlag = result.get('cached');
             Boolean cached = cachedFlag == true;
             RI_ResponseCode code = cached ? RI_ResponseCode.OK : RI_ResponseCode.PARTIAL_SUCCESS;
-            sendSuccess(code, cached ? 'Submission already processed' : 'Submission accepted; policies queued', result);
+            sendSuccess(
+                code,
+                cached ? 'CAP envelope already processed' : 'CAP envelope accepted; policies queued',
+                result
+            );
         } catch (RI_SubmissionValidationException ve) {
-            Logger.error('Submission POST validation: ' + ve.getMessage());
+            Logger.error('CAP POST validation: ' + ve.getMessage());
             sendValidationErrors(ve.getValidationErrors());
         } catch (Exception e) {
-            Logger.error('Submission POST failure: ' + e.getMessage());
+            Logger.error('CAP POST failure: ' + e.getMessage());
             sendError(e);
         } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Search for matching CAP envelopes (accounts). Body accepts
+     *              any of: phone, accountId, firstName, lastName, name (full
+     *              text), email, dateOfBirth, businessName (DBA / legal name),
+     *              fein, branch, agency, dotNumber, mcNumber.
+     *              Designed for MCP receptionist-style multi-criteria lookups.
+     */
+    private static void handleSearch(String rawBody) {
+        Map<String, Object> criteria;
+        try {
+            criteria = String.isBlank(rawBody)
+                ? new Map<String, Object>()
+                : (Map<String, Object>) JSON.deserializeUntyped(rawBody);
+        } catch (Exception e) {
+            sendError(RI_ResponseCode.BAD_REQUEST, 'Invalid JSON body for search');
+            return;
+        }
+        Map<String, Object> result = RI_CapSearchService.search(criteria);
+        sendSuccess(RI_ResponseCode.OK, 'ok', result);
     }
 
     private static void sendValidationErrors(List<RI_SubmissionValidationException.ValidationError> errors) {
@@ -66,6 +96,15 @@ global with sharing class RI_SubmissionRestApi {
             String accountId = extractAccountId(req.requestURI);
             if (String.isBlank(accountId)) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'accountId path parameter is required');
+                return;
+            }
+            if ('list'.equalsIgnoreCase(accountId)) {
+                Map<String, String> params = req.params == null ? new Map<String, String>() : req.params;
+                Map<String, Object> result = RI_CapSearchService.listEnvelopes(
+                    parseIntParam(params, 'limit'),
+                    parseIntParam(params, 'offset')
+                );
+                sendSuccess(RI_ResponseCode.OK, 'ok', result);
                 return;
             }
             String trimmed = accountId.trim();
@@ -168,6 +207,18 @@ global with sharing class RI_SubmissionRestApi {
         return out;
     }
 
+    private static Integer parseIntParam(Map<String, String> params, String key) {
+        String v = params.get(key);
+        if (String.isBlank(v)) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(v);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     @TestVisible
     private static String extractAccountId(String uri) {
         if (String.isBlank(uri)) {
@@ -204,6 +255,14 @@ global with sharing class RI_SubmissionRestApi {
      *              per-policy outcomes. Falls back to the raw payload with a
      *              warning when the canonical cache is empty.
      */
+    /**
+     * @description Wrapper for the list/search service to reuse the merged
+     *              envelope shape without exposing the internal name.
+     */
+    public static Map<String, Object> buildDetailForExternalCaller(Submission__c env) {
+        return buildSubmissionDetail(env);
+    }
+
     @TestVisible
     private static Map<String, Object> buildSubmissionDetail(Submission__c env) {
         Map<String, Object> result = new Map<String, Object>();
