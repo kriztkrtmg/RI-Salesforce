@@ -3,7 +3,7 @@
     <fullName>Accepting_Appointment__c</fullName>
     <description>Indicates whether the carrier is currently accepting new appointments. This field helps track carrier availability for scheduling purposes.</description>
     <externalId>false</externalId>
-    <label>Accepting Appointment ?</label>
+    <label>Accepting Appointments ?</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
