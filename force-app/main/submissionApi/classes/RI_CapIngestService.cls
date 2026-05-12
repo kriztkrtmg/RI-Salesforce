@@ -2,13 +2,13 @@
  * @description Orchestrates the synchronous portion of a Submission API ingest:
  *              validates the payload, checks replay state on Submission__c,
  *              upserts Account + Contacts, creates/updates the envelope record,
- *              and enqueues one RI_SubmissionPolicyQueueable per policy.
+ *              and enqueues one RI_CapPolicyQueueable per policy.
  *
  *              Migrated from Quote_Request__c to the dedicated Submission__c
  *              SObject in Phase 1 (see ADR-011).
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.CognitiveComplexity')
-public without sharing class RI_SubmissionIngestService {
+public without sharing class RI_CapIngestService {
     public static final String SOURCE_CREATION = 'Submission API';
     // VRNA__Policy__c.Creation_Source__c is a restricted picklist that does not yet include
     // a "Submission API" value, so reuse 'Wholesale' until the picklist is extended.
@@ -27,9 +27,9 @@ public without sharing class RI_SubmissionIngestService {
      * @param rawPayload The original JSON body (staged on Submission__c.Raw_Payload_JSON__c for audit)
      * @return A result map with submissionId, accountId, contactIds, envelopeId, cached flag
      */
-    public static Map<String, Object> ingest(RI_SubmissionDTO dto, String rawPayload) {
+    public static Map<String, Object> ingest(RI_CapDTO dto, String rawPayload) {
         accountIdMatchSource = null; // reset transaction-scoped flag
-        RI_SubmissionApiValidator.validate(dto);
+        RI_CapApiValidator.validate(dto);
 
         String submissionId = resolveSubmissionId(dto);
         Submission__c existing = findEnvelopeBySubmissionId(submissionId);
@@ -44,8 +44,8 @@ public without sharing class RI_SubmissionIngestService {
         // key. Same-VIN vehicles, same-license drivers, same-email contacts all
         // fail-fast with DUPLICATE_IN_REQUEST. Runs before id generation so
         // structured errors point at user-supplied data.
-        if (RI_SubmissionDuplicateDetector.isEnabled()) {
-            RI_SubmissionDuplicateDetector.assertNoSameEnvelopeDuplicates(dto);
+        if (RI_CapDuplicateDetector.isEnabled()) {
+            RI_CapDuplicateDetector.assertNoSameEnvelopeDuplicates(dto);
         }
 
         // Phase 4: backfill any caller-omitted external ids so the rest of the
@@ -56,7 +56,7 @@ public without sharing class RI_SubmissionIngestService {
         Savepoint sp = Database.setSavepoint();
         try {
             // Phase 5: synchronous duplicate summary captures account/contact outcomes.
-            RI_SubmissionDuplicateDetector.DuplicateSummary dupSummary = new RI_SubmissionDuplicateDetector.DuplicateSummary();
+            RI_CapDuplicateDetector.DuplicateSummary dupSummary = new RI_CapDuplicateDetector.DuplicateSummary();
             Account account = upsertAccount(dto, dupSummary);
             List<Contact> contacts = upsertContacts(dto, account.Id, dupSummary);
             Submission__c envelope = upsertEnvelope(
@@ -78,7 +78,7 @@ public without sharing class RI_SubmissionIngestService {
             result.put('policyJobIds', jobIds);
             result.put('ingestStatus', envelope.Ingest_Status__c);
             return result;
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             Database.rollback(sp);
             Logger.error('Submission ingest validation failure: ' + ve.getMessage());
             throw ve;
@@ -102,7 +102,7 @@ public without sharing class RI_SubmissionIngestService {
      *              replay) see consistent ids. Per ADR-008.
      */
     @TestVisible
-    private static void prepareExternalIds(RI_SubmissionDTO dto) {
+    private static void prepareExternalIds(RI_CapDTO dto) {
         if (dto == null) {
             return;
         }
@@ -111,115 +111,101 @@ public without sharing class RI_SubmissionIngestService {
             // Phase 5 (ADR-009 D1): when accountId is blank, try natural-key
             // match (email + phone) BEFORE generating a fresh id. Matching after
             // generation would never reuse — the brand-new id would never collide.
-            if (wasBlank && RI_SubmissionDuplicateDetector.isEnabled()) {
-                Account match = RI_SubmissionDuplicateDetector.matchAccountByNaturalKey(dto.account);
+            if (wasBlank && RI_CapDuplicateDetector.isEnabled()) {
+                Account match = RI_CapDuplicateDetector.matchAccountByNaturalKey(dto.account);
                 if (match != null && String.isNotBlank(match.Legacy_AccountId__c)) {
                     dto.account.accountId = match.Legacy_AccountId__c;
                     accountIdMatchSource = 'email_phone';
                 }
             }
             if (String.isBlank(dto.account.accountId)) {
-                dto.account.accountId = RI_SubmissionExternalIdGenerator.generate(
-                    RI_SubmissionExternalIdGenerator.PREFIX_ACCOUNT
-                );
+                dto.account.accountId = RI_CapExternalIdGenerator.generate(RI_CapExternalIdGenerator.PREFIX_ACCOUNT);
                 accountIdMatchSource = 'generated';
             } else if (accountIdMatchSource == null) {
                 accountIdMatchSource = wasBlank ? 'generated' : 'accountId';
             }
         }
         if (dto.contacts != null) {
-            for (RI_SubmissionDTO.ContactDTO c : dto.contacts) {
+            for (RI_CapDTO.ContactDTO c : dto.contacts) {
                 if (c == null) {
                     continue;
                 }
-                c.contactId = RI_SubmissionExternalIdGenerator.resolve(
-                    c.contactId,
-                    RI_SubmissionExternalIdGenerator.PREFIX_CONTACT
-                );
+                c.contactId = RI_CapExternalIdGenerator.resolve(c.contactId, RI_CapExternalIdGenerator.PREFIX_CONTACT);
             }
         }
         if (dto.policies != null) {
-            for (RI_SubmissionPolicyDTO.PolicyDTO p : dto.policies) {
+            for (RI_CapPolicyDTO.PolicyDTO p : dto.policies) {
                 prepareExternalIdsForPolicy(p);
             }
         }
     }
 
-    private static void prepareExternalIdsForPolicy(RI_SubmissionPolicyDTO.PolicyDTO p) {
+    private static void prepareExternalIdsForPolicy(RI_CapPolicyDTO.PolicyDTO p) {
         if (p == null) {
             return;
         }
-        p.policyId = RI_SubmissionExternalIdGenerator.resolve(
-            p.policyId,
-            RI_SubmissionExternalIdGenerator.PREFIX_POLICY
-        );
+        p.policyId = RI_CapExternalIdGenerator.resolve(p.policyId, RI_CapExternalIdGenerator.PREFIX_POLICY);
         if (p.drivers != null) {
-            for (RI_SubmissionPolicyDTO.Driver d : p.drivers) {
+            for (RI_CapPolicyDTO.Driver d : p.drivers) {
                 if (d == null) {
                     continue;
                 }
-                d.driverId = RI_SubmissionExternalIdGenerator.resolve(
-                    d.driverId,
-                    RI_SubmissionExternalIdGenerator.PREFIX_DRIVER
-                );
+                d.driverId = RI_CapExternalIdGenerator.resolve(d.driverId, RI_CapExternalIdGenerator.PREFIX_DRIVER);
             }
         }
         if (p.vehicles != null) {
-            for (RI_SubmissionPolicyDTO.Vehicle v : p.vehicles) {
+            for (RI_CapPolicyDTO.Vehicle v : p.vehicles) {
                 if (v == null) {
                     continue;
                 }
-                v.vehicleId = RI_SubmissionExternalIdGenerator.resolve(
-                    v.vehicleId,
-                    RI_SubmissionExternalIdGenerator.PREFIX_VEHICLE
-                );
+                v.vehicleId = RI_CapExternalIdGenerator.resolve(v.vehicleId, RI_CapExternalIdGenerator.PREFIX_VEHICLE);
             }
         }
         if (p.coverages != null) {
-            for (RI_SubmissionPolicyDTO.Coverage c : p.coverages) {
+            for (RI_CapPolicyDTO.Coverage c : p.coverages) {
                 if (c == null) {
                     continue;
                 }
-                c.coverageId = RI_SubmissionExternalIdGenerator.resolve(
+                c.coverageId = RI_CapExternalIdGenerator.resolve(
                     c.coverageId,
-                    RI_SubmissionExternalIdGenerator.PREFIX_COVERAGE
+                    RI_CapExternalIdGenerator.PREFIX_COVERAGE
                 );
             }
         }
         if (p.locations != null) {
-            for (RI_SubmissionPolicyDTO.Location l : p.locations) {
+            for (RI_CapPolicyDTO.Location l : p.locations) {
                 if (l == null) {
                     continue;
                 }
-                l.locationId = RI_SubmissionExternalIdGenerator.resolve(
+                l.locationId = RI_CapExternalIdGenerator.resolve(
                     l.locationId,
-                    RI_SubmissionExternalIdGenerator.PREFIX_LOCATION
+                    RI_CapExternalIdGenerator.PREFIX_LOCATION
                 );
             }
         }
         if (p.beneficiaries != null) {
-            for (RI_SubmissionPolicyDTO.Beneficiary b : p.beneficiaries) {
+            for (RI_CapPolicyDTO.Beneficiary b : p.beneficiaries) {
                 if (b == null) {
                     continue;
                 }
-                b.beneficiaryId = RI_SubmissionExternalIdGenerator.resolve(
+                b.beneficiaryId = RI_CapExternalIdGenerator.resolve(
                     b.beneficiaryId,
-                    RI_SubmissionExternalIdGenerator.PREFIX_BENEFICIARY
+                    RI_CapExternalIdGenerator.PREFIX_BENEFICIARY
                 );
             }
         }
     }
 
-    private static String resolveSubmissionId(RI_SubmissionDTO dto) {
+    private static String resolveSubmissionId(RI_CapDTO dto) {
         if (dto.submission != null && String.isNotBlank(dto.submission.submissionId)) {
             return dto.submission.submissionId;
         }
-        return RI_SubmissionExternalIdGenerator.generate(RI_SubmissionExternalIdGenerator.PREFIX_SUBMISSION);
+        return RI_CapExternalIdGenerator.generate(RI_CapExternalIdGenerator.PREFIX_SUBMISSION);
     }
 
     @TestVisible
     private static String generateSubmissionId() {
-        return RI_SubmissionExternalIdGenerator.generate(RI_SubmissionExternalIdGenerator.PREFIX_SUBMISSION);
+        return RI_CapExternalIdGenerator.generate(RI_CapExternalIdGenerator.PREFIX_SUBMISSION);
     }
 
     private static Submission__c findEnvelopeBySubmissionId(String submissionId) {
@@ -252,11 +238,8 @@ public without sharing class RI_SubmissionIngestService {
         return result;
     }
 
-    private static Account upsertAccount(
-        RI_SubmissionDTO dto,
-        RI_SubmissionDuplicateDetector.DuplicateSummary dupSummary
-    ) {
-        RI_SubmissionDTO.AccountDTO a = dto.account;
+    private static Account upsertAccount(RI_CapDTO dto, RI_CapDuplicateDetector.DuplicateSummary dupSummary) {
+        RI_CapDTO.AccountDTO a = dto.account;
         // accountIdMatchSource is set by prepareExternalIds and tells us whether
         // the id was caller-supplied, natural-key-matched, or server-generated.
         // Default to 'accountId' if anything is unset (defensive).
@@ -269,15 +252,11 @@ public without sharing class RI_SubmissionIngestService {
         Database.UpsertResult ur = Database.upsert(acct, extIdField, true);
 
         String outcome = ur.isCreated() ? 'created' : 'reused';
-        dupSummary.account = new RI_SubmissionDuplicateDetector.ObjectMatchOutcome(a.accountId, outcome, matchedBy);
+        dupSummary.account = new RI_CapDuplicateDetector.ObjectMatchOutcome(a.accountId, outcome, matchedBy);
         return acct;
     }
 
-    public static void applyAccountFields(
-        Account acct,
-        RI_SubmissionDTO.AccountDTO a,
-        RI_SubmissionDTO.BusinessDTO biz
-    ) {
+    public static void applyAccountFields(Account acct, RI_CapDTO.AccountDTO a, RI_CapDTO.BusinessDTO biz) {
         Boolean isCommercial = a.type == 'commercial';
         String displayName;
         if (isCommercial && biz != null && String.isNotBlank(biz.legalName)) {
@@ -306,7 +285,7 @@ public without sharing class RI_SubmissionIngestService {
         }
     }
 
-    private static void applyAccountAddresses(Account acct, RI_SubmissionDTO.AccountDTO a) {
+    private static void applyAccountAddresses(Account acct, RI_CapDTO.AccountDTO a) {
         if (a.mailingAddress != null) {
             acct.ShippingStreet = a.mailingAddress.street;
             acct.ShippingCity = a.mailingAddress.city;
@@ -321,7 +300,7 @@ public without sharing class RI_SubmissionIngestService {
                 acct.ShippingCountryCode = a.mailingAddress.country;
             }
         }
-        RI_SubmissionDTO.Address billing = resolveBillingAddress(a);
+        RI_CapDTO.Address billing = resolveBillingAddress(a);
         if (billing != null) {
             acct.BillingStreet = billing.street;
             acct.BillingCity = billing.city;
@@ -335,14 +314,14 @@ public without sharing class RI_SubmissionIngestService {
         }
     }
 
-    private static RI_SubmissionDTO.Address resolveBillingAddress(RI_SubmissionDTO.AccountDTO a) {
+    private static RI_CapDTO.Address resolveBillingAddress(RI_CapDTO.AccountDTO a) {
         if (a.billingAddress != null && a.billingAddress.sameAsMailing != true) {
             return a.billingAddress;
         }
         return a.mailingAddress;
     }
 
-    private static void applyBusinessFields(Account acct, RI_SubmissionDTO.BusinessDTO biz) {
+    private static void applyBusinessFields(Account acct, RI_CapDTO.BusinessDTO biz) {
         acct.VRNA__D_B_A__c = biz.dba;
         acct.VRNA__Federal_TaxID__c = biz.fein;
         if (String.isNotBlank(biz.entityType)) {
@@ -365,17 +344,14 @@ public without sharing class RI_SubmissionIngestService {
     }
 
     private static List<Contact> upsertContacts(
-        RI_SubmissionDTO dto,
+        RI_CapDTO dto,
         Id accountId,
-        RI_SubmissionDuplicateDetector.DuplicateSummary dupSummary
+        RI_CapDuplicateDetector.DuplicateSummary dupSummary
     ) {
         List<Contact> toUpsert = new List<Contact>();
-        for (RI_SubmissionDTO.ContactDTO c : dto.contacts) {
+        for (RI_CapDTO.ContactDTO c : dto.contacts) {
             // Phase 4: generate contactId when blank
-            c.contactId = RI_SubmissionExternalIdGenerator.resolve(
-                c.contactId,
-                RI_SubmissionExternalIdGenerator.PREFIX_CONTACT
-            );
+            c.contactId = RI_CapExternalIdGenerator.resolve(c.contactId, RI_CapExternalIdGenerator.PREFIX_CONTACT);
             Contact sf = new Contact();
             sf.AccountId = accountId;
             sf.Legacy_ContactId__c = c.contactId;
@@ -414,7 +390,7 @@ public without sharing class RI_SubmissionIngestService {
                 Database.UpsertResult ur = urs[i];
                 if (ur.isSuccess()) {
                     dupSummary.contacts.add(
-                        new RI_SubmissionDuplicateDetector.ObjectMatchOutcome(
+                        new RI_CapDuplicateDetector.ObjectMatchOutcome(
                             withExt[i].Legacy_ContactId__c,
                             ur.isCreated() ? 'created' : 'reused',
                             'contactId'
@@ -428,11 +404,7 @@ public without sharing class RI_SubmissionIngestService {
             for (Contact c : noExt) {
                 if (c.Id != null) {
                     dupSummary.contacts.add(
-                        new RI_SubmissionDuplicateDetector.ObjectMatchOutcome(
-                            c.Legacy_ContactId__c,
-                            'created',
-                            'generated'
-                        )
+                        new RI_CapDuplicateDetector.ObjectMatchOutcome(c.Legacy_ContactId__c, 'created', 'generated')
                     );
                 }
             }
@@ -441,13 +413,13 @@ public without sharing class RI_SubmissionIngestService {
     }
 
     private static Submission__c upsertEnvelope(
-        RI_SubmissionDTO dto,
+        RI_CapDTO dto,
         String rawPayload,
         String submissionId,
         Submission__c existing,
         Id accountId,
         List<Contact> contacts,
-        RI_SubmissionDuplicateDetector.DuplicateSummary dupSummary
+        RI_CapDuplicateDetector.DuplicateSummary dupSummary
     ) {
         Submission__c envelope = existing == null ? new Submission__c() : existing;
         envelope.Submission_External_Id__c = submissionId;
@@ -470,7 +442,7 @@ public without sharing class RI_SubmissionIngestService {
         return envelope;
     }
 
-    private static void applySubmissionMetadata(Submission__c envelope, RI_SubmissionDTO.Submission meta) {
+    private static void applySubmissionMetadata(Submission__c envelope, RI_CapDTO.Submission meta) {
         if (meta == null) {
             return;
         }
@@ -490,7 +462,7 @@ public without sharing class RI_SubmissionIngestService {
         }
     }
 
-    private static Id findPrimaryContactId(RI_SubmissionDTO dto, List<Contact> contacts) {
+    private static Id findPrimaryContactId(RI_CapDTO dto, List<Contact> contacts) {
         if (dto == null || dto.contacts == null || contacts == null) {
             return null;
         }
@@ -502,14 +474,14 @@ public without sharing class RI_SubmissionIngestService {
         return null;
     }
 
-    private static List<Id> enqueuePolicyJobs(RI_SubmissionDTO dto, String submissionId, Id accountId, Id envelopeId) {
+    private static List<Id> enqueuePolicyJobs(RI_CapDTO dto, String submissionId, Id accountId, Id envelopeId) {
         List<Id> jobIds = new List<Id>();
         Integer total = dto.policies.size();
         for (Integer i = 0; i < total; i++) {
-            RI_SubmissionPolicyDTO.PolicyDTO policy = dto.policies[i];
+            RI_CapPolicyDTO.PolicyDTO policy = dto.policies[i];
             Boolean isLast = (i == total - 1);
             Id jobId = System.enqueueJob(
-                new RI_SubmissionPolicyQueueable(policy, i, total, accountId, envelopeId, submissionId, isLast)
+                new RI_CapPolicyQueueable(policy, i, total, accountId, envelopeId, submissionId, isLast)
             );
             jobIds.add(jobId);
         }

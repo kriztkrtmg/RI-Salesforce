@@ -5,7 +5,7 @@ private class RI_UserPermissionsRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        User runner = RI_SubmissionApi_TestData.adminUser();
+        User runner = RI_CapApi_TestData.adminUser();
         System.runAs(runner) {
             Profile sysAdmin = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1];
             insert new List<User>{
@@ -68,7 +68,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotReturns200WithExpectedShape() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions', null);
             RI_UserPermissionsRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -90,7 +90,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotRespectsObjectsParam() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest(
                 'GET',
                 BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions',
@@ -111,7 +111,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotIncludesFlsWhenRequested() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest(
                 'GET',
                 BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions',
@@ -130,7 +130,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotOmitsFlsByDefault() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions', null);
             RI_UserPermissionsRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -142,7 +142,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotUnknownUserReturns404() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/no-such-user@example.com/permissions', null);
             RI_UserPermissionsRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -152,7 +152,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getCheckReturnsAllowedTrueForAdminProfile() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest(
                 'GET',
                 BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions/check',
@@ -168,7 +168,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getCheckRequiresParams() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest(
                 'GET',
                 BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions/check',
@@ -183,7 +183,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getCheckRejectsUnknownAction() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest(
                 'GET',
                 BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions/check',
@@ -197,7 +197,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getMalformedPathReturns400() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/someone/wrong-resource', null);
             RI_UserPermissionsRestApi.handleGet();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -207,7 +207,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotHandlesUsernameWithLiteralPlus() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             // Client sent the username with "+" verbatim in the path (legal per RFC 3986).
             // The previous bug decoded "+" as space and produced a 404.
             setRest('GET', BASE_PATH + '/jane+sandbox@renegadeinsurance.com.test/permissions', null);
@@ -227,7 +227,7 @@ private class RI_UserPermissionsRestApi_TEST {
     @IsTest
     static void getSnapshotHandlesUsernameWithPercentEncodedPlus() {
         disableCallerCheck();
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             // RFC-3986-conformant client percent-encodes the "+" as %2B.
             setRest('GET', BASE_PATH + '/jane%2Bsandbox@renegadeinsurance.com.test/permissions', null);
             RI_UserPermissionsRestApi.handleGet();
@@ -267,7 +267,7 @@ private class RI_UserPermissionsRestApi_TEST {
         // Default state: callerCheckEnabled is true. The runner does NOT have
         // the RNG_Read_User_Permissions custom permission unless it's been
         // assigned in the org, so the service should reject.
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/permsubject.test@renegadeinsurance.com.test/permissions', null);
             RI_UserPermissionsRestApi.handleGet();
             System.assertEquals(403, RestContext.response.statusCode);

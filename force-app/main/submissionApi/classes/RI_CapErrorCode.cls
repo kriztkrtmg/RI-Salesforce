@@ -3,7 +3,7 @@
  *              Codes are stable contracts; messages are free to evolve.
  *              See ADR-007 for the catalog and HTTP-status mapping.
  */
-public class RI_SubmissionErrorCode {
+public class RI_CapErrorCode {
     public static final String MISSING_REQUIRED_FIELD = 'MISSING_REQUIRED_FIELD';
     public static final String MISSING_CONDITIONAL_FIELD = 'MISSING_CONDITIONAL_FIELD';
     public static final String MISSING_LOB_BLOCK = 'MISSING_LOB_BLOCK';

@@ -8,7 +8,7 @@
  *              callback/webhook dispatch path was removed.
  */
 @SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity, PMD.ExcessiveClassLength, PMD.ApexCRUDViolation')
-public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
+public without sharing class RI_CapPolicyQueueable implements Queueable {
     private static final Map<String, String> OWNERSHIP_MAP = new Map<String, String>{
         'owned' => 'OWNNOPAYMENT',
         'financed' => 'OWNMAKINGPAYMENT',
@@ -27,7 +27,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         'trucking' => 'Truckers'
     };
 
-    private final RI_SubmissionPolicyDTO.PolicyDTO policy;
+    private final RI_CapPolicyDTO.PolicyDTO policy;
     private final Integer policyIndex;
     private final Integer totalPolicies;
     private final Id accountId;
@@ -35,8 +35,8 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
     private final String submissionId;
     private final Boolean isLast;
 
-    public RI_SubmissionPolicyQueueable(
-        RI_SubmissionPolicyDTO.PolicyDTO policy,
+    public RI_CapPolicyQueueable(
+        RI_CapPolicyDTO.PolicyDTO policy,
         Integer policyIndex,
         Integer totalPolicies,
         Id accountId,
@@ -83,7 +83,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         }
         p.VRNA__Account__c = accountId;
         p.Submission_Id__c = submissionId;
-        p.Creation_Source__c = RI_SubmissionIngestService.POLICY_CREATION_SOURCE;
+        p.Creation_Source__c = RI_CapIngestService.POLICY_CREATION_SOURCE;
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
         // Policy_Type__c and Department__c are restricted picklists whose valid values can
@@ -389,7 +389,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             return;
         }
         List<RI_Coverage__c> records = new List<RI_Coverage__c>();
-        for (RI_SubmissionPolicyDTO.Coverage c : policy.coverages) {
+        for (RI_CapPolicyDTO.Coverage c : policy.coverages) {
             if (c == null || String.isBlank(c.type)) {
                 continue;
             }
@@ -424,7 +424,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         }
         List<RI_Location__c> records = new List<RI_Location__c>();
         Integer idx = 0;
-        for (RI_SubmissionPolicyDTO.Location loc : policy.locations) {
+        for (RI_CapPolicyDTO.Location loc : policy.locations) {
             if (loc == null) {
                 continue;
             }
@@ -465,7 +465,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             return byLicense;
         }
         List<Driver__c> records = new List<Driver__c>();
-        for (RI_SubmissionPolicyDTO.Driver d : policy.drivers) {
+        for (RI_CapPolicyDTO.Driver d : policy.drivers) {
             if (d == null) {
                 continue;
             }
@@ -508,7 +508,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             return;
         }
         List<Vehicle__c> records = new List<Vehicle__c>();
-        for (RI_SubmissionPolicyDTO.Vehicle v : policy.vehicles) {
+        for (RI_CapPolicyDTO.Vehicle v : policy.vehicles) {
             if (v == null) {
                 continue;
             }
@@ -602,7 +602,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
         return prop.Id;
     }
 
-    private void applyPropertySubObjects(Property__c prop, RI_SubmissionPolicyDTO.Property pdto) {
+    private void applyPropertySubObjects(Property__c prop, RI_CapPolicyDTO.Property pdto) {
         if (pdto == null) {
             return;
         }
@@ -649,7 +649,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             return;
         }
         List<RI_Beneficiary__c> records = new List<RI_Beneficiary__c>();
-        for (RI_SubmissionPolicyDTO.Beneficiary b : policy.beneficiaries) {
+        for (RI_CapPolicyDTO.Beneficiary b : policy.beneficiaries) {
             if (b == null) {
                 continue;
             }
@@ -686,7 +686,7 @@ public without sharing class RI_SubmissionPolicyQueueable implements Queueable {
             return;
         }
         List<Proposed_Carrier__c> records = new List<Proposed_Carrier__c>();
-        for (RI_SubmissionPolicyDTO.QuotedCarrier q : policy.quotedCarriers) {
+        for (RI_CapPolicyDTO.QuotedCarrier q : policy.quotedCarriers) {
             if (q == null) {
                 continue;
             }

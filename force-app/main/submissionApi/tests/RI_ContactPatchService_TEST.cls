@@ -25,7 +25,7 @@ private class RI_ContactPatchService_TEST {
     static void patchesConsentAndRole() {
         RI_ContactPatchDTO dto = new RI_ContactPatchDTO();
         dto.role = 'spouse';
-        dto.consent = new RI_SubmissionDTO.Consent();
+        dto.consent = new RI_CapDTO.Consent();
         dto.consent.allowEmail = true;
         dto.consent.allowVoice = false;
         dto.isPrimary = true;
@@ -66,7 +66,7 @@ private class RI_ContactPatchService_TEST {
         dto.gender = 'female';
         dto.maritalStatus = 'married';
         dto.occupation = 'engineer';
-        dto.consent = new RI_SubmissionDTO.Consent();
+        dto.consent = new RI_CapDTO.Consent();
         dto.consent.allowTexting = true;
         Test.startTest();
         Contact result = RI_ContactPatchService.patch('ctc-cc-1', dto);

@@ -3,7 +3,7 @@
  *              across the Submission API test suite.
  */
 @IsTest
-public class RI_SubmissionApi_MockOk implements HttpCalloutMock {
+public class RI_CapApi_MockOk implements HttpCalloutMock {
     public HttpResponse respond(HttpRequest req) {
         HttpResponse res = new HttpResponse();
         res.setStatusCode(200);

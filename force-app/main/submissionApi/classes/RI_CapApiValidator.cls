@@ -1,12 +1,12 @@
 /**
- * @description Validates an RI_SubmissionDTO payload against the Submission API schema.
+ * @description Validates an RI_CapDTO payload against the Submission API schema.
  *              Collects all violations in one pass, then throws a single
- *              RI_SubmissionValidationException carrying a list of structured
+ *              RI_CapValidationException carrying a list of structured
  *              {code, message, fields} errors (per ADR-007). The REST endpoint
  *              translates those into the response envelope's `errors[]` array.
  */
 @SuppressWarnings('PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity, PMD.NcssMethodCount, PMD.CognitiveComplexity')
-public class RI_SubmissionApiValidator {
+public class RI_CapApiValidator {
     private static final Set<String> COMMERCIAL_LOBS = new Set<String>{
         'commercial_auto',
         'bop',
@@ -20,12 +20,12 @@ public class RI_SubmissionApiValidator {
     /**
      * @description Validates the entire submission envelope.
      */
-    public static void validate(RI_SubmissionDTO dto) {
+    public static void validate(RI_CapDTO dto) {
         if (dto == null) {
-            throw new RI_SubmissionValidationException(
-                new List<RI_SubmissionValidationException.ValidationError>{
-                    new RI_SubmissionValidationException.ValidationError(
-                        RI_SubmissionErrorCode.MISSING_REQUIRED_FIELD,
+            throw new RI_CapValidationException(
+                new List<RI_CapValidationException.ValidationError>{
+                    new RI_CapValidationException.ValidationError(
+                        RI_CapErrorCode.MISSING_REQUIRED_FIELD,
                         'Submission payload cannot be null',
                         ''
                     )
@@ -42,7 +42,7 @@ public class RI_SubmissionApiValidator {
         validatePolicies(dto.policies, errors);
 
         if (!errors.isEmpty()) {
-            throw new RI_SubmissionValidationException(toStructured(errors));
+            throw new RI_CapValidationException(toStructured(errors));
         }
     }
 
@@ -54,12 +54,12 @@ public class RI_SubmissionApiValidator {
      *              pushing structured errors directly in a follow-up.
      */
     @TestVisible
-    private static List<RI_SubmissionValidationException.ValidationError> toStructured(List<String> messages) {
-        List<RI_SubmissionValidationException.ValidationError> out = new List<RI_SubmissionValidationException.ValidationError>();
+    private static List<RI_CapValidationException.ValidationError> toStructured(List<String> messages) {
+        List<RI_CapValidationException.ValidationError> out = new List<RI_CapValidationException.ValidationError>();
         for (String msg : messages) {
             String fieldPath = extractFieldPath(msg);
             String code = deriveCode(msg);
-            out.add(new RI_SubmissionValidationException.ValidationError(code, msg, fieldPath));
+            out.add(new RI_CapValidationException.ValidationError(code, msg, fieldPath));
         }
         return out;
     }
@@ -80,24 +80,24 @@ public class RI_SubmissionApiValidator {
     private static String deriveCode(String msg) {
         String m = msg == null ? '' : msg.toLowerCase();
         if (m.contains('not accepted') && m.contains('ssn')) {
-            return RI_SubmissionErrorCode.SSN_NOT_ACCEPTED;
+            return RI_CapErrorCode.SSN_NOT_ACCEPTED;
         }
         if (m.contains('does not match') || m.contains('must total') || m.contains('must contain exactly')) {
-            return RI_SubmissionErrorCode.INCONSISTENT_FIELDS;
+            return RI_CapErrorCode.INCONSISTENT_FIELDS;
         }
         if (m.contains('must have at least one entry') || m.contains('with at least one entry')) {
-            return RI_SubmissionErrorCode.MISSING_LOB_BLOCK;
+            return RI_CapErrorCode.MISSING_LOB_BLOCK;
         }
         if (m.contains('is required for ')) {
-            return RI_SubmissionErrorCode.MISSING_LOB_BLOCK;
+            return RI_CapErrorCode.MISSING_LOB_BLOCK;
         }
         if (m.contains('is required') || m.contains('is null')) {
-            return RI_SubmissionErrorCode.MISSING_REQUIRED_FIELD;
+            return RI_CapErrorCode.MISSING_REQUIRED_FIELD;
         }
-        return RI_SubmissionErrorCode.INVALID_FORMAT;
+        return RI_CapErrorCode.INVALID_FORMAT;
     }
 
-    private static void validateSubmissionBlock(RI_SubmissionDTO.Submission sub, List<String> errors) {
+    private static void validateSubmissionBlock(RI_CapDTO.Submission sub, List<String> errors) {
         if (sub == null) {
             errors.add('submission is required');
             return;
@@ -110,7 +110,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validateAccount(RI_SubmissionDTO.AccountDTO acc, List<String> errors) {
+    private static void validateAccount(RI_CapDTO.AccountDTO acc, List<String> errors) {
         if (acc == null) {
             errors.add('account is required');
             return;
@@ -135,14 +135,14 @@ public class RI_SubmissionApiValidator {
         validateAddress(acc.mailingAddress, 'account.mailingAddress', errors, true);
     }
 
-    private static void validateContacts(List<RI_SubmissionDTO.ContactDTO> contacts, List<String> errors) {
+    private static void validateContacts(List<RI_CapDTO.ContactDTO> contacts, List<String> errors) {
         if (contacts == null || contacts.isEmpty()) {
             errors.add('contacts[] is required with at least one entry');
             return;
         }
         Integer primaryCount = 0;
         for (Integer i = 0; i < contacts.size(); i++) {
-            RI_SubmissionDTO.ContactDTO c = contacts[i];
+            RI_CapDTO.ContactDTO c = contacts[i];
             String prefix = 'contacts[' + i + ']';
             if (c == null) {
                 errors.add(prefix + ' is null');
@@ -171,7 +171,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validateBusiness(RI_SubmissionDTO.BusinessDTO biz, List<String> errors) {
+    private static void validateBusiness(RI_CapDTO.BusinessDTO biz, List<String> errors) {
         if (biz == null) {
             errors.add('business is required when account.type=commercial');
             return;
@@ -185,7 +185,7 @@ public class RI_SubmissionApiValidator {
         validateAddress(biz.primaryAddress, 'business.primaryAddress', errors, true);
     }
 
-    private static void validatePolicies(List<RI_SubmissionPolicyDTO.PolicyDTO> policies, List<String> errors) {
+    private static void validatePolicies(List<RI_CapPolicyDTO.PolicyDTO> policies, List<String> errors) {
         if (policies == null || policies.isEmpty()) {
             errors.add('policies[] is required with at least one entry');
             return;
@@ -195,7 +195,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validatePolicy(RI_SubmissionPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
+    private static void validatePolicy(RI_CapPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
         if (p == null) {
             errors.add(prefix + ' is null');
             return;
@@ -222,7 +222,7 @@ public class RI_SubmissionApiValidator {
         validateLobSpecific(p, prefix, errors);
     }
 
-    private static void validateLobSpecific(RI_SubmissionPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
+    private static void validateLobSpecific(RI_CapPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
         String lob = p.lineOfBusiness == null ? '' : p.lineOfBusiness.toLowerCase();
         switch on lob {
             when 'personal_auto', 'commercial_auto' {
@@ -276,11 +276,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void requireDriversAndVehicles(
-        RI_SubmissionPolicyDTO.PolicyDTO p,
-        String prefix,
-        List<String> errors
-    ) {
+    private static void requireDriversAndVehicles(RI_CapPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
         if (p.drivers == null || p.drivers.isEmpty()) {
             errors.add(prefix + '.drivers[] must have at least one entry');
         }
@@ -289,13 +285,13 @@ public class RI_SubmissionApiValidator {
         }
         if (p.drivers != null && p.vehicles != null && !p.drivers.isEmpty() && !p.vehicles.isEmpty()) {
             Set<String> licenseSet = new Set<String>();
-            for (RI_SubmissionPolicyDTO.Driver d : p.drivers) {
+            for (RI_CapPolicyDTO.Driver d : p.drivers) {
                 if (d != null && String.isNotBlank(d.licenseNumber)) {
                     licenseSet.add(d.licenseNumber);
                 }
             }
             for (Integer i = 0; i < p.vehicles.size(); i++) {
-                RI_SubmissionPolicyDTO.Vehicle v = p.vehicles[i];
+                RI_CapPolicyDTO.Vehicle v = p.vehicles[i];
                 if (v == null || String.isBlank(v.primaryDriverRef)) {
                     continue;
                 }
@@ -314,7 +310,7 @@ public class RI_SubmissionApiValidator {
     }
 
     private static void validateBeneficiaries(
-        List<RI_SubmissionPolicyDTO.Beneficiary> benes,
+        List<RI_CapPolicyDTO.Beneficiary> benes,
         String prefix,
         List<String> errors
     ) {
@@ -324,7 +320,7 @@ public class RI_SubmissionApiValidator {
         }
         Decimal primarySum = 0;
         for (Integer i = 0; i < benes.size(); i++) {
-            RI_SubmissionPolicyDTO.Beneficiary b = benes[i];
+            RI_CapPolicyDTO.Beneficiary b = benes[i];
             if (b == null) {
                 continue;
             }
@@ -342,12 +338,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validateAddress(
-        RI_SubmissionDTO.Address addr,
-        String prefix,
-        List<String> errors,
-        Boolean required
-    ) {
+    private static void validateAddress(RI_CapDTO.Address addr, String prefix, List<String> errors, Boolean required) {
         if (addr == null) {
             if (required) {
                 errors.add(prefix + ' is required');
@@ -371,7 +362,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validateCarrier(RI_SubmissionPolicyDTO.Carrier c, String prefix, List<String> errors) {
+    private static void validateCarrier(RI_CapPolicyDTO.Carrier c, String prefix, List<String> errors) {
         if (c == null) {
             errors.add(prefix + ' is required');
             return;
@@ -384,7 +375,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validatePremium(RI_SubmissionPolicyDTO.Premium p, String prefix, List<String> errors) {
+    private static void validatePremium(RI_CapPolicyDTO.Premium p, String prefix, List<String> errors) {
         if (p == null) {
             errors.add(prefix + ' is required');
             return;
@@ -398,7 +389,7 @@ public class RI_SubmissionApiValidator {
         }
     }
 
-    private static void validateBilling(RI_SubmissionPolicyDTO.Billing b, String prefix, List<String> errors) {
+    private static void validateBilling(RI_CapPolicyDTO.Billing b, String prefix, List<String> errors) {
         if (b == null) {
             errors.add(prefix + ' is required');
             return;

@@ -1,11 +1,11 @@
 @IsTest
-private class RI_SubmissionPolicyDTO_TEST {
+private class RI_CapPolicyDTO_TEST {
     @IsTest
     static void toPolicyDetailJsonStashesOnlySubmittedBy() {
         // submittedBy is the only identity/metadata field still JSON-stashed.
         // All other lookup-backed fields (issuingCarrier, accountManager, etc.)
         // now write to real columns and must NOT appear in the stash.
-        RI_SubmissionPolicyDTO.PolicyDTO p = new RI_SubmissionPolicyDTO.PolicyDTO();
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
         p.submittedBy = 'alice';
         p.issuingCarrier = makeCarrier('Geico');
         p.accountManager = makeUser('Bob');
@@ -25,14 +25,14 @@ private class RI_SubmissionPolicyDTO_TEST {
 
     @IsTest
     static void toPolicyDetailJsonSkipsBlankSubmittedBy() {
-        RI_SubmissionPolicyDTO.PolicyDTO p = new RI_SubmissionPolicyDTO.PolicyDTO();
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
         Map<String, Object> out = p.toPolicyDetailJson();
         System.assert(!out.containsKey('submittedBy'));
     }
 
     @IsTest
     static void columnBackedFieldsCanBeSetIndependentlyOfJsonStash() {
-        RI_SubmissionPolicyDTO.PolicyDTO p = new RI_SubmissionPolicyDTO.PolicyDTO();
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
         p.cancellationDate = '2026-04-10';
         p.cancellationReason = 'Non-Payment';
         p.agency = 'TestAgency';
@@ -79,11 +79,11 @@ private class RI_SubmissionPolicyDTO_TEST {
     @IsTest
     static void existingFieldsStillStashCorrectly() {
         // Sanity: the pre-existing JSON-stashed sub-trees still get included.
-        RI_SubmissionPolicyDTO.PolicyDTO p = new RI_SubmissionPolicyDTO.PolicyDTO();
-        p.lifeInsured = new RI_SubmissionPolicyDTO.LifeInsured();
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
+        p.lifeInsured = new RI_CapPolicyDTO.LifeInsured();
         p.lifeInsured.firstName = 'James';
-        p.beneficiaries = new List<RI_SubmissionPolicyDTO.Beneficiary>();
-        RI_SubmissionPolicyDTO.Beneficiary b = new RI_SubmissionPolicyDTO.Beneficiary();
+        p.beneficiaries = new List<RI_CapPolicyDTO.Beneficiary>();
+        RI_CapPolicyDTO.Beneficiary b = new RI_CapPolicyDTO.Beneficiary();
         b.firstName = 'Sarah';
         p.beneficiaries.add(b);
         Map<String, Object> out = p.toPolicyDetailJson();
@@ -107,7 +107,7 @@ private class RI_SubmissionPolicyDTO_TEST {
             '"priorExpiredPolicy":"pol-1",' +
             '"supersededBy":"pol-2"' +
             '}}';
-        String normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(body);
+        String normalized = RI_CapPolicyDTO.normalizeLookupRefs(body);
         Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(normalized);
         Map<String, Object> policyNode = (Map<String, Object>) root.get('policy');
         System.assertEquals('ACME', ((Map<String, Object>) policyNode.get('issuingCarrier')).get('code'));
@@ -128,7 +128,7 @@ private class RI_SubmissionPolicyDTO_TEST {
             '"issuingCarrier":{"code":"ACME","name":"Acme Carrier"},' +
             '"primaryProducer":{"username":"a@b.com","fullName":"A B"}' +
             '}}';
-        String normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(body);
+        String normalized = RI_CapPolicyDTO.normalizeLookupRefs(body);
         Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(normalized);
         Map<String, Object> policyNode = (Map<String, Object>) root.get('policy');
         Map<String, Object> carrier = (Map<String, Object>) policyNode.get('issuingCarrier');
@@ -147,7 +147,7 @@ private class RI_SubmissionPolicyDTO_TEST {
             '{"issuingCarrier":"ACME","primaryProducer":"a@b.com"},' +
             '{"subProducer":"acc-1"}' +
             ']}';
-        String normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(body);
+        String normalized = RI_CapPolicyDTO.normalizeLookupRefs(body);
         Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(normalized);
         List<Object> policies = (List<Object>) root.get('policies');
         Map<String, Object> first = (Map<String, Object>) policies[0];
@@ -158,11 +158,11 @@ private class RI_SubmissionPolicyDTO_TEST {
 
     @IsTest
     static void normalizeLookupRefsTolerantOfBlankAndMalformed() {
-        System.assertEquals(null, RI_SubmissionPolicyDTO.normalizeLookupRefs(null));
-        System.assertEquals('', RI_SubmissionPolicyDTO.normalizeLookupRefs(''));
+        System.assertEquals(null, RI_CapPolicyDTO.normalizeLookupRefs(null));
+        System.assertEquals('', RI_CapPolicyDTO.normalizeLookupRefs(''));
         // Malformed JSON returns the original body so the downstream parser surfaces the error.
         String bad = '{ this is not valid';
-        System.assertEquals(bad, RI_SubmissionPolicyDTO.normalizeLookupRefs(bad));
+        System.assertEquals(bad, RI_CapPolicyDTO.normalizeLookupRefs(bad));
     }
 
     // ---------- helpers -------------------------------------------------------

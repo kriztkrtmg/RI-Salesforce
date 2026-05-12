@@ -5,7 +5,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        User admin = RI_SubmissionApi_TestData.adminUser();
+        User admin = RI_CapApi_TestData.adminUser();
         System.runAs(admin) {
             Account a = new Account(
                 Name = 'Policy CRUD Account',
@@ -53,7 +53,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void postCreatesPolicyReturns201() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-pol-1","policy":{' +
                 '"policyId":"pol-new-1","lineOfBusiness":"personal_auto","department":"personal",' +
@@ -77,7 +77,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void postDuplicateLegacyIdReturns409() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-pol-1","policy":{' +
                 '"policyId":"pol-list-1","lineOfBusiness":"personal_auto","department":"personal",' +
@@ -90,7 +90,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void postUnknownAccountReturns409() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"missing-acct","policy":{' +
                 '"policyId":"pol-orphan","lineOfBusiness":"personal_auto","department":"personal",' +
@@ -103,7 +103,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void postEmptyBodyReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('POST', BASE_PATH, '', null);
             RI_PolicyRestApi.handlePost();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -112,7 +112,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void postMissingLobReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-pol-1","policy":{' +
                 '"policyId":"pol-bad-1","department":"personal",' +
@@ -125,7 +125,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void getReadByLegacyIdReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/pol-list-1', null, null);
             RI_PolicyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -137,7 +137,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void getReadUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/nope', null, null);
             RI_PolicyRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -149,7 +149,7 @@ private class RI_PolicyCrudRestApi_TEST {
         // Note: status assertion is loose — the org has triggers/flows on VRNA__Policy__c that
         // may rewrite VRNA__Status__c on insert (e.g. enforcing stage transitions). The
         // status-filter wiring itself is covered by service-level tests that don't insert.
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountLegacyId' => 'acc-pol-1' });
             RI_PolicyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -169,7 +169,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void getSubResourceRejected() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/pol-list-1/coverages', null, null);
             RI_PolicyRestApi.handleGet();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -178,7 +178,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void deleteSoftDeletesAndReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/pol-list-1', null, null);
             RI_PolicyRestApi.handleDelete();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -189,7 +189,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void deleteUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/nope', null, null);
             RI_PolicyRestApi.handleDelete();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -198,7 +198,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void deleteMissingIdReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH, null, null);
             RI_PolicyRestApi.handleDelete();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -207,7 +207,7 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void deleteSubResourceRejected() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/pol-list-1/coverages', null, null);
             RI_PolicyRestApi.handleDelete();
             System.assertEquals(400, RestContext.response.statusCode);

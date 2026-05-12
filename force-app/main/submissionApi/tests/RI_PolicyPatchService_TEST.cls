@@ -2,7 +2,7 @@
 private class RI_PolicyPatchService_TEST {
     @TestSetup
     static void setup() {
-        User admin = RI_SubmissionApi_TestData.adminUser();
+        User admin = RI_CapApi_TestData.adminUser();
         System.runAs(admin) {
             Account a = new Account(
                 Name = 'PP Test',
@@ -26,7 +26,7 @@ private class RI_PolicyPatchService_TEST {
 
     @IsTest
     static void patchPolicyStatusAndNumber() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_PolicyPatchDTO dto = new RI_PolicyPatchDTO();
             dto.policyNumber = 'POL-NEW-001';
             dto.status = 'Submission to Underwriters';
@@ -44,10 +44,10 @@ private class RI_PolicyPatchService_TEST {
 
     @IsTest
     static void patchCoveragesUpsertsByLegacyId() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_PolicyPatchDTO.CoverageCollection dto = new RI_PolicyPatchDTO.CoverageCollection();
-            dto.coverages = new List<RI_SubmissionPolicyDTO.Coverage>();
-            RI_SubmissionPolicyDTO.Coverage c = new RI_SubmissionPolicyDTO.Coverage();
+            dto.coverages = new List<RI_CapPolicyDTO.Coverage>();
+            RI_CapPolicyDTO.Coverage c = new RI_CapPolicyDTO.Coverage();
             c.coverageId = 'cov-pp-1';
             c.type = 'bodily_injury_liability';
             c.perOccurrenceLimit = 300000;
@@ -65,10 +65,10 @@ private class RI_PolicyPatchService_TEST {
 
     @IsTest
     static void patchDriversUpsertsByLegacyId() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_PolicyPatchDTO.DriverCollection dto = new RI_PolicyPatchDTO.DriverCollection();
-            dto.drivers = new List<RI_SubmissionPolicyDTO.Driver>();
-            RI_SubmissionPolicyDTO.Driver d = new RI_SubmissionPolicyDTO.Driver();
+            dto.drivers = new List<RI_CapPolicyDTO.Driver>();
+            RI_CapPolicyDTO.Driver d = new RI_CapPolicyDTO.Driver();
             d.driverId = 'drv-pp-1';
             d.firstName = 'Jane';
             d.lastName = 'Driver';
@@ -86,10 +86,10 @@ private class RI_PolicyPatchService_TEST {
 
     @IsTest
     static void patchVehiclesUpsertsByLegacyId() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_PolicyPatchDTO.VehicleCollection dto = new RI_PolicyPatchDTO.VehicleCollection();
-            dto.vehicles = new List<RI_SubmissionPolicyDTO.Vehicle>();
-            RI_SubmissionPolicyDTO.Vehicle v = new RI_SubmissionPolicyDTO.Vehicle();
+            dto.vehicles = new List<RI_CapPolicyDTO.Vehicle>();
+            RI_CapPolicyDTO.Vehicle v = new RI_CapPolicyDTO.Vehicle();
             v.vehicleId = 'veh-pp-1';
             v.vin = '1HGCV1F34LA000001';
             v.year = 2024;

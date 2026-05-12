@@ -30,7 +30,7 @@ public without sharing class RI_AccountService {
      * @description Creates an Account from a submission-shaped DTO.
      *              Conflicts on Legacy_AccountId__c return 409.
      */
-    public static Account create(RI_SubmissionDTO.AccountDTO dto, RI_SubmissionDTO.BusinessDTO biz) {
+    public static Account create(RI_CapDTO.AccountDTO dto, RI_CapDTO.BusinessDTO biz) {
         if (dto == null) {
             throw new RI_MissingParamException('Request body is required');
         }
@@ -41,7 +41,7 @@ public without sharing class RI_AccountService {
             throw new RI_ConflictException('Account already exists with accountId=' + dto.accountId);
         }
         Account acct = new Account(Legacy_AccountId__c = dto.accountId);
-        RI_SubmissionIngestService.applyAccountFields(acct, dto, biz);
+        RI_CapIngestService.applyAccountFields(acct, dto, biz);
         Database.insert(acct, true);
         return acct;
     }

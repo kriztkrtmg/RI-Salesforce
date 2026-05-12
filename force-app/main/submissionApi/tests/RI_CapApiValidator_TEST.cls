@@ -1,21 +1,21 @@
 @IsTest
-private class RI_SubmissionApiValidator_TEST {
+private class RI_CapApiValidator_TEST {
     @IsTest
     static void happyPathPersonalAutoPasses() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
         Test.startTest();
-        RI_SubmissionApiValidator.validate(dto);
+        RI_CapApiValidator.validate(dto);
         Test.stopTest();
     }
 
     @IsTest
     static void missingAccountFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
         dto.account = null;
         Boolean threw = false;
         try {
-            RI_SubmissionApiValidator.validate(dto);
-        } catch (RI_SubmissionValidationException e) {
+            RI_CapApiValidator.validate(dto);
+        } catch (RI_CapValidationException e) {
             threw = true;
             System.assert(e.getMessage().contains('account is required'), e.getMessage());
         }
@@ -24,125 +24,125 @@ private class RI_SubmissionApiValidator_TEST {
 
     @IsTest
     static void twoPrimaryContactsFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
-        dto.contacts.add(RI_SubmissionApi_TestData.buildContact('Sarah', 'R', true, 'spouse', 's@e.com', 'c-2'));
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
+        dto.contacts.add(RI_CapApi_TestData.buildContact('Sarah', 'R', true, 'spouse', 's@e.com', 'c-2'));
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false, 'expected exception');
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('exactly one entry with isPrimary=true'), e.getMessage());
         }
     }
 
     @IsTest
     static void vehicleWithoutMatchingDriverFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
         dto.policies[0].vehicles[0].primaryDriverRef = 'CO-UNKNOWN';
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false, 'expected exception');
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('does not match any driver.licenseNumber'), e.getMessage());
         }
     }
 
     @IsTest
     static void commercialWithoutBusinessFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-1', 'acct-1');
         dto.account.type = 'commercial';
         dto.business = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false, 'expected exception');
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('business is required'), e.getMessage());
         }
     }
 
     @IsTest
     static void truckingRequiresDot() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-t', 'acct-t');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-t', 'acct-t');
         dto.policies[0].lineOfBusiness = 'trucking';
         dto.policies[0].department = 'commercial';
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('truckingOperations'), e.getMessage());
         }
     }
 
     @IsTest
     static void homeownersRequiresProperty() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-h', 'acct-h');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-h', 'acct-h');
         dto.policies[0].lineOfBusiness = 'homeowners';
         dto.policies[0].department = 'personal';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('property'), e.getMessage());
         }
     }
 
     @IsTest
     static void workersCompRequiresClassificationCodes() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-w', 'acct-w');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-w', 'acct-w');
         dto.policies[0].lineOfBusiness = 'workers_compensation';
         dto.policies[0].department = 'commercial';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('classificationCodes'), e.getMessage());
         }
     }
 
     @IsTest
     static void umbrellaRequiresUnderlyingPolicies() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-u', 'acct-u');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-u', 'acct-u');
         dto.policies[0].lineOfBusiness = 'umbrella';
         dto.policies[0].department = 'commercial';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('underlyingPolicies'), e.getMessage());
         }
     }
 
     @IsTest
     static void bopRequiresLocations() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-b', 'acct-b');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-b', 'acct-b');
         dto.policies[0].lineOfBusiness = 'bop';
         dto.policies[0].department = 'commercial';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('locations'), e.getMessage());
         }
     }
 
     @IsTest
     static void lifeRequiresLifeInsured() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-l', 'acct-l');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-l', 'acct-l');
         dto.policies[0].lineOfBusiness = 'life';
         dto.policies[0].department = 'personal';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('lifeInsured'), e.getMessage());
         }
     }
@@ -150,142 +150,142 @@ private class RI_SubmissionApiValidator_TEST {
     @IsTest
     static void nullPayloadFails() {
         try {
-            RI_SubmissionApiValidator.validate(null);
+            RI_CapApiValidator.validate(null);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('cannot be null'), e.getMessage());
         }
     }
 
     @IsTest
     static void commercialPassesWithBusiness() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-c2', 'acct-c2');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-c2', 'acct-c2');
         dto.account.type = 'commercial';
-        dto.business = new RI_SubmissionDTO.BusinessDTO();
+        dto.business = new RI_CapDTO.BusinessDTO();
         dto.business.legalName = 'Acme';
         dto.business.entityType = 'llc';
-        dto.business.primaryAddress = RI_SubmissionApi_TestData.buildAddress();
-        RI_SubmissionApiValidator.validate(dto);
+        dto.business.primaryAddress = RI_CapApi_TestData.buildAddress();
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
     static void missingCoveragesFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-nc', 'acct-nc');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-nc', 'acct-nc');
         dto.policies[0].coverages = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('coverages'));
         }
     }
 
     @IsTest
     static void missingEffectiveDateFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ne', 'acct-ne');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ne', 'acct-ne');
         dto.policies[0].effectiveDate = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('effectiveDate'));
         }
     }
 
     @IsTest
     static void missingCarrierFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-mc', 'acct-mc');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mc', 'acct-mc');
         dto.policies[0].carrier = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('carrier'));
         }
     }
 
     @IsTest
     static void missingPremiumFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-mp', 'acct-mp');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mp', 'acct-mp');
         dto.policies[0].premium = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('premium'));
         }
     }
 
     @IsTest
     static void missingBillingFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-mb', 'acct-mb');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mb', 'acct-mb');
         dto.policies[0].billing = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('billing'));
         }
     }
 
     @IsTest
     static void emptyPoliciesFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ep', 'acct-ep');
-        dto.policies = new List<RI_SubmissionPolicyDTO.PolicyDTO>();
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ep', 'acct-ep');
+        dto.policies = new List<RI_CapPolicyDTO.PolicyDTO>();
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('policies[]'));
         }
     }
 
     @IsTest
     static void missingContactsFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ec', 'acct-ec');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ec', 'acct-ec');
         dto.contacts = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('contacts[]'));
         }
     }
 
     @IsTest
     static void missingSubmissionMetaFails() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ms', 'acct-ms');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ms', 'acct-ms');
         dto.submission = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('submission'));
         }
     }
 
     @IsTest
     static void missingAddressFieldsFail() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ma', 'acct-ma');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ma', 'acct-ma');
         dto.account.mailingAddress.street = null;
         dto.account.mailingAddress.city = null;
         dto.account.mailingAddress.state = null;
         dto.account.mailingAddress.postalCode = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException e) {
+        } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('.street'));
         }
     }
 
     @IsTest
     static void sameAsMailingAddressSkipsValidation() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-sam', 'acct-sam');
-        dto.account.billingAddress = new RI_SubmissionDTO.Address();
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-sam', 'acct-sam');
+        dto.account.billingAddress = new RI_CapDTO.Address();
         dto.account.billingAddress.sameAsMailing = true;
         // billingAddress has only sameAsMailing=true; should pass without required fields.
-        RI_SubmissionApiValidator.validate(dto);
+        RI_CapApiValidator.validate(dto);
     }
 
     // ==== Phase 3 + 4: structured errors and optional ids ====
@@ -293,34 +293,34 @@ private class RI_SubmissionApiValidator_TEST {
     @IsTest
     static void omittingAccountIdNoLongerFails() {
         // Phase 4 (ADR-008): accountId is optional on input.
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-noaid', 'placeholder');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-noaid', 'placeholder');
         dto.account.accountId = null;
         // Should not throw — server generates accountId during ingest.
-        RI_SubmissionApiValidator.validate(dto);
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
     static void omittingPolicyIdNoLongerFails() {
         // Phase 4: policyId is optional too.
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-nopid', 'acct-nopid');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-nopid', 'acct-nopid');
         dto.policies[0].policyId = null;
-        RI_SubmissionApiValidator.validate(dto);
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
     static void missingCurrencyIsRequired() {
         // Phase 2: premium.currency is required.
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-cur', 'acct-cur');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-cur', 'acct-cur');
         dto.policies[0].premium.currencyIso = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false, 'expected validation failure for missing currency');
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             Boolean foundCurrencyError = false;
-            for (RI_SubmissionValidationException.ValidationError e : ve.getValidationErrors()) {
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
                 if (e.message.contains('currency')) {
                     foundCurrencyError = true;
-                    System.assertEquals(RI_SubmissionErrorCode.MISSING_REQUIRED_FIELD, e.code);
+                    System.assertEquals(RI_CapErrorCode.MISSING_REQUIRED_FIELD, e.code);
                 }
             }
             System.assert(foundCurrencyError, 'should have a currency-specific error');
@@ -330,32 +330,32 @@ private class RI_SubmissionApiValidator_TEST {
     @IsTest
     static void ssnOnBeneficiaryIsRejected() {
         // ADR-006 D3: ssn is rejected at the boundary, never persisted.
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ssn', 'acct-ssn');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ssn', 'acct-ssn');
         dto.policies[0].lineOfBusiness = 'life';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
-        dto.policies[0].lifeInsured = new RI_SubmissionPolicyDTO.LifeInsured();
+        dto.policies[0].lifeInsured = new RI_CapPolicyDTO.LifeInsured();
         dto.policies[0].lifeInsured.firstName = 'James';
         dto.policies[0].lifeInsured.lastName = 'Richardson';
         dto.policies[0].lifeInsured.dateOfBirth = '1985-06-15';
         dto.policies[0].lifeInsured.tobaccoUse = false;
 
-        RI_SubmissionPolicyDTO.Beneficiary b = new RI_SubmissionPolicyDTO.Beneficiary();
+        RI_CapPolicyDTO.Beneficiary b = new RI_CapPolicyDTO.Beneficiary();
         b.firstName = 'Sarah';
         b.lastName = 'Richardson';
         b.relationship = 'spouse';
         b.percentage = 100;
         b.type = 'primary';
         b.ssn = '123-45-6789'; // forbidden
-        dto.policies[0].beneficiaries = new List<RI_SubmissionPolicyDTO.Beneficiary>{ b };
+        dto.policies[0].beneficiaries = new List<RI_CapPolicyDTO.Beneficiary>{ b };
 
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false, 'expected SSN_NOT_ACCEPTED');
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             Boolean foundSsnError = false;
-            for (RI_SubmissionValidationException.ValidationError e : ve.getValidationErrors()) {
-                if (e.code == RI_SubmissionErrorCode.SSN_NOT_ACCEPTED) {
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
+                if (e.code == RI_CapErrorCode.SSN_NOT_ACCEPTED) {
                     foundSsnError = true;
                     System.assert(e.message.contains('ssn'), e.message);
                 }
@@ -366,16 +366,16 @@ private class RI_SubmissionApiValidator_TEST {
 
     @IsTest
     static void multipleErrorsAreCollectedInOnePass() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-multi', 'acct-multi');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-multi', 'acct-multi');
         // Trigger several violations at once
         dto.account.firstName = null;
         dto.account.lastName = null;
         dto.account.email = null;
         dto.policies[0].carrier = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false, 'expected multi-error response');
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             // The validator collects everything in one pass, not just the first.
             System.assert(
                 ve.getValidationErrors().size() >= 3,
@@ -386,14 +386,14 @@ private class RI_SubmissionApiValidator_TEST {
 
     @IsTest
     static void everyErrorHasNonBlankCodeAndFieldPath() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-shape', 'acct-shape');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-shape', 'acct-shape');
         dto.account.firstName = null;
         dto.policies[0].lineOfBusiness = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException ve) {
-            for (RI_SubmissionValidationException.ValidationError e : ve.getValidationErrors()) {
+        } catch (RI_CapValidationException ve) {
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
                 System.assert(String.isNotBlank(e.code), 'code blank: ' + e.message);
                 System.assert(String.isNotBlank(e.message), 'message blank');
                 System.assertNotEquals(null, e.fields, 'fields[] should never be null');
@@ -409,18 +409,18 @@ private class RI_SubmissionApiValidator_TEST {
 
     @IsTest
     static void lobMissingPropertyForHomeownersUsesLobBlockCode() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-ho', 'acct-ho');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ho', 'acct-ho');
         dto.policies[0].lineOfBusiness = 'homeowners';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         // intentionally no property
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             Boolean foundLobError = false;
-            for (RI_SubmissionValidationException.ValidationError e : ve.getValidationErrors()) {
-                if (e.code == RI_SubmissionErrorCode.MISSING_LOB_BLOCK && e.message.contains('property')) {
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
+                if (e.code == RI_CapErrorCode.MISSING_LOB_BLOCK && e.message.contains('property')) {
                     foundLobError = true;
                 }
             }
@@ -430,17 +430,17 @@ private class RI_SubmissionApiValidator_TEST {
 
     @IsTest
     static void contactsArrayMissingUsesLobBlockCode() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-noc', 'acct-noc');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-noc', 'acct-noc');
         dto.contacts = null;
         try {
-            RI_SubmissionApiValidator.validate(dto);
+            RI_CapApiValidator.validate(dto);
             System.assert(false);
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             Boolean foundIt = false;
-            for (RI_SubmissionValidationException.ValidationError e : ve.getValidationErrors()) {
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
                 if (e.message.contains('contacts[]')) {
                     foundIt = true;
-                    System.assertEquals(RI_SubmissionErrorCode.MISSING_LOB_BLOCK, e.code);
+                    System.assertEquals(RI_CapErrorCode.MISSING_LOB_BLOCK, e.code);
                 }
             }
             System.assert(foundIt);
@@ -450,11 +450,11 @@ private class RI_SubmissionApiValidator_TEST {
     @IsTest
     static void nullDtoEmitsStructuredError() {
         try {
-            RI_SubmissionApiValidator.validate(null);
+            RI_CapApiValidator.validate(null);
             System.assert(false);
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             System.assertEquals(1, ve.getValidationErrors().size());
-            System.assertEquals(RI_SubmissionErrorCode.MISSING_REQUIRED_FIELD, ve.getValidationErrors()[0].code);
+            System.assertEquals(RI_CapErrorCode.MISSING_REQUIRED_FIELD, ve.getValidationErrors()[0].code);
         }
     }
 }

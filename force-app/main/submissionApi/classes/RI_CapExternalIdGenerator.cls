@@ -4,7 +4,7 @@
  *              type prefix). Caller-supplied ids are passed through verbatim
  *              via `resolve()`.
  */
-public class RI_SubmissionExternalIdGenerator {
+public class RI_CapExternalIdGenerator {
     // Prefix constants are preserved for source compatibility with existing
     // call sites; they are no longer applied to generated ids.
     public static final String PREFIX_ACCOUNT = '';

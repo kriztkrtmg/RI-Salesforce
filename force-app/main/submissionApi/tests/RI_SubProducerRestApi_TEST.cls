@@ -5,7 +5,7 @@ private class RI_SubProducerRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        User runner = RI_SubmissionApi_TestData.adminUser();
+        User runner = RI_CapApi_TestData.adminUser();
 
         // User insertion is wrapped in runAs to avoid mixed-DML errors when other
         // DML (Account/Agency/Agency_Member__c) runs in the same transaction.
@@ -62,7 +62,7 @@ private class RI_SubProducerRestApi_TEST {
 
     @IsTest
     static void getReadByUsernameReturns200WithMemberships() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/subproducer.test@renegadeinsurance.com.test', null);
             RI_SubProducerRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -78,7 +78,7 @@ private class RI_SubProducerRestApi_TEST {
 
     @IsTest
     static void getReadUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/no-such-user@example.com', null);
             RI_SubProducerRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -87,7 +87,7 @@ private class RI_SubProducerRestApi_TEST {
 
     @IsTest
     static void getListReturnsMemberships() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, new Map<String, String>{ 'limit' => '50' });
             RI_SubProducerRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -101,7 +101,7 @@ private class RI_SubProducerRestApi_TEST {
 
     @IsTest
     static void getListFiltersByAgency() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, new Map<String, String>{ 'externalAgencyId' => 'agc-sub-1' });
             RI_SubProducerRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -115,7 +115,7 @@ private class RI_SubProducerRestApi_TEST {
 
     @IsTest
     static void getListFiltersByMissingAgencyReturnsEmpty() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, new Map<String, String>{ 'externalAgencyId' => 'no-such-agency' });
             RI_SubProducerRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);

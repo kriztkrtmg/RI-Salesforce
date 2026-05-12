@@ -162,7 +162,7 @@ global with sharing class RI_AccountRestApi {
     }
 
     public class CreateRequest {
-        public RI_SubmissionDTO.AccountDTO account;
-        public RI_SubmissionDTO.BusinessDTO business;
+        public RI_CapDTO.AccountDTO account;
+        public RI_CapDTO.BusinessDTO business;
     }
 }

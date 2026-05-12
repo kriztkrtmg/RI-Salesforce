@@ -34,13 +34,13 @@ public without sharing class RI_PolicyPatchService {
     public static List<RI_Coverage__c> upsertCoverages(
         VRNA__Policy__c policy,
         String policyExternalId,
-        List<RI_SubmissionPolicyDTO.Coverage> coverages
+        List<RI_CapPolicyDTO.Coverage> coverages
     ) {
         if (coverages == null || coverages.isEmpty()) {
             return new List<RI_Coverage__c>();
         }
         List<RI_Coverage__c> records = new List<RI_Coverage__c>();
-        for (RI_SubmissionPolicyDTO.Coverage c : coverages) {
+        for (RI_CapPolicyDTO.Coverage c : coverages) {
             if (c == null || String.isBlank(c.type)) {
                 continue;
             }
@@ -87,13 +87,13 @@ public without sharing class RI_PolicyPatchService {
     public static List<Driver__c> upsertDrivers(
         VRNA__Policy__c policy,
         String policyExternalId,
-        List<RI_SubmissionPolicyDTO.Driver> drivers
+        List<RI_CapPolicyDTO.Driver> drivers
     ) {
         if (drivers == null || drivers.isEmpty()) {
             return new List<Driver__c>();
         }
         List<Driver__c> records = new List<Driver__c>();
-        for (RI_SubmissionPolicyDTO.Driver d : drivers) {
+        for (RI_CapPolicyDTO.Driver d : drivers) {
             if (d == null) {
                 continue;
             }
@@ -150,7 +150,7 @@ public without sharing class RI_PolicyPatchService {
     public static List<Vehicle__c> upsertVehicles(
         VRNA__Policy__c policy,
         String policyExternalId,
-        List<RI_SubmissionPolicyDTO.Vehicle> vehicles
+        List<RI_CapPolicyDTO.Vehicle> vehicles
     ) {
         if (vehicles == null || vehicles.isEmpty()) {
             return new List<Vehicle__c>();
@@ -161,7 +161,7 @@ public without sharing class RI_PolicyPatchService {
             'leased' => 'LEASED'
         };
         List<Vehicle__c> records = new List<Vehicle__c>();
-        for (RI_SubmissionPolicyDTO.Vehicle v : vehicles) {
+        for (RI_CapPolicyDTO.Vehicle v : vehicles) {
             if (v == null) {
                 continue;
             }

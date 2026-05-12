@@ -40,7 +40,7 @@ public without sharing class RI_PolicyApiService {
      * @description Synchronous Policy create. Body is the submission-style PolicyDTO.
      *              Conflicts on Legacy_PolicyId__c return 409.
      */
-    public static VRNA__Policy__c create(String accountLegacyId, RI_SubmissionPolicyDTO.PolicyDTO dto) {
+    public static VRNA__Policy__c create(String accountLegacyId, RI_CapPolicyDTO.PolicyDTO dto) {
         if (dto == null) {
             throw new RI_MissingParamException('Request body is required');
         }
@@ -62,7 +62,7 @@ public without sharing class RI_PolicyApiService {
         p.Legacy_PolicyId__c = dto.policyId;
         p.Legacy_AccountId__c = accountLegacyId;
         p.VRNA__Account__c = accountId;
-        p.Creation_Source__c = RI_SubmissionIngestService.POLICY_CREATION_SOURCE;
+        p.Creation_Source__c = RI_CapIngestService.POLICY_CREATION_SOURCE;
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
         applyPolicyFields(p, dto);
@@ -206,7 +206,7 @@ public without sharing class RI_PolicyApiService {
         return found[0].Id;
     }
 
-    private static void applyPolicyFields(VRNA__Policy__c p, RI_SubmissionPolicyDTO.PolicyDTO dto) {
+    private static void applyPolicyFields(VRNA__Policy__c p, RI_CapPolicyDTO.PolicyDTO dto) {
         String lobKey = dto.lineOfBusiness == null ? '' : dto.lineOfBusiness.toLowerCase();
         if (LOB_TO_VRNA_TYPE.containsKey(lobKey)) {
             String candidate = LOB_TO_VRNA_TYPE.get(lobKey);

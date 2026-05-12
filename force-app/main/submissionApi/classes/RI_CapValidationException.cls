@@ -1,14 +1,14 @@
 /**
- * @description Thrown by RI_SubmissionApiValidator when validation fails.
+ * @description Thrown by RI_CapApiValidator when validation fails.
  *              Carries one or more structured ValidationError entries with
  *              `code`, `message`, and `fields[]`. The REST endpoint translates
  *              these into the response envelope's `errors[]` array.
  *              See ADR-007.
  */
-public virtual class RI_SubmissionValidationException extends Exception {
+public virtual class RI_CapValidationException extends Exception {
     private List<ValidationError> errors;
 
-    public RI_SubmissionValidationException(List<ValidationError> errors) {
+    public RI_CapValidationException(List<ValidationError> errors) {
         this(buildSummaryMessage(errors));
         this.errors = errors;
     }

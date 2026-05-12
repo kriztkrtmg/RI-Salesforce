@@ -36,7 +36,7 @@ global with sharing class RI_PolicyRestApi {
             // Lookup-backed identity fields accept either bare strings or
             // objects on the wire; pre-normalize so the DTO sees a consistent
             // object form.
-            normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(normalized);
+            normalized = RI_CapPolicyDTO.normalizeLookupRefs(normalized);
             CreateRequest body = (CreateRequest) JSON.deserialize(normalized, CreateRequest.class);
             if (body == null || body.policy == null) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'policy block is required');
@@ -274,6 +274,6 @@ global with sharing class RI_PolicyRestApi {
 
     public class CreateRequest {
         public String accountLegacyId;
-        public RI_SubmissionPolicyDTO.PolicyDTO policy;
+        public RI_CapPolicyDTO.PolicyDTO policy;
     }
 }

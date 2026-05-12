@@ -10,7 +10,7 @@
  *              POST /api/v2/cap/search         — multi-criteria search.
  *
  *              Account + Contacts are created synchronously; each policy is enqueued
- *              into RI_SubmissionPolicyQueueable. Internally, each POST creates a
+ *              into RI_CapPolicyQueueable. Internally, each POST creates a
  *              Submission__c snapshot for audit/outcomes/replay caching — but that
  *              record is no longer part of the API surface.
  */
@@ -33,12 +33,12 @@ global with sharing class RI_CapRestApi {
                 return;
             }
             Logger.info('Received CAP POST (' + rawBody.length() + ' bytes)');
-            RI_SubmissionDTO dto = parseBody(rawBody);
+            RI_CapDTO dto = parseBody(rawBody);
             if (dto == null) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'Empty or invalid request body');
                 return;
             }
-            Map<String, Object> result = RI_SubmissionIngestService.ingest(dto, rawBody);
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, rawBody);
             Object cachedFlag = result.get('cached');
             Boolean cached = cachedFlag == true;
             RI_ResponseCode code = cached ? RI_ResponseCode.OK : RI_ResponseCode.PARTIAL_SUCCESS;
@@ -47,7 +47,7 @@ global with sharing class RI_CapRestApi {
                 cached ? 'CAP envelope already processed' : 'CAP envelope accepted; policies queued',
                 result
             );
-        } catch (RI_SubmissionValidationException ve) {
+        } catch (RI_CapValidationException ve) {
             Logger.error('CAP POST validation: ' + ve.getMessage());
             sendValidationErrors(ve.getValidationErrors());
         } catch (Exception e) {
@@ -79,9 +79,9 @@ global with sharing class RI_CapRestApi {
         sendSuccess(RI_ResponseCode.OK, 'ok', result);
     }
 
-    private static void sendValidationErrors(List<RI_SubmissionValidationException.ValidationError> errors) {
+    private static void sendValidationErrors(List<RI_CapValidationException.ValidationError> errors) {
         List<RI_ApiError> apiErrors = new List<RI_ApiError>();
-        for (RI_SubmissionValidationException.ValidationError e : errors) {
+        for (RI_CapValidationException.ValidationError e : errors) {
             apiErrors.add(new RI_ApiError(e.code, e.message, e.fields));
         }
         RI_ApiResponseHelper.setResponse(new RI_ErrorResponse(RI_ResponseCode.BAD_REQUEST, apiErrors));
@@ -176,16 +176,16 @@ global with sharing class RI_CapRestApi {
     }
 
     @TestVisible
-    private static RI_SubmissionDTO parseBody(String rawBody) {
+    private static RI_CapDTO parseBody(String rawBody) {
         if (String.isBlank(rawBody)) {
             return null;
         }
         String normalized = normalizeReservedKeys(rawBody);
         // Accept lookup-backed policy identity fields as either bare strings
         // (back-compat) or objects (symmetric with response).
-        normalized = RI_SubmissionPolicyDTO.normalizeLookupRefs(normalized);
+        normalized = RI_CapPolicyDTO.normalizeLookupRefs(normalized);
         try {
-            return (RI_SubmissionDTO) JSON.deserialize(normalized, RI_SubmissionDTO.class);
+            return (RI_CapDTO) JSON.deserialize(normalized, RI_CapDTO.class);
         } catch (Exception e) {
             throw new RI_MissingParamException('Invalid JSON: ' + e.getMessage());
         }

@@ -2,7 +2,7 @@
  * @description Builds the minimal DTO structures used by Submission API tests.
  */
 @IsTest
-public class RI_SubmissionApi_TestData {
+public class RI_CapApi_TestData {
     /**
      * @description Returns a System Admin user with RNG_Bypass_Validations so tests
      *              can skip the many validation rules on VRNA__Policy__c and similar.
@@ -45,15 +45,15 @@ public class RI_SubmissionApi_TestData {
         return u;
     }
 
-    public static RI_SubmissionDTO buildPersonalAutoSubmission(String submissionId, String accountId) {
-        RI_SubmissionDTO dto = new RI_SubmissionDTO();
+    public static RI_CapDTO buildPersonalAutoSubmission(String submissionId, String accountId) {
+        RI_CapDTO dto = new RI_CapDTO();
 
-        dto.submission = new RI_SubmissionDTO.Submission();
+        dto.submission = new RI_CapDTO.Submission();
         dto.submission.submissionId = submissionId;
         dto.submission.source = 'agency_height';
         dto.submission.agentCode = 'AGT-001';
 
-        dto.account = new RI_SubmissionDTO.AccountDTO();
+        dto.account = new RI_CapDTO.AccountDTO();
         dto.account.accountId = accountId;
         dto.account.type = 'individual';
         dto.account.firstName = 'James';
@@ -62,15 +62,15 @@ public class RI_SubmissionApi_TestData {
         dto.account.phone = '5551234567';
         dto.account.mailingAddress = buildAddress();
 
-        dto.contacts = new List<RI_SubmissionDTO.ContactDTO>{
+        dto.contacts = new List<RI_CapDTO.ContactDTO>{
             buildContact('James', 'Richardson', true, 'primary_insured', 'james@example.com', 'c-1')
         };
 
-        dto.policies = new List<RI_SubmissionPolicyDTO.PolicyDTO>{ buildPersonalAutoPolicy(accountId) };
+        dto.policies = new List<RI_CapPolicyDTO.PolicyDTO>{ buildPersonalAutoPolicy(accountId) };
         return dto;
     }
 
-    public static RI_SubmissionDTO.ContactDTO buildContact(
+    public static RI_CapDTO.ContactDTO buildContact(
         String first,
         String last,
         Boolean isPrimary,
@@ -78,22 +78,22 @@ public class RI_SubmissionApi_TestData {
         String email,
         String legacyId
     ) {
-        RI_SubmissionDTO.ContactDTO c = new RI_SubmissionDTO.ContactDTO();
+        RI_CapDTO.ContactDTO c = new RI_CapDTO.ContactDTO();
         c.contactId = legacyId;
         c.firstName = first;
         c.lastName = last;
         c.email = email;
         c.isPrimary = isPrimary;
         c.role = role;
-        c.consent = new RI_SubmissionDTO.Consent();
+        c.consent = new RI_CapDTO.Consent();
         c.consent.allowTexting = true;
         c.consent.allowEmail = true;
         c.consent.allowVoice = false;
         return c;
     }
 
-    public static RI_SubmissionDTO.Address buildAddress() {
-        RI_SubmissionDTO.Address a = new RI_SubmissionDTO.Address();
+    public static RI_CapDTO.Address buildAddress() {
+        RI_CapDTO.Address a = new RI_CapDTO.Address();
         a.street = '742 Evergreen Terrace';
         a.city = 'Denver';
         // country omitted to avoid DCL restricted picklist issues in tests
@@ -102,8 +102,8 @@ public class RI_SubmissionApi_TestData {
         return a;
     }
 
-    public static RI_SubmissionPolicyDTO.PolicyDTO buildPersonalAutoPolicy(String accountId) {
-        RI_SubmissionPolicyDTO.PolicyDTO p = new RI_SubmissionPolicyDTO.PolicyDTO();
+    public static RI_CapPolicyDTO.PolicyDTO buildPersonalAutoPolicy(String accountId) {
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
         p.policyId = 'pol-' + accountId + '-pa';
         p.lineOfBusiness = 'personal_auto';
         p.department = 'personal';
@@ -111,19 +111,19 @@ public class RI_SubmissionApi_TestData {
         p.expirationDate = '2027-04-15';
         p.riskAddress = buildAddress();
 
-        p.carrier = new RI_SubmissionPolicyDTO.Carrier();
+        p.carrier = new RI_CapPolicyDTO.Carrier();
         p.carrier.name = 'Progressive';
         p.carrier.code = 'PROG';
 
-        p.premium = new RI_SubmissionPolicyDTO.Premium();
+        p.premium = new RI_CapPolicyDTO.Premium();
         p.premium.annual = 2450.00;
         p.premium.currencyIso = 'USD';
 
-        p.billing = new RI_SubmissionPolicyDTO.Billing();
+        p.billing = new RI_CapPolicyDTO.Billing();
         p.billing.frequency = 'monthly';
         p.billing.type = 'direct_bill';
 
-        RI_SubmissionPolicyDTO.Driver d = new RI_SubmissionPolicyDTO.Driver();
+        RI_CapPolicyDTO.Driver d = new RI_CapPolicyDTO.Driver();
         d.driverId = 'drv-1';
         d.firstName = 'James';
         d.lastName = 'Richardson';
@@ -132,9 +132,9 @@ public class RI_SubmissionApi_TestData {
         d.licenseState = 'CO';
         d.isPrimary = true;
         d.relationship = 'insured';
-        p.drivers = new List<RI_SubmissionPolicyDTO.Driver>{ d };
+        p.drivers = new List<RI_CapPolicyDTO.Driver>{ d };
 
-        RI_SubmissionPolicyDTO.Vehicle v = new RI_SubmissionPolicyDTO.Vehicle();
+        RI_CapPolicyDTO.Vehicle v = new RI_CapPolicyDTO.Vehicle();
         v.vehicleId = 'veh-1';
         v.vin = '1HGCV1F34LA000001';
         v.year = 2024;
@@ -143,13 +143,13 @@ public class RI_SubmissionApi_TestData {
         v.usage = 'pleasure';
         v.ownershipType = 'owned';
         v.primaryDriverRef = 'CO-1234567890';
-        p.vehicles = new List<RI_SubmissionPolicyDTO.Vehicle>{ v };
+        p.vehicles = new List<RI_CapPolicyDTO.Vehicle>{ v };
 
-        RI_SubmissionPolicyDTO.Coverage cov = new RI_SubmissionPolicyDTO.Coverage();
+        RI_CapPolicyDTO.Coverage cov = new RI_CapPolicyDTO.Coverage();
         cov.type = 'bodily_injury_liability';
         cov.perPersonLimit = 100000;
         cov.perOccurrenceLimit = 300000;
-        p.coverages = new List<RI_SubmissionPolicyDTO.Coverage>{ cov };
+        p.coverages = new List<RI_CapPolicyDTO.Coverage>{ cov };
 
         return p;
     }

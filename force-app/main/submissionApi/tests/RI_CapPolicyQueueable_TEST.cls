@@ -1,13 +1,13 @@
 @IsTest
-private class RI_SubmissionPolicyQueueable_TEST {
+private class RI_CapPolicyQueueable_TEST {
     @TestSetup
     static void setup() {
-        RI_SubmissionApi_TestData.adminUser();
+        RI_CapApi_TestData.adminUser();
     }
 
     @IsTest
     static void upsertsPolicyAndChildren() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'Test',
                 Legacy_AccountId__c = 'acc-pq-1',
@@ -25,10 +25,10 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert envelope;
 
-            RI_SubmissionPolicyDTO.PolicyDTO policy = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-pq-1');
+            RI_CapPolicyDTO.PolicyDTO policy = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-pq-1');
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-1', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-1', true));
             Test.stopTest();
 
             List<VRNA__Policy__c> policies = [
@@ -57,7 +57,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void vehicleMapsToDriverByLicense() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'Test2',
                 Legacy_AccountId__c = 'acc-pq-2',
@@ -75,10 +75,10 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert envelope;
 
-            RI_SubmissionPolicyDTO.PolicyDTO policy = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-pq-2');
+            RI_CapPolicyDTO.PolicyDTO policy = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-pq-2');
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-2', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-2', true));
             Test.stopTest();
 
             List<Vehicle__c> vs = [SELECT Primary_Driver__c FROM Vehicle__c WHERE Legacy_VehicleId__c = 'veh-1'];
@@ -89,7 +89,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void homeownersPolicyWithPropertyAndMortgagee() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'H',
                 Legacy_AccountId__c = 'acc-ho',
@@ -107,23 +107,23 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-ho');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-ho');
             p.policyId = 'pol-ho-1';
             p.lineOfBusiness = 'homeowners';
             p.drivers = null;
             p.vehicles = null;
-            p.property = new RI_SubmissionPolicyDTO.Property();
+            p.property = new RI_CapPolicyDTO.Property();
             p.property.dwellingType = 'single_family';
             p.property.yearBuilt = 1998;
             p.property.squareFeet = 2200;
-            p.property.address = RI_SubmissionApi_TestData.buildAddress();
-            p.property.valuation = new RI_SubmissionPolicyDTO.PropertyValuation();
+            p.property.address = RI_CapApi_TestData.buildAddress();
+            p.property.valuation = new RI_CapPolicyDTO.PropertyValuation();
             p.property.valuation.replacementCost = 385000;
-            p.mortgagee = new RI_SubmissionPolicyDTO.Mortgagee();
+            p.mortgagee = new RI_CapPolicyDTO.Mortgagee();
             p.mortgagee.name = 'Wells Fargo';
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-ho', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-ho', true));
             Test.stopTest();
 
             System.assertEquals(1, [SELECT COUNT() FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-ho-1']);
@@ -133,7 +133,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void bopPolicyWithLocations() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'B',
                 Legacy_AccountId__c = 'acc-bp',
@@ -151,16 +151,16 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-bp');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-bp');
             p.policyId = 'pol-bp-1';
             p.lineOfBusiness = 'bop';
             p.drivers = null;
             p.vehicles = null;
-            p.locations = new List<RI_SubmissionPolicyDTO.Location>();
-            RI_SubmissionPolicyDTO.Location loc = new RI_SubmissionPolicyDTO.Location();
+            p.locations = new List<RI_CapPolicyDTO.Location>();
+            RI_CapPolicyDTO.Location loc = new RI_CapPolicyDTO.Location();
             loc.locationId = 'loc-bp-1';
             loc.isPrimary = true;
-            loc.address = RI_SubmissionApi_TestData.buildAddress();
+            loc.address = RI_CapApi_TestData.buildAddress();
             loc.buildingOwnership = 'owned';
             loc.yearBuilt = 2005;
             loc.squareFeet = 5000;
@@ -168,7 +168,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
             p.locations.add(loc);
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-bp', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-bp', true));
             Test.stopTest();
 
             System.assertEquals(1, [SELECT COUNT() FROM RI_Location__c WHERE Legacy_LocationId__c = 'loc-bp-1']);
@@ -177,7 +177,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void lifePolicyStagesDetailsJson() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'L',
                 Legacy_AccountId__c = 'acc-lf',
@@ -195,16 +195,16 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-lf');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-lf');
             p.policyId = 'pol-lf-1';
             p.lineOfBusiness = 'life';
             p.drivers = null;
             p.vehicles = null;
-            p.lifeInsured = new RI_SubmissionPolicyDTO.LifeInsured();
+            p.lifeInsured = new RI_CapPolicyDTO.LifeInsured();
             p.lifeInsured.firstName = 'James';
             p.lifeInsured.lastName = 'R';
-            p.beneficiaries = new List<RI_SubmissionPolicyDTO.Beneficiary>();
-            RI_SubmissionPolicyDTO.Beneficiary b = new RI_SubmissionPolicyDTO.Beneficiary();
+            p.beneficiaries = new List<RI_CapPolicyDTO.Beneficiary>();
+            RI_CapPolicyDTO.Beneficiary b = new RI_CapPolicyDTO.Beneficiary();
             b.firstName = 'Sarah';
             b.lastName = 'R';
             b.relationship = 'spouse';
@@ -213,7 +213,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
             p.beneficiaries.add(b);
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lf', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lf', true));
             Test.stopTest();
 
             VRNA__Policy__c policy = [
@@ -229,7 +229,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void policyFailureMarksEnvelopeFailed() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'FF',
                 Legacy_AccountId__c = 'acc-ff',
@@ -248,7 +248,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
             insert env;
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(null, 0, 1, a.Id, env.Id, 'sub-ff', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(null, 0, 1, a.Id, env.Id, 'sub-ff', true));
             Test.stopTest();
 
             env = [SELECT Ingest_Status__c, Policy_Outcomes_JSON__c FROM Submission__c WHERE Id = :env.Id];
@@ -261,7 +261,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void propertySubObjectsWriteToColumns() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'PropSub',
                 Legacy_AccountId__c = 'acc-psub',
@@ -279,30 +279,30 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-psub');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-psub');
             p.policyId = 'pol-psub';
             p.lineOfBusiness = 'homeowners';
             p.drivers = null;
             p.vehicles = null;
-            p.property = new RI_SubmissionPolicyDTO.Property();
-            p.property.address = RI_SubmissionApi_TestData.buildAddress();
+            p.property = new RI_CapPolicyDTO.Property();
+            p.property.address = RI_CapApi_TestData.buildAddress();
             p.property.dwellingType = 'single_family';
             p.property.yearBuilt = 1998;
             p.property.squareFeet = 2200;
-            p.property.valuation = new RI_SubmissionPolicyDTO.PropertyValuation();
+            p.property.valuation = new RI_CapPolicyDTO.PropertyValuation();
             p.property.valuation.replacementCost = 385000;
 
             // Phase 2 sub-objects
-            p.property.basement = new RI_SubmissionPolicyDTO.PropertyBasement();
+            p.property.basement = new RI_CapPolicyDTO.PropertyBasement();
             p.property.basement.present = true;
-            p.property.fireProtection = new RI_SubmissionPolicyDTO.PropertyFireProtection();
+            p.property.fireProtection = new RI_CapPolicyDTO.PropertyFireProtection();
             p.property.fireProtection.distanceToHydrantFt = 500;
             p.property.fireProtection.distanceToStationMiles = 2.5;
-            p.property.exposures = new RI_SubmissionPolicyDTO.PropertyExposures();
+            p.property.exposures = new RI_CapPolicyDTO.PropertyExposures();
             p.property.exposures.businessOnPremises = true;
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-psub', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-psub', true));
             Test.stopTest();
 
             List<Property__c> props = [
@@ -322,7 +322,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void lifePolicyBeneficiariesWriteToObject() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'L',
                 Legacy_AccountId__c = 'acc-lif',
@@ -340,13 +340,13 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-lif');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-lif');
             p.policyId = 'pol-lif';
             p.lineOfBusiness = 'life';
             p.drivers = null;
             p.vehicles = null;
 
-            RI_SubmissionPolicyDTO.Beneficiary b1 = new RI_SubmissionPolicyDTO.Beneficiary();
+            RI_CapPolicyDTO.Beneficiary b1 = new RI_CapPolicyDTO.Beneficiary();
             b1.beneficiaryId = 'ben-1';
             b1.firstName = 'Sarah';
             b1.lastName = 'Richardson';
@@ -354,10 +354,10 @@ private class RI_SubmissionPolicyQueueable_TEST {
             b1.percentage = 100;
             b1.type = 'primary';
             b1.dateOfBirth = '1987-03-22';
-            p.beneficiaries = new List<RI_SubmissionPolicyDTO.Beneficiary>{ b1 };
+            p.beneficiaries = new List<RI_CapPolicyDTO.Beneficiary>{ b1 };
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lif', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lif', true));
             Test.stopTest();
 
             List<RI_Beneficiary__c> benefs = [
@@ -383,7 +383,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void coveragePerDisablementLimitIsWritten() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'PDL',
                 Legacy_AccountId__c = 'acc-pdl',
@@ -401,9 +401,9 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-pdl');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-pdl');
             p.policyId = 'pol-pdl';
-            RI_SubmissionPolicyDTO.Coverage cov = new RI_SubmissionPolicyDTO.Coverage();
+            RI_CapPolicyDTO.Coverage cov = new RI_CapPolicyDTO.Coverage();
             cov.coverageId = 'cov-roadside';
             cov.type = 'roadside_assistance';
             cov.perDisablementLimit = 100;
@@ -413,7 +413,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
             p.coverages.add(cov);
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-pdl', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-pdl', true));
             Test.stopTest();
 
             List<RI_Coverage__c> covs = [
@@ -431,7 +431,7 @@ private class RI_SubmissionPolicyQueueable_TEST {
 
     @IsTest
     static void policyIsLinkedToParentAccountAndCarriesSubmissionIdGrouper() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Account a = new Account(
                 Name = 'Lookup',
                 Legacy_AccountId__c = 'acc-lk',
@@ -449,11 +449,11 @@ private class RI_SubmissionPolicyQueueable_TEST {
             );
             insert env;
 
-            RI_SubmissionPolicyDTO.PolicyDTO p = RI_SubmissionApi_TestData.buildPersonalAutoPolicy('acc-lk');
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-lk');
             p.policyId = 'pol-lk';
 
             Test.startTest();
-            System.enqueueJob(new RI_SubmissionPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lk', true));
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lk', true));
             Test.stopTest();
 
             List<VRNA__Policy__c> policies = [

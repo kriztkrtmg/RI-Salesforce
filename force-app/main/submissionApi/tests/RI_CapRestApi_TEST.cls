@@ -4,10 +4,10 @@ private class RI_CapRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        RI_SubmissionApi_TestData.adminUser();
+        RI_CapApi_TestData.adminUser();
     }
 
-    private static String bodyFor(RI_SubmissionDTO dto) {
+    private static String bodyFor(RI_CapDTO dto) {
         return JSON.serialize(dto);
     }
 
@@ -24,8 +24,8 @@ private class RI_CapRestApi_TEST {
 
     @IsTest
     static void postAcceptsAndEnqueues() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-a', 'acc-a');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-a', 'acc-a');
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 
             Test.startTest();
@@ -46,8 +46,8 @@ private class RI_CapRestApi_TEST {
 
     @IsTest
     static void postReplayReturnsCached() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-b', 'acc-b');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-b', 'acc-b');
             setRestContext('POST', BASE_PATH, bodyFor(dto));
             Test.startTest();
             RI_CapRestApi.handlePost();
@@ -75,7 +75,7 @@ private class RI_CapRestApi_TEST {
 
     @IsTest
     static void postRejectsMissingAccount() {
-        RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-c', 'acc-c');
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-c', 'acc-c');
         dto.account = null;
         setRestContext('POST', BASE_PATH, bodyFor(dto));
         RI_CapRestApi.handlePost();
@@ -185,10 +185,10 @@ private class RI_CapRestApi_TEST {
 
     @IsTest
     static void postWithSameVinReturnsDuplicateInRequest() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-dup-vin', 'acc-dup-vin');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-dup-vin', 'acc-dup-vin');
             // duplicate VIN
-            RI_SubmissionPolicyDTO.Vehicle v2 = new RI_SubmissionPolicyDTO.Vehicle();
+            RI_CapPolicyDTO.Vehicle v2 = new RI_CapPolicyDTO.Vehicle();
             v2.vehicleId = 'veh-2';
             v2.vin = '1HGCV1F34LA000001'; // same as existing
             v2.year = 2024;
@@ -217,8 +217,8 @@ private class RI_CapRestApi_TEST {
 
     @IsTest
     static void postWithoutAccountIdGeneratesOne() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-genid', 'placeholder');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-genid', 'placeholder');
             dto.account.accountId = null;
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 

@@ -19,7 +19,7 @@ public without sharing class RI_ContactService {
      * @description Creates a Contact under an Account identified by accountId.
      *              Conflicts on Legacy_ContactId__c return 409.
      */
-    public static Contact create(String accountId, RI_SubmissionDTO.ContactDTO dto) {
+    public static Contact create(String accountId, RI_CapDTO.ContactDTO dto) {
         if (dto == null) {
             throw new RI_MissingParamException('Request body is required');
         }
@@ -132,7 +132,7 @@ public without sharing class RI_ContactService {
         return found[0].Id;
     }
 
-    private static void applyFields(Contact c, RI_SubmissionDTO.ContactDTO dto) {
+    private static void applyFields(Contact c, RI_CapDTO.ContactDTO dto) {
         if (String.isNotBlank(dto.contactId)) {
             c.Legacy_ContactId__c = dto.contactId;
         }

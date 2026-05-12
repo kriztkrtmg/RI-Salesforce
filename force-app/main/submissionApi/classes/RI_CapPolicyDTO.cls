@@ -6,14 +6,14 @@
  *              underlying, mortgagee) are staged on VRNA__Policy__c.Policy_Details_JSON__c.
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions, PMD.CyclomaticComplexity')
-public class RI_SubmissionPolicyDTO {
+public class RI_CapPolicyDTO {
     public class PolicyDTO {
         public String policyId;
         public String lineOfBusiness;
         public String department;
         public String effectiveDate;
         public String expirationDate;
-        public RI_SubmissionDTO.Address riskAddress;
+        public RI_CapDTO.Address riskAddress;
         public Carrier carrier;
         public Premium premium;
         public Billing billing;
@@ -41,7 +41,7 @@ public class RI_SubmissionPolicyDTO {
         //     same Ref shape returned on read (UserRef/AccountRef/CarrierRef/
         //     PolicyRef), with the resolution key field populated.
         // The REST controller pre-normalizes string → object before deserialize
-        // via RI_SubmissionPolicyDTO.normalizeLookupRefs, so both wire forms
+        // via RI_CapPolicyDTO.normalizeLookupRefs, so both wire forms
         // produce the same Apex shape. Read and write share these types — no
         // separate inbound classes.
         public RI_PolicyReadDTO.UserRef primaryProducer; // username → VRNA__Primary_Producer__c
@@ -270,7 +270,7 @@ public class RI_SubmissionPolicyDTO {
         public String vehicleClass;
         public String radiusOfOperation;
         public VehicleFeatures features;
-        public RI_SubmissionDTO.Address garageAddress;
+        public RI_CapDTO.Address garageAddress;
     }
 
     public class VehicleFeatures {
@@ -280,7 +280,7 @@ public class RI_SubmissionPolicyDTO {
     }
 
     public class Property {
-        public RI_SubmissionDTO.Address address;
+        public RI_CapDTO.Address address;
         public String dwellingType;
         public String occupancy;
         public String use_x;
@@ -343,12 +343,12 @@ public class RI_SubmissionPolicyDTO {
     public class Mortgagee {
         public String name;
         public String loanNumber;
-        public RI_SubmissionDTO.Address address;
+        public RI_CapDTO.Address address;
     }
 
     public class Location {
         public String locationId;
-        public RI_SubmissionDTO.Address address;
+        public RI_CapDTO.Address address;
         public Boolean isPrimary;
         public String buildingOwnership;
         public Integer yearBuilt;
@@ -426,7 +426,7 @@ public class RI_SubmissionPolicyDTO {
 
     public class AdditionalInsured {
         public String name;
-        public RI_SubmissionDTO.Address address;
+        public RI_CapDTO.Address address;
     }
 
     public class TruckingOperations {

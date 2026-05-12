@@ -7,7 +7,7 @@ private class RI_ProducerRestApi_TEST {
     static void setup() {
         // Provision a producer User. Done in a runAs block to avoid mixed-DML issues
         // when this setup runs inside a transaction that does other DML.
-        User runner = RI_SubmissionApi_TestData.adminUser();
+        User runner = RI_CapApi_TestData.adminUser();
         System.runAs(runner) {
             Profile sysAdmin = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1];
             insert new User(
@@ -40,7 +40,7 @@ private class RI_ProducerRestApi_TEST {
 
     @IsTest
     static void getReadByUsernameReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/producer.test@renegadeinsurance.com.test', null);
             RI_ProducerRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -55,7 +55,7 @@ private class RI_ProducerRestApi_TEST {
 
     @IsTest
     static void getReadUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/no-such-user@example.com', null);
             RI_ProducerRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -64,7 +64,7 @@ private class RI_ProducerRestApi_TEST {
 
     @IsTest
     static void getListReturnsProducers() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, new Map<String, String>{ 'limit' => '50' });
             RI_ProducerRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -79,7 +79,7 @@ private class RI_ProducerRestApi_TEST {
     @IsTest
     static void getListActiveOnlyExcludesInactive() {
         // Mark the seeded producer inactive, then verify activeOnly excludes them.
-        User runner = RI_SubmissionApi_TestData.adminUser();
+        User runner = RI_CapApi_TestData.adminUser();
         System.runAs(runner) {
             User u = [
                 SELECT Id, IsActive

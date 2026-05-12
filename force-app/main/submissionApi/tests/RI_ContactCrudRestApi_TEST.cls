@@ -5,7 +5,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        User admin = RI_SubmissionApi_TestData.adminUser();
+        User admin = RI_CapApi_TestData.adminUser();
         System.runAs(admin) {
             Account a = new Account(
                 Name = 'Contact CRUD Account',
@@ -57,7 +57,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void postCreatesAndReturns201() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-ctc-1","contact":{' +
                 '"contactId":"ctc-new-1","firstName":"New","lastName":"Person",' +
@@ -79,7 +79,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void postDuplicateLegacyIdReturns409() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"acc-ctc-1","contact":{' +
                 '"contactId":"ctc-list-1","firstName":"Dup","lastName":"Person",' +
@@ -92,7 +92,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void postUnknownAccountReturns409() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"accountLegacyId":"no-such-acct","contact":{' +
                 '"contactId":"ctc-orphan","firstName":"X","lastName":"Y",' +
@@ -105,7 +105,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void postEmptyBodyReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('POST', BASE_PATH, '', null);
             RI_ContactRestApi.handlePost();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -114,7 +114,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void postMissingNamesReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body = '{"accountLegacyId":"acc-ctc-1","contact":{"firstName":"OnlyFirst"}}';
             setRest('POST', BASE_PATH, body, null);
             RI_ContactRestApi.handlePost();
@@ -125,7 +125,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void getReadByLegacyIdReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/ctc-list-1', null, null);
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -137,7 +137,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void getReadUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/missing', null, null);
             RI_ContactRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -146,7 +146,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void getListFiltersByAccount() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountLegacyId' => 'acc-ctc-1' });
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -160,7 +160,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void getListFiltersByRole() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, null, new Map<String, String>{ 'role' => 'spouse' });
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -178,7 +178,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void deleteRemovesContactReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/ctc-list-1', null, null);
             RI_ContactRestApi.handleDelete();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -188,7 +188,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void deleteUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/nope', null, null);
             RI_ContactRestApi.handleDelete();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -197,7 +197,7 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void deleteMissingIdReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH, null, null);
             RI_ContactRestApi.handleDelete();
             System.assertEquals(400, RestContext.response.statusCode);

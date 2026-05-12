@@ -1,15 +1,15 @@
 /**
  * @description Top-level DTO mirror of the Renegade policy-submission JSON schema v1.
- *              Deserialised with `JSON.deserialize(body, RI_SubmissionDTO.class)`.
- *              Policy sub-types live in RI_SubmissionPolicyDTO.
+ *              Deserialised with `JSON.deserialize(body, RI_CapDTO.class)`.
+ *              Policy sub-types live in RI_CapPolicyDTO.
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions')
-public class RI_SubmissionDTO {
+public class RI_CapDTO {
     public Submission submission;
     public AccountDTO account;
     public BusinessDTO business;
     public List<ContactDTO> contacts;
-    public List<RI_SubmissionPolicyDTO.PolicyDTO> policies;
+    public List<RI_CapPolicyDTO.PolicyDTO> policies;
 
     public class Submission {
         public String submissionId;

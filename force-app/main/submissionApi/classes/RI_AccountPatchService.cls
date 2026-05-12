@@ -68,7 +68,7 @@ public without sharing class RI_AccountPatchService {
         }
     }
 
-    private static void applyAddress(Account acct, RI_SubmissionDTO.Address addr, String prefix) {
+    private static void applyAddress(Account acct, RI_CapDTO.Address addr, String prefix) {
         if (prefix == 'Shipping') {
             if (String.isNotBlank(addr.street)) {
                 acct.ShippingStreet = addr.street;

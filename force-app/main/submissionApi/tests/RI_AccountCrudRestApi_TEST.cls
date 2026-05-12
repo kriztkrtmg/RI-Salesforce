@@ -5,7 +5,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        User admin = RI_SubmissionApi_TestData.adminUser();
+        User admin = RI_CapApi_TestData.adminUser();
         System.runAs(admin) {
             // The API only surfaces Individual_Account_* and Business_Account_* record types.
             // Seed one of each so the list endpoint has matches.
@@ -93,7 +93,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void postCreatesAndReturns201() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"account":{"accountId":"acc-new-1","type":"individual",' +
                 '"firstName":"New","lastName":"Customer","email":"new@example.com","phone":"5559990001",' +
@@ -107,7 +107,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void postDuplicateLegacyIdReturns409() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"account":{"accountId":"acc-list-1","type":"individual",' +
                 '"firstName":"Dup","lastName":"User","email":"dup@example.com","phone":"5559990002",' +
@@ -120,7 +120,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void postEmptyBodyReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('POST', BASE_PATH, '', null);
             RI_AccountRestApi.handlePost();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -129,7 +129,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void postCommercialIncludesBusinessFields() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"account":{"accountId":"acc-com-1","type":"commercial",' +
                 '"firstName":"Acme","lastName":"Inc","email":"ops@acme.com","phone":"5552220001",' +
@@ -153,7 +153,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void getReadByLegacyIdReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/acc-list-1', null, null);
             RI_AccountRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -170,7 +170,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void getReadUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/does-not-exist', null, null);
             RI_AccountRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -179,7 +179,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void getListReturnsItemsAndTotal() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, null, new Map<String, String>{ 'limit' => '10', 'offset' => '0' });
             RI_AccountRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -200,7 +200,7 @@ private class RI_AccountCrudRestApi_TEST {
         //   - the service returns 200 and a non-null items list
         //   - when accountType=individual is filtered, none of the returned
         //     records have a Business_Account_* RecordType
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             Test.startTest();
             Map<String, Object> result = RI_AccountService.findAll(50, 0, 'individual');
             Test.stopTest();
@@ -227,7 +227,7 @@ private class RI_AccountCrudRestApi_TEST {
     @IsTest
     static void getListExcludesNonSurfacedRecordTypes() {
         // Insert an Employee-type account; it must not appear in the list.
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             List<RecordType> rts = [
                 SELECT Id
                 FROM RecordType
@@ -261,7 +261,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void deleteSoftDeletesAndReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/acc-list-1', null, null);
             RI_AccountRestApi.handleDelete();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -276,7 +276,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void deleteUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/nope', null, null);
             RI_AccountRestApi.handleDelete();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -285,7 +285,7 @@ private class RI_AccountCrudRestApi_TEST {
 
     @IsTest
     static void deleteMissingIdReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH, null, null);
             RI_AccountRestApi.handleDelete();
             System.assertEquals(400, RestContext.response.statusCode);

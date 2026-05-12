@@ -11,6 +11,6 @@ public class RI_AccountPatchDTO {
     public String phone;
     public String dateOfBirth;
     public String referralSource;
-    public RI_SubmissionDTO.Address mailingAddress;
-    public RI_SubmissionDTO.Address billingAddress;
+    public RI_CapDTO.Address mailingAddress;
+    public RI_CapDTO.Address billingAddress;
 }

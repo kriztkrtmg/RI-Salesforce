@@ -80,7 +80,7 @@ private class RI_AccountPatchService_TEST {
         dto.phone = '5551111111';
         dto.dateOfBirth = '1990-01-15';
         dto.referralSource = 'online';
-        RI_SubmissionDTO.Address ma = new RI_SubmissionDTO.Address();
+        RI_CapDTO.Address ma = new RI_CapDTO.Address();
         ma.street = '1 Main';
         ma.city = 'Denver';
         ma.postalCode = '80202';
@@ -108,7 +108,7 @@ private class RI_AccountPatchService_TEST {
     @IsTest
     static void patchBillingSameAsMailingIsNoop() {
         RI_AccountPatchDTO dto = new RI_AccountPatchDTO();
-        RI_SubmissionDTO.Address ba = new RI_SubmissionDTO.Address();
+        RI_CapDTO.Address ba = new RI_CapDTO.Address();
         ba.sameAsMailing = true;
         dto.billingAddress = ba;
         Test.startTest();
@@ -121,14 +121,14 @@ private class RI_AccountPatchService_TEST {
         RI_AccountPatchDTO dto = new RI_AccountPatchDTO();
         // VRAS__Payment_Preference__c is a restricted picklist whose valid values are
         // managed-package controlled; skip writing to it from this test.
-        RI_SubmissionDTO.Address ma = new RI_SubmissionDTO.Address();
+        RI_CapDTO.Address ma = new RI_CapDTO.Address();
         ma.street = '50 Main';
         ma.city = 'Aurora';
         ma.state = 'CO';
         ma.postalCode = '80010';
         ma.country = 'US';
         dto.mailingAddress = ma;
-        RI_SubmissionDTO.Address ba = new RI_SubmissionDTO.Address();
+        RI_CapDTO.Address ba = new RI_CapDTO.Address();
         ba.street = '99 Other';
         ba.city = 'Boulder';
         ba.state = 'CO';

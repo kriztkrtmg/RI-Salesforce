@@ -15,5 +15,5 @@ public class RI_ContactPatchDTO {
     public String occupation;
     public String role;
     public Boolean isPrimary;
-    public RI_SubmissionDTO.Consent consent;
+    public RI_CapDTO.Consent consent;
 }

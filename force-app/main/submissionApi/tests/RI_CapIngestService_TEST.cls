@@ -1,20 +1,20 @@
 @IsTest
-private class RI_SubmissionIngestService_TEST {
+private class RI_CapIngestService_TEST {
     @TestSetup
     static void setup() {
-        RI_SubmissionApi_TestData.adminUser();
+        RI_CapApi_TestData.adminUser();
     }
 
     // ==== Phase 4: external id generation backfill ====
 
     @IsTest
     static void ingestGeneratesAccountIdWhenOmitted() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-gen-acct', 'placeholder');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-gen-acct', 'placeholder');
             dto.account.accountId = null;
 
             Test.startTest();
-            Map<String, Object> result = RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             // Server should backfill dto.account.accountId with a 32-hex token.
@@ -34,14 +34,11 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void ingestPreservesCallerSuppliedAccountId() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission(
-                'sub-callerid',
-                'caller-supplied-1'
-            );
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-callerid', 'caller-supplied-1');
 
             Test.startTest();
-            RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             List<Account> accts = [
@@ -55,8 +52,8 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void ingestGeneratesIdsForAllOmittedEntities() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-allgen', 'acct-allgen');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-allgen', 'acct-allgen');
             dto.account.accountId = null;
             dto.contacts[0].contactId = null;
             dto.policies[0].policyId = null;
@@ -65,7 +62,7 @@ private class RI_SubmissionIngestService_TEST {
             dto.policies[0].coverages[0].coverageId = null;
 
             Test.startTest();
-            RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             // After ingest, the DTO should be backfilled with server-generated
@@ -86,11 +83,11 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void duplicateSummaryWrittenForNewAccountAndContacts() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-dups', 'acct-dups');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-dups', 'acct-dups');
 
             Test.startTest();
-            RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             Submission__c env = [
@@ -110,7 +107,7 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void naturalKeyMatchReusesExistingAccount() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             // Pre-existing account by the same email+phone
             Account existing = new Account(
                 Name = 'Existing',
@@ -122,13 +119,13 @@ private class RI_SubmissionIngestService_TEST {
             insert existing;
 
             // Submission with no accountId but matching natural key
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-natkey', 'placeholder');
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-natkey', 'placeholder');
             dto.account.accountId = null;
             dto.account.email = 'natkey@example.com';
             dto.account.phone = '5550009999';
 
             Test.startTest();
-            Map<String, Object> result = RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             // Existing account should be reused, not a new one created
@@ -152,9 +149,9 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void sameEnvelopeVinDupRollsBackEverything() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-vindup', 'acct-vindup');
-            RI_SubmissionPolicyDTO.Vehicle v2 = new RI_SubmissionPolicyDTO.Vehicle();
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-vindup', 'acct-vindup');
+            RI_CapPolicyDTO.Vehicle v2 = new RI_CapPolicyDTO.Vehicle();
             v2.vehicleId = 'veh-2';
             v2.vin = '1HGCV1F34LA000001'; // same as veh-1
             v2.year = 2024;
@@ -167,11 +164,11 @@ private class RI_SubmissionIngestService_TEST {
 
             try {
                 Test.startTest();
-                RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+                RI_CapIngestService.ingest(dto, JSON.serialize(dto));
                 Test.stopTest();
                 System.assert(false, 'expected DUPLICATE_IN_REQUEST');
-            } catch (RI_SubmissionValidationException ve) {
-                System.assertEquals(RI_SubmissionErrorCode.DUPLICATE_IN_REQUEST, ve.getValidationErrors()[0].code);
+            } catch (RI_CapValidationException ve) {
+                System.assertEquals(RI_CapErrorCode.DUPLICATE_IN_REQUEST, ve.getValidationErrors()[0].code);
             }
 
             // No envelope, no account should have landed (rolled back / never started DML)
@@ -184,11 +181,11 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void canonicalEnvelopeIsPersistedAtIngest() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-canon', 'acct-canon');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-canon', 'acct-canon');
 
             Test.startTest();
-            RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             Submission__c env = [
@@ -219,17 +216,17 @@ private class RI_SubmissionIngestService_TEST {
 
     @IsTest
     static void idempotentReplayReturnsCachedResult() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
-            RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-replay', 'acct-replay');
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-replay', 'acct-replay');
 
             Test.startTest();
-            RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             // Force the envelope to completed status
             Submission__c env = [SELECT Id FROM Submission__c WHERE Submission_External_Id__c = 'sub-replay' LIMIT 1];
             env.Ingest_Status__c = 'completed';
             update env;
 
-            Map<String, Object> replay = RI_SubmissionIngestService.ingest(dto, JSON.serialize(dto));
+            Map<String, Object> replay = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             System.assertEquals(true, replay.get('cached'), 'replay should return cached: true');

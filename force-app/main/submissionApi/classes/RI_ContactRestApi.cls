@@ -165,6 +165,6 @@ global with sharing class RI_ContactRestApi {
 
     public class CreateRequest {
         public String accountLegacyId;
-        public RI_SubmissionDTO.ContactDTO contact;
+        public RI_CapDTO.ContactDTO contact;
     }
 }

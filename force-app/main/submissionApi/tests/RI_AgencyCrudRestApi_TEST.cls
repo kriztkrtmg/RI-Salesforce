@@ -5,7 +5,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @TestSetup
     static void setup() {
-        User admin = RI_SubmissionApi_TestData.adminUser();
+        User admin = RI_CapApi_TestData.adminUser();
         System.runAs(admin) {
             insert new List<Agency__c>{
                 new Agency__c(
@@ -40,7 +40,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void postCreatesAgencyReturns201() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"externalAgencyId":"agc-new-1","name":"New Retail Agency",' +
                 '"agencyStatus":"Onboarding","agencyType":"Retail",' +
@@ -61,7 +61,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void postDuplicateExternalIdReturns409() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
                 '{"externalAgencyId":"agc-list-1","name":"Dup",' + '"agencyStatus":"Active","agencyType":"Retail"}';
             setRest('POST', BASE_PATH, body, null);
@@ -72,7 +72,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void postMissingRequiredReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body = '{"externalAgencyId":"agc-incomplete","name":"NoStatus"}';
             setRest('POST', BASE_PATH, body, null);
             RI_AgencyRestApi.handlePost();
@@ -82,7 +82,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void postEmptyBodyReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('POST', BASE_PATH, '', null);
             RI_AgencyRestApi.handlePost();
             System.assertEquals(400, RestContext.response.statusCode);
@@ -91,7 +91,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void getReadByExternalIdReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/agc-list-1', null, null);
             RI_AgencyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -103,7 +103,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void getReadUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/no-such-agency', null, null);
             RI_AgencyRestApi.handleGet();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -112,7 +112,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void getListFiltersByStatus() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH, null, new Map<String, String>{ 'agencyStatus' => 'Suspended' });
             RI_AgencyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -125,7 +125,7 @@ private class RI_AgencyCrudRestApi_TEST {
     @IsTest
     static void patchUpdatesAndReturns200() {
         // Tier__c is a restricted picklist with values {1, 2, 3, 4}.
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             String body = '{"dbaName":"Updated DBA","tier":"1"}';
             setRest('PATCH', BASE_PATH + '/agc-list-1', body, null);
             RI_AgencyRestApi.handlePatch();
@@ -143,7 +143,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void patchUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('PATCH', BASE_PATH + '/missing', '{"dbaName":"X"}', null);
             RI_AgencyRestApi.handlePatch();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -152,7 +152,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void deleteSoftDeletesAndReturns200() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/agc-list-1', null, null);
             RI_AgencyRestApi.handleDelete();
             System.assertEquals(200, RestContext.response.statusCode);
@@ -163,7 +163,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void deleteUnknownReturns404() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH + '/missing', null, null);
             RI_AgencyRestApi.handleDelete();
             System.assertEquals(404, RestContext.response.statusCode);
@@ -172,7 +172,7 @@ private class RI_AgencyCrudRestApi_TEST {
 
     @IsTest
     static void deleteMissingIdReturns400() {
-        System.runAs(RI_SubmissionApi_TestData.adminUser()) {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('DELETE', BASE_PATH, null, null);
             RI_AgencyRestApi.handleDelete();
             System.assertEquals(400, RestContext.response.statusCode);
