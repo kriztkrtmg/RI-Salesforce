@@ -9316,12 +9316,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Spotlight_Analytics_Event__c.Record_Id__c</field>
+        <field>Spotlight_Analytics_Event__c.Urgency__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Spotlight_Analytics_Event__c.Urgency__c</field>
+        <field>Spotlight_Analytics_Event__c.User_Branch__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Spotlight_Analytics_Event__c.User__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>

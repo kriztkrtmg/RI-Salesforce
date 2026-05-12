@@ -20,15 +20,25 @@ public without sharing class RI_SpotlightAnalyticsLogger {
      * @param filterKey Spotlight_Filter__mdt.Filter_Key__c (nullable for non-filter events).
      * @param pipeline 'Prospect' | 'Cancellation' | 'Renewal' (nullable).
      * @param urgency Urgency string of the active filter (nullable).
-     * @param recordId Optional record ID (e.g. for record_opened).
      */
     @AuraEnabled
-    public static void logEvent(String eventName, String filterKey, String pipeline, String urgency, String recordId) {
+    public static void logEvent(String eventName, String filterKey, String pipeline, String urgency) {
         if (String.isBlank(eventName) || !ALLOWED_EVENTS.contains(eventName)) {
             return;
         }
         if (!Schema.sObjectType.Spotlight_Analytics_Event__c.isCreateable()) {
             return;
+        }
+
+        String userBranch = null;
+        List<User> users = [
+            SELECT VRNA__Branch__c
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+            LIMIT 1
+        ];
+        if (!users.isEmpty()) {
+            userBranch = users[0].VRNA__Branch__c;
         }
 
         try {
@@ -37,7 +47,8 @@ public without sharing class RI_SpotlightAnalyticsLogger {
                 Filter_Key__c = filterKey,
                 Pipeline__c = pipeline,
                 Urgency__c = urgency,
-                Record_Id__c = recordId
+                User__c = UserInfo.getUserId(),
+                User_Branch__c = userBranch
             );
             insert evt;
         } catch (DmlException e) {
