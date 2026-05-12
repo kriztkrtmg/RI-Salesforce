@@ -168,10 +168,15 @@ paths:
   /api/v2/cap/list:
     get:
       operationId: listCap
-      summary: List CAP envelopes (paged)
+      summary: List CAP envelopes (paged, summary view)
       description: |
-        Returns paged CAP envelopes ordered by most recent activity. Each item
-        has the same shape as `GET /api/v2/cap/{accountId}`.
+        Returns paged CAP envelope **summaries** ordered by most recent
+        activity. Each item carries the account core fields, ingest
+        metadata, and child counts (`policiesCount`, `contactsCount`).
+
+        For the full merged envelope (rep info, agency metadata, contacts,
+        and policies with LOB sub-trees), call `GET /api/v2/cap/{accountId}`
+        for the row of interest.
       tags: [CAP]
       parameters:
         - $ref: '#/components/parameters/Limit'
@@ -190,7 +195,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: { $ref: '#/components/schemas/SubmissionDetail' }
+                            items: { $ref: '#/components/schemas/CapSummary' }
                           totalCount: { type: integer }
                           limit:      { type: integer }
                           offset:     { type: integer }
@@ -198,11 +203,15 @@ paths:
   /api/v2/cap/search:
     post:
       operationId: searchCap
-      summary: Search CAP envelopes by phone / name / email / business / etc.
+      summary: Search CAP envelopes (summary view) by phone / name / email / business / etc.
       description: |
-        Multi-criteria search across accounts. Body accepts any subset of
-        the criteria below; all criteria are ANDed. Empty body returns the
-        first page (same as `/api/v2/cap/list`).
+        Multi-criteria search across accounts. Returns the same summary
+        shape as `GET /api/v2/cap/list` — account core fields, ingest
+        metadata, and child counts. All criteria are ANDed; empty body
+        returns the first page.
+
+        For the full merged envelope of a specific hit, follow up with
+        `GET /api/v2/cap/{accountId}`.
       tags: [CAP]
       requestBody:
         required: false
@@ -223,7 +232,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: { $ref: '#/components/schemas/SubmissionDetail' }
+                            items: { $ref: '#/components/schemas/CapSummary' }
                           totalCount: { type: integer }
                           limit:      { type: integer }
                           offset:     { type: integer }
@@ -1664,6 +1673,31 @@ components:
         mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
         limit:        { type: integer, minimum: 1, maximum: 100 }
         offset:       { type: integer, minimum: 0 }
+
+    CapSummary:
+      type: object
+      description: |
+        Summary view returned by `GET /api/v2/cap/list` and `POST /api/v2/cap/search`.
+        Account core fields, ingest metadata, and child counts only — no
+        per-policy or per-contact merge. Call `GET /api/v2/cap/{accountId}`
+        for the full envelope.
+      properties:
+        account:
+          type: object
+          properties:
+            accountId: { type: string }
+            name:      { type: string }
+            updatedAt: { type: string, format: date-time }
+        policiesCount: { type: integer }
+        contactsCount: { type: integer }
+        submissionId:  { type: string, nullable: true }
+        ingestStatus:  { type: string, nullable: true, enum: [processing, partial, completed, failed] }
+        source:        { type: string, nullable: true }
+        channel:       { type: string, nullable: true }
+        agentCode:     { type: string, nullable: true }
+        submittedAt:   { type: string, format: date-time, nullable: true }
+        createdAt:     { type: string, format: date-time, nullable: true }
+        updatedAt:     { type: string, format: date-time, nullable: true }
 
     SubmissionDetail:
       type: object

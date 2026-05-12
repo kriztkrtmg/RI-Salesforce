@@ -79,15 +79,28 @@ public without sharing class RI_CapSearchService {
             AccessLevel.SYSTEM_MODE
         );
 
+        // Bulk-load the latest submission snapshot for every hit in a single
+        // SOQL — avoids the per-row fanout that blew through the 101-query
+        // governor limit when each hit triggered a full envelope merge.
+        Set<Id> accountIds = new Set<Id>();
+        for (Account a : hits) {
+            accountIds.add(a.Id);
+        }
+        Map<Id, Submission__c> latestByAccount = loadLatestSubmissionPerAccount(accountIds);
+        // Bulk-count children for the summary envelope.
+        Map<Id, Integer> policyCountByAccount = countPoliciesByAccount(accountIds);
+        Map<Id, Integer> contactCountByAccount = countContactsByAccount(accountIds);
+
         List<Object> envelopes = new List<Object>();
         for (Account hit : hits) {
-            try {
-                envelopes.add(buildEnvelope(hit.Id));
-            } catch (Exception e) {
-                Logger.warn(
-                    'CAP search: failed to build envelope for ' + hit.Legacy_AccountId__c + ': ' + e.getMessage()
-                );
-            }
+            envelopes.add(
+                buildSummaryEnvelope(
+                    hit,
+                    latestByAccount.get(hit.Id),
+                    policyCountByAccount.containsKey(hit.Id) ? policyCountByAccount.get(hit.Id) : 0,
+                    contactCountByAccount.containsKey(hit.Id) ? contactCountByAccount.get(hit.Id) : 0
+                )
+            );
         }
 
         Map<String, Object> result = new Map<String, Object>();
@@ -99,37 +112,98 @@ public without sharing class RI_CapSearchService {
     }
 
     /**
-     * @description Builds the same merged CAP envelope shape returned by
-     *              GET /api/v2/cap/{accountId} for the given Account Id.
+     * @description Lightweight CAP envelope used by list/search: account core
+     *              fields + ingest metadata + child counts. Callers needing
+     *              the fully-merged envelope (rep info, contacts, full
+     *              policies) should call GET /api/v2/cap/{accountId}.
+     *              No additional SOQL beyond the bulk loaders above.
      */
-    private static Map<String, Object> buildEnvelope(Id accountSfId) {
-        List<Submission__c> snapshots = [
+    private static Map<String, Object> buildSummaryEnvelope(
+        Account acct,
+        Submission__c snapshot,
+        Integer policyCount,
+        Integer contactCount
+    ) {
+        Map<String, Object> result = new Map<String, Object>();
+        Map<String, Object> account = new Map<String, Object>();
+        account.put('accountId', acct.Legacy_AccountId__c);
+        account.put('name', acct.Name);
+        account.put('updatedAt', acct.LastModifiedDate);
+        result.put('account', account);
+        result.put('policiesCount', policyCount);
+        result.put('contactsCount', contactCount);
+        if (snapshot != null) {
+            result.put('submissionId', snapshot.Submission_External_Id__c);
+            result.put('ingestStatus', snapshot.Ingest_Status__c);
+            result.put('source', snapshot.Source__c);
+            result.put('channel', snapshot.Channel__c);
+            result.put('agentCode', snapshot.Agent_Code__c);
+            result.put('submittedAt', snapshot.Submitted_At__c);
+            result.put('createdAt', snapshot.CreatedDate);
+            result.put('updatedAt', snapshot.LastModifiedDate);
+        }
+        return result;
+    }
+
+    private static Map<Id, Submission__c> loadLatestSubmissionPerAccount(Set<Id> accountIds) {
+        Map<Id, Submission__c> out = new Map<Id, Submission__c>();
+        if (accountIds.isEmpty()) {
+            return out;
+        }
+        // One SOQL ordered by CreatedDate DESC — keep only the first hit per account.
+        for (Submission__c s : [
             SELECT
                 Id,
                 Submission_External_Id__c,
                 Ingest_Status__c,
-                Policy_Outcomes_JSON__c,
-                Canonical_Envelope_JSON__c,
-                Duplicate_Summary_JSON__c,
-                Raw_Payload_JSON__c,
                 Account__c,
-                Primary_Contact__c,
                 Source__c,
                 Channel__c,
                 Agent_Code__c,
                 Submitted_At__c,
-                Remarks__c,
-                API_Version__c,
-                Cached_Replay_At__c,
                 CreatedDate,
                 LastModifiedDate
             FROM Submission__c
-            WHERE Account__c = :accountSfId
+            WHERE Account__c IN :accountIds
             ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
-        Submission__c env = snapshots.isEmpty() ? new Submission__c(Account__c = accountSfId) : snapshots[0];
-        return RI_CapRestApi.buildDetailForExternalCaller(env);
+        ]) {
+            if (!out.containsKey(s.Account__c)) {
+                out.put(s.Account__c, s);
+            }
+        }
+        return out;
+    }
+
+    private static Map<Id, Integer> countPoliciesByAccount(Set<Id> accountIds) {
+        Map<Id, Integer> out = new Map<Id, Integer>();
+        if (accountIds.isEmpty()) {
+            return out;
+        }
+        for (AggregateResult ar : [
+            SELECT VRNA__Account__c accountId, COUNT(Id) cnt
+            FROM VRNA__Policy__c
+            WHERE VRNA__Account__c IN :accountIds
+            GROUP BY VRNA__Account__c
+        ]) {
+            out.put((Id) ar.get('accountId'), (Integer) ar.get('cnt'));
+        }
+        return out;
+    }
+
+    private static Map<Id, Integer> countContactsByAccount(Set<Id> accountIds) {
+        Map<Id, Integer> out = new Map<Id, Integer>();
+        if (accountIds.isEmpty()) {
+            return out;
+        }
+        for (AggregateResult ar : [
+            SELECT AccountId accountId, COUNT(Id) cnt
+            FROM Contact
+            WHERE AccountId IN :accountIds
+            GROUP BY AccountId
+        ]) {
+            out.put((Id) ar.get('accountId'), (Integer) ar.get('cnt'));
+        }
+        return out;
     }
 
     // ---- helpers ----------------------------------------------------------
