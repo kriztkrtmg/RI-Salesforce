@@ -11,6 +11,7 @@
         $User.Id = OwnerId, 
         $User.Id = VRNA__Account_Manager__c,
         $User.Id = VRNA__Primary_Producer__c,
+        $User.Id = Customer_Service_Representative__c,
         $Profile.Name = &apos;System Administrator&apos;,
         $Permission.RNG_Service_User_Permission_Set
     )),

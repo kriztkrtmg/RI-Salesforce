@@ -117,7 +117,7 @@
         <locationX>380</locationX>
         <locationY>2879</locationY>
         <customErrorMessages>
-            <errorMessage>The selected agent is not licensed in all requested states ({!varLicensedMatchCount} of {!fxRequestedStatesCount} matched). Update licensing in Compliance before resubmitting.</errorMessage>
+            <errorMessage>Agent not licensed or has inactive/expired licenses in all requested states ({!varLicensedMatchCount} of {!fxRequestedStatesCount} matched). Update licenses in Salesforce &amp; resubmit.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -132,7 +132,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>The selected carrier is not currently accepting in all requested state-LOB combinations ({!varAcceptingMatchCount} of {!fxRequiredMatchCount} accepting). Contact Carrier Operations.</errorMessage>
+            <errorMessage>Carrier not accepting appointments for requested STATES/LOBs ({!varAcceptingMatchCount} of {!fxRequiredMatchCount} accepting). Refer to the Carrier Library &amp; resubmit.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -147,7 +147,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>Renegade is not active with this carrier in all requested state-LOB combinations ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
+            <errorMessage>Renegade not appointed with this carrier for requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -158,7 +158,19 @@
         <locationX>644</locationX>
         <locationY>2279</locationY>
         <customErrorMessages>
-            <errorMessage>The selected agent has no active, non-expired licenses on file. Update licensing in Compliance before submitting this request.</errorMessage>
+            <errorMessage>Agent has inactive or expired licenses for the requested states. Reactivate or renew licenses in Salesforce &amp; resubmit.</errorMessage>
+            <fieldSelection>Agent__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <description>Agent has zero NIPR_License__c rows entirely. Distinct from Error_No_Active_Licenses (which means licenses exist but none are currently active).</description>
+        <name>Error_No_Licenses_At_All</name>
+        <label>Error: No Licenses At All</label>
+        <locationX>50</locationX>
+        <locationY>2495</locationY>
+        <customErrorMessages>
+            <errorMessage>Agent has no licenses configured in Salesforce. Set up licenses &amp; resubmit.</errorMessage>
             <fieldSelection>Agent__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -173,7 +185,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>No appetite configuration exists for the selected carrier. Contact Carrier Operations to add a Carrier Attribute record before submitting this request.</errorMessage>
+            <errorMessage>No appetite exists for the carrier. Contact Carrier Operations.</errorMessage>
             <fieldSelection>Carrier_Name__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -184,7 +196,7 @@
         <locationX>446</locationX>
         <locationY>2171</locationY>
         <defaultConnector>
-            <targetReference>Error_No_Active_Licenses</targetReference>
+            <targetReference>Get_All_Licenses</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -199,6 +211,32 @@
             </conditions>
             <connector>
                 <targetReference>Loop_Licenses</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>True when the agent has at least one NIPR_License__c row regardless of status or expiration. Distinguishes &quot;no licenses on file&quot; (Error_No_Licenses_At_All) from &quot;has licenses but none active&quot; (Error_No_Active_Licenses). Only reached when Get_Active_Licenses returns zero rows.</description>
+        <name>Has_Any_Licenses_At_All</name>
+        <label>Agent Has Any License Record?</label>
+        <locationX>446</locationX>
+        <locationY>2387</locationY>
+        <defaultConnector>
+            <targetReference>Error_No_Licenses_At_All</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_Any_License</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_All_Licenses</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_No_Active_Licenses</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -568,6 +606,28 @@
             <operator>IsNull</operator>
             <value>
                 <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>NIPR_License__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Fetch ALL licenses for the agent regardless of Status or Expiration. Only reached when Get_Active_Licenses returned zero rows; used to differentiate &quot;no licenses on file at all&quot; from &quot;has licenses but none currently active or non-expired&quot;.</description>
+        <name>Get_All_Licenses</name>
+        <label>Get All Licenses (Any Status)</label>
+        <locationX>50</locationX>
+        <locationY>2279</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Any_Licenses_At_All</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Employee_Account__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Agent__c</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>

@@ -24,6 +24,36 @@ private class RI_RequestGroupedEmailService_TEST {
             List<Account> accounts = new List<Account>{ employeeAccount, carrierAccount };
             insert accounts;
 
+            // Carrier appetite required by Request_Appointment_Pre_Validation flow for each requested state/LOB
+            List<Carrier_Attribute__c> carrierAttributes = new List<Carrier_Attribute__c>();
+            for (String state : new List<String>{ 'GA', 'FL' }) {
+                Carrier_Attribute__c ca = RI_TestUtility.createCarrierAttribute(
+                    carrierAccount.Id,
+                    'TRAVELERS',
+                    'Homeowners',
+                    state
+                );
+                ca.Renegade_Appointment__c = 'Active';
+                ca.Accepting_Appointment__c = 'Yes';
+                carrierAttributes.add(ca);
+            }
+            insert carrierAttributes;
+
+            // Active agent licenses required by Request_Appointment_Pre_Validation flow for each requested state
+            List<NIPR_License__c> licenses = new List<NIPR_License__c>{
+                new NIPR_License__c(
+                    Employee_Account__c = employeeAccount.Id,
+                    State_Code__c = 'GA',
+                    Status__c = 'Active'
+                ),
+                new NIPR_License__c(
+                    Employee_Account__c = employeeAccount.Id,
+                    State_Code__c = 'FL',
+                    Status__c = 'Active'
+                )
+            };
+            insert licenses;
+
             Request__c request1 = RI_TestUtility.createCarrierAppointmentRequest(
                 'GA',
                 'Homeowners',

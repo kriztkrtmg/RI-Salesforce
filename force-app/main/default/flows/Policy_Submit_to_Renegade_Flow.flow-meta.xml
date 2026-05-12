@@ -48,13 +48,15 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
     </actionCalls>
     <apiVersion>58.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <decisions>
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1238</locationX>
+        <locationX>1376</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Update_submitted_information</targetReference>
@@ -144,7 +146,7 @@
     <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>1238</locationX>
+        <locationX>1414</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
@@ -206,10 +208,35 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Branch_to_be_bypassed_for_Task_creation</name>
+        <label>Is Branch to be bypassed for Task creation?</label>
+        <locationX>754</locationX>
+        <locationY>647</locationY>
+        <defaultConnector>
+            <targetReference>Get_Welcome_Task_Record_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Bypass_Branch</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>HIG Advisors LLC</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
-        <locationX>1238</locationX>
+        <locationX>1376</locationX>
         <locationY>2231</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
@@ -231,10 +258,10 @@
     <decisions>
         <name>Is_it_a_Platform_Policy</name>
         <label>What is the Department of the Policy?</label>
-        <locationX>385</locationX>
+        <locationX>429</locationX>
         <locationY>539</locationY>
         <defaultConnector>
-            <targetReference>Get_Welcome_Task_Record_Type</targetReference>
+            <targetReference>Is_Branch_to_be_bypassed_for_Task_creation</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Retail</defaultConnectorLabel>
         <rules>
@@ -303,7 +330,7 @@
     <decisions>
         <name>Is_it_an_Existing_Customer</name>
         <label>Is it an Existing Customer?</label>
-        <locationX>657</locationX>
+        <locationX>767</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -401,8 +428,8 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>666</locationX>
-        <locationY>755</locationY>
+        <locationX>842</locationX>
+        <locationY>863</locationY>
         <connector>
             <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</targetReference>
         </connector>
@@ -550,8 +577,8 @@
         <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>666</locationX>
-        <locationY>647</locationY>
+        <locationX>842</locationX>
+        <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>AM_Welcome_Email_Call_Task</targetReference>
@@ -606,8 +633,8 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>666</locationX>
-        <locationY>863</locationY>
+        <locationX>754</locationX>
+        <locationY>1055</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
         </connector>
@@ -630,7 +657,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>1238</locationX>
+        <locationX>1414</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -652,7 +679,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>1370</locationX>
+        <locationX>1546</locationX>
         <locationY>647</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -668,7 +695,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>1106</locationX>
+        <locationX>1282</locationX>
         <locationY>647</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -684,7 +711,7 @@
     <recordUpdates>
         <name>Update_Submitted_date</name>
         <label>Update Submitted date</label>
-        <locationX>1238</locationX>
+        <locationX>1376</locationX>
         <locationY>2123</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
@@ -706,7 +733,7 @@
     <recordUpdates>
         <name>Update_submitted_information</name>
         <label>Update submitted information</label>
-        <locationX>1810</locationX>
+        <locationX>1986</locationX>
         <locationY>431</locationY>
         <inputAssignments>
             <field>Submitted_By__c</field>
@@ -723,7 +750,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>1112</locationX>
+        <locationX>1250</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
@@ -811,7 +838,7 @@
     <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
-        <locationX>1106</locationX>
+        <locationX>1244</locationX>
         <locationY>2339</locationY>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
