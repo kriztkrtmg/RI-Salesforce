@@ -47,7 +47,7 @@ export default class CarrierAttributeSearch extends LightningElement {
     ];
 
     @track columns = [
-        { label: 'Carrier', 
+        { label: 'Carrier/MGA', 
             fieldName: 'CarrierUrl', 
             type: 'url', 
             typeAttributes: { 
@@ -57,13 +57,13 @@ export default class CarrierAttributeSearch extends LightningElement {
             sortable: true,
             sortFieldName: 'Carrier_Name__c'},
         { label: 'State', fieldName: 'State__c', sortable: true },
-        { label: 'LOB', fieldName: 'Appointed_LOBs__c', sortable: true },
+        { label: 'Line of Business/Product', fieldName: 'Appointed_LOBs__c', sortable: true },
         // { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
         // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
         // { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
-        { label: 'Accepting NB Appetite ?', fieldName: 'Rating__c', sortable: true },
+        { label: 'New Business', fieldName: 'Rating__c', sortable: true },
         { label: 'Commission', fieldName: 'CommissionPercent', sortable: true },
-        { label: 'Accepting Appointment ?', fieldName: 'Accepting_Appointment__c' , sortable: true},
+        { label: 'Accepting Appointments ?', fieldName: 'Accepting_Appointment__c' , sortable: true},
         {
             label: 'Promotions',
             fieldName: 'promotionContent',
@@ -72,7 +72,7 @@ export default class CarrierAttributeSearch extends LightningElement {
                 promotionContent: { fieldName: 'promotions' },
             }
         },
-        { label: 'Appoint Fee', fieldName: 'Fee', sortable: true },
+        // { label: 'Appoint Fee', fieldName: 'Fee', sortable: true },
         { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },        
         { label: 'SF Rater', fieldName: 'RaterCheck', sortable: true, 
             cellAttributes: { 

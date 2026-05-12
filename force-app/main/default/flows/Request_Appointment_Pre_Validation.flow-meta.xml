@@ -1,0 +1,763 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>State is Active AND Accepting AND requested. Increment both counters and add to both collections.</description>
+        <name>Add_Matching_Accepting_State</name>
+        <label>Add Matching Accepting State</label>
+        <locationX>314</locationX>
+        <locationY>1043</locationY>
+        <assignmentItems>
+            <assignToReference>varMatchingAcceptingStates</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Carrier_Attributes.State__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varAcceptingMatchCount</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varMatchingActiveStates</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Carrier_Attributes.State__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varActiveMatchCount</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Carrier_Attributes</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>State is Active but NOT Accepting, and the state is requested. Increment only the active counter (this state isn&apos;t counted as accepting).</description>
+        <name>Add_Matching_Active_Only</name>
+        <label>Add Matching Active Only</label>
+        <locationX>754</locationX>
+        <locationY>1043</locationY>
+        <assignmentItems>
+            <assignToReference>varMatchingActiveStates</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Carrier_Attributes.State__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varActiveMatchCount</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Carrier_Attributes</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_Matching_Licensed_State</name>
+        <label>Add Matching Licensed State</label>
+        <locationX>336</locationX>
+        <locationY>2495</locationY>
+        <assignmentItems>
+            <assignToReference>varMatchingLicensedStates</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Licenses.State_Code__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varLicensedMatchCount</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Licenses</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Coerce the multi-select picklists State_Applied_For__c and Target_LOB__c into plain String variables so that downstream formulas can use them with the &amp; operator and CONTAINS() (multi-select picklist fields are only allowed in a few functions like INCLUDES).</description>
+        <name>Init_Requested_States_Text</name>
+        <label>Init Requested States &amp; LOBs Text</label>
+        <locationX>446</locationX>
+        <locationY>287</locationY>
+        <assignmentItems>
+            <assignToReference>varRequestedStatesText</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.State_Applied_For__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varRequestedLobsText</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Target_LOB__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Carrier_Attributes</targetReference>
+        </connector>
+    </assignments>
+    <customErrors>
+        <name>Error_Agent_Not_Licensed_In_State</name>
+        <label>Error: Agent Not Licensed In State</label>
+        <locationX>380</locationX>
+        <locationY>2879</locationY>
+        <customErrorMessages>
+            <errorMessage>Agent not licensed or has inactive/expired licenses in all requested states ({!varLicensedMatchCount} of {!fxRequestedStatesCount} matched). Update licenses in Salesforce &amp; resubmit.</errorMessage>
+            <fieldSelection>State_Applied_For__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <description>Block creation when the carrier is not accepting in any of the requested states. Lists the states the carrier IS accepting in to guide the agent.</description>
+        <name>Error_Carrier_Not_Accepting_In_State</name>
+        <label>Error: Carrier Not Accepting In State</label>
+        <locationX>138</locationX>
+        <locationY>1703</locationY>
+        <connector>
+            <targetReference>Get_Active_Licenses</targetReference>
+        </connector>
+        <customErrorMessages>
+            <errorMessage>Carrier not accepting appointments for requested STATES/LOBs ({!varAcceptingMatchCount} of {!fxRequiredMatchCount} accepting). Refer to the Carrier Library &amp; resubmit.</errorMessage>
+            <fieldSelection>State_Applied_For__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <description>Block creation when Renegade is not Active with the carrier in one or more requested states. Distinct from &quot;not accepting&quot;: this fires for Prospecting, Approval Pending, Suspended, Terminated statuses, or for states with no carrier-attribute row at all.</description>
+        <name>Error_Carrier_Not_Active_In_State</name>
+        <label>Error: Carrier Not Active In State</label>
+        <locationX>402</locationX>
+        <locationY>1595</locationY>
+        <connector>
+            <targetReference>Get_Active_Licenses</targetReference>
+        </connector>
+        <customErrorMessages>
+            <errorMessage>Renegade not appointed with this carrier for requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Contact Carrier Operations.</errorMessage>
+            <fieldSelection>State_Applied_For__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Error_No_Active_Licenses</name>
+        <label>Error: No Active Licenses</label>
+        <locationX>644</locationX>
+        <locationY>2279</locationY>
+        <customErrorMessages>
+            <errorMessage>Agent has inactive or expired licenses for the requested states. Reactivate or renew licenses in Salesforce &amp; resubmit.</errorMessage>
+            <fieldSelection>Agent__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <description>Agent has zero NIPR_License__c rows entirely. Distinct from Error_No_Active_Licenses (which means licenses exist but none are currently active).</description>
+        <name>Error_No_Licenses_At_All</name>
+        <label>Error: No Licenses At All</label>
+        <locationX>50</locationX>
+        <locationY>2495</locationY>
+        <customErrorMessages>
+            <errorMessage>Agent has no licenses configured in Salesforce. Set up licenses &amp; resubmit.</errorMessage>
+            <fieldSelection>Agent__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <description>Block creation when the carrier has no appetite configuration at all.</description>
+        <name>Error_No_Carrier_Appetite_Config</name>
+        <label>Error: No Carrier Appetite Config</label>
+        <locationX>666</locationX>
+        <locationY>611</locationY>
+        <connector>
+            <targetReference>Get_Active_Licenses</targetReference>
+        </connector>
+        <customErrorMessages>
+            <errorMessage>No appetite exists for the carrier. Contact Carrier Operations.</errorMessage>
+            <fieldSelection>Carrier_Name__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Has_Active_Licenses</name>
+        <label>Agent Has Any Active License?</label>
+        <locationX>446</locationX>
+        <locationY>2171</locationY>
+        <defaultConnector>
+            <targetReference>Get_All_Licenses</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_Licenses</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Active_Licenses</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_Licenses</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>True when the agent has at least one NIPR_License__c row regardless of status or expiration. Distinguishes &quot;no licenses on file&quot; (Error_No_Licenses_At_All) from &quot;has licenses but none active&quot; (Error_No_Active_Licenses). Only reached when Get_Active_Licenses returns zero rows.</description>
+        <name>Has_Any_Licenses_At_All</name>
+        <label>Agent Has Any License Record?</label>
+        <locationX>446</locationX>
+        <locationY>2387</locationY>
+        <defaultConnector>
+            <targetReference>Error_No_Licenses_At_All</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_Any_License</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_All_Licenses</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_No_Active_Licenses</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>If the carrier has no appetite rows configured, we cannot validate state appetite.</description>
+        <name>Has_Carrier_Appetite</name>
+        <label>Has Carrier Appetite Config?</label>
+        <locationX>446</locationX>
+        <locationY>503</locationY>
+        <defaultConnector>
+            <targetReference>Error_No_Carrier_Appetite_Config</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_Appetite</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Carrier_Attributes</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_Carrier_Attributes</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>After the loop, fail if any requested state did not match an accepting carrier appetite row. Strict check: every requested state must be covered.</description>
+        <name>Has_Matching_Accepting_State</name>
+        <label>Carrier Accepting in Every Requested State?</label>
+        <locationX>50</locationX>
+        <locationY>1595</locationY>
+        <defaultConnector>
+            <targetReference>Error_Carrier_Not_Accepting_In_State</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_Match</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varAcceptingMatchCount</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>fxRequiredMatchCount</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Active_Licenses</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>After the loop, fail if any requested state is not covered by an Active Renegade_Appointment row. Fires before the accepting check so that &quot;not active&quot; takes priority over &quot;not accepting&quot; (a non-active state is also non-accepting; we want the more specific blocker).</description>
+        <name>Has_Matching_Active_State</name>
+        <label>Carrier Active in Every Requested State?</label>
+        <locationX>226</locationX>
+        <locationY>1487</locationY>
+        <defaultConnector>
+            <targetReference>Error_Carrier_Not_Active_In_State</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_Active_Match</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varActiveMatchCount</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>fxRequiredMatchCount</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Has_Matching_Accepting_State</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Strict check: every requested state must have an active, non-expired license.</description>
+        <name>Has_Matching_Licensed_State</name>
+        <label>Agent Licensed in Every Requested State?</label>
+        <locationX>248</locationX>
+        <locationY>2771</locationY>
+        <defaultConnector>
+            <targetReference>Error_Agent_Not_Licensed_In_State</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Has_License_Match</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varLicensedMatchCount</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>fxRequestedStatesCount</elementReference>
+                </rightValue>
+            </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Carrier_Accepting</name>
+        <label>Is Carrier Accepting (this row)?</label>
+        <locationX>666</locationX>
+        <locationY>827</locationY>
+        <defaultConnector>
+            <targetReference>Is_Carrier_State_Requested_For_Active_Only</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Accepting</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Carrier_Attributes.Accepting_Appointment__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_Carrier_State_Requested</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Gates entry to the carrier-attribute loop body: only continue if Renegade has an Active appointment with this carrier in this state. Other Renegade_Appointment statuses (Prospecting, Approval Pending, Suspended, Terminated) are skipped from match counting but the &quot;carrier not active&quot; error will still fire if not all requested states are matched.</description>
+        <name>Is_Carrier_Active</name>
+        <label>Is Carrier Active (this row)?</label>
+        <locationX>930</locationX>
+        <locationY>719</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Carrier_Attributes</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Active</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Carrier_Attributes.Renegade_Appointment__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Active</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_Carrier_Accepting</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>True when this carrier-attribute row matches BOTH the requested states (multi-select) AND the requested LOBs (multi-select). Each row is one (state, LOB) pair, so we need both dimensions to align before counting it as a match.</description>
+        <name>Is_Carrier_State_Requested</name>
+        <label>Is Carrier State and LOB Requested?</label>
+        <locationX>446</locationX>
+        <locationY>935</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Carrier_Attributes</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Carrier_State_Requested</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsCarrierStateRequested</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fxIsCarrierLobRequested</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Add_Matching_Accepting_State</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Same as Is_Carrier_State_Requested but reached only when the carrier is Active in this (state, LOB) but NOT currently accepting. Requires both state AND LOB match to count toward the active-match total.</description>
+        <name>Is_Carrier_State_Requested_For_Active_Only</name>
+        <label>Is Carrier State and LOB Requested (Active Only)?</label>
+        <locationX>886</locationX>
+        <locationY>935</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Carrier_Attributes</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Active_Only_Requested</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsCarrierStateRequested</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fxIsCarrierLobRequested</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Add_Matching_Active_Only</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_License_State_Requested</name>
+        <label>Is License State Requested?</label>
+        <locationX>468</locationX>
+        <locationY>2387</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Licenses</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_License_State_Requested</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsLicenseStateRequested</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Add_Matching_Licensed_State</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>Pre-validates new Request__c records of type &quot;Carrier Appointment&quot; before they are saved. Blocks creation when (1) the carrier has no appetite configuration, (2) the carrier is not accepting appointments in any of the requested states, or (3) the selected agent does not hold an active, non-expired NIPR license in any of the requested states. Surfaces field-level errors that name the offending field and list the states the carrier/agent is currently configured for. Does not run for non-appointment request types (Compliance, Salesforce, Commissions, etc.).</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>True when the carrier-attribute LOB is one of the multi-select LOBs on the request. Used together with fxIsCarrierStateRequested to gate matching on both dimensions.</description>
+        <name>fxIsCarrierLobRequested</name>
+        <dataType>Boolean</dataType>
+        <expression>CONTAINS(&quot;;&quot; &amp; {!varRequestedLobsText} &amp; &quot;;&quot;, &quot;;&quot; &amp; TEXT({!Loop_Carrier_Attributes.Appointed_LOBs__c}) &amp; &quot;;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>True when the carrier-attribute state is one of the multi-select states on the request.</description>
+        <name>fxIsCarrierStateRequested</name>
+        <dataType>Boolean</dataType>
+        <expression>CONTAINS(&quot;;&quot; &amp; {!varRequestedStatesText} &amp; &quot;;&quot;, &quot;;&quot; &amp; TEXT({!Loop_Carrier_Attributes.State__c}) &amp; &quot;;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>True when the license state code is one of the multi-select states on the request.</description>
+        <name>fxIsLicenseStateRequested</name>
+        <dataType>Boolean</dataType>
+        <expression>CONTAINS(&quot;;&quot; &amp; {!varRequestedStatesText} &amp; &quot;;&quot;, &quot;;&quot; &amp; TEXT({!Loop_Licenses.State_Code__c}) &amp; &quot;;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Counts the number of LOBs in the multi-select Target_LOB__c (semicolons + 1). Used together with fxRequestedStatesCount to derive the total required match count.</description>
+        <name>fxRequestedLobsCount</name>
+        <dataType>Number</dataType>
+        <expression>LEN({!varRequestedLobsText}) - LEN(SUBSTITUTE({!varRequestedLobsText}, &quot;;&quot;, &quot;&quot;)) + 1</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Counts the number of states in the multi-select State_Applied_For__c (semicolons + 1). Used to enforce strict matching: every requested state must be covered by carrier appetite and agent license.</description>
+        <name>fxRequestedStatesCount</name>
+        <dataType>Number</dataType>
+        <expression>LEN({!varRequestedStatesText}) - LEN(SUBSTITUTE({!varRequestedStatesText}, &quot;;&quot;, &quot;&quot;)) + 1</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Total number of (state, LOB) combinations the request needs covered: states count multiplied by LOBs count. Each Carrier_Attribute__c row is one (state, LOB) pair, so a request for 3 states × 2 LOBs needs 6 matched rows to pass.</description>
+        <name>fxRequiredMatchCount</name>
+        <dataType>Number</dataType>
+        <expression>{!fxRequestedStatesCount} * {!fxRequestedLobsCount}</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>Request Appointment Pre-Validation {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Request Appointment Pre-Validation</label>
+    <loops>
+        <description>Walk every Carrier Attribute. For each accepting row, append the state to the display string; if the state is also one the agent requested, add it to the matched-states collection.</description>
+        <name>Loop_Carrier_Attributes</name>
+        <label>Loop Carrier Attributes</label>
+        <locationX>226</locationX>
+        <locationY>611</locationY>
+        <collectionReference>Get_Carrier_Attributes</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Is_Carrier_Active</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Has_Matching_Active_State</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Loop_Licenses</name>
+        <label>Loop Licenses</label>
+        <locationX>248</locationX>
+        <locationY>2279</locationY>
+        <collectionReference>Get_Active_Licenses</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Is_License_State_Requested</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Has_Matching_Licensed_State</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Pull active, non-expired NIPR licenses for the selected agent.</description>
+        <name>Get_Active_Licenses</name>
+        <label>Get Active Licenses</label>
+        <locationX>446</locationX>
+        <locationY>2063</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Active_Licenses</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <filters>
+            <field>Employee_Account__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Agent__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Active</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Expiration_Date__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Expiration_Date__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>NIPR_License__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Fetch ALL licenses for the agent regardless of Status or Expiration. Only reached when Get_Active_Licenses returned zero rows; used to differentiate &quot;no licenses on file at all&quot; from &quot;has licenses but none currently active or non-expired&quot;.</description>
+        <name>Get_All_Licenses</name>
+        <label>Get All Licenses (Any Status)</label>
+        <locationX>50</locationX>
+        <locationY>2279</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Any_Licenses_At_All</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Employee_Account__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Agent__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>NIPR_License__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Pull every Carrier_Attribute__c row for the carrier; each row represents one state&apos;s appetite.</description>
+        <name>Get_Carrier_Attributes</name>
+        <label>Get Carrier Attributes</label>
+        <locationX>446</locationX>
+        <locationY>395</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Carrier_Appetite</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Carrier__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Carrier_Name__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Carrier_Attribute__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>320</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Init_Requested_States_Text</targetReference>
+        </connector>
+        <filterFormula>AND(
+  ISPICKVAL(Request_Type__c, "Carrier Appointment"),
+  ISPICKVAL(Request_Subtype__c, "Appointment"),
+  NOT(ISBLANK(Carrier_Name__c)),
+  NOT(ISBLANK(Agent__c)),
+  NOT(ISBLANK(State_Applied_For__c)),
+  NOT(ISBLANK(Target_LOB__c)),
+  OR(
+    ISNEW(),
+    ISCHANGED(Request_Type__c),
+    ISCHANGED(Request_Subtype__c),
+    ISCHANGED(Carrier_Name__c),
+    ISCHANGED(Agent__c),
+    ISCHANGED(State_Applied_For__c),
+    ISCHANGED(Target_LOB__c)
+  )
+)</filterFormula>
+        <object>Request__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Counter incremented each time a requested state matches an accepting carrier-attribute row. Compared to fxRequestedStatesCount to enforce that every requested state has carrier appetite.</description>
+        <name>varAcceptingMatchCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Counter incremented each time a requested state matches a carrier-attribute row with Renegade_Appointment = Active (regardless of accepting). Compared to fxRequestedStatesCount to enforce that every requested state has an active carrier appointment.</description>
+        <name>varActiveMatchCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Counter incremented each time a requested state matches an active license. Compared to fxRequestedStatesCount to enforce that every requested state has an active license.</description>
+        <name>varLicensedMatchCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Collection of states where the carrier is accepting AND the agent requested.</description>
+        <name>varMatchingAcceptingStates</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Collection of states where Renegade is Active AND the agent requested (regardless of whether the carrier is currently accepting in that state).</description>
+        <name>varMatchingActiveStates</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Collection of states where the agent is licensed AND the agent requested.</description>
+        <name>varMatchingLicensedStates</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Plain-text copy of $Record.Target_LOB__c (multi-select picklist), assigned via the Init_Requested_States_Text assignment. Used in formulas because multi-select picklist fields are not allowed in most formula functions.</description>
+        <name>varRequestedLobsText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Plain-text copy of $Record.State_Applied_For__c (multi-select picklist), assigned via the Init_Requested_States_Text assignment. Used in formulas because multi-select picklist fields are not allowed in most formula functions.</description>
+        <name>varRequestedStatesText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
