@@ -6,18 +6,17 @@
  *              GET  /api/v2/cap/{accountId}   — returns the merged CAP envelope:
  *                  account, business, contacts[], policies[] live state overlaid
  *                  on the most recent ingest replay.
+ *              GET  /api/v2/cap/list           — paged envelopes.
+ *              POST /api/v2/cap/search         — multi-criteria search.
  *
  *              Account + Contacts are created synchronously; each policy is enqueued
  *              into RI_SubmissionPolicyQueueable. Internally, each POST creates a
  *              Submission__c snapshot for audit/outcomes/replay caching — but that
  *              record is no longer part of the API surface.
- *
- *              The class is named RI_SubmissionRestApi for historical reasons; a
- *              destructive rename to RI_CapRestApi can land in a follow-up deploy.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier')
 @RestResource(urlMapping='/api/v2/cap/*')
-global with sharing class RI_SubmissionRestApi {
+global with sharing class RI_CapRestApi {
     private static final String BASE_PATH = '/api/v2/cap';
 
     @HttpPost

@@ -32,7 +32,7 @@ global with sharing class RI_PolicyRestApi {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'Request body is required');
                 return;
             }
-            String normalized = RI_SubmissionRestApi.normalizeReservedKeys(rawBody);
+            String normalized = RI_CapRestApi.normalizeReservedKeys(rawBody);
             // Lookup-backed identity fields accept either bare strings or
             // objects on the wire; pre-normalize so the DTO sees a consistent
             // object form.
@@ -93,7 +93,7 @@ global with sharing class RI_PolicyRestApi {
                 return;
             }
             String rawBody = req.requestBody == null ? '' : req.requestBody.toString();
-            String normalized = RI_SubmissionRestApi.normalizeReservedKeys(rawBody);
+            String normalized = RI_CapRestApi.normalizeReservedKeys(rawBody);
             Map<String, Object> data;
             String message;
             switch on route.subResource {

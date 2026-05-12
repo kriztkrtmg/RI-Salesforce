@@ -129,7 +129,7 @@ public without sharing class RI_CapSearchService {
             LIMIT 1
         ];
         Submission__c env = snapshots.isEmpty() ? new Submission__c(Account__c = accountSfId) : snapshots[0];
-        return RI_SubmissionRestApi.buildDetailForExternalCaller(env);
+        return RI_CapRestApi.buildDetailForExternalCaller(env);
     }
 
     // ---- helpers ----------------------------------------------------------

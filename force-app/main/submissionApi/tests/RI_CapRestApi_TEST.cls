@@ -1,5 +1,5 @@
 @IsTest
-private class RI_SubmissionRestApi_TEST {
+private class RI_CapRestApi_TEST {
     private static final String BASE_PATH = '/api/v2/cap';
 
     @TestSetup
@@ -29,7 +29,7 @@ private class RI_SubmissionRestApi_TEST {
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 
             Test.startTest();
-            RI_SubmissionRestApi.handlePost();
+            RI_CapRestApi.handlePost();
             Test.stopTest();
 
             System.assertEquals(206, RestContext.response.statusCode, 'expected partial-success accepted response');
@@ -50,7 +50,7 @@ private class RI_SubmissionRestApi_TEST {
             RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-b', 'acc-b');
             setRestContext('POST', BASE_PATH, bodyFor(dto));
             Test.startTest();
-            RI_SubmissionRestApi.handlePost();
+            RI_CapRestApi.handlePost();
             Test.stopTest();
 
             // Force cached branch: mark envelope completed then replay.
@@ -59,7 +59,7 @@ private class RI_SubmissionRestApi_TEST {
             update env;
 
             setRestContext('POST', BASE_PATH, bodyFor(dto));
-            RI_SubmissionRestApi.handlePost();
+            RI_CapRestApi.handlePost();
             System.assertEquals(200, RestContext.response.statusCode, 'replay should be OK (200)');
             String responseBody = RestContext.response.responseBody.toString();
             System.assert(responseBody.contains('"cached":true'), responseBody);
@@ -69,7 +69,7 @@ private class RI_SubmissionRestApi_TEST {
     @IsTest
     static void postRejectsInvalidJson() {
         setRestContext('POST', BASE_PATH, '{ not-json');
-        RI_SubmissionRestApi.handlePost();
+        RI_CapRestApi.handlePost();
         System.assertEquals(400, RestContext.response.statusCode);
     }
 
@@ -78,7 +78,7 @@ private class RI_SubmissionRestApi_TEST {
         RI_SubmissionDTO dto = RI_SubmissionApi_TestData.buildPersonalAutoSubmission('sub-c', 'acc-c');
         dto.account = null;
         setRestContext('POST', BASE_PATH, bodyFor(dto));
-        RI_SubmissionRestApi.handlePost();
+        RI_CapRestApi.handlePost();
         System.assertEquals(400, RestContext.response.statusCode);
     }
 
@@ -97,7 +97,7 @@ private class RI_SubmissionRestApi_TEST {
         insert env;
 
         setRestContext('GET', BASE_PATH + '/acc-cap-get', null);
-        RI_SubmissionRestApi.handleGet();
+        RI_CapRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
         System.assert(body.contains('"ingestStatus":"completed"'), body);
@@ -106,21 +106,62 @@ private class RI_SubmissionRestApi_TEST {
     @IsTest
     static void getMissingIdReturns400() {
         setRestContext('GET', BASE_PATH, null);
-        RI_SubmissionRestApi.handleGet();
+        RI_CapRestApi.handleGet();
         System.assertEquals(400, RestContext.response.statusCode);
     }
 
     @IsTest
     static void getUnknownAccountReturns404() {
         setRestContext('GET', BASE_PATH + '/no-such-account', null);
-        RI_SubmissionRestApi.handleGet();
+        RI_CapRestApi.handleGet();
         System.assertEquals(404, RestContext.response.statusCode);
+    }
+
+    @IsTest
+    static void getListReturnsPagedEnvelopes() {
+        Account acct = new Account(Name = 'List Acct', Legacy_AccountId__c = 'acc-list');
+        insert acct;
+        setRestContext('GET', BASE_PATH + '/list', null);
+        RestContext.request.params.put('limit', '10');
+        RestContext.request.params.put('offset', '0');
+        RI_CapRestApi.handleGet();
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains('"items"'), body);
+        System.assert(body.contains('"totalCount"'), body);
+    }
+
+    @IsTest
+    static void postSearchByPhoneReturnsMatches() {
+        Account acct = new Account(Name = 'Search Acct', Legacy_AccountId__c = 'acc-search', Phone = '5559998888');
+        insert acct;
+        setRestContext('POST', BASE_PATH + '/search', '{"phone":"5559998888"}');
+        RI_CapRestApi.handlePost();
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains('"items"'), body);
+    }
+
+    @IsTest
+    static void postSearchRejectsInvalidJson() {
+        setRestContext('POST', BASE_PATH + '/search', '{ not-json');
+        RI_CapRestApi.handlePost();
+        System.assertEquals(400, RestContext.response.statusCode);
+    }
+
+    @IsTest
+    static void postSearchEmptyBodyReturnsFirstPage() {
+        setRestContext('POST', BASE_PATH + '/search', '');
+        RI_CapRestApi.handlePost();
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains('"items"'), body);
     }
 
     @IsTest
     static void normalizeReservedKeysRenamesConflicts() {
         String raw = '{"a":{"currency":"USD","limit":100,"use":"x"}}';
-        String out = RI_SubmissionRestApi.normalizeReservedKeys(raw);
+        String out = RI_CapRestApi.normalizeReservedKeys(raw);
         System.assert(out.contains('"currencyIso":"USD"'), out);
         System.assert(out.contains('"limit_x":100'), out);
         System.assert(out.contains('"use_x":"x"'), out);
@@ -133,7 +174,7 @@ private class RI_SubmissionRestApi_TEST {
         // missing top-level account → multiple errors expected
         String body = '{"submission":{"submissionId":"sub-fail","source":"api","agentCode":"A1"},"contacts":[],"policies":[]}';
         setRestContext('POST', BASE_PATH, body);
-        RI_SubmissionRestApi.handlePost();
+        RI_CapRestApi.handlePost();
 
         System.assertEquals(400, RestContext.response.statusCode);
         String responseBody = RestContext.response.responseBody.toString();
@@ -160,7 +201,7 @@ private class RI_SubmissionRestApi_TEST {
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 
             Test.startTest();
-            RI_SubmissionRestApi.handlePost();
+            RI_CapRestApi.handlePost();
             Test.stopTest();
 
             System.assertEquals(400, RestContext.response.statusCode);
@@ -182,7 +223,7 @@ private class RI_SubmissionRestApi_TEST {
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 
             Test.startTest();
-            RI_SubmissionRestApi.handlePost();
+            RI_CapRestApi.handlePost();
             Test.stopTest();
 
             System.assertEquals(206, RestContext.response.statusCode);
@@ -221,7 +262,7 @@ private class RI_SubmissionRestApi_TEST {
         insert env;
 
         setRestContext('GET', BASE_PATH + '/acc-replay', null);
-        RI_SubmissionRestApi.handleGet();
+        RI_CapRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
         // Replay shape: submission/account/contacts/policies should be present
@@ -250,7 +291,7 @@ private class RI_SubmissionRestApi_TEST {
         insert env;
 
         setRestContext('GET', BASE_PATH + '/acc-noc', null);
-        RI_SubmissionRestApi.handleGet();
+        RI_CapRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
         System.assert(body.contains('"dataSource":"reconstructed"'), 'expected reconstructed when no cache: ' + body);
@@ -270,7 +311,7 @@ private class RI_SubmissionRestApi_TEST {
         insert env;
 
         setRestContext('GET', BASE_PATH + '/acc-raw', null);
-        RI_SubmissionRestApi.handleGet();
+        RI_CapRestApi.handleGet();
         String body = RestContext.response.responseBody.toString();
         System.assert(body.contains('"dataSource":"reconstructed"'), body);
         System.assert(body.contains('"rawPayload"'), 'should surface raw payload as fallback: ' + body);
