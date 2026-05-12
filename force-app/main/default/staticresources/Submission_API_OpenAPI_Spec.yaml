@@ -49,10 +49,13 @@ security:
   - BearerAuth: []
 
 tags:
-  - name: Submissions
+  - name: CAP
     description: |
-      Idempotent submission ingest envelope. Account + Contacts are created
-      synchronously; each policy is enqueued for async processing.
+      Carrier Application Platform endpoint. POST `/api/v2/cap` ingests the
+      full envelope (account + business + contacts + policies + submission
+      meta). Account + Contacts are created synchronously; each policy is
+      enqueued. GET / list / search round out the surface — all keyed on the
+      account external id.
   - name: Accounts
     description: |
       Full CRUD mirror of Account, keyed on the account external id.
@@ -82,13 +85,13 @@ tags:
 
 paths:
   # =========================================================================
-  # Submissions
+  # CAP
   # =========================================================================
   /api/v2/cap:
     post:
-      operationId: ingestSubmission
-      summary: Submit a full-schema submission envelope
-      tags: [Submissions]
+      operationId: ingestCapEnvelope
+      summary: Ingest a CAP envelope (account + business + contacts + policies)
+      tags: [CAP]
       description: |
         Ingests a full submission. Account + Contacts are created
         synchronously; each policy is enqueued.
@@ -1421,7 +1424,7 @@ components:
         sameAsAccount: { type: boolean }
         sameAsRiskAddress: { type: boolean }
 
-    # ----- Submissions -------------------------------------------------------
+    # ----- CAP --------------------------------------------------------------
     SubmissionEnvelope:
       type: object
       required: [submission, account, contacts, policies]
