@@ -54,7 +54,17 @@ public class RI_RNQ_Controller_TEST {
             'Homeowners',
             'GA'
         );
+        ca.Renegade_Appointment__c = 'Active';
+        ca.Accepting_Appointment__c = 'Yes';
         insert ca;
+
+        // Active agent license required by Request_Appointment_Pre_Validation flow
+        NIPR_License__c license = new NIPR_License__c(
+            Employee_Account__c = employeeAcct.Id,
+            State_Code__c = 'GA',
+            Status__c = 'Active'
+        );
+        insert license;
     }
 
     @isTest
