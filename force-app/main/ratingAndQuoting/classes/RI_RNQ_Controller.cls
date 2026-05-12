@@ -303,8 +303,19 @@ public without sharing class RI_RNQ_Controller {
             Request__c appointmentRequest = RI_RNQ_Service.appointmentRequestRecordBuilder(requestData);
             insert appointmentRequest;
             return appointmentRequest.Id;
-        } catch (DMLException dmle) {
-            throw new AuraHandledException('Failed to create appointment request. Please try again later.');
+        } catch (Exception e) {
+            // Surface the real cause — the original generic message hid lookup-filter
+            // violations, missing Agent__c lookups, and picklist mismatches that the
+            // user needs to act on. Logger captures full stack for audit; the
+            // AuraHandledException message is what the LWC displays.
+            String details = e instanceof DmlException
+                ? ((DmlException) e).getDmlMessage(0)
+                : e.getMessage();
+            Logger.error('Failed to create appointment request: ' + details, e);
+            Logger.saveLog();
+            AuraHandledException ahe = new AuraHandledException('Failed to create appointment request: ' + details);
+            ahe.setMessage('Failed to create appointment request: ' + details);
+            throw ahe;
         }
     }
 }

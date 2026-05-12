@@ -44,4 +44,13 @@ export default class Ri_ratingMasterFlow extends LightningElement {
         this.dispatchEvent(new CustomEvent('complete'));
         this.dispatchEvent(new CustomEvent('close'));
     }
+
+    handleScrollToTop() {
+        // Slotted children's parent walk-up can't reach popupModal's .modal-content
+        // (it lives in popupModal's shadow). Forward the request to popupModal's API.
+        const modal = this.template.querySelector('c-popup-modal');
+        if (modal && typeof modal.scrollContentToTop === 'function') {
+            modal.scrollContentToTop();
+        }
+    }
 }

@@ -126,6 +126,7 @@
                             headers={questionHeaders}
                             initial-header-index={resumeHeaderIndex}
                             is-last-policy={isLastPolicy}
+                            confirmed-address={activePolicyConfirmedAddress}
                             onback={handleBackToCarriers}
                             onsubmit={handleQuestionSubmit}
                             onheaderchange={handleHeaderChange}
@@ -212,6 +213,22 @@
                                 disabled={startQuotingDisabled}
                                 onclick={handleStartQuoting}>Start Quoting &rarr;</button>
                     </div>
+
+                    <template lwc:if={validationError}>
+                        <div class="inline-validation-banner" role="alert">
+                            <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning" class="inline-validation-banner__icon"></lightning-icon>
+                            <div class="inline-validation-banner__body">
+                                <p class="inline-validation-banner__title">{validationError.title}</p>
+                                <p class="inline-validation-banner__message">{validationError.message}</p>
+                            </div>
+                            <button type="button"
+                                    class="inline-validation-banner__close"
+                                    aria-label="Dismiss"
+                                    onclick={handleDismissValidationError}>
+                                <lightning-icon icon-name="utility:close" size="xx-small" alternative-text="Dismiss"></lightning-icon>
+                            </button>
+                        </div>
+                    </template>
 
                     <!--
                         Quick Quote toggle: visually pinned ON and non-interactive while full-quote feature is in progress.
@@ -502,7 +519,8 @@
             quoting-state={activeRiskState}
             onsetloading={handleSetLoading}
             onclosemodal={handleAppointmentClose}
-            onsaverequest={handleAppointmentSaved}>
+            onsaverequest={handleAppointmentSaved}
+            onrequesterror={handleAppointmentError}>
         </c-carrier-appointment-request>
     </template>
 

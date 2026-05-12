@@ -1,5 +1,5 @@
 <template>
-    <c-popup-modal is-open={isOpen} size="xlarge" onclosemodal={handleCancel}>
+    <c-popup-modal is-open={isOpen} size="xlarge" onclosemodal={handleCancel} onscrolltotop={handleScrollToTop}>
         <template lwc:if={isOpen}>
             <template lwc:if={isConfirmPhase}>
                 <c-ri_rating-master-multi-confirmation

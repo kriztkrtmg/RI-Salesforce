@@ -42,13 +42,10 @@
                             ></c-ri_rating-master-form-question>
                         </template>
 
-                        <!-- Address (pre-filled from confirmation) -->
+                        <!-- Address (read-only, sourced from confirmation step) -->
                         <template lwc:if={question.isAddress}>
                             <div class="qs-address-display">
-                                <span class="qs-address-text">{question.answer}</span>
-                                <span class="qs-address-hint">
-                                    Address confirmed in previous step
-                                </span>
+                                <span class="qs-address-text">{question.addressDisplayText}</span>
                             </div>
                         </template>
 

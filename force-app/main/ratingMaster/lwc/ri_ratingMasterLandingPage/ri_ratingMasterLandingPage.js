@@ -1,5 +1,4 @@
 import { LightningElement, api, track, wire } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
@@ -78,6 +77,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     @track isSavingAndExiting = false;
     @track _saveAndExitHasSelections = false;
     @track error;
+    @track validationError = null;
     @track quoteRequestId;
     @track questionHeaders = [];
     @track selectedCarrierCodes = [];
@@ -471,6 +471,13 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this._selectedPolicy?.policyType || '';
     }
 
+    get activePolicyConfirmedAddress() {
+        if (!this.selectedPolicyId) {
+            return null;
+        }
+        return this.selectedAddresses?.[this.selectedPolicyId] || null;
+    }
+
     get toggleTrackClass() {
         return 'toggle-track' + (this.isFullQuote ? ' on' : '');
     }
@@ -677,6 +684,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         const checked = event.target.checked;
         this.allCarriersSelected = checked;
         this.quotingCarriers = this.quotingCarriers.map(c => ({ ...c, selected: checked }));
+        this.validationError = null;
     }
 
     handleCarrierSelect(event) {
@@ -685,12 +693,14 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             c.id === carrierId ? { ...c, selected: !c.selected } : c
         );
         this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
+        this.validationError = null;
     }
 
     handleSelectAllFloodCarriers(event) {
         const checked = event.target.checked;
         this.allFloodCarriersSelected = checked;
         this.floodCarriers = this.floodCarriers.map(c => ({ ...c, selected: checked }));
+        this.validationError = null;
     }
 
     handleFloodCarrierSelect(event) {
@@ -700,6 +710,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         );
         this.allFloodCarriersSelected = this.floodCarriers.length > 0
             && this.floodCarriers.every(c => c.selected);
+        this.validationError = null;
+    }
+
+    handleDismissValidationError() {
+        this.validationError = null;
     }
 
     handleFloodCredentialAction(event) {
@@ -807,7 +822,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     validateSelectedCarriers(selectedCarriers, selectedFloodCarriers) {
         if (!selectedCarriers || selectedCarriers.length === 0) {
-            this._showValidationToast(
+            this._showValidationError(
                 'Carrier(s) Selection Required',
                 'Please select one or more carriers to continue.'
             );
@@ -817,7 +832,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         // Homeowners requires at least one Flood carrier — Flood is auto-bundled with
         // Home and the business rule requires we always submit one.
         if (this.hasFloodSection && (!selectedFloodCarriers || selectedFloodCarriers.length === 0)) {
-            this._showValidationToast(
+            this._showValidationError(
                 'Flood Carrier Required',
                 'Please select at least one Flood carrier to continue.'
             );
@@ -836,23 +851,19 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             const issues = [];
             if (needsAppointment) issues.push('complete carrier appointment');
             if (needsCredentials) issues.push('set login credentials');
-            this._showValidationToast(
+            this._showValidationError(
                 'Action Required',
                 `Please ${issues.join(' and ')} for all selected carriers before proceeding.`
             );
             return false;
         }
 
+        this.validationError = null;
         return true;
     }
 
-    _showValidationToast(title, message) {
-        this.dispatchEvent(new ShowToastEvent({
-            title,
-            message,
-            variant: 'warning',
-            mode: 'dismissable'
-        }));
+    _showValidationError(title, message) {
+        this.validationError = { title, message };
     }
 
     handleCredentialAction(event) {
@@ -875,6 +886,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     handleLoginSaved() {
         this.openSetLogin = false;
         this.activeLoginCarrier = null;
+        this.validationError = null;
         // Refresh credential status from server so the row flips Set Login → Manage.
         this.loadCarrierDataWithSelection();
     }
@@ -909,8 +921,17 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     handleAppointmentSaved() {
         this.openSetRequest = false;
         this.activeCarrierAccountId = null;
+        this.validationError = null;
         // Refresh appointment status pills from server
         this.loadCarrierDataWithSelection();
+    }
+
+    handleAppointmentError(event) {
+        // Child closes the modal via its own finally; render the cause in the
+        // shared validationError banner so it sits in the same spot as the
+        // Start-Quoting validation messages.
+        const message = event?.detail?.message || 'Failed to create appointment request.';
+        this._showValidationError('Appointment Request Failed', message);
     }
 
     handleSetLoading(event) {

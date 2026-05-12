@@ -20,6 +20,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     @api headers = [];
     @api initialHeaderIndex = 0;
     @api isLastPolicy = false;
+    // The address the user confirmed for the active policy in the multi-confirmation
+    // step. Address-type questions are read-only here, so we render this instead of
+    // letting the user re-enter it.
+    @api confirmedAddress;
 
     get submitButtonLabel() {
         return this.isLastPolicy ? 'Submit' : 'Go to Next Policy';
@@ -79,12 +83,34 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     get displayQuestions() {
+        const addressText = this._formatConfirmedAddress();
         return this.questions.map((q) => {
             const mapped = JSON.parse(JSON.stringify(q));
             configureForRatingMaster(mapped);
             this._injectTypeaheadResults(mapped);
+            this._injectAddressDisplay(mapped, addressText);
             return mapped;
         });
+    }
+
+    _injectAddressDisplay(q, addressText) {
+        if (q.isAddress) {
+            q.addressDisplayText = addressText || q.answer || '';
+        }
+        if (q.displayFollowUps) {
+            q.displayFollowUps.forEach((fq) => this._injectAddressDisplay(fq, addressText));
+        }
+    }
+
+    _formatConfirmedAddress() {
+        const a = this.confirmedAddress;
+        if (!a) {
+            return '';
+        }
+        const cityStateZip = [a.city, [a.state, a.postalCode].filter(Boolean).join(' ').trim()]
+            .filter(Boolean)
+            .join(', ');
+        return [a.street, cityStateZip].filter(Boolean).join(', ');
     }
 
     _injectTypeaheadResults(q) {
@@ -294,7 +320,15 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
         let answer = value;
         if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
-            answer = parseFloat(value);
+            // Empty / unparseable inputs must become null, not NaN — `validateRequired`
+            // checks `answer == null || answer === ''`, and NaN passes both, letting a
+            // cleared required number field navigate past the required-field gate.
+            if (value === '' || value == null) {
+                answer = null;
+            } else {
+                const parsed = parseFloat(value);
+                answer = Number.isNaN(parsed) ? null : parsed;
+            }
         }
         this._updateQuestionAnswer(uid, answer);
     }
@@ -628,10 +662,18 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     _collectAnswersFromList(questions) {
         const answers = [];
         for (const q of questions) {
-            if (q.answer != null && q.answer !== '') {
+            // Emit every question that has an acordPath so cleared answers reach
+            // Apex as an explicit null and can be deleted from JSON_Payload__c.
+            // Otherwise the stale value persists and downstream validators
+            // (Phoenix /validations, validateAllHeaders) pass against old data.
+            if (q.acordPath) {
+                const raw =
+                    typeof q.answer === 'string' ? q.answer.trim() : q.answer;
+                const normalized =
+                    raw === '' || raw === undefined ? null : raw;
                 answers.push({
                     questionId: q.questionId,
-                    answer: q.answer,
+                    answer: normalized,
                     acordPath: q.acordPath,
                     inputType: q.inputType,
                     hasFormQuestions: false,
@@ -897,9 +939,17 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
      * picks the wrong one (often a non-scrolling inner div). Explicit walk-up:
      * find the first ancestor with overflow-y auto/scroll AND actual overflow,
      * then scrollTo({top: 0}) on it. Crosses shadow boundaries via .host.
+     * Also fires a composed/bubbling event so a slotting modal (popupModal via
+     * ri_ratingMasterFlow) can scroll its own .modal-content — that container
+     * lives off our parent chain and the walk-up cannot reach it.
      * setTimeout(0) lets LWC re-render materialize the banner before we measure.
      */
     _scrollErrorIntoView() {
+        // Notify any slotting container (e.g. popupModal) to scroll itself.
+        this.dispatchEvent(new CustomEvent('scrolltotop', {
+            bubbles: true,
+            composed: true
+        }));
         setTimeout(() => {
             let el = this.template.host;
             while (el) {
