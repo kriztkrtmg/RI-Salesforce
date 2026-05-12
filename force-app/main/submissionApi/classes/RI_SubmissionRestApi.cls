@@ -209,23 +209,21 @@ global with sharing class RI_SubmissionRestApi {
             result.put('duplicates', parseJsonSafe(env.Duplicate_Summary_JSON__c));
         }
 
-        // Enriched live-state blocks: the original envelope above replays what
-        // the caller sent at ingest time. These additional blocks surface the
-        // CURRENT persisted state (account + policies with rep-info objects,
-        // branch metadata, status, premium) so a single read returns both the
-        // audit trail and the live view.
-        attachCurrentSnapshots(result, env);
+        // Replace the input-envelope replay with live snapshots so callers see
+        // ONE `account` and `policies` block — the current persisted state with
+        // full rep info, agency metadata, status, premium, etc. The input
+        // envelope remains available on the underlying submission record for
+        // anyone who needs the audit replay.
+        overlayLiveState(result, env);
         return result;
     }
 
-    private static void attachCurrentSnapshots(Map<String, Object> result, Submission__c env) {
+    private static void overlayLiveState(Map<String, Object> result, Submission__c env) {
         if (env.Account__c == null) {
             return;
         }
+        // ---- Account: merge live snapshot onto the input replay ----------------
         try {
-            // Live account snapshot, projected through RI_AccountReadDTO so the
-            // shape matches GET /accounts/{accountId} exactly (UserRef rep info
-            // with phone + 8x8 agent id, recordType, business block, etc.).
             List<Account> accts = [
                 SELECT Legacy_AccountId__c
                 FROM Account
@@ -234,23 +232,146 @@ global with sharing class RI_SubmissionRestApi {
             ];
             if (!accts.isEmpty() && String.isNotBlank(accts[0].Legacy_AccountId__c)) {
                 Account live = RI_AccountService.read(accts[0].Legacy_AccountId__c);
-                result.put('currentAccount', RI_AccountReadDTO.fromRecordWithContacts(live));
+                Map<String, Object> liveMap = toMap(RI_AccountReadDTO.fromRecordWithContacts(live));
+                Object existing = result.get('account');
+                Map<String, Object> base = (existing instanceof Map<String, Object>)
+                    ? (Map<String, Object>) existing
+                    : new Map<String, Object>();
+                result.put('account', mergeMap(base, liveMap));
             }
         } catch (Exception ignored) {
-            // Live-state enrichment is best-effort; the replayed envelope
-            // already provides the audit view if the live read fails.
+            // Best-effort; the input replay stays if the live read fails.
         }
+        // ---- Contacts: match by contactId, merge live onto input -------------
         try {
-            // Live policy snapshots for every policy linked back to this
-            // submission envelope. Each carries the full Phase-A projection
-            // (UserRef rep info, AgencyMetaRef branch metadata, lookup objects).
-            List<VRNA__Policy__c> linked = RI_PolicyApiService.findBySubmissionId(env.Id);
-            if (!linked.isEmpty()) {
-                result.put('currentPolicies', RI_PolicyReadDTO.fromRecords(linked));
+            List<Contact> liveContacts = [
+                SELECT
+                    Id,
+                    Legacy_ContactId__c,
+                    Legacy_AccountId__c,
+                    FirstName,
+                    LastName,
+                    Email,
+                    Phone,
+                    MobilePhone,
+                    Birthdate,
+                    RI_Gender__c,
+                    RI_Marital_Status__c,
+                    Occupation__c,
+                    Contact_Role__c,
+                    Is_Primary__c,
+                    AllowTexting__c,
+                    Allow_Email__c,
+                    Allow_Voice__c,
+                    CreatedDate,
+                    LastModifiedDate
+                FROM Contact
+                WHERE AccountId = :env.Account__c
+            ];
+            if (!liveContacts.isEmpty()) {
+                Map<String, Map<String, Object>> liveByContactId = new Map<String, Map<String, Object>>();
+                for (RI_ContactReadDTO dto : RI_ContactReadDTO.fromRecords(liveContacts)) {
+                    Map<String, Object> liveMap = toMap(dto);
+                    String cid = (String) liveMap.get('contactId');
+                    if (String.isNotBlank(cid)) {
+                        liveByContactId.put(cid, liveMap);
+                    }
+                }
+                List<Map<String, Object>> mergedContacts = new List<Map<String, Object>>();
+                Set<String> mergedCids = new Set<String>();
+                Object inputContacts = result.get('contacts');
+                if (inputContacts instanceof List<Object>) {
+                    for (Object item : (List<Object>) inputContacts) {
+                        if (!(item instanceof Map<String, Object>)) {
+                            continue;
+                        }
+                        Map<String, Object> inputContact = (Map<String, Object>) item;
+                        String cid = (String) inputContact.get('contactId');
+                        Map<String, Object> liveMap = String.isBlank(cid) ? null : liveByContactId.get(cid);
+                        if (liveMap == null) {
+                            mergedContacts.add(inputContact);
+                        } else {
+                            mergedContacts.add(mergeMap(inputContact, liveMap));
+                            mergedCids.add(cid);
+                        }
+                    }
+                }
+                for (String cid : liveByContactId.keySet()) {
+                    if (!mergedCids.contains(cid)) {
+                        mergedContacts.add(liveByContactId.get(cid));
+                    }
+                }
+                result.put('contacts', mergedContacts);
             }
         } catch (Exception ignored) {
-            // Same best-effort policy as above.
+            // Best-effort.
         }
+        // ---- Policies: match by policyId, merge live onto input ---------------
+        try {
+            List<VRNA__Policy__c> linked = RI_PolicyApiService.findBySubmissionId(env.Id);
+            if (linked.isEmpty()) {
+                return;
+            }
+            // Index live snapshots by policyId so the merge can match per-policy.
+            Map<String, Map<String, Object>> liveByPolicyId = new Map<String, Map<String, Object>>();
+            for (RI_PolicyReadDTO dto : RI_PolicyReadDTO.fromRecords(linked)) {
+                Map<String, Object> liveMap = toMap(dto);
+                String pid = (String) liveMap.get('policyId');
+                if (String.isNotBlank(pid)) {
+                    liveByPolicyId.put(pid, liveMap);
+                }
+            }
+            List<Map<String, Object>> mergedPolicies = new List<Map<String, Object>>();
+            Set<String> mergedPids = new Set<String>();
+            // Start from the input replay, overlay matching live snapshot on each.
+            Object inputPolicies = result.get('policies');
+            if (inputPolicies instanceof List<Object>) {
+                for (Object item : (List<Object>) inputPolicies) {
+                    if (!(item instanceof Map<String, Object>)) {
+                        continue;
+                    }
+                    Map<String, Object> inputPolicy = (Map<String, Object>) item;
+                    String pid = (String) inputPolicy.get('policyId');
+                    Map<String, Object> liveMap = String.isBlank(pid) ? null : liveByPolicyId.get(pid);
+                    if (liveMap == null) {
+                        mergedPolicies.add(inputPolicy);
+                    } else {
+                        mergedPolicies.add(mergeMap(inputPolicy, liveMap));
+                        mergedPids.add(pid);
+                    }
+                }
+            }
+            // Append any live policies that weren't in the input replay (e.g.,
+            // ingested via a separate POST /policies after the submission).
+            for (String pid : liveByPolicyId.keySet()) {
+                if (!mergedPids.contains(pid)) {
+                    mergedPolicies.add(liveByPolicyId.get(pid));
+                }
+            }
+            result.put('policies', mergedPolicies);
+        } catch (Exception ignored) {
+            // Best-effort; falls back to whatever was in result['policies'].
+        }
+    }
+
+    private static Map<String, Object> toMap(Object dto) {
+        return (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(dto));
+    }
+
+    /**
+     * @description Shallow merge: starts from `base`, overlays every key from
+     *              `overlay` on top. Null values in the overlay still override
+     *              (so the live state — including freshly-cleared fields —
+     *              wins). Nested objects from `base` (e.g., LOB sub-trees like
+     *              `drivers`, `vehicles`, `coverages`) survive when the overlay
+     *              doesn't have that key.
+     */
+    private static Map<String, Object> mergeMap(Map<String, Object> base, Map<String, Object> overlay) {
+        Map<String, Object> out = new Map<String, Object>(base);
+        for (String k : overlay.keySet()) {
+            out.put(k, overlay.get(k));
+        }
+        return out;
     }
 
     private static void sendSuccess(RI_ResponseCode code, String message, Map<String, Object> data) {

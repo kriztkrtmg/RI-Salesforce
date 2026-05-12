@@ -1572,19 +1572,21 @@ components:
     SubmissionDetail:
       type: object
       description: |
-        Full submission envelope as it was ingested, plus ingest metadata,
-        per-policy outcomes, and **live state snapshots**.
+        Submission envelope with ingest metadata and per-policy outcomes.
 
-        Two views in one response:
+        `account`, `contacts`, and `policies` are **merged views**: the
+        input-envelope replay (preserving LOB-specific sub-trees like
+        `drivers`, `vehicles`, `coverages`, `beneficiaries`, etc., and the
+        input-only `consent` block on contacts) with the live persisted state
+        overlaid on top (rep info as UserRef objects with phone + 8x8 Agent ID,
+        agency metadata, current status / premium, lookup objects). Match keys:
 
-        - `account` / `business` / `contacts` / `policies` — the **input
-          envelope replay** in the same shape as the POST request body. Use
-          this for audit or diff against the live state.
-        - `currentAccount` / `currentPolicies` — **live persisted state** after
-          ingest, projected with full rep info (UserRef objects with phone +
-          8x8 Agent ID), agency metadata, lookup objects, and status fields.
-          Use this to drive UI, call routing, or anything that needs the
-          current view rather than the input.
+        - Contacts: `contactId`
+        - Policies: `policyId`
+
+        Any live entity linked to the submission but absent from the input
+        replay is appended. `business` comes from the input envelope only —
+        the live equivalent is nested inside `account.business`.
       required: [submission, ingestStatus, account, contacts, policies]
       properties:
         submission:
@@ -1601,24 +1603,21 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         account:
-          $ref: '#/components/schemas/SubmissionAccountDTO'
+          $ref: '#/components/schemas/Account'
         business:
           $ref: '#/components/schemas/SubmissionBusinessDTO'
         contacts:
           type: array
-          items: { $ref: '#/components/schemas/SubmissionContactDTO' }
+          description: |
+            Merged contacts — input replay overlaid with live state, matched
+            by `contactId`. Input-only fields like `consent` are preserved.
+          items: { $ref: '#/components/schemas/Contact' }
         policies:
           type: array
-          description: Each policy as ingested, with all LOB-specific blocks (drivers, vehicles, property, coverages, …) populated.
-          items: { $ref: '#/components/schemas/Policy' }
-        currentAccount:
-          $ref: '#/components/schemas/Account'
-        currentPolicies:
-          type: array
           description: |
-            Live policy snapshots for every policy linked to this submission.
-            Same shape as GET /policies/{policyId} — rep info as UserRef
-            objects, lookup fields as Ref objects, agency metadata block, etc.
+            Merged policies — input replay overlaid with live state, matched
+            by `policyId`. Same shape as `GET /policies/{policyId}` plus the
+            input's LOB-specific sub-trees.
           items: { $ref: '#/components/schemas/Policy' }
         policyOutcomes:
           type: array
@@ -1756,7 +1755,7 @@ components:
           nullable: true
           description: |
             Contacts linked to this account. Only populated on single-record
-            reads (`GET /accounts/{id}`, `GET /submissions/{id}.currentAccount`).
+            reads (`GET /accounts/{id}`, `GET /submissions/{id}.account`).
             List endpoints (`GET /accounts`) omit this block to avoid N+1
             queries; fetch contacts via `GET /contacts?accountId={id}` instead.
           items:
