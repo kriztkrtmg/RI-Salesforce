@@ -79,6 +79,13 @@ public without sharing class RI_PolicyApiService {
                 throw ex;
             }
         }
+        // Persist child collections from the body (drivers, vehicles, coverages)
+        // and mirror drivers/vehicles onto the underwriting schedule tables.
+        // Each call is a no-op when the corresponding block is absent or empty,
+        // so creating a "policy shell" without children still works.
+        RI_PolicyPatchService.upsertCoverages(p, dto.policyId, dto.coverages);
+        RI_PolicyPatchService.upsertDrivers(p, dto.policyId, dto.drivers);
+        RI_PolicyPatchService.upsertVehicles(p, dto.policyId, dto.vehicles);
         return p;
     }
 

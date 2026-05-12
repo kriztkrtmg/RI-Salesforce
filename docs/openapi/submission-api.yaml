@@ -458,10 +458,18 @@ paths:
   /api/v2/policies:
     post:
       operationId: createPolicy
-      summary: Create a Policy shell under an Account
+      summary: Create a Policy under an Account
       description: |
-        Creates the policy shell only. Coverages, drivers, and vehicles are
-        managed through the PATCH sub-resources below.
+        Creates a policy and (optionally) its child collections in one request.
+        `policy.coverages[]`, `policy.drivers[]`, and `policy.vehicles[]` are
+        all accepted in the body and persisted as `Coverage`, `Driver`, and
+        `Vehicle` records linked to the policy. Drivers and vehicles are also
+        mirrored onto the underwriting schedule tables (same behavior as the
+        submission ingest).
+
+        Pass an empty body for those collections (or omit them entirely) to
+        create just a policy shell — the PATCH sub-resources below can add
+        them later, idempotently.
       tags: [Policies]
       requestBody:
         required: true

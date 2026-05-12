@@ -22,15 +22,32 @@ public without sharing class RI_PolicyPatchService {
         if (dto == null || dto.coverages == null || dto.coverages.isEmpty()) {
             throw new RI_MissingParamException('coverages[] is required');
         }
+        return upsertCoverages(policy, policyId, dto.coverages);
+    }
+
+    /**
+     * @description Builds + upserts RI_Coverage__c rows attached to the policy.
+     *              Shared by POST /policies and PATCH /policies/{id}/coverages.
+     *              No-ops on empty input so create-path callers can invoke
+     *              unconditionally.
+     */
+    public static List<RI_Coverage__c> upsertCoverages(
+        VRNA__Policy__c policy,
+        String policyExternalId,
+        List<RI_SubmissionPolicyDTO.Coverage> coverages
+    ) {
+        if (coverages == null || coverages.isEmpty()) {
+            return new List<RI_Coverage__c>();
+        }
         List<RI_Coverage__c> records = new List<RI_Coverage__c>();
-        for (RI_SubmissionPolicyDTO.Coverage c : dto.coverages) {
+        for (RI_SubmissionPolicyDTO.Coverage c : coverages) {
             if (c == null || String.isBlank(c.type)) {
                 continue;
             }
             RI_Coverage__c sf = new RI_Coverage__c();
             sf.Policy__c = policy.Id;
             sf.Coverage_Type__c = c.type;
-            sf.Legacy_CoverageId__c = String.isNotBlank(c.coverageId) ? c.coverageId : policyId + ':' + c.type;
+            sf.Legacy_CoverageId__c = String.isNotBlank(c.coverageId) ? c.coverageId : policyExternalId + ':' + c.type;
             sf.Coverage_Code__c = c.coverageCode;
             sf.Per_Person_Limit__c = c.perPersonLimit;
             sf.Per_Occurrence_Limit__c = c.perOccurrenceLimit;
@@ -46,6 +63,9 @@ public without sharing class RI_PolicyPatchService {
             sf.Percent_Of_A__c = c.percentOfA;
             records.add(sf);
         }
+        if (records.isEmpty()) {
+            return records;
+        }
         Database.upsert(records, RI_Coverage__c.Legacy_CoverageId__c, true);
         return records;
     }
@@ -55,15 +75,34 @@ public without sharing class RI_PolicyPatchService {
         if (dto == null || dto.drivers == null || dto.drivers.isEmpty()) {
             throw new RI_MissingParamException('drivers[] is required');
         }
+        return upsertDrivers(policy, policyId, dto.drivers);
+    }
+
+    /**
+     * @description Builds + upserts Driver__c rows attached to the policy and
+     *              mirrors them onto VRNA__PL_Schedule__c. Shared by POST
+     *              /policies and PATCH /policies/{id}/drivers. No-ops on
+     *              empty input.
+     */
+    public static List<Driver__c> upsertDrivers(
+        VRNA__Policy__c policy,
+        String policyExternalId,
+        List<RI_SubmissionPolicyDTO.Driver> drivers
+    ) {
+        if (drivers == null || drivers.isEmpty()) {
+            return new List<Driver__c>();
+        }
         List<Driver__c> records = new List<Driver__c>();
-        for (RI_SubmissionPolicyDTO.Driver d : dto.drivers) {
+        for (RI_SubmissionPolicyDTO.Driver d : drivers) {
             if (d == null) {
                 continue;
             }
             Driver__c sf = new Driver__c();
             sf.Policy__c = policy.Id;
             sf.Account__c = policy.VRNA__Account__c;
-            sf.Legacy_DriverId__c = String.isNotBlank(d.driverId) ? d.driverId : policyId + ':drv:' + d.licenseNumber;
+            sf.Legacy_DriverId__c = String.isNotBlank(d.driverId)
+                ? d.driverId
+                : policyExternalId + ':drv:' + d.licenseNumber;
             sf.First_Name__c = d.firstName;
             sf.Last_Name__c = d.lastName;
             sf.Middle_Name__c = d.middleName;
@@ -84,7 +123,13 @@ public without sharing class RI_PolicyPatchService {
             sf.Occupation__c = d.occupation;
             records.add(sf);
         }
+        if (records.isEmpty()) {
+            return records;
+        }
         Database.upsert(records, Driver__c.Legacy_DriverId__c, true);
+        // Mirror onto VRNA__PL_Schedule__c. Idempotent: only previously-unmirrored
+        // drivers get new schedule rows.
+        RI_PolicyScheduleService.mirrorDrivers(policy.Id);
         return records;
     }
 
@@ -93,24 +138,41 @@ public without sharing class RI_PolicyPatchService {
         if (dto == null || dto.vehicles == null || dto.vehicles.isEmpty()) {
             throw new RI_MissingParamException('vehicles[] is required');
         }
+        return upsertVehicles(policy, policyId, dto.vehicles);
+    }
+
+    /**
+     * @description Builds + upserts Vehicle__c rows attached to the policy and
+     *              mirrors them onto VRNA__PL_Vehicle__c. Shared by POST
+     *              /policies and PATCH /policies/{id}/vehicles. No-ops on
+     *              empty input.
+     */
+    public static List<Vehicle__c> upsertVehicles(
+        VRNA__Policy__c policy,
+        String policyExternalId,
+        List<RI_SubmissionPolicyDTO.Vehicle> vehicles
+    ) {
+        if (vehicles == null || vehicles.isEmpty()) {
+            return new List<Vehicle__c>();
+        }
+        Map<String, String> ownerMap = new Map<String, String>{
+            'owned' => 'OWNNOPAYMENT',
+            'financed' => 'OWNMAKINGPAYMENT',
+            'leased' => 'LEASED'
+        };
         List<Vehicle__c> records = new List<Vehicle__c>();
-        for (RI_SubmissionPolicyDTO.Vehicle v : dto.vehicles) {
+        for (RI_SubmissionPolicyDTO.Vehicle v : vehicles) {
             if (v == null) {
                 continue;
             }
             Vehicle__c sf = new Vehicle__c();
             sf.Policy__c = policy.Id;
             sf.Account__c = policy.VRNA__Account__c;
-            sf.Legacy_VehicleId__c = String.isNotBlank(v.vehicleId) ? v.vehicleId : policyId + ':veh:' + v.vin;
+            sf.Legacy_VehicleId__c = String.isNotBlank(v.vehicleId) ? v.vehicleId : policyExternalId + ':veh:' + v.vin;
             sf.VIN__c = v.vin;
             sf.Year__c = v.year == null ? null : String.valueOf(v.year);
             sf.Make__c = v.make;
             sf.Model__c = v.model;
-            Map<String, String> ownerMap = new Map<String, String>{
-                'owned' => 'OWNNOPAYMENT',
-                'financed' => 'OWNMAKINGPAYMENT',
-                'leased' => 'LEASED'
-            };
             if (String.isNotBlank(v.ownershipType) && ownerMap.containsKey(v.ownershipType.toLowerCase())) {
                 sf.Ownership_Type__c = ownerMap.get(v.ownershipType.toLowerCase());
             }
@@ -120,7 +182,11 @@ public without sharing class RI_PolicyPatchService {
             sf.Registered_State__c = v.registeredState;
             records.add(sf);
         }
+        if (records.isEmpty()) {
+            return records;
+        }
         Database.upsert(records, Vehicle__c.Legacy_VehicleId__c, true);
+        RI_PolicyScheduleService.mirrorVehicles(policy.Id);
         return records;
     }
 
