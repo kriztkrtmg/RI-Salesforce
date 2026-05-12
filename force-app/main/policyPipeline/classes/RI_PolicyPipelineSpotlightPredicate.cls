@@ -17,8 +17,6 @@
 public with sharing class RI_PolicyPipelineSpotlightPredicate {
     private static final String ACTIVE_STAGES_CLAUSE = 'VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\', \'Proposal\', \'Pending\', \'Submission to Carrier(s)\', \'Submission to Underwriters\')';
     private static final String NOT_TERMINAL_CLAUSE = 'VRNA__Status__c NOT IN (\'Written (Sold)\', \'Not Written (Not Sold)\')';
-    private static final String NO_MATCH_ID = '\'000000000000000AAA\'';
-
     /**
      * @description Returns the SOQL WHERE fragment for a given Spotlight filter key.
      * @param filterKey Filter_Key__c from Spotlight_Filter__mdt
@@ -31,17 +29,16 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
 
         switch on filterKey {
             when 'noActivity7Days' {
-                return '(' +
-                    ACTIVE_STAGES_CLAUSE +
-                    ' AND Id NOT IN (' +
-                    buildRecentlyActivePolicyIds() +
-                    ') ' +
-                    'AND ' +
-                    NOT_TERMINAL_CLAUSE +
-                    ')';
+                String recentIds = buildRecentlyActivePolicyIds();
+                String notInPart = recentIds != null ? ' AND Id NOT IN (' + recentIds + ')' : '';
+                return '(' + ACTIVE_STAGES_CLAUSE + notInPart + ' AND ' + NOT_TERMINAL_CLAUSE + ')';
             }
             when 'proposalNoFollowUp' {
-                return '(Id IN (' + buildProposalPendingNoFollowUpIds() + '))';
+                String ids = buildProposalPendingNoFollowUpIds();
+                if (ids == null) {
+                    return null;
+                }
+                return '(Id IN (' + ids + '))';
             }
             when 'monolineCrossSell' {
                 return '(Policy_Identifier_Tag__c = \'CrossSell\' ' +
@@ -104,7 +101,7 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
         }
 
         if (policyIds.isEmpty()) {
-            return NO_MATCH_ID;
+            return null;
         }
 
         List<String> idLiterals = new List<String>();
@@ -129,7 +126,7 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
         ];
 
         if (policies.isEmpty()) {
-            return NO_MATCH_ID;
+            return null;
         }
 
         Set<Id> policyIds = new Map<Id, VRNA__Policy__c>(policies).keySet();
@@ -167,6 +164,6 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
             }
         }
 
-        return idLiterals.isEmpty() ? NO_MATCH_ID : String.join(idLiterals, ',');
+        return idLiterals.isEmpty() ? null : String.join(idLiterals, ',');
     }
 }

@@ -67,9 +67,7 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add Spotlight Smart Filter predicate
         if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
             String spotlightClause = RI_PolicyPipelineSpotlightPredicate.buildPredicate(params.spotlightFilterKey);
-            if (String.isNotBlank(spotlightClause)) {
-                conditions.add(spotlightClause);
-            }
+            conditions.add(spotlightClause != null ? spotlightClause : 'Id = null');
         }
 
         return conditions;

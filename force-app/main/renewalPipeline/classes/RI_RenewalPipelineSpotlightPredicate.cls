@@ -60,8 +60,12 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
                     ')';
             }
             when 'uwCancellationNoRemarket' {
+                String ids = buildUwCancellationPolicyIds();
+                if (ids == null) {
+                    return null;
+                }
                 return '(Id IN (' +
-                    buildUwCancellationPolicyIds() +
+                    ids +
                     ') ' +
                     'AND (VRNA__Superseded_By__c = null ' +
                     'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN ' +
@@ -113,7 +117,7 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
         }
 
         if (policyIds.isEmpty()) {
-            return '\'000000000000000AAA\'';
+            return null;
         }
 
         List<String> idLiterals = new List<String>();

@@ -145,7 +145,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         String pred = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
         Test.stopTest();
 
-        System.assertNotEquals(null, pred, 'Should return a non-null result');
+        System.assertEquals(null, pred, 'Should return null when no matching policies exist');
     }
 
     @IsTest

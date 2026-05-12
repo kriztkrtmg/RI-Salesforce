@@ -20,23 +20,26 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
                     'AND VRNA__Status__c = \'Pending Cancellation\')';
             }
             when 'nonPaymentSaveable' {
+                String descIds = buildDescriptionPolicyIds('non-payment');
+                String descClause = descIds != null ? ' OR Id IN (' + descIds + ')' : '';
                 return '(VRNA__Status__c = \'Pending Cancellation\' ' +
-                    'AND (Latest_Cancellation_Reason__c = \'Non-Payment\' ' +
-                    'OR Id IN (' +
-                    buildDescriptionPolicyIds('non-payment') +
-                    ')))';
-            }
-            when 'nonPaymentPendingPch' {
-                return '(VRNA__Status__c = \'Pending Cancellation\' ' +
-                    'AND Id IN (' +
-                    buildNonPaymentPendingPolicyIds() +
+                    'AND (Latest_Cancellation_Reason__c = \'Non-Payment\'' +
+                    descClause +
                     '))';
             }
+            when 'nonPaymentPendingPch' {
+                String pendingIds = buildNonPaymentPendingPolicyIds();
+                if (pendingIds == null) {
+                    return null;
+                }
+                return '(VRNA__Status__c = \'Pending Cancellation\' AND Id IN (' + pendingIds + '))';
+            }
             when 'uwCancellationNoRemarket' {
-                return '((Latest_Cancellation_Reason__c = \'Underwriting Reasons\' ' +
-                    'OR Id IN (' +
-                    buildDescriptionPolicyIds('underwriting') +
-                    ')) ' +
+                String uwIds = buildDescriptionPolicyIds('underwriting');
+                String uwClause = uwIds != null ? ' OR Id IN (' + uwIds + ')' : '';
+                return '((Latest_Cancellation_Reason__c = \'Underwriting Reasons\'' +
+                    uwClause +
+                    ') ' +
                     'AND (Cancellation_Tag__c = null OR Cancellation_Tag__c != \'Remarket Policy\') ' +
                     'AND (' +
                     'VRNA__Status__c = \'Pending Cancellation\' ' +
@@ -98,7 +101,7 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
         }
 
         if (policyIds.isEmpty()) {
-            return '\'000000000000000AAA\'';
+            return null;
         }
 
         List<String> idLiterals = new List<String>();
@@ -128,7 +131,7 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
         }
 
         if (policyIds.isEmpty()) {
-            return '\'000000000000000AAA\'';
+            return null;
         }
 
         List<String> idLiterals = new List<String>();

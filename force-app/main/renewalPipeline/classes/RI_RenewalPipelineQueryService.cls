@@ -716,9 +716,7 @@ public with sharing class RI_RenewalPipelineQueryService {
 
             if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
                 String spotlightClause = RI_RenewalPipelineSpotlightPredicate.buildPredicate(params.spotlightFilterKey);
-                if (String.isNotBlank(spotlightClause)) {
-                    conditions.add(spotlightClause);
-                }
+                conditions.add(spotlightClause != null ? spotlightClause : 'Id = null');
             }
             return this;
         }

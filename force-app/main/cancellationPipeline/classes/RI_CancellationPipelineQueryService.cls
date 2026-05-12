@@ -825,9 +825,7 @@ public with sharing class RI_CancellationPipelineQueryService {
             // Add Spotlight Smart Filter predicate if a filter key was provided
             if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
                 String spotlightClause = RI_CancellationPipelineSpotlightPred.buildPredicate(params.spotlightFilterKey);
-                if (String.isNotBlank(spotlightClause)) {
-                    conditions.add(spotlightClause);
-                }
+                conditions.add(spotlightClause != null ? spotlightClause : 'Id = null');
             }
 
             return this;

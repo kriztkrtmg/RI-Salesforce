@@ -296,9 +296,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('uwCancellationNoRemarket');
         Test.stopTest();
 
-        System.assertNotEquals(null, pred, 'Should return a SOQL fragment');
-        System.assert(pred.contains('Superseded_By'), 'Fragment should reference superseding policy');
-        System.assert(pred.contains('NOT IN'), 'Fragment should use NOT IN for superseding status check');
+        System.assertEquals(null, pred, 'Should return null when no UW cancellation policies exist in last 90 days');
     }
 
     // ── Integration tests: uwCancellationNoRemarket ──────────────────────────
@@ -434,9 +432,11 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('uwCancellationNoRemarket');
         Test.stopTest();
 
-        List<VRNA__Policy__c> results = Database.query(
-            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
-        );
+        List<VRNA__Policy__c> results = pred != null
+            ? (List<VRNA__Policy__c>) Database.query(
+                  'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+              )
+            : new List<VRNA__Policy__c>();
         System.assert(results.isEmpty(), 'Policy with no Cancellation PCH SHOULD NOT appear');
     }
 }
