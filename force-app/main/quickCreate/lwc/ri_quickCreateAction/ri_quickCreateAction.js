@@ -16,6 +16,15 @@ const POLICY_TYPE_ICONS = {
     'default': 'standard:policy'
 };
 
+// Branded SVG icon names from ri_iconLibrary. Unknown types fall back to
+// 'document' (the same neutral doc glyph that ri_quickCreatePolicyIcon used
+// as its default branch).
+const POLICY_TYPE_TO_ICON_NAME = {
+    'Homeowners': 'home',
+    'Personal Auto': 'auto',
+    'Flood': 'flood'
+};
+
 const STATUS_COLORS = {
     'Pre-Qualification': { bg: '#F9E4D2', text: '#D1412A' },
     'Quoting': { bg: '#FCF2CF', text: '#914123' },
@@ -284,6 +293,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
                 policyType: policyType,
                 isPackageParent,
                 policyIcon: this.getPolicyIcon(policyType),
+                iconName: POLICY_TYPE_TO_ICON_NAME[policyType] || 'document',
                 effectiveDateFormatted: this.formatDate(policy.VRNA__Effective_Date__c),
                 expirationDateFormatted: this.formatDate(policy.VRNA__Expiration_Date__c),
                 addressLine: addressLine,

@@ -5,12 +5,14 @@ import saveRiskAddresses from '@salesforce/apex/RI_RatingMasterController.saveRi
 import prepareFloodBundlesForPolicies from '@salesforce/apex/RI_RatingMasterController.prepareFloodBundlesForPolicies';
 import triggerAddressBasedPrefill from '@salesforce/apex/RI_RatingMasterController.triggerAddressBasedPrefill';
 
+// ri_iconLibrary names. Unknown LOBs fall back to the neutral document glyph.
+// Add new ri_iconLibrary branches when FLOOD/CGL/WORK get bespoke artwork.
 const LOB_ICONS = {
-    HOME: 'utility:home',
-    FLOOD: 'utility:water',
-    AUTO: 'utility:vehicle',
-    CGL: 'utility:case',
-    WORK: 'utility:people'
+    HOME: 'home',
+    AUTO: 'auto',
+    FLOOD: 'flood',
+    CGL: 'document',
+    WORK: 'document'
 };
 
 export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
@@ -48,7 +50,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                             ? p.effectiveDate
                             : this.todaysDate,
                     showLobWarning: false,
-                    iconName: LOB_ICONS[p.lobCode] || 'utility:shield',
+                    iconName: LOB_ICONS[p.lobCode] || 'document',
                     isExpanded: i === 0,
                     isComplete: false,
                     isEditingAddress: false,
