@@ -926,6 +926,14 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         this.loadCarrierDataWithSelection();
     }
 
+    handleAppointmentError(event) {
+        // Child closes the modal via its own finally; render the cause in the
+        // shared validationError banner so it sits in the same spot as the
+        // Start-Quoting validation messages.
+        const message = event?.detail?.message || 'Failed to create appointment request.';
+        this._showValidationError('Appointment Request Failed', message);
+    }
+
     handleSetLoading(event) {
         // carrierAppointmentRequest fires this while it's mid-callout — surface optional spinner.
         if (typeof event?.detail?.isLoading === 'boolean') {
