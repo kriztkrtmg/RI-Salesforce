@@ -189,10 +189,9 @@ public class RI_RenewalPipelineQueryFilters {
         }
 
         // Price Increase — categorical Premium_Increase_* flags retired with the
-        // Payment Related Risk picklist cleanup. The replacement (Renewal_Price_Increase_Pct__c
-        // formula compared against Branch_Settings__mdt.Price_Increase_Threshold__c)
-        // ships under VRNA-11534. Until then this filter is intentionally a no-op:
-        // selecting the chip adds no clause, so it does not narrow results.
+        // Payment Related Risk picklist cleanup. Threshold comparison now uses
+        // Renewal_Price_Increase_Pct__c directly in Spotlight predicates (VRNA-11518).
+        // This quick-filter chip is intentionally a no-op until wired up:
         if (riskFilterSet.contains(PRICE_INCREASE)) {
             // re-enable original block below once replacement lands
             /*

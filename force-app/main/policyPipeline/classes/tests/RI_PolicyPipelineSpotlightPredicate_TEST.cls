@@ -40,7 +40,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_Proposal_No_Follow_Up'));
 
         System.assertNotEquals(null, pred);
-        System.assert(pred.contains('NB_Policy_Follow_Up_Date__c'), 'Fragment should reference follow-up date field');
+        System.assert(pred.contains('Id IN'), 'Fragment should use Id IN clause (history-based Apex filter)');
     }
 
     @IsTest
@@ -241,6 +241,78 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         Test.stopTest();
 
         System.assert(!results.isEmpty(), 'Policy with only a call SHOULD appear — calls do not count as activity');
+    }
+
+    // ── Integration tests: proposalNoFollowUp ────────────────────────────────
+
+    @IsTest
+    static void proposalNoFollowUp_followUpBeforeStageEntry_appears() {
+        Account acc = RI_TestUtility.createAccount('Follow-Up Before Stage');
+        insert acc;
+
+        // Insert with a prior status so updating to Proposal creates a history record
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        insert policy;
+
+        // Move to Proposal (history: NewValue='Proposal', CreatedDate=today)
+        // Follow-up date is yesterday — before stage entry date
+        policy.VRNA__Status__c = 'Proposal';
+        policy.NB_Policy_Follow_Up_Date__c = Date.today().addDays(-1);
+        update policy;
+
+        Test.startTest();
+        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate('proposalNoFollowUp');
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Policy with follow-up before stage entry SHOULD appear');
+    }
+
+    @IsTest
+    static void proposalNoFollowUp_followUpAfterStageEntry_excluded() {
+        Account acc = RI_TestUtility.createAccount('Follow-Up After Stage');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        insert policy;
+
+        // Move to Proposal and set follow-up date to tomorrow — after stage entry (today)
+        policy.VRNA__Status__c = 'Proposal';
+        policy.NB_Policy_Follow_Up_Date__c = Date.today().addDays(1);
+        update policy;
+
+        Test.startTest();
+        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate('proposalNoFollowUp');
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy with follow-up after stage entry SHOULD NOT appear');
+    }
+
+    @IsTest
+    static void proposalNoFollowUp_nullFollowUpDate_excluded() {
+        Account acc = RI_TestUtility.createAccount('Null Follow-Up');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        insert policy;
+
+        policy.VRNA__Status__c = 'Proposal';
+        policy.NB_Policy_Follow_Up_Date__c = null;
+        update policy;
+
+        Test.startTest();
+        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate('proposalNoFollowUp');
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy with null NB_Policy_Follow_Up_Date__c SHOULD NOT appear');
     }
 
     @IsTest

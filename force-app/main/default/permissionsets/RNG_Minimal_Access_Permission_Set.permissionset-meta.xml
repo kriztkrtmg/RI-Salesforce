@@ -1966,10 +1966,6 @@
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
-        <name>Branch_Settings__mdt</name>
-    </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
         <name>RI_Policy_Action__mdt</name>
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
@@ -14365,6 +14361,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Spotlight_Analytics_Event__c.Event_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Spotlight_Analytics_Event__c.Filter_Key__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -14381,11 +14382,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Spotlight_Analytics_Event__c.Record_Id__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Spotlight_Analytics_Event__c.Branch__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>

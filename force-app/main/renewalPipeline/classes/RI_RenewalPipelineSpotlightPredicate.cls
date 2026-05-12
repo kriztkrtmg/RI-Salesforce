@@ -2,15 +2,8 @@
  * @description Spotlight Smart Filter predicates for the Renewal Pipeline.
  * Each filter key returns a SOQL WHERE fragment that the QueryService AND-combines with
  * existing base/quick/advanced filters. Filter keys mirror Spotlight_Filter__mdt.Filter_Key__c.
- *
- * Branch-aware filters (#4 / #5) compare Renewal_Price_Increase__c to a per-branch
- * threshold sourced from Branch_Settings__mdt. Each Branch_Settings__mdt record's
- * Branch_Key__c must match the policy's VRNA__Branch__c picklist value, with one
- * record where Branch_Key__c = 'Default' as the fallback.
  */
 public with sharing class RI_RenewalPipelineSpotlightPredicate {
-    private static final String DEFAULT_BRANCH_KEY = 'Default';
-
     /**
      * @description Returns the SOQL WHERE fragment for a given Spotlight filter key.
      * @param filterKey Filter_Key__c from Spotlight_Filter__mdt
@@ -20,10 +13,6 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
         if (String.isBlank(filterKey)) {
             return null;
         }
-
-        Date today = Date.today();
-        String dateIn60 = String.valueOf(today.addDays(60));
-        String dateIn30 = String.valueOf(today.addDays(30));
 
         switch on filterKey {
             when 'expiredStillPending' {
@@ -35,39 +24,48 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
                     'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\', \'Expired\'))';
             }
             when 'nonRenewalsNotExpired' {
-                return '(Latest_PCH_Type__c = \'Non-Renewal\' ' + 'AND VRNA__Expiration_Date__c >= TODAY)';
+                return '(Carrier_Non_Renewal__c = true AND VRNA__Expiration_Date__c >= TODAY)';
             }
             when 'nonRenewalsNoQuote' {
-                return '(Latest_PCH_Type__c = \'Non-Renewal\' ' +
+                return '(Carrier_Non_Renewal__c = true ' +
                     'AND Alternative_Quotes_Obtained__c = false ' +
                     'AND VRNA__Expiration_Date__c >= N_DAYS_AGO:30)';
             }
             when 'priceIncreaseNoEndorsement' {
-                return '(' +
-                    buildBranchThresholdClause() +
-                    ' AND Service_Related_Risks__c INCLUDES (\'No_Endorsement_Or_Claim_This_Term\') ' +
+                String cutoff = String.valueOf(Date.today().addDays(60));
+                return '(Renewal_Price_Increase_Pct__c > 15 ' +
                     'AND VRNA__Expiration_Date__c >= TODAY ' +
                     'AND VRNA__Expiration_Date__c <= ' +
-                    dateIn60 +
-                    ')';
+                    cutoff +
+                    ' ' +
+                    'AND Service_Related_Risks__c INCLUDES (\'No_Endorsement_Or_Claim_This_Term\'))';
             }
             when 'priceIncreaseAboveThreshold' {
-                return '(' +
-                    buildBranchThresholdClause() +
-                    ' AND VRNA__Expiration_Date__c >= TODAY ' +
+                String cutoff = String.valueOf(Date.today().addDays(60));
+                return '(Renewal_Price_Increase_Pct__c > 15 ' +
+                    'AND VRNA__Expiration_Date__c >= TODAY ' +
                     'AND VRNA__Expiration_Date__c <= ' +
-                    dateIn60 +
+                    cutoff +
                     ')';
             }
             when 'esMortgageManualPay' {
+                String dateIn30 = String.valueOf(Date.today().addDays(30));
                 return '(' +
                     '(Billed_Via_Broker__c = true ' +
-                    'OR Mortgagee_Full_Name__c != null ' +
+                    'OR Payment_Type__c = \'Mortgagee Pay\' ' +
                     'OR Pay_Mode__c = \'Manual\') ' +
                     'AND VRNA__Expiration_Date__c >= TODAY ' +
                     'AND VRNA__Expiration_Date__c <= ' +
                     dateIn30 +
                     ')';
+            }
+            when 'uwCancellationNoRemarket' {
+                return '(Id IN (' +
+                    buildUwCancellationPolicyIds() +
+                    ') ' +
+                    'AND (VRNA__Superseded_By__c = null ' +
+                    'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN ' +
+                    '(\'New\', \'Renewal\', \'Rewritten\', \'Not Written (Not Sold)\', \'Pending Cancellation\')))';
             }
             when else {
                 return null;
@@ -75,60 +73,53 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
         }
     }
 
-    /**
-     * @description Builds the per-branch threshold OR clause. Each configured Branch_Settings__mdt
-     * record contributes a "(VRNA__Branch__c = 'X' AND Renewal_Price_Increase__c > threshold)"
-     * clause; policies in branches without a specific record fall through to the Default record.
-     * @return SOQL fragment comparing Renewal_Price_Increase__c against the appropriate threshold.
-     */
+    // Fetches policies with a cancellation notice in the last 90 days, then checks their
+    // most recent Cancellation PCH for UW reason or UW-related description in Apex
+    // (VRNA__Description__c is a Long Text Area — not filterable in SOQL).
     @TestVisible
-    private static String buildBranchThresholdClause() {
-        List<Branch_Settings__mdt> settings = [
-            SELECT Branch_Key__c, Price_Increase_Threshold__c
-            FROM Branch_Settings__mdt
-            WHERE Price_Increase_Threshold__c != NULL
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static String buildUwCancellationPolicyIds() {
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                (
+                    SELECT VRNA__Cancellation_Reason__c, VRNA__Description__c
+                    FROM VRNA__Change_Requests_Endorsements__r
+                    WHERE VRNA__Type__c = 'Cancellation'
+                    ORDER BY CreatedDate DESC, Id DESC
+                    LIMIT 1
+                )
+            FROM VRNA__Policy__c
+            WHERE Cancellation_Notice_Received_Date__c = LAST_N_DAYS:90
         ];
 
-        Decimal defaultThreshold = null;
-        Map<String, Decimal> perBranchThreshold = new Map<String, Decimal>();
-        for (Branch_Settings__mdt s : settings) {
-            if (s.Branch_Key__c == DEFAULT_BRANCH_KEY) {
-                defaultThreshold = s.Price_Increase_Threshold__c;
-            } else {
-                perBranchThreshold.put(s.Branch_Key__c, s.Price_Increase_Threshold__c);
+        Set<Id> policyIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            if (
+                policy.VRNA__Change_Requests_Endorsements__r == null ||
+                policy.VRNA__Change_Requests_Endorsements__r.isEmpty()
+            ) {
+                continue;
+            }
+            VRNA__Change_Request_Endorsement__c recentPch = policy.VRNA__Change_Requests_Endorsements__r[0];
+            Boolean isUwReason = 'Underwriting Reasons'.equals(recentPch.VRNA__Cancellation_Reason__c);
+            Boolean isUwDesc =
+                String.isNotBlank(recentPch.VRNA__Description__c) &&
+                (recentPch.VRNA__Description__c.toLowerCase().contains('underwriting') ||
+                recentPch.VRNA__Description__c.toLowerCase().contains('uw'));
+            if (isUwReason || isUwDesc) {
+                policyIds.add(policy.Id);
             }
         }
 
-        List<String> orParts = new List<String>();
-        for (String branchKey : perBranchThreshold.keySet()) {
-            orParts.add(
-                '(VRNA__Branch__c = \'' +
-                    String.escapeSingleQuotes(branchKey) +
-                    '\' AND Renewal_Price_Increase__c > ' +
-                    perBranchThreshold.get(branchKey) +
-                    ')'
-            );
+        if (policyIds.isEmpty()) {
+            return '\'000000000000000AAA\'';
         }
 
-        if (defaultThreshold != null) {
-            String configuredBranchesClause = '';
-            if (!perBranchThreshold.isEmpty()) {
-                List<String> escaped = new List<String>();
-                for (String branchKey : perBranchThreshold.keySet()) {
-                    escaped.add('\'' + String.escapeSingleQuotes(branchKey) + '\'');
-                }
-                configuredBranchesClause =
-                    'AND (VRNA__Branch__c = null OR VRNA__Branch__c NOT IN (' +
-                    String.join(escaped, ',') +
-                    ')) ';
-            }
-            orParts.add('(Renewal_Price_Increase__c > ' + defaultThreshold + ' ' + configuredBranchesClause + ')');
+        List<String> idLiterals = new List<String>();
+        for (Id pId : policyIds) {
+            idLiterals.add('\'' + pId + '\'');
         }
-
-        if (orParts.isEmpty()) {
-            return 'Renewal_Price_Increase__c > 9999';
-        }
-
-        return '(' + String.join(orParts, ' OR ') + ')';
+        return String.join(idLiterals, ',');
     }
 }
