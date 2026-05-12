@@ -320,7 +320,15 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
         let answer = value;
         if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
-            answer = parseFloat(value);
+            // Empty / unparseable inputs must become null, not NaN — `validateRequired`
+            // checks `answer == null || answer === ''`, and NaN passes both, letting a
+            // cleared required number field navigate past the required-field gate.
+            if (value === '' || value == null) {
+                answer = null;
+            } else {
+                const parsed = parseFloat(value);
+                answer = Number.isNaN(parsed) ? null : parsed;
+            }
         }
         this._updateQuestionAnswer(uid, answer);
     }
@@ -654,10 +662,18 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     _collectAnswersFromList(questions) {
         const answers = [];
         for (const q of questions) {
-            if (q.answer != null && q.answer !== '') {
+            // Emit every question that has an acordPath so cleared answers reach
+            // Apex as an explicit null and can be deleted from JSON_Payload__c.
+            // Otherwise the stale value persists and downstream validators
+            // (Phoenix /validations, validateAllHeaders) pass against old data.
+            if (q.acordPath) {
+                const raw =
+                    typeof q.answer === 'string' ? q.answer.trim() : q.answer;
+                const normalized =
+                    raw === '' || raw === undefined ? null : raw;
                 answers.push({
                     questionId: q.questionId,
-                    answer: q.answer,
+                    answer: normalized,
                     acordPath: q.acordPath,
                     inputType: q.inputType,
                     hasFormQuestions: false,

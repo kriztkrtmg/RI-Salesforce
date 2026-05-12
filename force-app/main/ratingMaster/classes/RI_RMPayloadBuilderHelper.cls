@@ -74,9 +74,71 @@ public class RI_RMPayloadBuilderHelper {
         Map<String, Object> payload,
         Double dwellingLimit
     ) {
+        // Cleared answer (UI emptied a previously-stored value): remove the key
+        // so resume / Phoenix /validations / validateAllHeaders see "not answered"
+        // instead of the stale prior value.
+        if (String.isBlank(question.answer)) {
+            clearPath(payload, question.acordPath);
+            return;
+        }
         Object questionAnswer = getQuestionAnswer(question, dwellingLimit);
         String[] pathParts = question.acordPath.split('\\.');
         payload.putAll(RI_NodeTraversalHelper.traverseNodePath(new List<String>(pathParts), questionAnswer, payload));
+    }
+
+    /**
+     * Removes the leaf key at acordPath from the nested payload.
+     * Mirrors the descent pattern in RI_RatingMasterQuestionService.getNestedValue:
+     * handles dot-separated keys with optional [idx] array segments. A trailing
+     * [idx] on the leaf (multi-select questions write the entire array at the
+     * path minus the suffix) is stripped so we remove the whole array key, same
+     * as the read side does in overrideSingleAnswer. No-op when any intermediate
+     * node is missing or not a map.
+     */
+    @TestVisible
+    private static void clearPath(Map<String, Object> root, String acordPath) {
+        if (root == null || String.isBlank(acordPath)) {
+            return;
+        }
+        List<String> parts = acordPath.split('\\.');
+        Object current = root;
+        for (Integer i = 0; i < parts.size() - 1; i++) {
+            if (!(current instanceof Map<String, Object>)) {
+                return;
+            }
+            String segment = parts[i];
+            String key = segment;
+            Integer arrayIndex = null;
+            if (segment.contains('[')) {
+                key = segment.substringBefore('[');
+                arrayIndex = Integer.valueOf(segment.substringBetween('[', ']'));
+            }
+            Map<String, Object> asMap = (Map<String, Object>) current;
+            if (!asMap.containsKey(key)) {
+                return;
+            }
+            current = asMap.get(key);
+            if (arrayIndex != null) {
+                if (!(current instanceof List<Object>)) {
+                    return;
+                }
+                List<Object> arr = (List<Object>) current;
+                if (arrayIndex >= arr.size()) {
+                    return;
+                }
+                current = arr[arrayIndex];
+            }
+        }
+        if (!(current instanceof Map<String, Object>)) {
+            return;
+        }
+        String leaf = parts[parts.size() - 1];
+        // Multi-select acordPaths end in [idx] but the array lives at the
+        // bracket-stripped key — drop the suffix so we remove the whole array.
+        if (leaf.contains('[')) {
+            leaf = leaf.substringBefore('[');
+        }
+        ((Map<String, Object>) current).remove(leaf);
     }
 
     private static Object getQuestionAnswer(RI_RMQuestionWrapper question, Double dwellingLimit) {
@@ -166,7 +228,7 @@ public class RI_RMPayloadBuilderHelper {
     }
 
     static Boolean canProcessQuestion(RI_RMQuestionWrapper question) {
-        return String.isNotBlank(question.acordPath) && question.answer != null && !question.hasFormQuestions;
+        return String.isNotBlank(question.acordPath) && !question.hasFormQuestions;
     }
 
     /**
