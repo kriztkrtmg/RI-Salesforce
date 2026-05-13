@@ -64,6 +64,15 @@ export default class RiCredentialModal extends LightningElement {
         return this.isEditMode ? 'Update' : 'Save';
     }
 
+    get submitOverlayTitle() {
+        return this.isEditMode ? 'Updating credentials…' : 'Saving credentials…';
+    }
+
+    get submitOverlayMessage() {
+        const portal = this.carrierName ? `${this.carrierName} portal` : 'the carrier portal';
+        return `Verifying with ${portal}. This may take up to a minute — please don’t close this window.`;
+    }
+
     get showSubcode() {
         return !!this.subcodeLabel && this.subcodeLabel.trim() !== '';
     }

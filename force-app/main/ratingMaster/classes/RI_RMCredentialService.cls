@@ -52,8 +52,9 @@ public with sharing class RI_RMCredentialService {
      */
     public static void save(RI_RMCredentialPayload payload) {
         RI_RMCredentialHelper.validatePayload(payload);
-        Agent_Carrier_Credential__c row = buildRow(payload);
-        insert row;
+        String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+        RI_RMCredentialValidator.validate(payload, encryptedPwd);
+        insert buildRow(payload, encryptedPwd);
     }
 
     /**
@@ -68,11 +69,13 @@ public with sharing class RI_RMCredentialService {
                 'Existing credential record id is required for update.'
             );
         }
+        String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+        RI_RMCredentialValidator.validate(payload, encryptedPwd);
 
         Agent_Carrier_Credential__c row = new Agent_Carrier_Credential__c(
             Id = payload.recordId,
             Username__c = payload.username,
-            Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password),
+            Password__c = encryptedPwd,
             Sub_Code__c = payload.subcode,
             SubCode_Label__c = String.isNotBlank(payload.subcodeLabel)
                 ? payload.subcodeLabel
@@ -83,7 +86,7 @@ public with sharing class RI_RMCredentialService {
         update row;
     }
 
-    private static Agent_Carrier_Credential__c buildRow(RI_RMCredentialPayload payload) {
+    private static Agent_Carrier_Credential__c buildRow(RI_RMCredentialPayload payload, String encryptedPassword) {
         Agent_Carrier_Credential__c row = new Agent_Carrier_Credential__c();
         row.Agent__c = UserInfo.getUserId();
         row.Carrier_Code__c = payload.carrierCode;
@@ -91,7 +94,7 @@ public with sharing class RI_RMCredentialService {
         row.State__c = payload.state;
         row.Policy_Type__c = payload.policyType;
         row.Username__c = payload.username;
-        row.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+        row.Password__c = encryptedPassword;
         row.Sub_Code__c = payload.subcode;
         row.SubCode_Label__c = String.isNotBlank(payload.subcodeLabel)
             ? payload.subcodeLabel
