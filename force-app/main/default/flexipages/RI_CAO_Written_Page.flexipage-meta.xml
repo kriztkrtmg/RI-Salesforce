@@ -3183,8 +3183,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Prior_Term_Claims__c</fieldItem>
-                <identifier>RecordPrior_Term_Claims_cField</identifier>
+                <fieldItem>Record.Prior_Term_Claims_Related_Risk__c</fieldItem>
+                <identifier>RecordPrior_Term_Claims_Related_Risk_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

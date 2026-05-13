@@ -5447,6 +5447,22 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Prior_Term_Claims_Related_Risk__c</fieldItem>
+                <identifier>RecordPrior_Term_Claims_Related_Risk_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>flexipage:blankSpace</componentName>
+                <identifier>flexipage_blankSpace10</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Coverage_Related_Risk__c</fieldItem>
                 <identifier>RecordCoverage_Related_Risk_cField</identifier>
             </fieldInstance>
