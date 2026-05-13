@@ -73,12 +73,10 @@ private class RI_UnresolvedIssueRiskFlagging_TEST {
             WHERE VRNA__Account__c = :testAccount2.Id
             LIMIT 1
         ];
-        // Batch is disabled (Unresolved_Issue picklist value retired).
-        // Verify no flag was added. Re-enable when Service_Related_Risks__c exists.
         System.assert(
-            policy2.Engagement_Related_Risk__c == null ||
-            !policy2.Engagement_Related_Risk__c.split(';').contains('Unresolved_Issue'),
-            'Policy2 should NOT include Unresolved_Issue (batch is a no-op)'
+            policy2.Engagement_Related_Risk__c != null &&
+            policy2.Engagement_Related_Risk__c.split(';').contains('Unresolved_Issue'),
+            'Unresolved Issue should be flagged for policy2'
         );
     }
 }
