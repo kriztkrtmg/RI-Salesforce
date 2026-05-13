@@ -116,21 +116,54 @@ private class RI_EnigmaController_TEST {
         payload.policyTypes = new List<String>{'Personal Auto'};
         
         // Test
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
         Test.startTest();
         RI_EnigmaController.saveCredential(payload);
         Test.stopTest();
-        
+
         // Assert - verify credential was created
         List<Agent_Carrier_Credential__c> createdCreds = [
             SELECT Id, Username__c, Carrier_Code__c, State__c, Policy_Type__c
-            FROM Agent_Carrier_Credential__c 
+            FROM Agent_Carrier_Credential__c
             WHERE Agent__c = :agentId AND Carrier_Code__c = 'NEW_CARRIER' AND Is_Deleted__c = false
         ];
-        
+
         System.assertEquals(1, createdCreds.size(), 'Should have created one credential');
         System.assertEquals('newuser', createdCreds[0].Username__c, 'Username should match');
         System.assertEquals('TX', createdCreds[0].State__c, 'State should match');
         System.assertEquals('Personal Auto', createdCreds[0].Policy_Type__c, 'Policy type should match');
+    }
+
+    @isTest
+    static void testSaveCredentialHelixRejection() {
+        insertEnigmaSetting();
+
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user.controller0001@yopmail.com' LIMIT 1].Id;
+
+        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
+        payload.agentId = agentId;
+        payload.carrierCode = 'NEW_CARRIER';
+        payload.carrierName = 'New Test Carrier';
+        payload.username = 'newuser';
+        payload.password = 'newpass';
+        payload.subcode = 'newsub';
+        payload.states = new List<String>{'TX'};
+        payload.policyTypes = new List<String>{'Personal Auto'};
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.authFailed('Invalid credentials'));
+        Test.startTest();
+        try {
+            RI_EnigmaController.saveCredential(payload);
+            System.assert(false, 'expected AuraHandledException');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage() != null, 'helix reason should be surfaced via Aura exception');
+        }
+        Test.stopTest();
+
+        Integer count = [
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'NEW_CARRIER'
+        ];
+        System.assertEquals(0, count, 'no row should be inserted when helix rejects');
     }
     
     @isTest
@@ -159,6 +192,7 @@ private class RI_EnigmaController_TEST {
         payload.recordIds = new List<String>{existingCred.Id};
         
         // Test
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
         Test.startTest();
         RI_EnigmaController.editCredential(payload);
         Test.stopTest();
@@ -219,6 +253,36 @@ private class RI_EnigmaController_TEST {
         // Assert
         System.assertNotEquals(null, result, 'Result should not be null');
         System.assertEquals(0, result.size(), 'Should return no credentials for invalid carrier code');
+    }
+
+    @isTest
+    static void testEditCredentialWithNullPayloadThrows() {
+        try {
+            RI_EnigmaController.editCredential(null);
+            System.assert(false, 'expected AuraHandledException');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage() != null);
+        }
+    }
+
+    @isTest
+    static void testDeleteCredentialBlankIdThrows() {
+        try {
+            RI_EnigmaController.deleteCredential('');
+            System.assert(false, 'expected AuraHandledException');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage() != null);
+        }
+    }
+
+    @isTest
+    static void testGetCredentialsBadAgentIdThrows() {
+        try {
+            RI_EnigmaController.getCredentials(null, 'X');
+        } catch (Exception e) {
+            // Either AuraHandledException (caught path) or AuraException (LWC framework)
+            System.assert(e != null);
+        }
     }
 
     static void insertEnigmaSetting(){

@@ -108,7 +108,7 @@ private class RI_RatingMasterController_TEST {
     }
 
     @IsTest
-    static void saveCredentialAndupdatecredentialRoundtrip() {
+    static void saveCredentialInsertsRowWhenHelixAuthenticates() {
         RI_RMCredentialPayload p = new RI_RMCredentialPayload();
         p.carrierCode = CARRIER_CODE;
         p.carrierName = 'Travelers';
@@ -119,18 +119,73 @@ private class RI_RatingMasterController_TEST {
         p.subcode = '99';
 
         String code = CARRIER_CODE;
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
         Test.startTest();
         RI_RatingMasterController.saveCredential(p);
-        Agent_Carrier_Credential__c row = [
-            SELECT Id FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = :code LIMIT 1
+        Test.stopTest();
+
+        List<Agent_Carrier_Credential__c> rows = [
+            SELECT Id, Username__c FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = :code
         ];
-        p.recordId = String.valueOf(row.Id);
+        System.assertEquals(1, rows.size());
+        System.assertEquals('tester', rows[0].Username__c);
+    }
+
+    @IsTest
+    static void updateCredentialChangesRowWhenHelixAuthenticates() {
+        // Seed via direct DML so this test makes only one helix callout (the update).
+        Agent_Carrier_Credential__c seed = new Agent_Carrier_Credential__c();
+        seed.Agent__c = UserInfo.getUserId();
+        seed.Carrier_Code__c = CARRIER_CODE;
+        seed.Name_Of_Carrier__c = 'Travelers';
+        seed.State__c = STATE;
+        seed.Policy_Type__c = POLICY_TYPE_HOME;
+        seed.Username__c = 'tester';
+        seed.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword('secret');
+        seed.Sub_Code__c = '99';
+        seed.Is_Default__c = false;
+        seed.Is_Deleted__c = false;
+        insert seed;
+
+        RI_RMCredentialPayload p = new RI_RMCredentialPayload();
+        p.recordId = String.valueOf(seed.Id);
+        p.carrierCode = CARRIER_CODE;
+        p.carrierName = 'Travelers';
+        p.state = STATE;
+        p.policyType = POLICY_TYPE_HOME;
         p.username = 'updated';
+        p.password = 'newsecret';
+        p.subcode = '99';
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
+        Test.startTest();
         RI_RatingMasterController.updateCredential(p);
         Test.stopTest();
 
-        Agent_Carrier_Credential__c reloaded = [SELECT Username__c FROM Agent_Carrier_Credential__c WHERE Id = :row.Id];
+        Agent_Carrier_Credential__c reloaded = [SELECT Username__c FROM Agent_Carrier_Credential__c WHERE Id = :seed.Id];
         System.assertEquals('updated', reloaded.Username__c);
+    }
+
+    @IsTest
+    static void saveCredentialHelixRejectionThrowsAuraException() {
+        RI_RMCredentialPayload p = new RI_RMCredentialPayload();
+        p.carrierCode = CARRIER_CODE;
+        p.carrierName = 'Travelers';
+        p.state = STATE;
+        p.policyType = POLICY_TYPE_HOME;
+        p.username = 'tester';
+        p.password = 'secret';
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.authFailed('Invalid credentials'));
+        Test.startTest();
+        try {
+            RI_RatingMasterController.saveCredential(p);
+            System.assert(false, 'expected AuraHandledException');
+        } catch (AuraHandledException e) {
+            // Controller surfaces the bare helix reason to the LWC banner.
+            System.assert(e.getMessage() != null, 'message should be set');
+        }
+        Test.stopTest();
     }
 
     @IsTest
