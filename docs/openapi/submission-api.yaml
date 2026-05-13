@@ -168,15 +168,18 @@ paths:
   /api/v2/cap/list:
     get:
       operationId: listCap
-      summary: List CAP envelopes (paged, summary view)
+      summary: List CAP envelopes (paged)
       description: |
-        Returns paged CAP envelope **summaries** ordered by most recent
-        activity. Each item carries the account core fields, ingest
-        metadata, and child counts (`policiesCount`, `contactsCount`).
+        Returns paged CAP envelopes ordered by most recent activity. Each
+        item carries the full CAP envelope shape — account, business,
+        contacts[], policies[], submission — identical to
+        `GET /api/v2/cap/{accountId}`.
 
-        For the full merged envelope (rep info, agency metadata, contacts,
-        and policies with LOB sub-trees), call `GET /api/v2/cap/{accountId}`
-        for the row of interest.
+        Page-size cap is 50 because full envelopes can be heavy.
+
+        For accounts that have no `Submission__c` snapshot (legacy data
+        created outside the CAP ingest path), the `submission` block is
+        synthesized from the account's creator and `CreatedDate`.
       tags: [CAP]
       parameters:
         - $ref: '#/components/parameters/Limit'
@@ -195,7 +198,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: { $ref: '#/components/schemas/CapSummary' }
+                            items: { $ref: '#/components/schemas/SubmissionDetail' }
                           totalCount: { type: integer }
                           limit:      { type: integer }
                           offset:     { type: integer }
@@ -203,15 +206,12 @@ paths:
   /api/v2/cap/search:
     post:
       operationId: searchCap
-      summary: Search CAP envelopes (summary view) by phone / name / email / business / etc.
+      summary: Search CAP envelopes by phone / name / email / business / etc.
       description: |
-        Multi-criteria search across accounts. Returns the same summary
-        shape as `GET /api/v2/cap/list` — account core fields, ingest
-        metadata, and child counts. All criteria are ANDed; empty body
-        returns the first page.
-
-        For the full merged envelope of a specific hit, follow up with
-        `GET /api/v2/cap/{accountId}`.
+        Multi-criteria search across accounts. Returns the same full CAP
+        envelope shape as `GET /api/v2/cap/list` — account, business,
+        contacts[], policies[], submission. All criteria are ANDed; empty
+        body returns the first page.
       tags: [CAP]
       requestBody:
         required: false
@@ -232,7 +232,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: { $ref: '#/components/schemas/CapSummary' }
+                            items: { $ref: '#/components/schemas/SubmissionDetail' }
                           totalCount: { type: integer }
                           limit:      { type: integer }
                           offset:     { type: integer }
@@ -1671,33 +1671,8 @@ components:
         agency:       { type: string }
         dotNumber:    { type: string, description: 'Exact DOT number match (trucking accounts).' }
         mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
-        limit:        { type: integer, minimum: 1, maximum: 100 }
+        limit:        { type: integer, minimum: 1, maximum: 50 }
         offset:       { type: integer, minimum: 0 }
-
-    CapSummary:
-      type: object
-      description: |
-        Summary view returned by `GET /api/v2/cap/list` and `POST /api/v2/cap/search`.
-        Account core fields, ingest metadata, and child counts only — no
-        per-policy or per-contact merge. Call `GET /api/v2/cap/{accountId}`
-        for the full envelope.
-      properties:
-        account:
-          type: object
-          properties:
-            accountId: { type: string }
-            name:      { type: string }
-            updatedAt: { type: string, format: date-time }
-        policiesCount: { type: integer }
-        contactsCount: { type: integer }
-        submissionId:  { type: string, nullable: true }
-        ingestStatus:  { type: string, nullable: true, enum: [processing, partial, completed, failed] }
-        source:        { type: string, nullable: true }
-        channel:       { type: string, nullable: true }
-        agentCode:     { type: string, nullable: true }
-        submittedAt:   { type: string, format: date-time, nullable: true }
-        createdAt:     { type: string, format: date-time, nullable: true }
-        updatedAt:     { type: string, format: date-time, nullable: true }
 
     SubmissionDetail:
       type: object

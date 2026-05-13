@@ -135,6 +135,20 @@ public without sharing class RI_AccountService {
         return requested > MAX_LIMIT ? MAX_LIMIT : requested;
     }
 
+    /**
+     * @description Bulk-fetch accounts by their SF Ids using the full
+     *              CAP-aware field selection (rep info, business fields,
+     *              addresses, optional VRNA aggregates). Used by
+     *              RI_CapSearchService to build full envelopes for /cap/list
+     *              and /cap/search without per-row SOQL.
+     */
+    public static List<Account> findManyByIds(Set<Id> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new List<Account>();
+        }
+        return querySelectAccounts('WHERE Id IN :ids', new Map<String, Object>{ 'ids' => ids });
+    }
+
     private static List<Account> querySelectAccounts(String tail, Map<String, Object> binds) {
         // Optional Account fields surfaced via MCP that may or may not be in the org's
         // managed-package version. Filter through Schema describe so dry-run never

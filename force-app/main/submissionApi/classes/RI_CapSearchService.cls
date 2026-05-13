@@ -1,30 +1,29 @@
 /**
  * @description List + search service for the CAP API surface.
  *
- *              `list(limit, offset)` returns paged accounts (the most
- *              recently active first) projected through the CAP detail
- *              shape — same as a single GET /api/v2/cap/{accountId}.
+ *              `listEnvelopes(limit, offset)` returns paged CAP envelopes,
+ *              most recently active first. Each item carries the full CAP
+ *              envelope shape (account / business / contacts[] / policies[]
+ *              / submission) — same as `GET /api/v2/cap/{accountId}`.
  *
- *              `search(criteria)` accepts any subset of:
- *                  - accountId      (exact match on external id)
- *                  - phone          (exact match on Account.Phone)
- *                  - email          (exact match on VRNA__Email__c)
- *                  - firstName      (LIKE)
- *                  - lastName       (LIKE)
- *                  - name           (free-text — matches Account.Name LIKE)
- *                  - dateOfBirth    (exact match)
- *                  - businessName   (LIKE against Name or D_B_A)
- *                  - fein           (exact match on Federal_TaxID)
- *                  - branch         (exact)
- *                  - agency         (exact)
- *                  - dotNumber, mcNumber (exact, trucking accounts)
- *              All criteria are ANDed. Empty criteria returns the first page
- *              of accounts (same as list).
+ *              `search(criteria)` accepts the same shape with additional
+ *              criteria fields (phone, name, email, business name, etc.)
+ *              applied to the account list before paging.
+ *
+ *              Bulkification: child records (contacts, policies),
+ *              submissions, and agency metadata are loaded in five SOQLs
+ *              total regardless of page size, so a page of 50 accounts
+ *              stays well under the 101-SOQL governor.
+ *
+ *              For accounts that have no Submission__c snapshot (e.g.,
+ *              legacy data created outside the CAP ingest path), the
+ *              submission block is synthesized from the account's creator
+ *              and CreatedDate.
  */
-@SuppressWarnings('PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.ExcessivePublicCount')
 public without sharing class RI_CapSearchService {
     private static final Integer DEFAULT_LIMIT = 25;
-    private static final Integer MAX_LIMIT = 100;
+    private static final Integer MAX_LIMIT = 50;
 
     public static Map<String, Object> listEnvelopes(Integer queryLimit, Integer queryOffset) {
         return search(new Map<String, Object>(), queryLimit, queryOffset);
@@ -64,44 +63,26 @@ public without sharing class RI_CapSearchService {
 
         String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
         String soql =
-            'SELECT Id, Legacy_AccountId__c, Name, LastModifiedDate ' +
-            'FROM Account ' +
+            'SELECT Id FROM Account ' +
             whereClause +
             ' ORDER BY LastModifiedDate DESC ' +
             'LIMIT :queryLimit OFFSET :queryOffset';
         binds.put('queryLimit', effectiveLimit);
         binds.put('queryOffset', effectiveOffset);
 
-        List<Account> hits = Database.queryWithBinds(soql, binds, AccessLevel.SYSTEM_MODE);
+        List<Account> hitIds = Database.queryWithBinds(soql, binds, AccessLevel.SYSTEM_MODE);
         Integer total = Database.countQueryWithBinds(
             'SELECT COUNT() FROM Account ' + whereClause,
             binds,
             AccessLevel.SYSTEM_MODE
         );
 
-        // Bulk-load the latest submission snapshot for every hit in a single
-        // SOQL — avoids the per-row fanout that blew through the 101-query
-        // governor limit when each hit triggered a full envelope merge.
         Set<Id> accountIds = new Set<Id>();
-        for (Account a : hits) {
+        for (Account a : hitIds) {
             accountIds.add(a.Id);
         }
-        Map<Id, Submission__c> latestByAccount = loadLatestSubmissionPerAccount(accountIds);
-        // Bulk-count children for the summary envelope.
-        Map<Id, Integer> policyCountByAccount = countPoliciesByAccount(accountIds);
-        Map<Id, Integer> contactCountByAccount = countContactsByAccount(accountIds);
 
-        List<Object> envelopes = new List<Object>();
-        for (Account hit : hits) {
-            envelopes.add(
-                buildSummaryEnvelope(
-                    hit,
-                    latestByAccount.get(hit.Id),
-                    policyCountByAccount.containsKey(hit.Id) ? policyCountByAccount.get(hit.Id) : 0,
-                    contactCountByAccount.containsKey(hit.Id) ? contactCountByAccount.get(hit.Id) : 0
-                )
-            );
-        }
+        List<Object> envelopes = buildFullEnvelopesForAccounts(accountIds);
 
         Map<String, Object> result = new Map<String, Object>();
         result.put('items', envelopes);
@@ -112,37 +93,160 @@ public without sharing class RI_CapSearchService {
     }
 
     /**
-     * @description Lightweight CAP envelope used by list/search: account core
-     *              fields + ingest metadata + child counts. Callers needing
-     *              the fully-merged envelope (rep info, contacts, full
-     *              policies) should call GET /api/v2/cap/{accountId}.
-     *              No additional SOQL beyond the bulk loaders above.
+     * @description Bulk-loads everything needed to assemble full CAP
+     *              envelopes for the given accounts, then builds the
+     *              envelopes in memory. Five SOQLs total regardless of
+     *              `accountIds.size()`.
      */
-    private static Map<String, Object> buildSummaryEnvelope(
+    private static List<Object> buildFullEnvelopesForAccounts(Set<Id> accountIds) {
+        List<Object> out = new List<Object>();
+        if (accountIds == null || accountIds.isEmpty()) {
+            return out;
+        }
+
+        // 1. Accounts with full read field set (1 SOQL).
+        List<Account> accounts = RI_AccountService.findManyByIds(accountIds);
+        Map<Id, Account> accountById = new Map<Id, Account>();
+        for (Account a : accounts) {
+            accountById.put(a.Id, a);
+        }
+
+        // 2. Contacts grouped by account (1 SOQL).
+        List<Contact> contacts = RI_ContactService.findByAccountIds(accountIds);
+        Map<Id, List<Contact>> contactsByAccount = new Map<Id, List<Contact>>();
+        for (Contact c : contacts) {
+            if (!contactsByAccount.containsKey(c.AccountId)) {
+                contactsByAccount.put(c.AccountId, new List<Contact>());
+            }
+            contactsByAccount.get(c.AccountId).add(c);
+        }
+
+        // 3. Policies grouped by account (1 SOQL).
+        List<VRNA__Policy__c> policies = RI_PolicyApiService.findByAccountSfIds(accountIds);
+        Map<Id, List<VRNA__Policy__c>> policiesByAccount = new Map<Id, List<VRNA__Policy__c>>();
+        Set<String> allBranches = new Set<String>();
+        for (VRNA__Policy__c p : policies) {
+            if (!policiesByAccount.containsKey(p.VRNA__Account__c)) {
+                policiesByAccount.put(p.VRNA__Account__c, new List<VRNA__Policy__c>());
+            }
+            policiesByAccount.get(p.VRNA__Account__c).add(p);
+            if (String.isNotBlank(p.VRNA__Branch__c)) {
+                allBranches.add(p.VRNA__Branch__c);
+            }
+        }
+        // Also collect branches from accounts so the agencyMeta cache covers
+        // both blocks.
+        for (Account a : accounts) {
+            if (String.isNotBlank(a.Branch__c)) {
+                allBranches.add(a.Branch__c);
+            }
+        }
+
+        // 4. Latest Submission__c per account (1 SOQL).
+        Map<Id, Submission__c> latestByAccount = loadLatestSubmissionPerAccount(accountIds);
+
+        // 5. Agency_Meta__c keyed by branch name (1 SOQL).
+        Map<String, Agency_Meta__c> agencyMetaByBranch = loadAgencyMetaByBranch(allBranches);
+
+        // Prime the read DTOs' agency-meta caches so per-account projection
+        // doesn't fan out.
+        RI_AccountReadDTO.primeAgencyMetaCache(agencyMetaByBranch);
+        try {
+            for (Account a : accounts) {
+                out.add(
+                    buildEnvelope(
+                        a,
+                        contactsByAccount.containsKey(a.Id) ? contactsByAccount.get(a.Id) : new List<Contact>(),
+                        policiesByAccount.containsKey(a.Id) ? policiesByAccount.get(a.Id) : new List<VRNA__Policy__c>(),
+                        latestByAccount.get(a.Id),
+                        agencyMetaByBranch
+                    )
+                );
+            }
+        } finally {
+            RI_AccountReadDTO.clearAgencyMetaCache();
+        }
+        return out;
+    }
+
+    /**
+     * @description Builds one CAP envelope from pre-loaded data. No SOQL
+     *              issued from this method — relies entirely on the maps
+     *              passed in by buildFullEnvelopesForAccounts.
+     */
+    private static Map<String, Object> buildEnvelope(
         Account acct,
+        List<Contact> contactsForAccount,
+        List<VRNA__Policy__c> policiesForAccount,
         Submission__c snapshot,
-        Integer policyCount,
-        Integer contactCount
+        Map<String, Agency_Meta__c> agencyMetaByBranch
     ) {
         Map<String, Object> result = new Map<String, Object>();
-        Map<String, Object> account = new Map<String, Object>();
-        account.put('accountId', acct.Legacy_AccountId__c);
-        account.put('name', acct.Name);
-        account.put('updatedAt', acct.LastModifiedDate);
-        result.put('account', account);
-        result.put('policiesCount', policyCount);
-        result.put('contactsCount', contactCount);
-        if (snapshot != null) {
-            result.put('submissionId', snapshot.Submission_External_Id__c);
-            result.put('ingestStatus', snapshot.Ingest_Status__c);
-            result.put('source', snapshot.Source__c);
-            result.put('channel', snapshot.Channel__c);
-            result.put('agentCode', snapshot.Agent_Code__c);
-            result.put('submittedAt', snapshot.Submitted_At__c);
-            result.put('createdAt', snapshot.CreatedDate);
-            result.put('updatedAt', snapshot.LastModifiedDate);
+
+        // account block (full Account read DTO with rep info + nested
+        // contacts).
+        RI_AccountReadDTO accountDto = RI_AccountReadDTO.fromRecordWithPreloadedContacts(acct, contactsForAccount);
+        result.put('account', accountDto);
+
+        // business block — derive from the same Account record if any
+        // commercial fields are populated.
+        if (accountDto.business != null) {
+            result.put('business', accountDto.business);
         }
+
+        // contacts[] — flat list (same as the input replay).
+        if (contactsForAccount != null && !contactsForAccount.isEmpty()) {
+            result.put('contacts', RI_ContactReadDTO.fromRecords(contactsForAccount));
+        } else {
+            result.put('contacts', new List<RI_ContactReadDTO>());
+        }
+
+        // policies[] — bulk-projected. fromRecords with a pre-loaded
+        // agency-meta map issues zero SOQL.
+        if (policiesForAccount != null && !policiesForAccount.isEmpty()) {
+            result.put('policies', RI_PolicyReadDTO.fromRecords(policiesForAccount, agencyMetaByBranch));
+        } else {
+            result.put('policies', new List<RI_PolicyReadDTO>());
+        }
+
+        // submission block — from the snapshot when present, otherwise
+        // synthesized from the account.
+        result.put('submission', buildSubmissionBlock(snapshot, acct));
+
         return result;
+    }
+
+    /**
+     * @description Builds the `submission` block: real values from the
+     *              latest Submission__c snapshot when available; otherwise
+     *              synthesizes a CAP-shaped meta block from the account's
+     *              creator + CreatedDate so legacy accounts (no ingest
+     *              record) still surface a meaningful envelope.
+     */
+    private static Map<String, Object> buildSubmissionBlock(Submission__c snapshot, Account acct) {
+        Map<String, Object> sub = new Map<String, Object>();
+        if (snapshot != null) {
+            sub.put('submissionId', snapshot.Submission_External_Id__c);
+            sub.put('source', snapshot.Source__c);
+            sub.put('channel', snapshot.Channel__c);
+            sub.put('agentCode', snapshot.Agent_Code__c);
+            sub.put('submittedAt', snapshot.Submitted_At__c);
+            sub.put('remarks', snapshot.Remarks__c);
+            return sub;
+        }
+        // Synthesize for legacy accounts.
+        User creator = null;
+        try {
+            creator = (User) acct.getSObject('CreatedBy');
+        } catch (Exception ignored) {
+            // CreatedBy isn't always selected/queryable; leave creator null.
+        }
+        sub.put('agentCode', creator == null ? null : creator.Username);
+        sub.put('channel', 'default');
+        sub.put('remarks', '');
+        sub.put('source', 'salesforce');
+        sub.put('submittedAt', acct.CreatedDate);
+        return sub;
     }
 
     private static Map<Id, Submission__c> loadLatestSubmissionPerAccount(Set<Id> accountIds) {
@@ -150,7 +254,6 @@ public without sharing class RI_CapSearchService {
         if (accountIds.isEmpty()) {
             return out;
         }
-        // One SOQL ordered by CreatedDate DESC — keep only the first hit per account.
         for (Submission__c s : [
             SELECT
                 Id,
@@ -161,6 +264,7 @@ public without sharing class RI_CapSearchService {
                 Channel__c,
                 Agent_Code__c,
                 Submitted_At__c,
+                Remarks__c,
                 CreatedDate,
                 LastModifiedDate
             FROM Submission__c
@@ -174,39 +278,27 @@ public without sharing class RI_CapSearchService {
         return out;
     }
 
-    private static Map<Id, Integer> countPoliciesByAccount(Set<Id> accountIds) {
-        Map<Id, Integer> out = new Map<Id, Integer>();
-        if (accountIds.isEmpty()) {
+    private static Map<String, Agency_Meta__c> loadAgencyMetaByBranch(Set<String> branches) {
+        Map<String, Agency_Meta__c> out = new Map<String, Agency_Meta__c>();
+        if (branches == null || branches.isEmpty()) {
             return out;
         }
-        for (AggregateResult ar : [
-            SELECT VRNA__Account__c accountId, COUNT(Id) cnt
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :accountIds
-            GROUP BY VRNA__Account__c
-        ]) {
-            out.put((Id) ar.get('accountId'), (Integer) ar.get('cnt'));
+        try {
+            for (Agency_Meta__c m : [
+                SELECT Agency_Name__c, Phone__c, Timing__c, Assignment_Type__c, Insured_Communication__c, OB_Queue_Id__c
+                FROM Agency_Meta__c
+                WHERE Agency_Name__c IN :branches
+            ]) {
+                out.put(m.Agency_Name__c, m);
+            }
+        } catch (Exception ignored) {
+            // Profile may not see Agency_Meta__c; envelope still renders
+            // without the agencyMeta block.
         }
         return out;
     }
 
-    private static Map<Id, Integer> countContactsByAccount(Set<Id> accountIds) {
-        Map<Id, Integer> out = new Map<Id, Integer>();
-        if (accountIds.isEmpty()) {
-            return out;
-        }
-        for (AggregateResult ar : [
-            SELECT AccountId accountId, COUNT(Id) cnt
-            FROM Contact
-            WHERE AccountId IN :accountIds
-            GROUP BY AccountId
-        ]) {
-            out.put((Id) ar.get('accountId'), (Integer) ar.get('cnt'));
-        }
-        return out;
-    }
-
-    // ---- helpers ----------------------------------------------------------
+    // ---- criteria helpers -------------------------------------------------
     private static void addEq(
         Map<String, Object> criteria,
         String field,

@@ -105,6 +105,25 @@ public class RI_AccountReadDTO {
         return dto;
     }
 
+    /**
+     * @description Bulk-friendly variant — uses pre-loaded contacts and
+     *              relies on a primed agency-meta cache (call
+     *              primeAgencyMetaCache before invoking this for many
+     *              accounts in a row). Used by /cap/list and /cap/search via
+     *              RI_CapSearchService.
+     */
+    public static RI_AccountReadDTO fromRecordWithPreloadedContacts(Account a, List<Contact> preloadedContacts) {
+        RI_AccountReadDTO dto = fromRecord(a);
+        if (preloadedContacts != null) {
+            List<Object> contactDtos = new List<Object>();
+            for (RI_ContactReadDTO c : RI_ContactReadDTO.fromRecords(preloadedContacts)) {
+                contactDtos.add(c);
+            }
+            dto.contacts = contactDtos;
+        }
+        return dto;
+    }
+
     public static RI_AccountReadDTO fromRecord(Account a) {
         RI_AccountReadDTO dto = new RI_AccountReadDTO();
         dto.accountId = a.Legacy_AccountId__c;
@@ -233,32 +252,68 @@ public class RI_AccountReadDTO {
      *              shape as the Policy read's agencyMeta. Best-effort —
      *              returns null when the metadata isn't readable.
      */
+    /**
+     * @description When non-null, lookupAgencyMeta consults this map instead
+     *              of issuing a SOQL — used by the CAP list/search bulk path
+     *              so projecting many accounts doesn't fan out to N queries.
+     *              Callers MUST clear it (set to null) when they're done.
+     */
+    @TestVisible
+    private static Map<String, Agency_Meta__c> bulkAgencyMetaByBranch;
+
+    /**
+     * @description Sets the bulk agency-meta cache. The cache is consulted
+     *              by lookupAgencyMeta on subsequent calls until cleared.
+     */
+    public static void primeAgencyMetaCache(Map<String, Agency_Meta__c> byBranch) {
+        bulkAgencyMetaByBranch = byBranch;
+    }
+
+    /** @description Clears the bulk agency-meta cache. */
+    public static void clearAgencyMetaCache() {
+        bulkAgencyMetaByBranch = null;
+    }
+
     private static RI_PolicyReadDTO.AgencyMetaRef lookupAgencyMeta(String branchName) {
         if (String.isBlank(branchName)) {
             return null;
         }
-        try {
-            List<Agency_Meta__c> rows = [
-                SELECT Agency_Name__c, Phone__c, Timing__c, Assignment_Type__c, Insured_Communication__c, OB_Queue_Id__c
-                FROM Agency_Meta__c
-                WHERE Agency_Name__c = :branchName
-                LIMIT 1
-            ];
-            if (rows.isEmpty()) {
+        Agency_Meta__c meta = null;
+        if (bulkAgencyMetaByBranch != null) {
+            meta = bulkAgencyMetaByBranch.get(branchName);
+            if (meta == null) {
                 return null;
             }
-            Agency_Meta__c meta = rows[0];
-            RI_PolicyReadDTO.AgencyMetaRef ref = new RI_PolicyReadDTO.AgencyMetaRef();
-            ref.agencyName = meta.Agency_Name__c;
-            ref.phone = meta.Phone__c;
-            ref.timing = meta.Timing__c;
-            ref.assignmentType = meta.Assignment_Type__c;
-            ref.insuredCommunication = meta.Insured_Communication__c;
-            ref.obQueueId = meta.OB_Queue_Id__c;
-            return ref;
-        } catch (Exception ignored) {
-            return null;
+        } else {
+            try {
+                List<Agency_Meta__c> rows = [
+                    SELECT
+                        Agency_Name__c,
+                        Phone__c,
+                        Timing__c,
+                        Assignment_Type__c,
+                        Insured_Communication__c,
+                        OB_Queue_Id__c
+                    FROM Agency_Meta__c
+                    WHERE Agency_Name__c = :branchName
+                    LIMIT 1
+                ];
+                if (rows.isEmpty()) {
+                    return null;
+                }
+                meta = rows[0];
+            } catch (Exception ignored) {
+                return null;
+            }
         }
+        RI_PolicyReadDTO.AgencyMetaRef ref = new RI_PolicyReadDTO.AgencyMetaRef();
+        ref.agencyName = meta.Agency_Name__c;
+        ref.phone = meta.Phone__c;
+        ref.timing = meta.Timing__c;
+        ref.assignmentType = meta.Assignment_Type__c;
+        ref.insuredCommunication = meta.Insured_Communication__c;
+        ref.obQueueId = meta.OB_Queue_Id__c;
+        return ref;
     }
 
     /**

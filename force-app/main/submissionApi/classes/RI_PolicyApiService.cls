@@ -126,6 +126,22 @@ public without sharing class RI_PolicyApiService {
         );
     }
 
+    /**
+     * @description Bulk variant — returns every CAP-visible policy linked to
+     *              any of the given accounts. Used by RI_CapSearchService so
+     *              the paged list/search can assemble full envelopes without
+     *              per-row SOQL.
+     */
+    public static List<VRNA__Policy__c> findByAccountSfIds(Set<Id> accountSfIds) {
+        if (accountSfIds == null || accountSfIds.isEmpty()) {
+            return new List<VRNA__Policy__c>();
+        }
+        return querySelectPolicies(
+            'WHERE VRNA__Account__c IN :accountSfIds AND ' + CCV_EXCLUDE_FILTER + ' ORDER BY CreatedDate ASC',
+            new Map<String, Object>{ 'accountSfIds' => accountSfIds }
+        );
+    }
+
     public static Map<String, Object> findAll(
         Integer queryLimit,
         Integer queryOffset,

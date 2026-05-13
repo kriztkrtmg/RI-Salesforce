@@ -195,6 +195,25 @@ public class RI_PolicyReadDTO {
         return out;
     }
 
+    /**
+     * @description Bulk variant that accepts a pre-loaded agency-meta map so
+     *              the caller can amortize one SOQL across many calls. Used
+     *              by RI_CapSearchService for /cap/list and /cap/search.
+     */
+    public static List<RI_PolicyReadDTO> fromRecords(
+        List<VRNA__Policy__c> policies,
+        Map<String, Agency_Meta__c> agencyMetaByBranch
+    ) {
+        List<RI_PolicyReadDTO> out = new List<RI_PolicyReadDTO>();
+        Map<String, Agency_Meta__c> effective = agencyMetaByBranch == null
+            ? new Map<String, Agency_Meta__c>()
+            : agencyMetaByBranch;
+        for (VRNA__Policy__c p : policies) {
+            out.add(fromRecord(p, effective));
+        }
+        return out;
+    }
+
     @TestVisible
     private static Map<String, Agency_Meta__c> loadAgencyMeta(List<VRNA__Policy__c> policies) {
         Map<String, Agency_Meta__c> byBranch = new Map<String, Agency_Meta__c>();

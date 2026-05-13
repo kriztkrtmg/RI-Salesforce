@@ -163,6 +163,21 @@ public without sharing class RI_ContactService {
         }
     }
 
+    /**
+     * @description Bulk-fetch contacts attached to the given SF account ids.
+     *              Used by RI_CapSearchService to compose full CAP envelopes
+     *              without per-account SOQL.
+     */
+    public static List<Contact> findByAccountIds(Set<Id> accountIds) {
+        if (accountIds == null || accountIds.isEmpty()) {
+            return new List<Contact>();
+        }
+        return querySelectContacts(
+            'WHERE AccountId IN :accountIds',
+            new Map<String, Object>{ 'accountIds' => accountIds }
+        );
+    }
+
     private static List<Contact> querySelectContacts(String tail, Map<String, Object> binds) {
         String soql =
             'SELECT Id, Legacy_ContactId__c, Legacy_AccountId__c, AccountId, ' +
