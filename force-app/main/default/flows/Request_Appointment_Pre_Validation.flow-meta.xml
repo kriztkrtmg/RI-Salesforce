@@ -147,7 +147,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>Renegade not appointed with this carrier for requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Send an email to agentappointment@renegadeinsurance.com.</errorMessage>
+            <errorMessage>Renegade not appointed with this carrier for requested STATES/LOBs ({!varActiveMatchCount} of {!fxRequiredMatchCount} matched). Send an email to agentappointment@renegadeinsurance.com</errorMessage>
             <fieldSelection>State_Applied_For__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -185,7 +185,7 @@
             <targetReference>Get_Active_Licenses</targetReference>
         </connector>
         <customErrorMessages>
-            <errorMessage>No appetite exists for the carrier. Send an email to agentappointment@renegadeinsurance.com.</errorMessage>
+            <errorMessage>No appetite exists for the carrier. Send an email to agentappointment@renegadeinsurance.com</errorMessage>
             <fieldSelection>Carrier_Name__c</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
