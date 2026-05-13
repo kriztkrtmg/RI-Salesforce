@@ -316,4 +316,42 @@ private class RI_CapRestApi_TEST {
         System.assert(body.contains('"dataSource":"reconstructed"'), body);
         System.assert(body.contains('"rawPayload"'), 'should surface raw payload as fallback: ' + body);
     }
+
+    @IsTest
+    static void getEnvelopeIncludesLobSubTrees() {
+        // Live-only path (no Submission__c snapshot): the envelope must
+        // surface drivers / vehicles / coverages under the policy so that
+        // /cap/{accountId} matches the shape /cap/list and /cap/search
+        // produce.
+        Account acct = new Account(Name = 'LOB Acct', Legacy_AccountId__c = 'acc-lob');
+        insert acct;
+        VRNA__Policy__c pol = new VRNA__Policy__c(
+            Name = 'POL-LOB-1',
+            VRNA__Account__c = acct.Id,
+            Legacy_PolicyId__c = 'pol-lob-1'
+        );
+        insert pol;
+        insert new List<SObject>{
+            new Driver__c(
+                Policy__c = pol.Id,
+                Account__c = acct.Id,
+                First_Name__c = 'Ada',
+                Last_Name__c = 'Driver',
+                Primary_Driver__c = true
+            ),
+            new Vehicle__c(Policy__c = pol.Id, Account__c = acct.Id, VIN__c = '1HGBH41JXMN109186', Year__c = '2020'),
+            new RI_Coverage__c(Policy__c = pol.Id, Coverage_Type__c = 'BI', Per_Person_Limit__c = 100000)
+        };
+
+        setRestContext('GET', BASE_PATH + '/acc-lob', null);
+        Test.startTest();
+        RI_CapRestApi.handleGet();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains('"drivers"'), 'envelope should include drivers: ' + body);
+        System.assert(body.contains('"vehicles"'), 'envelope should include vehicles: ' + body);
+        System.assert(body.contains('"coverages"'), 'envelope should include coverages: ' + body);
+    }
 }

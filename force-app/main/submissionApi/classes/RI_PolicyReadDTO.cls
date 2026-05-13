@@ -1,11 +1,14 @@
 /**
  * @description Outbound projection of VRNA__Policy__c for the REST mirror.
- *              Salesforce Ids are never exposed; only Legacy_PolicyId__c
- *              and Legacy_AccountId__c round-trip. Lookup-backed identity
- *              fields project as structured Ref objects (UserRef keyed on
- *              Username, AccountRef keyed on Legacy_AccountId__c, CarrierRef
- *              keyed on Carrier_Short_Name__c, PolicyRef keyed on
- *              Legacy_PolicyId__c).
+ *              Identity fields (`policyId`, `accountId`, and every nested
+ *              `*Id` on drivers / vehicles / coverages / locations /
+ *              beneficiaries) carry the Salesforce Id so consumers can
+ *              round-trip back into the platform. Legacy_*Id__c columns
+ *              remain available internally for inbound lookups by external
+ *              key. Lookup-backed identity fields project as structured
+ *              Ref objects (UserRef keyed on Username, AccountRef keyed on
+ *              Account.Id, CarrierRef keyed on Carrier_Short_Name__c,
+ *              PolicyRef keyed on Policy.Id).
  *
  *              submittedBy is still JSON-stashed (no dedicated SF column).
  *              All other lookup/metadata fields now read from real columns.
@@ -58,13 +61,53 @@ public class RI_PolicyReadDTO {
     public String renewalSummary;
     public String comparisonSummary;
     public String policySummary;
-    // JSON-stashed (no SF column)
+    // JSON-stashed (no SF column) — `submittedBy` is a flat string; the
+    // other entries below are nested sub-trees stashed at ingest time
+    // because they have no dedicated SObject (mortgagee on its own,
+    // life-insured details, workers-comp classification codes,
+    // umbrella underlying-policies list, GL operations description, etc.).
     public String submittedBy;
+    public Object mortgagee;
+    public Object lifeInsured;
+    public Object workersComp;
+    public Object umbrella;
+    public Object generalLiability;
+    public Object truckingOperations;
+    public Object flags;
+    // LOB sub-trees projected from live child SObjects. Populated by the
+    // bulk-aware fromRecord overload; null for the single-arg variant.
+    public List<RI_CapPolicyDTO.Driver> drivers;
+    public List<RI_CapPolicyDTO.Vehicle> vehicles;
+    public List<RI_CapPolicyDTO.Coverage> coverages;
+    public RI_CapPolicyDTO.Property property;
+    public List<RI_CapPolicyDTO.Location> locations;
+    public List<RI_CapPolicyDTO.Beneficiary> beneficiaries;
+    public List<RI_CapPolicyDTO.QuotedCarrier> quotedCarriers;
+    // Multi-select risk flag picklists, projected as keyed arrays. Each
+    // SObject column is a semicolon-delimited multiselect; this block
+    // splits it into a list so callers don't have to.
+    public RiskFlags riskFlags;
     // Envelope linkage
     public String submissionId;
     public String creationSource;
     public Datetime createdAt;
     public Datetime updatedAt;
+
+    /**
+     * @description Pre-loaded child-record bundle that the bulk
+     *              fromRecord overload uses to project LOB sub-trees
+     *              without per-policy SOQL. Built by RI_CapSearchService
+     *              by grouping bulk-loaded child records by Policy__c.
+     */
+    public class LobChildren {
+        public List<Driver__c> drivers;
+        public List<Vehicle__c> vehicles;
+        public List<RI_Coverage__c> coverages;
+        public Property__c property;
+        public List<RI_Location__c> locations;
+        public List<RI_Beneficiary__c> beneficiaries;
+        public List<Proposed_Carrier__c> quotedCarriers;
+    }
 
     public class UserRef {
         public String username;
@@ -98,6 +141,20 @@ public class RI_PolicyReadDTO {
         public String country;
     }
 
+    public class RiskFlags {
+        // Single-select picklist (Risk_Category__c). One of:
+        // Critical | High | Moderate | Low.
+        public String riskCategory;
+        public List<String> carrierRelatedRisks;
+        public List<String> claimsRelatedRisks;
+        public List<String> coverageRelatedRisks;
+        public List<String> documentsRelatedRisks;
+        public List<String> engagementRelatedRisks;
+        public List<String> paymentRelatedRisks;
+        public List<String> peopleRelatedRisks;
+        public List<String> riskProfileRelatedRisks;
+    }
+
     public class AgencyMetaRef {
         public String agencyName;
         public String phone;
@@ -117,8 +174,11 @@ public class RI_PolicyReadDTO {
 
     public static RI_PolicyReadDTO fromRecord(VRNA__Policy__c p, Map<String, Agency_Meta__c> agencyMetaByBranch) {
         RI_PolicyReadDTO dto = new RI_PolicyReadDTO();
-        dto.policyId = p.Legacy_PolicyId__c;
-        dto.accountId = p.Legacy_AccountId__c;
+        dto.policyId = p.Id;
+        // Embedded `accountId` carries the SF Account.Id so consumers can
+        // round-trip back into Salesforce without needing the legacy id
+        // (which may be null for non-CAP-ingested accounts).
+        dto.accountId = p.VRNA__Account__c;
         dto.policyNumber = p.VRNA__Policy_Number__c;
         dto.status = p.VRNA__Status__c;
         dto.policyType = p.VRNA__Policy_Type__c;
@@ -176,6 +236,8 @@ public class RI_PolicyReadDTO {
             }
         }
 
+        dto.riskFlags = projectRiskFlags(p);
+
         // submittedBy is still JSON-stashed (no dedicated SF column for it).
         applyDetailJson(dto, p.Policy_Details_JSON__c);
 
@@ -204,14 +266,53 @@ public class RI_PolicyReadDTO {
         List<VRNA__Policy__c> policies,
         Map<String, Agency_Meta__c> agencyMetaByBranch
     ) {
+        return fromRecords(policies, agencyMetaByBranch, null);
+    }
+
+    /**
+     * @description Full bulk variant — accepts pre-loaded agency-meta plus
+     *              the LOB child records keyed by the policy SF Id. Used by
+     *              /cap/list, /cap/search, and the single-record GET so the
+     *              response carries drivers / vehicles / coverages / etc.
+     *              under each policy.
+     */
+    public static List<RI_PolicyReadDTO> fromRecords(
+        List<VRNA__Policy__c> policies,
+        Map<String, Agency_Meta__c> agencyMetaByBranch,
+        Map<Id, LobChildren> lobByPolicyId
+    ) {
         List<RI_PolicyReadDTO> out = new List<RI_PolicyReadDTO>();
         Map<String, Agency_Meta__c> effective = agencyMetaByBranch == null
             ? new Map<String, Agency_Meta__c>()
             : agencyMetaByBranch;
         for (VRNA__Policy__c p : policies) {
-            out.add(fromRecord(p, effective));
+            LobChildren lob = lobByPolicyId == null ? null : lobByPolicyId.get(p.Id);
+            out.add(fromRecord(p, effective, lob));
         }
         return out;
+    }
+
+    /**
+     * @description Single-record projection with LOB sub-trees pre-loaded.
+     *              When `lob` is null, the policy projects column-level
+     *              fields only (same as the no-LOB overload).
+     */
+    public static RI_PolicyReadDTO fromRecord(
+        VRNA__Policy__c p,
+        Map<String, Agency_Meta__c> agencyMetaByBranch,
+        LobChildren lob
+    ) {
+        RI_PolicyReadDTO dto = fromRecord(p, agencyMetaByBranch);
+        if (lob != null) {
+            dto.drivers = projectDrivers(lob.drivers);
+            dto.vehicles = projectVehicles(lob.vehicles, lob.drivers);
+            dto.coverages = projectCoverages(lob.coverages);
+            dto.property = projectProperty(lob.property);
+            dto.locations = projectLocations(lob.locations);
+            dto.beneficiaries = projectBeneficiaries(lob.beneficiaries);
+            dto.quotedCarriers = projectQuotedCarriers(lob.quotedCarriers);
+        }
+        return dto;
     }
 
     @TestVisible
@@ -274,7 +375,7 @@ public class RI_PolicyReadDTO {
             }
             Account a = (Account) related;
             AccountRef ref = new AccountRef();
-            ref.accountId = a.Legacy_AccountId__c;
+            ref.accountId = a.Id;
             ref.name = a.Name;
             return ref;
         } catch (Exception ignored) {
@@ -306,12 +407,49 @@ public class RI_PolicyReadDTO {
             }
             VRNA__Policy__c rel = (VRNA__Policy__c) related;
             PolicyRef ref = new PolicyRef();
-            ref.policyId = rel.Legacy_PolicyId__c;
+            ref.policyId = rel.Id;
             ref.policyNumber = rel.VRNA__Policy_Number__c;
             return ref;
         } catch (Exception ignored) {
             return null;
         }
+    }
+
+    /**
+     * @description Projects the 8 multiselect risk-flag picklists on the
+     *              policy into a typed RiskFlags block. Each SObject column
+     *              stores selections as a semicolon-delimited string; this
+     *              helper splits each into a List<String>, omitting blanks.
+     *              Returns an empty RiskFlags object (with null lists)
+     *              when the policy has no selections, so the key always
+     *              appears in the response.
+     */
+    private static RiskFlags projectRiskFlags(VRNA__Policy__c p) {
+        RiskFlags rf = new RiskFlags();
+        rf.riskCategory = (String) safeGet(p, 'Risk_Category__c');
+        rf.carrierRelatedRisks = splitMultiselect((String) safeGet(p, 'Carrier_Related_Risk__c'));
+        rf.claimsRelatedRisks = splitMultiselect((String) safeGet(p, 'Claims_Related_Risk__c'));
+        rf.coverageRelatedRisks = splitMultiselect((String) safeGet(p, 'Coverage_Related_Risk__c'));
+        rf.documentsRelatedRisks = splitMultiselect((String) safeGet(p, 'Documents_Related_Risk__c'));
+        rf.engagementRelatedRisks = splitMultiselect((String) safeGet(p, 'Engagement_Related_Risk__c'));
+        rf.paymentRelatedRisks = splitMultiselect((String) safeGet(p, 'Payment_Related_Risk__c'));
+        rf.peopleRelatedRisks = splitMultiselect((String) safeGet(p, 'People_Related_Risk__c'));
+        rf.riskProfileRelatedRisks = splitMultiselect((String) safeGet(p, 'Risk_Profile_Related_Risk__c'));
+        return rf;
+    }
+
+    private static List<String> splitMultiselect(String raw) {
+        if (String.isBlank(raw)) {
+            return null;
+        }
+        List<String> out = new List<String>();
+        for (String token : raw.split(';')) {
+            String trimmed = token == null ? '' : token.trim();
+            if (String.isNotBlank(trimmed)) {
+                out.add(trimmed);
+            }
+        }
+        return out.isEmpty() ? null : out;
     }
 
     private static AddressRef projectRiskAddress(VRNA__Policy__c p) {
@@ -359,6 +497,16 @@ public class RI_PolicyReadDTO {
             }
             Map<String, Object> detailMap = (Map<String, Object>) parsed;
             dto.submittedBy = stringFrom(detailMap, 'submittedBy');
+            // Nested sub-trees stashed at ingest time because they have no
+            // dedicated SObject. Pass through as untyped JSON so the wire
+            // shape matches what the caller originally sent.
+            dto.mortgagee = detailMap.get('mortgagee');
+            dto.lifeInsured = detailMap.get('lifeInsured');
+            dto.workersComp = detailMap.get('workersComp');
+            dto.umbrella = detailMap.get('umbrella');
+            dto.generalLiability = detailMap.get('generalLiability');
+            dto.truckingOperations = detailMap.get('truckingOperations');
+            dto.flags = detailMap.get('flags');
         } catch (Exception ignored) {
             // ignore parse errors — JSON content is best-effort metadata
         }
@@ -367,5 +515,311 @@ public class RI_PolicyReadDTO {
     private static String stringFrom(Map<String, Object> detailMap, String key) {
         Object val = detailMap.get(key);
         return val == null ? null : String.valueOf(val);
+    }
+
+    // ---- LOB sub-tree projections (live SObject → CAP DTO) -----------------
+    // Each `project*` helper mirrors the field mapping in
+    // RI_CapPolicyQueueable.upsert* in reverse. Fields the queueable does
+    // NOT persist (e.g., vehicle.color, driver.industry) stay null in the
+    // projection — they were never written, so we can't reconstruct them.
+
+    private static List<RI_CapPolicyDTO.Driver> projectDrivers(List<Driver__c> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.Driver> out = new List<RI_CapPolicyDTO.Driver>();
+        for (Driver__c d : rows) {
+            RI_CapPolicyDTO.Driver dto = new RI_CapPolicyDTO.Driver();
+            dto.driverId = d.Id;
+            dto.firstName = d.First_Name__c;
+            dto.middleName = d.Middle_Name__c;
+            dto.lastName = d.Last_Name__c;
+            dto.dateOfBirth = d.Date_of_Birth__c == null ? null : String.valueOf(d.Date_of_Birth__c);
+            dto.licenseNumber = d.Driver_License__c;
+            dto.licenseState = d.State__c;
+            dto.isPrimary = d.Primary_Driver__c;
+            dto.relationship = d.Relationship_To__c;
+            dto.gender = d.Gender__c;
+            dto.maritalStatus = d.Marital_Status__c;
+            dto.licenseStatus = d.License_Status__c;
+            dto.firstLicensedDate = d.Date_First_Licensed__c == null ? null : String.valueOf(d.Date_First_Licensed__c);
+            dto.yearsExperience = d.Years_Experience__c == null ? null : Integer.valueOf(d.Years_Experience__c);
+            dto.occupation = d.Occupation__c;
+            out.add(dto);
+        }
+        return out;
+    }
+
+    private static List<RI_CapPolicyDTO.Vehicle> projectVehicles(List<Vehicle__c> rows, List<Driver__c> drivers) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        // Reverse-lookup from Driver SF Id back to license number so we can
+        // surface `primaryDriverRef` the way it came in.
+        Map<Id, String> driverLicenseById = new Map<Id, String>();
+        if (drivers != null) {
+            for (Driver__c d : drivers) {
+                if (d.Id != null && String.isNotBlank(d.Driver_License__c)) {
+                    driverLicenseById.put(d.Id, d.Driver_License__c);
+                }
+            }
+        }
+        Map<String, String> reverseOwnership = new Map<String, String>{
+            'OWNNOPAYMENT' => 'owned',
+            'OWNMAKINGPAYMENT' => 'financed',
+            'LEASED' => 'leased'
+        };
+        List<RI_CapPolicyDTO.Vehicle> out = new List<RI_CapPolicyDTO.Vehicle>();
+        for (Vehicle__c v : rows) {
+            RI_CapPolicyDTO.Vehicle dto = new RI_CapPolicyDTO.Vehicle();
+            dto.vehicleId = v.Id;
+            dto.vin = v.VIN__c;
+            if (String.isNotBlank(v.Year__c)) {
+                try {
+                    dto.year = Integer.valueOf(v.Year__c);
+                } catch (Exception ignored) {
+                    // year column is text; ignore non-numeric values.
+                }
+            }
+            dto.make = v.Make__c;
+            dto.model = v.Model__c;
+            if (String.isNotBlank(v.Ownership_Type__c) && reverseOwnership.containsKey(v.Ownership_Type__c)) {
+                dto.ownershipType = reverseOwnership.get(v.Ownership_Type__c);
+            }
+            dto.annualMileage = v.Annual_Mileage__c == null ? null : Integer.valueOf(v.Annual_Mileage__c);
+            dto.costNew = v.New_Cost_Amount__c;
+            dto.insuredValue = v.Market_Value__c;
+            dto.registeredState = v.Registered_State__c;
+            if (v.Primary_Driver__c != null && driverLicenseById.containsKey(v.Primary_Driver__c)) {
+                dto.primaryDriverRef = driverLicenseById.get(v.Primary_Driver__c);
+            }
+            RI_CapPolicyDTO.VehicleFeatures features = new RI_CapPolicyDTO.VehicleFeatures();
+            features.antiLockBrakes = (Boolean) safeGet(v, 'Anti_Lock_Brakes__c');
+            Object antiTheft = safeGet(v, 'Anti_Theft_Device__c');
+            features.antiTheft = antiTheft != null && String.isNotBlank(String.valueOf(antiTheft));
+            dto.features = features;
+            out.add(dto);
+        }
+        return out;
+    }
+
+    private static List<RI_CapPolicyDTO.Coverage> projectCoverages(List<RI_Coverage__c> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.Coverage> out = new List<RI_CapPolicyDTO.Coverage>();
+        for (RI_Coverage__c c : rows) {
+            RI_CapPolicyDTO.Coverage dto = new RI_CapPolicyDTO.Coverage();
+            dto.coverageId = c.Id;
+            dto.type = c.Coverage_Type__c;
+            dto.coverageCode = c.Coverage_Code__c;
+            dto.perPersonLimit = c.Per_Person_Limit__c;
+            dto.perOccurrenceLimit = c.Per_Occurrence_Limit__c;
+            dto.aggregateLimit = c.Aggregate_Limit__c;
+            dto.limit_x = c.Limit__c;
+            dto.deductible = c.Deductible__c;
+            dto.deductibleType = c.Deductible_Type__c;
+            dto.faceAmount = c.Face_Amount__c;
+            dto.dailyLimit = c.Daily_Limit__c;
+            dto.perDisablementLimit = c.Per_Disablement_Limit__c;
+            dto.maxDays = c.Max_Days__c == null ? null : Integer.valueOf(c.Max_Days__c);
+            dto.appliesTo = c.Applies_To__c;
+            dto.waitingPeriodDays = c.Waiting_Period_Days__c == null ? null : Integer.valueOf(c.Waiting_Period_Days__c);
+            dto.percentOfA = c.Percent_Of_A__c;
+            out.add(dto);
+        }
+        return out;
+    }
+
+    private static RI_CapPolicyDTO.Property projectProperty(Property__c row) {
+        if (row == null) {
+            return null;
+        }
+        RI_CapPolicyDTO.Property dto = new RI_CapPolicyDTO.Property();
+        dto.dwellingType = (String) safeGet(row, 'Dwelling_Type__c');
+        dto.occupancy = (String) safeGet(row, 'Occupancy__c');
+        Object yb = safeGet(row, 'Year_Built__c');
+        if (yb != null) {
+            try {
+                dto.yearBuilt = Integer.valueOf(String.valueOf(yb));
+            } catch (Exception ignored) {
+            }
+        }
+        Object sf = safeGet(row, 'Square_Footage__c');
+        if (sf != null) {
+            try {
+                dto.squareFeet = Integer.valueOf(String.valueOf(sf));
+            } catch (Exception ignored) {
+            }
+        }
+        dto.constructionType = (String) safeGet(row, 'Construction_Type__c');
+        dto.constructionStyle = (String) safeGet(row, 'Construction_Style__c');
+        dto.buildingQuality = (String) safeGet(row, 'Building_Quality__c');
+        dto.condition = (String) safeGet(row, 'Building_Condition__c');
+        Object br = safeGet(row, 'Number_of_Bed_Rooms__c');
+        if (br != null) {
+            try {
+                dto.bedrooms = Integer.valueOf(String.valueOf(br));
+            } catch (Exception ignored) {
+            }
+        }
+        Object fb = safeGet(row, 'Number_of_Full_Baths__c');
+        if (fb != null) {
+            try {
+                dto.fullBaths = Integer.valueOf(String.valueOf(fb));
+            } catch (Exception ignored) {
+            }
+        }
+        Object hb = safeGet(row, 'Number_of_Half_Baths__c');
+        if (hb != null) {
+            try {
+                dto.halfBaths = Integer.valueOf(String.valueOf(hb));
+            } catch (Exception ignored) {
+            }
+        }
+        dto.roofMaterial = (String) safeGet(row, 'Roof_Material_Type__c');
+        // Address (top-level on Property)
+        String pstreet = (String) safeGet(row, 'Property_Street__c');
+        String pcity = (String) safeGet(row, 'Property_City__c');
+        String pstate = (String) safeGet(row, 'Property_State__c');
+        String pzip = (String) safeGet(row, 'Property_Postal_Code__c');
+        if (pstreet != null || pcity != null || pstate != null || pzip != null) {
+            RI_CapDTO.Address addr = new RI_CapDTO.Address();
+            addr.street = pstreet;
+            addr.city = pcity;
+            addr.state = pstate;
+            addr.postalCode = pzip;
+            dto.address = addr;
+        }
+        // Valuation
+        Object rc = safeGet(row, 'Dwelling_Replacement_Cost__c');
+        Object amv = safeGet(row, 'Assessed_Market_Value__c');
+        if (rc != null || amv != null) {
+            RI_CapPolicyDTO.PropertyValuation val = new RI_CapPolicyDTO.PropertyValuation();
+            val.replacementCost = (Decimal) rc;
+            val.assessedMarketValue = (Decimal) amv;
+            dto.valuation = val;
+        }
+        // Basement
+        Object bsmPresent = safeGet(row, 'Basement__c');
+        Object bsmType = safeGet(row, 'Basement_Type__c');
+        if (bsmPresent != null || bsmType != null) {
+            RI_CapPolicyDTO.PropertyBasement bsm = new RI_CapPolicyDTO.PropertyBasement();
+            bsm.present = (Boolean) bsmPresent;
+            bsm.type = (String) bsmType;
+            dto.basement = bsm;
+        }
+        // HVAC
+        Object hvacAC = safeGet(row, 'Air_Conditioning_Type__c');
+        if (hvacAC != null) {
+            RI_CapPolicyDTO.PropertyHvac hvac = new RI_CapPolicyDTO.PropertyHvac();
+            hvac.airConditioning = (String) hvacAC;
+            dto.hvac = hvac;
+        }
+        // Security
+        Object burglar = safeGet(row, 'Burglar_Protection_Device__c');
+        if (burglar != null) {
+            RI_CapPolicyDTO.PropertySecurity sec = new RI_CapPolicyDTO.PropertySecurity();
+            sec.burglarAlarm = (Boolean) burglar;
+            dto.security = sec;
+        }
+        // Fire protection
+        Object hydrantFt = safeGet(row, 'Distance_To_Fire_Hydrant__c');
+        Object stationMi = safeGet(row, 'Distance_To_Fire_Station__c');
+        if (hydrantFt != null || stationMi != null) {
+            RI_CapPolicyDTO.PropertyFireProtection fp = new RI_CapPolicyDTO.PropertyFireProtection();
+            if (hydrantFt != null) {
+                try {
+                    fp.distanceToHydrantFt = Integer.valueOf(String.valueOf(hydrantFt));
+                } catch (Exception ignored) {
+                }
+            }
+            fp.distanceToStationMiles = (Decimal) stationMi;
+            dto.fireProtection = fp;
+        }
+        // Exposures
+        Object bizOnPremises = safeGet(row, 'Business_On_Premises__c');
+        if (bizOnPremises != null) {
+            RI_CapPolicyDTO.PropertyExposures exp = new RI_CapPolicyDTO.PropertyExposures();
+            exp.businessOnPremises = (Boolean) bizOnPremises;
+            dto.exposures = exp;
+        }
+        return dto;
+    }
+
+    private static List<RI_CapPolicyDTO.Location> projectLocations(List<RI_Location__c> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.Location> out = new List<RI_CapPolicyDTO.Location>();
+        for (RI_Location__c l : rows) {
+            RI_CapPolicyDTO.Location dto = new RI_CapPolicyDTO.Location();
+            dto.locationId = l.Id;
+            dto.isPrimary = l.Is_Primary__c;
+            if (
+                String.isNotBlank(l.Street__c) ||
+                String.isNotBlank(l.City__c) ||
+                String.isNotBlank(l.State__c) ||
+                String.isNotBlank(l.Postal_Code__c)
+            ) {
+                RI_CapDTO.Address addr = new RI_CapDTO.Address();
+                addr.street = l.Street__c;
+                addr.city = l.City__c;
+                addr.state = l.State__c;
+                addr.postalCode = l.Postal_Code__c;
+                addr.country = l.Country__c;
+                dto.address = addr;
+            }
+            dto.buildingOwnership = l.Building_Ownership__c;
+            dto.yearBuilt = l.Year_Built__c == null ? null : Integer.valueOf(l.Year_Built__c);
+            dto.squareFeet = l.Square_Feet__c == null ? null : Integer.valueOf(l.Square_Feet__c);
+            dto.constructionType = l.Construction_Type__c;
+            dto.occupancyType = l.Occupancy_Type__c;
+            dto.buildingLimit = l.Building_Limit__c;
+            dto.businessPersonalPropertyLimit = l.BPP_Limit__c;
+            dto.roofYear = l.Roof_Year__c == null ? null : Integer.valueOf(l.Roof_Year__c);
+            dto.sprinklerSystem = l.Sprinkler_System__c;
+            dto.alarmSystem = l.Alarm_System__c;
+            out.add(dto);
+        }
+        return out;
+    }
+
+    private static List<RI_CapPolicyDTO.Beneficiary> projectBeneficiaries(List<RI_Beneficiary__c> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.Beneficiary> out = new List<RI_CapPolicyDTO.Beneficiary>();
+        for (RI_Beneficiary__c b : rows) {
+            RI_CapPolicyDTO.Beneficiary dto = new RI_CapPolicyDTO.Beneficiary();
+            dto.beneficiaryId = b.Id;
+            dto.firstName = b.First_Name__c;
+            dto.middleName = b.Middle_Name__c;
+            dto.lastName = b.Last_Name__c;
+            dto.dateOfBirth = b.Date_of_Birth__c == null ? null : String.valueOf(b.Date_of_Birth__c);
+            dto.relationship = b.Relationship__c;
+            dto.percentage = b.Percentage__c;
+            dto.type = b.Type__c;
+            out.add(dto);
+        }
+        return out;
+    }
+
+    private static List<RI_CapPolicyDTO.QuotedCarrier> projectQuotedCarriers(List<Proposed_Carrier__c> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.QuotedCarrier> out = new List<RI_CapPolicyDTO.QuotedCarrier>();
+        for (Proposed_Carrier__c q : rows) {
+            RI_CapPolicyDTO.QuotedCarrier dto = new RI_CapPolicyDTO.QuotedCarrier();
+            dto.name = q.Carrier_Name__c;
+            dto.code = q.Quoting_Carrier_Code__c;
+            dto.premium = q.Premium__c;
+            dto.status = q.Status__c;
+            dto.term = q.Policy_Term__c;
+            dto.failureReason = q.Comments__c;
+            out.add(dto);
+        }
+        return out;
     }
 }

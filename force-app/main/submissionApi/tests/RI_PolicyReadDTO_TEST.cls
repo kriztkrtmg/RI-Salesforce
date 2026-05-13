@@ -72,8 +72,8 @@ private class RI_PolicyReadDTO_TEST {
 
         System.assertEquals(1, dtos.size());
         RI_PolicyReadDTO dto = dtos[0];
-        System.assertEquals('pol-read-1', dto.policyId);
-        System.assertEquals('acc-pol-read-1', dto.accountId);
+        System.assertEquals(p.Id, dto.policyId, 'policyId should be the Salesforce Id');
+        System.assertEquals(p.VRNA__Account__c, dto.accountId, 'accountId should be the SF Account.Id');
         System.assertEquals('Test Branch RDT', dto.branch);
         System.assertEquals('Jane Doe', dto.oldProducer);
 
@@ -107,7 +107,7 @@ private class RI_PolicyReadDTO_TEST {
     static void fromRecordSingleArgPerformsItsOwnAgencyLookup() {
         VRNA__Policy__c p = fetchPolicy('pol-read-1');
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(p);
-        System.assertEquals('pol-read-1', dto.policyId);
+        System.assertEquals(p.Id, dto.policyId, 'policyId should be the Salesforce Id');
         System.assertNotEquals(null, dto.agencyMeta);
     }
 
@@ -124,7 +124,7 @@ private class RI_PolicyReadDTO_TEST {
         insert p2;
         VRNA__Policy__c queried = fetchPolicy('pol-read-2');
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
-        System.assertEquals('pol-read-2', dto.policyId);
+        System.assertEquals(queried.Id, dto.policyId, 'policyId should be the Salesforce Id');
         System.assertEquals(null, dto.agencyMeta);
         System.assertEquals(null, dto.submittedBy);
         System.assertEquals(null, dto.issuingCarrier);
@@ -148,7 +148,7 @@ private class RI_PolicyReadDTO_TEST {
         insert p3;
         VRNA__Policy__c queried = fetchPolicy('pol-read-3');
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
-        System.assertEquals('pol-read-3', dto.policyId);
+        System.assertEquals(queried.Id, dto.policyId, 'policyId should be the Salesforce Id');
         // The malformed JSON should NOT cause an exception; submittedBy etc. just stay null.
         System.assertEquals(null, dto.submittedBy);
     }

@@ -40,12 +40,12 @@ public without sharing class RI_PolicyApiService {
      * @description Synchronous Policy create. Body is the submission-style PolicyDTO.
      *              Conflicts on Legacy_PolicyId__c return 409.
      */
-    public static VRNA__Policy__c create(String accountLegacyId, RI_CapPolicyDTO.PolicyDTO dto) {
+    public static VRNA__Policy__c create(String accountId, RI_CapPolicyDTO.PolicyDTO dto) {
         if (dto == null) {
             throw new RI_MissingParamException('Request body is required');
         }
-        if (String.isBlank(accountLegacyId)) {
-            throw new RI_MissingParamException('accountLegacyId is required');
+        if (String.isBlank(accountId)) {
+            throw new RI_MissingParamException('accountId is required');
         }
         if (String.isBlank(dto.policyId)) {
             throw new RI_MissingParamException('policy.policyId is required');
@@ -56,12 +56,11 @@ public without sharing class RI_PolicyApiService {
         if (existsByLegacyId(dto.policyId)) {
             throw new RI_ConflictException('Policy already exists with policyId=' + dto.policyId);
         }
-        Id accountId = resolveAccountId(accountLegacyId);
+        Id sfAccountId = resolveAccountId(accountId);
 
         VRNA__Policy__c p = new VRNA__Policy__c();
         p.Legacy_PolicyId__c = dto.policyId;
-        p.Legacy_AccountId__c = accountLegacyId;
-        p.VRNA__Account__c = accountId;
+        p.VRNA__Account__c = sfAccountId;
         p.Creation_Source__c = RI_CapIngestService.POLICY_CREATION_SOURCE;
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
@@ -145,7 +144,7 @@ public without sharing class RI_PolicyApiService {
     public static Map<String, Object> findAll(
         Integer queryLimit,
         Integer queryOffset,
-        String accountLegacyId,
+        String accountId,
         String status,
         String lineOfBusiness
     ) {
@@ -154,11 +153,17 @@ public without sharing class RI_PolicyApiService {
 
         // CCV policies are accepted on write (CCV_Policy__c=true) but never surfaced
         // on read (user policy decision).
-        List<String> wheres = new List<String>{ 'Legacy_PolicyId__c != NULL', CCV_EXCLUDE_FILTER };
+        List<String> wheres = new List<String>{ CCV_EXCLUDE_FILTER };
         Map<String, Object> binds = new Map<String, Object>();
-        if (String.isNotBlank(accountLegacyId)) {
-            wheres.add('Legacy_AccountId__c = :accountLegacyId');
-            binds.put('accountLegacyId', accountLegacyId);
+        if (String.isNotBlank(accountId)) {
+            String trimmed = accountId.trim();
+            if (RI_RestPathUtil.looksLikeInternalId(trimmed)) {
+                wheres.add('VRNA__Account__c = :accountIdSf');
+                binds.put('accountIdSf', trimmed);
+            } else {
+                wheres.add('Legacy_AccountId__c = :accountIdLegacy');
+                binds.put('accountIdLegacy', trimmed);
+            }
         }
         if (String.isNotBlank(status)) {
             wheres.add('VRNA__Status__c = :status');
@@ -215,7 +220,13 @@ public without sharing class RI_PolicyApiService {
     }
 
     private static Id resolveAccountId(String accountId) {
-        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :accountId LIMIT 1];
+        if (String.isBlank(accountId)) {
+            throw new RI_ConflictException('No Account matches accountId=' + accountId);
+        }
+        String trimmed = accountId.trim();
+        List<Account> found = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? [SELECT Id FROM Account WHERE Id = :trimmed OR Legacy_AccountId__c = :trimmed LIMIT 1]
+            : [SELECT Id FROM Account WHERE Legacy_AccountId__c = :trimmed LIMIT 1];
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }
@@ -328,6 +339,10 @@ public without sharing class RI_PolicyApiService {
             'Risk_Address__c, ' +
             'Renewal_Summary__c, Comparison_Summary__c, Policy_Summary__c, ' +
             'Policy_Details_JSON__c, ' +
+            'Risk_Category__c, ' +
+            'Carrier_Related_Risk__c, Claims_Related_Risk__c, Coverage_Related_Risk__c, ' +
+            'Documents_Related_Risk__c, Engagement_Related_Risk__c, Payment_Related_Risk__c, ' +
+            'People_Related_Risk__c, Risk_Profile_Related_Risk__c, ' +
             'Submission_Id__c, Creation_Source__c, ' +
             'CreatedDate, LastModifiedDate ' +
             'FROM VRNA__Policy__c ' +

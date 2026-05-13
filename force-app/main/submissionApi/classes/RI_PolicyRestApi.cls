@@ -1,8 +1,8 @@
 /**
  * @description REST mirror for VRNA__Policy__c.
  *
- *              POST   /api/v2/policies                                   — create policy under accountLegacyId
- *              GET    /api/v2/policies                                   — list (?limit, ?offset, ?accountLegacyId, ?status, ?lineOfBusiness)
+ *              POST   /api/v2/policies                                   — create policy under accountId
+ *              GET    /api/v2/policies                                   — list (?limit, ?offset, ?accountId, ?status, ?lineOfBusiness)
  *              GET    /api/v2/policies/{policyId}                  — read single
  *              GET    /api/v2/policies/{policyId}/quotes           — list Proposed_Carrier__c (read-only)
  *              GET    /api/v2/policies/{policyId}/documents        — list Document_Item__c (read-only)
@@ -13,7 +13,10 @@
  *              PATCH  /api/v2/policies/{policyId}/vehicles         — upsert vehicle list
  *              DELETE /api/v2/policies/{policyId}                  — soft delete (VRNA__Status__c=Cancelled)
  *
- *              Externals key on Legacy_PolicyId__c. Salesforce Ids are not returned.
+ *              Identity fields (`policyId`, `accountId`) carry the
+ *              Salesforce Id on responses. Inbound `policyId` / `accountId`
+ *              accept either the SF Id (15/18-char) or the legacy external
+ *              key; the service resolves either form internally.
  */
 @SuppressWarnings(
     'PMD.AvoidGlobalModifier, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.ExcessivePublicCount'
@@ -42,10 +45,10 @@ global with sharing class RI_PolicyRestApi {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'policy block is required');
                 return;
             }
-            VRNA__Policy__c created = RI_PolicyApiService.create(body.accountLegacyId, body.policy);
+            VRNA__Policy__c created = RI_PolicyApiService.create(body.accountId, body.policy);
             Map<String, Object> data = new Map<String, Object>{
-                'policyId' => created.Legacy_PolicyId__c,
-                'accountLegacyId' => body.accountLegacyId
+                'policyId' => created.Id,
+                'accountId' => created.VRNA__Account__c
             };
             sendSuccess(RI_ResponseCode.CREATED, 'Policy created', data);
         } catch (Exception e) {
@@ -162,7 +165,7 @@ global with sharing class RI_PolicyRestApi {
             }
             VRNA__Policy__c result = RI_PolicyApiService.softDelete(route.policyId);
             Map<String, Object> data = new Map<String, Object>{
-                'policyId' => result.Legacy_PolicyId__c,
+                'policyId' => result.Id,
                 'status' => result.VRNA__Status__c
             };
             sendSuccess(RI_ResponseCode.OK, 'Policy soft-deleted', data);
@@ -206,7 +209,7 @@ global with sharing class RI_PolicyRestApi {
         Map<String, Object> result = RI_PolicyApiService.findAll(
             queryLimit,
             queryOffset,
-            params.get('accountLegacyId'),
+            params.get('accountId'),
             params.get('status'),
             params.get('lineOfBusiness')
         );
@@ -273,7 +276,7 @@ global with sharing class RI_PolicyRestApi {
     }
 
     public class CreateRequest {
-        public String accountLegacyId;
+        public String accountId;
         public RI_CapPolicyDTO.PolicyDTO policy;
     }
 }

@@ -1,13 +1,16 @@
 /**
  * @description REST mirror for Contact.
  *
- *              POST   /api/v2/contacts                        — create Contact under accountLegacyId
- *              GET    /api/v2/contacts                        — list (?limit, ?offset, ?accountLegacyId, ?role)
+ *              POST   /api/v2/contacts                        — create Contact under accountId
+ *              GET    /api/v2/contacts                        — list (?limit, ?offset, ?accountId, ?role)
  *              GET    /api/v2/contacts/{contactId}      — read single
  *              PATCH  /api/v2/contacts/{contactId}      — partial update (existing behavior)
  *              DELETE /api/v2/contacts/{contactId}      — soft delete (recycle bin)
  *
- *              Externals key on Legacy_ContactId__c. Salesforce Ids are not returned.
+ *              Identity fields (`contactId`, `accountId`) carry the
+ *              Salesforce Id on responses. Inbound `contactId` / `accountId`
+ *              accept either the SF Id (15/18-char) or the legacy external
+ *              key.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.ExcessivePublicCount')
 @RestResource(urlMapping='/api/v2/cap/contacts/*')
@@ -29,10 +32,10 @@ global with sharing class RI_ContactRestApi {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'contact block is required');
                 return;
             }
-            Contact created = RI_ContactService.create(body.accountLegacyId, body.contact);
+            Contact created = RI_ContactService.create(body.accountId, body.contact);
             Map<String, Object> data = new Map<String, Object>{
-                'contactId' => created.Legacy_ContactId__c,
-                'accountLegacyId' => body.accountLegacyId
+                'contactId' => created.Id,
+                'accountId' => created.AccountId
             };
             sendSuccess(RI_ResponseCode.CREATED, 'Contact created', data);
         } catch (Exception e) {
@@ -117,7 +120,7 @@ global with sharing class RI_ContactRestApi {
         Map<String, Object> result = RI_ContactService.findAll(
             queryLimit,
             queryOffset,
-            params.get('accountLegacyId'),
+            params.get('accountId'),
             params.get('role')
         );
         List<Contact> items = (List<Contact>) result.get('items');
@@ -164,7 +167,7 @@ global with sharing class RI_ContactRestApi {
     }
 
     public class CreateRequest {
-        public String accountLegacyId;
+        public String accountId;
         public RI_CapDTO.ContactDTO contact;
     }
 }

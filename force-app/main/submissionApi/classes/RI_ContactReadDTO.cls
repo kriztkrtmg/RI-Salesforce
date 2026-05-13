@@ -1,7 +1,9 @@
 /**
  * @description Outbound projection of a Contact for the REST mirror.
- *              Salesforce Ids are never exposed; only Legacy_ContactId__c
- *              and Legacy_AccountId__c round-trip.
+ *              Identity fields (`contactId`, `accountId`) carry the
+ *              Salesforce Id so consumers can round-trip back into the
+ *              platform. The Legacy_*Id__c columns remain available
+ *              internally for inbound lookups by external key.
  */
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.TooManyFields')
 public class RI_ContactReadDTO {
@@ -30,8 +32,11 @@ public class RI_ContactReadDTO {
 
     public static RI_ContactReadDTO fromRecord(Contact c) {
         RI_ContactReadDTO dto = new RI_ContactReadDTO();
-        dto.contactId = c.Legacy_ContactId__c;
-        dto.accountId = c.Legacy_AccountId__c;
+        dto.contactId = c.Id;
+        // Embedded `accountId` carries the SF Account.Id so consumers can
+        // round-trip back into Salesforce without needing the legacy id
+        // (which may be null for non-CAP-ingested accounts).
+        dto.accountId = c.AccountId;
         dto.firstName = c.FirstName;
         dto.lastName = c.LastName;
         dto.email = c.Email;

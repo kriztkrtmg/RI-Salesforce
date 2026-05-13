@@ -24,7 +24,7 @@ public without sharing class RI_ContactService {
             throw new RI_MissingParamException('Request body is required');
         }
         if (String.isBlank(accountId)) {
-            throw new RI_MissingParamException('accountLegacyId is required');
+            throw new RI_MissingParamException('accountId is required');
         }
         if (String.isBlank(dto.firstName) || String.isBlank(dto.lastName)) {
             throw new RI_MissingParamException('contact.firstName and contact.lastName are required');
@@ -35,7 +35,6 @@ public without sharing class RI_ContactService {
         }
         Contact c = new Contact();
         c.AccountId = sfAccountId;
-        c.Legacy_AccountId__c = accountId;
         applyFields(c, dto);
         Database.insert(c, true);
         return c;
@@ -62,24 +61,31 @@ public without sharing class RI_ContactService {
     /**
      * @description Returns a paginated Contact list, optionally scoped to an Account.
      */
-    public static Map<String, Object> findAll(
-        Integer queryLimit,
-        Integer queryOffset,
-        String accountLegacyId,
-        String role
-    ) {
+    public static Map<String, Object> findAll(Integer queryLimit, Integer queryOffset, String accountId, String role) {
         Integer effectiveLimit = clampLimit(queryLimit);
         Integer effectiveOffset = queryOffset == null || queryOffset < 0 ? 0 : queryOffset;
 
-        List<String> wheres = new List<String>{ 'Legacy_ContactId__c != NULL' };
+        List<String> wheres = new List<String>();
         Map<String, Object> binds = new Map<String, Object>();
-        if (String.isNotBlank(accountLegacyId)) {
-            wheres.add('Legacy_AccountId__c = :accountLegacyId');
-            binds.put('accountLegacyId', accountLegacyId);
+        if (String.isNotBlank(accountId)) {
+            String trimmed = accountId.trim();
+            if (RI_RestPathUtil.looksLikeInternalId(trimmed)) {
+                wheres.add('AccountId = :accountIdSf');
+                binds.put('accountIdSf', trimmed);
+            } else {
+                wheres.add('Legacy_AccountId__c = :accountIdLegacy');
+                binds.put('accountIdLegacy', trimmed);
+            }
         }
         if (String.isNotBlank(role)) {
             wheres.add('Contact_Role__c = :role');
             binds.put('role', role);
+        }
+        // Default scope when no narrowing criteria are present: limit the
+        // listing to CAP-ingested contacts so it isn't dominated by legacy
+        // SF data created outside the API.
+        if (wheres.isEmpty()) {
+            wheres.add('Legacy_ContactId__c != NULL');
         }
         String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
 
@@ -125,7 +131,13 @@ public without sharing class RI_ContactService {
     }
 
     private static Id resolveAccountId(String accountId) {
-        List<Account> found = [SELECT Id FROM Account WHERE Legacy_AccountId__c = :accountId LIMIT 1];
+        if (String.isBlank(accountId)) {
+            throw new RI_ConflictException('No Account matches accountId=' + accountId);
+        }
+        String trimmed = accountId.trim();
+        List<Account> found = RI_RestPathUtil.looksLikeInternalId(trimmed)
+            ? [SELECT Id FROM Account WHERE Id = :trimmed OR Legacy_AccountId__c = :trimmed LIMIT 1]
+            : [SELECT Id FROM Account WHERE Legacy_AccountId__c = :trimmed LIMIT 1];
         if (found.isEmpty()) {
             throw new RI_ConflictException('No Account matches accountId=' + accountId);
         }

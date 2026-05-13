@@ -10,12 +10,17 @@ info:
 
     ## Conventions
 
-    - **External-id keying**: every resource is addressed by an external id
-      exposed as `accountId`, `contactId`, `policyId`, `externalAgencyId`, or
-      `Username` (User-derived endpoints). The internal system id is never
-      exposed in response bodies. On submission ingest, `accountId`,
-      `contactId`, and `policyId` are optional — when omitted, the server
-      generates new external ids and returns them in the response.
+    - **Identity keying**: every resource carries a Salesforce Id on read —
+      `accountId`, `contactId`, `policyId`, plus every nested `*Id`
+      (`driverId`, `vehicleId`, `coverageId`, `locationId`, `beneficiaryId`)
+      — so consumers can round-trip the value back into Salesforce without
+      a lookup. On write, the path / body field accepts **either** the
+      Salesforce Id (15/18-char internal form) **or** the legacy external
+      key (`Legacy_*Id__c`); the server resolves either form. Producer /
+      Sub-Producer / User Permissions endpoints continue to key on
+      `Username`. On submission ingest, `accountId`, `contactId`, and
+      `policyId` are optional — when omitted, the server generates new
+      ids and returns them in the response.
     - **Soft delete**: DELETE flips a status field rather than physically
       removing the row (account status set to Inactive, policy status set to
       Cancelled, agency status set to Closed). Contact has no status field so
@@ -55,16 +60,19 @@ tags:
       full envelope (account + business + contacts + policies + submission
       meta). Account + Contacts are created synchronously; each policy is
       enqueued. GET / list / search round out the surface — all keyed on the
-      account external id.
+      account id (SF Id or legacy external key).
   - name: Accounts
     description: |
-      Full CRUD mirror of Account, keyed on the account external id.
+      Full CRUD mirror of Account. Path `accountId` accepts either the
+      Salesforce Id (15/18-char internal form) or the legacy external key.
   - name: Contacts
     description: |
-      Full CRUD mirror of Contact, keyed on the contact external id.
+      Full CRUD mirror of Contact. Path `contactId` and inbound
+      `accountId` accept either the Salesforce Id or the legacy external key.
   - name: Policies
     description: |
-      Full CRUD mirror of Policy, keyed on the policy external id.
+      Full CRUD mirror of Policy. Path `policyId` and inbound `accountId`
+      accept either the Salesforce Id or the legacy external key.
       Coverages, drivers, and vehicles are managed via PATCH sub-resources.
   - name: Agencies
     description: |
@@ -175,14 +183,18 @@ paths:
         contacts[], policies[], submission — identical to
         `GET /api/v2/cap/{accountId}`.
 
-        Page-size cap is 50 because full envelopes can be heavy.
+        Page-size cap is 25 because full envelopes carry LOB sub-trees
+        (drivers, vehicles, coverages, property, locations, beneficiaries,
+        quoted carriers) and the response can be heavy.
 
         For accounts that have no `Submission__c` snapshot (legacy data
         created outside the CAP ingest path), the `submission` block is
         synthesized from the account's creator and `CreatedDate`.
       tags: [CAP]
       parameters:
-        - $ref: '#/components/parameters/Limit'
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 25, default: 25 }
         - $ref: '#/components/parameters/Offset'
       responses:
         '200':
@@ -242,7 +254,7 @@ paths:
       operationId: getCapEnvelope
       summary: Get the CAP envelope for an account (account + business + contacts + policies)
       description: |
-        Returns the merged CAP envelope keyed by the account external id.
+        Returns the merged CAP envelope keyed by the account id (SF Id or legacy external key).
         Shape mirrors the POST request: `account`, `business`, `contacts`,
         `policies`, `submission` (meta). Live state is overlaid on the most
         recent input replay so callers get a single canonical view. When no
@@ -1473,8 +1485,9 @@ components:
         accountId:
           type: string
           description: |
-            Optional client-supplied external id. Omit on first submission to
-            let the server generate one (returned in the response). Supplying
+            Optional client-supplied id. Accepts the Salesforce Id (15/18-char
+            internal form) or the legacy external key. Omit on first submission
+            to let the server generate one (returned in the response). Supplying
             an existing `accountId` upserts the matching account.
         type:
           type: string
@@ -1658,7 +1671,7 @@ components:
         criteria are ANDed together. Designed for MCP-style multi-field caller
         lookups (e.g., phone + last name + DOB).
       properties:
-        accountId:    { type: string, description: 'Exact match on the account external id.' }
+        accountId:    { type: string, description: 'Exact match on the account id (SF Id or legacy external key).' }
         phone:        { type: string, description: 'Exact match on Account.Phone.' }
         email:        { type: string, description: 'Exact match on the account email.' }
         firstName:    { type: string, description: 'LIKE %firstName%.' }
@@ -1671,7 +1684,7 @@ components:
         agency:       { type: string }
         dotNumber:    { type: string, description: 'Exact DOT number match (trucking accounts).' }
         mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
-        limit:        { type: integer, minimum: 1, maximum: 50 }
+        limit:        { type: integer, minimum: 1, maximum: 25 }
         offset:       { type: integer, minimum: 0 }
 
     SubmissionDetail:
@@ -1768,7 +1781,7 @@ components:
         Partner, and Agent record types are filtered out at the selector layer
         and will never appear in list or read responses.
       properties:
-        accountId: { type: string }
+        accountId: { type: string, description: 'Salesforce Account.Id.' }
         name: { type: string }
         type:
           type: string
@@ -1904,7 +1917,7 @@ components:
         billing company lookups, which are account relationships, not user
         relationships).
       properties:
-        accountId: { type: string, description: 'Account external id' }
+        accountId: { type: string, description: 'Salesforce Account.Id on read; accepts either form on write.' }
         name:      { type: string }
 
     CarrierRef:
@@ -1922,10 +1935,9 @@ components:
       nullable: true
       description: |
         Compact projection of a related policy reference (used for prior expired
-        policy and superseded-by policy lookups). External keys are policy
-        external ids.
+        policy and superseded-by policy lookups).
       properties:
-        policyId:     { type: string, description: 'Policy external id — the API write key.' }
+        policyId:     { type: string, description: 'Salesforce Policy.Id on read; accepts either form on write.' }
         policyNumber: { type: string, description: 'Policy number.' }
 
     NaicsRef:
@@ -1950,7 +1962,11 @@ components:
       type: object
       required: [accountId, contact]
       properties:
-        accountId: { type: string }
+        accountId:
+          type: string
+          description: |
+            Owning account id. Accepts either the Salesforce Account.Id
+            (15/18-char internal form) or the legacy external key.
         contact: { $ref: '#/components/schemas/SubmissionContactDTO' }
 
     ContactPatchRequest:
@@ -1973,8 +1989,8 @@ components:
     Contact:
       type: object
       properties:
-        contactId: { type: string }
-        accountId: { type: string }
+        contactId: { type: string, description: 'Salesforce Contact.Id.' }
+        accountId: { type: string, description: 'Salesforce Account.Id of the owning account.' }
         firstName: { type: string }
         lastName: { type: string }
         email: { type: string }
@@ -2003,7 +2019,11 @@ components:
       type: object
       required: [accountId, policy]
       properties:
-        accountId: { type: string }
+        accountId:
+          type: string
+          description: |
+            Owning account id. Accepts either the Salesforce Account.Id
+            (15/18-char internal form) or the legacy external key.
         policy: { $ref: '#/components/schemas/Policy' }
 
     PolicyPatchRequest:
@@ -2058,8 +2078,17 @@ components:
       properties:
         policyId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
-        accountId: { type: string, description: 'Read-only on output; ignored in POST body' }
+          description: |
+            Salesforce Policy.Id on read. On write, accepts either the
+            Salesforce Id (15/18-char internal form) or the legacy external
+            key. Optional on POST — server generates when omitted; returned
+            in response.
+        accountId:
+          type: string
+          description: |
+            Salesforce Account.Id on read so callers can round-trip back into
+            Salesforce. Read-only — supplied on the policy create wrapper
+            (not in this block) and ignored if present here.
         lineOfBusiness:
           type: string
           enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
@@ -2104,6 +2133,10 @@ components:
         # Shared
         coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
         quotedCarriers:   { type: array, items: { $ref: '#/components/schemas/QuotedCarrier' } }
+        # Risk flags (read-only). Each list is the parsed value of the
+        # corresponding semicolon-delimited multiselect picklist on the
+        # policy. Omitted from the response when no selections are made.
+        riskFlags:        { $ref: '#/components/schemas/RiskFlags' }
         # ---- Column-backed metadata (in/out) ----
         cancellationDate:    { type: string, format: date, description: 'Cancellation date' }
         cancellationReason:  { type: string, nullable: true, description: 'Cancellation reason' }
@@ -2314,6 +2347,131 @@ components:
         postBindInspectionRequired: { type: boolean }
         offered300kPersonalLiability: { type: boolean }
         insuredPreferredLowerLiabilityLimit: { type: boolean }
+
+    RiskFlags:
+      type: object
+      description: |
+        Read-only risk-flag selections for a policy. Each list is the
+        parsed value of a semicolon-delimited multiselect picklist on
+        `VRNA__Policy__c`. Empty selections are omitted from the response.
+      properties:
+        riskCategory:
+          type: string
+          description: Overall risk category (from `Risk_Category__c`, single-select picklist).
+          enum:
+            - Critical
+            - High
+            - Moderate
+            - Low
+        carrierRelatedRisks:
+          type: array
+          description: Parsed selections from `Carrier_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Carrier_De_Population
+              - Carrier_Non_Renewal
+              - Excess_and_Surplus
+              - Lapsed_Policy_History
+              - Pending_Policy_Inspection
+              - Pending_Underwriting_Decision
+              - Policy_Delays
+              - Previously_Remarketed_Policy
+        claimsRelatedRisks:
+          type: array
+          description: Parsed selections from `Claims_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - High_Severity_Claims
+              - Multiple_Claims
+              - Open_or_Unresolved_Claims
+              - Recent_Claims_Filed
+        coverageRelatedRisks:
+          type: array
+          description: Parsed selections from `Coverage_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Coverage_Gaps_Identified
+              - Inadequate_Coverage_Limits
+              - Monoline_Policy
+              - New_Assets_Uninsured
+              - No_Bundled_Policies
+              - No_Cross_Sell_Products
+              - No_Umbrella_Coverage
+              - Non_Standard_Endorsements
+        documentsRelatedRisks:
+          type: array
+          description: Parsed selections from `Documents_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Compliance_Document_Gaps
+              - Delayed_Document_Submission
+              - Expired_or_Invalid_Documents
+              - Incomplete_Policy_Application
+              - Inconsistent_Supporting_Documents
+              - Incorrect_Documentation
+              - Late_Document_Notification
+              - Missing_Inspection_Reports
+              - Missing_Key_Policy_Documents
+              - Missing_Proof_of_Insurance
+              - Missing_Proof_of_Ownership
+              - Outdated_Policy_Information
+              - Pending_Endorsements
+              - Pending_Underwriting_Document_Approval
+              - Unverified_Customer_Documents
+        engagementRelatedRisks:
+          type: array
+          description: Parsed selections from `Engagement_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Client_Dissatisfaction_Flagged
+              - Low_CSAT
+              - Low_Engagement_Score
+              - Missing_Contact_Information
+              - No_Recent_Contact
+              - No_Risk_Review_Conducted
+              - Persistent_Issue
+              - Unresolved_Issue
+        paymentRelatedRisks:
+          type: array
+          description: Parsed selections from `Payment_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Expiring_Discounts
+              - Manual_Payment
+              - Missed_Payments
+              - Premium_Increase_0_to_14
+              - Premium_Increase_15_to_24
+              - Premium_Increase_Greater_Than_25
+              - Premium_Increase_Without_Endorsement
+        peopleRelatedRisks:
+          type: array
+          description: Parsed selections from `People_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Broker_of_Record_Change
+              - Client_Relationship_Duration_Concern
+              - House_Account
+              - Inactive_Producer
+              - Recent_Change_in_Account_Manager
+              - Recent_Change_in_Service_Staff
+        riskProfileRelatedRisks:
+          type: array
+          description: Parsed selections from `Risk_Profile_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Aging_Asset
+              - Change_in_Risk_Profile
+              - High_Premium_Value
+              - High_Risk_Location
+              - Increased_Usage_or_Exposure
 
     Driver:
       type: object

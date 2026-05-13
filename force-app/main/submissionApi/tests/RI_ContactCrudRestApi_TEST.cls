@@ -1,7 +1,7 @@
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveAsserts')
 private class RI_ContactCrudRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/contacts';
+    private static final String BASE_PATH = '/api/v2/cap/contacts';
 
     @TestSetup
     static void setup() {
@@ -59,7 +59,7 @@ private class RI_ContactCrudRestApi_TEST {
     static void postCreatesAndReturns201() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"acc-ctc-1","contact":{' +
+                '{"accountId":"acc-ctc-1","contact":{' +
                 '"contactId":"ctc-new-1","firstName":"New","lastName":"Person",' +
                 '"email":"new@example.com","role":"primary_insured","isPrimary":true,' +
                 '"consent":{"allowTexting":true,"allowEmail":true,"allowVoice":false}}}';
@@ -81,7 +81,7 @@ private class RI_ContactCrudRestApi_TEST {
     static void postDuplicateLegacyIdReturns409() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"acc-ctc-1","contact":{' +
+                '{"accountId":"acc-ctc-1","contact":{' +
                 '"contactId":"ctc-list-1","firstName":"Dup","lastName":"Person",' +
                 '"email":"dup@example.com","role":"primary_insured","isPrimary":true}}';
             setRest('POST', BASE_PATH, body, null);
@@ -94,7 +94,7 @@ private class RI_ContactCrudRestApi_TEST {
     static void postUnknownAccountReturns409() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"no-such-acct","contact":{' +
+                '{"accountId":"no-such-acct","contact":{' +
                 '"contactId":"ctc-orphan","firstName":"X","lastName":"Y",' +
                 '"email":"x@example.com","role":"primary_insured","isPrimary":true}}';
             setRest('POST', BASE_PATH, body, null);
@@ -115,7 +115,7 @@ private class RI_ContactCrudRestApi_TEST {
     @IsTest
     static void postMissingNamesReturns400() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            String body = '{"accountLegacyId":"acc-ctc-1","contact":{"firstName":"OnlyFirst"}}';
+            String body = '{"accountId":"acc-ctc-1","contact":{"firstName":"OnlyFirst"}}';
             setRest('POST', BASE_PATH, body, null);
             RI_ContactRestApi.handlePost();
             // RI_MissingParamException maps to 400 via RI_ErrorResponse.
@@ -125,13 +125,19 @@ private class RI_ContactCrudRestApi_TEST {
 
     @IsTest
     static void getReadByLegacyIdReturns200() {
+        // The path segment is still the legacy external key so the
+        // dual-resolver finds the record; the response shape uses the
+        // Salesforce Id everywhere it surfaces `contactId` / `accountId`.
         System.runAs(RI_CapApi_TestData.adminUser()) {
+            Contact seeded = [SELECT Id FROM Contact WHERE Legacy_ContactId__c = 'ctc-list-1' LIMIT 1];
             setRest('GET', BASE_PATH + '/ctc-list-1', null, null);
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('ctc-list-1'), 'Body should include contactId');
-            System.assert(!body.contains('"id":"003'), 'Body should not expose Salesforce Id');
+            System.assert(
+                body.contains('"contactId":"' + seeded.Id),
+                'Body should include the SF Id as contactId; got: ' + body
+            );
         }
     }
 
@@ -147,26 +153,41 @@ private class RI_ContactCrudRestApi_TEST {
     @IsTest
     static void getListFiltersByAccount() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountLegacyId' => 'acc-ctc-1' });
+            List<Contact> seeded = [
+                SELECT Id, Legacy_ContactId__c
+                FROM Contact
+                WHERE Legacy_ContactId__c IN ('ctc-list-1', 'ctc-list-2')
+            ];
+            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountId' => 'acc-ctc-1' });
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(
-                body.contains('ctc-list-1') && body.contains('ctc-list-2'),
-                'Both seeded contacts must appear'
-            );
+            for (Contact c : seeded) {
+                System.assert(
+                    body.contains(c.Id),
+                    'Both seeded contacts must appear; missing: ' + c.Legacy_ContactId__c
+                );
+            }
         }
     }
 
     @IsTest
     static void getListFiltersByRole() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
+            Map<String, Id> idByLegacy = new Map<String, Id>();
+            for (Contact c : [
+                SELECT Id, Legacy_ContactId__c
+                FROM Contact
+                WHERE Legacy_ContactId__c IN ('ctc-list-1', 'ctc-list-2')
+            ]) {
+                idByLegacy.put(c.Legacy_ContactId__c, c.Id);
+            }
             setRest('GET', BASE_PATH, null, new Map<String, String>{ 'role' => 'spouse' });
             RI_ContactRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('ctc-list-2'), 'Spouse contact must appear');
-            System.assert(!body.contains('ctc-list-1'), 'Primary contact should be filtered out');
+            System.assert(body.contains(idByLegacy.get('ctc-list-2')), 'Spouse contact must appear');
+            System.assert(!body.contains(idByLegacy.get('ctc-list-1')), 'Primary contact should be filtered out');
         }
     }
 

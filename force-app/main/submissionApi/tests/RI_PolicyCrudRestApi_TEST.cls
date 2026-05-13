@@ -1,7 +1,7 @@
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveAsserts')
 private class RI_PolicyCrudRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/policies';
+    private static final String BASE_PATH = '/api/v2/cap/policies';
 
     @TestSetup
     static void setup() {
@@ -55,7 +55,7 @@ private class RI_PolicyCrudRestApi_TEST {
     static void postCreatesPolicyReturns201() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"acc-pol-1","policy":{' +
+                '{"accountId":"acc-pol-1","policy":{' +
                 '"policyId":"pol-new-1","lineOfBusiness":"personal_auto","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15",' +
                 '"status":"Submission to Underwriters",' +
@@ -79,7 +79,7 @@ private class RI_PolicyCrudRestApi_TEST {
     static void postDuplicateLegacyIdReturns409() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"acc-pol-1","policy":{' +
+                '{"accountId":"acc-pol-1","policy":{' +
                 '"policyId":"pol-list-1","lineOfBusiness":"personal_auto","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15"}}';
             setRest('POST', BASE_PATH, body, null);
@@ -92,7 +92,7 @@ private class RI_PolicyCrudRestApi_TEST {
     static void postUnknownAccountReturns409() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"missing-acct","policy":{' +
+                '{"accountId":"missing-acct","policy":{' +
                 '"policyId":"pol-orphan","lineOfBusiness":"personal_auto","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15"}}';
             setRest('POST', BASE_PATH, body, null);
@@ -114,7 +114,7 @@ private class RI_PolicyCrudRestApi_TEST {
     static void postMissingLobReturns400() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             String body =
-                '{"accountLegacyId":"acc-pol-1","policy":{' +
+                '{"accountId":"acc-pol-1","policy":{' +
                 '"policyId":"pol-bad-1","department":"personal",' +
                 '"effectiveDate":"2026-04-15","expirationDate":"2027-04-15"}}';
             setRest('POST', BASE_PATH, body, null);
@@ -125,13 +125,19 @@ private class RI_PolicyCrudRestApi_TEST {
 
     @IsTest
     static void getReadByLegacyIdReturns200() {
+        // The path segment is still the legacy external key so the
+        // dual-resolver finds the record; the response shape now uses the
+        // Salesforce Id everywhere it surfaces `policyId` / `accountId`.
         System.runAs(RI_CapApi_TestData.adminUser()) {
+            VRNA__Policy__c seeded = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-1' LIMIT 1];
             setRest('GET', BASE_PATH + '/pol-list-1', null, null);
             RI_PolicyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('pol-list-1'), 'Body should include policyId');
-            System.assert(!body.contains('"id":"a0'), 'Body should not expose Salesforce Id');
+            System.assert(
+                body.contains('"policyId":"' + seeded.Id),
+                'Body should include the SF Id as policyId; got: ' + body
+            );
         }
     }
 
@@ -150,14 +156,23 @@ private class RI_PolicyCrudRestApi_TEST {
         // may rewrite VRNA__Status__c on insert (e.g. enforcing stage transitions). The
         // status-filter wiring itself is covered by service-level tests that don't insert.
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountLegacyId' => 'acc-pol-1' });
+            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountId' => 'acc-pol-1' });
             RI_PolicyRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(
-                body.contains('pol-list-1') || body.contains('pol-list-2'),
-                'At least one seeded policy under acc-pol-1 must appear'
-            );
+            List<VRNA__Policy__c> seeded = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE Legacy_PolicyId__c IN ('pol-list-1', 'pol-list-2')
+            ];
+            Boolean anyMatched = false;
+            for (VRNA__Policy__c p : seeded) {
+                if (body.contains(p.Id)) {
+                    anyMatched = true;
+                    break;
+                }
+            }
+            System.assert(anyMatched, 'At least one seeded policy under acc-pol-1 must appear');
         }
     }
 

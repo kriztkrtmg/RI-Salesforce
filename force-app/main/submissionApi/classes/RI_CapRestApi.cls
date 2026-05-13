@@ -414,9 +414,48 @@ global with sharing class RI_CapRestApi {
             if (linked.isEmpty()) {
                 return;
             }
+            // Bulk-load LOB child records (drivers, vehicles, coverages,
+            // property, locations, beneficiaries, quotedCarriers) for all
+            // policies on this account in 7 SOQLs so the live read carries
+            // the same shape `/cap/list` and `/cap/search` produce.
+            Set<Id> policyIds = new Set<Id>();
+            for (VRNA__Policy__c p : linked) {
+                policyIds.add(p.Id);
+            }
+            Map<Id, RI_PolicyReadDTO.LobChildren> lobByPolicyId = RI_CapSearchService.loadLobChildrenByPolicy(
+                policyIds
+            );
+            // Agency_Meta__c keyed by branch for the same reason — drop into
+            // the policy projection without a per-row SOQL.
+            Set<String> branches = new Set<String>();
+            for (VRNA__Policy__c p : linked) {
+                if (String.isNotBlank(p.VRNA__Branch__c)) {
+                    branches.add(p.VRNA__Branch__c);
+                }
+            }
+            Map<String, Agency_Meta__c> agencyMetaByBranch = new Map<String, Agency_Meta__c>();
+            if (!branches.isEmpty()) {
+                try {
+                    for (Agency_Meta__c m : [
+                        SELECT
+                            Agency_Name__c,
+                            Phone__c,
+                            Timing__c,
+                            Assignment_Type__c,
+                            Insured_Communication__c,
+                            OB_Queue_Id__c
+                        FROM Agency_Meta__c
+                        WHERE Agency_Name__c IN :branches
+                    ]) {
+                        agencyMetaByBranch.put(m.Agency_Name__c, m);
+                    }
+                } catch (Exception ignored) {
+                    // Best-effort; policy block still renders without agencyMeta.
+                }
+            }
             // Index live snapshots by policyId so the merge can match per-policy.
             Map<String, Map<String, Object>> liveByPolicyId = new Map<String, Map<String, Object>>();
-            for (RI_PolicyReadDTO dto : RI_PolicyReadDTO.fromRecords(linked)) {
+            for (RI_PolicyReadDTO dto : RI_PolicyReadDTO.fromRecords(linked, agencyMetaByBranch, lobByPolicyId)) {
                 Map<String, Object> liveMap = toMap(dto);
                 String pid = (String) liveMap.get('policyId');
                 if (String.isNotBlank(pid)) {

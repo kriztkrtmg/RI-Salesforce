@@ -23,7 +23,10 @@
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.ExcessivePublicCount')
 public without sharing class RI_CapSearchService {
     private static final Integer DEFAULT_LIMIT = 25;
-    private static final Integer MAX_LIMIT = 50;
+    // Page size cap is 25 once LOB sub-trees are populated — full envelopes
+    // with drivers/vehicles/coverages/etc. push response heap toward the
+    // 12MB Apex limit on accounts with many policies.
+    private static final Integer MAX_LIMIT = 25;
 
     public static Map<String, Object> listEnvelopes(Integer queryLimit, Integer queryOffset) {
         return search(new Map<String, Object>(), queryLimit, queryOffset);
@@ -39,10 +42,25 @@ public without sharing class RI_CapSearchService {
         Integer effectiveLimit = clamp(queryLimit, DEFAULT_LIMIT, MAX_LIMIT);
         Integer effectiveOffset = queryOffset == null || queryOffset < 0 ? 0 : queryOffset;
 
-        List<String> wheres = new List<String>{ 'Legacy_AccountId__c != NULL' };
+        List<String> wheres = new List<String>();
         Map<String, Object> binds = new Map<String, Object>();
 
-        addEq(criteria, 'accountId', 'Legacy_AccountId__c', wheres, binds, 'accountId');
+        // accountId accepts either the SF Account.Id (15/18-char internal
+        // form) or the external Legacy_AccountId__c. When neither this nor
+        // any other narrowing criteria is present we still want the default
+        // listing to favor CAP-ingested accounts — see baseFilter below.
+        String accountIdRaw = criteria == null ? null : (String) criteria.get('accountId');
+        Boolean accountIdProvided = String.isNotBlank(accountIdRaw);
+        if (accountIdProvided) {
+            String trimmed = accountIdRaw.trim();
+            if (RI_RestPathUtil.looksLikeInternalId(trimmed)) {
+                binds.put('accountIdSf', trimmed);
+                wheres.add('Id = :accountIdSf');
+            } else {
+                binds.put('accountIdLegacy', trimmed);
+                wheres.add('Legacy_AccountId__c = :accountIdLegacy');
+            }
+        }
         addEq(criteria, 'phone', 'Phone', wheres, binds, 'phone');
         addEq(criteria, 'email', 'VRNA__Email__c', wheres, binds, 'email');
         addLike(criteria, 'firstName', 'VRNA__First_Name__c', wheres, binds, 'firstName');
@@ -59,6 +77,14 @@ public without sharing class RI_CapSearchService {
         if (criteria != null && String.isNotBlank((String) criteria.get('businessName'))) {
             binds.put('businessName', '%' + ((String) criteria.get('businessName')).trim() + '%');
             wheres.add('(Name LIKE :businessName OR VRNA__D_B_A__c LIKE :businessName)');
+        }
+
+        // Default scope: when the caller didn't pass any narrowing criteria
+        // the listing favors CAP-ingested accounts so it isn't dominated by
+        // legacy data. Any explicit criterion drops this filter so SF-Id
+        // lookups and other narrow searches see the full account population.
+        if (wheres.isEmpty()) {
+            wheres.add('Legacy_AccountId__c != NULL');
         }
 
         String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
@@ -148,6 +174,13 @@ public without sharing class RI_CapSearchService {
         // 5. Agency_Meta__c keyed by branch name (1 SOQL).
         Map<String, Agency_Meta__c> agencyMetaByBranch = loadAgencyMetaByBranch(allBranches);
 
+        // 6–12. LOB child records grouped by Policy__c (7 SOQLs total).
+        Set<Id> policyIds = new Set<Id>();
+        for (VRNA__Policy__c p : policies) {
+            policyIds.add(p.Id);
+        }
+        Map<Id, RI_PolicyReadDTO.LobChildren> lobByPolicyId = loadLobChildrenByPolicy(policyIds);
+
         // Prime the read DTOs' agency-meta caches so per-account projection
         // doesn't fan out.
         RI_AccountReadDTO.primeAgencyMetaCache(agencyMetaByBranch);
@@ -159,7 +192,8 @@ public without sharing class RI_CapSearchService {
                         contactsByAccount.containsKey(a.Id) ? contactsByAccount.get(a.Id) : new List<Contact>(),
                         policiesByAccount.containsKey(a.Id) ? policiesByAccount.get(a.Id) : new List<VRNA__Policy__c>(),
                         latestByAccount.get(a.Id),
-                        agencyMetaByBranch
+                        agencyMetaByBranch,
+                        lobByPolicyId
                     )
                 );
             }
@@ -179,7 +213,8 @@ public without sharing class RI_CapSearchService {
         List<Contact> contactsForAccount,
         List<VRNA__Policy__c> policiesForAccount,
         Submission__c snapshot,
-        Map<String, Agency_Meta__c> agencyMetaByBranch
+        Map<String, Agency_Meta__c> agencyMetaByBranch,
+        Map<Id, RI_PolicyReadDTO.LobChildren> lobByPolicyId
     ) {
         Map<String, Object> result = new Map<String, Object>();
 
@@ -201,10 +236,10 @@ public without sharing class RI_CapSearchService {
             result.put('contacts', new List<RI_ContactReadDTO>());
         }
 
-        // policies[] — bulk-projected. fromRecords with a pre-loaded
-        // agency-meta map issues zero SOQL.
+        // policies[] — bulk-projected. fromRecords with pre-loaded
+        // agency-meta + LOB child maps issues zero per-row SOQL.
         if (policiesForAccount != null && !policiesForAccount.isEmpty()) {
-            result.put('policies', RI_PolicyReadDTO.fromRecords(policiesForAccount, agencyMetaByBranch));
+            result.put('policies', RI_PolicyReadDTO.fromRecords(policiesForAccount, agencyMetaByBranch, lobByPolicyId));
         } else {
             result.put('policies', new List<RI_PolicyReadDTO>());
         }
@@ -274,6 +309,245 @@ public without sharing class RI_CapSearchService {
             if (!out.containsKey(s.Account__c)) {
                 out.put(s.Account__c, s);
             }
+        }
+        return out;
+    }
+
+    /**
+     * @description Bulk-loads all CAP-relevant child records for the given
+     *              policies in seven SOQLs (Driver / Vehicle / Coverage /
+     *              Property / Location / Beneficiary / QuotedCarrier), then
+     *              groups them by Policy SF Id so the policy DTO projection
+     *              can pick up its slice without per-row SOQL. Errors per
+     *              child table are absorbed individually — if the org
+     *              doesn't expose one of these objects, the others still
+     *              populate.
+     */
+    public static Map<Id, RI_PolicyReadDTO.LobChildren> loadLobChildrenByPolicy(Set<Id> policyIds) {
+        Map<Id, RI_PolicyReadDTO.LobChildren> out = new Map<Id, RI_PolicyReadDTO.LobChildren>();
+        if (policyIds == null || policyIds.isEmpty()) {
+            return out;
+        }
+        for (Id pid : policyIds) {
+            out.put(pid, new RI_PolicyReadDTO.LobChildren());
+        }
+        // Drivers
+        try {
+            for (Driver__c d : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Account__c,
+                    Legacy_DriverId__c,
+                    First_Name__c,
+                    Middle_Name__c,
+                    Last_Name__c,
+                    Date_of_Birth__c,
+                    Driver_License__c,
+                    State__c,
+                    Primary_Driver__c,
+                    Relationship_To__c,
+                    Gender__c,
+                    Marital_Status__c,
+                    License_Status__c,
+                    Date_First_Licensed__c,
+                    Years_Experience__c,
+                    Occupation__c
+                FROM Driver__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(d.Policy__c);
+                if (bucket.drivers == null) {
+                    bucket.drivers = new List<Driver__c>();
+                }
+                bucket.drivers.add(d);
+            }
+        } catch (Exception ignored) {
+        }
+        // Vehicles
+        try {
+            for (Vehicle__c v : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Account__c,
+                    Legacy_VehicleId__c,
+                    VIN__c,
+                    Year__c,
+                    Make__c,
+                    Model__c,
+                    Ownership_Type__c,
+                    Annual_Mileage__c,
+                    New_Cost_Amount__c,
+                    Market_Value__c,
+                    Registered_State__c,
+                    Primary_Driver__c,
+                    Anti_Lock_Brakes__c,
+                    Anti_Theft_Device__c
+                FROM Vehicle__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(v.Policy__c);
+                if (bucket.vehicles == null) {
+                    bucket.vehicles = new List<Vehicle__c>();
+                }
+                bucket.vehicles.add(v);
+            }
+        } catch (Exception ignored) {
+        }
+        // Coverages
+        try {
+            for (RI_Coverage__c c : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Coverage_Type__c,
+                    Legacy_CoverageId__c,
+                    Coverage_Code__c,
+                    Per_Person_Limit__c,
+                    Per_Occurrence_Limit__c,
+                    Aggregate_Limit__c,
+                    Limit__c,
+                    Deductible__c,
+                    Deductible_Type__c,
+                    Face_Amount__c,
+                    Daily_Limit__c,
+                    Per_Disablement_Limit__c,
+                    Max_Days__c,
+                    Applies_To__c,
+                    Waiting_Period_Days__c,
+                    Percent_Of_A__c
+                FROM RI_Coverage__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(c.Policy__c);
+                if (bucket.coverages == null) {
+                    bucket.coverages = new List<RI_Coverage__c>();
+                }
+                bucket.coverages.add(c);
+            }
+        } catch (Exception ignored) {
+        }
+        // Property (one per policy)
+        try {
+            for (Property__c prop : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Dwelling_Type__c,
+                    Occupancy__c,
+                    Year_Built__c,
+                    Square_Footage__c,
+                    Construction_Type__c,
+                    Construction_Style__c,
+                    Building_Quality__c,
+                    Building_Condition__c,
+                    Number_of_Bed_Rooms__c,
+                    Number_of_Full_Baths__c,
+                    Number_of_Half_Baths__c,
+                    Roof_Material_Type__c,
+                    Property_Street__c,
+                    Property_City__c,
+                    Property_State__c,
+                    Property_Postal_Code__c,
+                    Dwelling_Replacement_Cost__c,
+                    Assessed_Market_Value__c,
+                    Basement__c,
+                    Basement_Type__c,
+                    Air_Conditioning_Type__c,
+                    Burglar_Protection_Device__c,
+                    Distance_To_Fire_Hydrant__c,
+                    Distance_To_Fire_Station__c,
+                    Business_On_Premises__c
+                FROM Property__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(prop.Policy__c);
+                bucket.property = prop;
+            }
+        } catch (Exception ignored) {
+        }
+        // Locations
+        try {
+            for (RI_Location__c l : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Legacy_LocationId__c,
+                    Is_Primary__c,
+                    Street__c,
+                    City__c,
+                    State__c,
+                    Postal_Code__c,
+                    Country__c,
+                    Building_Ownership__c,
+                    Year_Built__c,
+                    Square_Feet__c,
+                    Construction_Type__c,
+                    Occupancy_Type__c,
+                    Building_Limit__c,
+                    BPP_Limit__c,
+                    Roof_Year__c,
+                    Sprinkler_System__c,
+                    Alarm_System__c
+                FROM RI_Location__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(l.Policy__c);
+                if (bucket.locations == null) {
+                    bucket.locations = new List<RI_Location__c>();
+                }
+                bucket.locations.add(l);
+            }
+        } catch (Exception ignored) {
+        }
+        // Beneficiaries
+        try {
+            for (RI_Beneficiary__c b : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Legacy_BeneficiaryId__c,
+                    First_Name__c,
+                    Middle_Name__c,
+                    Last_Name__c,
+                    Date_of_Birth__c,
+                    Relationship__c,
+                    Percentage__c,
+                    Type__c
+                FROM RI_Beneficiary__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(b.Policy__c);
+                if (bucket.beneficiaries == null) {
+                    bucket.beneficiaries = new List<RI_Beneficiary__c>();
+                }
+                bucket.beneficiaries.add(b);
+            }
+        } catch (Exception ignored) {
+        }
+        // Quoted Carriers
+        try {
+            for (Proposed_Carrier__c q : [
+                SELECT
+                    Id,
+                    Policy__c,
+                    Carrier_Name__c,
+                    Quoting_Carrier_Code__c,
+                    Premium__c,
+                    Status__c,
+                    Policy_Term__c,
+                    Comments__c
+                FROM Proposed_Carrier__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(q.Policy__c);
+                if (bucket.quotedCarriers == null) {
+                    bucket.quotedCarriers = new List<Proposed_Carrier__c>();
+                }
+                bucket.quotedCarriers.add(q);
+            }
+        } catch (Exception ignored) {
         }
         return out;
     }

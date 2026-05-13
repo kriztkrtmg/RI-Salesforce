@@ -1,8 +1,10 @@
 /**
  * @description Outbound projection of an Account for the REST mirror.
- *              Salesforce Ids are intentionally NOT exposed — externals
- *              only see Legacy_AccountId__c. User Ids are projected as
- *              UserRef objects keyed on Username.
+ *              `accountId` carries the Salesforce Id so consumers can
+ *              round-trip back into the platform. Legacy_AccountId__c
+ *              remains available internally for inbound lookups by
+ *              external key. User Ids are projected as UserRef objects
+ *              keyed on Username.
  *
  *              Scope: only `individual` and `commercial` (Business) accounts
  *              are surfaced through the API. Carrier/Employee/Vendor/Partner
@@ -126,7 +128,7 @@ public class RI_AccountReadDTO {
 
     public static RI_AccountReadDTO fromRecord(Account a) {
         RI_AccountReadDTO dto = new RI_AccountReadDTO();
-        dto.accountId = a.Legacy_AccountId__c;
+        dto.accountId = a.Id;
         dto.name = a.Name;
         dto.type = deriveType(a);
         dto.prefix = (String) safeGet(a, 'VRNA__Prefix__c');
@@ -396,7 +398,7 @@ public class RI_AccountReadDTO {
             return null;
         }
         AccountRef ref = new AccountRef();
-        ref.accountId = a.Legacy_AccountId__c;
+        ref.accountId = a.Id;
         ref.name = a.Name;
         return ref;
     }
