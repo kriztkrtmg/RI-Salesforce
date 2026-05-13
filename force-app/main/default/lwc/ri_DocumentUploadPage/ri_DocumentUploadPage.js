@@ -24,7 +24,7 @@ export default class DocumentUploadForm extends LightningElement {
     @api isError = false;
 	documentId = "";
 
-	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
+	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg,.msg,.eml";
 
 	@wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
