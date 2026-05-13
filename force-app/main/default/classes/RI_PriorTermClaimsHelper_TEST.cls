@@ -24,7 +24,7 @@ private class RI_PriorTermClaimsHelper_TEST {
     static void policyWithoutPriorExpiredIsSkipped() {
         Account acc = getAcct();
         VRNA__Policy__c p = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
-        p.Prior_Term_Claims__c = null;
+        p.Prior_Term_Claims_Related_Risk__c = null;
         insert p;
 
         Map<Id, VRNA__Policy__c> updateMap = new Map<Id, VRNA__Policy__c>();
@@ -46,12 +46,12 @@ private class RI_PriorTermClaimsHelper_TEST {
 
         VRNA__Policy__c current = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         current.VRNA__Prior_Expired_Policy__c = prior.Id;
-        current.Prior_Term_Claims__c = null;
+        current.Prior_Term_Claims_Related_Risk__c = null;
         insert current;
 
         // Re-query to get ID and fields populated
         current = [
-            SELECT Id, Prior_Term_Claims__c, VRNA__Prior_Expired_Policy__c
+            SELECT Id, Prior_Term_Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
             WHERE Id = :current.Id
         ];
@@ -64,7 +64,7 @@ private class RI_PriorTermClaimsHelper_TEST {
 
         System.assert(updateMap.containsKey(current.Id), 'Policy should be in the update map');
         System.assert(
-            updateMap.get(current.Id).Prior_Term_Claims__c.contains('Prior_Term_Recent_Claims'),
+            updateMap.get(current.Id).Prior_Term_Claims_Related_Risk__c.contains('Prior_Term_Recent_Claims'),
             'Prior_Term_Recent_Claims should be set when prior had Recent_Claims_Filed'
         );
     }
@@ -79,11 +79,11 @@ private class RI_PriorTermClaimsHelper_TEST {
 
         VRNA__Policy__c current = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         current.VRNA__Prior_Expired_Policy__c = prior.Id;
-        current.Prior_Term_Claims__c = null;
+        current.Prior_Term_Claims_Related_Risk__c = null;
         insert current;
 
         current = [
-            SELECT Id, Prior_Term_Claims__c, VRNA__Prior_Expired_Policy__c
+            SELECT Id, Prior_Term_Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
             WHERE Id = :current.Id
         ];
@@ -96,7 +96,7 @@ private class RI_PriorTermClaimsHelper_TEST {
 
         System.assert(updateMap.containsKey(current.Id), 'Policy should be in the update map');
         System.assert(
-            updateMap.get(current.Id).Prior_Term_Claims__c.contains('Prior_Term_Multiple_Claims'),
+            updateMap.get(current.Id).Prior_Term_Claims_Related_Risk__c.contains('Prior_Term_Multiple_Claims'),
             'Prior_Term_Multiple_Claims should be set when prior had Multiple_Claims'
         );
     }
@@ -111,11 +111,11 @@ private class RI_PriorTermClaimsHelper_TEST {
 
         VRNA__Policy__c current = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         current.VRNA__Prior_Expired_Policy__c = prior.Id;
-        current.Prior_Term_Claims__c = 'Prior_Term_High_Severity';
+        current.Prior_Term_Claims_Related_Risk__c = 'Prior_Term_High_Severity';
         insert current;
 
         current = [
-            SELECT Id, Prior_Term_Claims__c, VRNA__Prior_Expired_Policy__c
+            SELECT Id, Prior_Term_Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
             WHERE Id = :current.Id
         ];
@@ -127,7 +127,7 @@ private class RI_PriorTermClaimsHelper_TEST {
         Test.stopTest();
 
         System.assert(updateMap.containsKey(current.Id));
-        String resultFlags = updateMap.get(current.Id).Prior_Term_Claims__c;
+        String resultFlags = updateMap.get(current.Id).Prior_Term_Claims_Related_Risk__c;
         System.assert(
             resultFlags.contains('Prior_Term_High_Severity'),
             'User-driven High_Severity flag must be preserved'
@@ -145,11 +145,11 @@ private class RI_PriorTermClaimsHelper_TEST {
 
         VRNA__Policy__c current = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         current.VRNA__Prior_Expired_Policy__c = prior.Id;
-        current.Prior_Term_Claims__c = null;
+        current.Prior_Term_Claims_Related_Risk__c = null;
         insert current;
 
         current = [
-            SELECT Id, Prior_Term_Claims__c, VRNA__Prior_Expired_Policy__c
+            SELECT Id, Prior_Term_Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
             WHERE Id = :current.Id
         ];
