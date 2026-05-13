@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Prior_Term_Claims_Related_Risk__c</fullName>
-    <description>Multi-select tags carrying claims context from the prior expired policy into the current term. Provides renewal context — explains premium increases, carrier attitude, and ongoing service impact tied to claims on the prior policy</description>
+    <description>Multi-select tags carrying claims context from the prior expired policy into the current term. Provides renewal context — explains premium increases, carrier attitude, and ongoing service impact tied to claims on the prior policy.</description>
     <externalId>false</externalId>
     <label>Prior Term Claims Related Risk</label>
     <required>false</required>
