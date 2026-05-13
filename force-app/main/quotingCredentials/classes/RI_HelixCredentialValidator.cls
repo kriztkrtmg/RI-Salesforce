@@ -1,13 +1,11 @@
 /**
- * Remote credential validator for Rating Master.
+ * Shared pre-DML credential validator for helix `POST /credentials/validate`.
  *
- * Sits between RI_RMCredentialHelper.validatePayload (local field checks) and the DML in
- * RI_RMCredentialService. POSTs the encrypted credential to helix `POST /credentials/validate`
- * via the `Renegade_Helix` Named Credential. Throws
- * RI_RMCredentialHelper.CredentialValidationException on any non-authenticated outcome so the
- * caller can stop before persisting.
+ * Used by every SF credential-save surface (Rating Master modal, Carrier Login Management page,
+ * future quoting flows) to gate persistence on a successful authentication against the carrier
+ * portal. Takes primitives so it has no upstream payload-class coupling.
  */
-public with sharing class RI_RMCredentialValidator {
+public with sharing class RI_HelixCredentialValidator {
 
     @TestVisible
     private static final String NAMED_CRED = 'callout:Renegade_Helix';
@@ -16,10 +14,12 @@ public with sharing class RI_RMCredentialValidator {
     @TestVisible
     private static final Integer TIMEOUT_MS = 60000;
 
-    public static void validate(RI_RMCredentialPayload payload, String encryptedPassword) {
+    public class CredentialValidationException extends Exception {}
+
+    public static void validate(String carrierCode, String username, String encryptedPassword) {
         Request body = new Request();
-        body.carrier_code = payload.carrierCode;
-        body.username = payload.username;
+        body.carrier_code = carrierCode;
+        body.username = username;
         body.password = encryptedPassword;
 
         HttpRequest req = new HttpRequest();
@@ -34,7 +34,7 @@ public with sharing class RI_RMCredentialValidator {
         try {
             res = new Http().send(req);
         } catch (System.CalloutException ce) {
-            throw new RI_RMCredentialHelper.CredentialValidationException(
+            throw new CredentialValidationException(
                 'Could not reach the credential validator. Please try again.'
             );
         }
@@ -49,11 +49,11 @@ public with sharing class RI_RMCredentialValidator {
 
         String detail = parseProblemDetail(responseBody);
         if (code >= 500) {
-            throw new RI_RMCredentialHelper.CredentialValidationException(
+            throw new CredentialValidationException(
                 String.isNotBlank(detail) ? detail : 'Carrier portal unreachable. Please retry.'
             );
         }
-        throw new RI_RMCredentialHelper.CredentialValidationException(
+        throw new CredentialValidationException(
             String.isNotBlank(detail) ? detail : ('Credential validation failed (HTTP ' + code + ').')
         );
     }
@@ -63,7 +63,7 @@ public with sharing class RI_RMCredentialValidator {
         try {
             success = (Response) JSON.deserialize(responseBody, Response.class);
         } catch (Exception je) {
-            throw new RI_RMCredentialHelper.CredentialValidationException(
+            throw new CredentialValidationException(
                 'Validator returned an unrecognized response. Please retry.'
             );
         }
@@ -73,7 +73,7 @@ public with sharing class RI_RMCredentialValidator {
         String reason = (success != null && String.isNotBlank(success.reason))
             ? success.reason
             : 'Invalid credentials.';
-        throw new RI_RMCredentialHelper.CredentialValidationException(reason);
+        throw new CredentialValidationException(reason);
     }
 
     private static String parseProblemDetail(String responseBody) {
@@ -94,7 +94,6 @@ public with sharing class RI_RMCredentialValidator {
         return null;
     }
 
-    // Helix CredentialValidationRequest body. Field names mirror the Pydantic model.
     @SuppressWarnings('PMD.VariableNamingConventions')
     public class Request {
         public String carrier_code;
@@ -102,7 +101,6 @@ public with sharing class RI_RMCredentialValidator {
         public String password;
     }
 
-    // Helix CredentialValidationResponse — unknown fields tolerated by JSON.deserialize.
     @SuppressWarnings('PMD.VariableNamingConventions')
     public class Response {
         public Boolean authenticated;
@@ -112,7 +110,6 @@ public with sharing class RI_RMCredentialValidator {
         public String reason;
     }
 
-    // RFC 7807 problem+json envelope — only the fields we surface.
     public class ErrorResponse {
         public String title;
         public Integer status;

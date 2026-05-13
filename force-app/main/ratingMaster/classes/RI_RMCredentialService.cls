@@ -53,7 +53,7 @@ public with sharing class RI_RMCredentialService {
     public static void save(RI_RMCredentialPayload payload) {
         RI_RMCredentialHelper.validatePayload(payload);
         String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        RI_RMCredentialValidator.validate(payload, encryptedPwd);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
         insert buildRow(payload, encryptedPwd);
     }
 
@@ -70,7 +70,7 @@ public with sharing class RI_RMCredentialService {
             );
         }
         String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        RI_RMCredentialValidator.validate(payload, encryptedPwd);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
 
         Agent_Carrier_Credential__c row = new Agent_Carrier_Credential__c(
             Id = payload.recordId,

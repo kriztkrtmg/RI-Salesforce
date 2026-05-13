@@ -83,17 +83,36 @@ public with sharing class RI_EnigmaCredentialPayload {
      * @return Agent_Carrier_Credential__c The converted credential record
      */
     public static Agent_Carrier_Credential__c toAgentCarrierCredential(RI_EnigmaCredentialPayload payload, String state, String policyType) {
+        return toAgentCarrierCredential(
+            payload,
+            state,
+            policyType,
+            RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password)
+        );
+    }
+
+    /**
+     * @description Converts a credential payload to an Agent_Carrier_Credential__c record using a
+     *              pre-encrypted password. Avoids double-encrypting when callers (e.g. service layer
+     *              gating on the helix validator) already encrypted once before the callout.
+     */
+    public static Agent_Carrier_Credential__c toAgentCarrierCredential(
+        RI_EnigmaCredentialPayload payload,
+        String state,
+        String policyType,
+        String encryptedPassword
+    ) {
         Agent_Carrier_Credential__c newCred = new Agent_Carrier_Credential__c();
-                newCred.Agent__c = payload.agentId;
-                newCred.Carrier_Code__c = payload.carrierCode;
-                newCred.Name_Of_Carrier__c = payload.carrierName;
-                newCred.Username__c = payload.username;
-                newCred.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-                newCred.Sub_Code__c = payload.subcode;
-                newCred.State__c = state;
-                newCred.Policy_Type__c = policyType;
-                newCred.Is_Deleted__c = false;
-                newCred.Is_Default__c = payload.isDefault;
+        newCred.Agent__c = payload.agentId;
+        newCred.Carrier_Code__c = payload.carrierCode;
+        newCred.Name_Of_Carrier__c = payload.carrierName;
+        newCred.Username__c = payload.username;
+        newCred.Password__c = encryptedPassword;
+        newCred.Sub_Code__c = payload.subcode;
+        newCred.State__c = state;
+        newCred.Policy_Type__c = policyType;
+        newCred.Is_Deleted__c = false;
+        newCred.Is_Default__c = payload.isDefault;
         return newCred;
     }
 
@@ -108,5 +127,19 @@ public with sharing class RI_EnigmaCredentialPayload {
         }else{
             return toAgentCarrierCredential(payload, payload.states[0], payload.policyTypes[0]);
         }
+    }
+
+    /**
+     * @description Pre-encrypted variant of the inferring overload. Uses payload.isDefault to pick
+     *              (state, policyType) and skips re-encryption.
+     */
+    public static Agent_Carrier_Credential__c toAgentCarrierCredential(
+        RI_EnigmaCredentialPayload payload,
+        String encryptedPassword
+    ) {
+        if (payload.isDefault) {
+            return toAgentCarrierCredential(payload, null, null, encryptedPassword);
+        }
+        return toAgentCarrierCredential(payload, payload.states[0], payload.policyTypes[0], encryptedPassword);
     }
 } 

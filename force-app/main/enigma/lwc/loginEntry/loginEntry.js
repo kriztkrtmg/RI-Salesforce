@@ -60,6 +60,16 @@ export default class LoginEntry extends LightningElement {
     get highlightClass() {
         return this.isEditMode ? 'edit-mode-highlight' : '';
     }
+
+    get submitOverlayTitle() {
+        return this.isEditMode ? 'Updating credentials…' : 'Saving credentials…';
+    }
+
+    get submitOverlayMessage() {
+        const carrierName = this.selectedCarrier?.carrierName || this.selectedCarrier?.name;
+        const portal = carrierName ? `${carrierName} portal` : 'the carrier portal';
+        return `Verifying with ${portal}. This may take up to a minute — please don’t close this window.`;
+    }
     
     get title() {
         if(this.isLoginSet){
@@ -529,12 +539,12 @@ export default class LoginEntry extends LightningElement {
             console.log('Save operation already in progress, ignoring click');
             return;
         }
-        
+
         this.isSaving = true;
-    
 
         // Clear any existing errors first
         this.clearValidationErrors();
+        this.dispatchEvent(new CustomEvent('helixerrorclear'));
 
         // Validate all required fields
         let hasErrors = false;
@@ -628,20 +638,34 @@ export default class LoginEntry extends LightningElement {
                 ? editCredential({payload: payload}) 
                 : saveCredential({payload: payload});
             
-            savePromise.then(() => { 
+            savePromise.then(() => {
                 this.isSaving = false; // Re-enable save button
                 this.dispatchEvent(new CustomEvent('loginsaved', { detail: true }));
                 this.clearForm(); // Clear form after successful save
                 this.clearEditMode(); // Clear edit mode after successful save
             }).catch((error) => {
                 console.error('Error saving login:', error);
+                const message = this.extractServerErrorMessage(error);
+                this.dispatchEvent(new CustomEvent('helixerror', { detail: { message } }));
             }).finally(() => {
                 this.isSaving = false; // Re-enable save button
             });
         } catch (error) {
             console.error('Error in handleSave:', error);
+            const message = this.extractServerErrorMessage(error);
+            this.dispatchEvent(new CustomEvent('helixerror', { detail: { message } }));
             this.isSaving = false; // Re-enable save button
         }
+    }
+
+    extractServerErrorMessage(error) {
+        if (!error) return 'Unable to save login. Please try again.';
+        if (error.body && error.body.message) return error.body.message;
+        if (Array.isArray(error.body?.pageErrors) && error.body.pageErrors.length) {
+            return error.body.pageErrors.map(p => p?.message).filter(Boolean).join(' | ');
+        }
+        if (error.message) return error.message;
+        return 'Unable to save login. Please try again.';
     }
 
     updateLabels() {
