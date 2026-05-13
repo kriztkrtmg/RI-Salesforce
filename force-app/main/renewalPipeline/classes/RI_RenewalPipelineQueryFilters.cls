@@ -188,13 +188,8 @@ public class RI_RenewalPipelineQueryFilters {
             orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_De_Population\')');
         }
 
-        // Price Increase — categorical Premium_Increase_* flags retired with the
-        // Payment Related Risk picklist cleanup. Threshold comparison now uses
-        // Renewal_Price_Increase_Pct__c directly in Spotlight predicates (VRNA-11518).
-        // This quick-filter chip is intentionally a no-op until wired up:
+        // Price Increase
         if (riskFilterSet.contains(PRICE_INCREASE)) {
-            // re-enable original block below once replacement lands
-            /*
             List<String> priceIncreaseValues = new List<String>{
                 'Premium_Increase_0_to_14',
                 'Premium_Increase_15_to_24',
@@ -202,7 +197,6 @@ public class RI_RenewalPipelineQueryFilters {
                 'Premium_Increase_Without_Endorsement'
             };
             orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
-            */
         }
 
         // Recent Claims

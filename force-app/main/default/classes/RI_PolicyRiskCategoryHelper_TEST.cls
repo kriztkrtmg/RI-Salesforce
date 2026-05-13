@@ -47,13 +47,6 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
         System.assertEquals('High', policies[0].Risk_Category__c, 'Should update to High for Inactive_Producer flag');
     }
 
-    /*
-     * Premium_Increase_* picklist values were retired with the Payment Related Risk
-     * cleanup. The Moderate / Low / mixed-precedence tests below depended on those
-     * flags. Re-enable (and rewrite, since no Moderate/Low flags exist in the map
-     * anymore) under VRNA-11534 once the Renewal_Price_Increase_Pct__c-based replacement
-     * lands.
-     *
     @isTest
     static void testModerateRiskCategory() {
         // Test with a Moderate risk flag using direct method reference
@@ -131,7 +124,6 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
             'Should update to High due to precedence (High takes precedence over Low)'
         );
     }
-    */
 
     @isTest
     static void testNoRiskFlags() {
