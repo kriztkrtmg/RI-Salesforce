@@ -448,6 +448,10 @@
             <fullName>Persistent_Issue</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Unresolved_Issue</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>FEIN_MC_DOT_numbers_provided__c</picklist>
