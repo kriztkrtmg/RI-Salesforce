@@ -18,14 +18,9 @@
                 <label>Expiring Discounts</label>
             </value>
             <value>
-                <fullName>Manual_Payment</fullName>
+                <fullName>Non_Payment_History</fullName>
                 <default>false</default>
-                <label>Manual Payment</label>
-            </value>
-            <value>
-                <fullName>Missed_Payments</fullName>
-                <default>false</default>
-                <label>Missed Payments</label>
+                <label>Non-Payment History</label>
             </value>
             <value>
                 <fullName>Premium_Increase_0_to_14</fullName>

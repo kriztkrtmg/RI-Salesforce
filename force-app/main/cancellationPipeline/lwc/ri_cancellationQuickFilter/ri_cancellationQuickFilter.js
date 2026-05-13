@@ -1772,6 +1772,15 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     handleResetFilters() {
+        // Clear Spotlight chip selection (deselects the active chip and fires
+        // spotlightfilterchange with null so the landing page drops spotlightFilterKey).
+        const spotlightSidebar = this.template.querySelector(
+            'c-ri-_spotlight-sidebar'
+        );
+        if (spotlightSidebar) {
+            spotlightSidebar.reset();
+        }
+
         this.localFilters = {
             statusFilter: [],
             cancellationReasonFilter: [],

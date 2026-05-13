@@ -18,10 +18,14 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             'VRNA__Initial_Premium_Amount__c, ' +
             'VRNA__Prior_Expired_Policy__c, ' +
             'VRNA__Primary_Producer__c, ' +
+            'VRNA__Issuing_Carrier__c, ' +
             'Billed_Via_Broker__c, ' +
             'Risk_Review_Call_Outcome_Logged__c, ' +
             'VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c, ' +
             'VRNA__Prior_Expired_Policy__r.VRNA__Annualized_Premium__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Agency_Business_Type__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, ' +
             'Payment_Related_Risk__c, ' +
             'Engagement_Related_Risk__c, ' +
             'Claims_Related_Risk__c, ' +
@@ -30,6 +34,14 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             'People_Related_Risk__c, ' +
             'Documents_Related_Risk__c, ' +
             'Risk_Profile_Related_Risk__c, ' +
+            'Service_Related_Risks__c, ' +
+            'Prior_Term_Claims__c, ' +
+            'Producer_Changed_Date__c, ' +
+            'CSR_Changed_Date__c, ' +
+            'Account_Manager_Changed_Date__c, ' +
+            'VRNA__Effective_Date__c, ' +
+            'VRNA__Expiration_Date__c, ' +
+            'Active_Policy__c, ' +
             'Risk_Category__c ' +
             'FROM VRNA__Policy__c ' +
             'WHERE CCV_Policy__c = FALSE ' +
@@ -65,6 +77,8 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
         );
         policiesToUpdate = RI_PaymentRelatedRiskFlaggingHelper.processPaymentRelatedRiskFlags(scope, policiesToUpdate);
         policiesToUpdate = RI_PeopleRelatedRiskFlaggingHelper.processPeopleRelatedRiskFlags(scope, policiesToUpdate);
+        policiesToUpdate = RI_ServiceRelatedRiskFlaggingHelper.processServiceRelatedRiskFlags(scope, policiesToUpdate);
+        policiesToUpdate = RI_PriorTermClaimsHelper.processPriorTermClaims(scope, policiesToUpdate);
 
         List<VRNA__Policy__c> policiesToUpdateList = policiesToUpdate.values();
 

@@ -41,271 +41,8 @@
                 </div>
             </div>
 
-            <!-- Filters Content -->
-            <div class="filters-content">
-                <!-- Tag Filters -->
-                <!-- <div class="filter-group">
-                    <label class="filter-label">Tag</label>
-                    <div class="tag-filter-buttons">
-                        <template for:each={tagFilters} for:item="filter">
-                            <button 
-                                key={filter.value}
-                                class="tag-filter-button" 
-                                data-value={filter.value}
-                                onclick={handleTagFilterClick}
-                                style={filter.buttonStyle}>
-                                {filter.label}
-                            </button>
-                        </template>
-                    </div>
-                </div> -->
-
-                <!-- Status Filters -->
-                <div class="filter-group">
-                    <label class="filter-label">Status</label>
-                    <div class="dropdown-container">
-                        <select
-                            name="statusFilter"
-                            onchange={handleStatusChange}
-                            value=""
-                            class="custom-select"
-                        >
-                            <option value="">Select Status</option>
-                            <template for:each={availableStatusOptions} for:item="option">
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            </template>
-                        </select>
-                    </div>
-                    <template if:true={selectedStatusPills.length}>
-                        <lightning-pill-container
-                            items={selectedStatusPills}
-                            onitemremove={handleRemoveStatus}
-                            class="slds-m-top_x-small"
-                        ></lightning-pill-container>
-                    </template>
-                </div>
-
-                <!-- Due Bucket -->
-                <div class="filter-group">
-                    <label class="filter-label">Due Bucket</label>
-                    <div class="checkbox-group due-bucket-grid">
-                        <div class="due-bucket-column">
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-input"
-                                    checked={isDueTodayChecked}
-                                    onchange={handleDueTodayChange}
-                                />
-                                <span class="checkbox-text">Today</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-input"
-                                    checked={isOverdueChecked}
-                                    onchange={handleOverdueChange}
-                                />
-                                <span class="checkbox-text">Overdue</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-input"
-                                    checked={isFutureDueChecked}
-                                    onchange={handleFutureDueChange}
-                                />
-                                <span class="checkbox-text">Future</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Support Types -->
-                <div class="filter-group">
-                    <label class="filter-label">Support Types</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input
-                                type="checkbox"
-                                class="checkbox-input"
-                                checked={isQuoteAssistChecked}
-                                onchange={handleQuoteAssistChange}
-                            />
-                            <span class="checkbox-text">Quote Assist</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input
-                                type="checkbox"
-                                class="checkbox-input"
-                                checked={isReferralHandoffChecked}
-                                onchange={handleReferralHandoffChange}
-                            />
-                            <span class="checkbox-text">Referral Handoff</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Date Filters -->
-                <div class="date-filters-group">
-                    <!-- Effective Date -->
-                    <div class="filter-group">
-                        <label class="filter-label">Effective Date</label>
-                        <div class="date-range-group">
-                            <div class="date-inputs-row">
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">From</label>
-                                    <input
-                                        type="date"
-                                        name="effectiveDateFromFilter"
-                                        data-id="effectiveDateFromFilter"
-                                        value={localFilters.effectiveDateFromFilter}
-                                        onchange={handleEffectiveDateFromChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">To</label>
-                                    <input
-                                        type="date"
-                                        name="effectiveDateToFilter"
-                                        data-id="effectiveDateToFilter"
-                                        value={localFilters.effectiveDateToFilter}
-                                        onchange={handleEffectiveDateToChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Expiration Date -->
-                    <div class="filter-group">
-                        <label class="filter-label">Expiration Date</label>
-                        <div class="date-range-group">
-                            <div class="date-inputs-row">
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">From</label>
-                                    <input
-                                        type="date"
-                                        name="expirationDateFromFilter"
-                                        data-id="expirationDateFromFilter"
-                                        value={localFilters.expirationDateFromFilter}
-                                        onchange={handleExpirationDateFromChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">To</label>
-                                    <input
-                                        type="date"
-                                        name="expirationDateToFilter"
-                                        data-id="expirationDateToFilter"
-                                        value={localFilters.expirationDateToFilter}
-                                        onchange={handleExpirationDateToChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Follow-Up Date -->
-                    <div class="filter-group">
-                        <label class="filter-label">Follow-Up Date</label>
-                        <div class="date-range-group">
-                            <div class="date-inputs-row">
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">From</label>
-                                    <input
-                                        type="date"
-                                        name="followUpDateFromFilter"
-                                        data-id="followUpDateFromFilter"
-                                        value={localFilters.followUpDateFromFilter}
-                                        onchange={handleFollowUpDateFromChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">To</label>
-                                    <input
-                                        type="date"
-                                        name="followUpDateToFilter"
-                                        data-id="followUpDateToFilter"
-                                        value={localFilters.followUpDateToFilter}
-                                        onchange={handleFollowUpDateToChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Added Date -->
-                    <div class="filter-group">
-                        <label class="filter-label">Added Date</label>
-                        <div class="date-range-group">
-                            <div class="date-inputs-row">
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">From</label>
-                                    <input
-                                        type="date"
-                                        name="addedDateFromFilter"
-                                        data-id="addedDateFromFilter"
-                                        value={localFilters.addedDateFromFilter}
-                                        onchange={handleAddedDateFromChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                                <div class="date-input-wrapper">
-                                    <label class="date-input-label">To</label>
-                                    <input
-                                        type="date"
-                                        name="addedDateToFilter"
-                                        data-id="addedDateToFilter"
-                                        value={localFilters.addedDateToFilter}
-                                        onchange={handleAddedDateToChange}
-                                        class="date-input"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Premium Range -->
-                <div class="filter-group">
-                    <label class="premium-label">Premium Amount</label>
-                    <div class="premium-range-group">
-                        <div class="premium-input-wrapper">
-                            <input
-                                type="number"
-                                name="initialPremiumMinimumFilter"
-                                data-id="initialPremiumMinimumFilter"
-                                value={localFilters.initialPremiumMinimumFilter}
-                                onchange={handlePremiumMinChange}
-                                onkeyup={handlePremiumMinKeyUp}
-                                class="premium-input"
-                                placeholder="Min."
-                            />
-                        </div>
-                        <div class="premium-input-wrapper">
-                            <input
-                                type="number"
-                                name="initialPremiumMaximumFilter"
-                                data-id="initialPremiumMaximumFilter"
-                                value={localFilters.initialPremiumMaximumFilter}
-                                onchange={handlePremiumMaxChange}
-                                onkeyup={handlePremiumMaxKeyUp}
-                                class="premium-input"
-                                placeholder="Max."
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Spotlight Smart Filters -->
+            <c-ri-_spotlight-sidebar pipeline="Prospect"></c-ri-_spotlight-sidebar>
 
             <!-- Horizontal Divider -->
             <div class="horizontal-divider"></div>
@@ -339,6 +76,269 @@
 
                 <template if:true={isMoreFiltersOpen}>
                     <div class="more-filters-content">
+                        <!-- Tag Filters -->
+                        <!-- <div class="filter-group">
+                    <label class="filter-label">Tag</label>
+                    <div class="tag-filter-buttons">
+                        <template for:each={tagFilters} for:item="filter">
+                            <button 
+                                key={filter.value}
+                                class="tag-filter-button" 
+                                data-value={filter.value}
+                                onclick={handleTagFilterClick}
+                                style={filter.buttonStyle}>
+                                {filter.label}
+                            </button>
+                        </template>
+                    </div>
+                </div> -->
+
+                        <!-- Status Filters -->
+                        <div class="filter-group">
+                            <label class="filter-label">Status</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="statusFilter"
+                                    onchange={handleStatusChange}
+                                    value=""
+                                    class="custom-select"
+                                >
+                                    <option value="">Select Status</option>
+                                    <template for:each={availableStatusOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedStatusPills.length}>
+                                <lightning-pill-container
+                                    items={selectedStatusPills}
+                                    onitemremove={handleRemoveStatus}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Due Bucket -->
+                        <div class="filter-group">
+                            <label class="filter-label">Due Bucket</label>
+                            <div class="checkbox-group due-bucket-grid">
+                                <div class="due-bucket-column">
+                                    <label class="checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-input"
+                                            checked={isDueTodayChecked}
+                                            onchange={handleDueTodayChange}
+                                        />
+                                        <span class="checkbox-text">Today</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-input"
+                                            checked={isOverdueChecked}
+                                            onchange={handleOverdueChange}
+                                        />
+                                        <span class="checkbox-text">Overdue</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-input"
+                                            checked={isFutureDueChecked}
+                                            onchange={handleFutureDueChange}
+                                        />
+                                        <span class="checkbox-text">Future</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Support Types -->
+                        <div class="filter-group">
+                            <label class="filter-label">Support Types</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input
+                                        type="checkbox"
+                                        class="checkbox-input"
+                                        checked={isQuoteAssistChecked}
+                                        onchange={handleQuoteAssistChange}
+                                    />
+                                    <span class="checkbox-text">Quote Assist</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input
+                                        type="checkbox"
+                                        class="checkbox-input"
+                                        checked={isReferralHandoffChecked}
+                                        onchange={handleReferralHandoffChange}
+                                    />
+                                    <span class="checkbox-text">Referral Handoff</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Date Filters -->
+                        <div class="date-filters-group">
+                            <!-- Effective Date -->
+                            <div class="filter-group">
+                                <label class="filter-label">Effective Date</label>
+                                <div class="date-range-group">
+                                    <div class="date-inputs-row">
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">From</label>
+                                            <input
+                                                type="date"
+                                                name="effectiveDateFromFilter"
+                                                data-id="effectiveDateFromFilter"
+                                                value={localFilters.effectiveDateFromFilter}
+                                                onchange={handleEffectiveDateFromChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">To</label>
+                                            <input
+                                                type="date"
+                                                name="effectiveDateToFilter"
+                                                data-id="effectiveDateToFilter"
+                                                value={localFilters.effectiveDateToFilter}
+                                                onchange={handleEffectiveDateToChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Expiration Date -->
+                            <div class="filter-group">
+                                <label class="filter-label">Expiration Date</label>
+                                <div class="date-range-group">
+                                    <div class="date-inputs-row">
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">From</label>
+                                            <input
+                                                type="date"
+                                                name="expirationDateFromFilter"
+                                                data-id="expirationDateFromFilter"
+                                                value={localFilters.expirationDateFromFilter}
+                                                onchange={handleExpirationDateFromChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">To</label>
+                                            <input
+                                                type="date"
+                                                name="expirationDateToFilter"
+                                                data-id="expirationDateToFilter"
+                                                value={localFilters.expirationDateToFilter}
+                                                onchange={handleExpirationDateToChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Follow-Up Date -->
+                            <div class="filter-group">
+                                <label class="filter-label">Follow-Up Date</label>
+                                <div class="date-range-group">
+                                    <div class="date-inputs-row">
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">From</label>
+                                            <input
+                                                type="date"
+                                                name="followUpDateFromFilter"
+                                                data-id="followUpDateFromFilter"
+                                                value={localFilters.followUpDateFromFilter}
+                                                onchange={handleFollowUpDateFromChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">To</label>
+                                            <input
+                                                type="date"
+                                                name="followUpDateToFilter"
+                                                data-id="followUpDateToFilter"
+                                                value={localFilters.followUpDateToFilter}
+                                                onchange={handleFollowUpDateToChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Added Date -->
+                            <div class="filter-group">
+                                <label class="filter-label">Added Date</label>
+                                <div class="date-range-group">
+                                    <div class="date-inputs-row">
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">From</label>
+                                            <input
+                                                type="date"
+                                                name="addedDateFromFilter"
+                                                data-id="addedDateFromFilter"
+                                                value={localFilters.addedDateFromFilter}
+                                                onchange={handleAddedDateFromChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                        <div class="date-input-wrapper">
+                                            <label class="date-input-label">To</label>
+                                            <input
+                                                type="date"
+                                                name="addedDateToFilter"
+                                                data-id="addedDateToFilter"
+                                                value={localFilters.addedDateToFilter}
+                                                onchange={handleAddedDateToChange}
+                                                class="date-input"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Premium Range -->
+                        <div class="filter-group">
+                            <label class="premium-label">Premium Amount</label>
+                            <div class="premium-range-group">
+                                <div class="premium-input-wrapper">
+                                    <input
+                                        type="number"
+                                        name="initialPremiumMinimumFilter"
+                                        data-id="initialPremiumMinimumFilter"
+                                        value={localFilters.initialPremiumMinimumFilter}
+                                        onchange={handlePremiumMinChange}
+                                        onkeyup={handlePremiumMinKeyUp}
+                                        class="premium-input"
+                                        placeholder="Min."
+                                    />
+                                </div>
+                                <div class="premium-input-wrapper">
+                                    <input
+                                        type="number"
+                                        name="initialPremiumMaximumFilter"
+                                        data-id="initialPremiumMaximumFilter"
+                                        value={localFilters.initialPremiumMaximumFilter}
+                                        onchange={handlePremiumMaxChange}
+                                        onkeyup={handlePremiumMaxKeyUp}
+                                        class="premium-input"
+                                        placeholder="Max."
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Lookup Fields -->
                         <div class="lookup-fields-group">
                             <!-- Branch -->

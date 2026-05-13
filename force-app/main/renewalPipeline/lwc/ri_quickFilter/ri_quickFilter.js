@@ -1923,6 +1923,13 @@ export default class Ri_quickFilter extends LightningElement {
     }
 
     handleResetFilters() {
+        const spotlightSidebar = this.template.querySelector(
+            'c-ri-_spotlight-sidebar'
+        );
+        if (spotlightSidebar) {
+            spotlightSidebar.reset();
+        }
+
         this.localFilters = {
             stageFilter: [],
             riskFlagFilter: [],

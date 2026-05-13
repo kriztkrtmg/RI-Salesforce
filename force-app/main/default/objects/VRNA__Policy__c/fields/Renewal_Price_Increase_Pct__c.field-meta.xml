@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Renewal_Price_Increase_Pct__c</fullName>
+    <description>Numeric ratio of premium change vs prior expired premium, matching the numeric value shown in Renewal_Price_Increase__c. NULL when prior premium is blank or zero. Positive = increase, negative = decrease. E.g. 15.2 when Renewal_Price_Increase__c shows "15.2%". Used by Spotlight Smart Filters for direct SOQL threshold comparisons (e.g. Renewal_Price_Increase_Pct__c > 15).</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    OR(
+        ISBLANK(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c),
+        VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c = 0,
+        ISBLANK(VRNA__Initial_Premium_Amount__c),
+        VRNA__Initial_Premium_Amount__c = 0
+    ),
+    NULL,
+    (VRNA__Initial_Premium_Amount__c - VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c)
+        / VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c
+)</formula>
+<label>Renewal Price Increase Percentage</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

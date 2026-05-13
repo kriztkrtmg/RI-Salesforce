@@ -1,0 +1,374 @@
+@IsTest
+private class RI_CancelPipelineSpotlightPred_TEST {
+    private static String filterKey(String developerName) {
+        return [SELECT Filter_Key__c FROM Spotlight_Filter__mdt WHERE DeveloperName = :developerName LIMIT 1]
+        .Filter_Key__c;
+    }
+    @IsTest
+    static void blankKeyReturnsNull() {
+        System.assertEquals(null, RI_CancellationPipelineSpotlightPred.buildPredicate(null));
+        System.assertEquals(null, RI_CancellationPipelineSpotlightPred.buildPredicate(''));
+    }
+
+    @IsTest
+    static void unknownKeyReturnsNull() {
+        System.assertEquals(null, RI_CancellationPipelineSpotlightPred.buildPredicate('notAValidKey'));
+    }
+
+    @IsTest
+    static void newNotices7DaysReturnsFragment() {
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_New_Notices_7_Days'));
+        Test.stopTest();
+
+        System.assertNotEquals(null, pred, 'Should return a SOQL fragment');
+        System.assert(pred.contains('Pending Cancellation'), 'Fragment should reference Pending Cancellation status');
+        System.assert(pred.contains('LAST_N_DAYS:7'), 'Fragment should reference 7-day window');
+    }
+
+    @IsTest
+    static void nonPaymentSaveableReturnsFragment() {
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+
+        System.assertNotEquals(null, pred);
+        System.assert(pred.contains('Non-Payment'), 'Fragment should reference Non-Payment reason');
+    }
+
+    @IsTest
+    static void uwCancellationNoRemarketReturnsFragment() {
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_UW_No_Remarket'));
+
+        System.assertNotEquals(null, pred);
+        System.assert(pred.contains('Underwriting Reasons'), 'Fragment should reference UW reason');
+    }
+
+    @IsTest
+    static void cancelledNoLostReason90DaysReturnsFragment() {
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_No_Lost_Reason_90'));
+
+        System.assertNotEquals(null, pred);
+        System.assert(pred.contains('LAST_N_DAYS:90'), 'Fragment should reference 90-day window');
+        System.assert(pred.contains('Lost_Reason__c = null'), 'Fragment should require null Lost_Reason');
+    }
+
+    @IsTest
+    static void lostForPrice30DaysReturnsFragment() {
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_Lost_For_Price_30'));
+
+        System.assertNotEquals(null, pred);
+        System.assert(pred.contains('LAST_N_DAYS:30'), 'Fragment should reference 30-day window');
+        System.assert(pred.contains('Price'), 'Fragment should reference Price lost reason');
+    }
+
+    @IsTest
+    static void cancelledNoLostReason90Days_matchAppears() {
+        Account acc = RI_TestUtility.createAccount('No Lost Reason Match Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-45);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_No_Lost_Reason_90'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Cancelled policy with no lost reason within 90 days SHOULD appear');
+    }
+
+    @IsTest
+    static void cancelledNoLostReason90Days_hasLostReasonExcluded() {
+        Account acc = RI_TestUtility.createAccount('Has Lost Reason Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        policy.Lost_Reason__c = 'Price';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-45);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_No_Lost_Reason_90'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy with a Lost_Reason set SHOULD NOT appear');
+    }
+
+    @IsTest
+    static void cancelledNoLostReason90Days_pendingCancellationExcluded() {
+        Account acc = RI_TestUtility.createAccount('Pending Cancel No Lost Reason Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-45);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_No_Lost_Reason_90'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy with Status = Pending Cancellation SHOULD NOT appear');
+    }
+
+    @IsTest
+    static void cancelledNoLostReason90Days_olderThan90DaysExcluded() {
+        Account acc = RI_TestUtility.createAccount('Old No Lost Reason Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-91);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_No_Lost_Reason_90'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy cancelled 91 days ago SHOULD NOT appear');
+    }
+
+    @IsTest
+    static void nonPaymentPendingPchReturnsFragment() {
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
+        Test.stopTest();
+
+        System.assertEquals(null, pred, 'Should return null when no matching policies exist');
+    }
+
+    @IsTest
+    static void nonPaymentPendingPch_reasonFieldAppears() {
+        Account acc = RI_TestUtility.createAccount('NP Reason Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Status__c = 'Finished',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Cancellation_Reason__c = 'Non-Payment'
+        );
+
+        Test.startTest();
+        String ids = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND Id IN (' + ids + ')'
+        );
+        System.assert(!results.isEmpty(), 'Policy with Non-Payment reason on most recent PCH SHOULD appear');
+    }
+
+    @IsTest
+    static void nonPaymentPendingPch_descriptionKeywordAppears() {
+        Account acc = RI_TestUtility.createAccount('NP Desc Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Status__c = 'Finished',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = 'Cancelled due to NON Payments from insured'
+        );
+
+        Test.startTest();
+        String ids = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND Id IN (' + ids + ')'
+        );
+        System.assert(!results.isEmpty(), 'Policy with non-payment keyword in description SHOULD appear');
+    }
+
+    @IsTest
+    static void nonPaymentPendingPch_newerNonMatchingExcludes() {
+        Account acc = RI_TestUtility.createAccount('NP Newer Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Status__c = 'Finished',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Cancellation_Reason__c = 'Non-Payment'
+        );
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Status__c = 'Finished',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Cancellation_Reason__c = 'Underwriting Reasons'
+        );
+
+        Test.startTest();
+        String ids = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND Id IN (' + ids + ')'
+        );
+        System.assert(results.isEmpty(), 'Policy whose most recent PCH is NOT Non-Payment should NOT appear');
+    }
+
+    @IsTest
+    static void nonPaymentPendingPch_wrongStatusExcluded() {
+        Account acc = RI_TestUtility.createAccount('NP Wrong Status Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Status__c = 'Finished',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Cancellation_Reason__c = 'Non-Payment'
+        );
+
+        Test.startTest();
+        String ids = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND Id IN (' + ids + ')'
+        );
+        System.assert(results.isEmpty(), 'Policy NOT in Pending Cancellation should NOT appear');
+    }
+
+    @IsTest
+    static void nonPaymentPendingPch_notFinishedExcluded() {
+        Account acc = RI_TestUtility.createAccount('NP Not Finished Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Status__c = 'Started',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Cancellation_Reason__c = 'Non-Payment'
+        );
+
+        Test.startTest();
+        String ids = RI_CancellationPipelineSpotlightPred.buildNonPaymentPendingPolicyIds();
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND Id IN (' + ids + ')'
+        );
+        System.assert(results.isEmpty(), 'PCH with Status != Finished should NOT appear');
+    }
+
+    @IsTest
+    static void lostForPrice30Days_matchAppears() {
+        Account acc = RI_TestUtility.createAccount('Price Match Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        policy.Lost_Reason__c = 'Price';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_Lost_For_Price_30'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Cancelled policy with Price lost reason within 30 days SHOULD appear');
+    }
+
+    @IsTest
+    static void lostForPrice30Days_wrongLostReasonExcluded() {
+        Account acc = RI_TestUtility.createAccount('Wrong Reason Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        policy.Lost_Reason__c = 'Other';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_Lost_For_Price_30'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy with Lost_Reason != Price SHOULD NOT appear');
+    }
+
+    @IsTest
+    static void lostForPrice30Days_pendingCancellationExcluded() {
+        Account acc = RI_TestUtility.createAccount('Pending Cancel Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        policy.Lost_Reason__c = 'Price';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_Lost_For_Price_30'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy with Status = Pending Cancellation SHOULD NOT appear');
+    }
+
+    @IsTest
+    static void lostForPrice30Days_olderThan30DaysExcluded() {
+        Account acc = RI_TestUtility.createAccount('Old Cancellation Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Cancelled', false);
+        policy.Lost_Reason__c = 'Price';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-31);
+        insert policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_Lost_For_Price_30'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Policy cancelled 31 days ago SHOULD NOT appear');
+    }
+}

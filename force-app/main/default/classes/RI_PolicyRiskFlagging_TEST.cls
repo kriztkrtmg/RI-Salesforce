@@ -196,9 +196,11 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Target_Premium__c = 1200;
             renewalPolicy.VRNA__Annualized_Premium__c = 1200;
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1200; // 20% increase
-            renewalPolicy.Risk_Review_Call_Outcome_Logged__c = 'Connected'; // Prevent No_Recent_Contact flag
             renewalPolicy.VRNA__Package_Type__c = 'Package Parent'; // Prevent Monoline_Policy flag
             insert renewalPolicy;
+
+            // Seed a recent Task on the account so No_Recent_Contact flag is not set
+            insert new Task(WhatId = testAccount.Id, Subject = 'Recent contact', Status = 'Completed');
 
             Test.startTest();
 
@@ -252,8 +254,10 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Target_Premium__c = 1300;
             renewalPolicy.VRNA__Annualized_Premium__c = 1300;
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1300; // 30% increase
-            renewalPolicy.Risk_Review_Call_Outcome_Logged__c = 'Connected'; // Prevent No_Recent_Contact flag
             insert renewalPolicy;
+
+            // Seed a recent Task on the account so No_Recent_Contact flag is not set
+            insert new Task(WhatId = testAccount.Id, Subject = 'Recent contact', Status = 'Completed');
 
             // Create endorsement for the prior policy
             VRNA__Change_Request_Endorsement__c endorsement = new VRNA__Change_Request_Endorsement__c(
@@ -301,50 +305,140 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     }
 
     @IsTest
-    static void testCarrierRelatedRiskFlagging() {
+    static void testPreviouslyRemarketedPolicyFlagSetWhenPriorIsRewriteAndCarriersDiffer() {
         setupTestData();
 
         System.runAs(testUser) {
-            // Create UW Contact for the billing company
-            Contact uwContact = new Contact(
-                FirstName = 'Test',
-                LastName = 'UW Contact',
-                AccountId = billingCompany.Id,
-                Email = 'test.uw@example.com'
-            );
-            insert uwContact;
+            Account otherCarrier = RI_TestUtility.createCarrierAccount('OtherCarrier');
+            insert otherCarrier;
 
-            // Create policy with broker billing
-            VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
-            testPolicy.Billed_Via_Broker__c = true;
-            testPolicy.UW_Contact__c = uwContact.Id;
-            testPolicy.VRNA__Target_Premium__c = 1000;
-            testPolicy.VRNA__Annualized_Premium__c = 1000;
-            insert testPolicy;
+            VRNA__Policy__c priorPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            priorPolicy.VRNA__Agency_Business_Type__c = 'Rewrite';
+            priorPolicy.VRNA__Issuing_Carrier__c = otherCarrier.Id;
+            insert priorPolicy;
+
+            VRNA__Policy__c renewalPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+            renewalPolicy.VRNA__Issuing_Carrier__c = billingCompany.Id;
+            insert renewalPolicy;
 
             Test.startTest();
-
-            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
-            Database.executeBatch(scheduler, 50);
-
+            Database.executeBatch(new RI_PolicyRiskFlaggingScheduler(), 50);
             Test.stopTest();
 
-            // Verify carrier-related risk flags
-            VRNA__Policy__c refreshedPolicy = [
-                SELECT Id, Carrier_Related_Risk__c, Risk_Category__c
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Carrier_Related_Risk__c
                 FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
+                WHERE Id = :renewalPolicy.Id
                 LIMIT 1
             ];
 
             System.assert(
-                refreshedPolicy.Carrier_Related_Risk__c.contains('Excess_and_Surplus'),
-                'Carrier risk flag should be set for broker-billed policies.'
+                refreshed.Carrier_Related_Risk__c != null &&
+                refreshed.Carrier_Related_Risk__c.contains('Previously_Remarketed_Policy'),
+                'Previously_Remarketed_Policy should be set when prior is Rewrite and carriers differ.'
             );
-            System.assertEquals(
-                'High',
-                refreshedPolicy.Risk_Category__c,
-                'Risk category should be High for excess and surplus.'
+        }
+    }
+
+    @IsTest
+    static void testPreviouslyRemarketedPolicyFlagNotSetWhenCarriersMatch() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c priorPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            priorPolicy.VRNA__Agency_Business_Type__c = 'Rewrite';
+            insert priorPolicy;
+
+            VRNA__Policy__c renewalPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+            insert renewalPolicy;
+
+            Test.startTest();
+            Database.executeBatch(new RI_PolicyRiskFlaggingScheduler(), 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Carrier_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :renewalPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Carrier_Related_Risk__c == null ||
+                !refreshed.Carrier_Related_Risk__c.contains('Previously_Remarketed_Policy'),
+                'Previously_Remarketed_Policy should not be set when issuing carrier matches the prior.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testLapsedPolicyHistoryFlagSetWhenGapExceeds30Days() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c priorPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            priorPolicy.VRNA__Effective_Date__c = Date.today().addDays(-365);
+            priorPolicy.VRNA__Expiration_Date__c = Date.today().addDays(-60);
+            insert priorPolicy;
+
+            VRNA__Policy__c renewalPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+            renewalPolicy.VRNA__Effective_Date__c = Date.today();
+            renewalPolicy.VRNA__Expiration_Date__c = Date.today().addDays(365);
+            insert renewalPolicy;
+
+            Test.startTest();
+            Database.executeBatch(new RI_PolicyRiskFlaggingScheduler(), 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Carrier_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :renewalPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Carrier_Related_Risk__c != null &&
+                refreshed.Carrier_Related_Risk__c.contains('Lapsed_Policy_History'),
+                'Lapsed_Policy_History should be set when gap between prior expiration and current effective exceeds 30 days.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testLapsedPolicyHistoryFlagNotSetWhenGapWithin30Days() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c priorPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            priorPolicy.VRNA__Effective_Date__c = Date.today().addDays(-365);
+            priorPolicy.VRNA__Expiration_Date__c = Date.today().addDays(-15);
+            insert priorPolicy;
+
+            VRNA__Policy__c renewalPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+            renewalPolicy.VRNA__Effective_Date__c = Date.today();
+            renewalPolicy.VRNA__Expiration_Date__c = Date.today().addDays(365);
+            insert renewalPolicy;
+
+            Test.startTest();
+            Database.executeBatch(new RI_PolicyRiskFlaggingScheduler(), 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Carrier_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :renewalPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Carrier_Related_Risk__c == null ||
+                !refreshed.Carrier_Related_Risk__c.contains('Lapsed_Policy_History'),
+                'Lapsed_Policy_History should not be set when gap is 15 days.'
             );
         }
     }
@@ -359,6 +453,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             testPolicy.VRNA__Package_Type__c = 'Monoline';
             testPolicy.VRNA__Target_Premium__c = 1000;
             testPolicy.VRNA__Annualized_Premium__c = 1000;
+            testPolicy.Active_Policy__c = true;
             insert testPolicy;
 
             Test.startTest();
@@ -380,10 +475,196 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 refreshedPolicy.Coverage_Related_Risk__c.contains('Monoline_Policy'),
                 'Coverage risk flag should be set for monoline policies.'
             );
+            // Account has no umbrella policy → No_Umbrella_Coverage should also be set
+            System.assert(
+                refreshedPolicy.Coverage_Related_Risk__c.contains('No_Umbrella_Coverage'),
+                'No_Umbrella_Coverage should be set when account has no active umbrella policy.'
+            );
             System.assertEquals(
                 'High',
                 refreshedPolicy.Risk_Category__c,
                 'Risk category should be High for monoline policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesClearedWhenAccountHasMultiple() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c p1 = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            p1.VRNA__Package_Type__c = 'Package Parent';
+            p1.VRNA__Target_Premium__c = 1500;
+            p1.VRNA__Annualized_Premium__c = 1500;
+            p1.VRNA__Initial_Premium_Amount__c = 1500;
+            p1.Active_Policy__c = true;
+
+            VRNA__Policy__c p2 = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
+            p2.VRNA__Package_Type__c = 'Package Parent';
+            p2.VRNA__Target_Premium__c = 1200;
+            p2.VRNA__Annualized_Premium__c = 1200;
+            p2.VRNA__Initial_Premium_Amount__c = 1200;
+            p2.Active_Policy__c = true;
+
+            insert new List<VRNA__Policy__c>{ p1, p2 };
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :p1.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c == null ||
+                !refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should be cleared when account has 2+ active policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesSetWhenAccountHasOne() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c only = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            only.VRNA__Package_Type__c = 'Package Parent';
+            only.VRNA__Target_Premium__c = 1500;
+            only.VRNA__Annualized_Premium__c = 1500;
+            only.VRNA__Initial_Premium_Amount__c = 1500;
+            only.Active_Policy__c = true;
+            insert only;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :only.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c != null &&
+                refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should be set when account has only 1 active policy.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesNotSetWhenPolicyInactive() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c only = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            only.VRNA__Package_Type__c = 'Package Parent';
+            only.VRNA__Target_Premium__c = 1500;
+            only.VRNA__Annualized_Premium__c = 1500;
+            only.VRNA__Initial_Premium_Amount__c = 1500;
+            only.Active_Policy__c = false;
+            insert only;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :only.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c == null ||
+                !refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should not be set on an inactive policy even if account has no other active policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoUmbrellaCoverageSetOnInactivePolicyWhenAccountLacksUmbrella() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c regularPolicy = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            regularPolicy.VRNA__Package_Type__c = 'Package Parent';
+            regularPolicy.VRNA__Target_Premium__c = 1500;
+            regularPolicy.VRNA__Annualized_Premium__c = 1500;
+            regularPolicy.VRNA__Initial_Premium_Amount__c = 1500;
+            regularPolicy.Active_Policy__c = false;
+            insert regularPolicy;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :regularPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c != null &&
+                refreshed.Coverage_Related_Risk__c.contains('No_Umbrella_Coverage'),
+                'No_Umbrella_Coverage should be set on every policy (active or inactive) when the account has no active umbrella.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoUmbrellaCoverageClearedWhenUmbrellaExists() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c regularPolicy = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            regularPolicy.VRNA__Package_Type__c = 'Package Parent';
+            regularPolicy.VRNA__Target_Premium__c = 1500;
+            regularPolicy.VRNA__Annualized_Premium__c = 1500;
+            regularPolicy.VRNA__Initial_Premium_Amount__c = 1500;
+            insert regularPolicy;
+
+            // Active umbrella policy on the same account
+            VRNA__Policy__c umbrellaPolicy = createStandardPolicy('Personal Umbrella', POLICY_PROSPECTIVE_PL);
+            umbrellaPolicy.VRNA__Package_Type__c = 'Package Parent';
+            umbrellaPolicy.VRNA__Target_Premium__c = 500;
+            umbrellaPolicy.VRNA__Annualized_Premium__c = 500;
+            umbrellaPolicy.VRNA__Initial_Premium_Amount__c = 500;
+            umbrellaPolicy.Active_Policy__c = true;
+            insert umbrellaPolicy;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :regularPolicy.Id
+                LIMIT 1
+            ];
+
+            System.assert(
+                refreshed.Coverage_Related_Risk__c == null ||
+                !refreshed.Coverage_Related_Risk__c.contains('No_Umbrella_Coverage'),
+                'No_Umbrella_Coverage should be cleared when account has an active Personal Umbrella policy.'
             );
         }
     }
@@ -548,6 +829,48 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 refreshedPolicy.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
                 'Engagement risk flag should be set for policies with missing contact information.'
             );
+
+            // Account has no Task / Call_Log / EmailMessage activity in last 180 days,
+            // so No_Recent_Contact flag should also be set.
+            System.assert(
+                refreshedPolicy.Engagement_Related_Risk__c.contains('No_Recent_Contact'),
+                'No_Recent_Contact flag should be set when account has no recent activity.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoRecentContactClearedByActivity() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
+            testPolicy.VRNA__Target_Premium__c = 1000;
+            testPolicy.VRNA__Annualized_Premium__c = 1000;
+            testPolicy.VRNA__Initial_Premium_Amount__c = 1000;
+            insert testPolicy;
+
+            // Seed a recent Task on the account
+            insert new Task(WhatId = testAccount.Id, Subject = 'Recent contact', Status = 'Completed');
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshedPolicy = [
+                SELECT Id, Engagement_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicy.Id
+                LIMIT 1
+            ];
+
+            // Account has a recent Task — No_Recent_Contact should NOT be set
+            System.assert(
+                refreshedPolicy.Engagement_Related_Risk__c == null ||
+                !refreshedPolicy.Engagement_Related_Risk__c.contains('No_Recent_Contact'),
+                'No_Recent_Contact flag should be cleared when account has recent Task activity.'
+            );
         }
     }
 
@@ -556,20 +879,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         setupTestData();
 
         System.runAs(testUser) {
-            // Create UW Contact for the billing company
-            Contact uwContact = new Contact(
-                FirstName = 'Test',
-                LastName = 'UW Contact',
-                AccountId = billingCompany.Id,
-                Email = 'test.uw@example.com'
-            );
-            insert uwContact;
-
             // Create policy with multiple risk factors
             VRNA__Policy__c testPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
             testPolicy.VRNA__Package_Type__c = 'Monoline';
-            testPolicy.Billed_Via_Broker__c = true;
-            testPolicy.UW_Contact__c = uwContact.Id;
             testPolicy.VRNA__Target_Premium__c = 1000;
             testPolicy.VRNA__Annualized_Premium__c = 1000;
             testPolicy.VRNA__Initial_Premium_Amount__c = 1000;
@@ -584,7 +896,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
             // Verify risk category calculation
             VRNA__Policy__c refreshedPolicy = [
-                SELECT Id, Risk_Category__c, Coverage_Related_Risk__c, Carrier_Related_Risk__c
+                SELECT Id, Risk_Category__c, Coverage_Related_Risk__c
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
                 LIMIT 1
@@ -594,14 +906,10 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 refreshedPolicy.Coverage_Related_Risk__c.contains('Monoline_Policy'),
                 'Coverage risk flag should be set for monoline policies.'
             );
-            System.assert(
-                refreshedPolicy.Carrier_Related_Risk__c.contains('Excess_and_Surplus'),
-                'Carrier risk flag should be set for broker-billed policies.'
-            );
             System.assertEquals(
                 'High',
                 refreshedPolicy.Risk_Category__c,
-                'Risk category should be High for multiple high-risk factors.'
+                'Risk category should be High for monoline policies.'
             );
         }
     }

@@ -279,14 +279,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Carrier_Non_Renewal</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Excess_and_Surplus</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Lapsed_Policy_History</fullName>
             <default>false</default>
         </values>
@@ -384,10 +376,6 @@
         </values>
         <values>
             <fullName>No_Bundled_Policies</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>No_Cross_Sell_Products</fullName>
             <default>false</default>
         </values>
         <values>
@@ -994,11 +982,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Manual_Payment</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Missed_Payments</fullName>
+            <fullName>Non_Payment_History</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1047,30 +1031,19 @@
     </picklistValues>
     <picklistValues>
         <picklist>People_Related_Risk__c</picklist>
-        <values>
-            <fullName>Broker_of_Record_Change</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Client_Relationship_Duration_Concern</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>House_Account</fullName>
-            <default>false</default>
-        </values>
-        <values>
+                <values>
             <fullName>Inactive_Producer</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Recent_Change_in_Account_Manager</fullName>
+            <fullName>Recent_Change_in_Producer</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Recent_Change_in_Service_Staff</fullName>
             <default>false</default>
         </values>
+    
     </picklistValues>
     <picklistValues>
         <picklist>Policy_Binder_submitted__c</picklist>
@@ -1292,6 +1265,10 @@
         </values>
         <values>
             <fullName>Increased_Usage_or_Exposure</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Market_Changes</fullName>
             <default>false</default>
         </values>
     </picklistValues>

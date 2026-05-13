@@ -321,4 +321,52 @@ public with sharing class TF_PolicyFieldUpdateService {
 
         return effectiveDate.addMonths(monthsToAdd);
     }
+
+    /**
+     * @description Normalizes Carrier Non-Renewal fields on every new policy insert.
+     *  - Forces Carrier_Non_Renewal__c = false: blocks UI Clone, Apex `policy.clone()`,
+     *    bulk imports, etc. from leaking a true value. Boolean must only become true
+     *    via Create_Non_Renewal_Followup_Task_for_AM flow on a real Non-Renewal PCH.
+     *  - Sets Previous_Term_Carrier_Non_Renewed__c = true at insert when the prior
+     *    expired policy has Carrier_Non_Renewal__c = true. Real-time per spec.
+     *
+     * @param newPolicies Trigger.new from VRNA__Policy__c before-insert
+     */
+    public static void resetCarrierNonRenewalOnInsert(List<SObject> newPolicies) {
+        if (newPolicies == null || newPolicies.isEmpty()) {
+            return;
+        }
+
+        Set<Id> priorIds = new Set<Id>();
+        for (SObject so : newPolicies) {
+            VRNA__Policy__c p = (VRNA__Policy__c) so;
+            // Force-reset to block clone leak — the Boolean is only legitimately set by
+            // the Create_Non_Renewal_Followup_Task_for_AM flow after a real PCH inserts.
+            p.Carrier_Non_Renewal__c = false;
+            if (p.VRNA__Prior_Expired_Policy__c != null) {
+                priorIds.add(p.VRNA__Prior_Expired_Policy__c);
+            }
+        }
+        if (priorIds.isEmpty()) {
+            return;
+        }
+
+        Map<Id, VRNA__Policy__c> priors = new Map<Id, VRNA__Policy__c>(
+            [
+                SELECT Id, Carrier_Non_Renewal__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :priorIds
+            ]
+        );
+        for (SObject so : newPolicies) {
+            VRNA__Policy__c p = (VRNA__Policy__c) so;
+            if (p.VRNA__Prior_Expired_Policy__c == null) {
+                continue;
+            }
+            VRNA__Policy__c prior = priors.get(p.VRNA__Prior_Expired_Policy__c);
+            if (prior != null && prior.Carrier_Non_Renewal__c == true) {
+                p.Previous_Term_Carrier_Non_Renewed__c = true;
+            }
+        }
+    }
 }

@@ -64,6 +64,12 @@ public class RI_PolicyPipelineFilterBuilder {
         //Add follow-up date range filter condition
         addFollowUpDateConditions(params, conditions);
 
+        //Add Spotlight Smart Filter predicate
+        if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
+            String spotlightClause = RI_PolicyPipelineSpotlightPredicate.buildPredicate(params.spotlightFilterKey);
+            conditions.add(spotlightClause != null ? spotlightClause : 'Id = null');
+        }
+
         return conditions;
     }
 

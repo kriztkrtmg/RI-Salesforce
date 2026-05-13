@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Carrier_Non_Renewal__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates whether the carrier has issued a non-renewal notice on this policy. Set TRUE in real time by the Create_Non_Renewal_Followup_Task_for_AM flow when a Policy Change Request (PCH) of Type 'Non-Renewal' is created on the policy.</description>
+    <label>Carrier Non-Renewal</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

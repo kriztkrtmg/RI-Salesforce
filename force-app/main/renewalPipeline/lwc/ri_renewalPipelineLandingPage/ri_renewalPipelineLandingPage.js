@@ -98,6 +98,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
     @track filters = { ...DEFAULT_FILTERS };
     @track counterData = {};
     @track hasFiltersFromMoreFilters = false;
+    @track spotlightFilterKey = null;
+    @track spotlightLabel = null;
+    @track spotlightCopy = null;
+    @track spotlightUrgency = null;
+    @track spotlightLearnMoreUrl = null;
 
     // Lifecycle methods
     connectedCallback() {
@@ -588,9 +593,21 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
                 : [],
             sortBy: filters?.sortBy || 'VRNA__Expiration_Date__c',
             sortDirection: filters?.sortDirection || 'ASC',
+            spotlightFilterKey: this.spotlightFilterKey || null,
         };
 
         return params;
+    }
+
+    handleSpotlightFilterChange(event) {
+        const { filterKey, urgency, label, bannerCopy, learnMoreUrl } =
+            event.detail;
+        this.spotlightFilterKey = filterKey || null;
+        this.spotlightLabel = label || null;
+        this.spotlightCopy = bannerCopy || null;
+        this.spotlightUrgency = urgency || null;
+        this.spotlightLearnMoreUrl = learnMoreUrl || null;
+        this.resetToFirstPageAndRefresh();
     }
 
     /**

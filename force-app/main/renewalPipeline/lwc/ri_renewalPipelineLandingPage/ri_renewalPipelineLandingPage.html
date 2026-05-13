@@ -13,30 +13,43 @@
                 <c-ri-_quick-filter
                     filters={filters}
                     onfilterchange={handleFilterChange}
-                    onresetfilters={handleResetColumnWidths}>
-                </c-ri-_quick-filter>
+                    onresetfilters={handleResetColumnWidths}
+                    onspotlightfilterchange={handleSpotlightFilterChange}
+                ></c-ri-_quick-filter>
             </div>
         </template>
 
         <!-- Main Content Area -->
         <div class={mainContentClass}>
             <!-- Pipeline Info Banner -->
-            <c-ri-_pipeline-info-banner pipeline-type="renewal"></c-ri-_pipeline-info-banner>
+            <template lwc:if={spotlightFilterKey}>
+                <c-ri-_spotlight-banner
+                    pipeline="Renewal"
+                    filter-key={spotlightFilterKey}
+                    filter-label={spotlightLabel}
+                    filter-copy={spotlightCopy}
+                    urgency={spotlightUrgency}
+                    learn-more-url={spotlightLearnMoreUrl}
+                ></c-ri-_spotlight-banner>
+            </template>
+            <template lwc:else>
+                <c-ri-_pipeline-info-banner pipeline-type="renewal"></c-ri-_pipeline-info-banner>
+            </template>
 
             <!-- Header Section Container -->
             <div class="header-container">
                 <c-ri-_-renewal-rate-goal-indicator
                     renewed-count={counterData.renewed}
-                    expiring-count={counterData.expiringLobs}>
-                </c-ri-_-renewal-rate-goal-indicator>
+                    expiring-count={counterData.expiringLobs}
+                ></c-ri-_-renewal-rate-goal-indicator>
                 <div class="filter-container">
                     <div class="search-filter-group">
                         <button class="filter-toggle-button" onclick={handleToggleFilters}>
                             <lightning-icon
                                 icon-name="utility:filterList"
                                 size="x-small"
-                                class="filter-icon">
-                            </lightning-icon>
+                                class="filter-icon"
+                            ></lightning-icon>
                             <template if:true={hasActiveFilters}>
                                 <span class="filter-badge"></span>
                             </template>
@@ -44,14 +57,14 @@
                         <c-ri-_renewal-pipeline-search-bar
                             search-term={filters.searchTerm}
                             onsearch={handleSearch}
-                            class="search-bar">
-                        </c-ri-_renewal-pipeline-search-bar>
+                            class="search-bar"
+                        ></c-ri-_renewal-pipeline-search-bar>
                         <button class="refresh-button" onclick={handleRefresh} title="Refresh">
                             <lightning-icon
                                 icon-name="utility:refresh"
                                 size="x-small"
-                                class="refresh-icon">
-                            </lightning-icon>
+                                class="refresh-icon"
+                            ></lightning-icon>
                         </button>
                     </div>
                 </div>
@@ -72,8 +85,8 @@
                     onrenewalcreated={handleRenewalCreated}
                     onsortchange={handleSortChange}
                     onfollowupupdated={handleFollowUpUpdated}
-                    onpipelinedatareload={handlePipelineDataReload}>
-                </c-ri-_custom-renewal-table>
+                    onpipelinedatareload={handlePipelineDataReload}
+                ></c-ri-_custom-renewal-table>
             </div>
 
             <!-- Error Handling -->
