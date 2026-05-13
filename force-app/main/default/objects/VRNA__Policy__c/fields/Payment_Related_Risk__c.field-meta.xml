@@ -22,6 +22,26 @@
                 <default>false</default>
                 <label>Non-Payment History</label>
             </value>
+            <value>
+                <fullName>Premium_Increase_0_to_14</fullName>
+                <default>false</default>
+                <label>Premium Increase 0% to 14%</label>
+            </value>
+            <value>
+                <fullName>Premium_Increase_15_to_24</fullName>
+                <default>false</default>
+                <label>Premium Increase 15% to 24%</label>
+            </value>
+            <value>
+                <fullName>Premium_Increase_Greater_Than_25</fullName>
+                <default>false</default>
+                <label>Premium Increase Greater Than 25%</label>
+            </value>
+            <value>
+                <fullName>Premium_Increase_Without_Endorsement</fullName>
+                <default>false</default>
+                <label>Premium Increase Without Endorsement</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
     <visibleLines>4</visibleLines>

@@ -1019,6 +1019,22 @@
             <fullName>Non_Payment_History</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Premium_Increase_0_to_14</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_15_to_24</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_Greater_Than_25</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_Without_Endorsement</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
