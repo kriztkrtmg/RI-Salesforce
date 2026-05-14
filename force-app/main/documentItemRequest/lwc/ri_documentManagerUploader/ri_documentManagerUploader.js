@@ -2,7 +2,7 @@
  * @description       : Simplified document uploader for Document Manager - upload ad-hoc documents with type and notes
  * @author            : Arijeet
  * @group             : Document Management
- * @last modified on  : 03-04-2026
+ * @last modified on  : 05-12-2026
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -20,7 +20,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB in bytes
 export default class RiDocumentManagerUploader extends LightningElement {
     @api recordId;
     @api objectApiName;
-    @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
+    @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.msg,.eml';
     @api title;
     @api
     get preselectedGenCode() {
