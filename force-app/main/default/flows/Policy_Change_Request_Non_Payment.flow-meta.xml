@@ -24,7 +24,7 @@
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
             <value>
-                <stringValue>Non_Payment_History</stringValue>
+                <stringValue>Missed_Payments</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -32,15 +32,15 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Add_Non_Payment_History_Flag_to_a_Variable</name>
-        <label>Add Non Payment History Flag to a Variable</label>
+        <name>Add_Missed_Payments_Flag_to_a_Variable</name>
+        <label>Add Missed Payments Flag to a Variable</label>
         <locationX>314</locationX>
         <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
             <value>
-                <stringValue>Non_Payment_History</stringValue>
+                <stringValue>Missed_Payments</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -90,14 +90,14 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Add_Non_Payment_History_Flag_to_a_Variable</targetReference>
+                <targetReference>Add_Missed_Payments_Flag_to_a_Variable</targetReference>
             </connector>
             <label>Empty</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Non_Payment_History_Risk_Flagged</name>
-        <label>Non Payment History Risk Flagged?</label>
+        <name>Missed_Payments_Risk_Flagged</name>
+        <label>Missed Payments Risk Flagged?</label>
         <locationX>248</locationX>
         <locationY>323</locationY>
         <defaultConnector>
@@ -111,7 +111,7 @@
                 <leftValueReference>$Record.VRNA__Policy__r.Payment_Related_Risk__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Non_Payment_History</stringValue>
+                    <stringValue>Missed_Payments</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -160,7 +160,7 @@
         <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Non_Payment_History_Risk_Flagged</targetReference>
+            <targetReference>Missed_Payments_Risk_Flagged</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
