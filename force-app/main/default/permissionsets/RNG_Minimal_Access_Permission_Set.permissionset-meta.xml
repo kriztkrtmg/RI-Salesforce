@@ -10402,11 +10402,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.Quote_Requestor__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>VRNA__Policy__c.Quote_Start_Time__c</field>
         <readable>true</readable>
     </fieldPermissions>

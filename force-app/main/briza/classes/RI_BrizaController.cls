@@ -84,7 +84,6 @@ public class RI_BrizaController {
     @AuraEnabled
     public static void startQuoteTracking(String policyId) {
         Map<String, Object> fieldsToUpdate = new Map<String, Object>{
-            'Quote_Requestor__c' => UserInfo.getUserId(),
             'Quote_Start_Time__c' => System.now()
         };
         RI_BrizaHelper.updatePolicy(policyId, fieldsToUpdate);
