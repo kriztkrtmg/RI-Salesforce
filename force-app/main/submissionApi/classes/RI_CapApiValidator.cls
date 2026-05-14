@@ -208,6 +208,34 @@ public class RI_CapApiValidator {
         if (String.isBlank(p.department)) {
             errors.add(prefix + '.department is required');
         }
+        // Cross-field rule: lineOfBusiness must be in the allowed set for the
+        // given department (e.g. `homeowners` is not valid under `commercial`).
+        // INCONSISTENT_FIELDS surfaces with a concrete enumeration of the
+        // allowed values so callers can self-correct without consulting docs.
+        if (String.isNotBlank(p.lineOfBusiness) && String.isNotBlank(p.department)) {
+            Set<String> allowedLobs = RI_PolicyApiService.lobsForDepartment(p.department);
+            if (allowedLobs == null) {
+                errors.add(
+                    prefix +
+                        '.department=' +
+                        p.department +
+                        ' is not a recognised department (expected one of: personal, commercial, benefits)'
+                );
+            } else if (!allowedLobs.contains(p.lineOfBusiness.toLowerCase())) {
+                List<String> sortedAllowed = new List<String>(allowedLobs);
+                sortedAllowed.sort();
+                errors.add(
+                    prefix +
+                        '.lineOfBusiness=' +
+                        p.lineOfBusiness +
+                        ' is not allowed under department=' +
+                        p.department +
+                        ' (allowed: ' +
+                        String.join(sortedAllowed, ', ') +
+                        ')'
+                );
+            }
+        }
         if (String.isBlank(p.effectiveDate)) {
             errors.add(prefix + '.effectiveDate is required');
         }

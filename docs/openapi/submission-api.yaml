@@ -8,6 +8,27 @@ info:
     surface for Account, Contact, Policy, Agency, Producer, Sub-Producer, and
     User Permissions.
 
+    ## Role in ARIA-as-Brain
+
+    This API is the **long-tail / drift-repair surface for the ARIA canonical
+    projector** per **ADR-013 — Canonical Sync Mechanisms**. The hot path
+    (10 enumerated event types) flows over CDC / Pub-Sub; everything else —
+    bulk backfill, schema reconciliation, and the W-02 renewal-agent
+    scoring inputs — reads through CAP. `riskFlags`, the renewal-scoring
+    derived fields on `Policy`, and the `/cap/list` + `/cap/search`
+    paginated full-envelope endpoints all exist for that path.
+
+    Consumers building on top of CAP should treat **`/cap/{accountId}`**
+    (single merged envelope) and **`/cap/list?limit=25`** (paginated full
+    envelopes) as the canonical read shape. The renewal-agent
+    (`BRD-W02-Renewal-Agent`) reads `GET /policies/{policyId}` per renewal.
+
+    ## Companion docs
+
+    - [Department ↔ Line of Business matrix](./department-lob-matrix.md) — which LOBs are allowed under which `department`.
+    - [Line of Business glossary](./line-of-business-glossary.md) — plain-English definitions and industry shortcuts for each LOB.
+    - [API gaps blocking the W-02 renewal-scoring engine](./api-gaps-renewal-scoring.md) — server-side derivation of every BRD-W02 §8.2 / §8.2a scoring input, plus the one remaining real gap (`Open_Service_Requests`).
+
     ## Conventions
 
     - **Identity keying**: every resource carries a Salesforce Id on read —
@@ -2056,6 +2077,27 @@ components:
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
 
+        ## Department ↔ Line of Business
+
+        `lineOfBusiness` is constrained by `department`. The validator rejects
+        any combination outside the matrix below with **400
+        `INCONSISTENT_FIELDS`**. See [`department-lob-matrix.md`](./department-lob-matrix.md)
+        for the full reference, and [`line-of-business-glossary.md`](./line-of-business-glossary.md)
+        for plain-English definitions of each LOB code and its industry
+        shortcut(s).
+
+        | `department` | Allowed `lineOfBusiness` |
+        |---|---|
+        | `personal`   | `personal_auto`, `homeowners` |
+        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` |
+        | `benefits`   | `life` |
+
+        ## Symmetric on read
+
+        GET responses emit `lineOfBusiness` and `department` using the same
+        wire codes the POST/PATCH bodies accept (e.g. `personal_auto`,
+        `personal`) — not the underlying Salesforce picklist labels.
+
         ## CCV policies
 
         CCV policies (`flags.isCCV: true`) are **accepted on POST** and
@@ -2092,7 +2134,17 @@ components:
         lineOfBusiness:
           type: string
           enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
-        department:     { type: string, enum: [personal, commercial, benefits] }
+          description: |
+            Constrained by `department` — see the matrix on the `Policy`
+            schema. Symmetric on read: GET emits the same snake_case code
+            POST/PATCH accept.
+        department:
+          type: string
+          enum: [personal, commercial, benefits]
+          description: |
+            Drives which `lineOfBusiness` values are accepted. Symmetric on
+            read: GET emits the same lowercase code POST/PATCH accept (not
+            the underlying picklist label).
         policyNumber:   { type: string }
         status:         { type: string }
         effectiveDate:  { type: string, format: date }
@@ -2146,6 +2198,80 @@ components:
         policyIssuingState:  { type: string, description: 'Policy issuing state' }
         limitCategory:       { type: string, description: 'Limit category' }
         oldProducer:         { type: string, description: 'Prior producer name (free text)' }
+        agentOfRecord:
+          type: string
+          enum: ['N/A', 'Mid-Term AOR', 'Renewal AOR']
+          nullable: true
+          description: |
+            **Read-only**. Agent-of-record status sourced from
+            `VRNA__Policy__c.Agent_of_Record__c`. Surfaced for the W-02
+            renewal-agent scoring engine (BRD-W02 §8.2a "context only").
+        customerTier:
+          type: string
+          enum: [Diamond, Platinum, Gold, Silver]
+          nullable: true
+          description: |
+            **Read-only**. Customer-tier picklist on the parent Account
+            (`Account.Customer_Tier__c`). Used by the W-02 renewal-agent
+            loyalty modifier (BRD-W02 §8.2a). Note: the SF picklist values
+            are Diamond/Platinum/Gold/Silver — the BRD's mention of
+            "Bronze" does not exist in the data model.
+        renewalPriceIncreasePct:
+          type: number
+          format: float
+          nullable: true
+          description: |
+            **Read-only, server-derived**. Raw renewal price increase
+            percentage (BRD-W02 §8.2a). Computed as
+            `((annualPremium − priorPremium) / priorPremium) × 100` from
+            `VRNA__Initial_Premium_Amount__c` and
+            `Prior_Policy_Initial_Premium_Amount__c`. Null when either
+            side is missing or prior premium is zero. Banded values still
+            available via `riskFlags.paymentRelatedRisks[]` for analytics
+            consumers (`Premium_Increase_0_to_14` etc.).
+        carrierNonRenewal:
+          type: boolean
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a +60.) True when
+            the current carrier non-renewed this policy — derived from
+            `riskFlags.carrierRelatedRisks[]` membership of
+            `Carrier_Non_Renewal`. Null when `carrierRelatedRisks` is null.
+            Independently fires the W-01 sub-workflow.
+        previousTermCarrierNonRenewed:
+          type: boolean
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a +20.) True when
+            the prior expired policy was carrier-non-renewed — derived by
+            traversing `VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c`
+            and checking for `Carrier_Non_Renewal`. Null when there is no
+            prior policy.
+        policyTag:
+          type: string
+          enum: [Cross_Sell, Win_Back, Anchor]
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a, context-only.)
+            Precedence (first match wins):
+            1. `Cross_Sell` ← `Cross_Sell__c == true`
+            2. `Win_Back` ← `Has_Winback_Prospect__c == true`
+            3. `Anchor` ← `annualPremium ≥ anchorPremiumThreshold` (default
+               5000; agency-configurable per v2 §8.4)
+            Null when none match.
+        crossSellOpportunities:
+          type: integer
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a, context-only.)
+            Count of LOBs the parent account doesn't hold against the
+            expected lineup for the account type:
+            • individual ⇒ `personal_auto, homeowners, umbrella, life`
+            • commercial ⇒ `bop, commercial_auto, workers_compensation, umbrella`
+            Populated on `GET /policies/{policyId}` and `GET /cap/{accountId}`.
+            **Null on the bulk `/cap/list` and `/cap/search` paths** for
+            governor-limit safety — treat null as "not loaded" rather than
+            "zero opportunities".
         agencyCode:          { type: string, nullable: true, description: 'Agency code' }
         house:
           type: boolean
@@ -2472,6 +2598,37 @@ components:
               - High_Premium_Value
               - High_Risk_Location
               - Increased_Usage_or_Exposure
+        priorTermClaims:
+          type: array
+          description: |
+            **Server-derived** (BRD-W02 §8.2 Cat 3, max 8 pts). Remap of the
+            prior expired policy's current-term `claimsRelatedRisks[]` values
+            so the renewal agent has them locally without a second GET. Null
+            when the policy has no prior expired policy, or when the prior
+            policy has no claims flags set.
+          items:
+            type: string
+            enum:
+              - Prior_Term_Recent_Claims
+              - Prior_Term_Multiple_Claims
+              - Prior_Term_High_Severity
+              - Prior_Term_Open_or_Unresolved_Claims
+        serviceRelatedRisks:
+          type: array
+          description: |
+            **Server-derived** (BRD-W02 §8.2 Cat 6, max 5 pts). Combines
+            change-request-endorsement child rows with the policy's
+            current-term claims flags. Currently emitted on single-record
+            `GET /policies/{policyId}` only — bulk list paths return null
+            (governor-limit safety). `Open_Service_Requests` is **not yet
+            emitted** because `Case` has no `Policy__c` lookup in the
+            current data model; tracked in `api-gaps-renewal-scoring.md`.
+          items:
+            type: string
+            enum:
+              - Endorsements_This_Term
+              - No_Endorsement_or_Claim_This_Term
+              - Open_Service_Requests
 
     Driver:
       type: object

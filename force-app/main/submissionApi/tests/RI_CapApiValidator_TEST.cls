@@ -136,7 +136,7 @@ private class RI_CapApiValidator_TEST {
     static void lifeRequiresLifeInsured() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-l', 'acct-l');
         dto.policies[0].lineOfBusiness = 'life';
-        dto.policies[0].department = 'personal';
+        dto.policies[0].department = 'benefits';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         try {
@@ -144,6 +144,64 @@ private class RI_CapApiValidator_TEST {
             System.assert(false);
         } catch (RI_CapValidationException e) {
             System.assert(e.getMessage().contains('lifeInsured'), e.getMessage());
+        }
+    }
+
+    @IsTest
+    static void homeownersUnderCommercialIsRejected() {
+        // Cross-field rule: homeowners is a personal-department LOB.
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mismatch-1', 'acct-mismatch-1');
+        dto.policies[0].lineOfBusiness = 'homeowners';
+        dto.policies[0].department = 'commercial';
+        try {
+            RI_CapApiValidator.validate(dto);
+            System.assert(false, 'expected INCONSISTENT_FIELDS on homeowners + commercial');
+        } catch (RI_CapValidationException ve) {
+            Boolean foundCrossField = false;
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
+                if (e.message.contains('lineOfBusiness=homeowners') && e.message.contains('department=commercial')) {
+                    foundCrossField = true;
+                }
+            }
+            System.assert(foundCrossField, 'expected cross-field error: ' + ve.getMessage());
+        }
+    }
+
+    @IsTest
+    static void truckingUnderPersonalIsRejected() {
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mismatch-2', 'acct-mismatch-2');
+        dto.policies[0].lineOfBusiness = 'trucking';
+        dto.policies[0].department = 'personal';
+        try {
+            RI_CapApiValidator.validate(dto);
+            System.assert(false, 'expected INCONSISTENT_FIELDS on trucking + personal');
+        } catch (RI_CapValidationException ve) {
+            Boolean foundCrossField = false;
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
+                if (e.message.contains('lineOfBusiness=trucking') && e.message.contains('department=personal')) {
+                    foundCrossField = true;
+                }
+            }
+            System.assert(foundCrossField, 'expected cross-field error: ' + ve.getMessage());
+        }
+    }
+
+    @IsTest
+    static void unknownDepartmentIsRejected() {
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mismatch-3', 'acct-mismatch-3');
+        dto.policies[0].lineOfBusiness = 'personal_auto';
+        dto.policies[0].department = 'enterprise';
+        try {
+            RI_CapApiValidator.validate(dto);
+            System.assert(false, 'expected unknown-department error');
+        } catch (RI_CapValidationException ve) {
+            Boolean foundUnknownDept = false;
+            for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
+                if (e.message.contains('department=enterprise') && e.message.contains('not a recognised department')) {
+                    foundUnknownDept = true;
+                }
+            }
+            System.assert(foundUnknownDept, 'expected unknown-department error: ' + ve.getMessage());
         }
     }
 
@@ -332,6 +390,7 @@ private class RI_CapApiValidator_TEST {
         // ADR-006 D3: ssn is rejected at the boundary, never persisted.
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ssn', 'acct-ssn');
         dto.policies[0].lineOfBusiness = 'life';
+        dto.policies[0].department = 'benefits';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         dto.policies[0].lifeInsured = new RI_CapPolicyDTO.LifeInsured();
@@ -411,6 +470,7 @@ private class RI_CapApiValidator_TEST {
     static void lobMissingPropertyForHomeownersUsesLobBlockCode() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ho', 'acct-ho');
         dto.policies[0].lineOfBusiness = 'homeowners';
+        dto.policies[0].department = 'personal';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
         // intentionally no property
