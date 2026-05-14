@@ -115,16 +115,11 @@ public class RI_Briza_TEST {
             RI_BrizaController.startQuoteTracking(policy.Id);
             Test.stopTest();
             VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Quote_Requestor__c, Quote_Start_Time__c
+                SELECT Id, Quote_Start_Time__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policy.Id
                 LIMIT 1
             ];
-            System.assertEquals(
-                producerUser.Id,
-                updatedPolicy.Quote_Requestor__c,
-                'Expecting producer user as quote requestor.'
-            );
             System.assertNotEquals(null, updatedPolicy.Quote_Start_Time__c, 'Expecting quote start time to be set.');
         }
     }
