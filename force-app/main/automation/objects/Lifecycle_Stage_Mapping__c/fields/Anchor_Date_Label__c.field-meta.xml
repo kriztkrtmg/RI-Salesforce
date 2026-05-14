@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Anchor_Date_Label__c</fullName>
+    <description>Human-readable label for the anchor date displayed in the drawer and lifecycle dashboard. Examples: "Effective Date", "Expiration Date", "Cancellation Notice Date", "Contact Birthday Date".</description>
+    <externalId>false</externalId>
+    <label>Anchor Date Label</label>
+    <length>80</length>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,6 +1,7 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import userId from '@salesforce/user/Id';
+import USER_TIME_ZONE from '@salesforce/i18n/timeZone';
 
 // User-specific operations
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
@@ -18,11 +19,18 @@ import getAutomationRunCounts from '@salesforce/apex/RI_CommAutomationLogControl
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 
+// Lifecycle anchor-date / auto-filter mapping (admin-configurable in Lifecycle_Stage_Mapping__c)
+import { hydrateLifecycleFilters, getLifecycleAutoFilter } from 'c/lifecycleAutoFilter';
+
 export default class RiLifecycleAutomationLayout extends LightningElement {
     @api recordId;
     
     @track allAutomations = [];
     @track filteredAutomations = [];
+    // Flips to true once the c/lifecycleAutoFilter cache hydrates from
+    // Lifecycle_Stage_Mapping__c. Read by the currentAnchorDateLabel /
+    // currentDirectionLabel getters so they re-render after async load.
+    @track _filtersHydrated = false;
     @track selectedCategory = 'Sales';
     @track selectedPeriod = null;
     @track selectedSubMenu = null;
@@ -133,12 +141,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 'Carrier Non-Renewals': ['Personal', 'Commercial', 'Life and Health']
             }
         },
-        Events: {
-            periods: {
-                Birthdays: [],
-                Holidays: ['Custom Holiday', 'Labor Day', 'Christmas Day']
-            }
-        }
+        // Events (Birthdays, Holidays) hidden in Phase 1 — execution path doesn't yet support
+        // running automations against Contact / Holiday objects. Restore when Phase 2 wires those up.
+        // The corresponding Lifecycle_Stage_Mapping__c rows remain seeded (Events|Birthdays for
+        // Contact, etc.) so admins can still inspect them in the data layer.
+        // Events: {
+        //     periods: {
+        //         Birthdays: [],
+        //         Holidays: ['Custom Holiday', 'Labor Day', 'Christmas Day']
+        //     }
+        // }
     };
 
     get lifecycleStages() {
@@ -523,9 +535,55 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     async connectedCallback() {
+        // Hydrate the lifecycle anchor-date / filter cache up front so the
+        // currentAnchorDateLabel and currentDirectionLabel getters resolve to
+        // real values rather than the legacy "Added Date" fallback.
+        try {
+            await hydrateLifecycleFilters();
+            this._filtersHydrated = true;
+        } catch (error) {
+            // Non-fatal — getters will fall back to "Added Date" / empty.
+            // eslint-disable-next-line no-console
+            console.error('[ri_LifecycleAutomationLayout] Failed to hydrate lifecycle filters', error);
+        }
         await this.loadAllAutomations();
         // After initial load, populate counts for the default lifecycle category
         await this.loadCountsForCurrentLifecycle();
+    }
+
+    /**
+     * Resolves the active anchor-date mapping for the user's current Lifecycle/Period/Sub-Menu
+     * selection on Policy. Returns null until hydration completes or when no row matches.
+     */
+    _resolveCurrentMapping() {
+        if (!this._filtersHydrated) {
+            return null;
+        }
+        return getLifecycleAutoFilter(
+            this.selectedCategory,
+            this.selectedPeriod,
+            this.selectedSubMenu,
+            'VRNA__Policy__c'
+        );
+    }
+
+    /**
+     * Anchor-date label shown in the dashboard header (e.g. "Effective Date",
+     * "Expiration Date", "Cancellation Notice Date"). Falls back to "Added Date"
+     * for unmapped selections so existing UX is preserved.
+     */
+    get currentAnchorDateLabel() {
+        const mapping = this._resolveCurrentMapping();
+        return mapping && mapping.anchorDateLabel ? mapping.anchorDateLabel : 'Added Date';
+    }
+
+    /**
+     * Anchor-date label prefixed with the Direction (e.g. "BEFORE Expiration Date",
+     * "FROM Effective Date"). Falls back to plain anchor label when no mapping exists.
+     */
+    get currentDirectionLabel() {
+        const mapping = this._resolveCurrentMapping();
+        return mapping && mapping.directionLabel ? mapping.directionLabel : this.currentAnchorDateLabel;
     }
 
     async loadAllAutomations() {
@@ -1190,24 +1248,30 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     formatDateTime(dateTimeString) {
         if (!dateTimeString) return null;
-        
+
         try {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
-            
+
+            // Render in the running user's Salesforce timezone so the dashboard's
+            // displayed time matches what the drawer shows. timeZoneName='short'
+            // produces dynamic abbreviations (EST/EDT/CST/PST/...) that follow
+            // DST automatically.
             const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York',
+                timeZone: USER_TIME_ZONE,
                 hour: '2-digit',
                 minute: '2-digit',
-                hour12: true
+                hour12: true,
+                timeZoneName: 'short'
             });
-            
+
             const parts = formatter.formatToParts(date);
             const hour = parts.find(p => p.type === 'hour').value;
             const minute = parts.find(p => p.type === 'minute').value;
             const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
-            
-            return `${hour}:${minute} ${dayPeriod} EST`;
+            const tzAbbr = parts.find(p => p.type === 'timeZoneName')?.value || '';
+
+            return `${hour}:${minute} ${dayPeriod}${tzAbbr ? ' ' + tzAbbr : ''}`;
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -1225,7 +1289,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                                'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
             
             const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York',
+                timeZone: USER_TIME_ZONE,
                 month: 'numeric',
                 day: 'numeric'
             });

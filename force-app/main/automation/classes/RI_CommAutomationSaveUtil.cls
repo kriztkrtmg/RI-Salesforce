@@ -54,7 +54,8 @@ public with sharing class RI_CommAutomationSaveUtil {
             Type__c = finalType,
             Target_Agencies__c = automationData.targetAgencies,
             Target_Producers__c = automationData.targetProducers,
-            Where_Clause__c = automationData.whereClause
+            Where_Clause__c = automationData.whereClause,
+            Biz_Days_From_Anchor__c = automationData.bizDaysFromAnchor
         );
     }
 
@@ -118,11 +119,45 @@ public with sharing class RI_CommAutomationSaveUtil {
      * @return DateTime The parsed execution time
      */
     public static DateTime parseExecutionTime(RI_CommAutomationWrapperHelper.AutomationData automationData) {
-        if (automationData.scheduleFrequency == 'Daily') {
-            return RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime);
-        } else {
+        if (automationData.scheduleFrequency != 'Daily') {
             return DateTime.now();
         }
+        return resolveDailyExecutionTime(automationData.executionTime);
+    }
+
+    /**
+     * @description Resolves the executionTime payload field into a DateTime. Supports two
+     *              formats so the new drawer and the legacy modal can coexist:
+     *
+     *              1. Bare 'HH:mm' (new drawer):
+     *                 Composed as today's date in the running user's SF timezone + HH:mm.
+     *                 Bypasses RI_CommunicationAutomationUtils.parseDateTime's convertToUtc
+     *                 double-shift bug — critical when the developer's browser TZ differs
+     *                 from the SF user's TZ.
+     *
+     *              2. ISO 'yyyy-MM-ddTHH:mm[:ss[.SSS]Z]' (legacy modal):
+     *                 Falls through to the existing parseDateTime path, preserving
+     *                 backward compatibility (and its existing TZ quirk — see
+     *                 ARCHITECTURE.md quirk #2).
+     */
+    private static DateTime resolveDailyExecutionTime(String input) {
+        if (String.isBlank(input)) {
+            return DateTime.now();
+        }
+        // 'T' separator means the legacy datetime-local ISO shape; route there.
+        if (input.contains('T')) {
+            return RI_CommunicationAutomationUtils.parseDateTime(input);
+        }
+        String[] parts = input.split(':');
+        if (parts.size() < 2) {
+            return DateTime.now();
+        }
+        Integer hour = Integer.valueOf(parts[0]);
+        Integer minute = Integer.valueOf(parts[1]);
+        Date today = Date.today();
+        // DateTime.newInstance(year, month, day, h, m, s) interprets the components as
+        // user's SF TZ local — Salesforce stores the corresponding UTC instant correctly.
+        return DateTime.newInstance(today.year(), today.month(), today.day(), hour, minute, 0);
     }
 
     /**
@@ -226,11 +261,9 @@ public with sharing class RI_CommAutomationSaveUtil {
         existingAutomation.Sub_Menu__c = automationData.subMenu;
         existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
         existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
-            ? RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime)
+            ? resolveDailyExecutionTime(automationData.executionTime)
             : existingAutomation.Execution_Time__c;
-        existingAutomation.Next_Execution_Time__c = RI_CommunicationAutomationUtils.parseDateTime(
-            automationData.executionTime
-        );
+        existingAutomation.Next_Execution_Time__c = resolveDailyExecutionTime(automationData.executionTime);
         existingAutomation.Is_Active__c = automationData.isActive != null
             ? Boolean.valueOf(automationData.isActive)
             : false;
@@ -260,5 +293,6 @@ public with sharing class RI_CommAutomationSaveUtil {
         existingAutomation.Target_Agencies__c = automationData.targetAgencies;
         existingAutomation.Target_Producers__c = automationData.targetProducers;
         existingAutomation.Where_Clause__c = automationData.whereClause;
+        existingAutomation.Biz_Days_From_Anchor__c = automationData.bizDaysFromAnchor;
     }
 }

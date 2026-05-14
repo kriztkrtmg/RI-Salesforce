@@ -357,4 +357,141 @@ private class RI_CommAutomationSchedulerHelper_TEST {
         // In test context, the method returns the original whereClause
         System.assertEquals(whereClause, result, 'Should return original where clause in test context');
     }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  applyBizDaysAnchorCondition coverage (Biz_Days_From_Anchor feature)
+    // ────────────────────────────────────────────────────────────────────
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_nullBizDaysReturnsClauseUnchanged() {
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'New Business',
+            Period__c = 'Onboarding',
+            Sub_Menu__c = 'New Customer',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = null
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(
+            'VRNA__Status__c = \'New\'',
+            automation
+        );
+        Test.stopTest();
+
+        Assert.areEqual('VRNA__Status__c = \'New\'', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_fromDirectionAppendsMinusLiteral() {
+        seedMapping('New Business', 'Onboarding', 'New Customer', 'VRNA__Policy__c', 'VRNA__Effective_Date__c', 'FROM');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'New Business',
+            Period__c = 'Onboarding',
+            Sub_Menu__c = 'New Customer',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 3
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('', automation);
+        Test.stopTest();
+
+        Assert.areEqual('VRNA__Effective_Date__c = TODAY_BIZ_DAYS_MINUS_3', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_beforeDirectionAppendsPlusLiteral() {
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', 'VRNA__Expiration_Date__c', 'BEFORE');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 30
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(
+            'VRNA__Status__c = \'New\'',
+            automation
+        );
+        Test.stopTest();
+
+        Assert.areEqual('(VRNA__Status__c = \'New\') AND VRNA__Expiration_Date__c = TODAY_BIZ_DAYS_PLUS_30', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_subMenuBlankFallback() {
+        // Seed only a sub-menu-blank row (e.g., Birthdays which has no sub-menu in the seed CSV).
+        seedMapping('Events', 'Birthdays', null, 'Contact', 'Birthdate', 'FROM');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Events',
+            Period__c = 'Birthdays',
+            Sub_Menu__c = null,
+            Target_Object__c = 'Contact',
+            Biz_Days_From_Anchor__c = 0
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('', automation);
+        Test.stopTest();
+
+        Assert.areEqual('Birthdate = TODAY_BIZ_DAYS_MINUS_0', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_missingMappingReturnsClauseUnchanged() {
+        // No mapping rows seeded for this combo — graceful pass-through.
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Sales',
+            Period__c = 'Prospecting',
+            Sub_Menu__c = 'Pre-Qualification',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 5
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(
+            'VRNA__Status__c = \'New\'',
+            automation
+        );
+        Test.stopTest();
+
+        Assert.areEqual('VRNA__Status__c = \'New\'', result, 'Missing mapping should leave clause unchanged');
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_nullAutomationReturnsClauseUnchanged() {
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('A = \'B\'', null);
+        Test.stopTest();
+        Assert.areEqual('A = \'B\'', result);
+    }
+
+    private static void seedMapping(
+        String stage,
+        String period,
+        String subMenu,
+        String target,
+        String anchor,
+        String direction
+    ) {
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = stage + '|' + period + '|' + (subMenu == null ? '' : subMenu) + '|' + target,
+            Lifecycle_Stage__c = stage,
+            Period__c = period,
+            Sub_Menu__c = subMenu,
+            Target_Object__c = target,
+            Anchor_Date_Field__c = anchor,
+            Anchor_Date_Label__c = anchor,
+            Direction__c = direction,
+            Is_Active__c = true
+        );
+    }
 }

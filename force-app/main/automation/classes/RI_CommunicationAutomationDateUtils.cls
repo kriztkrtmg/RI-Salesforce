@@ -190,6 +190,109 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     }
 
     /**
+     * @description Adds a business-day offset to a date, skipping Saturdays and Sundays.
+     *              Negative offset goes backward. Holidays are NOT skipped in this implementation —
+     *              that's deferred to a Phase-2 integration with the standard Holiday SObject and
+     *              Agency Settings holiday list.
+     *
+     *              Day-of-week computation uses 2000-01-02 (a Sunday) as the baseline so we can
+     *              avoid DateTime/timezone conversions that would otherwise affect the math.
+     *
+     * @param startDate The starting date (e.g., Date.today())
+     * @param offset    Number of business days to add. Positive = forward, negative = backward, 0 = no-op.
+     * @return Date     The resulting date, guaranteed to be a weekday when offset != 0.
+     */
+    public static Date addBusinessDays(Date startDate, Integer offset) {
+        if (startDate == null) {
+            return null;
+        }
+        if (offset == null || offset == 0) {
+            return startDate;
+        }
+        Integer step = offset > 0 ? 1 : -1;
+        Integer remaining = Math.abs(offset);
+        Date result = startDate;
+        Date sundayBaseline = Date.newInstance(2000, 1, 2);
+
+        while (remaining > 0) {
+            result = result.addDays(step);
+            Integer dow = Math.mod(sundayBaseline.daysBetween(result), 7);
+            if (dow != 0 && dow != 6) {
+                remaining--;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @description Processes TODAY_BIZ_DAYS_PLUS_N literals in where clauses, replacing each with
+     *              the ISO date that is N business days after today. Mirrors processTodayPlusFormat.
+     *              MUST be called before processTodayPlusFormat / expandDateTimeEqualityToRanges
+     *              so the longer biz-day literal is consumed before any shorter token-prefix matchers
+     *              run on the substring.
+     * @param whereClause The where clause to process
+     * @return String The processed where clause
+     */
+    public static String processTodayBizDaysPlusFormat(String whereClause) {
+        String[] parts = whereClause.split('TODAY_BIZ_DAYS_PLUS_');
+        for (Integer i = 1; i < parts.size(); i++) {
+            String part = parts[i];
+            String numberStr = extractNumberFromString(part);
+
+            if (String.isNotBlank(numberStr)) {
+                Integer days = Integer.valueOf(numberStr);
+                Date calculatedDate = addBusinessDays(Date.today(), days);
+
+                String beforeToken = parts[i - 1];
+                Boolean isDateTimeField =
+                    beforeToken.toLowerCase().contains('modifieddate') ||
+                    beforeToken.toLowerCase().contains('createddate') ||
+                    beforeToken.toLowerCase().contains('datetime');
+
+                String formattedDate = isDateTimeField
+                    ? formatDateTimeToISO(calculatedDate)
+                    : formatDateToISO(calculatedDate);
+
+                whereClause = whereClause.replace('TODAY_BIZ_DAYS_PLUS_' + numberStr, formattedDate);
+            }
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Processes TODAY_BIZ_DAYS_MINUS_N literals in where clauses, replacing each with
+     *              the ISO date that is N business days before today. Mirrors
+     *              processTodayMinusUnderscoreFormat.
+     * @param whereClause The where clause to process
+     * @return String The processed where clause
+     */
+    public static String processTodayBizDaysMinusFormat(String whereClause) {
+        String[] parts = whereClause.split('TODAY_BIZ_DAYS_MINUS_');
+        for (Integer i = 1; i < parts.size(); i++) {
+            String part = parts[i];
+            String numberStr = extractNumberFromString(part);
+
+            if (String.isNotBlank(numberStr)) {
+                Integer days = Integer.valueOf(numberStr);
+                Date calculatedDate = addBusinessDays(Date.today(), -days);
+
+                String beforeToken = parts[i - 1];
+                Boolean isDateTimeField =
+                    beforeToken.toLowerCase().contains('modifieddate') ||
+                    beforeToken.toLowerCase().contains('createddate') ||
+                    beforeToken.toLowerCase().contains('datetime');
+
+                String formattedDate = isDateTimeField
+                    ? formatDateTimeToISO(calculatedDate)
+                    : formatDateToISO(calculatedDate);
+
+                whereClause = whereClause.replace('TODAY_BIZ_DAYS_MINUS_' + numberStr, formattedDate);
+            }
+        }
+        return whereClause;
+    }
+
+    /**
      * @description Formats a date to ISO format (yyyy-MM-dd)
      * @param dateValue The date to format
      * @return String The formatted date string

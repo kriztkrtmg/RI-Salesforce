@@ -89,7 +89,10 @@ private class RI_CommAutomationTaskHelper_TEST {
             'Test Task Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Lifecycle_Stage__c = 'Prospective';
+        // 'Prospective' was the legacy Lifecycle_Stage__c value before the picklist refactor split
+        // it into Lifecycle_Stage__c = 'Sales' + Period__c = 'Prospecting'. Keeping just the
+        // lifecycle value here since this test doesn't depend on a specific period.
+        testAutomation.Lifecycle_Stage__c = 'Sales';
         insert testAutomation;
 
         // Create test task automation using RI_TestUtility

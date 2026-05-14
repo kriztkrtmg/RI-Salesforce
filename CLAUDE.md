@@ -6,6 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Salesforce DX project for Renegade Insurance (package name: RenegadeVRNA), containing a comprehensive insurance platform with 62+ feature modules. The codebase uses a modular, feature-based architecture with Lightning Web Components (LWC) and Apex.
 
+### Module-specific architecture docs
+
+When working in a module that has its own `ARCHITECTURE.md`, read it first — it is the source of truth for that module's design, scheduling, data model, and known quirks.
+
+- **Lifecycle Automation** — [`force-app/main/automation/ARCHITECTURE.md`](force-app/main/automation/ARCHITECTURE.md). Older `AUTOMATION_FEATURES.md` / `AUTOMATION_USER_GUIDE.md` / `EMAIL_TEMPLATE_COMPOSER_DOCUMENTATION.md` files in that folder are potentially stale; trust `ARCHITECTURE.md` over them.
+
 ## Development Commands
 
 ### Code Formatting

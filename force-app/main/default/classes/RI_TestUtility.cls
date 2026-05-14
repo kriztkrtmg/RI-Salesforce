@@ -2017,7 +2017,11 @@ public class RI_TestUtility {
         Communication_Automation__c automation = new Communication_Automation__c();
         automation.Name = name != null ? name : 'Test Automation';
         automation.Target_Object__c = targetObject != null ? targetObject : 'Account';
-        automation.Lifecycle_Stage__c = 'Onboarding';
+        // Lifecycle_Stage__c picklist values: Sales / New Business / Retention / Renewed / Service / Events.
+        // 'Onboarding' is a Period__c value, not a Lifecycle value — fixed to set both correctly so
+        // the restricted picklist insert succeeds.
+        automation.Lifecycle_Stage__c = 'New Business';
+        automation.Period__c = 'Onboarding';
         automation.Schedule_Frequency__c = 'Daily';
         automation.Execution_Time__c = DateTime.now().addDays(1);
         automation.Is_Active__c = true;

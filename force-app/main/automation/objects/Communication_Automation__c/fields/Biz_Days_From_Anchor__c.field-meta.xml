@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Biz_Days_From_Anchor__c</fullName>
+    <description>Per-record offset from the lifecycle anchor date. Resolved at runtime against Lifecycle_Stage_Mapping__c (anchor field + Direction). Direction=FROM means N business days AFTER the anchor; Direction=BEFORE means N business days BEFORE the anchor. Null = no biz-day filter applied (legacy automations). Weekends are skipped; holidays are not (Phase 2).</description>
+    <externalId>false</externalId>
+    <label>Biz Days From Anchor</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

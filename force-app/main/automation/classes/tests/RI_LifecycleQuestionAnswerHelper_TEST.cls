@@ -64,9 +64,7 @@ private class RI_LifecycleQuestionAnswerHelper_TEST {
         );
         insert multiPicklistQuestion;
 
-        List<RI_LifecycleQuestionAnswerHelper.QuestionAnswerInput> answers = new List<
-            RI_LifecycleQuestionAnswerHelper.QuestionAnswerInput
-        >();
+        List<RI_LifecycleQuestionAnswerHelper.QuestionAnswerInput> answers = new List<RI_LifecycleQuestionAnswerHelper.QuestionAnswerInput>();
 
         RI_LifecycleQuestionAnswerHelper.QuestionAnswerInput textAnswer = new RI_LifecycleQuestionAnswerHelper.QuestionAnswerInput();
         textAnswer.questionId = String.valueOf(textQuestion.Id);
@@ -105,10 +103,22 @@ private class RI_LifecycleQuestionAnswerHelper_TEST {
         System.assertEquals(automation.Id, result.automationId);
         System.assert(result.whereClause.contains('Name = \'Acme\''), 'Text clause should be included');
         System.assert(result.whereClause.contains('Type = \'Customer\''), 'Picklist clause should be included');
-        System.assert(result.whereClause.contains('OwnerId = \'' + UserInfo.getUserId() + '\''), 'Picker clause should be included');
         System.assert(
-            result.whereClause.contains('Type INCLUDES(\'A\', \'B\')'),
-            'Multi-picklist clause should be included'
+            result.whereClause.contains('OwnerId = \'' + UserInfo.getUserId() + '\''),
+            'Picker clause should be included'
+        );
+        // Account.Type is a single-value PICKLIST field. The question is configured with the
+        // multi-select pill UX (type='multi picklist'), but the SOQL operator must be IN, not
+        // INCLUDES — INCLUDES only works on genuine MULTIPICKLIST fields and throws MALFORMED_QUERY
+        // at runtime when applied to a single picklist. Note: normalizeWhereClause strips spaces
+        // around parentheses, so the saved form is `IN(...)` not `IN (...)`.
+        System.assert(
+            result.whereClause.contains('Type IN(\'A\', \'B\')'),
+            'Single-picklist field with multi-select UX should use IN. Actual clause: ' + result.whereClause
+        );
+        System.assert(
+            !result.whereClause.contains('INCLUDES'),
+            'INCLUDES must not appear for a single-picklist field. Actual clause: ' + result.whereClause
         );
 
         Communication_Automation__c savedAutomation = [

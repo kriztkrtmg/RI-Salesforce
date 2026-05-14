@@ -105,7 +105,11 @@ private class RI_CommAutomationLoadHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation data');
-        System.assertEquals('Onboarding', result.lifecycleStage, 'Should return correct lifecycle stage');
+        // RI_TestUtility.createCommunicationAutomation sets Lifecycle_Stage__c='New Business' +
+        // Period__c='Onboarding' since the picklist was made restricted. Assert the lifecycle
+        // value, not the legacy 'Onboarding' (which is now a Period value).
+        System.assertEquals('New Business', result.lifecycleStage, 'Should return correct lifecycle stage');
+        System.assertEquals('Onboarding', result.period, 'Should return correct period');
     }
 
     @IsTest
@@ -164,7 +168,11 @@ private class RI_CommAutomationLoadHelper_TEST {
         System.assertNotEquals(null, result, 'Should return automation data');
         System.assertEquals('Test Load Automation', result.automationName, 'Should return correct automation name');
         System.assertEquals('VRNA__Policy__c', result.targetObject, 'Should return correct target object');
-        System.assertEquals('Onboarding', result.lifecycleStage, 'Should return correct lifecycle stage');
+        // RI_TestUtility.createCommunicationAutomation sets Lifecycle_Stage__c='New Business' +
+        // Period__c='Onboarding' since the picklist was made restricted. Assert the lifecycle
+        // value, not the legacy 'Onboarding' (which is now a Period value).
+        System.assertEquals('New Business', result.lifecycleStage, 'Should return correct lifecycle stage');
+        System.assertEquals('Onboarding', result.period, 'Should return correct period');
         System.assertEquals('Daily', result.scheduleFrequency, 'Should return correct schedule frequency');
         System.assertEquals(true, result.isActive, 'Should return correct active status');
         System.assertEquals('Test automation for loading', result.description, 'Should return correct description');
