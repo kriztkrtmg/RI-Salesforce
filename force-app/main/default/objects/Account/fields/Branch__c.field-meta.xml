@@ -314,6 +314,11 @@
                 <label>JTB INSURANCE SERVICES LLC</label>
             </value>
             <value>
+                <fullName>Kapoor &amp; Associates Inc</fullName>
+                <default>false</default>
+                <label>Kapoor &amp; Associates Inc</label>
+            </value>
+            <value>
                 <fullName>Kenya Batey Insurance</fullName>
                 <default>false</default>
                 <label>Kenya Batey Insurance</label>
@@ -763,6 +768,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>JTB INSURANCE SERVICES LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Kapoor &amp; Associates Inc</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
