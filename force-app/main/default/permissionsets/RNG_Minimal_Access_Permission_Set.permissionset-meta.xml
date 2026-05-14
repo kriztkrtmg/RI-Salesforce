@@ -8690,6 +8690,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Internet_Message_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Minimum_Earned_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -10526,11 +10531,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Quote_Proposal_submitted__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Quote_Requestor__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

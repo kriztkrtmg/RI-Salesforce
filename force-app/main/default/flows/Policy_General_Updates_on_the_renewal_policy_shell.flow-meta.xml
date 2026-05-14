@@ -16,8 +16,10 @@
             </value>
         </inputParameters>
         <nameSegment>RI_Lookup_Service</nameSegment>
+        <offset>0</offset>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Assign_ABT_and_CBT_fields</name>
         <label>Assign ABT and CBT fields</label>
@@ -172,6 +174,13 @@
         </assignmentItems>
         <assignmentItems>
             <assignToReference>$Record.Billing_Seed_Available_For_Consent__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Renewal_Payment_Confirmed__c</assignToReference>
             <operator>Assign</operator>
             <value>
                 <booleanValue>false</booleanValue>
