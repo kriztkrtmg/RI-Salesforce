@@ -174,11 +174,6 @@
                 <label>Durbin Creek Insurance</label>
             </value>
             <value>
-                <fullName>Eddy Edward Santos LLC</fullName>
-                <default>false</default>
-                <label>Eddy Edward Santos LLC</label>
-            </value>
-            <value>
                 <fullName>Emilan Premium LLC</fullName>
                 <default>false</default>
                 <label>Emilan Premium LLC</label>
@@ -457,6 +452,11 @@
                 <fullName>Sandro Chavannes LLC</fullName>
                 <default>false</default>
                 <label>Sandro Chavannes LLC</label>
+            </value>
+            <value>
+                <fullName>Santos Group FL LLC</fullName>
+                <default>false</default>
+                <label>Santos Group FL LLC</label>
             </value>
             <value>
                 <fullName>Savannah</fullName>
@@ -910,10 +910,6 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Eddy Edward Santos LLC</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Emilan Premium LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -1011,6 +1007,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Sandro Chavannes LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Santos Group FL LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
