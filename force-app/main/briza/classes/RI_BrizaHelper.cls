@@ -223,7 +223,6 @@ public with sharing class RI_BrizaHelper {
     public static Boolean requote(String policyId) {
         Map<String, Object> fieldsToUpdate = new Map<String, Object>{
             'Briza_IsQuoteCreated__c' => false,
-            'Quote_Requestor__c' => UserInfo.getUserId(),
             'Quote_Start_Time__c' => System.now()
         };
         try {
@@ -248,7 +247,6 @@ public with sharing class RI_BrizaHelper {
             'Briza_IsApplicationPatched__c' => false,
             'Briza_ApplicationId__c' => null,
             'Briza_PreApplicationId__c' => null,
-            'Quote_Requestor__c' => null,
             'Quote_Start_Time__c' => null
         };
         try {
