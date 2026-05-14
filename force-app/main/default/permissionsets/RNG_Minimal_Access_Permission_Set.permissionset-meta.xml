@@ -10605,7 +10605,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Prior_Term_Claims_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
