@@ -1,5 +1,20 @@
 # OpenAPI specs
 
+> **Role in ARIA-as-Brain:** the Submission / CAP API is the **long-tail and
+> drift-repair surface** for the ARIA canonical projector per
+> **ADR-013 — Canonical Sync Mechanisms**. The hot path (10 enumerated event
+> types) flows over CDC / Pub-Sub; bulk backfill, schema reconciliation, and
+> the W-02 renewal-agent scoring inputs read through this API. See:
+>
+> - [`department-lob-matrix.md`](./department-lob-matrix.md) — `department` ↔ `lineOfBusiness` allowed combinations
+> - [`line-of-business-glossary.md`](./line-of-business-glossary.md) — plain-English LOB definitions + industry shortcuts
+> - [`api-gaps-renewal-scoring.md`](./api-gaps-renewal-scoring.md) — BRD-W02 §8.2 / §8.2a scoring inputs (all server-derived) and the one remaining `Open_Service_Requests` gap
+>
+> Working vault references (internal): `~/vaults/renegade/services/plans/aria-as-brain/`
+> — `cap-api-reference.md` (full contract), `master-plan.md`, ADR-011 (charter),
+> ADR-013 (sync mechanisms), ADR-014 (agent surface), ADR-016 (analytics & authz).
+
+
 | Spec                  | Source of truth                  | Deployable artifact                                                                                                                |
 | --------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Submission & v2 mirror | `docs/openapi/submission-api.yaml` | `force-app/main/default/staticresources/Submission_API_OpenAPI_Spec.yaml` (raw YAML) and `Submission_API_Docs.zip` (renderers + YAML) |

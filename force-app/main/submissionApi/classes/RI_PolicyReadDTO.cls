@@ -23,7 +23,7 @@ public class RI_PolicyReadDTO {
     public String accountId;
     public String policyNumber;
     public String status;
-    public String policyType;
+    public String lineOfBusiness;
     public String department;
     public String effectiveDate;
     public String expirationDate;
@@ -45,6 +45,25 @@ public class RI_PolicyReadDTO {
     public String policyIssuingState;
     public String limitCategory;
     public String oldProducer;
+    // Renewal-scoring inputs surfaced for the W-02 renewal agent (BRD-W02 §8.2a).
+    // Read-only — written by Salesforce automations / agent UI, not via this API.
+    public String agentOfRecord;
+    public String customerTier;
+    // Server-derived scoring fields. See `api-gaps-renewal-scoring.md` for the
+    // canonical formula behind each. All are computed in fromRecord(...) from
+    // columns / relationships pulled in querySelectPolicies — the engine reads
+    // these directly and never has to chase additional GETs.
+    public Decimal renewalPriceIncreasePct;
+    public Boolean carrierNonRenewal;
+    public Boolean previousTermCarrierNonRenewed;
+    public String policyTag;
+    // Cross-sell opportunity count, computed from the account's existing
+    // policy lineup vs. the expected lineup per account type (BRD-W02 §8.2a).
+    // Null on the bulk /cap/list path (governor-limit safety); populated on
+    // single-record GET /policies/{id} and the embedded policy reads on
+    // /cap/{accountId}. Engine consumers should treat null as "not loaded",
+    // not "zero opportunities".
+    public Integer crossSellOpportunities;
     public UserRef primaryProducer;
     public UserRef customerServiceRep;
     public UserRef accountManager;
@@ -153,6 +172,17 @@ public class RI_PolicyReadDTO {
         public List<String> paymentRelatedRisks;
         public List<String> peopleRelatedRisks;
         public List<String> riskProfileRelatedRisks;
+        // Server-derived: remap of the prior expired policy's current-term
+        // claims flags (BRD-W02 §8.2 Cat 3). Empty / null when there is no
+        // prior policy, or when the prior policy has no claims flags set.
+        public List<String> priorTermClaims;
+        // Server-derived from VRNA__Change_Request_Endorsement__c + the same
+        // policy's current-term claims flags (BRD-W02 §8.2 Cat 6).
+        //   `Endorsements_This_Term` — ≥1 endorsement effective in current term
+        //   `No_Endorsement_or_Claim_This_Term` — zero endorsements + no claims flags
+        // `Open_Service_Requests` is NOT emitted: Case has no Policy lookup
+        // in the current data model. Tracked as a remaining gap.
+        public List<String> serviceRelatedRisks;
     }
 
     public class AgencyMetaRef {
@@ -169,7 +199,15 @@ public class RI_PolicyReadDTO {
      *              lookup. Used by GET /policies/{policyId}.
      */
     public static RI_PolicyReadDTO fromRecord(VRNA__Policy__c p) {
-        return fromRecord(p, loadAgencyMeta(new List<VRNA__Policy__c>{ p }));
+        RI_PolicyReadDTO dto = fromRecord(p, loadAgencyMeta(new List<VRNA__Policy__c>{ p }));
+        // Single-record entry point also loads the renewal-scoring extras that
+        // can't be expressed in the main SOQL (endorsement child query, account
+        // policy lineup). These are intentionally NOT loaded on the bulk path
+        // (governor-limit safety on /cap/list pages) — callers needing them in
+        // bulk should call fromRecord(p) per policy or wait for a bulkified
+        // loader. See `api-gaps-renewal-scoring.md`.
+        applyRenewalScoringExtras(dto, p);
+        return dto;
     }
 
     public static RI_PolicyReadDTO fromRecord(VRNA__Policy__c p, Map<String, Agency_Meta__c> agencyMetaByBranch) {
@@ -181,8 +219,13 @@ public class RI_PolicyReadDTO {
         dto.accountId = p.VRNA__Account__c;
         dto.policyNumber = p.VRNA__Policy_Number__c;
         dto.status = p.VRNA__Status__c;
-        dto.policyType = p.VRNA__Policy_Type__c;
-        dto.department = p.VRNA__Department__c;
+        // Project the VRNA__Policy_Type__c picklist label back to the CAP
+        // wire code (e.g. `Personal Auto` → `personal_auto`) so GET responses
+        // are symmetric with POST request bodies. Unknown labels fall through
+        // unchanged so we don't silently drop data.
+        String lobCode = RI_PolicyApiService.vrnaTypeToLob(p.VRNA__Policy_Type__c);
+        dto.lineOfBusiness = lobCode != null ? lobCode : p.VRNA__Policy_Type__c;
+        dto.department = String.isBlank(p.VRNA__Department__c) ? null : p.VRNA__Department__c.toLowerCase();
         dto.effectiveDate = p.VRNA__Effective_Date__c == null ? null : String.valueOf(p.VRNA__Effective_Date__c);
         dto.expirationDate = p.VRNA__Expiration_Date__c == null ? null : String.valueOf(p.VRNA__Expiration_Date__c);
         dto.boundDate = p.VRNA__Date_First_Written__c == null ? null : String.valueOf(p.VRNA__Date_First_Written__c);
@@ -205,6 +248,11 @@ public class RI_PolicyReadDTO {
         dto.policyIssuingState = p.VRNA__Policy_Issuing_State_picklist__c;
         dto.limitCategory = p.Limit_Category__c;
         dto.oldProducer = p.Old_Producer__c;
+        dto.agentOfRecord = (String) safeGet(p, 'Agent_of_Record__c');
+        // Customer tier lives on the parent Account; getSObject + safeGet
+        // keeps the projection defensive when the relationship wasn't queried
+        // (matches the projectUserSafe pattern used elsewhere in this class).
+        dto.customerTier = projectAccountTier(p);
         dto.primaryProducer = projectUserSafe(p, 'VRNA__Primary_Producer__r');
         dto.customerServiceRep = projectUserSafe(p, 'Customer_Service_Representative__r');
         dto.accountManager = projectUserSafe(p, 'VRNA__Account_Manager__r');
@@ -237,6 +285,12 @@ public class RI_PolicyReadDTO {
         }
 
         dto.riskFlags = projectRiskFlags(p);
+
+        // ----- Server-derived renewal-scoring fields (BRD-W02 §8.2a) -----
+        dto.renewalPriceIncreasePct = computeRenewalPriceIncreasePct(p);
+        dto.carrierNonRenewal = isCarrierNonRenewal(dto.riskFlags);
+        dto.previousTermCarrierNonRenewed = isPreviousTermCarrierNonRenewed(p);
+        dto.policyTag = derivePolicyTag(p);
 
         // submittedBy is still JSON-stashed (no dedicated SF column for it).
         applyDetailJson(dto, p.Policy_Details_JSON__c);
@@ -367,6 +421,23 @@ public class RI_PolicyReadDTO {
         }
     }
 
+    /**
+     * @description Safely projects the parent Account's Customer_Tier__c.
+     *              Returns null when the relationship wasn't queried or the
+     *              field is empty.
+     */
+    private static String projectAccountTier(VRNA__Policy__c p) {
+        try {
+            SObject related = p.getSObject('VRNA__Account__r');
+            if (related == null || !(related instanceof Account)) {
+                return null;
+            }
+            return (String) safeGet((Account) related, 'Customer_Tier__c');
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private static AccountRef projectAccountSafe(VRNA__Policy__c p, String relName) {
         try {
             SObject related = p.getSObject(relName);
@@ -435,7 +506,127 @@ public class RI_PolicyReadDTO {
         rf.paymentRelatedRisks = splitMultiselect((String) safeGet(p, 'Payment_Related_Risk__c'));
         rf.peopleRelatedRisks = splitMultiselect((String) safeGet(p, 'People_Related_Risk__c'));
         rf.riskProfileRelatedRisks = splitMultiselect((String) safeGet(p, 'Risk_Profile_Related_Risk__c'));
+        rf.priorTermClaims = derivePriorTermClaims(p);
         return rf;
+    }
+
+    // Remap from the prior policy's current-term claims flags. The agent's
+    // scoring profile keys on these Prior_Term_* values, so the remap is
+    // canonical (not just cosmetic).
+    private static final Map<String, String> CLAIMS_TO_PRIOR_TERM = new Map<String, String>{
+        'Recent_Claims_Filed' => 'Prior_Term_Recent_Claims',
+        'Multiple_Claims' => 'Prior_Term_Multiple_Claims',
+        'High_Severity_Claims' => 'Prior_Term_High_Severity',
+        'Open_or_Unresolved_Claims' => 'Prior_Term_Open_or_Unresolved_Claims'
+    };
+
+    private static List<String> derivePriorTermClaims(VRNA__Policy__c p) {
+        SObject priorRaw;
+        try {
+            priorRaw = p.getSObject('VRNA__Prior_Expired_Policy__r');
+        } catch (Exception ignored) {
+            return null;
+        }
+        if (priorRaw == null || !(priorRaw instanceof VRNA__Policy__c)) {
+            return null;
+        }
+        List<String> priorClaims = splitMultiselect(
+            (String) safeGet((VRNA__Policy__c) priorRaw, 'Claims_Related_Risk__c')
+        );
+        if (priorClaims == null || priorClaims.isEmpty()) {
+            return null;
+        }
+        List<String> out = new List<String>();
+        for (String flag : priorClaims) {
+            String mapped = CLAIMS_TO_PRIOR_TERM.get(flag);
+            if (mapped != null) {
+                out.add(mapped);
+            }
+        }
+        return out.isEmpty() ? null : out;
+    }
+
+    /**
+     * @description (BRD-W02 §8.2a +60) True when the carrier non-renewed the
+     *              current policy. Derived from `riskFlags.carrierRelatedRisks`
+     *              membership rather than a dedicated boolean column.
+     *              Returns null when the array itself is null (callers can
+     *              distinguish "no risk flags loaded" from "no non-renewal").
+     */
+    private static Boolean isCarrierNonRenewal(RiskFlags rf) {
+        if (rf == null || rf.carrierRelatedRisks == null) {
+            return null;
+        }
+        return rf.carrierRelatedRisks.contains('Carrier_Non_Renewal');
+    }
+
+    /**
+     * @description (BRD-W02 §8.2a +20) True when the prior expired policy was
+     *              carrier-non-renewed — sustained elevated churn risk for
+     *              1–2 cycles. Null when there's no prior policy.
+     */
+    private static Boolean isPreviousTermCarrierNonRenewed(VRNA__Policy__c p) {
+        SObject priorRaw;
+        try {
+            priorRaw = p.getSObject('VRNA__Prior_Expired_Policy__r');
+        } catch (Exception ignored) {
+            return null;
+        }
+        if (priorRaw == null || !(priorRaw instanceof VRNA__Policy__c)) {
+            return null;
+        }
+        List<String> priorCarrierFlags = splitMultiselect(
+            (String) safeGet((VRNA__Policy__c) priorRaw, 'Carrier_Related_Risk__c')
+        );
+        if (priorCarrierFlags == null) {
+            return false;
+        }
+        return priorCarrierFlags.contains('Carrier_Non_Renewal');
+    }
+
+    /**
+     * @description (BRD-W02 §8.2a) Computes raw renewal price increase % from
+     *              the current vs. prior policy's initial premium amounts.
+     *              Null when either side is missing or the prior premium is
+     *              zero. Banded values still surface via paymentRelatedRisks[]
+     *              for analytics consumers.
+     */
+    private static Decimal computeRenewalPriceIncreasePct(VRNA__Policy__c p) {
+        Decimal current = p.VRNA__Initial_Premium_Amount__c;
+        Decimal prior = (Decimal) safeGet(p, 'Prior_Policy_Initial_Premium_Amount__c');
+        if (current == null || prior == null || prior == 0) {
+            return null;
+        }
+        return ((current - prior) / prior * 100).setScale(2);
+    }
+
+    // Heuristic threshold for the `Anchor` policyTag. Per v2 §8.4 this will
+    // become agency-configurable; until then it lives as a constant so the
+    // tag emits today and the scoring engine has a stable contract.
+    private static final Decimal ANCHOR_PREMIUM_THRESHOLD = 5000;
+
+    /**
+     * @description (BRD-W02 §8.2a, context-only) Precedence-based derivation
+     *              of the policy tag from existing columns:
+     *                Cross_Sell__c → 'Cross_Sell'
+     *                Has_Winback_Prospect__c → 'Win_Back'
+     *                annualPremium ≥ threshold → 'Anchor'
+     *              Returns null when none of the above apply.
+     */
+    private static String derivePolicyTag(VRNA__Policy__c p) {
+        Boolean crossSell = (Boolean) safeGet(p, 'Cross_Sell__c');
+        if (crossSell == true) {
+            return 'Cross_Sell';
+        }
+        Boolean winback = (Boolean) safeGet(p, 'Has_Winback_Prospect__c');
+        if (winback == true) {
+            return 'Win_Back';
+        }
+        Decimal premium = p.VRNA__Initial_Premium_Amount__c;
+        if (premium != null && premium >= ANCHOR_PREMIUM_THRESHOLD) {
+            return 'Anchor';
+        }
+        return null;
     }
 
     private static List<String> splitMultiselect(String raw) {
@@ -476,6 +667,120 @@ public class RI_PolicyReadDTO {
             // Compound Address access can throw on orgs without the feature; skip silently.
         }
         return null;
+    }
+
+    /**
+     * @description Loads and applies the renewal-scoring extras that need
+     *              separate SOQL: endorsement child rows for `serviceRelatedRisks`
+     *              and account-level policy lineup for `crossSellOpportunities`.
+     *              Two queries per call — safe for single-record GET paths;
+     *              avoided on the bulk path.
+     */
+    private static void applyRenewalScoringExtras(RI_PolicyReadDTO dto, VRNA__Policy__c p) {
+        try {
+            dto.riskFlags.serviceRelatedRisks = deriveServiceRelatedRisks(p, dto.riskFlags.claimsRelatedRisks);
+        } catch (Exception ignored) {
+            // Leave null if the endorsement query fails for any reason —
+            // scoring engine treats null as "not loaded".
+        }
+        try {
+            dto.crossSellOpportunities = deriveCrossSellOpportunities(p);
+        } catch (Exception ignored) {
+            // Leave null on any lookup failure.
+        }
+    }
+
+    /**
+     * @description (BRD-W02 §8.2 Cat 6) Derives the service-risk multiselect
+     *              from change request endorsements + claims flags.
+     */
+    private static List<String> deriveServiceRelatedRisks(VRNA__Policy__c p, List<String> claimsFlags) {
+        Date effective = p.VRNA__Effective_Date__c;
+        Date expiration = p.VRNA__Expiration_Date__c;
+        if (effective == null || expiration == null) {
+            return null;
+        }
+        Integer endorsementCount = [
+            SELECT COUNT()
+            FROM VRNA__Change_Request_Endorsement__c
+            WHERE
+                VRNA__Policy__c = :p.Id
+                AND VRNA__Endorsement_Effective_Date__c >= :effective
+                AND VRNA__Endorsement_Effective_Date__c < :expiration
+            WITH SYSTEM_MODE
+        ];
+        Boolean hasClaims = claimsFlags != null && !claimsFlags.isEmpty();
+        List<String> out = new List<String>();
+        if (endorsementCount > 0) {
+            out.add('Endorsements_This_Term');
+        } else if (!hasClaims) {
+            // Distinct signal per BRD: zero endorsements AND zero claims this
+            // term — organic-rate-action heuristic.
+            out.add('No_Endorsement_or_Claim_This_Term');
+        }
+        return out.isEmpty() ? null : out;
+    }
+
+    // Expected LOB lineup per account type. Personal accounts should have
+    // auto + home + umbrella + life; commercial should have liability cover
+    // (BOP packages GL+CP) + commercial auto + WC + umbrella. Engine pulls
+    // the gap; agency can override the lineup later (BRD-W02 §8.4).
+    private static final Map<String, Set<String>> CROSS_SELL_LINEUP_BY_ACCOUNT_TYPE = new Map<String, Set<String>>{
+        'individual' => new Set<String>{ 'personal_auto', 'homeowners', 'umbrella', 'life' },
+        'commercial' => new Set<String>{ 'bop', 'commercial_auto', 'workers_compensation', 'umbrella' }
+    };
+
+    /**
+     * @description (BRD-W02 §8.2a, context-only) Counts the LOBs the account
+     *              doesn't yet hold against the expected lineup for its type.
+     *              Returns 0 (not null) when the account has every lineup
+     *              entry; returns null only when the account or its type
+     *              can't be resolved.
+     */
+    private static Integer deriveCrossSellOpportunities(VRNA__Policy__c p) {
+        if (p.VRNA__Account__c == null) {
+            return null;
+        }
+        // Resolve account type from the parent Account — cheap lookup (one
+        // SOQL on a primary-key bind, no risk of governor blow-up). Reuse
+        // RI_AccountReadDTO.deriveType so the wire-shape inference is shared.
+        List<Account> accts = [
+            SELECT Id, RecordType.DeveloperName, VRNA__D_B_A__c, VRNA__Federal_TaxID__c, VRNA__Organization_Type__c
+            FROM Account
+            WHERE Id = :p.VRNA__Account__c
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        if (accts.isEmpty()) {
+            return null;
+        }
+        String accountType = RI_AccountReadDTO.deriveType(accts[0]);
+        Set<String> lineup = CROSS_SELL_LINEUP_BY_ACCOUNT_TYPE.get(accountType);
+        if (lineup == null) {
+            return null;
+        }
+        // Held LOBs = distinct policy types on the account (active + recent).
+        // Single SOQL grouped by Policy_Type__c.
+        Set<String> heldLobCodes = new Set<String>();
+        for (AggregateResult ar : [
+            SELECT VRNA__Policy_Type__c lob
+            FROM VRNA__Policy__c
+            WHERE VRNA__Account__c = :p.VRNA__Account__c
+            GROUP BY VRNA__Policy_Type__c
+        ]) {
+            String picklist = (String) ar.get('lob');
+            String code = RI_PolicyApiService.vrnaTypeToLob(picklist);
+            if (code != null) {
+                heldLobCodes.add(code);
+            }
+        }
+        Integer count = 0;
+        for (String lob : lineup) {
+            if (!heldLobCodes.contains(lob)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static Object safeGet(SObject rec, String fieldName) {

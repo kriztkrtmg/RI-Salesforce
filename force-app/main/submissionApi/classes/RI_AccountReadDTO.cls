@@ -217,8 +217,10 @@ public class RI_AccountReadDTO {
      * @description Derives the API-facing `type` from the Account's RecordType
      *              developer name. Falls back to the business-block heuristic
      *              for records with no RecordType (test fixtures, etc.).
+     *              Public so other DTOs (e.g. RI_PolicyReadDTO when computing
+     *              cross-sell opportunities) share one inference path.
      */
-    private static String deriveType(Account a) {
+    public static String deriveType(Account a) {
         String dev = a.RecordType == null ? null : a.RecordType.DeveloperName;
         if (String.isNotBlank(dev)) {
             if (dev.startsWithIgnoreCase('VRNA__Business_Account') || dev.startsWithIgnoreCase('Business_Account')) {

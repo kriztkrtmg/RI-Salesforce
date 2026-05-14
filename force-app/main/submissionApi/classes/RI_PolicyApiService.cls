@@ -34,7 +34,71 @@ public without sharing class RI_PolicyApiService {
         'trucking' => 'Truckers'
     };
 
+    private static final Map<String, String> VRNA_TYPE_TO_LOB = buildInverseLobMap();
+
+    // department code → set of allowed lineOfBusiness codes. The CAP wire
+    // contract: department drives which LOBs are valid for a policy.
+    private static final Map<String, Set<String>> DEPARTMENT_TO_LOBS = new Map<String, Set<String>>{
+        'personal' => new Set<String>{ 'personal_auto', 'homeowners' },
+        'commercial' => new Set<String>{
+            'commercial_auto',
+            'bop',
+            'general_liability',
+            'commercial_property',
+            'workers_compensation',
+            'umbrella',
+            'trucking'
+        },
+        'benefits' => new Set<String>{ 'life' }
+    };
+
     private static Map<String, Set<String>> activeValuesCache = new Map<String, Set<String>>();
+
+    private static Map<String, String> buildInverseLobMap() {
+        Map<String, String> inverse = new Map<String, String>();
+        for (String code : LOB_TO_VRNA_TYPE.keySet()) {
+            inverse.put(LOB_TO_VRNA_TYPE.get(code), code);
+        }
+        return inverse;
+    }
+
+    /**
+     * @description Maps a VRNA__Policy_Type__c picklist label (e.g.
+     *              `Personal Auto`) back to the CAP wire code (e.g.
+     *              `personal_auto`). Returns null when the label is blank or
+     *              not a recognised LOB.
+     */
+    public static String vrnaTypeToLob(String picklistLabel) {
+        if (String.isBlank(picklistLabel)) {
+            return null;
+        }
+        return VRNA_TYPE_TO_LOB.get(picklistLabel);
+    }
+
+    /**
+     * @description Returns the set of allowed `lineOfBusiness` codes for a
+     *              given `department` code. Returns null when the department
+     *              is not recognised so callers can distinguish "unknown
+     *              department" from "department has no LOBs".
+     */
+    public static Set<String> lobsForDepartment(String departmentCode) {
+        if (String.isBlank(departmentCode)) {
+            return null;
+        }
+        return DEPARTMENT_TO_LOBS.get(departmentCode.toLowerCase());
+    }
+
+    /**
+     * @description True when `lineOfBusiness` is permitted under `department`.
+     *              Used by RI_CapApiValidator for the cross-field rule.
+     */
+    public static Boolean isLobAllowedForDepartment(String departmentCode, String lineOfBusiness) {
+        Set<String> allowed = lobsForDepartment(departmentCode);
+        if (allowed == null || String.isBlank(lineOfBusiness)) {
+            return false;
+        }
+        return allowed.contains(lineOfBusiness.toLowerCase());
+    }
 
     /**
      * @description Synchronous Policy create. Body is the submission-style PolicyDTO.
@@ -323,7 +387,18 @@ public without sharing class RI_PolicyApiService {
             'Payment_Type__c, Pay_Mode__c, Billed_Via_Broker__c, CCV_Policy__c, ' +
             'VRNA__Agency__c, VRNA__Branch__c, VRNA__Agency_Code__c, VRNA__House__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, ' +
-            'Old_Producer__c, ' +
+            'Old_Producer__c, Agent_of_Record__c, ' +
+            // Customer tier lives on the parent Account but feeds the renewal-
+            // scoring loyalty modifier (per BRD-W02 §8.2a) — pull it via the
+            // existing VRNA__Account__r relationship.
+            'VRNA__Account__r.Customer_Tier__c, ' +
+            // Server-derived renewal-scoring inputs (BRD-W02 §8.2a). Sourced
+            // from existing SF columns plus a one-hop traversal of the prior
+            // expired policy — see RI_PolicyReadDTO.fromRecord(...) for the
+            // derivation formulas. No new SF picklist creation required.
+            'Prior_Policy_Initial_Premium_Amount__c, Cross_Sell__c, Has_Winback_Prospect__c, ' +
+            'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
+            'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, ' +
             'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, VRNA__Primary_Producer__r.Phone, VRNA__Primary_Producer__r.Eightx8_Agent_ID__c, VRNA__Primary_Producer__r.IsActive, ' +
             'VRNA__Account_Manager__c, VRNA__Account_Manager__r.Username, VRNA__Account_Manager__r.Name, VRNA__Account_Manager__r.Email, VRNA__Account_Manager__r.Phone, VRNA__Account_Manager__r.Eightx8_Agent_ID__c, VRNA__Account_Manager__r.IsActive, ' +
             'Customer_Service_Representative__c, Customer_Service_Representative__r.Username, Customer_Service_Representative__r.Name, Customer_Service_Representative__r.Email, Customer_Service_Representative__r.Phone, Customer_Service_Representative__r.Eightx8_Agent_ID__c, Customer_Service_Representative__r.IsActive, ' +
