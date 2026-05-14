@@ -3027,7 +3027,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Policy_Identifier_Tag__c</fieldItem>
                 <identifier>RecordPolicy_Identifier_Tag_cField</identifier>
@@ -3037,7 +3037,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_Non_Renewal__c</fieldItem>
                 <identifier>RecordCarrier_Non_Renewal_cField</identifier>
@@ -3047,7 +3047,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Previous_Term_Carrier_Non_Renewed__c</fieldItem>
                 <identifier>RecordPrevious_Term_Carrier_Non_Renewed_cField</identifier>
@@ -3067,7 +3067,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__House__c</fieldItem>
                 <identifier>RecordVRNA_House_cField2</identifier>
@@ -3083,7 +3083,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agent_of_Record__c</fieldItem>
                 <identifier>RecordAgent_of_Record_cField4</identifier>
@@ -3093,7 +3093,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
                 <identifier>RecordBilled_Via_Broker_cField5</identifier>
@@ -3103,7 +3103,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Billing_Type__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Type_cField4</identifier>
@@ -3113,7 +3113,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Pay_Mode__c</fieldItem>
                 <identifier>RecordPay_Mode_cField4</identifier>
@@ -3123,7 +3123,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Cross_Sell_Opportunities__c</fieldItem>
                 <identifier>RecordCross_Sell_Opportunities_cField</identifier>
@@ -3133,7 +3133,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Cross_Sell_Value__c</fieldItem>
                 <identifier>RecordCross_Sell_Value_cField</identifier>

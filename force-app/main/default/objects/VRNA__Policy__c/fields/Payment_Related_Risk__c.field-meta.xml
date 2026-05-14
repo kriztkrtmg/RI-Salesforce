@@ -18,6 +18,11 @@
                 <label>Expiring Discounts</label>
             </value>
             <value>
+                <fullName>Missed_Payments</fullName>
+                <default>false</default>
+                <label>Missed Payments</label>
+            </value>
+            <value>
                 <fullName>Non_Payment_History</fullName>
                 <default>false</default>
                 <label>Non-Payment History</label>
