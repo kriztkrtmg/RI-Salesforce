@@ -379,6 +379,11 @@
                 <label>Mckenzie Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>Melfin Group Inc.</fullName>
+                <default>false</default>
+                <label>Melfin Group Inc.</label>
+            </value>
+            <value>
                 <fullName>Mindful Insurance Group</fullName>
                 <default>false</default>
                 <label>Mindful Insurance Group</label>
@@ -773,7 +778,11 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Maximum valueName Insurance</valueName>
+            <valueName>Maximum Value Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Melfin Group Inc.</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
