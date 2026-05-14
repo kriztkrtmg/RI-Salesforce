@@ -173,6 +173,11 @@
                 <label>Durbin Creek Insurance</label>
             </value>
             <value>
+                <fullName>DWalt P&amp;C Agency Inc</fullName>
+                <default>false</default>
+                <label>DWalt P&amp;C Agency Inc</label>
+            </value>
+            <value>
                 <fullName>Emilan Premium LLC</fullName>
                 <default>false</default>
                 <label>Emilan Premium LLC</label>
@@ -712,6 +717,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Collins3 Squared</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>DWalt P&amp;C Agency Inc</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
