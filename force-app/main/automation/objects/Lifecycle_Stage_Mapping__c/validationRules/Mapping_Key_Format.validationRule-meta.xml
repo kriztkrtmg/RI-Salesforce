@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mapping_Key_Format</fullName>
+    <active>true</active>
+    <description>Asserts that Mapping_Key__c equals "Lifecycle|Period|SubMenu|TargetObject" (case-insensitive). Keeps the upsert/cache key in lockstep with the picklist values so admins can't accidentally save a row whose key doesn't reflect its dimensions.</description>
+    <errorConditionFormula>UPPER(Mapping_Key__c) &lt;&gt; UPPER(
+    TEXT(Lifecycle_Stage__c) &amp; "|" &amp;
+    TEXT(Period__c) &amp; "|" &amp;
+    IF(ISBLANK(TEXT(Sub_Menu__c)), "", TEXT(Sub_Menu__c)) &amp; "|" &amp;
+    TEXT(Target_Object__c)
+)</errorConditionFormula>
+    <errorMessage>Mapping Key must equal Lifecycle Stage|Period|Sub-Menu|Target Object (use empty string for blank Sub-Menu).</errorMessage>
+</ValidationRule>

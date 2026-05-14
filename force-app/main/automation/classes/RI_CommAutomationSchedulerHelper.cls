@@ -35,6 +35,10 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         Logger.info('Target Object: ' + targetObject);
         Logger.info('Original Where Clause: ' + whereClause);
 
+        // Append biz-days anchor condition (resolved against Lifecycle_Stage_Mapping__c).
+        // Adds a TODAY_BIZ_DAYS_PLUS/MINUS_N literal that processDynamicDates resolves below.
+        whereClause = applyBizDaysAnchorCondition(whereClause, automation);
+
         // Process dynamic date expressions at runtime
         if (String.isNotBlank(whereClause)) {
             whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
@@ -101,6 +105,110 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Appends a biz-days anchor condition to the where clause when the automation
+     *              has Biz_Days_From_Anchor__c set. Looks up the matching Lifecycle_Stage_Mapping__c
+     *              row to get the anchor field + Direction; composes a TODAY_BIZ_DAYS_PLUS/MINUS_N
+     *              literal that the subsequent processDynamicDates call resolves to a concrete date.
+     *
+     *              Direction=FROM   → anchor was N biz days ago    → field = TODAY_BIZ_DAYS_MINUS_N
+     *              Direction=BEFORE → anchor is N biz days from now → field = TODAY_BIZ_DAYS_PLUS_N
+     *
+     *              Graceful pass-through: if Biz_Days_From_Anchor__c is null, or no active mapping
+     *              row matches, the where clause is returned unchanged. Missing-mapping case is
+     *              logged at WARN so it's greppable in run logs.
+     *
+     * @param whereClause The current where clause (may be blank)
+     * @param automation  The automation. Must include Lifecycle_Stage__c, Period__c, Sub_Menu__c,
+     *                    Target_Object__c, and Biz_Days_From_Anchor__c on the SObject.
+     * @return            The where clause with the biz-days condition AND-joined when applicable.
+     */
+    public static String applyBizDaysAnchorCondition(String whereClause, Communication_Automation__c automation) {
+        if (automation == null) {
+            return whereClause;
+        }
+        // getPopulatedFieldsAsMap is defensive: returns null when the field wasn't selected
+        // OR when the value is null. Either case → no biz-days filter applied.
+        Object bizDaysObj = automation.getPopulatedFieldsAsMap().get('Biz_Days_From_Anchor__c');
+        if (bizDaysObj == null) {
+            return whereClause;
+        }
+
+        Lifecycle_Stage_Mapping__c mapping = findMappingForAutomation(automation);
+        if (mapping == null || String.isBlank(mapping.Anchor_Date_Field__c)) {
+            Logger.warn(
+                'No active Lifecycle_Stage_Mapping__c with anchor field for automation ' +
+                    automation.Id +
+                    ' (Lifecycle=' +
+                    automation.Lifecycle_Stage__c +
+                    ', Period=' +
+                    automation.Period__c +
+                    ', SubMenu=' +
+                    automation.Sub_Menu__c +
+                    ', Target=' +
+                    automation.Target_Object__c +
+                    '). Biz-days filter not applied.'
+            );
+            return whereClause;
+        }
+
+        Integer offset = ((Decimal) bizDaysObj).intValue();
+        String literal = ('BEFORE' == mapping.Direction__c)
+            ? 'TODAY_BIZ_DAYS_PLUS_' + offset
+            : 'TODAY_BIZ_DAYS_MINUS_' + offset;
+
+        String condition = mapping.Anchor_Date_Field__c + ' = ' + literal;
+        if (String.isBlank(whereClause)) {
+            return condition;
+        }
+        return '(' + whereClause + ') AND ' + condition;
+    }
+
+    @TestVisible
+    private static Map<String, Lifecycle_Stage_Mapping__c> mappingCache;
+
+    @TestVisible
+    private static void clearMappingCache() {
+        mappingCache = null;
+    }
+
+    private static Lifecycle_Stage_Mapping__c findMappingForAutomation(Communication_Automation__c automation) {
+        if (mappingCache == null) {
+            mappingCache = new Map<String, Lifecycle_Stage_Mapping__c>();
+            for (Lifecycle_Stage_Mapping__c m : RI_LifecycleStageMappingSelector.getActiveMappings()) {
+                mappingCache.put(
+                    buildMappingKey(m.Lifecycle_Stage__c, m.Period__c, m.Sub_Menu__c, m.Target_Object__c),
+                    m
+                );
+            }
+        }
+        // Exact match first; fall back to sub-menu-blank match (mirrors LWC getLifecycleAutoFilter).
+        Lifecycle_Stage_Mapping__c hit = mappingCache.get(
+            buildMappingKey(
+                automation.Lifecycle_Stage__c,
+                automation.Period__c,
+                automation.Sub_Menu__c,
+                automation.Target_Object__c
+            )
+        );
+        if (hit != null) {
+            return hit;
+        }
+        return mappingCache.get(
+            buildMappingKey(automation.Lifecycle_Stage__c, automation.Period__c, '', automation.Target_Object__c)
+        );
+    }
+
+    private static String buildMappingKey(String stage, String period, String subMenu, String target) {
+        return (stage == null ? '' : stage) +
+            '|' +
+            (period == null ? '' : period) +
+            '|' +
+            (subMenu == null ? '' : subMenu) +
+            '|' +
+            (target == null ? '' : target);
     }
 
     /**

@@ -27,6 +27,16 @@
                 <default>false</default>
                 <label>Policy Change</label>
             </value>
+            <value>
+                <fullName>Contact</fullName>
+                <default>false</default>
+                <label>Contact</label>
+            </value>
+            <value>
+                <fullName>Holiday</fullName>
+                <default>false</default>
+                <label>Holiday</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField> 

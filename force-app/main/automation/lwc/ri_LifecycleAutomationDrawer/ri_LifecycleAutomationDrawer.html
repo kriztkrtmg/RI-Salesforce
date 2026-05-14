@@ -35,7 +35,7 @@
                 <!-- Scheduling info bar -->
                 <div class="drawer-info-bar">
                     <lightning-icon icon-name="utility:date_input" size="xx-small" class="info-bar-icon"></lightning-icon>
-                    <span class="info-bar-text">Scheduling relative to Added Date</span>
+                    <span class="info-bar-text">Scheduling relative to {anchorBannerLabel}</span>
                 </div>
 
                 <template if:true={isLoadingAutomation}>
@@ -68,6 +68,28 @@
                                 required
                                 disabled={isFormDisabled}
                             ></lightning-input>
+
+                            <lightning-input
+                                type="number"
+                                name="bizDaysFromAnchor"
+                                label="Biz Days From Anchor Date"
+                                value={_bizDaysFromAnchor}
+                                min="0"
+                                step="1"
+                                required
+                                disabled={isFormDisabled}
+                                onchange={handleBizDaysChange}
+                            ></lightning-input>
+
+                            <lightning-combobox
+                                name="executionTime"
+                                label="Send Email At"
+                                value={_executionTime}
+                                options={timeSlotOptions}
+                                required
+                                disabled={isFormDisabled}
+                                onchange={handleExecutionTimeChange}
+                            ></lightning-combobox>
                         </div>
 
                         <!-- Filters section -->

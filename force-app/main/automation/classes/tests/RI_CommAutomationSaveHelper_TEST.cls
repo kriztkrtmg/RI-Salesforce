@@ -29,7 +29,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = 'Test Save Automation';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Daily';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = true;
@@ -58,7 +59,7 @@ private class RI_CommAutomationSaveHelper_TEST {
         ];
         System.assertEquals('Test Save Automation', savedAutomation.Name, 'Automation name should match');
         System.assertEquals('VRNA__Policy__c', savedAutomation.Target_Object__c, 'Target object should match');
-        System.assertEquals('Onboarding', savedAutomation.Lifecycle_Stage__c, 'Lifecycle stage should match');
+        System.assertEquals('New Business', savedAutomation.Lifecycle_Stage__c, 'Lifecycle stage should match');
         System.assertEquals('Daily', savedAutomation.Schedule_Frequency__c, 'Schedule frequency should match');
         System.assertEquals(true, savedAutomation.Is_Active__c, 'Active status should match');
 
@@ -82,7 +83,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = 'Test On-Demand Automation';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Once';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = false;
@@ -127,7 +129,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = '';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Daily';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = true;
@@ -151,7 +154,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = 'Test Update Automation';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Daily';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = true;
@@ -190,7 +194,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = 'Test Update Automation';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Daily';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = true;
@@ -226,7 +231,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = 'Test Daily Automation';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Daily';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = true;
@@ -256,7 +262,8 @@ private class RI_CommAutomationSaveHelper_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.automationName = 'Test Weekly Automation';
         automationData.targetObject = 'VRNA__Policy__c';
-        automationData.lifecycleStage = 'Onboarding';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
         automationData.scheduleFrequency = 'Weekly';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = true;

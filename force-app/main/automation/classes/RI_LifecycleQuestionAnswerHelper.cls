@@ -6,78 +6,137 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_LifecycleQuestionAnswerHelper {
     public class QuestionFrameworkContext {
-        @AuraEnabled public String automationId { get; set; }
-        @AuraEnabled public String automationName { get; set; }
-        @AuraEnabled public String targetObject { get; set; }
-        @AuraEnabled public String existingWhereClause { get; set; }
-        @AuraEnabled public List<QuestionRowWrapper> questions { get; set; }
+        @AuraEnabled
+        public String automationId { get; set; }
+        @AuraEnabled
+        public String automationName { get; set; }
+        @AuraEnabled
+        public String targetObject { get; set; }
+        @AuraEnabled
+        public String existingWhereClause { get; set; }
+        @AuraEnabled
+        public List<QuestionRowWrapper> questions { get; set; }
     }
 
     public class QuestionRowWrapper {
-        @AuraEnabled public Id id { get; set; }
-        @AuraEnabled public String header { get; set; }
-        @AuraEnabled public String objectType { get; set; }
-        @AuraEnabled public String fieldName { get; set; }
-        @AuraEnabled public String label { get; set; }
-        @AuraEnabled public String type { get; set; }
-        @AuraEnabled public Integer sortOrder { get; set; }
-        @AuraEnabled public Boolean isActive { get; set; }
-        @AuraEnabled public Boolean isPicklist { get; set; }
-        @AuraEnabled public Boolean isMultiPicklist { get; set; }
-        @AuraEnabled public Boolean isPicker { get; set; }
-        @AuraEnabled public Boolean isCheckbox { get; set; }
-        @AuraEnabled public Boolean isNumber { get; set; }
-        @AuraEnabled public Boolean isDate { get; set; }
-        @AuraEnabled public String inputType { get; set; }
-        @AuraEnabled public List<Map<String, String>> picklistValues { get; set; }
-        @AuraEnabled public Map<String, Object> pickerFilters { get; set; }
-        @AuraEnabled public String pickerObjectApiName { get; set; }
-        @AuraEnabled public String value { get; set; }
-        @AuraEnabled public List<String> values { get; set; }
+        @AuraEnabled
+        public Id id { get; set; }
+        @AuraEnabled
+        public String header { get; set; }
+        @AuraEnabled
+        public String objectType { get; set; }
+        @AuraEnabled
+        public String fieldName { get; set; }
+        @AuraEnabled
+        public String label { get; set; }
+        @AuraEnabled
+        public String type { get; set; }
+        @AuraEnabled
+        public Integer sortOrder { get; set; }
+        @AuraEnabled
+        public Boolean isActive { get; set; }
+        @AuraEnabled
+        public Boolean isPicklist { get; set; }
+        @AuraEnabled
+        public Boolean isMultiPicklist { get; set; }
+        // True only when the SOQL data type of the actual field on the target object is MULTIPICKLIST.
+        // Used to decide INCLUDES vs IN at clause-build time so admins can configure single-picklist
+        // questions with the multi-select UX (type='multi picklist') without breaking SOQL.
+        @AuraEnabled
+        public Boolean isFieldMultiPicklist { get; set; }
+        @AuraEnabled
+        public Boolean isPicker { get; set; }
+        @AuraEnabled
+        public Boolean isCheckbox { get; set; }
+        @AuraEnabled
+        public Boolean isNumber { get; set; }
+        @AuraEnabled
+        public Boolean isDate { get; set; }
+        @AuraEnabled
+        public String inputType { get; set; }
+        @AuraEnabled
+        public List<Map<String, String>> picklistValues { get; set; }
+        @AuraEnabled
+        public Map<String, Object> pickerFilters { get; set; }
+        @AuraEnabled
+        public String pickerObjectApiName { get; set; }
+        @AuraEnabled
+        public String value { get; set; }
+        @AuraEnabled
+        public List<String> values { get; set; }
     }
 
     public class QuestionAnswerInput {
-        @AuraEnabled public String questionId { get; set; }
-        @AuraEnabled public String value { get; set; }
-        @AuraEnabled public List<String> values { get; set; }
-        @AuraEnabled public String recordId { get; set; }
+        @AuraEnabled
+        public String questionId { get; set; }
+        @AuraEnabled
+        public String value { get; set; }
+        @AuraEnabled
+        public List<String> values { get; set; }
+        @AuraEnabled
+        public String recordId { get; set; }
     }
 
     public class SaveResult {
-        @AuraEnabled public String automationId { get; set; }
-        @AuraEnabled public String whereClause { get; set; }
-        @AuraEnabled public Integer selectedCount { get; set; }
+        @AuraEnabled
+        public String automationId { get; set; }
+        @AuraEnabled
+        public String whereClause { get; set; }
+        @AuraEnabled
+        public Integer selectedCount { get; set; }
     }
 
     public class QuestionAdminContext {
-        @AuraEnabled public String targetObject { get; set; }
-        @AuraEnabled public List<QuestionAdminRow> questions { get; set; }
+        @AuraEnabled
+        public String targetObject { get; set; }
+        @AuraEnabled
+        public List<QuestionAdminRow> questions { get; set; }
     }
 
     public class QuestionAdminRow {
-        @AuraEnabled public Id id { get; set; }
-        @AuraEnabled public String header { get; set; }
-        @AuraEnabled public String objectType { get; set; }
-        @AuraEnabled public String fieldName { get; set; }
-        @AuraEnabled public String label { get; set; }
-        @AuraEnabled public String type { get; set; }
-        @AuraEnabled public Boolean isActive { get; set; }
-        @AuraEnabled public Integer sortOrder { get; set; }
-        @AuraEnabled public String pickerConditionJson { get; set; }
-        @AuraEnabled public String picklistValuesText { get; set; }
+        @AuraEnabled
+        public Id id { get; set; }
+        @AuraEnabled
+        public String header { get; set; }
+        @AuraEnabled
+        public String objectType { get; set; }
+        @AuraEnabled
+        public String fieldName { get; set; }
+        @AuraEnabled
+        public String label { get; set; }
+        @AuraEnabled
+        public String type { get; set; }
+        @AuraEnabled
+        public Boolean isActive { get; set; }
+        @AuraEnabled
+        public Integer sortOrder { get; set; }
+        @AuraEnabled
+        public String pickerConditionJson { get; set; }
+        @AuraEnabled
+        public String picklistValuesText { get; set; }
     }
 
     public class QuestionDefinitionInput {
-        @AuraEnabled public String id { get; set; }
-        @AuraEnabled public String header { get; set; }
-        @AuraEnabled public String objectType { get; set; }
-        @AuraEnabled public String fieldName { get; set; }
-        @AuraEnabled public String label { get; set; }
-        @AuraEnabled public String type { get; set; }
-        @AuraEnabled public Boolean isActive { get; set; }
-        @AuraEnabled public Integer sortOrder { get; set; }
-        @AuraEnabled public String pickerConditionJson { get; set; }
-        @AuraEnabled public String picklistValuesText { get; set; }
+        @AuraEnabled
+        public String id { get; set; }
+        @AuraEnabled
+        public String header { get; set; }
+        @AuraEnabled
+        public String objectType { get; set; }
+        @AuraEnabled
+        public String fieldName { get; set; }
+        @AuraEnabled
+        public String label { get; set; }
+        @AuraEnabled
+        public String type { get; set; }
+        @AuraEnabled
+        public Boolean isActive { get; set; }
+        @AuraEnabled
+        public Integer sortOrder { get; set; }
+        @AuraEnabled
+        public String pickerConditionJson { get; set; }
+        @AuraEnabled
+        public String picklistValuesText { get; set; }
     }
 
     @AuraEnabled(cacheable=true)
@@ -176,7 +235,17 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
         }
 
         List<Lifecycle_Question__c> questions = [
-            SELECT Id, Name, Object_Type__c, Field_Name__c, Label__c, Type__c, Is_Active__c, Sort_Order__c, Picker_Condition_JSON__c, Picklist_Values__c
+            SELECT
+                Id,
+                Name,
+                Object_Type__c,
+                Field_Name__c,
+                Label__c,
+                Type__c,
+                Is_Active__c,
+                Sort_Order__c,
+                Picker_Condition_JSON__c,
+                Picklist_Values__c
             FROM Lifecycle_Question__c
             WHERE Object_Type__c = :objectType
             ORDER BY Is_Active__c DESC, Sort_Order__c NULLS LAST, CreatedDate
@@ -229,7 +298,18 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
         Lifecycle_Question__c question;
         if (String.isNotBlank(input.id)) {
             question = [
-                SELECT Id, Name, Communication_Automation__c, Object_Type__c, Field_Name__c, Label__c, Type__c, Is_Active__c, Sort_Order__c, Picker_Condition_JSON__c, Picklist_Values__c
+                SELECT
+                    Id,
+                    Name,
+                    Communication_Automation__c,
+                    Object_Type__c,
+                    Field_Name__c,
+                    Label__c,
+                    Type__c,
+                    Is_Active__c,
+                    Sort_Order__c,
+                    Picker_Condition_JSON__c,
+                    Picklist_Values__c
                 FROM Lifecycle_Question__c
                 WHERE Id = :input.id
                 LIMIT 1
@@ -281,10 +361,18 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
 
         List<Lifecycle_Question__c> questions = [
             SELECT
-                Id, Name, Object_Type__c, Field_Name__c, Label__c, Type__c,
-                Picker_Condition_JSON__c, Picklist_Values__c, Sort_Order__c, Is_Active__c
+                Id,
+                Name,
+                Object_Type__c,
+                Field_Name__c,
+                Label__c,
+                Type__c,
+                Picker_Condition_JSON__c,
+                Picklist_Values__c,
+                Sort_Order__c,
+                Is_Active__c
             FROM Lifecycle_Question__c
-            WHERE Is_Active__c = true AND Object_Type__c = :objectType
+            WHERE Is_Active__c = TRUE AND Object_Type__c = :objectType
             ORDER BY Sort_Order__c NULLS LAST, CreatedDate
         ];
 
@@ -310,11 +398,10 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
                 Sort_Order__c,
                 Is_Active__c
             FROM Lifecycle_Question__c
-            WHERE Is_Active__c = true
-            AND (
-                Communication_Automation__c = :automationId
-                OR Communication_Automation__c = null
-            )
+            WHERE
+                Is_Active__c = TRUE
+                AND (Communication_Automation__c = :automationId
+                OR Communication_Automation__c = NULL)
             ORDER BY Sort_Order__c NULLS LAST, CreatedDate
         ];
 
@@ -360,6 +447,8 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
     }
 
     private static void populateFieldMetadata(QuestionRowWrapper row, Lifecycle_Question__c question) {
+        row.isFieldMultiPicklist = describeIsMultiPicklist(question.Object_Type__c, question.Field_Name__c);
+
         if (row.isPicklist || row.isMultiPicklist) {
             if (String.isNotBlank(question.Picklist_Values__c)) {
                 row.picklistValues = buildPicklistValuesFromText(question.Picklist_Values__c);
@@ -371,6 +460,21 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
         if (row.isPicker) {
             populatePickerMetadata(row, question);
         }
+    }
+
+    private static Boolean describeIsMultiPicklist(String objectApiName, String fieldApiName) {
+        if (String.isBlank(objectApiName) || String.isBlank(fieldApiName)) {
+            return false;
+        }
+        Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(objectApiName);
+        if (sObjectType == null) {
+            return false;
+        }
+        Schema.SObjectField field = sObjectType.getDescribe().fields.getMap().get(fieldApiName);
+        if (field == null) {
+            return false;
+        }
+        return field.getDescribe().getType() == Schema.DisplayType.MULTIPICKLIST;
     }
 
     private static List<Map<String, String>> buildPicklistValuesFromText(String commaSeparatedValues) {
@@ -425,9 +529,7 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
 
         if (String.isNotBlank(question.Picker_Condition_JSON__c)) {
             try {
-                row.pickerFilters = (Map<String, Object>) JSON.deserializeUntyped(
-                    question.Picker_Condition_JSON__c
-                );
+                row.pickerFilters = (Map<String, Object>) JSON.deserializeUntyped(question.Picker_Condition_JSON__c);
             } catch (Exception e) {
                 row.pickerFilters = new Map<String, Object>();
             }
@@ -465,7 +567,11 @@ public with sharing class RI_LifecycleQuestionAnswerHelper {
             if (multiValues.isEmpty()) {
                 return null;
             }
-            return fieldName + ' INCLUDES (' + String.join(multiValues, ', ') + ')';
+            // INCLUDES is the SOQL-mandated operator for genuine MULTIPICKLIST fields. For single-value
+            // picklist fields configured with the multi-select pill UX (type='multi picklist'), INCLUDES
+            // throws MALFORMED_QUERY — use IN instead.
+            String operator = question.isFieldMultiPicklist == true ? 'INCLUDES' : 'IN';
+            return fieldName + ' ' + operator + ' (' + String.join(multiValues, ', ') + ')';
         }
 
         if (normalizedType == 'checkbox') {

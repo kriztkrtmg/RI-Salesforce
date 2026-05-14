@@ -107,6 +107,11 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         String targetObject = automation.Target_Object__c;
         String whereClause = automation.Where_Clause__c;
 
+        // Append biz-days anchor condition (resolved against Lifecycle_Stage_Mapping__c).
+        // MUST happen before processDynamicDates so the appended TODAY_BIZ_DAYS_*_N literal
+        // gets resolved. Shared helper with the scheduler so dashboard counts match runtime.
+        whereClause = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(whereClause, automation);
+
         // Process dynamic date replacements
         whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
 

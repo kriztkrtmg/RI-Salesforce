@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Target_Object__c</fullName>
+    <description>The Salesforce object this mapping targets (e.g., VRNA__Policy__c, Account, Contact, Holiday). Combined with Lifecycle/Period/Sub-Menu to form the unique mapping key.</description>
+    <externalId>false</externalId>
+    <label>Target Object</label>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>false</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>VRNA__Policy__c</fullName>
+                <default>true</default>
+                <label>VRNA__Policy__c</label>
+            </value>
+            <value>
+                <fullName>Account</fullName>
+                <default>false</default>
+                <label>Account</label>
+            </value>
+            <value>
+                <fullName>VRNA__Change_Request_Endorsement__c</fullName>
+                <default>false</default>
+                <label>VRNA__Change_Request_Endorsement__c</label>
+            </value>
+            <value>
+                <fullName>Contact</fullName>
+                <default>false</default>
+                <label>Contact</label>
+            </value>
+            <value>
+                <fullName>Holiday</fullName>
+                <default>false</default>
+                <label>Holiday</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

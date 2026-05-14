@@ -22,7 +22,7 @@ import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Prio
 import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
 import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
-import { getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter } from './lifecycleAutoFilter';
+import { hydrateLifecycleFilters, getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter } from 'c/lifecycleAutoFilter';
 
 export default class RiLifecycleAutomationDrawer extends LightningElement {
     _showDrawer = false;
@@ -31,6 +31,10 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track isEditMode = false;
     @track isCloneMode = false;
     @track isLoadingAutomation = false;
+    // Flips to true once Lifecycle_Stage_Mapping__c rows are loaded into the
+    // c/lifecycleAutoFilter cache; the lifecycleAutoFilter / mergedWhereClausePreview
+    // getters read this so they re-render after async hydration completes.
+    @track _filtersHydrated = false;
 
     _lifecycleStage = '';
     _period = '';
@@ -72,6 +76,16 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this.resetForm();
             this.loadQuestions();
             this.loadTemplates();
+            // Hydrate the lifecycle-filter cache. Fire-and-forget — the getters
+            // gate on _filtersHydrated and re-render once this resolves.
+            hydrateLifecycleFilters()
+                .then(() => {
+                    this._filtersHydrated = true;
+                })
+                .catch(error => {
+                    // eslint-disable-next-line no-console
+                    console.error('[ri_LifecycleAutomationDrawer] Failed to hydrate lifecycle filters', error);
+                });
         }
     }
 
@@ -81,6 +95,15 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track questions = [];
     @track isLoadingQuestions = false;
     @track generatedWhereClause = '';
+
+    // Timing inputs (Figma: per-record offset + daily fire time).
+    // _bizDaysFromAnchor: number of business days FROM/BEFORE the anchor (Direction comes
+    //   from Lifecycle_Stage_Mapping__c). Default 0 for new automations; null when loaded
+    //   from a legacy record that never had the field set.
+    // _executionTime: 24-hour HH:mm string fed to a 15-minute combobox; composed into a
+    //   full ISO datetime at save time (today's date + picked time, user's local TZ).
+    @track _bizDaysFromAnchor = 0;
+    @track _executionTime = '09:00';
 
     // Communication type toggles
     @track enableEmail = false;
@@ -146,6 +169,12 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track previewBody = '';
     @track isLoadingPreview = false;
 
+    // Phase 1 allowlist for the Target Object dropdown.
+    // Contact and Holiday exist in the underlying picklist (and in
+    // Lifecycle_Stage_Mapping__c rows seeded for Birthdays / Holidays) but are
+    // intentionally hidden here because the execution path doesn't yet support
+    // running automations against those objects. Phase 2 wires up Birthday +
+    // Holiday execution and will widen this list.
     objectTypeOptions = [
         { label: 'Policy', value: 'VRNA__Policy__c' },
         { label: 'Account', value: 'Account' },
@@ -270,11 +299,25 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
      * time and surfaced to the user via the merged Where Clause preview.
      */
     get lifecycleAutoFilter() {
-        return getLifecycleAutoFilter(this.lifecycleStage, this.period, this.selectedObjectType);
+        // Reading _filtersHydrated keeps this getter reactive — it re-evaluates after
+        // hydrateLifecycleFilters resolves and flips the flag.
+        if (!this._filtersHydrated) {
+            return null;
+        }
+        return getLifecycleAutoFilter(this._lifecycleStage, this._period, this._subMenu, this.selectedObjectType);
     }
 
     get hasLifecycleAutoFilter() {
         return Boolean(this.lifecycleAutoFilter);
+    }
+
+    /**
+     * Plain anchor-date label used in the "Scheduling relative to {label}" info banner.
+     * Falls back to "Added Date" so the legacy copy renders for unmapped combos.
+     */
+    get anchorBannerLabel() {
+        const mapping = this.lifecycleAutoFilter;
+        return mapping && mapping.anchorDateLabel ? mapping.anchorDateLabel : 'Added Date';
     }
 
     /**
@@ -283,10 +326,14 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
      * preview so the user sees exactly what runs.
      */
     get mergedWhereClausePreview() {
+        if (!this._filtersHydrated) {
+            return this.generatedWhereClause || '';
+        }
         return mergeAutoFilter(
             this.generatedWhereClause,
             this._lifecycleStage,
             this._period,
+            this._subMenu,
             this.selectedObjectType
         );
     }
@@ -412,6 +459,10 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.questions = [];
         this.generatedWhereClause = '';
 
+        // Timing — explicit defaults for new automations (legacy rows preserve null on load).
+        this._bizDaysFromAnchor = 0;
+        this._executionTime = '09:00';
+
         // Email config
         this.emailTemplateId = '';
         this.emailSenderType = 'DoNotReply';
@@ -486,6 +537,9 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     async _loadExistingAutomation(automationId) {
         this.isLoadingAutomation = true;
         try {
+            // stripAutoFilter below depends on the filter cache being populated.
+            await hydrateLifecycleFilters();
+            this._filtersHydrated = true;
             const data = await loadAutomation({ automationId });
 
             // Basic fields
@@ -494,6 +548,21 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this._lifecycleStage = data.lifecycleStage || '';
             this._period = data.period || '';
             this._subMenu = data.subMenu || '';
+
+            // Timing fields. bizDaysFromAnchor: preserve null for legacy records (don't coerce
+            // to 0 — the user will see the input blank and the save payload will pass null
+            // through, leaving the legacy record's null in place). For records that already
+            // have a value, render it. executionTime: parse the HH:mm portion out of the
+            // yyyy-MM-dd'T'HH:mm string the load DTO returns; fall back to '09:00'.
+            this._bizDaysFromAnchor = data.bizDaysFromAnchor === null || data.bizDaysFromAnchor === undefined
+                ? null
+                : data.bizDaysFromAnchor;
+            if (data.executionTime && typeof data.executionTime === 'string') {
+                const t = data.executionTime.split('T')[1];
+                this._executionTime = t ? t.substring(0, 5) : '09:00';
+            } else {
+                this._executionTime = '09:00';
+            }
 
             // Determine communication type from loaded data
             if (data.enableEmail) this._communicationType = 'Email';
@@ -533,6 +602,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 data.whereClause || '',
                 this._lifecycleStage,
                 this._period,
+                this._subMenu,
                 this.selectedObjectType
             );
             this._parseWhereClauseIntoAnswers(userOnlyClause);
@@ -554,11 +624,13 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
             const type = (row.type || 'Text').toLowerCase();
 
-            // Multi picklist: Field INCLUDES ('val1', 'val2')
-            const includesRegex = new RegExp(`${this._escRegex(field)}\\s+INCLUDES\\s*\\(([^)]+)\\)`, 'i');
-            const includesMatch = whereClause.match(includesRegex);
-            if (includesMatch && (type === 'multi picklist')) {
-                const values = includesMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+            // Multi picklist UX: accept either `INCLUDES (...)` (true MULTIPICKLIST fields) or
+            // `IN (...)` (single-value picklists with multi-select pill UX). Both legacy and current
+            // saves rehydrate cleanly.
+            const multiOperatorRegex = new RegExp(`${this._escRegex(field)}\\s+(?:INCLUDES|IN)\\s*\\(([^)]+)\\)`, 'i');
+            const multiMatch = whereClause.match(multiOperatorRegex);
+            if (multiMatch && (type === 'multi picklist')) {
+                const values = multiMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
                 return { ...row, answerValues: values };
             }
 
@@ -673,6 +745,54 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.automationName = event.target.value;
     }
 
+    // --- Timing handlers (Biz Days + Send Email At) ---
+
+    handleBizDaysChange(event) {
+        const raw = event.target.value;
+        // Empty input → null (legacy mode); otherwise parse to non-negative integer.
+        if (raw === '' || raw === null || raw === undefined) {
+            this._bizDaysFromAnchor = null;
+        } else {
+            const parsed = parseInt(raw, 10);
+            this._bizDaysFromAnchor = Number.isNaN(parsed) ? null : Math.max(0, parsed);
+        }
+    }
+
+    handleExecutionTimeChange(event) {
+        this._executionTime = event.detail.value;
+    }
+
+    /**
+     * 96 quarter-hour slots from 12:00 AM to 11:45 PM.
+     * value is 24-hour HH:mm (cron-friendly); label is 12-hour h:mm AM/PM (human-friendly).
+     */
+    get timeSlotOptions() {
+        const options = [];
+        for (let h = 0; h < 24; h++) {
+            for (let m = 0; m < 60; m += 15) {
+                const hh = String(h).padStart(2, '0');
+                const mm = String(m).padStart(2, '0');
+                const value = `${hh}:${mm}`;
+                const period = h < 12 ? 'AM' : 'PM';
+                const display12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+                const label = `${display12}:${mm} ${period}`;
+                options.push({ label, value });
+            }
+        }
+        return options;
+    }
+
+    /**
+     * Returns the picked time-of-day as a bare 'HH:mm' string. Apex
+     * RI_CommAutomationSaveUtil.parseExecutionTime detects the no-'T' format and
+     * composes Execution_Time__c using Date.today() in the user's SF timezone +
+     * the picked HH:mm — bypassing convertToUtc's double-shift bug. Critical when
+     * the developer's browser TZ doesn't match the SF user's TZ.
+     */
+    _composeExecutionDateTime() {
+        return this._executionTime || '09:00';
+    }
+
     handleTextChange(event) {
         this.updateRow(event.target.dataset.id, { answerValue: event.target.value });
     }
@@ -781,9 +901,13 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
         if (type === 'multi picklist') {
             const values = row.answerValues || [];
-            return values.length
-                ? `${row.fieldName} INCLUDES (${values.map(v => `'${this.esc(v)}'`).join(', ')})`
-                : '';
+            if (!values.length) {
+                return '';
+            }
+            // INCLUDES only for genuine MULTIPICKLIST fields; for single-value picklist fields
+            // configured with multi-select pill UX, use IN (INCLUDES throws MALFORMED_QUERY at runtime).
+            const operator = row.isFieldMultiPicklist ? 'INCLUDES' : 'IN';
+            return `${row.fieldName} ${operator} (${values.map(v => `'${this.esc(v)}'`).join(', ')})`;
         }
         if (type === 'checkbox') {
             return row.answerValue ? `${row.fieldName} = ${row.answerChecked ? 'true' : 'false'}` : '';
@@ -988,6 +1112,12 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             return;
         }
 
+        // mergeAutoFilter below requires the filter cache; the showDrawer setter
+        // already kicks off hydration but we await here so a fast-clicker never
+        // saves with a cold cache.
+        await hydrateLifecycleFilters();
+        this._filtersHydrated = true;
+
         if (!this.enableEmail && !this.enableSMS && !this.enableTask) {
             this.showToast('Missing configuration', 'Enable at least one communication type.', 'error');
             return;
@@ -1002,7 +1132,8 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 period: this.period,
                 subMenu: this.subMenu,
                 scheduleFrequency: 'Daily',
-                executionTime: new Date().toISOString(),
+                executionTime: this._composeExecutionDateTime(),
+                bizDaysFromAnchor: this._bizDaysFromAnchor,
                 isActive: true,
                 description: '',
                 ownerId: userId,
@@ -1013,6 +1144,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                     this.generatedWhereClause,
                     this._lifecycleStage,
                     this._period,
+                    this._subMenu,
                     this.selectedObjectType
                 ),
 

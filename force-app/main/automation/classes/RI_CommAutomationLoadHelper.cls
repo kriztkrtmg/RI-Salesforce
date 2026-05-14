@@ -30,6 +30,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Target_Agencies__c,
                     Target_Producers__c,
                     Where_Clause__c,
+                    Biz_Days_From_Anchor__c,
                     Is_Reschedule__c,
                     Reschedule_Reason__c,
                     Job_Id__c,
@@ -149,6 +150,9 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.description = automation.Description__c;
         data.ownerId = automation.OwnerId;
         data.whereClause = automation.Where_Clause__c;
+        data.bizDaysFromAnchor = automation.Biz_Days_From_Anchor__c == null
+            ? null
+            : automation.Biz_Days_From_Anchor__c.intValue();
         data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
         data.targetAgencies = automation.Target_Agencies__c;
         data.targetProducers = automation.Target_Producers__c;
@@ -263,7 +267,7 @@ public with sharing class RI_CommAutomationLoadHelper {
             String query =
                 'SELECT ' +
                 'Id, Name, Target_Object__c, Lifecycle_Stage__c, Period__c, Sub_Menu__c, Schedule_Frequency__c, ' +
-                'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, Type__c, Job_Id__c, ' +
+                'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, Biz_Days_From_Anchor__c, Type__c, Job_Id__c, ' +
                 'Target_Agencies__c, Target_Producers__c, OwnerId, Owner.Name, Owner.Profile.Name, ' +
                 'Last_Execution_Time__c, Next_Execution_Time__c, Is_Reschedule__c, Reschedule_Reason__c, ' +
                 '(SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c FROM Email_Automations__r), ' +
