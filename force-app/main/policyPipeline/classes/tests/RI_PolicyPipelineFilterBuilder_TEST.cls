@@ -149,7 +149,7 @@ private class RI_PolicyPipelineFilterBuilder_TEST {
     @isTest
     static void testPolicyIdentifierTagCrossSellIncludesCreationSource() {
         RI_PolicyPipelineExtractorDto params = emptyDto();
-        params.policyIdentifierTagFilter = new List<String>{ 'CrossSell' };
+        params.policyIdentifierTagFilter = new List<String>{ 'Cross-Sell' };
 
         Test.startTest();
         List<String> conditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
@@ -160,7 +160,7 @@ private class RI_PolicyPipelineFilterBuilder_TEST {
             conditions[0].contains('Policy_Identifier_Tag__c'),
             'Should reference tag field: ' + conditions[0]
         );
-        System.assert(conditions[0].contains('CrossSell'), 'Should match CrossSell tag: ' + conditions[0]);
+        System.assert(conditions[0].contains('Cross-Sell'), 'Should match Cross-Sell tag: ' + conditions[0]);
         System.assert(
             conditions[0].contains('Creation_Source__c'),
             'Should reference creation source: ' + conditions[0]
@@ -174,7 +174,7 @@ private class RI_PolicyPipelineFilterBuilder_TEST {
     @isTest
     static void testPolicyIdentifierTagCrossSellCombinedWithOtherTags() {
         RI_PolicyPipelineExtractorDto params = emptyDto();
-        params.policyIdentifierTagFilter = new List<String>{ 'CrossSell', 'Winback' };
+        params.policyIdentifierTagFilter = new List<String>{ 'Cross-Sell', 'Winback' };
 
         Test.startTest();
         List<String> conditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
