@@ -686,10 +686,31 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             // Otherwise the stale value persists and downstream validators
             // (Phoenix /validations, validateAllHeaders) pass against old data.
             if (q.acordPath) {
-                const raw =
-                    typeof q.answer === 'string' ? q.answer.trim() : q.answer;
-                const normalized =
-                    raw === '' || raw === undefined ? null : raw;
+                let normalized;
+                const isAddress =
+                    (q.inputType || '').toLowerCase() === 'address';
+                if (isAddress && this.confirmedAddress) {
+                    // Readonly address: the UI shows confirmedAddress but never
+                    // binds it to q.answer, so without this the address gets
+                    // emitted as null and Apex clearPath() wipes it from
+                    // JSON_Payload__c. Stringify with the keys the Apex address
+                    // converter expects.
+                    const a = this.confirmedAddress;
+                    normalized = JSON.stringify({
+                        street: a.street || '',
+                        city: a.city || '',
+                        stateCode: a.state || a.stateCode || '',
+                        postalCode: a.postalCode || '',
+                        county: a.county || ''
+                    });
+                } else {
+                    const raw =
+                        typeof q.answer === 'string'
+                            ? q.answer.trim()
+                            : q.answer;
+                    normalized =
+                        raw === '' || raw === undefined ? null : raw;
+                }
                 answers.push({
                     questionId: q.questionId,
                     answer: normalized,

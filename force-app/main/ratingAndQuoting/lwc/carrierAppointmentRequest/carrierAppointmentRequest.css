@@ -18,3 +18,45 @@
 .text-area-content{
     width: 80%;
 }
+
+/* Close button — SLDS positions slds-modal__close above the modal (top: -3rem)
+   for the inverse-style dark header. This modal has a white header, so pin the
+   button inside the header at top-right and use a dark icon with a soft
+   circular hover so it reads cleanly against white. */
+.modal-close-btn.slds-modal__close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+    z-index: 1;
+}
+
+.modal-close-btn.slds-modal__close:hover,
+.modal-close-btn.slds-modal__close:focus {
+    background-color: #f3f3f3;
+    box-shadow: none;
+    outline: none;
+}
+
+/* lightning-icon hosts the SVG inside a shadow root; the styling hook below is
+   the supported way to recolor its fill so the × is visible by default. Both
+   the legacy (-foreground-default) and current (-foreground) hooks are set to
+   cover SLDS version drift. */
+.modal-close-btn.slds-modal__close lightning-icon {
+    --sds-c-icon-color-foreground-default: #5a5a5a;
+    --sds-c-icon-color-foreground: #5a5a5a;
+}
+
+.modal-close-btn.slds-modal__close:hover lightning-icon,
+.modal-close-btn.slds-modal__close:focus lightning-icon {
+    --sds-c-icon-color-foreground-default: #1b1b1b;
+    --sds-c-icon-color-foreground: #1b1b1b;
+}
