@@ -1620,11 +1620,7 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleWon() {
-        if (this.recordType?.toLowerCase().includes('remarket')) {
-            this.isRenewPolicyModalOpen = true;
-        } else {
-            this.isSubmitPolicyModalOpen = true;
-        }
+        this.isSubmitPolicyModalOpen = true;
     }
 
     handleLost() {
@@ -2134,6 +2130,17 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
         this.isSendProposalModalOpen = false;
     }
 
+    handleSendProposalSaveAndExit() {
+        this.isSendProposalModalOpen = false;
+        // Reload so any newly created/edited quotes and proposal artifacts show on the policy page
+        try {
+            // eslint-disable-next-line no-eval
+            eval("$A.get('e.force:refreshView').fire()");
+        } catch (e) {
+            window.location.reload();
+        }
+    }
+
     handleCloseMarkAsLostModal() {
         this.isMarkAsLostModalOpen = false;
     }
@@ -2184,6 +2191,15 @@ export default class RiPolicyHeader extends NavigationMixin(LightningElement) {
     }
 
     handleSubmitPolicy() {
+        this.isSubmitPolicyModalOpen = false;
+        setTimeout(() => window.location.reload(), 2000);
+    }
+
+    handleSubmissionBack() {
+        this.isSubmitPolicyModalOpen = false;
+    }
+
+    handleSubmissionSaveAndExit() {
         this.isSubmitPolicyModalOpen = false;
         setTimeout(() => window.location.reload(), 2000);
     }
