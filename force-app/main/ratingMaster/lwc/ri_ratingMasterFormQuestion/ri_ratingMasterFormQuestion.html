@@ -98,16 +98,6 @@
                                 </div>
                             </div>
                             <div class="entry-header-right" onclick={stopPropagation}>
-                                <template lwc:if={entry.isNew}>
-                                    <button
-                                        class="entry-action-btn details"
-                                        data-id={entry.id}
-                                        onclick={handleAddDetails}
-                                    >
-                                        Add Details
-                                        <span class="add-icon-sm">+</span>
-                                    </button>
-                                </template>
                                 <template lwc:if={entry.hasData}>
                                     <button
                                         class="entry-action-btn edit"
