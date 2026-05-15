@@ -157,13 +157,14 @@ private class RI_DocusealWebhookHandler_TEST {
 
             // submission.created event creates ESign_Submission__c records, not webhook entries
             List<ESign_Submission__c> submissions = [
-                SELECT Id, Submission_ID__c, Recipient_Email__c, Document_Type__c, Status__c, Linked_Account__c
+                SELECT Id, Submission_ID__c, Recipient_Email__c, Document_Type__c, Template_Name__c, Status__c, Linked_Account__c
                 FROM ESign_Submission__c
             ];
             System.assertEquals(1, submissions.size(), 'One ESign_Submission__c record should be created');
             System.assertEquals('test-submission-id', submissions[0].Submission_ID__c, 'Submission ID should match');
             System.assertEquals('test@test.com', submissions[0].Recipient_Email__c, 'Recipient email should match');
-            System.assertEquals('FDD', submissions[0].Document_Type__c, 'Document type should match template name');
+            System.assertEquals('FDD', submissions[0].Document_Type__c, 'Document type should match parsed value (template.name for API path)');
+            System.assertEquals('FDD', submissions[0].Template_Name__c, 'Template name should preserve raw DocuSeal template name');
             System.assertEquals('Sent', submissions[0].Status__c, 'Status should match');
 
             // Verify webhook entries are created for submission.created (processed by trigger)
@@ -173,6 +174,80 @@ private class RI_DocusealWebhookHandler_TEST {
             ];
             System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created for submission.created event');
             System.assertEquals('submission.created', webhookEntries[0].Event_Type__c, 'Webhook entry should reflect submission.created');
+        }
+    }
+
+    /**
+     * @description Embed submissions arrive with a human-readable template name
+     * ("{Recipient} - {DocType} - {MM/DD}") that must NOT land in Document_Type__c.
+     * The doc type comes from the structured template.external_id
+     * ("recordId~signerName~documentType"). Template_Name__c keeps the raw name.
+     */
+    @isTest
+    static void testHandleWebhookSubmissionCreatedEmbedPath() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+
+            String rawTemplateName = 'Test Account - Signed Application - 12/22';
+            String externalId = testAccount.Id + '~Test Signer~Signed Application';
+
+            String payload =
+                '{' +
+                '"event_type":"submission.created",' +
+                '"timestamp":"2025-12-22T12:00:00Z",' +
+                '"data":{' +
+                '"source":"embed",' +
+                '"email":"signer@test.com",' +
+                '"submission_id":"embed-submission-id",' +
+                '"id":"embed-submission-id",' +
+                '"status":"sent",' +
+                '"template":{"external_id":"' + externalId + '","name":"' + rawTemplateName + '"},' +
+                '"submitters":[{' +
+                '"id":2592696,' +
+                '"slug":"embedSlug",' +
+                '"name":"Test Signer",' +
+                '"email":"signer@test.com",' +
+                '"phone":"+19998887776",' +
+                '"submission_id":"embed-submission-id",' +
+                '"external_id":"' + externalId + '",' +
+                '"sent_at":"2025-12-22T12:00:00Z",' +
+                '"created_at":"2025-12-22T12:00:00Z",' +
+                '"status":"sent",' +
+                '"role":"Recipient"' +
+                '}]' +
+                '}}';
+
+            RestRequest req = new RestRequest();
+            req.httpMethod = 'POST';
+            req.headers.put('Auth-Key', 'test-secret-key');
+            req.requestBody = Blob.valueOf(payload);
+            RestResponse res = new RestResponse();
+
+            Test.startTest();
+            RestContext.request = req;
+            RestContext.response = res;
+            RI_DocusealWebhookHandler.handleWebhook();
+            Test.stopTest();
+
+            System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+
+            List<ESign_Submission__c> submissions = [
+                SELECT Id, Submission_ID__c, Document_Type__c, Template_Name__c, Linked_Account__c
+                FROM ESign_Submission__c
+            ];
+            System.assertEquals(1, submissions.size(), 'One ESign_Submission__c record should be created');
+            System.assertEquals(
+                'Signed Application',
+                submissions[0].Document_Type__c,
+                'Document_Type__c should be the parsed value from template.external_id, not the raw template.name'
+            );
+            System.assertEquals(
+                rawTemplateName,
+                submissions[0].Template_Name__c,
+                'Template_Name__c should preserve the raw DocuSeal template name'
+            );
+            System.assertEquals(testAccount.Id, submissions[0].Linked_Account__c, 'Submission should link to the account');
         }
     }
 

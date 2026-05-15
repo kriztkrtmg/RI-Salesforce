@@ -18,9 +18,9 @@
                 <label>Anchor</label>
             </value>
             <value>
-                <fullName>CrossSell</fullName>
+                <fullName>Cross-Sell</fullName>
                 <default>false</default>
-                <label>CrossSell</label>
+                <label>Cross-Sell</label>
             </value>
             <value>
                 <fullName>Winback</fullName>

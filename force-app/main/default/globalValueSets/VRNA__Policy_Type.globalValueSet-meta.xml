@@ -571,6 +571,11 @@
         <label>Personal Auto</label>
     </customValue>
     <customValue>
+        <fullName>Personal Cyber Liability</fullName>
+        <default>false</default>
+        <label>Personal Cyber Liability</label>
+    </customValue>
+    <customValue>
         <fullName>Personal Inland Marine</fullName>
         <default>false</default>
         <label>Personal Inland Marine</label>

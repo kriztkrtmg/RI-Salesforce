@@ -1530,6 +1530,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Personal Cyber Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Personal Inland Marine</fullName>
             <default>false</default>
         </values>
