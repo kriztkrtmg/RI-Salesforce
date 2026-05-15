@@ -635,12 +635,14 @@ public with sharing class RI_RatingMasterController {
     }
 
     private static AuraHandledException buildAuraException(String label, Exception e) {
-        String causeMsg = e == null || String.isBlank(e.getMessage()) ? 'unknown' : e.getMessage();
+        String userMsg = e == null || String.isBlank(e.getMessage())
+            ? 'Something went wrong. Please try again.'
+            : e.getMessage();
         String causeType = e == null ? 'null' : e.getTypeName();
-        String msg = '[' + label + '] ' + causeType + ': ' + causeMsg;
-        System.debug(LoggingLevel.ERROR, 'RI_RatingMasterController ' + msg + '\n' + (e == null ? '' : e.getStackTraceString()));
-        AuraHandledException aex = new AuraHandledException(msg);
-        aex.setMessage(msg);
+        String diagnostic = '[' + label + '] ' + causeType + ': ' + userMsg;
+        System.debug(LoggingLevel.ERROR, 'RI_RatingMasterController ' + diagnostic + '\n' + (e == null ? '' : e.getStackTraceString()));
+        AuraHandledException aex = new AuraHandledException(userMsg);
+        aex.setMessage(userMsg);
         return aex;
     }
 }
