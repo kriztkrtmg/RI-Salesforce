@@ -54,6 +54,7 @@
                                        value={p.effectiveDate}
                                        min={todaysDate}
                                        onchange={handleDateChange}
+                                       onclick={handleDateInputClick}
                                        required />
                                 <template lwc:if={p.showWarning}>
                                     <p class="info-line info-line-warning">

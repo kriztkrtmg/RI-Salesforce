@@ -185,6 +185,19 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         this._recomputeDuplicates();
     }
 
+    // Native <input type="date"> only opens the picker on the trailing icon.
+    // Triggering showPicker() on click makes the whole field clickable — matches
+    // the dynamic-question UX in ri_ratingMasterQuestionStep / FormQuestion.
+    handleDateInputClick(event) {
+        const input = event.currentTarget;
+        if (typeof input?.showPicker !== 'function') return;
+        try {
+            input.showPicker();
+        } catch (e) {
+            // Silent — native icon-click still works as fallback.
+        }
+    }
+
     _shouldShowWarning(dateStr, lobCode) {
         if (!dateStr) return false;
         const selected = new Date(dateStr);
