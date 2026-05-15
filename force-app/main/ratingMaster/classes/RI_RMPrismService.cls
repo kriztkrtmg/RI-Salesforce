@@ -135,7 +135,53 @@ public class RI_RMPrismService {
         for (CarrierQuote carrier : envelope.data.carrierData) {
             flattenedResponses.add(new QuoteResultFlattenedResponse(envelope.data.transactionId, carrier));
         }
+        backfillCarrierNamesFromPhoenix(flattenedResponses, quoteRequest);
         return flattenedResponses;
+    }
+
+    /**
+     * prism-next omits carrierName on some failure modes (e.g. credential decrypt
+     * errors return only carrierCode), which leaves the Quotes table row blank.
+     * The Quotes table must show the same carrier name source for both success
+     * and failure rows — Phoenix is authoritative for display names (prism-next's
+     * own carrierName originates there), so resolve blanks via the Phoenix
+     * carriers endpoint rather than Carrier_Attribute__c → Account.Name.
+     */
+    private static void backfillCarrierNamesFromPhoenix(
+        List<QuoteResultFlattenedResponse> responses,
+        Quote_Request__c quoteRequest
+    ) {
+        Set<String> codesToResolve = new Set<String>();
+        for (QuoteResultFlattenedResponse r : responses) {
+            if (String.isBlank(r.carrierName) && String.isNotBlank(r.carrierCode)) {
+                codesToResolve.add(r.carrierCode);
+            }
+        }
+        if (codesToResolve.isEmpty() || quoteRequest == null) {
+            return;
+        }
+        String lobCode = quoteRequest.Line_of_Business_Type__c;
+        String stateCode = quoteRequest.Quoting_State__c;
+        if (String.isBlank(lobCode) || String.isBlank(stateCode)) {
+            return;
+        }
+        Map<String, String> nameByCode = new Map<String, String>();
+        try {
+            for (RI_RatingMasterDTO.PhoenixCarrier pc :
+                    RI_RatingMasterPhoenixService.getCarriers(lobCode, stateCode)) {
+                if (String.isNotBlank(pc.carrierCode) && String.isNotBlank(pc.carrierName)) {
+                    nameByCode.put(pc.carrierCode, pc.carrierName);
+                }
+            }
+        } catch (Exception e) {
+            // Non-fatal — leave names blank rather than break the result fetch.
+            return;
+        }
+        for (QuoteResultFlattenedResponse r : responses) {
+            if (String.isBlank(r.carrierName) && nameByCode.containsKey(r.carrierCode)) {
+                r.carrierName = nameByCode.get(r.carrierCode);
+            }
+        }
     }
 
     /**

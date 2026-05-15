@@ -548,12 +548,19 @@ public with sharing class RI_RatingMasterQuestionService {
 
             if (!lightweightEntries.isEmpty()) {
                 formEntryData.put(q.questionId, lightweightEntries);
+            } else {
+                // Form question was sent with zero entries — user removed every
+                // pill. Drop the prior stored metadata so resume doesn't rebuild
+                // the deleted pills from _formEntryData (the policyData array
+                // is already cleared by processFormQuestion).
+                formEntryData.remove(q.questionId);
             }
         }
 
-        if (!formEntryData.isEmpty()) {
-            payload.put('_formEntryData', formEntryData);
-        }
+        // Always re-attach _formEntryData (even when emptied) so the clear
+        // sticks through JSON.serialize. A leftover non-empty _formEntryData
+        // from a previous save would otherwise survive untouched.
+        payload.put('_formEntryData', formEntryData);
     }
 
     /**

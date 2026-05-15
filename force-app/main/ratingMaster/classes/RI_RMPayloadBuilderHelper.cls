@@ -247,8 +247,26 @@ public class RI_RMPayloadBuilderHelper {
             }
             return RI_Utils.convertDateStringToEpochLong(dateStr);
         } else if (questionType.equalsIgnoreCase('address')) {
-            if (answer instanceof Map<Object, Object>) {
-                Map<Object, Object> answerConverted = (Map<Object, Object>) answer;
+            // RI_RMQuestionWrapper.answer is typed String, so the LWC stringifies
+            // the readonly address before sending. Accept both the legacy Map
+            // form and the JSON-string form here.
+            Map<String, Object> answerConverted;
+            if (answer instanceof Map<String, Object>) {
+                answerConverted = (Map<String, Object>) answer;
+            } else if (answer instanceof Map<Object, Object>) {
+                Map<Object, Object> rawMap = (Map<Object, Object>) answer;
+                answerConverted = new Map<String, Object>();
+                for (Object k : rawMap.keySet()) {
+                    answerConverted.put(String.valueOf(k), rawMap.get(k));
+                }
+            } else if (answer instanceof String && String.isNotBlank((String) answer)) {
+                try {
+                    answerConverted = (Map<String, Object>) JSON.deserializeUntyped((String) answer);
+                } catch (Exception e) {
+                    return answer;
+                }
+            }
+            if (answerConverted != null) {
                 String county = (String) answerConverted.get('county');
                 String cleanedCounty = county?.replace('County', '').trim();
                 return new Map<String, Object>{

@@ -7,7 +7,7 @@
         </template>
 
         <div class="mc-header">
-            <h2 class="mc-title">Confirm address and effective date</h2>
+            <h2 class="mc-title">Confirm Address and Effective Date</h2>
         </div>
 
         <div class="mc-body">
@@ -54,6 +54,7 @@
                                        value={p.effectiveDate}
                                        min={todaysDate}
                                        onchange={handleDateChange}
+                                       onclick={handleDateInputClick}
                                        required />
                                 <template lwc:if={p.showWarning}>
                                     <p class="info-line info-line-warning">

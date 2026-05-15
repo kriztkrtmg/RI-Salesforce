@@ -95,16 +95,26 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     @api
     set question(value) {
         if (!value) return;
+        // The parent step's displayQuestions getter deep-clones every question
+        // on each render, so this setter fires on every parent re-render with a
+        // fresh reference. Only treat that as a real reset when the underlying
+        // questionId changes — otherwise the user's local entry state (Add /
+        // Remove / unsaved edits) gets wiped every time the parent re-renders
+        // for an unrelated reason (e.g. surfacing a validation banner).
+        const isFirstOrNewQuestion =
+            !this._question || this._question.questionId !== value.questionId;
         this._question = JSON.parse(JSON.stringify(value));
         this._initialQuestionList = (this._question.formQuestions || []).map(
             (q) => JSON.parse(JSON.stringify(q))
         );
         this._assetTypeConfig =
             ASSET_TYPE_CONFIG[this._question.questionId] || null;
-        this._initEntries(this._question);
-        if (this.showAssetCards) {
-            this._loadAssets();
-            this._loadPolicyData();
+        if (isFirstOrNewQuestion) {
+            this._initEntries(this._question);
+            if (this.showAssetCards) {
+                this._loadAssets();
+                this._loadPolicyData();
+            }
         }
     }
 
@@ -112,31 +122,71 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         return this._question;
     }
 
+    // Save and Exit calls these getters without going through Continue's
+    // strict validation, so we filter out Incomplete / New pills here. Continue
+    // already rejects those via checkValidity, so by the time it reads these
+    // getters every entry is Complete — the filter is a no-op on that path.
+    _completeEntryIds() {
+        return this.entries
+            .filter((e) => this._getEntryStatus(e.id) === 'complete')
+            .map((e) => e.id);
+    }
+
     @api
     get response() {
-        this._question.formEntries = [...this._formEntries.values()];
+        const completeIds = new Set(this._completeEntryIds());
+        const completeEntries = [];
+        for (const [id, value] of this._formEntries.entries()) {
+            if (completeIds.has(id)) {
+                completeEntries.push(value);
+            }
+        }
+        this._question.formEntries = completeEntries;
         return this._question;
     }
 
     @api
     get formEntryMap() {
-        const map = Object.fromEntries(this._formEntries);
-        // Ensure all answers are strings for safe Apex serialization
-        for (const key of Object.keys(map)) {
-            if (Array.isArray(map[key])) {
-                map[key] = map[key].map((q) => ({
-                    ...q,
-                    answer:
-                        q.answer != null ? String(q.answer) : q.answer,
-                }));
-            }
+        const completeIds = new Set(this._completeEntryIds());
+        const map = {};
+        for (const [id, value] of this._formEntries.entries()) {
+            if (!completeIds.has(id)) continue;
+            map[id] = Array.isArray(value)
+                ? value.map((q) => ({
+                      ...q,
+                      answer: q.answer != null ? String(q.answer) : q.answer,
+                  }))
+                : value;
         }
         return map;
     }
 
     @api
     checkValidity() {
-        return this._formEntries.size > 0;
+        if (this._formEntries.size === 0) return false;
+        return !this.entries.some((e) => {
+            const status = this._getEntryStatus(e.id);
+            return status === 'incomplete' || status === 'new';
+        });
+    }
+
+    // Specific reason the section is invalid — empty vs has incomplete pills.
+    // The parent surfaces this in its validation banner so the user knows
+    // whether to add an entry or finish filling out a partially-entered one.
+    @api
+    get validationMessage() {
+        const label = (this.addLabel || 'entry').toLowerCase();
+        if (this._formEntries.size === 0) {
+            return `Please add at least one ${label}.`;
+        }
+        const hasInvalid = this.entries.some((e) => {
+            const status = this._getEntryStatus(e.id);
+            return status === 'incomplete' || status === 'new';
+        });
+        if (hasInvalid) {
+            return `Please complete or remove incomplete ${label} entries.`;
+        }
+        return null;
     }
 
     @api
@@ -542,18 +592,19 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     }
 
     saveEntryDetails() {
-        // Validate required questions
-        const missingLabels = [];
-        for (const q of this.activeQuestions) {
-            if (q.isRequired && (q.answer == null || q.answer === '')) {
-                missingLabels.push(q.label);
-            }
-        }
+        // Validate required questions — walk visible follow-ups too so
+        // Year / Make / One Way Mileage etc. are caught, not just top-level.
+        const missingLabels = this._collectMissingRequiredVisible();
         if (missingLabels.length > 0) {
-            this._showToast(
-                'Missing Fields',
-                'Please answer: ' + missingLabels.join(', '),
-                'warning'
+            this.dispatchEvent(
+                new CustomEvent('formvalidation', {
+                    detail: {
+                        message:
+                            'Please answer: ' + missingLabels.join(', '),
+                    },
+                    bubbles: true,
+                    composed: true,
+                })
             );
             return;
         }
@@ -573,6 +624,35 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         this.activeQuestions = [];
         this._followUpLoadingMap = {};
         this._typeaheadResultsMap = {};
+
+        // Clear any prior validation banner now that the pill is saved.
+        this.dispatchEvent(
+            new CustomEvent('formvalidation', {
+                detail: { message: null },
+                bubbles: true,
+                composed: true,
+            })
+        );
+    }
+
+    _collectMissingRequiredVisible() {
+        const missing = [];
+        const walk = (questions) => {
+            if (!Array.isArray(questions)) return;
+            for (const q of questions) {
+                if (
+                    q.isRequired &&
+                    (q.answer == null || q.answer === '')
+                ) {
+                    missing.push(q.label || q.questionId);
+                }
+                if (q.followUps && q.followUps.length > 0) {
+                    walk(this._filterVisibleFollowUps(q.followUps));
+                }
+            }
+        };
+        walk(this.activeQuestions);
+        return missing;
     }
 
     cancelEntry() {

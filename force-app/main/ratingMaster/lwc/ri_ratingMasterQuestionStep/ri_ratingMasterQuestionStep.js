@@ -652,17 +652,17 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     _collectAllCurrentAnswers() {
         const answers = this._collectAnswersFromList(this.questions);
 
-        // Collect form entries from form question components
+        // Collect form entries from form question components. Always include
+        // the form question — even when the user has removed every entry — so
+        // Apex can clear the section in JSON_Payload__c. Without this, Remove
+        // + Save and Exit drops the empty form silently and the deleted pills
+        // come back on resume.
         const formComponents = this.template.querySelectorAll(
             'c-ri_rating-master-form-question'
         );
         for (const formComp of formComponents) {
             const response = formComp.response;
-            if (
-                response &&
-                response.formEntries &&
-                response.formEntries.length > 0
-            ) {
+            if (response && Array.isArray(response.formEntries)) {
                 answers.push({
                     questionId: response.questionId,
                     acordPath: response.acordPath,
@@ -686,10 +686,31 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             // Otherwise the stale value persists and downstream validators
             // (Phoenix /validations, validateAllHeaders) pass against old data.
             if (q.acordPath) {
-                const raw =
-                    typeof q.answer === 'string' ? q.answer.trim() : q.answer;
-                const normalized =
-                    raw === '' || raw === undefined ? null : raw;
+                let normalized;
+                const isAddress =
+                    (q.inputType || '').toLowerCase() === 'address';
+                if (isAddress && this.confirmedAddress) {
+                    // Readonly address: the UI shows confirmedAddress but never
+                    // binds it to q.answer, so without this the address gets
+                    // emitted as null and Apex clearPath() wipes it from
+                    // JSON_Payload__c. Stringify with the keys the Apex address
+                    // converter expects.
+                    const a = this.confirmedAddress;
+                    normalized = JSON.stringify({
+                        street: a.street || '',
+                        city: a.city || '',
+                        stateCode: a.state || a.stateCode || '',
+                        postalCode: a.postalCode || '',
+                        county: a.county || ''
+                    });
+                } else {
+                    const raw =
+                        typeof q.answer === 'string'
+                            ? q.answer.trim()
+                            : q.answer;
+                    normalized =
+                        raw === '' || raw === undefined ? null : raw;
+                }
                 answers.push({
                     questionId: q.questionId,
                     answer: normalized,
@@ -910,6 +931,18 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
     }
 
+    // Handles per-pill Save Details validation bubbled up from the form
+    // question component. detail.message null clears the banner once the
+    // pill saves cleanly. We reuse the same scroll-to-top affordance as
+    // validateRequired() so the user always sees the banner.
+    handleFormValidation(event) {
+        const msg = event?.detail?.message;
+        this.error = msg || null;
+        if (msg) {
+            this._scrollErrorIntoView();
+        }
+    }
+
     // ── Validation ──
 
     validateRequired() {
@@ -917,14 +950,21 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const missing = [];
         this._findMissingRequired(this.questions, skipTypes, missing);
 
-        // Validate form question components have at least one entry
+        // Validate form question components — each must have at least one entry
+        // and no Incomplete / unsaved-blank pills. The form component reports
+        // its own validationMessage so the banner can distinguish "empty" from
+        // "incomplete" instead of always saying "add at least one entry".
         const formComponents = this.template.querySelectorAll(
             'c-ri_rating-master-form-question'
         );
         let formValid = true;
+        const formMessages = [];
         for (const formComp of formComponents) {
             if (!formComp.checkValidity()) {
                 formComp.reportValidity();
+                if (formComp.validationMessage) {
+                    formMessages.push(formComp.validationMessage);
+                }
                 formValid = false;
             }
         }
@@ -939,7 +979,9 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             }
             if (!formValid) {
                 parts.push(
-                    'Please add at least one entry for each form section.'
+                    formMessages.length > 0
+                        ? formMessages.join(' ')
+                        : 'Please add at least one entry for each form section.'
                 );
             }
             this.error = parts.join(' ');
