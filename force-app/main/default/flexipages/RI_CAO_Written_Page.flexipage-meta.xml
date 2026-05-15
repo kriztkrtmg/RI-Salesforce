@@ -3229,7 +3229,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Service_Related_Risks__c</fieldItem>
                 <identifier>RecordService_Related_Risks_cField</identifier>
@@ -3277,7 +3277,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.People_Related_Risk__c</fieldItem>
                 <identifier>RecordPeople_Related_Risk_cField</identifier>

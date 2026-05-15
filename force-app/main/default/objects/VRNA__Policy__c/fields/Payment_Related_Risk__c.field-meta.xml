@@ -23,11 +23,6 @@
                 <label>Missed Payments</label>
             </value>
             <value>
-                <fullName>Non_Payment_History</fullName>
-                <default>false</default>
-                <label>Non-Payment History</label>
-            </value>
-            <value>
                 <fullName>Premium_Increase_0_to_14</fullName>
                 <default>false</default>
                 <label>Premium Increase 0% to 14%</label>

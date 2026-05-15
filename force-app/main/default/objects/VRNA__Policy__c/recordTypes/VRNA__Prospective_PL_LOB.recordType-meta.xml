@@ -1013,10 +1013,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Non_Payment_History</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Premium_Increase_0_to_14</fullName>
             <default>false</default>
         </values>
