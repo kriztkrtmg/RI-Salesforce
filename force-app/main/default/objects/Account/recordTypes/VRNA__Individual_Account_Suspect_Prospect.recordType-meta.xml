@@ -341,8 +341,8 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>DWalt P&amp;C Agency Inc</fullName>
             <default>false</default>
-            <fullName>Eddy Edward Santos LLC</fullName>
         </values>
         <values>
             <fullName>Emilan Premium LLC</fullName>
@@ -453,6 +453,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Kapoor &amp; Associates Inc</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Kenya Batey Insurance</fullName>
             <default>false</default>
         </values>
@@ -502,6 +506,10 @@
         </values>
         <values>
             <fullName>Mckenzie Insurance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Melfin Group Inc.</fullName>
             <default>false</default>
         </values>
         <values>
@@ -566,6 +574,10 @@
         </values>
         <values>
             <fullName>Sandro Chavannes LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Santos Group FL LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1872,6 +1884,10 @@
         </values>
         <values>
             <fullName>Personal Auto</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Cyber Liability</fullName>
             <default>false</default>
         </values>
         <values>

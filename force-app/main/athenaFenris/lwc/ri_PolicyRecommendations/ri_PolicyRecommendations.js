@@ -84,6 +84,7 @@ const PRODUCT_TO_POLICY_TYPE = {
 	mobile_homeowners: 'Mobile Homeowners',
 	motorcycle: 'Motorcycle',
 	personal_premises_liability: 'Personal & Premises Liability',
+	personal_cyber_liability: 'Personal Cyber Liability',
 	personal_inland_marine: 'Personal Inland Marine',
 	personal_liability: 'Personal Liability',
 	personal_package: 'Personal Package',

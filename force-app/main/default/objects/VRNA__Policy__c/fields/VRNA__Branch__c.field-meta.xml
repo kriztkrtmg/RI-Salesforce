@@ -173,9 +173,9 @@
                 <label>Durbin Creek Insurance</label>
             </value>
             <value>
-                <fullName>Eddy Edward Santos LLC</fullName>
+                <fullName>DWalt P&amp;C Agency Inc</fullName>
                 <default>false</default>
-                <label>Eddy Edward Santos LLC</label>
+                <label>DWalt P&amp;C Agency Inc</label>
             </value>
             <value>
                 <fullName>Emilan Premium LLC</fullName>
@@ -313,6 +313,11 @@
                 <label>JTB INSURANCE SERVICES LLC</label>
             </value>
             <value>
+                <fullName>Kapoor &amp; Associates Inc</fullName>
+                <default>false</default>
+                <label>Kapoor &amp; Associates Inc</label>
+            </value>
+            <value>
                 <fullName>Kenya Batey Insurance</fullName>
                 <default>false</default>
                 <label>Kenya Batey Insurance</label>
@@ -376,6 +381,11 @@
                 <fullName>Mckenzie Insurance Services LLC</fullName>
                 <default>false</default>
                 <label>Mckenzie Insurance Services LLC</label>
+            </value>
+            <value>
+                <fullName>Melfin Group Inc.</fullName>
+                <default>false</default>
+                <label>Melfin Group Inc.</label>
             </value>
             <value>
                 <fullName>Mindful Insurance Group</fullName>
@@ -456,6 +466,11 @@
                 <fullName>Sandro Chavannes LLC</fullName>
                 <default>false</default>
                 <label>Sandro Chavannes LLC</label>
+            </value>
+            <value>
+                <fullName>Santos Group FL LLC</fullName>
+                <default>false</default>
+                <label>Santos Group FL LLC</label>
             </value>
             <value>
                 <fullName>Savannah</fullName>
@@ -715,6 +730,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>DWalt P&amp;C Agency Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Friendly Global Insurance Corp</valueName>
         </valueSettings>
         <valueSettings>
@@ -751,6 +770,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Kapoor &amp; Associates Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Laurene Roberts Agency</valueName>
         </valueSettings>
         <valueSettings>
@@ -763,7 +786,11 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Maximum valueName Insurance</valueName>
+            <valueName>Maximum Value Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Melfin Group Inc.</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -909,10 +936,6 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Eddy Edward Santos LLC</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Emilan Premium LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -977,6 +1000,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Mindful Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Natty K Solutions LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -1006,6 +1033,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Sandro Chavannes LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Santos Group FL LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
