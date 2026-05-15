@@ -8,26 +8,11 @@ info:
     surface for Account, Contact, Policy, Agency, Producer, Sub-Producer, and
     User Permissions.
 
-    ## Role in ARIA-as-Brain
-
-    This API is the **long-tail / drift-repair surface for the ARIA canonical
-    projector** per **ADR-013 — Canonical Sync Mechanisms**. The hot path
-    (10 enumerated event types) flows over CDC / Pub-Sub; everything else —
-    bulk backfill, schema reconciliation, and the W-02 renewal-agent
-    scoring inputs — reads through CAP. `riskFlags`, the renewal-scoring
-    derived fields on `Policy`, and the `/cap/list` + `/cap/search`
-    paginated full-envelope endpoints all exist for that path.
-
-    Consumers building on top of CAP should treat **`/cap/{accountId}`**
-    (single merged envelope) and **`/cap/list?limit=25`** (paginated full
-    envelopes) as the canonical read shape. The renewal-agent
-    (`BRD-W02-Renewal-Agent`) reads `GET /policies/{policyId}` per renewal.
-
     ## Companion docs
 
-    - [Department ↔ Line of Business matrix](./department-lob-matrix.md) — which LOBs are allowed under which `department`.
-    - [Line of Business glossary](./line-of-business-glossary.md) — plain-English definitions and industry shortcuts for each LOB.
-    - [API gaps blocking the W-02 renewal-scoring engine](./api-gaps-renewal-scoring.md) — server-side derivation of every BRD-W02 §8.2 / §8.2a scoring input, plus the one remaining real gap (`Open_Service_Requests`).
+    - [Department ↔ Line of Business matrix](./department-lob-matrix.html) — which LOBs are allowed under which `department`.
+    - [Line of Business glossary](./line-of-business-glossary.html) — plain-English definitions and industry shortcuts for each LOB.
+    - [API gaps blocking the W-02 renewal-scoring engine](./api-gaps-renewal-scoring.html) — server-side derivation of every BRD-W02 §8.2 / §8.2a scoring input, plus the one remaining real gap (`Open_Service_Requests`).
 
     ## Conventions
 
@@ -2081,8 +2066,8 @@ components:
 
         `lineOfBusiness` is constrained by `department`. The validator rejects
         any combination outside the matrix below with **400
-        `INCONSISTENT_FIELDS`**. See [`department-lob-matrix.md`](./department-lob-matrix.md)
-        for the full reference, and [`line-of-business-glossary.md`](./line-of-business-glossary.md)
+        `INCONSISTENT_FIELDS`**. See [the Department ↔ LOB matrix](./department-lob-matrix.html)
+        for the full reference, and [the LOB glossary](./line-of-business-glossary.html)
         for plain-English definitions of each LOB code and its industry
         shortcut(s).
 
@@ -2622,7 +2607,7 @@ components:
             `GET /policies/{policyId}` only — bulk list paths return null
             (governor-limit safety). `Open_Service_Requests` is **not yet
             emitted** because `Case` has no `Policy__c` lookup in the
-            current data model; tracked in `api-gaps-renewal-scoring.md`.
+            current data model; tracked in `api-gaps-renewal-scoring.html`.
           items:
             type: string
             enum:
