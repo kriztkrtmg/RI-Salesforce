@@ -236,6 +236,7 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Wind Policies&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Flood&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal &amp; Premises Liability&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Cyber Liability&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Animal Liability&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Glass&quot;),

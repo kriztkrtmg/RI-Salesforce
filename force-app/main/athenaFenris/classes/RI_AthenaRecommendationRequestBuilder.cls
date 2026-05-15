@@ -3,8 +3,8 @@
  *              Maps person (name, email, phone, DOB), address (from Account shipping), and currentProducts (from active policies).
  * @group Athena
  * @author Sumee
- * @last modified on  : 04-13-2026
- * @last modified by  : Sumee
+ * @last modified on  : 05-15-2026
+ * @last modified by  : Ranjan Koirala
  */
 public with sharing class RI_AthenaRecommendationRequestBuilder {
     /** Maps Salesforce VRNA__Policy__c.VRNA__Policy_Type__c to Athena API product names. */
@@ -33,6 +33,7 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         'Mobile Homeowners' => 'mobile_homeowners',
         'Motorcycle' => 'motorcycle',
         'Personal & Premises Liability' => 'personal_premises_liability',
+        'Personal Cyber Liability' => 'personal_cyber_liability',
         'Personal Inland Marine' => 'personal_inland_marine',
         'Personal Liability' => 'personal_liability',
         'Personal Package' => 'personal_package',
