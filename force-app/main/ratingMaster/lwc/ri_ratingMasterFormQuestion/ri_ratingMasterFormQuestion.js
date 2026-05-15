@@ -544,8 +544,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         if (this._expandedEntryId) {
             this._collapseCurrentEntry();
         }
-        this._entryCounter++;
-        const id = `${this.addLabel} ${this._entryCounter}`;
+        const id = this._nextEntryId();
         const blankQuestions = JSON.parse(
             JSON.stringify(this._initialQuestionList)
         );
@@ -556,6 +555,32 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         this._expandEntry(id);
     }
 
+    // Always return an id not already used by an existing entry. Saved keys can
+    // arrive as "Vehicle 2", "Entry 1", etc. (prior deletes, Apex policyData
+    // reconstruction), and _entryCounter counts restored entries — so a bare
+    // counter++ can collide with an existing key and silently overwrite it.
+    _nextEntryId() {
+        let id;
+        do {
+            this._entryCounter++;
+            id = `${this.addLabel} ${this._entryCounter}`;
+        } while (this._formEntries.has(id));
+        return id;
+    }
+
+    // Phoenix /follow-up returns answers from the QR's current scratchpad,
+    // which holds the LAST entered vehicle/driver. For a fresh "Add New" row
+    // we don't want those leaking in (Year/Make/Model copied from the prior
+    // entry). Strip answers in the followUps tree; choices/templates stay.
+    _stripFollowUpAnswers(questions) {
+        for (const q of questions) {
+            q.answer = null;
+            if (q.followUps && q.followUps.length > 0) {
+                this._stripFollowUpAnswers(q.followUps);
+            }
+        }
+    }
+
     handleToggleExpand(event) {
         const entryId = event.currentTarget.dataset.id;
         if (this._expandedEntryId === entryId) {
@@ -564,12 +589,6 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             if (this._expandedEntryId) this._collapseCurrentEntry();
             this._expandEntry(entryId);
         }
-    }
-
-    handleAddDetails(event) {
-        const entryId = event.currentTarget.dataset.id;
-        if (this._expandedEntryId) this._collapseCurrentEntry();
-        this._expandEntry(entryId);
     }
 
     handleEditEntry(event) {
@@ -858,8 +877,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 assetId: chipId,
                 questions: templateQuestions
             });
-            this._entryCounter++;
-            const id = `${this.addLabel} ${this._entryCounter}`;
+            const id = this._nextEntryId();
             const prefilledQuestions = result && Array.isArray(result.questions) ? result.questions : null;
             const questions =
                 prefilledQuestions && prefilledQuestions.length > 0
@@ -1087,6 +1105,10 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                     (a.questionDisplayOrder || 1) -
                     (b.questionDisplayOrder || 1)
             );
+
+            if (this._newBlankEntryId === this._expandedEntryId) {
+                this._stripFollowUpAnswers(sorted);
+            }
 
             // Fetch missing choices for root-only questions (no dependencies, like Year)
             await this._fetchMissingChoices(sorted);
