@@ -409,20 +409,13 @@
     </c-popup-modal>
 
     <!-- Renew Policy Modal -->
-    <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="large">
-        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
-            style="overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                    Complete the policy details to renew to Written (Sold) status
-                </p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_renew-policy row-id={recordId} onclose={handleCloseRenewPolicyModal}
-                    onpolicyrenewed={handlePolicyRenewed}></c-ri-_renew-policy>
-            </div>
-        </div>
+    <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="xlarge">
+        <c-ri_-quick-create-submission
+            account-id={accountId}
+            policy-id={recordId}
+            onback={handleCloseRenewPolicyModal}
+            onsaveandexit={handlePolicyRenewed}
+        ></c-ri_-quick-create-submission>
     </c-popup-modal>
 
     <!-- Renewal Prep Form Modal -->
