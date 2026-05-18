@@ -63,15 +63,17 @@ private class RI_CommAutomationSaveHelper_TEST {
         System.assertEquals('Daily', savedAutomation.Schedule_Frequency__c, 'Schedule frequency should match');
         System.assertEquals(true, savedAutomation.Is_Active__c, 'Active status should match');
 
-        // Self activation should exist for owner
+        // Admin owners are now auto-subscribed (previously skipped) so drawer-created
+        // automations don't show "0 target records" before any user opts in. Re-evaluate
+        // when the drawer ships explicit targeting UI.
         System.assertEquals(
-            0,
+            1,
             [
                 SELECT COUNT()
                 FROM Communication_Automation_User_Activation__c
                 WHERE Communication_Automation__c = :automationId
             ],
-            'Expected no self-activation record for the admin owner'
+            'Expected a self-activation record for the admin owner'
         );
     }
 

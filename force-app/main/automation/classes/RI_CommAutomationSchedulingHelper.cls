@@ -17,12 +17,13 @@ public with sharing class RI_CommAutomationSchedulingHelper {
         if (!Schema.sObjectType.Communication_Automation__c.isUpdateable()) {
             return;
         }
-        DateTime parsedExecutionTime = null;
-        if (automationData.scheduleFrequency == 'Daily') {
-            parsedExecutionTime = RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime);
-        } else {
-            parsedExecutionTime = DateTime.now();
-        }
+        // Use the shared parser that handles both formats (bare 'HH:mm' from the new drawer
+        // and ISO 'yyyy-MM-ddTHH:mm…' from the legacy modal). The previous direct call to
+        // parseDateTime required the 'T' separator and returned null for drawer payloads —
+        // that null then overwrote the in-memory Execution_Time__c, causing scheduleAutomation
+        // to early-return and leaving the cron job stale (or, when paired with a name
+        // collision after abortJob, removed entirely).
+        DateTime parsedExecutionTime = RI_CommAutomationSaveUtil.parseExecutionTime(automationData);
         automation.Execution_Time__c = parsedExecutionTime;
 
         // Handle scheduling changes
