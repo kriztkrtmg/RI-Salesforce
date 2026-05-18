@@ -1727,6 +1727,64 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
+  /api/v2/mcp/receptionist/task:
+    post:
+      operationId: receptionistCreateTask
+      summary: Create a follow-up Task for an unanswered forwarded call
+      description: |
+        Creates a Task when an AI-Receptionist-forwarded call is not answered by the
+        intended party. VAPI supplies the redirected party as either a Contact (an
+        Account contact) or a User-like role (Account Manager, CSR, Producer, Member).
+
+        **Assignee mapping:**
+          - `assigneeType: Contact` → Task.WhoId = Contact Id; Task.OwnerId falls back to
+            the related Account's Account Manager (or the running integration user if
+            the Account has no Account Manager).
+          - `assigneeType: User | Member | AccountManager | CSR | Producer` →
+            Task.OwnerId = the supplied User Id.
+      tags: [AI Receptionist]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceptionistTaskRequest'
+            examples:
+              accountManager:
+                summary: Forwarded call to Account Manager went unanswered
+                value:
+                  assigneeType: AccountManager
+                  assigneeId: "005Ov00000Mg1234"
+                  accountId: "001Ov00000Ac5678"
+                  whatId: "001Ov00000Ac5678"
+                  subject: "Missed forwarded call — Account Manager"
+                  description: "VAPI forwarded call; AM did not answer."
+                  activityDate: "2026-05-18"
+                  type: "Call"
+              contact:
+                summary: Forwarded call to Contact went unanswered
+                value:
+                  assigneeType: Contact
+                  assigneeId: "003Ov00000Co9999"
+                  accountId: "001Ov00000Ac5678"
+                  subject: "Missed forwarded call — Contact"
+                  activityDate: "2026-05-18"
+      responses:
+        '200':
+          description: Task created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        description: The inserted Task record (Id populated).
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
   # ===========================================================================
   # PRIXA — Policy Changes
   # ===========================================================================
@@ -4421,6 +4479,44 @@ components:
         role:
           type: string
           description: "CSR, Producer, Account Manager"
+
+    ReceptionistTaskRequest:
+      type: object
+      required: [assigneeType, assigneeId, subject, activityDate]
+      properties:
+        assigneeType:
+          type: string
+          enum: [Contact, User, Member, AccountManager, CSR, Producer]
+          description: |
+            How `assigneeId` should be resolved. `Contact` sets Task.WhoId and falls
+            back to the related Account's Account Manager as OwnerId. All other
+            values set Task.OwnerId directly to the supplied User Id.
+        assigneeId:
+          type: string
+          description: Contact Id (003...) when assigneeType=Contact, otherwise User Id (005...).
+        accountId:
+          type: string
+          description: Optional Account Id used for the Account-Manager fallback when assigneeType=Contact. If omitted, the Account is resolved from Contact.AccountId.
+        whatId:
+          type: string
+          description: Optional related record (Policy / Account / etc.).
+        subject:
+          type: string
+        description:
+          type: string
+        activityDate:
+          type: string
+          format: date
+          description: YYYY-MM-DD
+        priority:
+          type: string
+          description: Defaults to "Normal" when omitted.
+        type:
+          type: string
+          description: Task type — e.g., Call, Follow-up.
+        status:
+          type: string
+          description: Defaults to "Not Started" when omitted.
 
     # --- Prixa: Policy Changes ---
 
