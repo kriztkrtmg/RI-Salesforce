@@ -293,6 +293,44 @@
     border-color: #1a1f30;
 }
 
+/* × inside a selected pill — transparent, inherits pill's dark bg */
+.pill-remove {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0 0 0 8px;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    outline: none;
+}
+
+.pill-remove:hover,
+.pill-remove:focus {
+    background: transparent;
+    color: #d0d0d0;
+}
+
+/* Targeting field cluster — label, pills (if any), combobox, help share 4px gap */
+.targeting-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-optional {
+    font-weight: 400;
+    color: #5C5C5C;
+}
+
+.field-help {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5C5C5C;
+}
+
 /* Multi-select picker container */
 .picker-container {
     display: flex;

@@ -14,6 +14,8 @@ import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomati
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
 import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
+import getUserAgencies from '@salesforce/apex/RI_CommAutomationUserPermissions.getUserAgencies';
+import getAgencyProducers from '@salesforce/apex/RI_CommAutomationUserPermissions.getAgencyProducers';
 
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
@@ -76,6 +78,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this.resetForm();
             this.loadQuestions();
             this.loadTemplates();
+            this._loadAgencyOptions();
             // Hydrate the lifecycle-filter cache. Fire-and-forget — the getters
             // gate on _filtersHydrated and re-render once this resolves.
             hydrateLifecycleFilters()
@@ -117,6 +120,15 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track emailContactField = '';
     @track emailTemplateWarning = '';
     @track emailTemplates = [];
+
+    // Pills = currently-selected items. Available = combobox options.
+    // _allAgencies caches the raw response so we can rehydrate display names on load.
+    @track _selectedAgencyPills = [];          // [{ id, name }]
+    @track _selectedProducerPills = [];        // [{ id, name }]
+    @track _availableAgencyOptions = [];       // [{ label, value }] for the agency combobox
+    @track _availableProducerOptions = [];     // [{ label, value }] for the producer combobox
+    @track _isLoadingProducers = false;
+    _allAgencies = [];                         // raw [{ Id, Name }] from getUserAgencies
 
     // SMS config
     @track smsTemplate = '';
@@ -237,6 +249,24 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     get emailTemplateOptions() {
         return this.emailTemplates.map(t => ({ label: t.label, value: t.value }));
+    }
+
+    // CSV serializations used by the save payload.
+    get _targetAgenciesCsv() {
+        return this._selectedAgencyPills.map(p => p.id).join(',');
+    }
+    get _targetProducersCsv() {
+        return this._selectedProducerPills.map(p => p.id).join(',');
+    }
+    get _isProducerComboboxDisabled() {
+        // Producer combobox is disabled when no agencies are picked yet (matches legacy modal UX).
+        return this._selectedAgencyPills.length === 0;
+    }
+    get _hasAgencyPills() {
+        return this._selectedAgencyPills.length > 0;
+    }
+    get _hasProducerPills() {
+        return this._selectedProducerPills.length > 0;
     }
 
     get smsTemplateOptions() {
@@ -498,12 +528,143 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         // Saving
         this.isSaving = false;
 
+        // Targeting
+        this._selectedAgencyPills = [];
+        this._selectedProducerPills = [];
+        this._availableProducerOptions = [];
+        // Note: _availableAgencyOptions is repopulated by _loadAgencyOptions on each drawer-open;
+        // resetting it here would race with the in-flight Apex call.
+
         // Mode
         this._editingAutomationId = null;
         this.isViewMode = false;
         this.isEditMode = false;
         this.isCloneMode = false;
         this.isLoadingAutomation = false;
+    }
+
+    /**
+     * Loads the agencies the running user can see, populating the agency combobox source list.
+     * Fire-and-forget — failure leaves the picker empty, which is non-fatal.
+     */
+    _loadAgencyOptions() {
+        getUserAgencies()
+            .then(agencies => {
+                this._allAgencies = agencies || [];
+                this._availableAgencyOptions = this._allAgencies.map(a => ({
+                    label: a.Name,
+                    value: a.Id
+                }));
+            })
+            .catch(error => {
+                // eslint-disable-next-line no-console
+                console.error('[ri_LifecycleAutomationDrawer] getUserAgencies failed', error);
+                this._allAgencies = [];
+                this._availableAgencyOptions = [];
+            });
+    }
+
+    /**
+     * Agency combobox change → add pill, remove from options, refresh producer list.
+     */
+    handleAgencySelect(event) {
+        const agencyId = event.detail.value;
+        if (!agencyId) {
+            return;
+        }
+        const agency = this._allAgencies.find(a => a.Id === agencyId);
+        if (!agency) {
+            return;
+        }
+        this._selectedAgencyPills = [...this._selectedAgencyPills, { id: agency.Id, name: agency.Name }];
+        this._availableAgencyOptions = this._availableAgencyOptions.filter(o => o.value !== agencyId);
+        this._refreshProducerOptions();
+    }
+
+    /**
+     * Agency pill X → remove pill, restore to options, refresh producer list, strip orphan producer pills.
+     */
+    handleAgencyPillRemove(event) {
+        const agencyId = event.currentTarget.dataset.id;
+        const pill = this._selectedAgencyPills.find(p => p.id === agencyId);
+        if (!pill) {
+            return;
+        }
+        this._selectedAgencyPills = this._selectedAgencyPills.filter(p => p.id !== agencyId);
+        this._availableAgencyOptions = [...this._availableAgencyOptions, { label: pill.name, value: pill.id }]
+            .sort((a, b) => a.label.localeCompare(b.label));
+        this._refreshProducerOptions(/* stripOrphans */ true);
+    }
+
+    /**
+     * Producer combobox change → add pill, remove from options.
+     */
+    handleProducerSelect(event) {
+        const producerId = event.detail.value;
+        if (!producerId) {
+            return;
+        }
+        const option = this._availableProducerOptions.find(o => o.value === producerId);
+        if (!option) {
+            return;
+        }
+        this._selectedProducerPills = [...this._selectedProducerPills, { id: option.value, name: option.label }];
+        this._availableProducerOptions = this._availableProducerOptions.filter(o => o.value !== producerId);
+    }
+
+    /**
+     * Producer pill X → remove pill, restore to options.
+     */
+    handleProducerPillRemove(event) {
+        const producerId = event.currentTarget.dataset.id;
+        const pill = this._selectedProducerPills.find(p => p.id === producerId);
+        if (!pill) {
+            return;
+        }
+        this._selectedProducerPills = this._selectedProducerPills.filter(p => p.id !== producerId);
+        this._availableProducerOptions = [...this._availableProducerOptions, { label: pill.name, value: pill.id }]
+            .sort((a, b) => a.label.localeCompare(b.label));
+    }
+
+    /**
+     * Fetches the active producers across the currently-selected agencies and updates
+     * `_availableProducerOptions`. When `stripOrphans` is true, also drops any
+     * currently-selected producer pills that aren't in the new reachable set —
+     * used when an agency is REMOVED to clean up out-of-scope producers.
+     */
+    _refreshProducerOptions(stripOrphans) {
+        const agenciesCsv = this._targetAgenciesCsv;
+        if (!agenciesCsv) {
+            this._availableProducerOptions = [];
+            if (stripOrphans) {
+                this._selectedProducerPills = [];
+            }
+            return;
+        }
+        this._isLoadingProducers = true;
+        getAgencyProducers({ agencyIds: agenciesCsv })
+            .then(producers => {
+                const list = producers || [];
+                const reachableIds = new Set(list.map(p => p.id));
+
+                if (stripOrphans) {
+                    this._selectedProducerPills = this._selectedProducerPills.filter(p => reachableIds.has(p.id));
+                }
+
+                const selectedIds = new Set(this._selectedProducerPills.map(p => p.id));
+                this._availableProducerOptions = list
+                    .filter(p => !selectedIds.has(p.id))
+                    .map(p => ({ label: p.name, value: p.id }))
+                    .sort((a, b) => a.label.localeCompare(b.label));
+            })
+            .catch(error => {
+                // eslint-disable-next-line no-console
+                console.error('[ri_LifecycleAutomationDrawer] getAgencyProducers failed', error);
+                this._availableProducerOptions = [];
+            })
+            .finally(() => {
+                this._isLoadingProducers = false;
+            });
     }
 
     @api
@@ -606,6 +767,58 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             );
             this._parseWhereClauseIntoAnswers(userOnlyClause);
             this.generatedWhereClause = userOnlyClause;
+
+            // Targeting: hydrate pills from the CSV fields.
+            // We need the agency name lookup AND the agency-scoped producer list before rendering pills.
+            const targetAgenciesCsv = data.targetAgencies || '';
+            const targetProducersCsv = data.targetProducers || '';
+
+            if (targetAgenciesCsv) {
+                // _allAgencies should already be populated by _loadAgencyOptions() fired in the showDrawer setter,
+                // but await it explicitly here in case the user opens a record before that resolves.
+                if (this._allAgencies.length === 0) {
+                    try {
+                        const fetched = await getUserAgencies();
+                        this._allAgencies = fetched || [];
+                        this._availableAgencyOptions = this._allAgencies.map(a => ({ label: a.Name, value: a.Id }));
+                    } catch (e) {
+                        // eslint-disable-next-line no-console
+                        console.error('[ri_LifecycleAutomationDrawer] getUserAgencies (load path) failed', e);
+                    }
+                }
+                const agencyIds = targetAgenciesCsv.split(',').map(s => s.trim()).filter(Boolean);
+                this._selectedAgencyPills = agencyIds
+                    .map(id => {
+                        const agency = this._allAgencies.find(a => a.Id === id);
+                        return agency ? { id: agency.Id, name: agency.Name } : null;
+                    })
+                    .filter(Boolean);
+                this._availableAgencyOptions = this._availableAgencyOptions.filter(
+                    o => !this._selectedAgencyPills.find(p => p.id === o.value)
+                );
+
+                // Now fetch the agency-scoped producers, then hydrate producer pills.
+                try {
+                    const producers = await getAgencyProducers({ agencyIds: targetAgenciesCsv });
+                    const list = producers || [];
+                    const producerIds = targetProducersCsv
+                        ? targetProducersCsv.split(',').map(s => s.trim()).filter(Boolean)
+                        : [];
+                    this._selectedProducerPills = producerIds
+                        .map(id => {
+                            const p = list.find(x => x.id === id);
+                            return p ? { id: p.id, name: p.name } : { id, name: id };
+                        });
+                    const selectedIds = new Set(this._selectedProducerPills.map(p => p.id));
+                    this._availableProducerOptions = list
+                        .filter(p => !selectedIds.has(p.id))
+                        .map(p => ({ label: p.name, value: p.id }))
+                        .sort((a, b) => a.label.localeCompare(b.label));
+                } catch (e) {
+                    // eslint-disable-next-line no-console
+                    console.error('[ri_LifecycleAutomationDrawer] getAgencyProducers (load path) failed', e);
+                }
+            }
         } catch (error) {
             this.showToast('Error', error?.body?.message || 'Failed to load automation', 'error');
         } finally {
@@ -1150,8 +1363,8 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 // Drawer-created automations are tagged as 'System Automation' for now.
                 // 'Custom' wiring (with targeting/agency UI) is parked for a follow-up.
                 automationType: 'System Automation',
-                targetAgencies: '',
-                targetProducers: '',
+                targetAgencies: this._targetAgenciesCsv,
+                targetProducers: this._targetProducersCsv,
                 whereClause: mergeAutoFilter(
                     this.generatedWhereClause,
                     this._lifecycleStage,
