@@ -271,7 +271,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return 'utility:email';
         }
         if (automation.hasTask) {
-            return 'utility:call';
+            return 'utility:task';
         }
         return 'utility:automate';
     }
@@ -584,6 +584,19 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     get currentDirectionLabel() {
         const mapping = this._resolveCurrentMapping();
         return mapping && mapping.directionLabel ? mapping.directionLabel : this.currentAnchorDateLabel;
+    }
+
+    /**
+     * Lower-cased direction preposition used in inline sentences like
+     * "Add automations that will trigger {from|before} the Expiration Date."
+     * (e.g. Retention/Expiring) it should read "trigger before".
+     */
+    get currentDirectionPreposition() {
+        const mapping = this._resolveCurrentMapping();
+        if (mapping && mapping.direction === 'BEFORE') {
+            return 'before';
+        }
+        return 'from';
     }
 
     async loadAllAutomations() {
@@ -1077,7 +1090,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleAutomationMenuSelect(event) {
         const action = event.detail.value;
-        const automationId = event.target.dataset.id;
+        const automationId = event.currentTarget.dataset.id;
 
         if (!automationId) {
             return;
@@ -1313,9 +1326,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.selectedCategory === lifecycle) {
             return;
         }
+        // Auto-jump to the first period + first sub-menu under this lifecycle.
+        const config = this._lifecycleHierarchy[lifecycle];
+        const firstPeriod = config && config.periods ? Object.keys(config.periods)[0] || null : null;
+        const subMenus = firstPeriod ? config.periods[firstPeriod] : null;
+        const firstSubMenu = subMenus && subMenus.length > 0 ? subMenus[0] : null;
+
         this.selectedCategory = lifecycle;
-        this.selectedPeriod = null;
-        this.selectedSubMenu = null;
+        this.selectedPeriod = firstPeriod;
+        this.selectedSubMenu = firstSubMenu;
         this.selectedFilter = 'all';
         this.loadCountsForCurrentLifecycle();
     }
@@ -1350,11 +1369,23 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     handleAddAutomation() {
+        // QA #24 deferred: keep legacy Add Automation modal as the primary entry point
+        // for the header "New Automation" button + the empty-state CTA until the new
+        // drawer is fully verified. The QA team will flip this back when ready.
+        // QA #15 (+Add Step) routes through handleAddStepNewAutomation below.
         this.isEditing = false;
         this.editingAutomationId = null;
         this.defaultCommunicationType = 'SMS';
         this.showAddAutomationModal = true;
         this.showNewAutomationDropdown = false;
+    }
+
+    handleAddStepNewAutomation() {
+        // QA #15: +Add Step (inside a workflow card) opens the new drawer's
+        // Email/SMS/Task type-picker dropdown. Kept separate from handleAddAutomation
+        // so the QA #24 legacy-modal revert doesn't drag this path back too.
+        this.showAddAutomationModal = false;
+        this.showNewAutomationDropdown = true;
     }
 
     handleToggleNewAutomationDropdown() {

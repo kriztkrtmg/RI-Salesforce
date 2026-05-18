@@ -524,4 +524,186 @@ private class RI_PolicyUpdateHelper_TEST {
             'NB Cancelled (non-Flat) should still populate Lost_Date__c with Cancellation Date'
         );
     }
+
+    /**
+     * @description Bug #22: stamps Date_Moved_To_Quoting__c when status is 'Quoting' on insert.
+     */
+    @IsTest
+    static void testUpdateMovedToDates_StampOnInsert_Quoting() {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'Quoting';
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.Date_Moved_To_Quoting__c,
+            'Date_Moved_To_Quoting__c should be stamped to today on insert with status Quoting'
+        );
+        System.assertEquals(null, policy.Date_Moved_To_Pending__c, 'Date_Moved_To_Pending__c should remain null');
+    }
+
+    /**
+     * @description Bug #22: stamps Date_Moved_To_Pending__c when status is 'Pending' on insert.
+     */
+    @IsTest
+    static void testUpdateMovedToDates_StampOnInsert_Pending() {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'Pending';
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(Date.today(), policy.Date_Moved_To_Pending__c, 'Pending field should be stamped');
+        System.assertEquals(null, policy.Date_Moved_To_Quoting__c, 'Quoting field should stay null');
+    }
+
+    /**
+     * @description Bug #22: does NOT stamp either field when status is something else on insert.
+     */
+    @IsTest
+    static void testUpdateMovedToDates_StampOnInsert_OtherStatus() {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'New';
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(null, policy.Date_Moved_To_Quoting__c, 'Quoting field should stay null');
+        System.assertEquals(null, policy.Date_Moved_To_Pending__c, 'Pending field should stay null');
+    }
+
+    /**
+     * @description Bug #22: stamps Quoting field on a real transition (old != new, new = Quoting).
+     */
+    @IsTest
+    static void testUpdateMovedToDates_TransitionToQuoting() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        insert policy;
+
+        VRNA__Policy__c oldP = policy.clone(true, true, false, false);
+        policy.VRNA__Status__c = 'Quoting';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ policy.Id => oldP };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, oldMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.Date_Moved_To_Quoting__c,
+            'Should stamp on transition Pre-Qualification -> Quoting'
+        );
+    }
+
+    /**
+     * @description Bug #22: does NOT touch the field when status didn't actually change (Quoting -> Quoting).
+     */
+    @IsTest
+    static void testUpdateMovedToDates_NoTransition_SameStatus() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Date yesterday = Date.today().addDays(-1);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false);
+        policy.Date_Moved_To_Quoting__c = yesterday;
+        insert policy;
+
+        VRNA__Policy__c oldP = policy.clone(true, true, false, false);
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ policy.Id => oldP };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, oldMap);
+        Test.stopTest();
+
+        System.assertEquals(yesterday, policy.Date_Moved_To_Quoting__c, 'Field should be untouched when no transition');
+    }
+
+    /**
+     * @description Bug #22: handles a mixed batch (one transition to Quoting + one to Pending).
+     */
+    @IsTest
+    static void testUpdateMovedToDates_MixedBatch() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c policyA = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        VRNA__Policy__c policyB = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        insert new List<VRNA__Policy__c>{ policyA, policyB };
+
+        VRNA__Policy__c oldA = policyA.clone(true, true, false, false);
+        VRNA__Policy__c oldB = policyB.clone(true, true, false, false);
+        policyA.VRNA__Status__c = 'Quoting';
+        policyB.VRNA__Status__c = 'Pending';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ policyA.Id => oldA, policyB.Id => oldB };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policyA, policyB }, oldMap);
+        Test.stopTest();
+
+        System.assertEquals(Date.today(), policyA.Date_Moved_To_Quoting__c, 'A should be stamped Quoting');
+        System.assertEquals(null, policyA.Date_Moved_To_Pending__c, 'A should not be stamped Pending');
+        System.assertEquals(Date.today(), policyB.Date_Moved_To_Pending__c, 'B should be stamped Pending');
+        System.assertEquals(null, policyB.Date_Moved_To_Quoting__c, 'B should not be stamped Quoting');
+    }
+
+    /**
+     * @description Bug #22: overwrites Date_Moved_To_Quoting__c when re-entering Quoting.
+     */
+    @IsTest
+    static void testUpdateMovedToDates_OverwriteOnReentry() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Date lastWeek = Date.today().addDays(-7);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Pending', false);
+        policy.Date_Moved_To_Quoting__c = lastWeek;
+        insert policy;
+
+        VRNA__Policy__c oldP = policy.clone(true, true, false, false);
+        policy.VRNA__Status__c = 'Quoting';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ policy.Id => oldP };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, oldMap);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.Date_Moved_To_Quoting__c,
+            'Field should be overwritten to today on re-entry'
+        );
+    }
+
+    /**
+     * @description Bug #22: leaves both fields untouched when status transitions to an untracked value.
+     */
+    @IsTest
+    static void testUpdateMovedToDates_TransitionToUntrackedStatus() {
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Date prior = Date.today().addDays(-3);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false);
+        policy.Date_Moved_To_Quoting__c = prior;
+        insert policy;
+
+        VRNA__Policy__c oldP = policy.clone(true, true, false, false);
+        policy.VRNA__Status__c = 'Submission to Carrier(s)';
+        Map<Id, VRNA__Policy__c> oldMap = new Map<Id, VRNA__Policy__c>{ policy.Id => oldP };
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, oldMap);
+        Test.stopTest();
+
+        System.assertEquals(prior, policy.Date_Moved_To_Quoting__c, 'Quoting field should retain its prior value');
+        System.assertEquals(null, policy.Date_Moved_To_Pending__c, 'Pending field should stay null');
+    }
 }

@@ -61,10 +61,12 @@ public with sharing class RI_CommAutomationSaveUtil {
 
     /**
      * @description Creates a Communication_Automation_User_Activation__c record for the automation owner
-     *              when the owner is a non-admin user. This ensures that newly created automations owned
-     *              by standard users start with an active self-subscription so user-activation filters
-     *              do not block execution/counts by default. Admin-owned automations are intentionally
-     *              excluded so admins are not treated as producers unless they explicitly subscribe.
+     *              so newly created automations start with an active self-subscription and user-activation
+     *              filters do not block execution/counts by default.
+     *              Previously this skipped System Administrator owners on the assumption admins should
+     *              opt in explicitly, but that produced "0 target records" on every admin-created
+     *              automation in the new drawer flow. Re-evaluate when the drawer adds explicit
+     *              targeting UI (Target Agencies / Target Producers).
      * @param automationId The automation Id for which to create the activation.
      * @param ownerId Owner Id of the automation.
      */
@@ -74,11 +76,7 @@ public with sharing class RI_CommAutomationSaveUtil {
             return;
         }
 
-        // Do not auto-subscribe admin owners; they should opt in explicitly.
-        if (
-            RI_CommAutomationUserPermissions.isSystemAdministratorUser(ownerId) ||
-            !Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()
-        ) {
+        if (!Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()) {
             return;
         }
 

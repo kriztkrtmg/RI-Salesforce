@@ -230,7 +230,6 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             { label: 'Primary Contact', value: 'Primary Contact' },
             { label: 'Account Manager', value: 'Account Manager' },
             { label: 'Primary Producer', value: 'Primary Producer' },
-            { label: 'CSR', value: 'CSR' },
             { label: 'Owner', value: 'Owner' },
             { label: 'Custom Field', value: 'Custom Field' }
         ];
@@ -759,13 +758,24 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     handleExecutionTimeChange(event) {
-        this._executionTime = event.detail.value;
+        const raw = event.detail.value || '';
+        this._executionTime = raw ? raw.substring(0, 5) : '09:00';
     }
 
     /**
      * 96 quarter-hour slots from 12:00 AM to 11:45 PM.
      * value is 24-hour HH:mm (cron-friendly); label is 12-hour h:mm AM/PM (human-friendly).
      */
+    get executionTimeLabel() {
+        if (this._communicationType === 'Task') {
+            return 'Create Task At';
+        }
+        if (this._communicationType === 'SMS') {
+            return 'Send SMS At';
+        }
+        return 'Send Email At';
+    }
+
     get timeSlotOptions() {
         const options = [];
         for (let h = 0; h < 24; h++) {
@@ -1137,7 +1147,9 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 isActive: true,
                 description: '',
                 ownerId: userId,
-                automationType: 'Custom',
+                // Drawer-created automations are tagged as 'System Automation' for now.
+                // 'Custom' wiring (with targeting/agency UI) is parked for a follow-up.
+                automationType: 'System Automation',
                 targetAgencies: '',
                 targetProducers: '',
                 whereClause: mergeAutoFilter(
