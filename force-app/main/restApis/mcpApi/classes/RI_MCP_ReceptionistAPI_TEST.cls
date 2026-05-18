@@ -373,6 +373,42 @@ private class RI_MCP_ReceptionistAPI_TEST {
         System.assertEquals(400, RestContext.response.statusCode, 'Null body should return 400');
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — phone-only payload resolves assignee + account — 200
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_phoneResolution_returns200() {
+        Account acc = [SELECT Id, Phone FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+
+        User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        u.Phone = '5557009999';
+        update u;
+
+        String body =
+            '{' +
+            '"callerPhone":"' +
+            acc.Phone +
+            '",' +
+            '"forwardedToPhone":"5557009999",' +
+            '"subject":"Missed forwarded call (phone-resolved)",' +
+            '"activityDate":"2026-06-01"' +
+            '}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode, 'Phone-only payload should return 200');
+        System.assert(
+            RestContext.response.responseBody.toString().contains('Receptionist task created successfully.'),
+            'Response should confirm task creation'
+        );
+    }
+
     @isTest
     static void testPostLookup_responseIncludesAccountManagerAndContacts() {
         Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];

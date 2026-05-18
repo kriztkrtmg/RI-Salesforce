@@ -1769,6 +1769,14 @@ paths:
                   accountId: "001Ov00000Ac5678"
                   subject: "Missed forwarded call — Contact"
                   activityDate: "2026-05-18"
+              phoneResolved:
+                summary: Resolve both Account and assignee from phone numbers
+                value:
+                  callerPhone: "555-900-1234"
+                  forwardedToPhone: "(404) 555-7890"
+                  subject: "Missed forwarded call — resolved by phone"
+                  description: "Caller phone resolves account; forwardedToPhone resolves assignee (User preferred, Contact fallback)."
+                  activityDate: "2026-05-18"
       responses:
         '200':
           description: Task created
@@ -4482,7 +4490,11 @@ components:
 
     ReceptionistTaskRequest:
       type: object
-      required: [assigneeType, assigneeId, subject, activityDate]
+      required: [subject, activityDate]
+      description: |
+        Either supply `assigneeId` / `accountId` directly **or** let the service resolve
+        them from `forwardedToPhone` / `callerPhone`. Explicit Ids always take
+        precedence over phone-based resolution.
       properties:
         assigneeType:
           type: string
@@ -4490,13 +4502,29 @@ components:
           description: |
             How `assigneeId` should be resolved. `Contact` sets Task.WhoId and falls
             back to the related Account's Account Manager as OwnerId. All other
-            values set Task.OwnerId directly to the supplied User Id.
+            values set Task.OwnerId directly to the supplied User Id. When the
+            assignee is resolved from `forwardedToPhone` this is auto-populated as
+            `User` or `Contact`.
         assigneeId:
           type: string
-          description: Contact Id (003...) when assigneeType=Contact, otherwise User Id (005...).
+          description: Contact Id (003...) when assigneeType=Contact, otherwise User Id (005...). Optional when `forwardedToPhone` is supplied.
+        forwardedToPhone:
+          type: string
+          description: |
+            Optional. The phone number VAPI dialed when forwarding the call. When
+            `assigneeId` is omitted, the service searches active Users (preferred,
+            most-recently-modified wins) and then Contacts (Phone / MobilePhone /
+            HomePhone) to populate `assigneeId` and `assigneeType` automatically.
         accountId:
           type: string
-          description: Optional Account Id used for the Account-Manager fallback when assigneeType=Contact. If omitted, the Account is resolved from Contact.AccountId.
+          description: Optional Account Id used for the Account-Manager fallback when assigneeType=Contact. If omitted, the Account is resolved from Contact.AccountId, or from `callerPhone` when supplied.
+        callerPhone:
+          type: string
+          description: |
+            Optional. The original caller's phone. When `accountId` is omitted, the
+            service searches Account phone fields first (using `Normalized_Phone__c`
+            plus formatted variants) and then Contact-linked accounts to populate
+            `accountId` automatically.
         whatId:
           type: string
           description: Optional related record (Policy / Account / etc.).
