@@ -95,13 +95,35 @@
                                                 show-address-lookup
                                                 required>
                                             </lightning-input-address>
+                                            <lightning-input
+                                                label="County"
+                                                data-id={p.policyId}
+                                                value={p.editForm.county}
+                                                placeholder="Leave blank to auto-fill from address"
+                                                onchange={handleCountyInputChange}
+                                                required>
+                                            </lightning-input>
+                                            <template lwc:if={p.isVerifyingCounty}>
+                                                <p class="info-line">
+                                                    <lightning-icon icon-name="utility:sync" size="xx-small"></lightning-icon>
+                                                    Verifying county…
+                                                </p>
+                                            </template>
+                                            <template lwc:if={p.countyError}>
+                                                <p class="info-line info-line-warning">
+                                                    <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
+                                                    {p.countyError}
+                                                </p>
+                                            </template>
                                             <div class="edit-actions">
                                                 <button class="btn btn-outline"
                                                         data-id={p.policyId}
-                                                        onclick={handleCancelEditAddress}>Cancel</button>
+                                                        onclick={handleCancelEditAddress}
+                                                        disabled={p.isVerifyingCounty}>Cancel</button>
                                                 <button class="btn btn-primary"
                                                         data-id={p.policyId}
-                                                        onclick={handleSaveEditAddress}>Save</button>
+                                                        onclick={handleSaveEditAddress}
+                                                        disabled={p.isVerifyingCounty}>Save</button>
                                             </div>
                                         </div>
                                     </template>

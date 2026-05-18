@@ -245,6 +245,7 @@ public with sharing class RI_RatingMasterService {
                 risk.state = p.Risk_Address__StateCode__s;
                 risk.postalCode = p.Risk_Address__PostalCode__s;
                 risk.country = p.Risk_Address__CountryCode__s;
+                risk.county = p.Risk_Address_County__c;
                 item.addresses.add(risk);
             }
 
@@ -1001,6 +1002,11 @@ public with sharing class RI_RatingMasterService {
 
         List<VRNA__Policy__c> homeUpdates = new List<VRNA__Policy__c>();
         Map<Id, Map<String, String>> oldAddressByHomeId = new Map<Id, Map<String, String>>();
+        // County-only changes (address unchanged) need a parallel track:
+        // the Home update still happens, but we must NOT trigger the Flood
+        // address migration or QR-abandon side effects — those are reserved
+        // for true address changes.
+        Map<Id, String> countyOnlyByHomeId = new Map<Id, String>();
 
         for (String pidStr : addressByPolicyId.keySet()) {
             Id pid = (Id) pidStr;
@@ -1012,26 +1018,37 @@ public with sharing class RI_RatingMasterService {
             if (newAddr == null) {
                 continue;
             }
-            if (riskAddressMatches(policy, newAddr)) {
+            Boolean addressChanged = !riskAddressMatches(policy, newAddr);
+            String newCounty = newAddr.get('county');
+            Boolean countyChanged = !stringEquals(policy.Risk_Address_County__c, newCounty);
+
+            if (!addressChanged && !countyChanged) {
                 continue;
             }
 
-            oldAddressByHomeId.put(pid, new Map<String, String>{
-                'street' => policy.Risk_Address__Street__s,
-                'city' => policy.Risk_Address__City__s,
-                'state' => policy.Risk_Address__StateCode__s,
-                'postalCode' => policy.Risk_Address__PostalCode__s
-            });
+            if (addressChanged) {
+                oldAddressByHomeId.put(pid, new Map<String, String>{
+                    'street' => policy.Risk_Address__Street__s,
+                    'city' => policy.Risk_Address__City__s,
+                    'state' => policy.Risk_Address__StateCode__s,
+                    'postalCode' => policy.Risk_Address__PostalCode__s
+                });
 
-            VRNA__Policy__c u = new VRNA__Policy__c(Id = pid);
-            u.Risk_Address__Street__s = newAddr.get('street');
-            u.Risk_Address__City__s = newAddr.get('city');
-            u.Risk_Address__StateCode__s = newAddr.get('state');
-            u.Risk_Address__PostalCode__s = newAddr.get('postalCode');
-            if (String.isNotBlank(newAddr.get('country'))) {
-                u.Risk_Address__CountryCode__s = normalizeCountryCode(newAddr.get('country'));
+                VRNA__Policy__c u = new VRNA__Policy__c(Id = pid);
+                u.Risk_Address__Street__s = newAddr.get('street');
+                u.Risk_Address__City__s = newAddr.get('city');
+                u.Risk_Address__StateCode__s = newAddr.get('state');
+                u.Risk_Address__PostalCode__s = newAddr.get('postalCode');
+                if (String.isNotBlank(newAddr.get('country'))) {
+                    u.Risk_Address__CountryCode__s = normalizeCountryCode(newAddr.get('country'));
+                }
+                u.Risk_Address_County__c = newCounty;
+                homeUpdates.add(u);
+            } else {
+                // County-only: address fields stay, just patch the county.
+                countyOnlyByHomeId.put(pid, newCounty);
+                homeUpdates.add(new VRNA__Policy__c(Id = pid, Risk_Address_County__c = newCounty));
             }
-            homeUpdates.add(u);
         }
 
         if (homeUpdates.isEmpty()) {
@@ -1049,6 +1066,52 @@ public with sharing class RI_RatingMasterService {
         );
         policyIdsWithAddressChange.addAll(migratedFloodIds);
         abandonQuoteRequestsForPolicies(policyIdsWithAddressChange);
+
+        // Mirror the county onto the paired Flood when the Home's address didn't
+        // change. No QR abandon — county is metadata, not a contracting input.
+        syncFloodCountyFromHomes(countyOnlyByHomeId, byId);
+    }
+
+    /**
+     * For each Home whose county changed but whose address did NOT, find the
+     * paired Flood by the (unchanged) address and update only its county. No
+     * Flood policy creation, no address rewrites, no QR abandon — county is a
+     * metadata enrichment, not a contracting input.
+     */
+    private static void syncFloodCountyFromHomes(
+        Map<Id, String> countyByHomeId,
+        Map<Id, VRNA__Policy__c> homeById
+    ) {
+        if (countyByHomeId == null || countyByHomeId.isEmpty()) {
+            return;
+        }
+        List<VRNA__Policy__c> floodUpdates = new List<VRNA__Policy__c>();
+        for (Id homeId : countyByHomeId.keySet()) {
+            VRNA__Policy__c home = homeById.get(homeId);
+            if (home == null || !'Homeowners'.equalsIgnoreCase(home.VRNA__Policy_Type__c)) {
+                continue;
+            }
+            if (home.VRNA__Account__c == null || String.isBlank(home.Risk_Address__Street__s)) {
+                continue;
+            }
+            VRNA__Policy__c flood = RI_RatingMasterSelector.queryFloodPolicyByAccountAndAddress(
+                home.VRNA__Account__c,
+                home.Risk_Address__Street__s,
+                home.Risk_Address__City__s,
+                home.Risk_Address__StateCode__s,
+                home.Risk_Address__PostalCode__s
+            );
+            if (flood == null) {
+                continue;
+            }
+            floodUpdates.add(new VRNA__Policy__c(
+                Id = flood.Id,
+                Risk_Address_County__c = countyByHomeId.get(homeId)
+            ));
+        }
+        if (!floodUpdates.isEmpty()) {
+            update floodUpdates;
+        }
     }
 
     private static Boolean riskAddressMatches(VRNA__Policy__c p, Map<String, String> addr) {
@@ -1138,6 +1201,7 @@ public with sharing class RI_RatingMasterService {
             if (String.isNotBlank(newAddr.get('country'))) {
                 u.Risk_Address__CountryCode__s = normalizeCountryCode(newAddr.get('country'));
             }
+            u.Risk_Address_County__c = newAddr.get('county');
             floodUpdates.add(u);
             migratedFloodIds.add(flood.Id);
         }

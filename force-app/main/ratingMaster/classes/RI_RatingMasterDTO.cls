@@ -167,6 +167,8 @@ public with sharing class RI_RatingMasterDTO {
         public String postalCode;
         @AuraEnabled
         public String country;
+        @AuraEnabled
+        public String county;
     }
 
     // ── Flood Bundle (Home submit side-effect) ──

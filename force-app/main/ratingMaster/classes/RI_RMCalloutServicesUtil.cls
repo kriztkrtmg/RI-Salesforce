@@ -72,6 +72,13 @@ public with sharing class RI_RMCalloutServicesUtil {
             propertyOnQuote = properties[0];
         }
 
+        // Policy.Risk_Address_County__c is the new source of truth (populated by
+        // the multi-confirmation modal). Prefer it; fall back to Property/Account
+        // for legacy policies that pre-date the field.
+        String policyCounty = quoteRequest.Policy__r != null
+            ? quoteRequest.Policy__r.Risk_Address_County__c
+            : null;
+
         Map<String, String> addressNode = new Map<String, String>();
         if (propertyOnQuote != null) {
             addressNode.put('typeCode', 'MAILING_ADDRESS');
@@ -79,7 +86,10 @@ public with sharing class RI_RMCalloutServicesUtil {
             addressNode.put('city', propertyOnQuote.Property_City__c);
             addressNode.put('postalCode', propertyOnQuote.Property_Postal_Code__c);
             addressNode.put('stateOrProvinceCode', propertyOnQuote.Property_State__c);
-            addressNode.put('county', propertyOnQuote.Property_County__c);
+            addressNode.put(
+                'county',
+                String.isNotBlank(policyCounty) ? policyCounty : propertyOnQuote.Property_County__c
+            );
         } else if (quoteRequest.Policy__c != null && quoteRequest.Policy__r.VRNA__Account__c != null) {
             if (!Account.SObjectType.getDescribe().isAccessible()) {
                 throw new SecurityException('Insufficient permissions to access Account records');
@@ -101,7 +111,10 @@ public with sharing class RI_RMCalloutServicesUtil {
             addressNode.put('city', associatedAccount.ShippingCity);
             addressNode.put('postalCode', associatedAccount.ShippingPostalCode);
             addressNode.put('stateOrProvinceCode', associatedAccount.ShippingStateCode);
-            addressNode.put('county', associatedAccount.Mailing_County__c);
+            addressNode.put(
+                'county',
+                String.isNotBlank(policyCounty) ? policyCounty : associatedAccount.Mailing_County__c
+            );
         }
         return addressNode;
     }

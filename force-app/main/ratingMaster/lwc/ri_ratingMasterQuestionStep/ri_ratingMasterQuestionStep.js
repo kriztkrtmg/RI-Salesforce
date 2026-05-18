@@ -110,7 +110,8 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const cityStateZip = [a.city, [a.state, a.postalCode].filter(Boolean).join(' ').trim()]
             .filter(Boolean)
             .join(', ');
-        return [a.street, cityStateZip].filter(Boolean).join(', ');
+        const countySuffix = a.county ? `${a.county} County` : '';
+        return [a.street, cityStateZip, countySuffix].filter(Boolean).join(', ');
     }
 
     _injectTypeaheadResults(q) {

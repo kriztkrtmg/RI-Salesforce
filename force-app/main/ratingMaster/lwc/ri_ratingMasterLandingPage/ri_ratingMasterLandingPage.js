@@ -782,7 +782,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                     city: addr.city || '',
                     state: addr.state || '',
                     postalCode: addr.postalCode || '',
-                    county: ''
+                    county: addr.county || ''
                 };
                 const result = await startQuoting({
                     policyId: this.selectedPolicyId,
