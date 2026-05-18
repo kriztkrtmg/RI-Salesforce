@@ -7,7 +7,7 @@
  **/
 public class RI_PolicyPipelineFilterBuilder {
     /** Picklist API value on VRNA__Policy__c.Policy_Identifier_Tag__c for cross-sell tagging in the pipeline UI. */
-    private static final String POLICY_IDENTIFIER_TAG_CROSSSELL = 'CrossSell';
+    private static final String POLICY_IDENTIFIER_TAG_CROSSSELL = 'Cross-Sell';
     /** Global value set API value on VRNA__Policy__c.Creation_Source__c when policy is created from cross-sell flows. */
     private static final String CREATION_SOURCE_CROSS_SELL = 'Cross-sell';
 

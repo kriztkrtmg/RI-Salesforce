@@ -12,6 +12,7 @@ public without sharing class TF_AccountFieldUpdateService {
      * @param historyMap Map of old Account records by ID (optional - null for before insert)
      */
     public static void updateAccountFields(List<SObject> current, Map<Id, SObject> historyMap) {
+        sanitizeShippingStreet(current);
         updateRecordTypeBasedFields(current, historyMap);
         updateOwnerBasedFields(current, historyMap);
         updateEmployeeAccountOwner(current, historyMap);
@@ -238,6 +239,21 @@ public without sharing class TF_AccountFieldUpdateService {
 
         if (!validAccountIds.isEmpty()) {
             RI_EmployeeAccountNIPRSync.syncNIPR(validAccountIds);
+        }
+    }
+
+    /**
+     * @description Sanitizes ShippingStreet field by removing line breaks and replacing with spaces
+     * @param accounts List of Account records
+     */
+    private static void sanitizeShippingStreet(List<Account> accounts) {
+        for (Account account : accounts) {
+            if (account.ShippingStreet != null) {
+                account.ShippingStreet = account.ShippingStreet
+                    .replaceAll('\\r\\n|\\r|\\n', ' ')
+                    .replaceAll('\\s+', ' ')
+                    .trim();
+            }
         }
     }
 }

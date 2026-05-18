@@ -154,6 +154,12 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     get columns() {
         const columns = [
             {
+                label: 'Template Name',
+                fieldName: 'Template_Name__c',
+                sortable: true,
+                wrapText: true
+            },
+            {
                 label: 'Document Type',
                 fieldName: 'Document_Type__c' ,
                 sortable: true
