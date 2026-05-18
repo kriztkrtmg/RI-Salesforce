@@ -256,6 +256,123 @@ private class RI_MCP_ReceptionistAPI_TEST {
     // POST /lookup — response surfaces account-level Account Manager and contacts
     // ─────────────────────────────────────────────────────────────────────────
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — assign to User-like role (Account Manager) — 200
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_assignToAccountManager_returns200() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        String body =
+            '{' +
+            '"assigneeType":"AccountManager",' +
+            '"assigneeId":"' +
+            UserInfo.getUserId() +
+            '",' +
+            '"accountId":"' +
+            acc.Id +
+            '",' +
+            '"whatId":"' +
+            acc.Id +
+            '",' +
+            '"subject":"Missed forwarded call",' +
+            '"description":"VAPI forwarded call not answered.",' +
+            '"activityDate":"2026-06-01",' +
+            '"type":"Call"' +
+            '}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(
+            200,
+            RestContext.response.statusCode,
+            'POST /task should return 200 for valid User assignee'
+        );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — assign to Contact, falls back to Account Manager — 200
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_assignToContact_returns200() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+        Contact c = new Contact(AccountId = acc.Id, FirstName = 'Forwarded', LastName = 'Caller', Phone = '5559001234');
+        insert c;
+
+        String body =
+            '{' +
+            '"assigneeType":"Contact",' +
+            '"assigneeId":"' +
+            c.Id +
+            '",' +
+            '"accountId":"' +
+            acc.Id +
+            '",' +
+            '"subject":"Missed forwarded call",' +
+            '"activityDate":"2026-06-15"' +
+            '}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode, 'POST /task with Contact assignee should return 200');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — missing required field — 400
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_missingAssignee_returns400() {
+        String body = '{"subject":"Missed forwarded call","activityDate":"2026-06-01"}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'Missing assignee should return 400');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — invalid JSON body — 400
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_invalidJson_returns400() {
+        String body = '{not valid json';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'Invalid JSON should return 400');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — null body — 400
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_nullBody_returns400() {
+        setupNullBodyContext(BASE_URI + 'task');
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'Null body should return 400');
+    }
+
     @isTest
     static void testPostLookup_responseIncludesAccountManagerAndContacts() {
         Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
