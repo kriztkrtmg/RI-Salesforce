@@ -13,14 +13,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>AAD Group LLC</fullName>
-                <default>false</default>
-                <label>AAD Group LLC</label>
-            </value>
-            <value>
                 <fullName>A&amp;A Insurance Group LLC</fullName>
                 <default>false</default>
                 <label>A&amp;A Insurance Group LLC</label>
+            </value>
+            <value>
+                <fullName>A&amp;J Insurance agency LLC</fullName>
+                <default>false</default>
+                <label>A&amp;J Insurance agency LLC</label>
+            </value>
+            <value>
+                <fullName>AAD Group LLC</fullName>
+                <default>false</default>
+                <label>AAD Group LLC</label>
             </value>
             <value>
                 <fullName>Aardvark Risk Management LLC</fullName>
@@ -41,11 +46,6 @@
                 <fullName>AGILE LLC</fullName>
                 <default>false</default>
                 <label>AGILE LLC</label>
-            </value>
-            <value>
-                <fullName>A&amp;J Insurance agency LLC</fullName>
-                <default>false</default>
-                <label>A&amp;J Insurance agency LLC</label>
             </value>
             <value>
                 <fullName>All Coverage Insurance Solutions, Inc.</fullName>
@@ -652,11 +652,11 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>JSI &amp; Associates, LLC</valueName>
+            <valueName>Janus Insurance Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>Janus Insurance Group</valueName>
+            <valueName>JSI &amp; Associates, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -742,15 +742,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>HIG Advisors LLC</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Hello Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>HIG Advisors LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

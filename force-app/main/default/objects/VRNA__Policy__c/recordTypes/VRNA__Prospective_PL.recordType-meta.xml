@@ -1656,11 +1656,15 @@
     <picklistValues>
         <picklist>VRNA__Branch__c</picklist>
         <values>
-            <fullName>AAD Group LLC</fullName>
+            <fullName>A&amp;A Insurance Group LLC</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>A%26A Insurance Group LLC</fullName>
+            <fullName>A&amp;J Insurance agency LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>AAD Group LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1668,7 +1672,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Acceptance Realty %26 Insurance Corp</fullName>
+            <fullName>Acceptance Realty &amp; Insurance Corp</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1677,10 +1681,6 @@
         </values>
         <values>
             <fullName>AGILE LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>A%26J Insurance agency LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1696,8 +1696,8 @@
             <default>false</default>
         </values>
         <values>
-            <default>false</default>
             <fullName>Anthony Fauci LLC</fullName>
+            <default>false</default>
         </values>
         <values>
             <fullName>Apex P&amp;C Insurance Agency LLC</fullName>
@@ -1720,7 +1720,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>BEAM Small Business Consulting%2C LLC</fullName>
+            <fullName>BEAM Small Business Consulting, LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1740,7 +1740,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Bright Insurance %26 Financial Services LLC</fullName>
+            <fullName>Bright Insurance &amp; Financial Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1748,7 +1748,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>CDM INS%2E %26 FIN%2E SVCS CORPORATION</fullName>
+            <fullName>CDM INS. &amp; FIN. SVCS CORPORATION</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1820,7 +1820,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Genesis Insurance Services%2C LLC</fullName>
+            <fullName>Genesis Insurance Services, LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1844,8 +1844,8 @@
             <default>false</default>
         </values>
         <values>
-            <default>false</default>
             <fullName>Hilliard Arline LLC</fullName>
+            <default>false</default>
         </values>
         <values>
             <fullName>Hithkari, Inc</fullName>
@@ -1860,7 +1860,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Insurance Holding Co%2E</fullName>
+            <fullName>Insurance Holding Co.</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1888,7 +1888,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>JSI %26 Associates%2C LLC</fullName>
+            <fullName>JSI &amp; Associates, LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1932,7 +1932,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>LOWER INSURANCE%2C INC%2E</fullName>
+            <fullName>LOWER INSURANCE, INC.</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1944,7 +1944,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Maximum Value Insurance</fullName>
+            <fullName>Maximum values Insurance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1992,7 +1992,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Redwood Insurance Agency%2C LLC</fullName>
+            <fullName>Redwood Insurance Agency, LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2012,7 +2012,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Safe Haven Associates%2C LLC</fullName>
+            <fullName>Safe Haven Associates, LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2064,7 +2064,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>THE GARLAND AGENCY%2C LLC</fullName>
+            <fullName>THE GARLAND AGENCY, LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2084,11 +2084,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Truong Insurance %26 Finance Services LLC</fullName>
+            <fullName>Truong Insurance &amp; Finance Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Tu %26 Lynn Nguyen</fullName>
+            <fullName>Tu &amp; Lynn Nguyen</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2108,7 +2108,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Vanguard Insurance And Financial Services%2C LLC</fullName>
+            <fullName>Vanguard Insurance And Financial Services, LLC</fullName>
             <default>false</default>
         </values>
         <values>
