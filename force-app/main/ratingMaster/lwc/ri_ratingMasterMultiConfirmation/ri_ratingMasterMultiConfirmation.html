@@ -95,13 +95,45 @@
                                                 show-address-lookup
                                                 required>
                                             </lightning-input-address>
+                                            <lightning-input
+                                                class="county-input"
+                                                label="County"
+                                                data-id={p.policyId}
+                                                value={p.editForm.county}
+                                                placeholder="Type a county or click Generate"
+                                                onchange={handleCountyInputChange}
+                                                required>
+                                            </lightning-input>
+                                            <template lwc:if={p.isVerifyingCounty}>
+                                                <p class="info-line">
+                                                    <lightning-icon icon-name="utility:sync" size="xx-small"></lightning-icon>
+                                                    Verifying county…
+                                                </p>
+                                            </template>
+                                            <template lwc:if={p.countyError}>
+                                                <p class="info-line info-line-warning">
+                                                    <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
+                                                    {p.countyError}
+                                                </p>
+                                            </template>
                                             <div class="edit-actions">
+                                                <button type="button"
+                                                        class="btn btn-outline edit-actions-left"
+                                                        data-id={p.policyId}
+                                                        onclick={handleGenerateCounty}
+                                                        disabled={p.isGenerateDisabled}
+                                                        title="Look up county from the address above">
+                                                    <lightning-icon icon-name="utility:refresh" size="xx-small"></lightning-icon>
+                                                    Generate
+                                                </button>
                                                 <button class="btn btn-outline"
                                                         data-id={p.policyId}
-                                                        onclick={handleCancelEditAddress}>Cancel</button>
+                                                        onclick={handleCancelEditAddress}
+                                                        disabled={p.isVerifyingCounty}>Cancel</button>
                                                 <button class="btn btn-primary"
                                                         data-id={p.policyId}
-                                                        onclick={handleSaveEditAddress}>Save</button>
+                                                        onclick={handleSaveEditAddress}
+                                                        disabled={p.isSaveDisabled}>Save</button>
                                             </div>
                                         </div>
                                     </template>
@@ -109,31 +141,26 @@
                                     <template lwc:else>
                                         <div class="address-list">
                                             <template for:each={p.addresses} for:item="a">
-                                                <label key={a.type}
-                                                       class={a.cardClass}
-                                                       data-id={p.policyId}
-                                                       data-type={a.type}
-                                                       onclick={handleAddressSelect}>
-                                                    <input type="radio"
-                                                           class="addr-radio"
-                                                           name={p.policyId}
-                                                           checked={a.isSelected} />
+                                                <div key={a.type}
+                                                     class={a.cardClass}
+                                                     data-id={p.policyId}
+                                                     data-type={a.type}
+                                                     onclick={handleStartEditAddress}
+                                                     title="Click to edit address">
                                                     <span class="addr-pin">
                                                         <lightning-icon icon-name="utility:location" size="x-small"></lightning-icon>
                                                     </span>
                                                     <div class="addr-text">
                                                         <span class="addr-line">{a.displayLine}</span>
                                                     </div>
-                                                    <template lwc:if={a.isSelected}>
-                                                        <button type="button"
-                                                                class="addr-edit-btn"
-                                                                data-id={p.policyId}
-                                                                onclick={handleStartEditAddress}
-                                                                title="Edit address">
-                                                            <lightning-icon icon-name="utility:edit" size="xx-small"></lightning-icon>
-                                                        </button>
-                                                    </template>
-                                                </label>
+                                                    <button type="button"
+                                                            class="addr-edit-btn"
+                                                            data-id={p.policyId}
+                                                            onclick={handleStartEditAddress}
+                                                            title="Edit address">
+                                                        <lightning-icon icon-name="utility:edit" size="xx-small"></lightning-icon>
+                                                    </button>
+                                                </div>
                                             </template>
                                         </div>
                                         <template lwc:if={p.showDuplicateWarning}>

@@ -189,7 +189,8 @@ public with sharing class RI_RatingMasterSelector {
                 Risk_Address__City__s,
                 Risk_Address__StateCode__s,
                 Risk_Address__PostalCode__s,
-                Risk_Address__CountryCode__s
+                Risk_Address__CountryCode__s,
+                Risk_Address_County__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
         ];
@@ -212,6 +213,7 @@ public with sharing class RI_RatingMasterSelector {
                 Risk_Address__StateCode__s,
                 Risk_Address__PostalCode__s,
                 Risk_Address__CountryCode__s,
+                Risk_Address_County__c,
                 VRNA__Account__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
@@ -555,6 +557,7 @@ public with sharing class RI_RatingMasterSelector {
                 Policy__r.Risk_Address__StateCode__s,
                 Policy__r.Risk_Address__PostalCode__s,
                 Policy__r.Risk_Address__CountryCode__s,
+                Policy__r.Risk_Address_County__c,
                 Policy__r.Primary_Contact__c,
                 Policy__r.Primary_Contact__r.MailingStreet,
                 Policy__r.Primary_Contact__r.MailingCity,
