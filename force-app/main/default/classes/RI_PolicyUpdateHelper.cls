@@ -515,4 +515,35 @@ public with sharing class RI_PolicyUpdateHelper {
             }
         }
     }
+
+    /**
+     * @description Bug #22: stamps Date_Moved_To_Quoting__c / Date_Moved_To_Pending__c
+     *              when VRNA__Status__c transitions to 'Quoting' / 'Pending'. Overwrites
+     *              on every transition so the field always reflects the most recent move.
+     *              Mirrors the updatePolicyLostDate pattern; called from RI_Policy's
+     *              BeforeInsert (oldMap=null) and BeforeUpdate (oldMap=Trigger.oldMap).
+     * @param policies List of policy records being inserted/updated (in-memory mutation only).
+     * @param oldMap   Trigger.oldMap on update; null on insert.
+     */
+    public static void updateMovedToDates(List<VRNA__Policy__c> policies, Map<Id, VRNA__Policy__c> oldMap) {
+        if (policies == null || policies.isEmpty()) {
+            return;
+        }
+        Date today = Date.today();
+        for (VRNA__Policy__c policy : policies) {
+            String prior = null;
+            if (oldMap != null && policy.Id != null && oldMap.get(policy.Id) != null) {
+                prior = oldMap.get(policy.Id).VRNA__Status__c;
+            }
+            String latest = policy.VRNA__Status__c;
+            if (latest == prior) {
+                continue;
+            }
+            if (latest == 'Quoting') {
+                policy.Date_Moved_To_Quoting__c = today;
+            } else if (latest == 'Pending') {
+                policy.Date_Moved_To_Pending__c = today;
+            }
+        }
+    }
 }

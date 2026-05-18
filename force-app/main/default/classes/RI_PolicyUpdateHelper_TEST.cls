@@ -524,4 +524,24 @@ private class RI_PolicyUpdateHelper_TEST {
             'NB Cancelled (non-Flat) should still populate Lost_Date__c with Cancellation Date'
         );
     }
+
+    /**
+     * @description Bug #22: stamps Date_Moved_To_Quoting__c when status is 'Quoting' on insert.
+     */
+    @IsTest
+    static void testUpdateMovedToDates_StampOnInsert_Quoting() {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Status__c = 'Quoting';
+
+        Test.startTest();
+        RI_PolicyUpdateHelper.updateMovedToDates(new List<VRNA__Policy__c>{ policy }, null);
+        Test.stopTest();
+
+        System.assertEquals(
+            Date.today(),
+            policy.Date_Moved_To_Quoting__c,
+            'Date_Moved_To_Quoting__c should be stamped to today on insert with status Quoting'
+        );
+        System.assertEquals(null, policy.Date_Moved_To_Pending__c, 'Date_Moved_To_Pending__c should remain null');
+    }
 }
