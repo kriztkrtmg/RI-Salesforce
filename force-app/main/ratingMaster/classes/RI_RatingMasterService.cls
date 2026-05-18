@@ -1056,34 +1056,40 @@ public with sharing class RI_RatingMasterService {
         }
         update homeUpdates;
 
-        // Collect every policy (Home + migrated Flood) whose address just changed.
-        // Their in-flight Quote_Request__c records reference the OLD address
-        // context (state, question answers, etc.), so mark them Abandoned.
-        // The next quoting session creates fresh QRs bound to the new address.
-        Set<Id> policyIdsWithAddressChange = new Set<Id>(oldAddressByHomeId.keySet());
+        // Any change — address OR county — invalidates the in-flight QR. The
+        // address/county pair gets baked into each QR's JSON_Payload__c at
+        // startQuoting and Phoenix won't accept a mid-flow swap, so we abandon
+        // every open QR for the touched policies and let the next quoting
+        // session create fresh QRs against the new values.
+        Set<Id> policyIdsToReset = new Set<Id>();
+        policyIdsToReset.addAll(oldAddressByHomeId.keySet());
+        policyIdsToReset.addAll(countyOnlyByHomeId.keySet());
+
         Set<Id> migratedFloodIds = syncFloodAddressesFromHomes(
             oldAddressByHomeId, addressByPolicyId, byId
         );
-        policyIdsWithAddressChange.addAll(migratedFloodIds);
-        abandonQuoteRequestsForPolicies(policyIdsWithAddressChange);
+        policyIdsToReset.addAll(migratedFloodIds);
 
-        // Mirror the county onto the paired Flood when the Home's address didn't
-        // change. No QR abandon — county is metadata, not a contracting input.
-        syncFloodCountyFromHomes(countyOnlyByHomeId, byId);
+        Set<Id> countyMirroredFloodIds = syncFloodCountyFromHomes(countyOnlyByHomeId, byId);
+        policyIdsToReset.addAll(countyMirroredFloodIds);
+
+        abandonQuoteRequestsForPolicies(policyIdsToReset);
     }
 
     /**
      * For each Home whose county changed but whose address did NOT, find the
-     * paired Flood by the (unchanged) address and update only its county. No
-     * Flood policy creation, no address rewrites, no QR abandon — county is a
-     * metadata enrichment, not a contracting input.
+     * paired Flood by the (unchanged) address and update only its county.
+     * Returns the Set of Flood policy Ids that were touched so callers can
+     * include them in the QR-abandon sweep (county is a contracting input on
+     * the carrier payload, so any change invalidates the in-flight QR).
      */
-    private static void syncFloodCountyFromHomes(
+    private static Set<Id> syncFloodCountyFromHomes(
         Map<Id, String> countyByHomeId,
         Map<Id, VRNA__Policy__c> homeById
     ) {
+        Set<Id> mirroredFloodIds = new Set<Id>();
         if (countyByHomeId == null || countyByHomeId.isEmpty()) {
-            return;
+            return mirroredFloodIds;
         }
         List<VRNA__Policy__c> floodUpdates = new List<VRNA__Policy__c>();
         for (Id homeId : countyByHomeId.keySet()) {
@@ -1108,10 +1114,12 @@ public with sharing class RI_RatingMasterService {
                 Id = flood.Id,
                 Risk_Address_County__c = countyByHomeId.get(homeId)
             ));
+            mirroredFloodIds.add(flood.Id);
         }
         if (!floodUpdates.isEmpty()) {
             update floodUpdates;
         }
+        return mirroredFloodIds;
     }
 
     private static Boolean riskAddressMatches(VRNA__Policy__c p, Map<String, String> addr) {

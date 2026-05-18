@@ -271,13 +271,6 @@
     background: var(--color-gray-50);
 }
 
-.addr-radio {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: var(--color-gray-900);
-}
-
 .addr-pin {
     display: inline-flex;
     align-items: center;
@@ -347,6 +340,10 @@
     justify-content: flex-end;
     gap: 8px;
     margin-top: 4px;
+}
+
+.edit-actions-left {
+    margin-right: auto;
 }
 
 .btn {

@@ -36,7 +36,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         this.error = null;
         try {
             const data = await getMultiPolicyConfirmationData({ policyIds: this.policyIds });
-            this.policies = (data || []).map((p, i) => {
+            this.policies = (data || []).map((p) => {
                 const addresses = (p.addresses || []).map(a => {
                     const withCounty = { ...a, county: a.county || '' };
                     withCounty.displayLine = this._buildAddressLine(withCounty);
@@ -53,7 +53,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                             : this.todaysDate,
                     showLobWarning: false,
                     iconName: LOB_ICONS[p.lobCode] || 'document',
-                    isExpanded: i === 0,
+                    isExpanded: true,
                     isComplete: false,
                     isEditingAddress: false,
                     isVerifyingCounty: false,
@@ -136,6 +136,9 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                 radioId: `addr-${p.policyId}-${a.type}`,
                 cardClass: 'address-card' + (a.type === p.selectedAddressType ? ' address-card-selected' : '')
             }));
+            const hasCounty = !!(p.editForm && p.editForm.county && p.editForm.county.trim());
+            const hasFullAddress = !!(p.editForm &&
+                p.editForm.street && p.editForm.city && p.editForm.state && p.editForm.postalCode);
             return {
                 ...p,
                 addresses,
@@ -143,7 +146,9 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
                 panelClass: 'policy-panel' + (p.isExpanded ? ' expanded' : ''),
                 chevronClass: 'chevron' + (p.isExpanded ? ' expanded' : ''),
                 showWarning: p.showLobWarning && !!p.lobWarning,
-                showDuplicateWarning: !!p.isDuplicateAddress
+                showDuplicateWarning: !!p.isDuplicateAddress,
+                isGenerateDisabled: p.isVerifyingCounty || !hasFullAddress,
+                isSaveDisabled: p.isVerifyingCounty || !hasCounty
             };
         });
     }
@@ -291,7 +296,7 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         );
     }
 
-    async handleSaveEditAddress(event) {
+    handleSaveEditAddress(event) {
         const policyId = event.currentTarget.dataset.id;
         // Validate the lightning-input-address inline before applying.
         const addrInput = this.template.querySelector(
@@ -307,25 +312,13 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         if (!policy) return;
         const f = policy.editForm;
 
-        // Respect a user-entered county — only hit Google when the field is blank.
-        let county = (f.county || '').trim();
-        if (!county) {
-            this.policies = this.policies.map(p =>
-                p.policyId === policyId ? { ...p, isVerifyingCounty: true, countyError: null } : p
-            );
-            county = await this._lookupCounty(f.street, f.city, f.state, f.postalCode);
-        }
-
-        // County is required. If service couldn't find one and user didn't type one,
-        // keep the edit form open and surface an inline error.
+        // County is mandatory and must be filled before Save fires. The button
+        // is disabled by the template when blank — this is a defensive guard.
+        const county = (f.county || '').trim();
         if (!county) {
             this.policies = this.policies.map(p =>
                 p.policyId === policyId
-                    ? {
-                        ...p,
-                        isVerifyingCounty: false,
-                        countyError: 'County could not be determined from this address. Please enter it manually.'
-                      }
+                    ? { ...p, countyError: 'Enter a county or click Generate County.' }
                     : p
             );
             return;
@@ -360,22 +353,117 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         this._recomputeDuplicates();
     }
 
+    // Explicit Generate County trigger. Rules:
+    //   1. Skip the Google call when any of street/city/state/postal is blank.
+    //   2. Skip the Google call when the four address fields match the policy's
+    //      currently-stored chosen address — reuse that address's county
+    //      (which was hydrated from Policy.Risk_Address_County__c on load).
+    // Otherwise, hit the generator and bubble up any failure as an inline error.
+    async handleGenerateCounty(event) {
+        const policyId = event.currentTarget.dataset.id;
+        const policy = this.policies.find(p => p.policyId === policyId);
+        if (!policy) return;
+        const f = policy.editForm;
+
+        if (!f.street || !f.city || !f.state || !f.postalCode) {
+            this.policies = this.policies.map(p =>
+                p.policyId === policyId
+                    ? { ...p, countyError: 'Enter street, city, state, and ZIP before generating.' }
+                    : p
+            );
+            return;
+        }
+
+        // Rule 2 cache: if the user reverted to the address that's already on
+        // the chosen card, take that card's county verbatim. Avoids a redundant
+        // Google call on a no-op re-edit.
+        const chosen = policy.addresses.find(a => a.type === policy.selectedAddressType);
+        if (chosen && this._addressMatches(f, chosen) && chosen.county) {
+            this._applyGeneratedCounty(policyId, chosen.county);
+            return;
+        }
+
+        this.policies = this.policies.map(p =>
+            p.policyId === policyId
+                ? { ...p, isVerifyingCounty: true, countyError: null }
+                : p
+        );
+        const county = await this._lookupCounty(f.street, f.city, f.state, f.postalCode);
+        if (!county) {
+            this.policies = this.policies.map(p =>
+                p.policyId === policyId
+                    ? {
+                        ...p,
+                        isVerifyingCounty: false,
+                        countyError: 'County could not be determined from this address. Please enter it manually.'
+                      }
+                    : p
+            );
+            return;
+        }
+        this._applyGeneratedCounty(policyId, county);
+    }
+
+    _applyGeneratedCounty(policyId, county) {
+        this.policies = this.policies.map(p =>
+            p.policyId === policyId
+                ? {
+                    ...p,
+                    isVerifyingCounty: false,
+                    countyError: null,
+                    editForm: { ...p.editForm, county }
+                  }
+                : p
+        );
+        // lightning-input latches its native "Complete this field" required-
+        // validation state from the previous empty value and doesn't re-render
+        // it just because we changed `value`. Force a re-evaluation on the next
+        // tick (after the new value reaches the DOM) so the inline error clears.
+        Promise.resolve().then(() => {
+            const input = this.template.querySelector(
+                `lightning-input.county-input[data-id="${policyId}"]`
+            );
+            if (input && typeof input.reportValidity === 'function') {
+                input.reportValidity();
+            }
+        });
+    }
+
+    _addressMatches(f, a) {
+        const norm = v => (v || '').trim().toLowerCase();
+        return norm(f.street) === norm(a.street) &&
+            norm(f.city) === norm(a.city) &&
+            norm(f.state) === norm(a.state) &&
+            norm(f.postalCode) === norm(a.postalCode);
+    }
+
     // Wraps RI_AddressCountyGenerator.getCountyForAddress. Returns '' on missing
-    // inputs, blank API response, or any error — county is best-effort and must
-    // never block the user from continuing.
+    // inputs, blank API response, or any error — caller decides how to surface.
     async _lookupCounty(street, city, stateCode, postalCode) {
         if (!street || !city || !stateCode || !postalCode) return '';
         try {
             const result = await getCountyForAddress({ street, city, stateCode, postalCode });
             return result || '';
         } catch (e) {
-            console.warn('[MultiConfirm] County lookup failed (non-blocking):', e);
+            console.warn('[MultiConfirm] County lookup failed:', e);
             return '';
         }
     }
 
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
+    }
+
+    // Surface the top-of-page error banner when the user has scrolled past it.
+    // Without this the user can click Confirm at the bottom of a long list,
+    // see no visible feedback, and assume the click was lost.
+    _scrollErrorIntoView() {
+        Promise.resolve().then(() => {
+            const banner = this.template.querySelector('.mc-error');
+            if (banner && typeof banner.scrollIntoView === 'function') {
+                banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
     }
 
     async handleConfirm() {
@@ -388,12 +476,29 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         }
         if (this.policies.some(p => p.isDuplicateAddress)) {
             this.error = 'Two or more policies of the same type share an address. Change the address or remove one before continuing.';
+            this._scrollErrorIntoView();
             return;
         }
         if (!this.canConfirm) {
             this.error = 'Please complete effective date and address selection for every policy.';
+            this._scrollErrorIntoView();
             return;
         }
+
+        // County is required on every chosen address. Validate BEFORE any
+        // server call so we don't half-persist effective dates only to bail.
+        // The user owns county entry via the Risk Address editor's Generate
+        // County / manual input — we never auto-fill silently here.
+        const missingCountyPolicies = this.policies
+            .map(p => ({ p, chosen: p.addresses.find(a => a.type === p.selectedAddressType) }))
+            .filter(({ chosen }) => chosen && !chosen.county)
+            .map(({ p }) => p.policyType || p.policyName || p.policyId);
+        if (missingCountyPolicies.length > 0) {
+            this.error = `County is missing for: ${missingCountyPolicies.join(', ')}. Open the Risk Address editor and click Generate County (or enter it manually) before continuing.`;
+            this._scrollErrorIntoView();
+            return;
+        }
+
         this.isLoading = true;
         this.error = null;
         try {
@@ -405,48 +510,6 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
             }
             console.log('[MultiConfirm] Saving effective dates:', effectiveDateByPolicyId);
             await saveEffectiveDates({ effectiveDateByPolicyId });
-
-            // Just-in-time county lookup for any chosen address that didn't go
-            // through the edit form. Runs in parallel; per-call failures are
-            // swallowed inside _lookupCounty.
-            const countyLookups = this.policies
-                .map(p => ({ p, chosen: p.addresses.find(a => a.type === p.selectedAddressType) }))
-                .filter(({ chosen }) => chosen && !chosen.county)
-                .map(async ({ p, chosen }) => ({
-                    policyId: p.policyId,
-                    county: await this._lookupCounty(chosen.street, chosen.city, chosen.state, chosen.postalCode)
-                }));
-            if (countyLookups.length > 0) {
-                const results = await Promise.all(countyLookups);
-                const countyByPolicyId = {};
-                for (const r of results) {
-                    if (r.county) countyByPolicyId[r.policyId] = r.county;
-                }
-                this.policies = this.policies.map(p => {
-                    const county = countyByPolicyId[p.policyId];
-                    if (!county) return p;
-                    const updatedAddresses = p.addresses.map(a => {
-                        if (a.type !== p.selectedAddressType) return a;
-                        const next = { ...a, county };
-                        next.displayLine = this._buildAddressLine(next);
-                        return next;
-                    });
-                    return { ...p, addresses: updatedAddresses };
-                });
-            }
-
-            // County is mandatory. If lookup didn't resolve one for every chosen
-            // address, block confirm and tell the user which policies need manual
-            // entry via the Edit button.
-            const missingCountyPolicies = this.policies
-                .map(p => ({ p, chosen: p.addresses.find(a => a.type === p.selectedAddressType) }))
-                .filter(({ chosen }) => chosen && !chosen.county)
-                .map(({ p }) => p.policyType || p.policyName || p.policyId);
-            if (missingCountyPolicies.length > 0) {
-                this.error = `County could not be determined for: ${missingCountyPolicies.join(', ')}. Open the Risk Address editor and enter the county manually before continuing.`;
-                this.isLoading = false;
-                return;
-            }
 
             const policyAddresses = {};
             for (const p of this.policies) {
