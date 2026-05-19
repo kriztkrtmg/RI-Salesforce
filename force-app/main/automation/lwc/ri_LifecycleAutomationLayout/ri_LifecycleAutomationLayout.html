@@ -171,9 +171,11 @@
                                 </template>
                             </div>
                             <h1 class="page-header-title">{displayTitle}</h1>
-                            <div class="page-header-meta">
-                                Anchor Date <span class="meta-highlight">{currentDirectionLabel}</span>
-                            </div>
+                            <template if:true={selectedSubMenu}>
+                                <div class="page-header-meta">
+                                    Anchor Date <span class="meta-highlight">{currentDirectionLabel}</span>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -270,10 +272,9 @@
                                             <span class="dropdown-label">SMS Automation</span>
                                         </div>
                                         <div class="dropdown-item" onclick={handleSelectTaskAutomation}>
-                                            <svg class="dropdown-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <rect width="24" height="24" rx="12" fill="#06A59A"></rect>
-                                                <path d="M7 7h2v2H7zM7 11h2v2H7zM7 15h2v2H7zM10.5 7.5h7v1h-7zM10.5 11.5h7v1h-7zM10.5 15.5h7v1h-7z" fill="white"></path>
-                                            </svg>
+                                            <div class="dropdown-icon dropdown-icon--task">
+                                                <lightning-icon icon-name="utility:task" size="xx-small" class="dropdown-icon-svg"></lightning-icon>
+                                            </div>
                                             <span class="dropdown-label">Task Automation</span>
                                         </div>
                                     </div>
@@ -315,9 +316,11 @@
                                         <span class="lifecycle-badge-icon lifecycle-badge-icon--start" aria-hidden="true"></span>
                                         <span class="lifecycle-badge-label">Start</span>
                                     </span>
-                                    <span class="lifecycle-anchor-text">
-                                        Anchor to <span class="lifecycle-anchor-strong">{currentAnchorDateLabel}</span>
-                                    </span>
+                                    <template if:true={selectedSubMenu}>
+                                        <span class="lifecycle-anchor-text">
+                                            Anchor to <span class="lifecycle-anchor-strong">{currentAnchorDateLabel}</span>
+                                        </span>
+                                    </template>
                                 </div>
 
                                 <div class="automation-steps">
@@ -347,12 +350,10 @@
                                                                 <span class="lifecycle-timing-badge">{it.value.timingBadgeText}</span>
                                                             </div>
                                                             <div class="lifecycle-meta-row">
-                                                                <template if:true={it.first}>
-                                                                    <p class="lifecycle-card-owner">
-                                                                        <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
-                                                                        <template if:false={it.value.Owner}>Owner: —</template>
-                                                                    </p>
-                                                                </template>
+                                                                <p class="lifecycle-card-owner">
+                                                                    <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
+                                                                    <template if:false={it.value.Owner}>Owner: —</template>
+                                                                </p>
                                                                 <div class="lifecycle-card-channels">
                                                                     <div class="channel-pill-combined">
                                                                         <template if:true={it.value.hasEmail}>

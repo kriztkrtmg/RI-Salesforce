@@ -18,10 +18,9 @@
                         </svg>
                     </template>
                     <template if:true={isTaskType}>
-                        <svg class="drawer-header-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="24" height="24" rx="12" fill="#06A59A"></rect>
-                            <path d="M7 7h2v2H7zM7 11h2v2H7zM7 15h2v2H7zM10.5 7.5h7v1h-7zM10.5 11.5h7v1h-7zM10.5 15.5h7v1h-7z" fill="white"></path>
-                        </svg>
+                        <div class="drawer-header-icon drawer-header-icon--task">
+                            <lightning-icon icon-name="utility:task" size="small" class="drawer-header-icon-svg"></lightning-icon>
+                        </div>
                     </template>
                     <div class="drawer-header-text">
                         <h2 class="drawer-title">{drawerTitle}</h2>
@@ -81,15 +80,19 @@
                                 onchange={handleBizDaysChange}
                             ></lightning-input>
 
-                            <lightning-input
-                                type="time"
-                                name="executionTime"
-                                label={executionTimeLabel}
-                                value={_executionTime}
-                                required
-                                disabled={isFormDisabled}
-                                onchange={handleExecutionTimeChange}
-                            ></lightning-input>
+                            <div class="execution-time-row">
+                                <lightning-input
+                                    type="time"
+                                    name="executionTime"
+                                    label={executionTimeLabel}
+                                    value={_executionTime}
+                                    required
+                                    disabled={isFormDisabled}
+                                    onchange={handleExecutionTimeChange}
+                                    class="execution-time-input"
+                                ></lightning-input>
+                                <p class="execution-time-est">Current EST Time: {currentEstTime}</p>
+                            </div>
                         </div>
 
                         <!-- Targeting section — added 2026-05-18 -->
@@ -189,6 +192,7 @@
                                                                         data-row-id={row.id}
                                                                         data-value={pill.value}
                                                                         onclick={handlePillClick}
+                                                                        disabled={isFormDisabled}
                                                                     >{pill.label}</button>
                                                                 </template>
                                                             </div>
@@ -204,6 +208,7 @@
                                                                     filter={row.pickerFilters}
                                                                     data-id={row.id}
                                                                     onchange={handlePickerRecordSelected}
+                                                                    disabled={isFormDisabled}
                                                                 ></lightning-record-picker>
                                                                 <div class="pill-group">
                                                                     <template for:each={row.selectedRecords} for:item="rec">
@@ -214,6 +219,7 @@
                                                                             data-row-id={row.id}
                                                                             data-record-id={rec.id}
                                                                             onclick={handleRemovePickerRecord}
+                                                                            disabled={isFormDisabled}
                                                                         >{rec.name} &times;</button>
                                                                     </template>
                                                                 </div>
@@ -228,6 +234,7 @@
                                                                 label={row.label}
                                                                 checked={row.answerChecked}
                                                                 onchange={handleCheckboxChange}
+                                                                disabled={isFormDisabled}
                                                             ></lightning-input>
                                                         </template>
 
@@ -240,6 +247,7 @@
                                                                 value={row.answerValue}
                                                                 onchange={handleTextChange}
                                                                 placeholder="Enter a number"
+                                                                disabled={isFormDisabled}
                                                             ></lightning-input>
                                                         </template>
 
@@ -251,6 +259,7 @@
                                                                 label={row.label}
                                                                 value={row.answerValue}
                                                                 onchange={handleTextChange}
+                                                                disabled={isFormDisabled}
                                                             ></lightning-input>
                                                         </template>
 
@@ -267,6 +276,7 @@
                                                                                 value={row.answerValue}
                                                                                 onchange={handleTextChange}
                                                                                 placeholder="Placeholder text..."
+                                                                                disabled={isFormDisabled}
                                                                             ></lightning-input>
                                                                         </template>
                                                                     </template>
@@ -427,6 +437,17 @@
                                     options={taskAssigneeTypeOptionsComputed}
                                     onchange={handleTaskAssigneeTypeChange}
                                 ></lightning-combobox>
+
+                                <template if:true={isQueueAssigneeType}>
+                                    <lightning-combobox
+                                        name="taskAssigneeQueue"
+                                        label="Queue"
+                                        value={taskAssigneeQueue}
+                                        options={taskAssigneeQueueOptionsComputed}
+                                        onchange={handleTaskAssigneeQueueChange}
+                                        required
+                                    ></lightning-combobox>
+                                </template>
 
                                 <lightning-textarea
                                     name="taskDescription"

@@ -185,10 +185,10 @@ public with sharing class RI_CommAutomationSaveUtil {
      *              formats so the new drawer and the legacy modal can coexist:
      *
      *              1. Bare 'HH:mm' (new drawer):
-     *                 Composed as today's date in the running user's SF timezone + HH:mm.
-     *                 Bypasses RI_CommunicationAutomationUtils.parseDateTime's convertToUtc
-     *                 double-shift bug — critical when the developer's browser TZ differs
-     *                 from the SF user's TZ.
+     *                 ALWAYS interpreted as America/New_York (EST/EDT) local time,
+     *                 regardless of the running user's SF timezone. This keeps the
+     *                 trigger time stable whether the saving user is in PST, EST, IST, etc.
+     *                 Returns the corresponding UTC instant.
      *
      *              2. ISO 'yyyy-MM-ddTHH:mm[:ss[.SSS]Z]' (legacy modal):
      *                 Falls through to the existing parseDateTime path, preserving
@@ -209,10 +209,22 @@ public with sharing class RI_CommAutomationSaveUtil {
         }
         Integer hour = Integer.valueOf(parts[0]);
         Integer minute = Integer.valueOf(parts[1]);
-        Date today = Date.today();
-        // DateTime.newInstance(year, month, day, h, m, s) interprets the components as
-        // user's SF TZ local — Salesforce stores the corresponding UTC instant correctly.
-        return DateTime.newInstance(today.year(), today.month(), today.day(), hour, minute, 0);
+
+        // Compute "today" in EST (NOT in user's SF TZ) so admins in any timezone see
+        // a consistent schedule. Then build the UTC instant equivalent to <today EST HH:mm>.
+        TimeZone est = TimeZone.getTimeZone('America/New_York');
+        DateTime nowUtc = DateTime.now();
+        Long estOffsetForNow = est.getOffset(nowUtc); // ms east of UTC; negative for EST/EDT
+        DateTime nowAsEstClock = DateTime.newInstance(nowUtc.getTime() + estOffsetForNow);
+        Integer estYear = nowAsEstClock.yearGmt();
+        Integer estMonth = nowAsEstClock.monthGmt();
+        Integer estDay = nowAsEstClock.dayGmt();
+
+        // Build the "today HH:mm EST" instant: first compose as if it were UTC, then
+        // subtract the EST offset to get the true UTC moment.
+        DateTime asIfUtc = DateTime.newInstanceGmt(estYear, estMonth, estDay, hour, minute, 0);
+        Long estOffsetForDate = est.getOffset(asIfUtc);
+        return DateTime.newInstance(asIfUtc.getTime() - estOffsetForDate);
     }
 
     /**

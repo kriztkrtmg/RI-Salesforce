@@ -1,7 +1,6 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import userId from '@salesforce/user/Id';
-import USER_TIME_ZONE from '@salesforce/i18n/timeZone';
 
 // User-specific operations
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
@@ -1266,25 +1265,22 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
 
-            // Render in the running user's Salesforce timezone so the dashboard's
-            // displayed time matches what the drawer shows. timeZoneName='short'
-            // produces dynamic abbreviations (EST/EDT/CST/PST/...) that follow
-            // DST automatically.
+            // Lock the dashboard display to America/New_York so every viewer sees the
+            // same trigger time regardless of their SF TZ. Hardcode "EST" suffix to
+            // match the rest of the platform (legacy modal also stamps EST during EDT).
             const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: USER_TIME_ZONE,
+                timeZone: 'America/New_York',
                 hour: '2-digit',
                 minute: '2-digit',
-                hour12: true,
-                timeZoneName: 'short'
+                hour12: true
             });
 
             const parts = formatter.formatToParts(date);
             const hour = parts.find(p => p.type === 'hour').value;
             const minute = parts.find(p => p.type === 'minute').value;
             const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
-            const tzAbbr = parts.find(p => p.type === 'timeZoneName')?.value || '';
 
-            return `${hour}:${minute} ${dayPeriod}${tzAbbr ? ' ' + tzAbbr : ''}`;
+            return `${hour}:${minute} ${dayPeriod} EST`;
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -1301,8 +1297,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
                                'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
             
+            // Date pill on the timeline (e.g. "MAY 19") — lock to America/New_York so
+            // it stays in sync with the EST-displayed trigger time on the card.
             const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: USER_TIME_ZONE,
+                timeZone: 'America/New_York',
                 month: 'numeric',
                 day: 'numeric'
             });
