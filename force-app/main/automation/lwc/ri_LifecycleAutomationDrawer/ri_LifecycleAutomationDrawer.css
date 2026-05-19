@@ -62,6 +62,20 @@
     flex-shrink: 0;
 }
 
+/* Task uses the SLDS utility:task icon (matches lifecycle-card-icon--task style):
+   green circle + white icon, instead of a bespoke inline SVG. */
+.drawer-header-icon--task {
+    background: #06a59a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.drawer-header-icon--task .drawer-header-icon-svg {
+    --sds-c-icon-color-foreground: #ffffff;
+    --sds-c-icon-color-foreground-default: #ffffff;
+}
+
 /* Title + subtitle block */
 .drawer-header-text {
     display: flex;
@@ -212,9 +226,9 @@
 
 .question-group-header {
     margin: 0;
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 700;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
     color: #2E2E2E;
 }
 
@@ -233,9 +247,9 @@
 
 /* Field labels — Body/font-scale-base/Semibold */
 .field-label {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 18px;
-    font-weight: 590;
+    font-weight: 400;
     color: #2E2E2E;
 }
 
@@ -269,7 +283,7 @@
     border-radius: 9999px;
     font-size: 14px;
     line-height: 19px;
-    font-weight: 590;
+    font-weight: 400;
     text-align: center;
     color: #232A40;
     cursor: pointer;
@@ -291,6 +305,19 @@
 .pill--selected:hover {
     background: #1a1f30;
     border-color: #1a1f30;
+}
+
+/* Disabled state (view mode) — visually muted, no hover changes, no clickability. */
+.pill:disabled,
+.pill--selected:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    pointer-events: none;
+}
+.pill:disabled:hover,
+.pill--selected:disabled:hover {
+    background: inherit;
+    border-color: inherit;
 }
 
 /* × inside a selected pill — transparent, inherits pill's dark bg */
@@ -546,4 +573,24 @@
     margin-top: 4px;
     font-size: 12px;
     color: #5c5c5c;
+}
+
+/* Execution time + live EST clock — mirrors the legacy modal's BasicInfoSection. */
+.execution-time-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.execution-time-input {
+    flex: 0 0 auto;
+    min-width: 160px;
+}
+.execution-time-est {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: #5c5c5c;
+    white-space: nowrap;
 }

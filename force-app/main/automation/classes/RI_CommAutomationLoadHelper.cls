@@ -143,8 +143,12 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.period = automation.Period__c;
         data.subMenu = automation.Sub_Menu__c;
         data.scheduleFrequency = automation.Schedule_Frequency__c;
+        // Format the saved DateTime back to ISO using EST (America/New_York), matching
+        // the save path in RI_CommAutomationSaveUtil.resolveDailyExecutionTime. Using the
+        // running user's SF TZ here causes the time picker to shift by the EST→user-TZ
+        // offset on reload (e.g. CDT user saves 04:45 EST, sees 03:45 on view).
         data.executionTime = automation.Execution_Time__c != null
-            ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', UserInfo.getTimeZone().getID())
+            ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', 'America/New_York')
             : '';
         data.isActive = automation.Is_Active__c;
         data.description = automation.Description__c;

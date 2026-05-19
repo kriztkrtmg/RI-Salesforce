@@ -215,9 +215,46 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @wire(getQueueOptions)
     wiredQueueOptions;
 
+    @track currentEstTime = '';
+    _estTimeInterval = null;
+
     async connectedCallback() {
         await this.loadTaskRecordTypeOptions();
         await this.loadQuestions();
+        this._updateCurrentEstTime();
+        // Refresh the EST display every second so admins always see the live clock
+        // when configuring an automation. Matches the pattern in ri_BasicInfoSection.
+        this._estTimeInterval = setInterval(() => this._updateCurrentEstTime(), 1000);
+    }
+
+    disconnectedCallback() {
+        if (this._estTimeInterval) {
+            clearInterval(this._estTimeInterval);
+            this._estTimeInterval = null;
+        }
+    }
+
+    /**
+     * Formats `new Date()` as "MM/DD/YYYY hh:mm:ss AM EST" using America/New_York
+     * (Intl handles DST automatically, so the suffix is logically EST/EDT but we
+     * stamp "EST" for consistency with the rest of the platform).
+     */
+    _updateCurrentEstTime() {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        const parts = formatter.formatToParts(new Date());
+        const get = type => parts.find(p => p.type === type)?.value || '';
+        this.currentEstTime =
+            `${get('month')}/${get('day')}/${get('year')} ` +
+            `${get('hour')}:${get('minute')}:${get('second')} ${get('dayPeriod')} EST`;
     }
 
     // --- Option getters for communication types section ---
@@ -303,6 +340,10 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     get taskAssigneeQueueOptionsComputed() {
         return this.wiredQueueOptions?.data || [{ label: 'Select Queue', value: '' }];
+    }
+
+    get isQueueAssigneeType() {
+        return this.taskAssigneeType === 'Queue';
     }
 
     get isTemplateSelected() {
@@ -837,28 +878,34 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             const type = (row.type || 'Text').toLowerCase();
 
             // Multi picklist UX: accept either `INCLUDES (...)` (true MULTIPICKLIST fields) or
-            // `IN (...)` (single-value picklists with multi-select pill UX). Both legacy and current
-            // saves rehydrate cleanly.
-            const multiOperatorRegex = new RegExp(`${this._escRegex(field)}\\s+(?:INCLUDES|IN)\\s*\\(([^)]+)\\)`, 'i');
+            // `IN (...)` (single-value picklists with multi-select pill UX). The IN/INCLUDES body
+            // can span past `)` chars inside quoted values, so accept everything up to the LAST
+            // closing paren on the line; this is the same shape we emit on save.
+            const multiOperatorRegex = new RegExp(`${this._escRegex(field)}\\s+(?:INCLUDES|IN)\\s*\\((.+)\\)`, 'i');
             const multiMatch = whereClause.match(multiOperatorRegex);
             if (multiMatch && (type === 'multi picklist')) {
-                const values = multiMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+                const values = this._parseQuotedSoqlValues(multiMatch[1]);
                 return { ...row, answerValues: values };
             }
 
             // Picker multi: Field IN ('id1', 'id2')
-            const inRegex = new RegExp(`${this._escRegex(field)}\\s+IN\\s*\\(([^)]+)\\)`, 'i');
+            const inRegex = new RegExp(`${this._escRegex(field)}\\s+IN\\s*\\((.+)\\)`, 'i');
             const inMatch = whereClause.match(inRegex);
             if (inMatch && type === 'picker') {
-                const ids = inMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+                const ids = this._parseQuotedSoqlValues(inMatch[1]);
                 return { ...row, selectedRecords: ids.map(id => ({ id, name: id })), answerValue: ids[0] || '' };
             }
 
-            // Single value: Field = 'value' or Field = value
-            const eqRegex = new RegExp(`${this._escRegex(field)}\\s*=\\s*(?:'([^']*)'|(\\S+))`, 'i');
+            // Single value: Field = 'value' or Field = value. Quoted values may contain escaped
+            // apostrophes (e.g. Worker\'s), so use a balanced-escape pattern instead of [^'].
+            const eqRegex = new RegExp(
+                `${this._escRegex(field)}\\s*=\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|(\\S+))`,
+                'i'
+            );
             const eqMatch = whereClause.match(eqRegex);
             if (eqMatch) {
-                const val = eqMatch[1] !== undefined ? eqMatch[1] : eqMatch[2];
+                const rawVal = eqMatch[1] !== undefined ? eqMatch[1] : eqMatch[2];
+                const val = eqMatch[1] !== undefined ? this._unescapeSoqlString(rawVal) : rawVal;
 
                 if (type === 'checkbox') {
                     const checked = val === 'true';
@@ -893,6 +940,29 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     _escRegex(str) {
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    /**
+     * Reverses SOQL single-quote escaping: \' → ', \\ → \.
+     * Matches the inverse of esc() used at save time.
+     */
+    _unescapeSoqlString(s) {
+        return String(s || '').replace(/\\(.)/g, '$1');
+    }
+
+    /**
+     * Parses a comma-joined sequence of SOQL-quoted strings into an array of unescaped values.
+     * Tolerates escaped apostrophes and backslashes inside values (e.g. 'Worker\'s Compensation'
+     * → "Worker's Compensation"). Avoids the classic [^']* trap that splits on escaped quotes.
+     */
+    _parseQuotedSoqlValues(body) {
+        const out = [];
+        const re = /'((?:[^'\\]|\\.)*)'/g;
+        let m;
+        while ((m = re.exec(body)) !== null) {
+            out.push(this._unescapeSoqlString(m[1]));
+        }
+        return out;
     }
 
     async loadQuestions() {
@@ -1185,6 +1255,14 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
     handleTaskAssigneeTypeChange(event) {
         this.taskAssigneeType = event.detail.value;
+        // Clear the queue selection when switching away from Queue — prevents stale Id from
+        // persisting on save and creating tasks owned by a queue the user didn't intend.
+        if (this.taskAssigneeType !== 'Queue') {
+            this.taskAssigneeQueue = '';
+        }
+    }
+    handleTaskAssigneeQueueChange(event) {
+        this.taskAssigneeQueue = event.detail.value;
     }
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.target.value;

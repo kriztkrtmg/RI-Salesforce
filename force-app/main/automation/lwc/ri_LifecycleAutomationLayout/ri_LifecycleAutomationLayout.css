@@ -434,6 +434,20 @@
     flex-shrink: 0;
 }
 
+/* Task dropdown icon uses the SLDS utility:task wrapped in a green circle
+   (matches the lifecycle card and drawer header treatment). */
+.dropdown-icon--task {
+    background: #06a59a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.dropdown-icon--task .dropdown-icon-svg {
+    --sds-c-icon-color-foreground: #ffffff;
+    --sds-c-icon-color-foreground-default: #ffffff;
+}
+
 .dropdown-label {
     font-size: 14px;
     font-weight: 400;
