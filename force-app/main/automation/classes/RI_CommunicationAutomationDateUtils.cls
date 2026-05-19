@@ -230,10 +230,21 @@ public with sharing class RI_CommunicationAutomationDateUtils {
      *              MUST be called before processTodayPlusFormat / expandDateTimeEqualityToRanges
      *              so the longer biz-day literal is consumed before any shorter token-prefix matchers
      *              run on the substring.
+     *
+     *              For DateTime fields (CreatedDate, LastModifiedDate, anything with "datetime" in
+     *              its name), the equality `Field = TODAY_BIZ_DAYS_PLUS_N` is FIRST expanded to a
+     *              day range (`Field >= startOfDay AND Field < startOfNextDay`) so the predicate
+     *              actually matches records — without this, equality against a single ISO instant
+     *              like `2026-05-18T00:00:00Z` matches almost nothing (records rarely have exact
+     *              midnight timestamps).
      * @param whereClause The where clause to process
      * @return String The processed where clause
      */
     public static String processTodayBizDaysPlusFormat(String whereClause) {
+        // Phase 1: expand DateTime equalities to day ranges. Phase 2 below handles any
+        // remaining (Date-field) literals via plain substring substitution.
+        whereClause = expandBizDaysOnDateTimeFields(whereClause, 'PLUS');
+
         String[] parts = whereClause.split('TODAY_BIZ_DAYS_PLUS_');
         for (Integer i = 1; i < parts.size(); i++) {
             String part = parts[i];
@@ -243,15 +254,11 @@ public with sharing class RI_CommunicationAutomationDateUtils {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = addBusinessDays(Date.today(), days);
 
-                String beforeToken = parts[i - 1];
-                Boolean isDateTimeField =
-                    beforeToken.toLowerCase().contains('modifieddate') ||
-                    beforeToken.toLowerCase().contains('createddate') ||
-                    beforeToken.toLowerCase().contains('datetime');
-
-                String formattedDate = isDateTimeField
-                    ? formatDateTimeToISO(calculatedDate)
-                    : formatDateToISO(calculatedDate);
+                // DateTime contexts were already converted to ranges in Phase 1; everything
+                // remaining is treated as a Date field. SOQL accepts a yyyy-MM-dd literal
+                // against either Date or DateTime fields (DateTime gets implicit midnight),
+                // but only Date fields actually MATCH on equality.
+                String formattedDate = formatDateToISO(calculatedDate);
 
                 whereClause = whereClause.replace('TODAY_BIZ_DAYS_PLUS_' + numberStr, formattedDate);
             }
@@ -262,11 +269,14 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     /**
      * @description Processes TODAY_BIZ_DAYS_MINUS_N literals in where clauses, replacing each with
      *              the ISO date that is N business days before today. Mirrors
-     *              processTodayMinusUnderscoreFormat.
+     *              processTodayMinusUnderscoreFormat. DateTime fields are expanded to a day-range
+     *              first; see processTodayBizDaysPlusFormat docs for full rationale.
      * @param whereClause The where clause to process
      * @return String The processed where clause
      */
     public static String processTodayBizDaysMinusFormat(String whereClause) {
+        whereClause = expandBizDaysOnDateTimeFields(whereClause, 'MINUS');
+
         String[] parts = whereClause.split('TODAY_BIZ_DAYS_MINUS_');
         for (Integer i = 1; i < parts.size(); i++) {
             String part = parts[i];
@@ -275,21 +285,57 @@ public with sharing class RI_CommunicationAutomationDateUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = addBusinessDays(Date.today(), -days);
-
-                String beforeToken = parts[i - 1];
-                Boolean isDateTimeField =
-                    beforeToken.toLowerCase().contains('modifieddate') ||
-                    beforeToken.toLowerCase().contains('createddate') ||
-                    beforeToken.toLowerCase().contains('datetime');
-
-                String formattedDate = isDateTimeField
-                    ? formatDateTimeToISO(calculatedDate)
-                    : formatDateToISO(calculatedDate);
-
+                String formattedDate = formatDateToISO(calculatedDate);
                 whereClause = whereClause.replace('TODAY_BIZ_DAYS_MINUS_' + numberStr, formattedDate);
             }
         }
         return whereClause;
+    }
+
+    /**
+     * @description Expands `<DateTimeField> = TODAY_BIZ_DAYS_<dir>_<n>` patterns to a day-range
+     *              `<Field> >= startOfDay AND <Field> < startOfNextDay`. Detection of DateTime
+     *              fields mirrors the heuristic used elsewhere in this file (CreatedDate,
+     *              LastModifiedDate, anything literally containing "datetime"); custom DateTime
+     *              fields without that naming convention will fall through to single-instant
+     *              equality and may not match records. That gap is pre-existing and is tracked
+     *              as a follow-up.
+     * @param whereClause The where clause to mutate.
+     * @param direction   'PLUS' or 'MINUS'.
+     * @return The where clause with DateTime range expansions applied.
+     */
+    private static String expandBizDaysOnDateTimeFields(String whereClause, String direction) {
+        Pattern p = Pattern.compile('([\\w\\.]+)\\s*=\\s*TODAY_BIZ_DAYS_' + direction + '_(\\d+)');
+        Matcher m = p.matcher(whereClause);
+        while (m.find()) {
+            String fullMatch = m.group(0);
+            String fieldName = m.group(1);
+            if (!isDateTimeFieldName(fieldName)) {
+                continue;
+            }
+            Integer offset = Integer.valueOf(m.group(2));
+            Integer days = direction == 'PLUS' ? offset : -offset;
+            Date dayStart = addBusinessDays(Date.today(), days);
+            String startIso = formatDateTimeToISO(dayStart);
+            String endIso = formatDateTimeToISO(dayStart.addDays(1));
+            String range = fieldName + ' >= ' + startIso + ' AND ' + fieldName + ' < ' + endIso;
+            whereClause = whereClause.replace(fullMatch, range);
+            m = p.matcher(whereClause);
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Heuristic for recognising a SOQL DateTime field by name. Conservative
+     *              — matches CreatedDate, LastModifiedDate, and any field whose API name
+     *              literally contains 'datetime'. Mirrors the pre-existing inline check.
+     */
+    private static Boolean isDateTimeFieldName(String fieldName) {
+        if (String.isBlank(fieldName)) {
+            return false;
+        }
+        String lower = fieldName.toLowerCase();
+        return lower.contains('modifieddate') || lower.contains('createddate') || lower.contains('datetime');
     }
 
     /**

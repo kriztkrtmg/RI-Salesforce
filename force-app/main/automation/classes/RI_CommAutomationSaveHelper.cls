@@ -21,8 +21,14 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Insert the automation
             insert automation;
 
-            // Create self activation when owner matches current user
-            RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
+            // Subscribe owner + target producers + active members of target agencies.
+            // See RI_CommAutomationSaveUtil.syncAutomationSubscribers for semantics.
+            RI_CommAutomationSaveUtil.syncAutomationSubscribers(
+                automation.Id,
+                automation.OwnerId,
+                automationData.targetAgencies,
+                automationData.targetProducers
+            );
 
             // Create and insert related automation records
             List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
@@ -86,7 +92,13 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Ensure owner has an active user-activation when the automation itself is active.
             // This keeps scheduler/user filters in sync when the owner turns automation back on via edit.
             if (existingAutomation.Is_Active__c) {
-                RI_CommAutomationSaveUtil.createSelfActivationRecord(existingAutomation.Id, existingAutomation.OwnerId);
+                // Re-sync subscribers on every active edit. Idempotent (wipe + recreate).
+                RI_CommAutomationSaveUtil.syncAutomationSubscribers(
+                    existingAutomation.Id,
+                    existingAutomation.OwnerId,
+                    automationData.targetAgencies,
+                    automationData.targetProducers
+                );
             }
 
             // Handle scheduling changes

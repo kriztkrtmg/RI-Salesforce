@@ -60,54 +60,111 @@ public with sharing class RI_CommAutomationSaveUtil {
     }
 
     /**
-     * @description Creates a Communication_Automation_User_Activation__c record for the automation owner
-     *              so newly created automations start with an active self-subscription and user-activation
-     *              filters do not block execution/counts by default.
-     *              Previously this skipped System Administrator owners on the assumption admins should
-     *              opt in explicitly, but that produced "0 target records" on every admin-created
-     *              automation in the new drawer flow. Re-evaluate when the drawer adds explicit
-     *              targeting UI (Target Agencies / Target Producers).
-     * @param automationId The automation Id for which to create the activation.
-     * @param ownerId Owner Id of the automation.
+     * @description Wipes and recreates the Communication_Automation_User_Activation__c subscriber set
+     *              for an automation to match its current Target_Agencies__c / Target_Producers__c
+     *              configuration. Idempotent — safe to call on every save (insert and update).
+     *
+     *              Desired user set =
+     *                  ownerId
+     *                  ∪ each Id in targetProducersCsv
+     *                  ∪ each User__c from active Agency_Member__c rows whose Agency__c ∈ targetAgenciesCsv
+     *
+     *              Blank targets → owner is the only subscriber. Deduplicates across producers and agency
+     *              members. All resulting rows are inserted with Is_Active__c = true,
+     *              Filter_Type__c = 'Producer'.
+     *
+     *              Replaces the previous createSelfActivationRecord helper, which only handled the owner.
+     *              See docs/superpowers/specs/2026-05-18-auto-subscribe-from-targets-design.md.
+     *
+     * @param automationId Automation record Id. Null → no-op.
+     * @param ownerId Automation owner User Id. Null → no-op.
+     * @param targetAgenciesCsv Comma-joined Branch Ids; blank means no agency targeting.
+     * @param targetProducersCsv Comma-joined User Ids; blank means no explicit producer list.
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    public static void createSelfActivationRecord(String automationId, Id ownerId) {
-        if (String.isBlank(automationId) || ownerId == null) {
+    public static void syncAutomationSubscribers(
+        Id automationId,
+        Id ownerId,
+        String targetAgenciesCsv,
+        String targetProducersCsv
+    ) {
+        if (automationId == null || ownerId == null) {
             return;
         }
-
         if (!Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()) {
+            Logger.warn('syncAutomationSubscribers - CRUD denied; skipping.');
             return;
         }
 
         try {
-            // Find any existing activation for this owner/automation (active or inactive).
-            List<Communication_Automation_User_Activation__c> existing = [
-                SELECT Id, Is_Active__c
-                FROM Communication_Automation_User_Activation__c
-                WHERE Communication_Automation__c = :automationId AND User__c = :ownerId
-                LIMIT 1
-            ];
+            // 1. Compute desired user set
+            Set<Id> desired = new Set<Id>{ ownerId };
 
-            if (!existing.isEmpty()) {
-                Communication_Automation_User_Activation__c activation = existing[0];
-                if (!activation.Is_Active__c) {
-                    activation.Is_Active__c = true;
-                    update activation;
+            if (String.isNotBlank(targetProducersCsv)) {
+                for (String raw : targetProducersCsv.split(',')) {
+                    String trimmed = raw.trim();
+                    if (String.isBlank(trimmed)) {
+                        continue;
+                    }
+                    try {
+                        desired.add((Id) trimmed);
+                    } catch (Exception ignore) {
+                        // Skip malformed Id silently — same defensive posture as other CSV parsers in this module.
+                    }
                 }
-                return;
             }
 
-            Communication_Automation_User_Activation__c activationRecord = new Communication_Automation_User_Activation__c(
-                Communication_Automation__c = automationId,
-                User__c = ownerId,
-                Is_Active__c = true,
-                Filter_Type__c = 'Producer'
-            );
+            if (String.isNotBlank(targetAgenciesCsv)) {
+                Set<Id> agencyIds = new Set<Id>();
+                for (String raw : targetAgenciesCsv.split(',')) {
+                    String trimmed = raw.trim();
+                    if (String.isBlank(trimmed)) {
+                        continue;
+                    }
+                    try {
+                        agencyIds.add((Id) trimmed);
+                    } catch (Exception ignore) {
+                        // Skip malformed Id silently.
+                    }
+                }
+                if (!agencyIds.isEmpty() && Schema.sObjectType.Agency_Member__c.isAccessible()) {
+                    for (Agency_Member__c m : [
+                        SELECT User__c
+                        FROM Agency_Member__c
+                        WHERE Agency__c IN :agencyIds AND Active_Status__c = 'Active' AND User__c != NULL
+                    ]) {
+                        desired.add(m.User__c);
+                    }
+                }
+            }
 
-            insert activationRecord;
+            // 2. Wipe existing activations for this automation
+            List<Communication_Automation_User_Activation__c> existing = [
+                SELECT Id
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
+            if (!existing.isEmpty()) {
+                delete existing;
+            }
+
+            // 3. Recreate from the desired set
+            List<Communication_Automation_User_Activation__c> fresh = new List<Communication_Automation_User_Activation__c>();
+            for (Id uid : desired) {
+                fresh.add(
+                    new Communication_Automation_User_Activation__c(
+                        Communication_Automation__c = automationId,
+                        User__c = uid,
+                        Is_Active__c = true,
+                        Filter_Type__c = 'Producer'
+                    )
+                );
+            }
+            if (!fresh.isEmpty()) {
+                insert fresh;
+            }
         } catch (Exception e) {
-            Logger.error('createSelfActivationRecord - Error creating activation record: ' + e.getMessage(), e);
+            Logger.error('syncAutomationSubscribers - Error: ' + e.getMessage(), e);
         }
     }
 

@@ -92,6 +92,75 @@
                             ></lightning-input>
                         </div>
 
+                        <!-- Targeting section — added 2026-05-18 -->
+                        <div class="drawer-section">
+                            <h3 class="panel-title">Targeting</h3>
+
+                            <div class="targeting-field">
+                                <div class="field-label">Target Agencies <span class="field-optional">(Optional)</span></div>
+                                <template if:true={_hasAgencyPills}>
+                                    <div class="pill-group">
+                                        <template for:each={_selectedAgencyPills} for:item="pill">
+                                            <span key={pill.id} class="pill pill--selected">
+                                                {pill.name}
+                                                <template if:false={isFormDisabled}>
+                                                    <button
+                                                        type="button"
+                                                        class="pill-remove"
+                                                        title="Remove"
+                                                        data-id={pill.id}
+                                                        onclick={handleAgencyPillRemove}
+                                                    >×</button>
+                                                </template>
+                                            </span>
+                                        </template>
+                                    </div>
+                                </template>
+                                <lightning-combobox
+                                    name="agencyPicker"
+                                    value=""
+                                    placeholder="Select agency…"
+                                    options={_availableAgencyOptions}
+                                    disabled={isFormDisabled}
+                                    onchange={handleAgencySelect}
+                                    variant="label-hidden"
+                                ></lightning-combobox>
+                                <p class="field-help">Leave empty to apply to all agencies you have access to.</p>
+                            </div>
+
+                            <div class="targeting-field">
+                                <div class="field-label">Target Producers <span class="field-optional">(Optional)</span></div>
+                                <template if:true={_hasProducerPills}>
+                                    <div class="pill-group">
+                                        <template for:each={_selectedProducerPills} for:item="pill">
+                                            <span key={pill.id} class="pill pill--selected">
+                                                {pill.name}
+                                                <template if:false={isFormDisabled}>
+                                                    <button
+                                                        type="button"
+                                                        class="pill-remove"
+                                                        title="Remove"
+                                                        data-id={pill.id}
+                                                        onclick={handleProducerPillRemove}
+                                                    >×</button>
+                                                </template>
+                                            </span>
+                                        </template>
+                                    </div>
+                                </template>
+                                <lightning-combobox
+                                    name="producerPicker"
+                                    value=""
+                                    placeholder="Select producer…"
+                                    options={_availableProducerOptions}
+                                    disabled={_isProducerComboboxDisabled}
+                                    onchange={handleProducerSelect}
+                                    variant="label-hidden"
+                                ></lightning-combobox>
+                                <p class="field-help">Select agencies first to choose specific members. Leaving both blank scopes the automation to the owner's records.</p>
+                            </div>
+                        </div>
+
                         <!-- Filters section -->
                         <template if:true={isLoadingQuestions}>
                             <div class="slds-is-relative slds-m-around_large">
