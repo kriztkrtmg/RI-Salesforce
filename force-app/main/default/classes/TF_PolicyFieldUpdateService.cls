@@ -12,6 +12,59 @@ public with sharing class TF_PolicyFieldUpdateService {
     private static final String OTHER_POLICY_TERM = 'Other';
     private static final String PROSPECTIVE_RECORD_TYPE = 'Prospective';
 
+    @TestVisible
+    private static Boolean bypassOwnerEnforcement = false;
+
+    /**
+     * @description Forces OwnerId to align with the policy's responsible user whenever the
+     * Primary Producer or Account Manager changes (or on insert).
+     *
+     * Rule:
+     *   - House policy (VRNA__House__c == true) → Owner = VRNA__Account_Manager__c
+     *   - Non-house policy                      → Owner = VRNA__Primary_Producer__c
+     *
+     * When the target field for the policy's branch is null, Owner is left alone so the
+     * Unclaimed Account / Veruna Admin housekeeping lifecycle and pre-claim intake flows
+     * continue to work.
+     *
+     * @param current List of Policy records (Trigger.new)
+     * @param historyMap Map of old Policy records by ID (null on before insert)
+     */
+    public static void enforceOwnerFromPrimaryProducer(List<SObject> current, Map<Id, SObject> historyMap) {
+        if (bypassOwnerEnforcement) {
+            return;
+        }
+
+        List<VRNA__Policy__c> scope;
+        if (historyMap == null) {
+            scope = (List<VRNA__Policy__c>) current;
+        } else {
+            scope = (List<VRNA__Policy__c>) TF_TriggerScopeUtils.getScopeRecords(
+                current,
+                historyMap,
+                new List<String>{ 'VRNA__Primary_Producer__c', 'VRNA__Account_Manager__c', 'VRNA__House__c' },
+                TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
+            );
+        }
+
+        bypassOwnerEnforcement = true;
+        try {
+            for (VRNA__Policy__c policy : scope) {
+                Id targetOwner = policy.VRNA__House__c == true
+                    ? policy.VRNA__Account_Manager__c
+                    : policy.VRNA__Primary_Producer__c;
+                if (targetOwner == null) {
+                    continue;
+                }
+                if (policy.OwnerId != targetOwner) {
+                    policy.OwnerId = targetOwner;
+                }
+            }
+        } finally {
+            bypassOwnerEnforcement = false;
+        }
+    }
+
     /**
      * @description Updates Agency and Branch on Policy if not already populated
      * @param current List of Policy records
