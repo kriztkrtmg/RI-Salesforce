@@ -35,23 +35,22 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void proposalNoFollowUpReturnsFragment() {
-        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_Proposal_No_Follow_Up'));
-
-        System.assertEquals(null, pred, 'Returns null when no proposals with stale follow-up dates exist');
-    }
-
-    @IsTest
     static void monolineCrossSellReturnsFragment() {
         String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_Monoline_Cross_Sell'));
 
         System.assertNotEquals(null, pred);
         System.assert(pred.contains('CrossSell'), 'Fragment should reference CrossSell tag');
         System.assert(pred.contains('Not Written (Not Sold)'), 'Fragment should exclude Not Written policies');
+        System.assert(
+            pred.contains('Prospective_PL') &&
+                pred.contains('Prospective_P_C') &&
+                pred.contains('Prospective_Basic_Benefits'),
+            'Fragment should restrict to Prospective record types'
+        );
     }
 
     @IsTest
-    static void monolineCrossSell_crossSellPolicyAppears() {
+    static void monolineCrossSellCrossSellPolicyAppears() {
         Account acc = RI_TestUtility.createAccount('CrossSell Test');
         insert acc;
 
@@ -64,6 +63,12 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         VRNA__Policy__c anchorPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         anchorPolicy.Policy_Identifier_Tag__c = 'Anchor';
         insert anchorPolicy;
+
+        // CrossSell on Written_PL record type — should NOT appear (new RecordType filter)
+        VRNA__Policy__c writtenRtCrossSell = RI_TestUtility.createPolicy(acc.Id, 'New', false);
+        writtenRtCrossSell.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
+        writtenRtCrossSell.Policy_Identifier_Tag__c = 'CrossSell';
+        insert writtenRtCrossSell;
 
         // CrossSell but terminal status — should NOT appear
         VRNA__Policy__c lostPolicy = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
@@ -81,6 +86,8 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
                 '\',\'' +
                 anchorPolicy.Id +
                 '\',\'' +
+                writtenRtCrossSell.Id +
+                '\',\'' +
                 lostPolicy.Id +
                 '\') ' +
                 'AND ' +
@@ -91,6 +98,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         Set<Id> resultIds = new Map<Id, VRNA__Policy__c>(results).keySet();
         System.assert(resultIds.contains(crossSellPolicy.Id), 'CrossSell policy SHOULD appear');
         System.assert(!resultIds.contains(anchorPolicy.Id), 'Non-CrossSell policy should NOT appear');
+        System.assert(!resultIds.contains(writtenRtCrossSell.Id), 'Written_PL record type CrossSell should NOT appear');
         System.assert(!resultIds.contains(lostPolicy.Id), 'Not Written CrossSell policy should NOT appear');
     }
 
@@ -101,10 +109,16 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         System.assertNotEquals(null, pred);
         System.assert(pred.contains('Winback'), 'Fragment should reference Winback tag');
         System.assert(pred.contains('Not Written (Not Sold)'), 'Fragment should exclude Not Written policies');
+        System.assert(
+            pred.contains('Prospective_PL') &&
+                pred.contains('Prospective_P_C') &&
+                pred.contains('Prospective_Basic_Benefits'),
+            'Fragment should restrict to Prospective record types'
+        );
     }
 
     @IsTest
-    static void winBack_winbackPolicyAppears() {
+    static void winBackWinbackPolicyAppears() {
         Account acc = RI_TestUtility.createAccount('Winback Test');
         insert acc;
 
@@ -113,10 +127,16 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         winbackPolicy.Policy_Identifier_Tag__c = 'Winback';
         insert winbackPolicy;
 
-        // Winback that is Written (Sold) — should also appear (not excluded by new logic)
+        // Winback on Prospective record type but Written (Sold) status — should appear
         VRNA__Policy__c writtenWinback = RI_TestUtility.createPolicy(acc.Id, 'Written (Sold)', false);
         writtenWinback.Policy_Identifier_Tag__c = 'Winback';
         insert writtenWinback;
+
+        // Winback on Written_PL record type — should NOT appear (new RecordType filter)
+        VRNA__Policy__c writtenRtWinback = RI_TestUtility.createPolicy(acc.Id, 'New', false);
+        writtenRtWinback.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
+        writtenRtWinback.Policy_Identifier_Tag__c = 'Winback';
+        insert writtenRtWinback;
 
         // Winback that is Not Written — should NOT appear
         VRNA__Policy__c lostWinback = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
@@ -137,6 +157,8 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
                 '\',\'' +
                 writtenWinback.Id +
                 '\',\'' +
+                writtenRtWinback.Id +
+                '\',\'' +
                 lostWinback.Id +
                 '\',\'' +
                 anchorPolicy.Id +
@@ -148,7 +170,10 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
 
         Set<Id> resultIds = new Map<Id, VRNA__Policy__c>(results).keySet();
         System.assert(resultIds.contains(winbackPolicy.Id), 'Active Winback SHOULD appear');
-        System.assert(resultIds.contains(writtenWinback.Id), 'Written (Sold) Winback SHOULD appear');
+        // Setting status to Written (Sold) triggers automatic RecordType conversion to Written_PL,
+        // so this policy ends up with a Written record type and is correctly excluded.
+        System.assert(!resultIds.contains(writtenWinback.Id), 'Written (Sold) Winback should NOT appear');
+        System.assert(!resultIds.contains(writtenRtWinback.Id), 'Written_PL record type Winback should NOT appear');
         System.assert(!resultIds.contains(lostWinback.Id), 'Not Written Winback should NOT appear');
         System.assert(!resultIds.contains(anchorPolicy.Id), 'Non-Winback policy should NOT appear');
     }
@@ -167,7 +192,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_recentEmailCountsAsActivity() {
+    static void noActivity7DaysRecentEmailCountsAsActivity() {
         Account acc = RI_TestUtility.createAccount('Email Activity Test');
         insert acc;
 
@@ -203,7 +228,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_emailQueryUsesLast7DaysWindow() {
+    static void noActivity7DaysEmailQueryUsesLast7DaysWindow() {
         // Test.setCreatedDate() is unreliable for EmailMessage — verify the
         // 7-day window is enforced at the SOQL level by confirming the predicate
         // builds the NOT IN clause from a query scoped to LAST_N_DAYS:7.
@@ -216,7 +241,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_callTaskDoesNotCountAsActivity() {
+    static void noActivity7DaysCallTaskDoesNotCountAsActivity() {
         Account acc = RI_TestUtility.createAccount('Call Activity Test');
         insert acc;
 
@@ -241,84 +266,8 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         System.assert(!results.isEmpty(), 'Policy with only a call SHOULD appear — calls do not count as activity');
     }
 
-    // ── Integration tests: proposalNoFollowUp ────────────────────────────────
-
     @IsTest
-    static void proposalNoFollowUp_followUpBeforeStageEntry_appears() {
-        Account acc = RI_TestUtility.createAccount('Follow-Up Before Stage');
-        insert acc;
-
-        // Insert with a prior status so updating to Proposal creates a history record
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
-        insert policy;
-
-        // Move to Proposal (history: NewValue='Proposal', CreatedDate=today)
-        // Follow-up date is yesterday — before stage entry date
-        policy.VRNA__Status__c = 'Proposal';
-        policy.NB_Policy_Follow_Up_Date__c = Date.today().addDays(-1);
-        update policy;
-
-        Test.startTest();
-        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate('proposalNoFollowUp');
-        Test.stopTest();
-
-        List<VRNA__Policy__c> results = Database.query(
-            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
-        );
-        System.assert(!results.isEmpty(), 'Policy with follow-up before stage entry SHOULD appear');
-    }
-
-    @IsTest
-    static void proposalNoFollowUp_followUpAfterStageEntry_excluded() {
-        Account acc = RI_TestUtility.createAccount('Follow-Up After Stage');
-        insert acc;
-
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
-        insert policy;
-
-        // Move to Proposal and set follow-up date to tomorrow — after stage entry (today)
-        policy.VRNA__Status__c = 'Proposal';
-        policy.NB_Policy_Follow_Up_Date__c = Date.today().addDays(1);
-        update policy;
-
-        Test.startTest();
-        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate('proposalNoFollowUp');
-        Test.stopTest();
-
-        List<VRNA__Policy__c> results = pred != null
-            ? (List<VRNA__Policy__c>) Database.query(
-                  'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
-              )
-            : new List<VRNA__Policy__c>();
-        System.assert(results.isEmpty(), 'Policy with follow-up after stage entry SHOULD NOT appear');
-    }
-
-    @IsTest
-    static void proposalNoFollowUp_nullFollowUpDate_excluded() {
-        Account acc = RI_TestUtility.createAccount('Null Follow-Up');
-        insert acc;
-
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
-        insert policy;
-
-        policy.VRNA__Status__c = 'Proposal';
-        policy.NB_Policy_Follow_Up_Date__c = null;
-        update policy;
-
-        Test.startTest();
-        String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate('proposalNoFollowUp');
-        Test.stopTest();
-
-        List<VRNA__Policy__c> results = pred != null
-            ? (List<VRNA__Policy__c>) Database.query(
-                  'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
-              )
-            : new List<VRNA__Policy__c>();
-        System.assert(results.isEmpty(), 'Policy with null NB_Policy_Follow_Up_Date__c SHOULD NOT appear');
-    }
-
-    @IsTest
-    static void noActivity7Days_emailTaskCountsAsActivity() {
+    static void noActivity7DaysEmailTaskCountsAsActivity() {
         Account acc = RI_TestUtility.createAccount('Spotlight Test Account');
         insert acc;
 

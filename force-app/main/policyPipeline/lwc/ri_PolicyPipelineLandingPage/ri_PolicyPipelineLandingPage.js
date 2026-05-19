@@ -203,6 +203,11 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             return true;
         }
 
+        // Spotlight tile selection should also light up the filter icon
+        if (this.spotlightFilterKey) {
+            return true;
+        }
+
         return false;
     }
 
@@ -667,6 +672,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             leadSourceFilter: [],
             referralPartnerFilter: [],
         };
+
+        // Clear Spotlight tile selection (banner + filter key) so Reset also clears the active tile
+        this.spotlightFilterKey = null;
+        this.spotlightLabel = null;
+        this.spotlightCopy = null;
+        this.spotlightUrgency = null;
+        this.spotlightLearnMoreUrl = null;
 
         // Clear persisted filters
         this.clearPersistedFilters();

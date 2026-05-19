@@ -251,6 +251,11 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(
             return true;
         }
 
+        // Spotlight tile selection should also light up the filter icon
+        if (this.spotlightFilterKey) {
+            return true;
+        }
+
         return false;
     }
 

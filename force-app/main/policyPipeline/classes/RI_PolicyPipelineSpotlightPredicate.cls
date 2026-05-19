@@ -17,6 +17,7 @@
 public with sharing class RI_PolicyPipelineSpotlightPredicate {
     private static final String ACTIVE_STAGES_CLAUSE = 'VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\', \'Proposal\', \'Pending\', \'Submission to Carrier(s)\', \'Submission to Underwriters\')';
     private static final String NOT_TERMINAL_CLAUSE = 'VRNA__Status__c NOT IN (\'Written (Sold)\', \'Not Written (Not Sold)\')';
+    private static final String PROSPECTIVE_RECORD_TYPES_CLAUSE = 'RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
     /**
      * @description Returns the SOQL WHERE fragment for a given Spotlight filter key.
      * @param filterKey Filter_Key__c from Spotlight_Filter__mdt
@@ -33,20 +34,19 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
                 String notInPart = recentIds != null ? ' AND Id NOT IN (' + recentIds + ')' : '';
                 return '(' + ACTIVE_STAGES_CLAUSE + notInPart + ' AND ' + NOT_TERMINAL_CLAUSE + ')';
             }
-            when 'proposalNoFollowUp' {
-                String ids = buildProposalPendingNoFollowUpIds();
-                if (ids == null) {
-                    return null;
-                }
-                return '(Id IN (' + ids + '))';
-            }
             when 'monolineCrossSell' {
                 return '(Policy_Identifier_Tag__c = \'CrossSell\' ' +
-                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\'))';
+                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
+                    'AND ' +
+                    PROSPECTIVE_RECORD_TYPES_CLAUSE +
+                    ')';
             }
             when 'winBack' {
                 return '(Policy_Identifier_Tag__c = \'Winback\' ' +
-                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\'))';
+                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
+                    'AND ' +
+                    PROSPECTIVE_RECORD_TYPES_CLAUSE +
+                    ')';
             }
             when 'writtenLast30Pending' {
                 return '(VRNA__Status__c = \'New\' ' +
@@ -109,61 +109,5 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
             idLiterals.add('\'' + pId + '\'');
         }
         return String.join(idLiterals, ',');
-    }
-
-    // Queries Prospective policies in Proposal/Pending with a follow-up date, then finds
-    // when each policy last entered its current status via field history (NewValue is a
-    // polymorphic Object — not filterable in SOQL, so the date comparison runs in Apex).
-    @TestVisible
-    private static String buildProposalPendingNoFollowUpIds() {
-        List<VRNA__Policy__c> policies = [
-            SELECT Id, VRNA__Status__c, NB_Policy_Follow_Up_Date__c, CreatedDate
-            FROM VRNA__Policy__c
-            WHERE
-                VRNA__Status__c IN ('Proposal', 'Pending')
-                AND RecordType.DeveloperName LIKE 'Prospective_%'
-                AND NB_Policy_Follow_Up_Date__c != NULL
-        ];
-
-        if (policies.isEmpty()) {
-            return null;
-        }
-
-        Set<Id> policyIds = new Map<Id, VRNA__Policy__c>(policies).keySet();
-
-        Map<Id, String> currentStatusMap = new Map<Id, String>();
-        for (VRNA__Policy__c p : policies) {
-            currentStatusMap.put(p.Id, p.VRNA__Status__c);
-        }
-
-        List<VRNA__Policy__History> historyRecords = [
-            SELECT ParentId, NewValue, CreatedDate
-            FROM VRNA__Policy__History
-            WHERE ParentId IN :policyIds AND Field = 'VRNA__Status__c'
-            ORDER BY CreatedDate DESC
-        ];
-
-        // First matching history record per policy where NewValue == current status
-        Map<Id, Date> statusEntryDateMap = new Map<Id, Date>();
-        for (VRNA__Policy__History h : historyRecords) {
-            if (
-                !statusEntryDateMap.containsKey(h.ParentId) &&
-                String.valueOf(h.NewValue) == currentStatusMap.get(h.ParentId)
-            ) {
-                statusEntryDateMap.put(h.ParentId, h.CreatedDate.date());
-            }
-        }
-
-        List<String> idLiterals = new List<String>();
-        for (VRNA__Policy__c p : policies) {
-            Date statusEntryDate = statusEntryDateMap.containsKey(p.Id)
-                ? statusEntryDateMap.get(p.Id)
-                : p.CreatedDate.date();
-            if (p.NB_Policy_Follow_Up_Date__c < statusEntryDate) {
-                idLiterals.add('\'' + p.Id + '\'');
-            }
-        }
-
-        return idLiterals.isEmpty() ? null : String.join(idLiterals, ',');
     }
 }

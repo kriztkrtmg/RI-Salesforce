@@ -19,6 +19,9 @@ import CUSTOMER_TIER_FIELD from '@salesforce/schema/Account.Customer_Tier__c';
 export default class Ri_quickFilter extends LightningElement {
     @track localFilters = {};
 
+    // Controlled by landing page so the spotlight tile survives sidebar remounts
+    @api spotlightFilterKey = null;
+
     _filters = {};
     _initialFilterState = null; // Store initial state to compare changes
 

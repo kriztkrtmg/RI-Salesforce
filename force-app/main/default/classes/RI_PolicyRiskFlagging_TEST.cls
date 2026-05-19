@@ -489,53 +489,46 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     }
 
     @IsTest
-    static void testNoBundledPoliciesClearedWhenAccountHasMultiple() {
-        setupTestData();
+    static void testNoBundledPoliciesClearedWhenAccountHasPackageParent() {
+        // The Veruna managed package normalizes VRNA__Package_Type__c='Package Parent' back to
+        // 'Monoline' on insert when no child LOBs exist, so we exercise the helper's evaluation
+        // directly with a synthesized accountsWithPackageParent set instead of going through the
+        // batch scheduler.
+        Id acct = RI_TestUtility.getFakeId(Account.SObjectType);
+        VRNA__Policy__c monoline = new VRNA__Policy__c(VRNA__Account__c = acct, VRNA__Package_Type__c = 'Monoline');
+        VRNA__Policy__c parent = new VRNA__Policy__c(VRNA__Account__c = acct, VRNA__Package_Type__c = 'Package Parent');
 
-        System.runAs(testUser) {
-            VRNA__Policy__c p1 = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
-            p1.VRNA__Package_Type__c = 'Package Parent';
-            p1.VRNA__Target_Premium__c = 1500;
-            p1.VRNA__Annualized_Premium__c = 1500;
-            p1.VRNA__Initial_Premium_Amount__c = 1500;
-            p1.Active_Policy__c = true;
+        Set<Id> accountsWithUmbrella = new Set<Id>();
+        Set<Id> accountsWithPackageParent = new Set<Id>{ acct };
 
-            VRNA__Policy__c p2 = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
-            p2.VRNA__Package_Type__c = 'Package Parent';
-            p2.VRNA__Target_Premium__c = 1200;
-            p2.VRNA__Annualized_Premium__c = 1200;
-            p2.VRNA__Initial_Premium_Amount__c = 1200;
-            p2.Active_Policy__c = true;
+        Set<String> monolineFlags = RI_CoverageRelatedRiskFlaggingHelper.evaluateCoverageRelatedRiskFlags(
+            monoline,
+            accountsWithUmbrella,
+            accountsWithPackageParent
+        );
+        Set<String> parentFlags = RI_CoverageRelatedRiskFlaggingHelper.evaluateCoverageRelatedRiskFlags(
+            parent,
+            accountsWithUmbrella,
+            accountsWithPackageParent
+        );
 
-            insert new List<VRNA__Policy__c>{ p1, p2 };
-
-            Test.startTest();
-            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
-            Database.executeBatch(scheduler, 50);
-            Test.stopTest();
-
-            VRNA__Policy__c refreshed = [
-                SELECT Id, Coverage_Related_Risk__c
-                FROM VRNA__Policy__c
-                WHERE Id = :p1.Id
-                LIMIT 1
-            ];
-
-            System.assert(
-                refreshed.Coverage_Related_Risk__c == null ||
-                !refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
-                'No_Bundled_Policies should be cleared when account has 2+ active policies.'
-            );
-        }
+        System.assert(
+            !monolineFlags.contains('No_Bundled_Policies'),
+            'No_Bundled_Policies should be cleared on a Monoline when the account has a Package Parent.'
+        );
+        System.assert(
+            !parentFlags.contains('No_Bundled_Policies'),
+            'No_Bundled_Policies should be cleared on the Package Parent itself.'
+        );
     }
 
     @IsTest
-    static void testNoBundledPoliciesSetWhenAccountHasOne() {
+    static void testNoBundledPoliciesSetWhenAccountHasNoPackageParent() {
         setupTestData();
 
         System.runAs(testUser) {
             VRNA__Policy__c only = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
-            only.VRNA__Package_Type__c = 'Package Parent';
+            only.VRNA__Package_Type__c = 'Monoline';
             only.VRNA__Target_Premium__c = 1500;
             only.VRNA__Annualized_Premium__c = 1500;
             only.VRNA__Initial_Premium_Amount__c = 1500;
@@ -557,18 +550,18 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             System.assert(
                 refreshed.Coverage_Related_Risk__c != null &&
                 refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
-                'No_Bundled_Policies should be set when account has only 1 active policy.'
+                'No_Bundled_Policies should be set when account has no Package Parent policy.'
             );
         }
     }
 
     @IsTest
-    static void testNoBundledPoliciesNotSetWhenPolicyInactive() {
+    static void testNoBundledPoliciesSetOnInactivePolicyWhenAccountHasNoPackageParent() {
         setupTestData();
 
         System.runAs(testUser) {
             VRNA__Policy__c only = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
-            only.VRNA__Package_Type__c = 'Package Parent';
+            only.VRNA__Package_Type__c = 'Monoline';
             only.VRNA__Target_Premium__c = 1500;
             only.VRNA__Annualized_Premium__c = 1500;
             only.VRNA__Initial_Premium_Amount__c = 1500;
@@ -588,9 +581,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             ];
 
             System.assert(
-                refreshed.Coverage_Related_Risk__c == null ||
-                !refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
-                'No_Bundled_Policies should not be set on an inactive policy even if account has no other active policies.'
+                refreshed.Coverage_Related_Risk__c != null &&
+                refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
+                'No_Bundled_Policies should be set regardless of the policy\'s active status when account has no Package Parent.'
             );
         }
     }

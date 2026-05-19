@@ -55,35 +55,38 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     // ── Integration tests: priceIncreaseAboveThreshold ──────────────────────
 
     @IsTest
-    static void priceIncreaseAboveThreshold_matchAppears() {
+    static void priceIncreaseAboveThresholdMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Price Increase Match');
         insert acc;
 
-        VRNA__Policy__c prior = RI_TestUtility.createPolicy(acc.Id, 'Expired', false);
-        prior.VRNA__Initial_Premium_Amount__c = 100;
-        prior.VRNA__Effective_Date__c = Date.today().addDays(-60);
-        prior.VRNA__Expiration_Date__c = Date.today().addDays(-30);
-        insert prior;
+        // The new renewal policy — higher premium. We'll wire it up as the
+        // Superseded_By target so the formula on the expiring policy populates.
+        VRNA__Policy__c newRenewal = RI_TestUtility.createPolicy(acc.Id, 'New', false);
+        newRenewal.VRNA__Initial_Premium_Amount__c = 1700;
+        newRenewal.VRNA__Effective_Date__c = Date.today().addDays(30);
+        newRenewal.VRNA__Expiration_Date__c = Date.today().addDays(395);
+        insert newRenewal;
 
-        // (1700 - 100) / 100 = 16 > 15
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
-        policy.VRNA__Initial_Premium_Amount__c = 1700;
-        policy.VRNA__Prior_Expired_Policy__c = prior.Id;
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(30);
-        insert policy;
+        // Expiring policy — Renewal_Price_Increase_Pct__c is a formula:
+        //   (Superseded_By.Initial - Initial) / Initial = (1700 - 100) / 100 = 16 > 15
+        VRNA__Policy__c expiringPolicy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
+        expiringPolicy.VRNA__Initial_Premium_Amount__c = 100;
+        expiringPolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
+        expiringPolicy.VRNA__Superseded_By__c = newRenewal.Id;
+        insert expiringPolicy;
 
         Test.startTest();
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('priceIncreaseAboveThreshold');
         Test.stopTest();
 
         List<VRNA__Policy__c> results = Database.query(
-            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + expiringPolicy.Id + '\' AND ' + pred
         );
         System.assert(!results.isEmpty(), 'Policy with Renewal_Price_Increase_Pct__c = 16 SHOULD appear');
     }
 
     @IsTest
-    static void priceIncreaseAboveThreshold_belowThresholdExcluded() {
+    static void priceIncreaseAboveThresholdBelowThresholdExcluded() {
         Account acc = RI_TestUtility.createAccount('Below Threshold');
         insert acc;
 
@@ -111,35 +114,36 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     // ── Integration tests: priceIncreaseNoEndorsement ───────────────────────
 
     @IsTest
-    static void priceIncreaseNoEndorsement_matchAppears() {
+    static void priceIncreaseNoEndorsementMatchAppears() {
         Account acc = RI_TestUtility.createAccount('No Endorsement Match');
         insert acc;
 
-        VRNA__Policy__c prior = RI_TestUtility.createPolicy(acc.Id, 'Expired', false);
-        prior.VRNA__Initial_Premium_Amount__c = 100;
-        prior.VRNA__Effective_Date__c = Date.today().addDays(-60);
-        prior.VRNA__Expiration_Date__c = Date.today().addDays(-30);
-        insert prior;
+        VRNA__Policy__c newRenewal = RI_TestUtility.createPolicy(acc.Id, 'New', false);
+        newRenewal.VRNA__Initial_Premium_Amount__c = 1700;
+        newRenewal.VRNA__Effective_Date__c = Date.today().addDays(30);
+        newRenewal.VRNA__Expiration_Date__c = Date.today().addDays(395);
+        insert newRenewal;
 
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
-        policy.VRNA__Initial_Premium_Amount__c = 1700;
-        policy.VRNA__Prior_Expired_Policy__c = prior.Id;
-        policy.Service_Related_Risks__c = 'No_Endorsement_Or_Claim_This_Term';
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(30);
-        insert policy;
+        // Expiring policy: ratio = (1700-100)/100 = 16; risk flag set.
+        VRNA__Policy__c expiringPolicy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
+        expiringPolicy.VRNA__Initial_Premium_Amount__c = 100;
+        expiringPolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
+        expiringPolicy.VRNA__Superseded_By__c = newRenewal.Id;
+        expiringPolicy.Service_Related_Risks__c = 'No_Endorsement_Or_Claim_This_Term';
+        insert expiringPolicy;
 
         Test.startTest();
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('priceIncreaseNoEndorsement');
         Test.stopTest();
 
         List<VRNA__Policy__c> results = Database.query(
-            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + expiringPolicy.Id + '\' AND ' + pred
         );
         System.assert(!results.isEmpty(), 'High-increase no-endorsement policy SHOULD appear');
     }
 
     @IsTest
-    static void priceIncreaseNoEndorsement_hasEndorsementExcluded() {
+    static void priceIncreaseNoEndorsementHasEndorsementExcluded() {
         Account acc = RI_TestUtility.createAccount('Has Endorsement');
         insert acc;
 
@@ -168,7 +172,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     // ── Integration tests: esMortgageManualPay ───────────────────────────────
 
     @IsTest
-    static void esMortgageManualPay_manualPayMatchAppears() {
+    static void esMortgageManualPayManualPayMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Manual Pay Match');
         insert acc;
 
@@ -189,7 +193,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void esMortgageManualPay_brokerBilledMatchAppears() {
+    static void esMortgageManualPayBrokerBilledMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Broker Billed Match');
         insert acc;
 
@@ -209,7 +213,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void esMortgageManualPay_mortgageePayMatchAppears() {
+    static void esMortgageManualPayMortgageePayMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Mortgagee Pay Match');
         insert acc;
 
@@ -229,7 +233,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void esMortgageManualPay_noQualifyingFieldExcluded() {
+    static void esMortgageManualPayNoQualifyingFieldExcluded() {
         Account acc = RI_TestUtility.createAccount('No Qualifying Field');
         insert acc;
 
@@ -248,7 +252,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void esMortgageManualPay_expiresAfter30DaysExcluded() {
+    static void esMortgageManualPayExpiresAfter30DaysExcluded() {
         Account acc = RI_TestUtility.createAccount('Expires Too Late');
         insert acc;
 
@@ -268,7 +272,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void esMortgageManualPay_alreadyExpiredExcluded() {
+    static void esMortgageManualPayAlreadyExpiredExcluded() {
         Account acc = RI_TestUtility.createAccount('Already Expired');
         insert acc;
 
@@ -291,7 +295,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     // ── Fragment shape test: uwCancellationNoRemarket ────────────────────────
 
     @IsTest
-    static void uwCancellationNoRemarket_returnsFragment() {
+    static void uwCancellationNoRemarketReturnsFragment() {
         Test.startTest();
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('uwCancellationNoRemarket');
         Test.stopTest();
@@ -302,7 +306,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     // ── Integration tests: uwCancellationNoRemarket ──────────────────────────
 
     @IsTest
-    static void uwCancellationNoRemarket_uwReasonMatch() {
+    static void uwCancellationNoRemarketUwReasonMatch() {
         Account acc = RI_TestUtility.createAccount('UW Reason Match');
         insert acc;
 
@@ -329,7 +333,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void uwCancellationNoRemarket_descriptionMatchAppears() {
+    static void uwCancellationNoRemarketDescriptionMatchAppears() {
         Account acc = RI_TestUtility.createAccount('UW Description Match');
         insert acc;
 
@@ -356,7 +360,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void uwCancellationNoRemarket_supersedingNewExcluded() {
+    static void uwCancellationNoRemarketSupersedingNewExcluded() {
         Account acc = RI_TestUtility.createAccount('Superseding New');
         insert acc;
 
@@ -387,7 +391,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void uwCancellationNoRemarket_supersedingRenewalExcluded() {
+    static void uwCancellationNoRemarketSupersedingRenewalExcluded() {
         Account acc = RI_TestUtility.createAccount('Superseding Renewal');
         insert acc;
 
@@ -418,7 +422,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void uwCancellationNoRemarket_noCancellationPchExcluded() {
+    static void uwCancellationNoRemarketNoCancellationPchExcluded() {
         Account acc = RI_TestUtility.createAccount('No Cancellation PCH');
         insert acc;
 

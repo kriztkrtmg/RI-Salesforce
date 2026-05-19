@@ -16,6 +16,8 @@ import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
 export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @api totalOpportunities = {};
     @api activeFilterSections = [];
+    // Controlled by landing page so the spotlight tile survives sidebar remounts
+    @api spotlightFilterKey = null;
 
     @track localFilters = {};
     @track _initialFilterState = null;

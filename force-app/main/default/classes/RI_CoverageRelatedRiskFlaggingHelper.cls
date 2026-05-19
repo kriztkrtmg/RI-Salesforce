@@ -29,13 +29,13 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
         }
 
         Set<Id> accountsWithUmbrella = getAccountsWithActiveUmbrella(accountIds);
-        Map<Id, Integer> activePolicyCountByAccount = getActivePolicyCountByAccount(accountIds);
+        Set<Id> accountsWithPackageParent = getAccountsWithPackageParent(accountIds);
 
         for (VRNA__Policy__c policy : scope) {
             Set<String> newFlags = evaluateCoverageRelatedRiskFlags(
                 policy,
                 accountsWithUmbrella,
-                activePolicyCountByAccount
+                accountsWithPackageParent
             );
             String existingFlags = policy.Coverage_Related_Risk__c;
 
@@ -84,25 +84,26 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
     }
 
     /**
-     * @description Returns a map of Account Id → count of active policies on that account.
-     * Used to drive No_Bundled_Policies flag.
+     * @description Returns the set of Account Ids that have at least one policy with
+     * VRNA__Package_Type__c = 'Package Parent'. Drives the No_Bundled_Policies flag.
      *
      * @param accountIds Set of account IDs to evaluate
-     * @return Map of Account Id to count of active policies
+     * @return Set of account IDs that have at least one Package Parent policy
      */
-    private static Map<Id, Integer> getActivePolicyCountByAccount(Set<Id> accountIds) {
-        Map<Id, Integer> result = new Map<Id, Integer>();
+    private static Set<Id> getAccountsWithPackageParent(Set<Id> accountIds) {
+        Set<Id> result = new Set<Id>();
         if (accountIds == null || accountIds.isEmpty()) {
             return result;
         }
 
-        for (AggregateResult ar : [
-            SELECT VRNA__Account__c acctId, COUNT(Id) cnt
+        for (VRNA__Policy__c policy : [
+            SELECT VRNA__Account__c
             FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :accountIds AND Active_Policy__c = TRUE
-            GROUP BY VRNA__Account__c
+            WHERE VRNA__Account__c IN :accountIds AND VRNA__Package_Type__c = 'Package Parent'
         ]) {
-            result.put((Id) ar.get('acctId'), (Integer) ar.get('cnt'));
+            if (policy.VRNA__Account__c != null) {
+                result.add(policy.VRNA__Account__c);
+            }
         }
         return result;
     }
@@ -111,13 +112,14 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
      * @description Evaluates coverage-related risk flags for a policy
      * @param policy Policy to evaluate
      * @param accountsWithUmbrella Set of account Ids that have an active umbrella policy
-     * @param activePolicyCountByAccount Map of account Id to count of active policies
+     * @param accountsWithPackageParent Set of account Ids that have at least one Package Parent policy
      * @return Set of risk flags
      */
+    @TestVisible
     private static Set<String> evaluateCoverageRelatedRiskFlags(
         VRNA__Policy__c policy,
         Set<Id> accountsWithUmbrella,
-        Map<Id, Integer> activePolicyCountByAccount
+        Set<Id> accountsWithPackageParent
     ) {
         Set<String> riskFlags = new Set<String>();
 
@@ -142,7 +144,7 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
         handleNoUmbrellaCoverageFlag(policy, accountsWithUmbrella, riskFlags);
 
         // Flag or unflag 'No_Bundled_Policies'
-        handleNoBundledPoliciesFlag(policy, activePolicyCountByAccount, riskFlags);
+        handleNoBundledPoliciesFlag(policy, accountsWithPackageParent, riskFlags);
 
         return riskFlags;
     }
@@ -173,28 +175,22 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
 
     /**
      * @description Handles the No_Bundled_Policies flag.
-     * Set when the policy's Account has fewer than 2 active policies (i.e., only 1 or 0).
+     * Set when the policy's Account has no policy with VRNA__Package_Type__c = 'Package Parent'.
+     * Applies to every policy on such an account regardless of its own active status or package type.
      *
      * @param policy Policy to evaluate
-     * @param activePolicyCountByAccount Map of account Id to count of active policies
+     * @param accountsWithPackageParent Set of account Ids that have at least one Package Parent policy
      * @param riskFlags Set of risk flags to update
      */
     private static void handleNoBundledPoliciesFlag(
         VRNA__Policy__c policy,
-        Map<Id, Integer> activePolicyCountByAccount,
+        Set<Id> accountsWithPackageParent,
         Set<String> riskFlags
     ) {
-        if (policy.Active_Policy__c != true) {
-            riskFlags.remove('No_Bundled_Policies');
-            return;
-        }
+        Boolean accountHasPackageParent =
+            policy.VRNA__Account__c != null && accountsWithPackageParent.contains(policy.VRNA__Account__c);
 
-        Integer count = 0;
-        if (policy.VRNA__Account__c != null && activePolicyCountByAccount.containsKey(policy.VRNA__Account__c)) {
-            count = activePolicyCountByAccount.get(policy.VRNA__Account__c);
-        }
-
-        if (count >= 2) {
+        if (accountHasPackageParent) {
             riskFlags.remove('No_Bundled_Policies');
         } else {
             riskFlags.add('No_Bundled_Policies');

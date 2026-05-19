@@ -17,7 +17,7 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
         switch on filterKey {
             when 'newNotices7Days' {
                 return '(Cancellation_Notice_Received_Date__c = LAST_N_DAYS:7 ' +
-                    'AND VRNA__Status__c = \'Pending Cancellation\')';
+                    'AND VRNA__Status__c IN (\'Pending Cancellation\', \'Cancelled\'))';
             }
             when 'nonPaymentSaveable' {
                 String descIds = buildDescriptionPolicyIds('non-payment');
@@ -111,7 +111,8 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
         return String.join(idLiterals, ',');
     }
 
-    // VRNA__Description__c is a Long Text Area — not filterable in SOQL, so filter in Apex
+    // VRNA__Description__c is a Long Text Area — not filterable in SOQL, so filter in Apex.
+    // Normalize hyphens to spaces on both sides so 'non-payment' matches "non payment" descriptions.
     @TestVisible
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static String buildDescriptionPolicyIds(String keyword) {
@@ -121,11 +122,14 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
             WHERE VRNA__Type__c = 'Cancellation' AND VRNA__Policy__c != NULL
         ];
 
+        String normalizedKeyword = keyword.toLowerCase().replace('-', ' ');
         Set<Id> policyIds = new Set<Id>();
         for (VRNA__Change_Request_Endorsement__c pch : pches) {
-            if (
-                String.isNotBlank(pch.VRNA__Description__c) && pch.VRNA__Description__c.toLowerCase().contains(keyword)
-            ) {
+            if (String.isBlank(pch.VRNA__Description__c)) {
+                continue;
+            }
+            String normalizedDesc = pch.VRNA__Description__c.toLowerCase().replace('-', ' ');
+            if (normalizedDesc.contains(normalizedKeyword)) {
                 policyIds.add(pch.VRNA__Policy__c);
             }
         }
