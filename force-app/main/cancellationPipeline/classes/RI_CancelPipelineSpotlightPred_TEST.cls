@@ -6,13 +6,25 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
     @IsTest
     static void blankKeyReturnsNull() {
-        System.assertEquals(null, RI_CancellationPipelineSpotlightPred.buildPredicate(null));
-        System.assertEquals(null, RI_CancellationPipelineSpotlightPred.buildPredicate(''));
+        System.assertEquals(
+            null,
+            RI_CancellationPipelineSpotlightPred.buildPredicate(null),
+            'Null filter key should return null'
+        );
+        System.assertEquals(
+            null,
+            RI_CancellationPipelineSpotlightPred.buildPredicate(''),
+            'Empty filter key should return null'
+        );
     }
 
     @IsTest
     static void unknownKeyReturnsNull() {
-        System.assertEquals(null, RI_CancellationPipelineSpotlightPred.buildPredicate('notAValidKey'));
+        System.assertEquals(
+            null,
+            RI_CancellationPipelineSpotlightPred.buildPredicate('notAValidKey'),
+            'Unknown filter key should return null'
+        );
     }
 
     @IsTest
@@ -23,6 +35,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
 
         System.assertNotEquals(null, pred, 'Should return a SOQL fragment');
         System.assert(pred.contains('Pending Cancellation'), 'Fragment should reference Pending Cancellation status');
+        System.assert(pred.contains('Cancelled'), 'Fragment should also reference Cancelled status');
         System.assert(pred.contains('LAST_N_DAYS:7'), 'Fragment should reference 7-day window');
     }
 
@@ -63,7 +76,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void cancelledNoLostReason90Days_matchAppears() {
+    static void cancelledNoLostReason90DaysMatchAppears() {
         Account acc = RI_TestUtility.createAccount('No Lost Reason Match Test');
         insert acc;
 
@@ -82,7 +95,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void cancelledNoLostReason90Days_hasLostReasonExcluded() {
+    static void cancelledNoLostReason90DaysHasLostReasonExcluded() {
         Account acc = RI_TestUtility.createAccount('Has Lost Reason Test');
         insert acc;
 
@@ -102,7 +115,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void cancelledNoLostReason90Days_pendingCancellationExcluded() {
+    static void cancelledNoLostReason90DaysPendingCancellationExcluded() {
         Account acc = RI_TestUtility.createAccount('Pending Cancel No Lost Reason Test');
         insert acc;
 
@@ -121,7 +134,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void cancelledNoLostReason90Days_olderThan90DaysExcluded() {
+    static void cancelledNoLostReason90DaysOlderThan90DaysExcluded() {
         Account acc = RI_TestUtility.createAccount('Old No Lost Reason Test');
         insert acc;
 
@@ -149,7 +162,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void nonPaymentPendingPch_reasonFieldAppears() {
+    static void nonPaymentPendingPchReasonFieldAppears() {
         Account acc = RI_TestUtility.createAccount('NP Reason Test');
         insert acc;
 
@@ -176,7 +189,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void nonPaymentPendingPch_descriptionKeywordAppears() {
+    static void nonPaymentPendingPchDescriptionKeywordAppears() {
         Account acc = RI_TestUtility.createAccount('NP Desc Test');
         insert acc;
 
@@ -203,7 +216,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void nonPaymentPendingPch_newerNonMatchingExcludes() {
+    static void nonPaymentPendingPchNewerNonMatchingExcludes() {
         Account acc = RI_TestUtility.createAccount('NP Newer Test');
         insert acc;
 
@@ -239,7 +252,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void nonPaymentPendingPch_wrongStatusExcluded() {
+    static void nonPaymentPendingPchWrongStatusExcluded() {
         Account acc = RI_TestUtility.createAccount('NP Wrong Status Test');
         insert acc;
 
@@ -266,7 +279,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void nonPaymentPendingPch_notFinishedExcluded() {
+    static void nonPaymentPendingPchNotFinishedExcluded() {
         Account acc = RI_TestUtility.createAccount('NP Not Finished Test');
         insert acc;
 
@@ -293,7 +306,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void lostForPrice30Days_matchAppears() {
+    static void lostForPrice30DaysMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Price Match Test');
         insert acc;
 
@@ -313,7 +326,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void lostForPrice30Days_wrongLostReasonExcluded() {
+    static void lostForPrice30DaysWrongLostReasonExcluded() {
         Account acc = RI_TestUtility.createAccount('Wrong Reason Test');
         insert acc;
 
@@ -333,7 +346,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void lostForPrice30Days_pendingCancellationExcluded() {
+    static void lostForPrice30DaysPendingCancellationExcluded() {
         Account acc = RI_TestUtility.createAccount('Pending Cancel Test');
         insert acc;
 
@@ -353,7 +366,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void lostForPrice30Days_olderThan30DaysExcluded() {
+    static void lostForPrice30DaysOlderThan30DaysExcluded() {
         Account acc = RI_TestUtility.createAccount('Old Cancellation Test');
         insert acc;
 

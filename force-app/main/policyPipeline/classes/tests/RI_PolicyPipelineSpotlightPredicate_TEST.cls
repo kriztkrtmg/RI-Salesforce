@@ -50,7 +50,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void monolineCrossSell_crossSellPolicyAppears() {
+    static void monolineCrossSellCrossSellPolicyAppears() {
         Account acc = RI_TestUtility.createAccount('CrossSell Test');
         insert acc;
 
@@ -118,7 +118,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void winBack_winbackPolicyAppears() {
+    static void winBackWinbackPolicyAppears() {
         Account acc = RI_TestUtility.createAccount('Winback Test');
         insert acc;
 
@@ -192,7 +192,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_recentEmailCountsAsActivity() {
+    static void noActivity7DaysRecentEmailCountsAsActivity() {
         Account acc = RI_TestUtility.createAccount('Email Activity Test');
         insert acc;
 
@@ -228,7 +228,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_emailQueryUsesLast7DaysWindow() {
+    static void noActivity7DaysEmailQueryUsesLast7DaysWindow() {
         // Test.setCreatedDate() is unreliable for EmailMessage — verify the
         // 7-day window is enforced at the SOQL level by confirming the predicate
         // builds the NOT IN clause from a query scoped to LAST_N_DAYS:7.
@@ -241,7 +241,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_callTaskDoesNotCountAsActivity() {
+    static void noActivity7DaysCallTaskDoesNotCountAsActivity() {
         Account acc = RI_TestUtility.createAccount('Call Activity Test');
         insert acc;
 
@@ -267,7 +267,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
     }
 
     @IsTest
-    static void noActivity7Days_emailTaskCountsAsActivity() {
+    static void noActivity7DaysEmailTaskCountsAsActivity() {
         Account acc = RI_TestUtility.createAccount('Spotlight Test Account');
         insert acc;
 
