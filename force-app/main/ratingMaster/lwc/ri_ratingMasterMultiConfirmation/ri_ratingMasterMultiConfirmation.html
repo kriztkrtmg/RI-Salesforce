@@ -53,8 +53,8 @@
                                        data-id={p.policyId}
                                        value={p.effectiveDate}
                                        min={todaysDate}
+                                       max="9999-12-31"
                                        onchange={handleDateChange}
-                                       onclick={handleDateInputClick}
                                        required />
                                 <template lwc:if={p.showWarning}>
                                     <p class="info-line info-line-warning">
