@@ -452,4 +452,65 @@ private class RI_MCP_ReceptionistAPI_TEST {
         );
         System.assert(responseJson.contains('"mailingAddress"'), 'Contact mailingAddress block should be present');
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — dedupe path end-to-end: second call appends to existing Task
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_dedupeEndToEnd_appendsDescriptionReturns200() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+
+        // Assign a known phone to the running User so forwardedToPhone resolution works.
+        User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        u.Phone = '5557008888';
+        update u;
+
+        // Seed an open Task on this Account with Type = 'Call' so the second call dedupes.
+        Task seed = new Task(
+            WhatId = acc.Id,
+            Subject = 'First missed call',
+            Description = 'Seeded description.',
+            ActivityDate = Date.today(),
+            Type = 'Call',
+            Status = 'Not Started',
+            Priority = 'Normal'
+        );
+        insert seed;
+
+        Integer tasksBefore = [SELECT COUNT() FROM Task WHERE WhatId = :acc.Id];
+
+        // Second call — same account (resolved via callerPhone), same type.
+        String body =
+            '{"callerPhone":"5559001234",' +
+            '"forwardedToPhone":"5557008888",' +
+            '"subject":"Missed forwarded call — second",' +
+            '"activityDate":"2026-06-15",' +
+            '"type":"Call",' +
+            '"description":"Caller called again."}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        // No new Task should have been created.
+        Integer tasksAfter = [SELECT COUNT() FROM Task WHERE WhatId = :acc.Id];
+        System.assertEquals(tasksBefore, tasksAfter, 'Dedupe: no new Task inserted on second call');
+
+        // The endpoint should still return 200.
+        System.assertEquals(200, RestContext.response.statusCode, 'Dedupe path should return 200');
+        System.assert(
+            RestContext.response.responseBody.toString().contains('Receptionist task created successfully.'),
+            'Response message should remain the same on dedupe'
+        );
+
+        // The seeded Task description should have the appended block.
+        Task updated = [SELECT Description FROM Task WHERE Id = :seed.Id LIMIT 1];
+        System.assert(updated.Description.contains('Seeded description.'), 'Original description preserved');
+        System.assert(updated.Description.contains('Forwarded-call follow-up'), 'Appended marker present');
+        System.assert(updated.Description.contains('Caller called again.'), 'New note appended');
+    }
 }
