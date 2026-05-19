@@ -245,8 +245,9 @@
                                                     class="qs-input"
                                                     value={question.value}
                                                     data-id={question.questionId}
+                                                    min="1900-01-01"
+                                                    max="9999-12-31"
                                                     onchange={handleEntryAnswerChange}
-                                                    onclick={handleDateInputClick}
                                                 />
                                             </template>
 
@@ -389,8 +390,9 @@
                                                                     class="qs-input"
                                                                     value={followUp.value}
                                                                     data-id={followUp.questionId}
+                                                                    min="1900-01-01"
+                                                                    max="9999-12-31"
                                                                     onchange={handleEntryAnswerChange}
-                                                                    onclick={handleDateInputClick}
                                                                 />
                                                             </template>
                                                             <template lwc:if={followUp.isPhone}>
@@ -567,8 +569,9 @@
                                                                                     class="qs-input"
                                                                                     value={followUp2.value}
                                                                                     data-id={followUp2.questionId}
+                                                                                    min="1900-01-01"
+                                                                                    max="9999-12-31"
                                                                                     onchange={handleEntryAnswerChange}
-                                                                                    onclick={handleDateInputClick}
                                                                                 />
                                                                             </template>
                                                                             <template
