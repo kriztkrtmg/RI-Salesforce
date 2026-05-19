@@ -119,14 +119,35 @@ public with sharing class RI_MCPReceptionistTaskService {
         if (resolvedAccountId != null && String.isNotBlank(request.type)) {
             Task existing = findOpenTask(resolvedAccountId, request.type);
             if (existing != null) {
-                existing.Description = appendCommentBlock(
+                String appended = appendCommentBlock(
                     existing.Description,
                     request.callerPhone,
                     request.forwardedToPhone,
                     request.description
                 );
+                existing.Description = truncateForDedupe(appended);
                 update existing;
-                return existing;
+                // Re-query so the response reflects DB-side state (LastModifiedDate, IsClosed, etc).
+                return [
+                    SELECT
+                        Id,
+                        OwnerId,
+                        WhoId,
+                        WhatId,
+                        Subject,
+                        Description,
+                        Status,
+                        Priority,
+                        ActivityDate,
+                        Type,
+                        CreatedById,
+                        CreatedDate,
+                        LastModifiedDate,
+                        IsClosed
+                    FROM Task
+                    WHERE Id = :existing.Id
+                    LIMIT 1
+                ];
             }
         }
         // ── End dedupe ────────────────────────────────────────────────────────
@@ -200,6 +221,25 @@ public with sharing class RI_MCPReceptionistTaskService {
             Logger.warn('RI_MCPReceptionistTaskService: dedupe Task query failed — ' + ex.getMessage());
             return null;
         }
+    }
+
+    /**
+     * @description Cap the deduped-append Description to a safe length.
+     *
+     *              Task.Description has a 32,000-char platform field cap, but the org
+     *              enforces a tighter rule: when an existing Task's Description is
+     *              already ~14,950+ chars, any further-growing update is rejected with
+     *              "this task has reached the character limit for comments. Please
+     *              create a new task to continue." Cap at 14,500 — well below the
+     *              threshold — so each deduped append leaves the row update-safe for
+     *              the next call. Trim from the front to preserve the newest entry.
+     */
+    @TestVisible
+    private static String truncateForDedupe(String appended) {
+        if (appended == null || appended.length() <= 14500) {
+            return appended;
+        }
+        return '[...older entries truncated]\n' + appended.right(14471);
     }
 
     /**

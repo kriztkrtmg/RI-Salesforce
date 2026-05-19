@@ -856,4 +856,46 @@ private class RI_MCPReceptionistTaskService_TEST {
         System.assert(result.contains('Forwarded to: unknown'), 'Blank forwardedToPhone should show "unknown"');
         System.assert(result.contains('Note: (no additional notes)'), 'Blank note should show "(no additional notes)"');
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // truncateForDedupe helper — bounded, front-trim, newest preserved
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testTruncateForDedupe_belowCap_returnsUnchanged() {
+        String input = 'X'.repeat(14500);
+        System.assertEquals(
+            input,
+            RI_MCPReceptionistTaskService.truncateForDedupe(input),
+            'Input at exactly 14,500 chars should pass through untouched'
+        );
+    }
+
+    @isTest
+    static void testTruncateForDedupe_aboveCap_trimsFromFrontPreservingNewest() {
+        // Build an input where the tail contains a recognisable newest entry, the
+        // front is filler we expect to be dropped, and total length exceeds the cap.
+        // Total length must exceed 14,500 to trigger truncation.
+        String front = 'X'.repeat(14500);
+        String tail = '\n---\nNEWEST_ENTRY_MARKER';
+        String input = front + tail;
+
+        String out = RI_MCPReceptionistTaskService.truncateForDedupe(input);
+
+        System.assert(out.length() <= 14500, 'Output must respect the 14,500 cap; actual length=' + out.length());
+        System.assert(
+            out.startsWith('[...older entries truncated]'),
+            'Truncated output should start with the truncation marker'
+        );
+        System.assert(out.endsWith('NEWEST_ENTRY_MARKER'), 'Newest entry at the tail must survive truncation');
+    }
+
+    @isTest
+    static void testTruncateForDedupe_nullInput_returnsNull() {
+        System.assertEquals(
+            null,
+            RI_MCPReceptionistTaskService.truncateForDedupe(null),
+            'Null input should pass through'
+        );
+    }
 }
