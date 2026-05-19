@@ -35,7 +35,10 @@
             </div>
 
             <!-- Spotlight Smart Filters -->
-            <c-ri-_spotlight-sidebar pipeline="Renewal"></c-ri-_spotlight-sidebar>
+            <c-ri-_spotlight-sidebar
+                pipeline="Renewal"
+                active-filter-key={spotlightFilterKey}
+            ></c-ri-_spotlight-sidebar>
 
             <!-- More Filters Section -->
             <div class="more-filters-section">
@@ -96,7 +99,8 @@
                             </template>
                         </div>
 
-                        <!-- Risk Flag Filter -->
+                        <!-- Risk Flag Filter — temporarily hidden from the renewal pipeline UI -->
+                        <!--
                         <div class="filter-group">
                             <label class="filter-label">Risk Flag</label>
                             <div class="dropdown-container">
@@ -122,6 +126,8 @@
                                 ></lightning-pill-container>
                             </template>
                         </div>
+                        -->
+
 
                         <!-- Due Bucket -->
                         <div class="filter-group">
