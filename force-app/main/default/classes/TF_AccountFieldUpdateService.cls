@@ -6,6 +6,9 @@
  * @last modified by  : Ranjan Koirala
  **/
 public without sharing class TF_AccountFieldUpdateService {
+    @TestVisible
+    private static Boolean bypassOwnerEnforcement = false;
+
     /**
      * @description Updates the Account fields based on the specific field changes
      * @param current List of Account records
@@ -16,6 +19,57 @@ public without sharing class TF_AccountFieldUpdateService {
         updateRecordTypeBasedFields(current, historyMap);
         updateOwnerBasedFields(current, historyMap);
         updateEmployeeAccountOwner(current, historyMap);
+        enforceOwnerFromPrimaryProducer(current, historyMap);
+    }
+
+    /**
+     * @description Forces OwnerId to equal VRNA__Primary_Producer__c on prospective/customer
+     * accounts (Individual or Business — Suspect/Prospect or Customer record types) whenever
+     * the Primary Producer or Account Manager changes, or on insert when Primary Producer is
+     * populated.
+     *
+     * Out of scope: Employee, Agent, Referral Partner, Carrier/Broker/Billing Company, and
+     * Vendor record types — those keep their existing ownership rules.
+     *
+     * Records where Primary_Producer is null are left alone so the Unclaimed Account /
+     * Veruna Admin housekeeping lifecycle and pre-claim quick-create flows continue to work.
+     *
+     * @param current List of Account records (Trigger.new)
+     * @param historyMap Map of old Account records by ID (null on before insert)
+     */
+    public static void enforceOwnerFromPrimaryProducer(List<SObject> current, Map<Id, SObject> historyMap) {
+        if (bypassOwnerEnforcement) {
+            return;
+        }
+
+        List<Account> scope;
+        if (historyMap == null) {
+            scope = (List<Account>) current;
+        } else {
+            scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
+                current,
+                historyMap,
+                new List<String>{ 'VRNA__Primary_Producer__c', 'VRNA__Account_Manager__c' },
+                TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
+            );
+        }
+
+        bypassOwnerEnforcement = true;
+        try {
+            for (Account account : scope) {
+                if (account.Record_Type_Initial__c != 'Individual' && account.Record_Type_Initial__c != 'Business') {
+                    continue;
+                }
+                if (account.VRNA__Primary_Producer__c == null) {
+                    continue;
+                }
+                if (account.OwnerId != account.VRNA__Primary_Producer__c) {
+                    account.OwnerId = account.VRNA__Primary_Producer__c;
+                }
+            }
+        } finally {
+            bypassOwnerEnforcement = false;
+        }
     }
 
     /**

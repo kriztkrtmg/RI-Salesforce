@@ -1659,32 +1659,6 @@ public class RI_TestUtility {
     }
 
     /**
-     * @description Creates a carrier library record for testing
-     * @param state The state for the library
-     * @param lob The line of business
-     * @param carrier The carrier
-     * @param doInsert Whether to insert the record
-     * @return Carrier_Library__c The created carrier library record
-     */
-    @TestVisible
-    public static Carrier_Library__c buildCarrierLibrary(String state, String lob, String carrier, Boolean doInsert) {
-        Carrier_Library__c cLib = new Carrier_Library__c(
-            State__c = state,
-            LOB__c = lob,
-            Carrier__c = carrier,
-            Renegade_Appointment__c = 'YES',
-            Rater_Availability__c = 'Enabled',
-            Remarks__c = 'some remarks',
-            Link__c = 'some link'
-        );
-
-        if (doInsert) {
-            insert cLib;
-        }
-        return cLib;
-    }
-
-    /**
      * @description Gets a mock question request wrapper for testing
      * @param quoteRequestId The ID of the quote request
      * @param assetId The ID of the asset
@@ -1718,21 +1692,6 @@ public class RI_TestUtility {
             Name = 'Outreach' + String.valueOf(Math.random()),
             Product_Type__c = 'Home;Auto',
             Insurance_Type__c = 'PERSONAL'
-        );
-    }
-
-    /**
-     * @description Creates a carrier library record for testing
-     * @return Carrier_Library__c The created carrier library record
-     */
-    @TestVisible
-    static Carrier_Library__c createCarrierLibrary() {
-        return new Carrier_Library__c(
-            Carrier__c = 'Test' + String.valueOf(Math.random()),
-            LOB__c = 'AUTO',
-            Rater_Availability__c = 'Yes',
-            Renegade_Appointment__c = 'Yes',
-            State__c = 'GA'
         );
     }
 
