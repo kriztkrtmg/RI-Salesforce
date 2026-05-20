@@ -19,6 +19,9 @@ import CUSTOMER_TIER_FIELD from '@salesforce/schema/Account.Customer_Tier__c';
 export default class Ri_cancellationQuickFilter extends LightningElement {
     @track localFilters = {};
 
+    // Controlled by landing page so the spotlight tile survives sidebar remounts
+    @api spotlightFilterKey = null;
+
     _filters = {};
     _initialFilterState = null;
 
@@ -1772,6 +1775,15 @@ export default class Ri_cancellationQuickFilter extends LightningElement {
     }
 
     handleResetFilters() {
+        // Clear Spotlight chip selection (deselects the active chip and fires
+        // spotlightfilterchange with null so the landing page drops spotlightFilterKey).
+        const spotlightSidebar = this.template.querySelector(
+            'c-ri-_spotlight-sidebar'
+        );
+        if (spotlightSidebar) {
+            spotlightSidebar.reset();
+        }
+
         this.localFilters = {
             statusFilter: [],
             cancellationReasonFilter: [],

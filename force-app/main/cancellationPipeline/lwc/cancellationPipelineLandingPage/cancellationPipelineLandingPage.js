@@ -57,6 +57,11 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(
     @track filters = { ...DEFAULT_FILTERS };
     @track counterData = {};
     @track isSidebarVisible = true;
+    @track spotlightFilterKey = null;
+    @track spotlightLabel = null;
+    @track spotlightCopy = null;
+    @track spotlightUrgency = null;
+    @track spotlightLearnMoreUrl = null;
     changeRequestRecordTypeIds = {};
 
     // Wire to get Change Request Endorsement object info for record types
@@ -243,6 +248,11 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(
             typeof filters.initialPremiumMaximumFilter === 'string' &&
             filters.initialPremiumMaximumFilter.trim() !== ''
         ) {
+            return true;
+        }
+
+        // Spotlight tile selection should also light up the filter icon
+        if (this.spotlightFilterKey) {
             return true;
         }
 
@@ -452,10 +462,23 @@ export default class CancellationPipelineLandingPage extends NavigationMixin(
             csrFilter: filters?.csrFilter || [],
             supportTypeFilter: filters?.supportTypeFilter || [],
             dueBucketFilter: filters?.dueBucketFilter || [],
+            spotlightFilterKey: this.spotlightFilterKey || null,
             ...additionalParams,
         };
 
         return params;
+    }
+
+    handleSpotlightFilterChange(event) {
+        const { filterKey, urgency, label, bannerCopy, learnMoreUrl } =
+            event.detail;
+        this.spotlightFilterKey = filterKey || null;
+        this.spotlightLabel = label || null;
+        this.spotlightCopy = bannerCopy || null;
+        this.spotlightUrgency = urgency || null;
+        this.spotlightLearnMoreUrl = learnMoreUrl || null;
+        this.pageNumber = 1;
+        this.init();
     }
 
     /**

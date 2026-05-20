@@ -356,6 +356,14 @@ public class RI_PolicyPipelineExtractorDto {
     }
 
     /**
+     * @description Spotlight Smart Filter key. Maps to Spotlight_Filter__mdt.Filter_Key__c.
+     * When set, RI_PolicyPipelineSpotlightPredicate.buildPredicate is AND-combined
+     * with existing filters by RI_PolicyPipelineFilterBuilder.
+     */
+    @AuraEnabled
+    public String spotlightFilterKey { get; set; }
+
+    /**
      * @description Constructor to initialize default values
      */
     public RI_PolicyPipelineExtractorDto() {

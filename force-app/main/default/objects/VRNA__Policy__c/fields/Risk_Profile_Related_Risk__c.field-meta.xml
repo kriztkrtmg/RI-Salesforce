@@ -37,6 +37,11 @@
                 <default>false</default>
                 <label>Increased Usage or Exposure</label>
             </value>
+            <value>
+                <fullName>Market_Changes</fullName>
+                <default>false</default>
+                <label>Market Changes</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
     <visibleLines>4</visibleLines>

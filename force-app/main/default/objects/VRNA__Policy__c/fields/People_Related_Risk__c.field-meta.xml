@@ -13,29 +13,14 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Broker_of_Record_Change</fullName>
-                <default>false</default>
-                <label>Broker of Record Change</label>
-            </value>
-            <value>
-                <fullName>Client_Relationship_Duration_Concern</fullName>
-                <default>false</default>
-                <label>Client Relationship Duration Concern</label>
-            </value>
-            <value>
-                <fullName>House_Account</fullName>
-                <default>false</default>
-                <label>House Account</label>
-            </value>
-            <value>
                 <fullName>Inactive_Producer</fullName>
                 <default>false</default>
                 <label>Inactive Producer</label>
             </value>
             <value>
-                <fullName>Recent_Change_in_Account_Manager</fullName>
+                <fullName>Recent_Change_in_Producer</fullName>
                 <default>false</default>
-                <label>Recent Change in Account Manager</label>
+                <label>Recent Change in Producer</label>
             </value>
             <value>
                 <fullName>Recent_Change_in_Service_Staff</fullName>

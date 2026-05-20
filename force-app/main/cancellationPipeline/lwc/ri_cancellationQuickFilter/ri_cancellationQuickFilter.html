@@ -34,213 +34,11 @@
                 </div>
             </div>
 
-            <!-- Filters Content -->
-            <div class="filters-content">
-                <!-- Status Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">Status</label>
-                    <div class="dropdown-container">
-                        <select
-                            name="statusFilter"
-                            onchange={handleStatusChange}
-                            value=""
-                            class="custom-select"
-                        >
-                            <option value="">Select Status</option>
-                            <template for:each={availableStatusOptions} for:item="option">
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            </template>
-                        </select>
-                    </div>
-                    <template if:true={selectedStatusPills.length}>
-                        <lightning-pill-container
-                            items={selectedStatusPills}
-                            onitemremove={handleRemoveStatus}
-                            class="slds-m-top_x-small"
-                        ></lightning-pill-container>
-                    </template>
-                </div>
-
-                <!-- Cancellation Reason Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">Cancellation Reason</label>
-                    <div class="dropdown-container">
-                        <select
-                            name="cancellationReasonFilter"
-                            onchange={handleCancellationReasonChange}
-                            value={selectedCancellationReasonValue}
-                            class="custom-select"
-                        >
-                            <option value="">Select Cancellation Reason</option>
-                            <template
-                                for:each={availableCancellationReasonOptions}
-                                for:item="option"
-                            >
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            </template>
-                        </select>
-                    </div>
-                    <template if:true={selectedCancellationReasonPills.length}>
-                        <lightning-pill-container
-                            items={selectedCancellationReasonPills}
-                            onitemremove={handleRemoveCancellationReason}
-                            class="slds-m-top_x-small"
-                        ></lightning-pill-container>
-                    </template>
-                </div>
-
-                <!-- Pay Mode (Segmented Control) -->
-                <div class="filter-group">
-                    <label class="filter-label">Pay Mode</label>
-                    <div class="button-group">
-                        <button
-                            type="button"
-                            class={payModeButtonClassAll}
-                            data-value="All"
-                            onclick={handlePayModeChange}
-                        >
-                            All
-                        </button>
-                        <button
-                            type="button"
-                            class={payModeButtonClassAuto}
-                            data-value="Autopay"
-                            onclick={handlePayModeChange}
-                        >
-                            Auto
-                        </button>
-                        <button
-                            type="button"
-                            class={payModeButtonClassManual}
-                            data-value="Manual"
-                            onclick={handlePayModeChange}
-                        >
-                            Manual
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Billing Type Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">Billing Type</label>
-                    <div class="dropdown-container">
-                        <select
-                            name="billingTypeFilter"
-                            onchange={handleBillingTypeChange}
-                            value={selectedBillingTypeValue}
-                            class="custom-select"
-                        >
-                            <option value="">Select Billing Type</option>
-                            <template for:each={availableBillingTypeOptions} for:item="option">
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            </template>
-                        </select>
-                    </div>
-                    <template if:true={selectedBillingTypePills.length}>
-                        <lightning-pill-container
-                            items={selectedBillingTypePills}
-                            onitemremove={handleRemoveBillingType}
-                            class="slds-m-top_x-small"
-                        ></lightning-pill-container>
-                    </template>
-                </div>
-
-                <!-- Customer Tier Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">Customer Tier</label>
-                    <div class="dropdown-container">
-                        <select
-                            name="customerTierFilter"
-                            onchange={handleCustomerTierChange}
-                            value={selectedCustomerTierValue}
-                            class="custom-select"
-                        >
-                            <option value="">All Tiers</option>
-                            <template for:each={availableCustomerTierOptions} for:item="option">
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            </template>
-                        </select>
-                    </div>
-                    <template if:true={selectedCustomerTierPills.length}>
-                        <lightning-pill-container
-                            items={selectedCustomerTierPills}
-                            onitemremove={handleRemoveCustomerTier}
-                            class="slds-m-top_x-small"
-                        ></lightning-pill-container>
-                    </template>
-                </div>
-
-                <!-- Due Bucket Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">Due Bucket</label>
-                    <div class="checkbox-group due-bucket-grid">
-                        <div class="due-bucket-column">
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-input"
-                                    checked={isDueTodayChecked}
-                                    onchange={handleDueTodayChange}
-                                />
-                                <span class="checkbox-text">Today</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-input"
-                                    checked={isOverdueChecked}
-                                    onchange={handleOverdueChange}
-                                />
-                                <span class="checkbox-text">Overdue</span>
-                            </label>
-                        </div>
-                        <div class="due-bucket-column">
-                            <label class="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    class="checkbox-input"
-                                    checked={isFutureDueChecked}
-                                    onchange={handleFutureDueChange}
-                                />
-                                <span class="checkbox-text">Future</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Support Types Filter -->
-                <div class="filter-group">
-                    <label class="filter-label">Support Types</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label">
-                            <input
-                                type="checkbox"
-                                class="checkbox-input"
-                                checked={isQuoteAssistChecked}
-                                onchange={handleQuoteAssistChange}
-                            />
-                            <span class="checkbox-text">Quote Assist</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input
-                                type="checkbox"
-                                class="checkbox-input"
-                                checked={isReferralHandoffChecked}
-                                onchange={handleReferralHandoffChange}
-                            />
-                            <span class="checkbox-text">Referral Handoff</span>
-                        </label>
-                    </div>
-                </div>
-            </div>
+            <!-- Spotlight Smart Filters -->
+            <c-ri-_spotlight-sidebar
+                pipeline="Cancellation"
+                active-filter-key={spotlightFilterKey}
+            ></c-ri-_spotlight-sidebar>
 
             <!-- More Filters Section -->
             <div class="more-filters-section">
@@ -274,6 +72,217 @@
 
                 <template if:true={moreFiltersExpanded}>
                     <div class="more-filters-content">
+                        <!-- Status Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Status</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="statusFilter"
+                                    onchange={handleStatusChange}
+                                    value=""
+                                    class="custom-select"
+                                >
+                                    <option value="">Select Status</option>
+                                    <template for:each={availableStatusOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedStatusPills.length}>
+                                <lightning-pill-container
+                                    items={selectedStatusPills}
+                                    onitemremove={handleRemoveStatus}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Cancellation Reason Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Cancellation Reason</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="cancellationReasonFilter"
+                                    onchange={handleCancellationReasonChange}
+                                    value={selectedCancellationReasonValue}
+                                    class="custom-select"
+                                >
+                                    <option value="">Select Cancellation Reason</option>
+                                    <template
+                                        for:each={availableCancellationReasonOptions}
+                                        for:item="option"
+                                    >
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedCancellationReasonPills.length}>
+                                <lightning-pill-container
+                                    items={selectedCancellationReasonPills}
+                                    onitemremove={handleRemoveCancellationReason}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Pay Mode (Segmented Control) -->
+                        <div class="filter-group">
+                            <label class="filter-label">Pay Mode</label>
+                            <div class="button-group">
+                                <button
+                                    type="button"
+                                    class={payModeButtonClassAll}
+                                    data-value="All"
+                                    onclick={handlePayModeChange}
+                                >
+                                    All
+                                </button>
+                                <button
+                                    type="button"
+                                    class={payModeButtonClassAuto}
+                                    data-value="Autopay"
+                                    onclick={handlePayModeChange}
+                                >
+                                    Auto
+                                </button>
+                                <button
+                                    type="button"
+                                    class={payModeButtonClassManual}
+                                    data-value="Manual"
+                                    onclick={handlePayModeChange}
+                                >
+                                    Manual
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Billing Type Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Billing Type</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="billingTypeFilter"
+                                    onchange={handleBillingTypeChange}
+                                    value={selectedBillingTypeValue}
+                                    class="custom-select"
+                                >
+                                    <option value="">Select Billing Type</option>
+                                    <template
+                                        for:each={availableBillingTypeOptions}
+                                        for:item="option"
+                                    >
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedBillingTypePills.length}>
+                                <lightning-pill-container
+                                    items={selectedBillingTypePills}
+                                    onitemremove={handleRemoveBillingType}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Customer Tier Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Customer Tier</label>
+                            <div class="dropdown-container">
+                                <select
+                                    name="customerTierFilter"
+                                    onchange={handleCustomerTierChange}
+                                    value={selectedCustomerTierValue}
+                                    class="custom-select"
+                                >
+                                    <option value="">All Tiers</option>
+                                    <template
+                                        for:each={availableCustomerTierOptions}
+                                        for:item="option"
+                                    >
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    </template>
+                                </select>
+                            </div>
+                            <template if:true={selectedCustomerTierPills.length}>
+                                <lightning-pill-container
+                                    items={selectedCustomerTierPills}
+                                    onitemremove={handleRemoveCustomerTier}
+                                    class="slds-m-top_x-small"
+                                ></lightning-pill-container>
+                            </template>
+                        </div>
+
+                        <!-- Due Bucket Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Due Bucket</label>
+                            <div class="checkbox-group due-bucket-grid">
+                                <div class="due-bucket-column">
+                                    <label class="checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-input"
+                                            checked={isDueTodayChecked}
+                                            onchange={handleDueTodayChange}
+                                        />
+                                        <span class="checkbox-text">Today</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-input"
+                                            checked={isOverdueChecked}
+                                            onchange={handleOverdueChange}
+                                        />
+                                        <span class="checkbox-text">Overdue</span>
+                                    </label>
+                                </div>
+                                <div class="due-bucket-column">
+                                    <label class="checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-input"
+                                            checked={isFutureDueChecked}
+                                            onchange={handleFutureDueChange}
+                                        />
+                                        <span class="checkbox-text">Future</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Support Types Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">Support Types</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input
+                                        type="checkbox"
+                                        class="checkbox-input"
+                                        checked={isQuoteAssistChecked}
+                                        onchange={handleQuoteAssistChange}
+                                    />
+                                    <span class="checkbox-text">Quote Assist</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input
+                                        type="checkbox"
+                                        class="checkbox-input"
+                                        checked={isReferralHandoffChecked}
+                                        onchange={handleReferralHandoffChange}
+                                    />
+                                    <span class="checkbox-text">Referral Handoff</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Term Filter (Checkboxes) -->
                         <div class="filter-group">
                             <label class="filter-label">Term</label>

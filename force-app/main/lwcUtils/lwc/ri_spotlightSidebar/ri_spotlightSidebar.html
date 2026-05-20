@@ -1,0 +1,30 @@
+<template>
+    <template lwc:if={hasFilters}>
+        <div class="spotlight-section">
+            <div class="spotlight-header">
+                <span class="spotlight-icon">&#x2728;</span>
+                <span class="spotlight-title">SPOTLIGHT</span>
+            </div>
+            <ul class="spotlight-list" role="radiogroup" aria-label="Spotlight filters">
+                <template for:each={chips} for:item="chip">
+                    <li
+                        key={chip.filterKey}
+                        class={chip.cssClass}
+                        style={chip.style}
+                        role="radio"
+                        tabindex="0"
+                        aria-checked={chip.isActive}
+                        data-filter-key={chip.filterKey}
+                        onclick={handleChipClick}
+                        onkeydown={handleChipKeydown}
+                    >
+                        {chip.label}
+                        <template lwc:if={chip.isActive}>
+                            <span class="spotlight-chip-glow"></span>
+                        </template>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </template>
+</template>

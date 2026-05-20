@@ -2,11 +2,11 @@
 public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     @isTest
     static void testCriticalRiskCategory() {
-        // Test with the Critical risk flag
+        // Carrier_Non_Renewal was promoted to a standalone checkbox field (Carrier_Non_Renewal__c).
+        // The multi-select FLAG_METADATA no longer maps it; highest severity via multi-select is now High.
+        // Test that Carrier_De_Population (High precedence) evaluates correctly.
         VRNA__Policy__c testPolicy = new VRNA__Policy__c();
-
-        // Set only the Critical risk flag, explicitly set all others to null
-        testPolicy.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
+        testPolicy.Carrier_Related_Risk__c = 'Carrier_De_Population';
         testPolicy.Claims_Related_Risk__c = null;
         testPolicy.Coverage_Related_Risk__c = null;
         testPolicy.Documents_Related_Risk__c = null;
@@ -15,14 +15,13 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
         testPolicy.People_Related_Risk__c = null;
         testPolicy.Risk_Profile_Related_Risk__c = null;
 
-        // Test the direct method
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
         policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
 
         System.assertEquals(
-            'Critical',
+            'High',
             policies[0].Risk_Category__c,
-            'Should update to Critical for Carrier_Non_Renewal flag'
+            'Should update to High for Carrier_De_Population flag'
         );
     }
 
@@ -181,9 +180,9 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
         // Test batch processing using direct method reference
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
 
-        // Policy 1 - Critical risk
+        // Policy 1 - High risk via Carrier_De_Population (Carrier_Non_Renewal moved to standalone checkbox)
         VRNA__Policy__c policy1 = new VRNA__Policy__c();
-        policy1.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
+        policy1.Carrier_Related_Risk__c = 'Carrier_De_Population';
         policy1.Claims_Related_Risk__c = null;
         policy1.Coverage_Related_Risk__c = null;
         policy1.Documents_Related_Risk__c = null;
@@ -209,8 +208,12 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
         policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
 
         System.assertEquals(2, policies.size(), 'Should have 2 policies');
-        System.assertEquals('Critical', policies[0].Risk_Category__c, 'First policy should be Critical');
-        System.assertEquals('High', policies[1].Risk_Category__c, 'Second policy should be High');
+        System.assertEquals(
+            'High',
+            policies[0].Risk_Category__c,
+            'First policy should be High via Carrier_De_Population'
+        );
+        System.assertEquals('High', policies[1].Risk_Category__c, 'Second policy should be High via Inactive_Producer');
     }
 
     @isTest

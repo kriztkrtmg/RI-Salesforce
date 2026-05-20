@@ -80,6 +80,14 @@ public class RI_RenewalPipelineExtractorDto {
     public String followUpDateToFilter { get; set; }
 
     /**
+     * @description Spotlight Smart Filter key. Maps to Spotlight_Filter__mdt.Filter_Key__c.
+     * When set, RI_RenewalPipelineSpotlightPredicate.buildPredicate is AND-combined
+     * with existing filters in QueryService.
+     */
+    @AuraEnabled
+    public String spotlightFilterKey { get; set; }
+
+    /**
      * @description Support Type filter values ('Quote Assist', 'Referral Handoff')
      */
     @AuraEnabled

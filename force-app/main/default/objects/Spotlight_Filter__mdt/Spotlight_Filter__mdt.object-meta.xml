@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Configuration for Spotlight Smart Filters across the Prospect, Cancellation, and Renewal pipelines. Each record represents one named filter chip surfaced in the pipeline sidebar.</description>
+    <label>Spotlight Filter</label>
+    <pluralLabel>Spotlight Filters</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>
