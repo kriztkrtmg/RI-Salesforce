@@ -791,4 +791,50 @@ private class TF_PolicyFieldUpdateServiceTest {
         );
         System.assertEquals(false, renewalC.Previous_Term_Carrier_Non_Renewed__c, 'C: no prior → Previous_Term=false');
     }
+
+    @IsTest
+    static void testResetCarrierNonRenewalClearsPreviousTermFromCloneLeak() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+
+        // Scenario A — clone leak, no prior linked: must reset to false
+        VRNA__Policy__c orphanClone = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        orphanClone.Previous_Term_Carrier_Non_Renewed__c = true;
+
+        // Scenario B — clone leak, prior has Carrier_Non_Renewal=false: must reset to false
+        VRNA__Policy__c priorFalse = RI_TestUtility.createPolicy(acct.Id, 'New', false);
+        VRNA__Policy__c priorTrue = RI_TestUtility.createPolicy(acct.Id, 'Non-Renewed', false);
+        priorTrue.Carrier_Non_Renewal__c = true;
+        insert new List<VRNA__Policy__c>{ priorFalse, priorTrue };
+
+        VRNA__Policy__c cloneWithSafePrior = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        cloneWithSafePrior.VRNA__Prior_Expired_Policy__c = priorFalse.Id;
+        cloneWithSafePrior.Previous_Term_Carrier_Non_Renewed__c = true;
+
+        // Scenario C — clone leak, prior has Carrier_Non_Renewal=true: legitimately true after reset+set
+        VRNA__Policy__c cloneWithNonRenewalPrior = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        cloneWithNonRenewalPrior.VRNA__Prior_Expired_Policy__c = priorTrue.Id;
+        cloneWithNonRenewalPrior.Previous_Term_Carrier_Non_Renewed__c = true;
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(
+            new List<SObject>{ orphanClone, cloneWithSafePrior, cloneWithNonRenewalPrior }
+        );
+        Test.stopTest();
+
+        System.assertEquals(
+            false,
+            orphanClone.Previous_Term_Carrier_Non_Renewed__c,
+            'A: clone leak with no prior must be cleared'
+        );
+        System.assertEquals(
+            false,
+            cloneWithSafePrior.Previous_Term_Carrier_Non_Renewed__c,
+            'B: clone leak whose prior has Carrier_Non_Renewal=false must be cleared'
+        );
+        System.assertEquals(
+            true,
+            cloneWithNonRenewalPrior.Previous_Term_Carrier_Non_Renewed__c,
+            'C: clone leak whose prior has Carrier_Non_Renewal=true must end up true (legitimate)'
+        );
+    }
 }
