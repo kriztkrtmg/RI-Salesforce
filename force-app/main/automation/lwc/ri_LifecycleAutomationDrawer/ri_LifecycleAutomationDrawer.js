@@ -391,6 +391,20 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     /**
+     * Dynamic label for the Biz Days input, derived from the mapping's Direction
+     * (BEFORE vs FROM) and Anchor_Date_Label__c. Bug #49: Retention rows use
+     * Direction=BEFORE; the old hardcoded "From Anchor Date" misled admins.
+     */
+    get bizDaysInputLabel() {
+        const mapping = this.lifecycleAutoFilter;
+        if (!mapping || !mapping.direction || !mapping.anchorDateLabel) {
+            return 'Biz Days From Anchor Date';
+        }
+        const directionWord = mapping.direction === 'BEFORE' ? 'Before' : 'From';
+        return `Biz Days ${directionWord} ${mapping.anchorDateLabel}`;
+    }
+
+    /**
      * The exact where clause that will be persisted on save — user's conditions
      * ANDed with any lifecycle auto-filter. Drives the Generated Where Clause
      * preview so the user sees exactly what runs.

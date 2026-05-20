@@ -71,7 +71,7 @@
                             <lightning-input
                                 type="number"
                                 name="bizDaysFromAnchor"
-                                label="Biz Days From Anchor Date"
+                                label={bizDaysInputLabel}
                                 value={_bizDaysFromAnchor}
                                 min="0"
                                 step="1"
@@ -165,6 +165,7 @@
                         </div>
 
                         <!-- Filters section -->
+                        <h3 class="panel-title">Filters</h3>
                         <template if:true={isLoadingQuestions}>
                             <div class="slds-is-relative slds-m-around_large">
                                 <lightning-spinner size="small" alternative-text="Loading questions"></lightning-spinner>

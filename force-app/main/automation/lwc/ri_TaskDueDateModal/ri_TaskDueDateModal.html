@@ -22,6 +22,8 @@
                             value={internalDueDateValue}
                             onchange={handleDueDateChange}
                             placeholder="YYYY-MM-DD"
+                            min={todayIso}
+                            message-when-range-underflow="Due date can't be in the past."
                             required
                         ></lightning-input>
 
@@ -36,13 +38,14 @@
                         <template if:true={showDynamicDays}>
                             <lightning-input
                                 type="number"
-                                label="Days to add/subtract"
+                                label="Days to add"
                                 value={internalDynamicDays}
                                 onchange={handleDynamicDaysChange}
-                                placeholder="Enter positive or negative number"
-                                min="-3650"
+                                placeholder="Enter a positive number"
+                                min="0"
                                 max="3650"
                                 step="1"
+                                message-when-range-underflow="Due date can't be in the past."
                             ></lightning-input>
                         </template>
 
