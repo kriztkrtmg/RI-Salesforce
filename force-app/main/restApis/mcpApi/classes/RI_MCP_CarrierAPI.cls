@@ -1,16 +1,16 @@
 /**
  * @description       : MCP REST endpoint for Carrier Library and Carrier Appointment features.
- *                      Routes GET requests to RI_CarrierLibraryExtractor and
- *                      RI_CarrierAppointmentController based on the URL path suffix.
+ *                      The /library route is backed by Carrier_Attribute__c (the legacy
+ *                      Carrier_Library__c object has been retired).
  *                        GET /api/v2/mcp/carriers/library?states=TX&lobs=HOME&carrierName=Safeco&raterAvailabilities=Yes
- *                            -> RI_CarrierLibraryExtractor.getAllCarrier
+ *                            -> Carrier_Attribute__c query
  *                        GET /api/v2/mcp/carriers/appointments?state=TX&carrier=Safeco&carrierCode=SAF&agent=John&agentRole=Producer
  *                            -> RI_CarrierAppointmentController.getAppointments
  *                        GET /api/v2/mcp/carriers/appointments/states
  *                            -> RI_CarrierAppointmentController.getStatePicklistValues
  * @author            : MCP Integration
  * @group             : MCP API
- * @last modified on  : 03-23-2026
+ * @last modified on  : 05-18-2026
  **/
 @RESTResource(urlMapping='/api/v2/mcp/carriers/*')
 global with sharing class RI_MCP_CarrierAPI {
@@ -18,10 +18,11 @@ global with sharing class RI_MCP_CarrierAPI {
     private static final String RESOURCE_LIBRARY = 'library';
     private static final String RESOURCE_APPOINTMENTS = 'appointments';
     private static final String SUB_RESOURCE_STATES = 'states';
+    private static final String LIST_SEPARATOR = ',';
 
     /**
      * @description Routes GET requests to the appropriate carrier retrieval method.
-     *   GET /api/v2/mcp/carriers/library                   -> getAllCarrier
+     *   GET /api/v2/mcp/carriers/library                   -> queries Carrier_Attribute__c
      *   GET /api/v2/mcp/carriers/appointments              -> getAppointments
      *   GET /api/v2/mcp/carriers/appointments/states       -> getStatePicklistValues
      */
@@ -68,7 +69,6 @@ global with sharing class RI_MCP_CarrierAPI {
 
     private static void handleGetLibrary() {
         Map<String, String> params = RestContext.request.params;
-        // Accept both singular and plural param names for flexibility
         String states = params.containsKey('states') ? params.get('states') : params.get('state');
         String lobs = params.containsKey('lobs') ? params.get('lobs') : params.get('lob');
         String carrierName = params.containsKey('carrierName') ? params.get('carrierName') : params.get('name');
@@ -76,8 +76,7 @@ global with sharing class RI_MCP_CarrierAPI {
             ? params.get('raterAvailabilities')
             : params.get('hasRater');
 
-        // Pass empty strings instead of null to avoid NullPointerException in escapeSingleQuotes
-        List<Carrier_Library__c> carriers = RI_CarrierLibraryExtractor.getAllCarrier(
+        List<CarrierLibraryEntry> carriers = queryCarrierLibrary(
             states != null ? states : '',
             lobs != null ? lobs : '',
             carrierName != null ? carrierName : '',
@@ -88,6 +87,56 @@ global with sharing class RI_MCP_CarrierAPI {
         resp.setMessage(RI_ApiResponseHelper.SUCCESS_MESSAGE);
         resp.setData(carriers);
         RI_ApiResponseHelper.setResponse(resp);
+    }
+
+    private static List<CarrierLibraryEntry> queryCarrierLibrary(
+        String states,
+        String lobs,
+        String carrierName,
+        String raterAvailabilities
+    ) {
+        List<String> selectedStates = String.isNotBlank(states) ? states.split(LIST_SEPARATOR) : null;
+        List<String> selectedLobs = String.isNotBlank(lobs) ? lobs.split(LIST_SEPARATOR) : null;
+        String carrierSearchText = '%' + String.escapeSingleQuotes(carrierName) + '%';
+        Boolean raterFilterRequested = String.isNotBlank(raterAvailabilities);
+        Boolean raterAvailableValue = parseRaterAvailability(raterAvailabilities);
+
+        List<String> whereClauses = new List<String>();
+        if (selectedStates != null) {
+            whereClauses.add('State__c IN :selectedStates');
+        }
+        if (selectedLobs != null) {
+            whereClauses.add('Appointed_LOBs__c IN :selectedLobs');
+        }
+        if (String.isNotBlank(carrierName)) {
+            whereClauses.add('Carrier__r.Name LIKE :carrierSearchText');
+        }
+        if (raterFilterRequested) {
+            whereClauses.add('Rater_Available__c = :raterAvailableValue');
+        }
+
+        String query =
+            'SELECT Id, State__c, Appointed_LOBs__c, Carrier__r.Name, Renegade_Appointment__c, ' +
+            'Rater_Available__c, Quoting_Portal_URL__c FROM Carrier_Attribute__c';
+        if (!whereClauses.isEmpty()) {
+            query += ' WHERE ' + String.join(whereClauses, ' AND ');
+        }
+        query += ' ORDER BY State__c';
+
+        List<Carrier_Attribute__c> records = Database.query(query);
+        List<CarrierLibraryEntry> results = new List<CarrierLibraryEntry>();
+        for (Carrier_Attribute__c ca : records) {
+            results.add(new CarrierLibraryEntry(ca));
+        }
+        return results;
+    }
+
+    private static Boolean parseRaterAvailability(String value) {
+        if (String.isBlank(value)) {
+            return false;
+        }
+        String normalized = value.trim().toLowerCase();
+        return normalized == 'yes' || normalized == 'true' || normalized == 'enabled' || normalized == 'y';
     }
 
     private static void handleGetAppointments() {
@@ -126,5 +175,30 @@ global with sharing class RI_MCP_CarrierAPI {
         RI_SuccessResponse resp = new RI_SuccessResponse(responseCode);
         resp.setMessage(message);
         RI_ApiResponseHelper.setResponse(resp);
+    }
+
+    /**
+     * @description Stable response shape for /library, sourced from Carrier_Attribute__c.
+     *              Field names mirror the legacy Carrier_Library__c response so existing
+     *              MCP clients don't need to change.
+     */
+    global class CarrierLibraryEntry {
+        public Id id;
+        public String state;
+        public String lob;
+        public String carrier;
+        public String renegadeAppointment;
+        public Boolean raterAvailable;
+        public String link;
+
+        public CarrierLibraryEntry(Carrier_Attribute__c source) {
+            this.id = source.Id;
+            this.state = source.State__c;
+            this.lob = source.Appointed_LOBs__c;
+            this.carrier = source.Carrier__r != null ? source.Carrier__r.Name : null;
+            this.renegadeAppointment = source.Renegade_Appointment__c;
+            this.raterAvailable = source.Rater_Available__c;
+            this.link = source.Quoting_Portal_URL__c;
+        }
     }
 }
