@@ -218,6 +218,13 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track currentEstTime = '';
     _estTimeInterval = null;
 
+    // Custom multi-picklist dropdown state. Keyed by row id so each long
+    // multi-picklist (option count > MULTI_PICKLIST_DROPDOWN_THRESHOLD) manages its
+    // own open/closed flag and filter input independently.
+    @track _multiPicklistOpenMap = {};
+    @track _multiPicklistFilters = {};
+    _documentMousedownHandler = null;
+
     async connectedCallback() {
         await this.loadTaskRecordTypeOptions();
         await this.loadQuestions();
@@ -225,12 +232,21 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         // Refresh the EST display every second so admins always see the live clock
         // when configuring an automation. Matches the pattern in ri_BasicInfoSection.
         this._estTimeInterval = setInterval(() => this._updateCurrentEstTime(), 1000);
+        // Outside-click close for the custom multi-picklist panels. Uses
+        // composedPath() to penetrate the shadow boundary (event.target is
+        // retargeted to the LWC host by the time it reaches document).
+        this._documentMousedownHandler = this._handleDocumentMousedown.bind(this);
+        document.addEventListener('mousedown', this._documentMousedownHandler);
     }
 
     disconnectedCallback() {
         if (this._estTimeInterval) {
             clearInterval(this._estTimeInterval);
             this._estTimeInterval = null;
+        }
+        if (this._documentMousedownHandler) {
+            document.removeEventListener('mousedown', this._documentMousedownHandler);
+            this._documentMousedownHandler = null;
         }
     }
 
@@ -284,8 +300,16 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         ];
     }
 
-    get emailTemplateOptions() {
-        return this.emailTemplates.map(t => ({ label: t.label, value: t.value }));
+    // Cached options array for the Email Template lightning-combobox. Stored as a
+    // reactive field (not a getter) so the reference stays stable across renders —
+    // a fresh array on every render makes lightning-combobox treat options as
+    // "changed" and re-anchor its dropdown panel, which on a long template list
+    // visibly scrolls the dropdown back to the selected template.
+    @track emailTemplateOptions = [];
+
+    _setEmailTemplates(templates) {
+        this.emailTemplates = templates || [];
+        this.emailTemplateOptions = this.emailTemplates.map(t => ({ label: t.label, value: t.value }));
     }
 
     // CSV serializations used by the save payload.
@@ -439,20 +463,34 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             }
 
             const isPicklistType = row.isPicklist || row.isMultiPicklist;
-            let pills = [];
-            if (isPicklistType && row.picklistValues) {
-                const type = (row.type || '').toLowerCase();
-                pills = row.picklistValues.map(opt => {
-                    const selected = type === 'multi picklist'
-                        ? (row.answerValues || []).includes(opt.value)
-                        : row.answerValue === opt.value;
-                    return {
-                        label: opt.label,
-                        value: opt.value,
-                        pillClass: selected ? 'pill pill--selected' : 'pill'
-                    };
-                });
-            }
+            const allOptions = isPicklistType && row.picklistValues ? row.picklistValues : [];
+            // Single-picklist combobox sees all options; multi-picklist combobox filters
+            // out already-selected values so the user can't pick the same one twice.
+            const selectedSet = new Set(row.answerValues || []);
+            const availableMultiOptions = row.isMultiPicklist
+                ? allOptions.filter(o => !selectedSet.has(o.value))
+                : [];
+            // Long multi-picklists (e.g. Policy Type with 50+ options) use a custom
+            // dropdown instead of lightning-combobox because the latter's panel resets
+            // its scroll position when the parent .drawer-panel scroll triggers a
+            // re-anchor. Threshold of 10 keeps the common short lists (Billing Types,
+            // Pay Modes, Departments) on the native combobox.
+            const useCustomDropdown = row.isMultiPicklist && allOptions.length > 10;
+            const isOpen = !!this._multiPicklistOpenMap[row.id];
+            const filterValue = this._multiPicklistFilters[row.id] || '';
+            const filterLower = filterValue.toLowerCase();
+            const filteredOptions = useCustomDropdown
+                ? availableMultiOptions.filter(o => !filterLower || (o.label || '').toLowerCase().includes(filterLower))
+                : [];
+            // Pills shown below the multi-picklist combobox = currently-selected values.
+            // Look up the label from picklistValues; fall back to the raw value if the
+            // admin has since removed the option from Lifecycle_Question__c.Picklist_Values__c.
+            const selectedPills = row.isMultiPicklist
+                ? (row.answerValues || []).map(v => {
+                    const match = allOptions.find(o => o.value === v);
+                    return { value: v, label: match ? match.label : v };
+                })
+                : [];
 
             // Picker is only valid if pickerObjectApiName differs from the question's own objectType
             // (meaning the Apex describe successfully resolved the lookup reference)
@@ -465,7 +503,16 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 isPicklistType,
                 isValidPicker,
                 isTextFallback: row.isPicker && !isValidPicker,
-                pills,
+                comboboxOptions: allOptions,
+                availableMultiOptions,
+                useCustomDropdown,
+                useLightningCombobox: row.isMultiPicklist && !useCustomDropdown,
+                isMultiPicklistOpen: isOpen,
+                multiPicklistFilter: filterValue,
+                filteredMultiOptions: filteredOptions,
+                hasFilteredMultiOptions: filteredOptions.length > 0,
+                selectedPills,
+                hasSelectedPills: selectedPills.length > 0,
                 sanitizedFilters: isValidPicker && row.pickerFilters && Object.keys(row.pickerFilters).length > 0
                     ? row.pickerFilters
                     : undefined
@@ -553,7 +600,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.emailRecipientType = 'Primary Contact';
         this.emailContactField = '';
         this.emailTemplateWarning = '';
-        this.emailTemplates = [];
+        this._setEmailTemplates([]);
 
         // SMS config
         this.smsTemplate = '';
@@ -809,8 +856,8 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this.taskRecordType = data.taskRecordType || '';
 
             // Load templates and questions, then parse WHERE clause into answers.
-            // Strip the auto-applied lifecycle filter first so the user sees only
-            // their own conditions; it will be re-prepended automatically on save.
+            // Strip the auto-applied lifecycle filter first so the parser only sees
+            // the user's own conditions; it will be re-prepended automatically on save.
             await this.loadTemplates();
             await this.loadQuestions();
             const userOnlyClause = stripAutoFilter(
@@ -821,7 +868,13 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 this.selectedObjectType
             );
             this._parseWhereClauseIntoAnswers(userOnlyClause);
-            this.generatedWhereClause = userOnlyClause;
+            // Regenerate from the freshly-parsed question state instead of caching the
+            // strip output. If an admin edited Lifecycle_Stage_Mapping__c since this
+            // automation was saved, the stored prefix no longer matches the current one,
+            // stripAutoFilter falls through to its "could not strip" branch, and the full
+            // stored clause (with the stale prefix) would otherwise carry forward — causing
+            // the merge preview to layer the new prefix on top of the old one.
+            this.updateGeneratedWhereClause();
 
             // Targeting: hydrate pills from the CSV fields.
             // We need the agency name lookup AND the agency-scoped producer list before rendering pills.
@@ -892,21 +945,18 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             const type = (row.type || 'Text').toLowerCase();
 
             // Multi picklist UX: accept either `INCLUDES (...)` (true MULTIPICKLIST fields) or
-            // `IN (...)` (single-value picklists with multi-select pill UX). The IN/INCLUDES body
-            // can span past `)` chars inside quoted values, so accept everything up to the LAST
-            // closing paren on the line; this is the same shape we emit on save.
-            const multiOperatorRegex = new RegExp(`${this._escRegex(field)}\\s+(?:INCLUDES|IN)\\s*\\((.+)\\)`, 'i');
-            const multiMatch = whereClause.match(multiOperatorRegex);
-            if (multiMatch && (type === 'multi picklist')) {
-                const values = this._parseQuotedSoqlValues(multiMatch[1]);
+            // `IN (...)` (single-value picklists with multi-select pill UX). Use a quote-aware
+            // scan instead of a greedy regex so we stop at the matching `)` and don't bleed
+            // into downstream `IN (...)` clauses when several are AND'd together.
+            const multiInBody = this._extractInOrIncludesBody(whereClause, field);
+            if (multiInBody !== null && (type === 'multi picklist')) {
+                const values = this._parseQuotedSoqlValues(multiInBody);
                 return { ...row, answerValues: values };
             }
 
             // Picker multi: Field IN ('id1', 'id2')
-            const inRegex = new RegExp(`${this._escRegex(field)}\\s+IN\\s*\\((.+)\\)`, 'i');
-            const inMatch = whereClause.match(inRegex);
-            if (inMatch && type === 'picker') {
-                const ids = this._parseQuotedSoqlValues(inMatch[1]);
+            if (multiInBody !== null && type === 'picker') {
+                const ids = this._parseQuotedSoqlValues(multiInBody);
                 return { ...row, selectedRecords: ids.map(id => ({ id, name: id })), answerValue: ids[0] || '' };
             }
 
@@ -965,6 +1015,40 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     /**
+     * Locates `field IN (...)` / `field INCLUDES (...)` in a WHERE clause and returns the body
+     * between the matching parens, ignoring `)` chars inside SOQL-quoted strings. Returns null
+     * when no match is found. Used instead of a greedy regex because the greedy form bleeds
+     * past the field's closing `)` when multiple IN clauses are AND'd together — every quoted
+     * value downstream gets attributed to the first matched field.
+     */
+    _extractInOrIncludesBody(whereClause, fieldName) {
+        const startRegex = new RegExp(`${this._escRegex(fieldName)}\\s+(?:INCLUDES|IN)\\s*\\(`, 'i');
+        const startMatch = whereClause.match(startRegex);
+        if (!startMatch) {
+            return null;
+        }
+        const bodyStart = startMatch.index + startMatch[0].length;
+        let inQuote = false;
+        for (let i = bodyStart; i < whereClause.length; i++) {
+            const ch = whereClause[i];
+            if (inQuote) {
+                if (ch === '\\' && i + 1 < whereClause.length) {
+                    i++;
+                } else if (ch === "'") {
+                    inQuote = false;
+                }
+                continue;
+            }
+            if (ch === "'") {
+                inQuote = true;
+            } else if (ch === ')') {
+                return whereClause.substring(bodyStart, i);
+            }
+        }
+        return null;
+    }
+
+    /**
      * Parses a comma-joined sequence of SOQL-quoted strings into an array of unescaped values.
      * Tolerates escaped apostrophes and backslashes inside values (e.g. 'Worker\'s Compensation'
      * → "Worker's Compensation"). Avoids the classic [^']* trap that splits on escaped quotes.
@@ -1014,7 +1098,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                     : Promise.resolve([]),
                 getSMSTemplates({ folder: stage })
             ]);
-            this.emailTemplates = emailResults || [];
+            this._setEmailTemplates(emailResults || []);
             this.smsTemplates = smsResults || [];
         } catch (error) {
             console.error('Error loading templates:', error);
@@ -1115,27 +1199,99 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.updateRow(event.target.dataset.id, { answerValue: event.detail.value });
     }
 
-    handleMultiPicklistChange(event) {
-        this.updateRow(event.target.dataset.id, { answerValues: event.detail.value || [] });
-    }
-
-    handlePillClick(event) {
-        const rowId = event.currentTarget.dataset.rowId;
-        const pillValue = event.currentTarget.dataset.value;
+    // Multi-picklist UI: the combobox is a transient picker (always renders with
+    // value=""). Picking a value appends it to answerValues. A row of × pills below
+    // shows what's currently selected.
+    handleMultiPicklistAdd(event) {
+        const target = event.target;
+        const rowId = target.dataset.id;
+        const picked = event.detail.value;
+        if (!picked) return;
         const row = this.questions.find(r => String(r.id) === String(rowId));
         if (!row) return;
-
-        const type = (row.type || '').toLowerCase();
-        if (type === 'multi picklist') {
-            const current = row.answerValues || [];
-            const updated = current.includes(pillValue)
-                ? current.filter(v => v !== pillValue)
-                : [...current, pillValue];
-            this.updateRow(rowId, { answerValues: updated });
-        } else {
-            const newValue = row.answerValue === pillValue ? '' : pillValue;
-            this.updateRow(rowId, { answerValue: newValue });
+        const current = row.answerValues || [];
+        if (!current.includes(picked)) {
+            this.updateRow(rowId, { answerValues: [...current, picked] });
         }
+        // Clear the combobox's display imperatively so the "Broker" label doesn't stick
+        // around after the pick. The template binds value="", but LWC's reactive diff
+        // sees no change ("" → "") and doesn't tell the combobox to refresh its display;
+        // the component's internal state has already advanced to the picked value. Writing
+        // value="" on the component instance forces it to reset back to the placeholder.
+        target.value = '';
+    }
+
+    handleMultiPicklistRemove(event) {
+        const rowId = event.currentTarget.dataset.rowId;
+        const removed = event.currentTarget.dataset.value;
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row) return;
+        const current = row.answerValues || [];
+        this.updateRow(rowId, { answerValues: current.filter(v => v !== removed) });
+    }
+
+    // ---- Custom multi-picklist dropdown (used when option count > 10) ----
+    // The native lightning-combobox dropdown panel re-anchors on parent scroll, which
+    // resets its scroll position when long lists are scrolled. The custom dropdown is
+    // a plain DOM panel whose scroll is fully contained.
+
+    handleCustomMultiPicklistOpen(event) {
+        const rowId = event.target.dataset.id;
+        if (!rowId) return;
+        this._multiPicklistOpenMap = { ...this._multiPicklistOpenMap, [rowId]: true };
+    }
+
+    handleCustomMultiPicklistFilter(event) {
+        const rowId = event.target.dataset.id;
+        if (!rowId) return;
+        this._multiPicklistFilters = { ...this._multiPicklistFilters, [rowId]: event.target.value || '' };
+        if (!this._multiPicklistOpenMap[rowId]) {
+            this._multiPicklistOpenMap = { ...this._multiPicklistOpenMap, [rowId]: true };
+        }
+    }
+
+    // mousedown (not click) so the option-pick fires before the input's blur closes
+    // the panel; otherwise the document-mousedown handler kills the click.
+    handleCustomMultiPicklistSelect(event) {
+        event.preventDefault();
+        const rowId = event.currentTarget.dataset.rowId;
+        const picked = event.currentTarget.dataset.value;
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row || !picked) return;
+        const current = row.answerValues || [];
+        if (!current.includes(picked)) {
+            this.updateRow(rowId, { answerValues: [...current, picked] });
+        }
+        this._closeMultiPicklistRow(rowId);
+    }
+
+    _closeMultiPicklistRow(rowId) {
+        if (this._multiPicklistOpenMap[rowId]) {
+            const next = { ...this._multiPicklistOpenMap };
+            delete next[rowId];
+            this._multiPicklistOpenMap = next;
+        }
+        if (this._multiPicklistFilters[rowId]) {
+            const next = { ...this._multiPicklistFilters };
+            delete next[rowId];
+            this._multiPicklistFilters = next;
+        }
+    }
+
+    _handleDocumentMousedown(event) {
+        if (Object.keys(this._multiPicklistOpenMap).length === 0) {
+            return;
+        }
+        // composedPath() crosses the shadow boundary so we can tell whether the click
+        // landed inside any of our custom dropdowns; event.target by itself is
+        // retargeted to the LWC host on document.
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const clickedInside = path.some(el => el && el.classList && el.classList.contains('custom-multi-dropdown'));
+        if (clickedInside) {
+            return;
+        }
+        this._multiPicklistOpenMap = {};
+        this._multiPicklistFilters = {};
     }
 
     async handlePickerRecordSelected(event) {

@@ -245,9 +245,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (!list || list.length === 0) {
             return [];
         }
-        return list.map((a, i) => ({
+        return list.map(a => ({
             ...a,
-            daySequenceLabel: a.timelineDate ? `${a.timelineDate.month} ${a.timelineDate.day}` : `D${i + 1}`,
+            // Day pill reflects the automation's per-record biz-days offset from the
+            // lifecycle anchor (`D1`, `D5`, `D10`). Null Biz_Days_From_Anchor__c → null
+            // label → template hides the pill entirely.
+            daySequenceLabel: (a.Biz_Days_From_Anchor__c !== null && a.Biz_Days_From_Anchor__c !== undefined)
+                ? `D${a.Biz_Days_From_Anchor__c}`
+                : null,
             lifecycleListClass: `lifecycle-list lifecycle-list--${a.lifecycleAccent || 'default'}`,
             lifecycleIconClass: `lifecycle-card-icon lifecycle-card-icon--${a.lifecycleAccent || 'default'}`,
             lifecycleChannelIcon: this.resolveLifecycleChannelIcon(a),
@@ -708,7 +713,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     hasTask: channels.includes('Task'),
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
                     formattedNextExecution,
-                    timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleLabelShort,
                     scheduleFrequencyLabel,
@@ -1283,38 +1287,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return `${hour}:${minute} ${dayPeriod} EST`;
         } catch (error) {
             console.error('Error formatting date:', error);
-            return null;
-        }
-    }
-
-    formatDateForTimeline(dateTimeString) {
-        if (!dateTimeString) return null;
-        
-        try {
-            const date = new Date(dateTimeString);
-            if (isNaN(date.getTime())) return null;
-            
-            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
-                               'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
-            
-            // Date pill on the timeline (e.g. "MAY 19") — lock to America/New_York so
-            // it stays in sync with the EST-displayed trigger time on the card.
-            const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York',
-                month: 'numeric',
-                day: 'numeric'
-            });
-            
-            const parts = formatter.formatToParts(date);
-            const monthIndex = parseInt(parts.find(p => p.type === 'month').value) - 1;
-            const day = parts.find(p => p.type === 'day').value;
-            
-            return {
-                month: monthNames[monthIndex],
-                day: day
-            };
-        } catch (error) {
-            console.error('Error formatting timeline date:', error);
             return null;
         }
     }

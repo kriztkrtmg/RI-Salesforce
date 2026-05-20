@@ -7,6 +7,14 @@
     'PMD.ApexSOQLInjection, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity'
 )
 public with sharing class RI_CommAutomationSMSTemplateHelper {
+    // Per-transaction caches. The onboarding-sequence preview pipeline calls
+    // these helpers once per automation, but recordId/accountId are constant
+    // across the loop and templates repeat heavily — collapse the SOQL.
+    private static Map<String, Map<String, String>> smsTemplateByIdCache = new Map<String, Map<String, String>>();
+    private static Map<Id, VRNA__Policy__c> policyByIdCache = new Map<Id, VRNA__Policy__c>();
+    private static Map<Id, Account> accountByIdCache = new Map<Id, Account>();
+    private static Map<Id, Contact> primaryContactByAccountCache = new Map<Id, Contact>();
+
     /**
      * @description Gets SMS templates filtered by lifecycle/folder
      * @param folder The folder/lifecycle stage to filter by (e.g., Prospective, Onboarding, etc.)
@@ -70,6 +78,10 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
      */
     @AuraEnabled
     public static Map<String, String> getSMSTemplateById(String templateId) {
+        if (String.isNotBlank(templateId) && smsTemplateByIdCache.containsKey(templateId)) {
+            return smsTemplateByIdCache.get(templateId);
+        }
+
         Map<String, String> templateData = new Map<String, String>();
 
         try {
@@ -107,6 +119,9 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
             Logger.error('Error retrieving SMS template by ID: ' + e.getMessage());
         }
 
+        if (String.isNotBlank(templateId)) {
+            smsTemplateByIdCache.put(templateId, templateData);
+        }
         return templateData;
     }
 
@@ -247,6 +262,9 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             return null;
         }
+        if (policyId != null && policyByIdCache.containsKey(policyId)) {
+            return policyByIdCache.get(policyId);
+        }
 
         // Get field list from the same source as merge fields
         Map<String, String> policyFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('VRNA__Policy__c');
@@ -261,7 +279,11 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
             ' FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1';
 
         List<VRNA__Policy__c> policies = Database.query(query);
-        return policies.isEmpty() ? null : policies[0];
+        VRNA__Policy__c result = policies.isEmpty() ? null : policies[0];
+        if (policyId != null) {
+            policyByIdCache.put(policyId, result);
+        }
+        return result;
     }
 
     /**
@@ -274,6 +296,9 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
         if (!Schema.sObjectType.Account.isAccessible()) {
             return null;
         }
+        if (accountId != null && accountByIdCache.containsKey(accountId)) {
+            return accountByIdCache.get(accountId);
+        }
 
         // Get field list from the same source as merge fields
         Map<String, String> accountFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('Account');
@@ -285,7 +310,11 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
         String query = 'SELECT ' + String.join(queryFields, ', ') + ' FROM Account WHERE Id = :accountId LIMIT 1';
 
         List<Account> accounts = Database.query(query);
-        return accounts.isEmpty() ? null : accounts[0];
+        Account result = accounts.isEmpty() ? null : accounts[0];
+        if (accountId != null) {
+            accountByIdCache.put(accountId, result);
+        }
+        return result;
     }
 
     /**
@@ -297,6 +326,9 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
     public static Contact queryPrimaryContact(Id accountId) {
         if (!Schema.sObjectType.Contact.isAccessible()) {
             return null;
+        }
+        if (accountId != null && primaryContactByAccountCache.containsKey(accountId)) {
+            return primaryContactByAccountCache.get(accountId);
         }
 
         // Get field list from the same source as merge fields
@@ -313,6 +345,10 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
             'ORDER BY CreatedDate DESC LIMIT 1';
 
         List<Contact> contacts = Database.query(query);
-        return contacts.isEmpty() ? null : contacts[0];
+        Contact result = contacts.isEmpty() ? null : contacts[0];
+        if (accountId != null) {
+            primaryContactByAccountCache.put(accountId, result);
+        }
+        return result;
     }
 }

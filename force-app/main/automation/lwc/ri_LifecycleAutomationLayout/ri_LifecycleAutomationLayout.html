@@ -326,9 +326,11 @@
                                 <div class="automation-steps">
                                     <template iterator:it={sequencedAutomations}>
                                         <div key={it.value.Id} class="automation-card-row">
-                                            <div class="day-pill">
-                                                <span class="day-pill-text">{it.value.daySequenceLabel}</span>
-                                            </div>
+                                            <template if:true={it.value.daySequenceLabel}>
+                                                <div class="day-pill">
+                                                    <span class="day-pill-text">{it.value.daySequenceLabel}</span>
+                                                </div>
+                                            </template>
                                             <div class={it.value.lifecycleListClass}>
                                                 <div class="lifecycle-card-header">
                                                     <div class="lifecycle-card-header-main">

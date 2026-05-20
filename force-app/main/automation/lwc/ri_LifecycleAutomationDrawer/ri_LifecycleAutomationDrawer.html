@@ -181,22 +181,87 @@
                                             <div class="question-group-fields">
                                                 <template for:each={group.questions} for:item="row">
                                                     <div key={row.id} class="question-field">
-                                                        <!-- Picklist / Multi Picklist as pills -->
-                                                        <template if:true={row.isPicklistType}>
-                                                            <div class="field-label">{row.label}</div>
-                                                            <div class="pill-group">
-                                                                <template for:each={row.pills} for:item="pill">
-                                                                    <button
-                                                                        key={pill.value}
-                                                                        type="button"
-                                                                        class={pill.pillClass}
-                                                                        data-row-id={row.id}
-                                                                        data-value={pill.value}
-                                                                        onclick={handlePillClick}
-                                                                        disabled={isFormDisabled}
-                                                                    >{pill.label}</button>
+                                                        <!-- Single Picklist — combobox like Target Object -->
+                                                        <template if:true={row.isPicklist}>
+                                                            <lightning-combobox
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value={row.answerValue}
+                                                                options={row.comboboxOptions}
+                                                                onchange={handlePicklistChange}
+                                                                disabled={isFormDisabled}
+                                                                placeholder="Select an option"
+                                                            ></lightning-combobox>
+                                                        </template>
+
+                                                        <!-- Multi Picklist with short option list — lightning-combobox -->
+                                                        <template if:true={row.useLightningCombobox}>
+                                                            <lightning-combobox
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value=""
+                                                                options={row.availableMultiOptions}
+                                                                onchange={handleMultiPicklistAdd}
+                                                                disabled={isFormDisabled}
+                                                                placeholder="Select a value…"
+                                                            ></lightning-combobox>
+                                                        </template>
+
+                                                        <!-- Multi Picklist with long option list — custom dropdown.
+                                                             Avoids lightning-combobox's scroll-anchor reset on the
+                                                             scrollable drawer panel. Filters as the user types. -->
+                                                        <template if:true={row.useCustomDropdown}>
+                                                            <div class="custom-multi-dropdown" data-row-id={row.id}>
+                                                                <label class="field-label">{row.label}</label>
+                                                                <input
+                                                                    type="text"
+                                                                    class="custom-multi-dropdown__input"
+                                                                    data-id={row.id}
+                                                                    placeholder="Select a value…"
+                                                                    value={row.multiPicklistFilter}
+                                                                    onfocus={handleCustomMultiPicklistOpen}
+                                                                    oninput={handleCustomMultiPicklistFilter}
+                                                                    disabled={isFormDisabled}
+                                                                    autocomplete="off"
+                                                                />
+                                                                <template if:true={row.isMultiPicklistOpen}>
+                                                                    <div class="custom-multi-dropdown__panel">
+                                                                        <template if:true={row.hasFilteredMultiOptions}>
+                                                                            <template for:each={row.filteredMultiOptions} for:item="opt">
+                                                                                <div
+                                                                                    key={opt.value}
+                                                                                    class="custom-multi-dropdown__option"
+                                                                                    data-row-id={row.id}
+                                                                                    data-value={opt.value}
+                                                                                    onmousedown={handleCustomMultiPicklistSelect}
+                                                                                >{opt.label}</div>
+                                                                            </template>
+                                                                        </template>
+                                                                        <template if:false={row.hasFilteredMultiOptions}>
+                                                                            <div class="custom-multi-dropdown__empty">No matches</div>
+                                                                        </template>
+                                                                    </div>
                                                                 </template>
                                                             </div>
+                                                        </template>
+
+                                                        <!-- Pills row — shared by both multi-picklist branches -->
+                                                        <template if:true={row.isMultiPicklist}>
+                                                            <template if:true={row.hasSelectedPills}>
+                                                                <div class="pill-group">
+                                                                    <template for:each={row.selectedPills} for:item="pill">
+                                                                        <button
+                                                                            key={pill.value}
+                                                                            type="button"
+                                                                            class="pill pill--selected"
+                                                                            data-row-id={row.id}
+                                                                            data-value={pill.value}
+                                                                            onclick={handleMultiPicklistRemove}
+                                                                            disabled={isFormDisabled}
+                                                                        >{pill.label} &times;</button>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
                                                         </template>
 
                                                         <!-- Picker — multi-select record picker with pills -->
