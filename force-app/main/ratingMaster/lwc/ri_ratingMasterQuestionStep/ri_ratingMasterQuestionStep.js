@@ -32,6 +32,7 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     @track currentHeaderIndex = 0;
     @track questions = [];
     @track isLoading = false;
+    @track loadingMessage = 'Loading questions...';
     @track error;
 
     _typeaheadTimeout;
@@ -944,6 +945,34 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
     }
 
+    // Save Details on a vehicle/driver pill: run Phoenix /validations against
+    // the entry's answers before letting the form component collapse the pill.
+    // The form component awaits detail.resolve(boolean); on false it keeps the
+    // entry expanded so inline qs-field-error messages stay visible.
+    handleEntryValidate(event) {
+        const resolve = event?.detail?.resolve;
+        if (typeof resolve !== 'function') return;
+        (async () => {
+            this.loadingMessage = 'Validating...';
+            this.isLoading = true;
+            try {
+                const answeredQuestions = this._collectAllCurrentAnswers();
+                const category = this.currentHeader?.apiName || '';
+                const ok = await this._validateAnswersWithPhoenix(
+                    answeredQuestions,
+                    category
+                );
+                resolve(ok);
+            } catch (e) {
+                console.warn('[RatingMaster] entry validate failed; allowing save', e);
+                resolve(true);
+            } finally {
+                this.isLoading = false;
+                this.loadingMessage = 'Loading questions...';
+            }
+        })();
+    }
+
     // ── Validation ──
 
     validateRequired() {
@@ -1076,14 +1105,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         this._collectFailureMessages(response, messageMap);
         this._clearValidationFailedMessages(this.questions);
 
+        const formComponents = this.template.querySelectorAll(
+            'c-ri_rating-master-form-question'
+        );
+
         if (Object.keys(messageMap).length === 0) {
             this.questions = [...this.questions]; // re-render to clear stale errors
+            for (const formComp of formComponents) {
+                formComp.applyValidationFailedMessages({});
+            }
             this.error = null;
             return true;
         }
 
         this._applyValidationFailedMessages(this.questions, messageMap);
         this.questions = [...this.questions];
+        for (const formComp of formComponents) {
+            formComp.applyValidationFailedMessages(messageMap);
+        }
 
         // Top banner mirrors the required-field summary: short, directive, lists
         // the offending field labels so the user sees what to fix without hunting.
@@ -1091,6 +1130,17 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         const failedIds = new Set(Object.keys(messageMap));
         const labelByQuestionId = new Map();
         this._collectLabelsForQuestionIds(this.questions, failedIds, labelByQuestionId);
+        // Form-question entries live inside the child component's private state,
+        // so labels for IDs like SAGEPL1019 (a follow-up inside a vehicle entry)
+        // aren't reachable from this.questions. Pull from each form component.
+        for (const formComp of formComponents) {
+            const extra = formComp.collectLabelsForQuestionIds(failedIds);
+            if (extra) {
+                for (const [id, label] of extra.entries()) {
+                    if (!labelByQuestionId.has(id)) labelByQuestionId.set(id, label);
+                }
+            }
+        }
         const labels = [...failedIds].map((id) => labelByQuestionId.get(id) || id);
         this.error = `Please correct: ${labels.join(', ')}`;
         this._scrollErrorIntoView();

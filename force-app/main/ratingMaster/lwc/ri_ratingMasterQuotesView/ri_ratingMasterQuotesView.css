@@ -239,6 +239,13 @@
     color: #000000;
 }
 
+.carrier-logo {
+    height: 36px;
+    max-width: 120px;
+    object-fit: contain;
+    display: block;
+}
+
 .carrier-date {
     font-size: 11px;
     font-weight: 400;

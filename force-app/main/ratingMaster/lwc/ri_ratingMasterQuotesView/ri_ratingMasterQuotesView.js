@@ -645,6 +645,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                     q.status === 'Timed Out' ||
                     q.status === 'Internal Server Error' ||
                     q.status === 'Ineligible',
+                hasLogo: !!q.carrierLogoUrl,
                 hasError: !!q.statusText,
                 showBridge: !!q.bridgeURL && q.status === 'Quoted'
             }));

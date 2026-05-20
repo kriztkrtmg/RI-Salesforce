@@ -558,3 +558,12 @@
     background: var(--color-blue-light);
     color: var(--color-blue);
 }
+
+.qs-field-error {
+    display: block;
+    color: #b91c1c;
+    font-family: 'Archivo', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 4px;
+}

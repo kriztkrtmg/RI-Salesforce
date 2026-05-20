@@ -199,6 +199,53 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         return true;
     }
 
+    // Parent step's /validations applies failure messages onto its own
+    // this.questions tree, but form entries live in _formEntries here — these
+    // hooks let the step push messages into our entry state and read labels
+    // back out so the top banner can show "Field Name" instead of question IDs.
+    @api
+    applyValidationFailedMessages(messageMap) {
+        const map = messageMap || {};
+        const apply = (list) => {
+            if (!Array.isArray(list)) return;
+            for (const q of list) {
+                if (!q) continue;
+                if (q.questionId) {
+                    q.validationFailedMessage = map[q.questionId] || null;
+                }
+                if (q.followUps?.length) apply(q.followUps);
+            }
+        };
+        for (const [, qs] of this._formEntries.entries()) {
+            apply(qs);
+        }
+        if (this.activeQuestions?.length) {
+            apply(this.activeQuestions);
+            this.activeQuestions = [...this.activeQuestions];
+        }
+    }
+
+    @api
+    collectLabelsForQuestionIds(idSet) {
+        const out = new Map();
+        if (!idSet) return out;
+        const walk = (list) => {
+            if (!Array.isArray(list)) return;
+            for (const q of list) {
+                if (q?.questionId && idSet.has(q.questionId) && !out.has(q.questionId)) {
+                    out.set(q.questionId, q.label || q.questionId);
+                }
+                if (q?.followUps?.length) walk(q.followUps);
+            }
+        };
+        for (const [, qs] of this._formEntries.entries()) {
+            walk(qs);
+        }
+        walk(this.activeQuestions);
+        walk(this._initialQuestionList);
+        return out;
+    }
+
     // ── Computed ──
 
     get hasEntries() {
@@ -610,7 +657,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         this._newBlankEntryId = null;
     }
 
-    saveEntryDetails() {
+    async saveEntryDetails() {
         // Validate required questions — walk visible follow-ups too so
         // Year / Make / One Way Mileage etc. are caught, not just top-level.
         const missingLabels = this._collectMissingRequiredVisible();
@@ -628,13 +675,33 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             return;
         }
 
+        // Stage the entry into _formEntries before asking the parent to run
+        // Phoenix validation — _collectAllCurrentAnswers reads formEntryMap from
+        // this getter, so the in-progress entry needs to be visible there or
+        // /validations won't see the latest follow-up answers.
         const entryId = this._expandedEntryId;
         const answeredQuestions = this._collectActiveAnswers(
             this.activeQuestions
         );
         const formData = JSON.parse(JSON.stringify(answeredQuestions));
-
         this._formEntries.set(entryId, formData);
+
+        const ok = await new Promise((resolve) => {
+            this.dispatchEvent(
+                new CustomEvent('entryvalidate', {
+                    detail: { resolve },
+                    bubbles: true,
+                    composed: true,
+                })
+            );
+        });
+        if (!ok) {
+            // Parent populated validationFailedMessage on the failed questions
+            // (visible via inline qs-field-error). Keep the entry expanded so
+            // the user can correct in place.
+            return;
+        }
+
         this._manuallyAddedData.set(entryId, formData);
         this._updateEntryRow(entryId, formData);
         this._newBlankEntryId = null;
@@ -720,7 +787,60 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         // Re-assign to trigger reactivity after in-place choice mutations
         this.activeQuestions = [...this.activeQuestions];
 
+        // Typeahead inputs are uncontrolled — restore their display value from
+        // the persisted label (or resolve via code → name) so revisiting an
+        // entry doesn't show an empty "Type to search..." field.
+        await this._restoreTypeaheadDisplay();
+
         this._autoLoadActiveFollowUps();
+    }
+
+    async _restoreTypeaheadDisplay() {
+        const flat = [];
+        const collect = (list) => {
+            if (!Array.isArray(list)) return;
+            for (const q of list) {
+                flat.push(q);
+                if (q.followUps?.length) collect(q.followUps);
+            }
+        };
+        collect(this.activeQuestions);
+
+        for (const q of flat) {
+            if (!q.isTypeAhead || !q.answer) continue;
+            if (q.typeaheadDisplay || q.answerLabel) continue;
+            try {
+                const choices = await getChoicesForTypeahead({
+                    quoteRequestId: this.quoteRequestId,
+                    questionId: q.questionId,
+                    valueTyped: q.answer,
+                    useCode: true,
+                });
+                if (choices && choices.length > 0) {
+                    q.typeaheadDisplay = choices[0].name;
+                    q.answerLabel = choices[0].name;
+                }
+            } catch (e) {
+                console.error(
+                    '[FormQuestion] Failed to resolve typeahead label for',
+                    q.questionId,
+                    e
+                );
+            }
+        }
+
+        // Defer to next tick so the inputs are mounted before we write .value.
+        setTimeout(() => {
+            for (const q of flat) {
+                if (!q.isTypeAhead) continue;
+                const display = q.typeaheadDisplay || q.answerLabel;
+                if (!display) continue;
+                const input = this.template.querySelector(
+                    `input.qs-typeahead-input[data-id="${q.questionId}"]`
+                );
+                if (input && !input.value) input.value = display;
+            }
+        }, 0);
     }
 
     /**
@@ -1003,19 +1123,25 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             `input.qs-typeahead-input[data-id="${questionId}"]`
         );
         if (input) input.value = label;
-        this._updateActiveQuestionAnswer(questionId, value);
+        // Persist the display label on the question so re-expanding the pill
+        // re-populates the (uncontrolled) input. Without this only the answer
+        // code is stored and the input renders blank after a round-trip.
+        this._updateActiveQuestionAnswer(questionId, value, {
+            answerLabel: label,
+            typeaheadDisplay: label,
+        });
     }
 
     // ── Active Question State Management ──
 
-    async _updateActiveQuestionAnswer(questionId, value) {
+    async _updateActiveQuestionAnswer(questionId, value, extras = {}) {
         let parentWithFollowUp = null;
 
         this.activeQuestions = this.activeQuestions.map((q) => {
             if (q.questionId === questionId) {
                 const updated = q.hasFollowUp
-                    ? { ...q, answer: value, followUps: [] }
-                    : { ...q, answer: value };
+                    ? { ...q, answer: value, validationFailedMessage: null, followUps: [], ...extras }
+                    : { ...q, answer: value, validationFailedMessage: null, ...extras };
                 if (q.hasFollowUp) parentWithFollowUp = updated;
                 return updated;
             }
@@ -1024,8 +1150,8 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 const updatedFollowUps = q.followUps.map((fq) => {
                     if (fq.questionId === questionId) {
                         const updated = fq.hasFollowUp
-                            ? { ...fq, answer: value, followUps: [] }
-                            : { ...fq, answer: value };
+                            ? { ...fq, answer: value, validationFailedMessage: null, followUps: [], ...extras }
+                            : { ...fq, answer: value, validationFailedMessage: null, ...extras };
                         if (fq.hasFollowUp) fParent = updated;
                         return updated;
                     }
@@ -1034,7 +1160,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                             ...fq,
                             followUps: fq.followUps.map((fq2) =>
                                 fq2.questionId === questionId
-                                    ? { ...fq2, answer: value }
+                                    ? { ...fq2, answer: value, validationFailedMessage: null, ...extras }
                                     : fq2
                             ),
                         };
