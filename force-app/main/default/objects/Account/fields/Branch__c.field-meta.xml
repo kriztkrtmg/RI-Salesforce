@@ -329,6 +329,11 @@
                 <label>Kisilevich Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>KRS BUSINESS GROUP INC</fullName>
+                <default>false</default>
+                <label>KRS BUSINESS GROUP INC</label>
+            </value>
+            <value>
                 <fullName>LAG GROUP CORP</fullName>
                 <default>false</default>
                 <label>LAG GROUP CORP</label>
@@ -777,6 +782,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Kapoor &amp; Associates Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>KRS BUSINESS GROUP INC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
