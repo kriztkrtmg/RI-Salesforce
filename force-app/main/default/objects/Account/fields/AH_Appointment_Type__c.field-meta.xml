@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AH_Appointment_Type__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>How Agency Height agents quote with this carrier: Wholesale (via broker), Direct (carrier-issued code), or JustInTime (portal-based quick bind). JustInTime requires Carrier_Portal_URL__c. Renegade may track its own appointment type separately in the future.</inlineHelpText>
+    <label>AH Appointment Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Wholesale</fullName>
+                <default>false</default>
+                <label>Wholesale</label>
+            </value>
+            <value>
+                <fullName>Direct</fullName>
+                <default>false</default>
+                <label>Direct</label>
+            </value>
+            <value>
+                <fullName>JustInTime</fullName>
+                <default>false</default>
+                <label>Just-In-Time</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

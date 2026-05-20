@@ -224,6 +224,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Logo_URL__c</fieldItem>
+                <identifier>RecordLogo_URL__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Payment_Link__c</fieldItem>
                 <identifier>RecordPayment_Link__cField</identifier>
             </fieldInstance>
@@ -460,6 +470,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.AMBest_Rating__c</fieldItem>
                 <identifier>RecordAMBest_Rating_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Regulation__c</fieldItem>
+                <identifier>RecordRegulation__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AH_Appointment_Type__c</fieldItem>
+                <identifier>RecordAH_Appointment_Type__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Tags__c</fieldItem>
+                <identifier>RecordTags__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-apvrqrey4xp</name>
