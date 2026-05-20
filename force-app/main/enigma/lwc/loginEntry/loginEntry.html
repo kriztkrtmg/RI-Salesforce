@@ -1,4 +1,14 @@
 <template>
+    <template lwc:if={isSaving}>
+        <div class="loginEntry__submit-overlay" role="alert" aria-live="polite">
+            <div class="loginEntry__submit-card">
+                <lightning-spinner alternative-text="Validating credentials" size="large"></lightning-spinner>
+                <p class="loginEntry__submit-title">{submitOverlayTitle}</p>
+                <p class="loginEntry__submit-message">{submitOverlayMessage}</p>
+            </div>
+        </div>
+    </template>
+
     <div class={highlightClass}>
         <lightning-card title={title}>
             <div class="slds-p-around_medium">

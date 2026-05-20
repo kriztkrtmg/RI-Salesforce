@@ -16,6 +16,15 @@ const POLICY_TYPE_ICONS = {
     'default': 'standard:policy'
 };
 
+// Branded SVG icon names from ri_iconLibrary. Unknown types fall back to
+// 'document' (the same neutral doc glyph that ri_quickCreatePolicyIcon used
+// as its default branch).
+const POLICY_TYPE_TO_ICON_NAME = {
+    'Homeowners': 'home',
+    'Personal Auto': 'auto',
+    'Flood': 'flood'
+};
+
 const STATUS_COLORS = {
     'Pre-Qualification': { bg: '#F9E4D2', text: '#D1412A' },
     'Quoting': { bg: '#FCF2CF', text: '#914123' },
@@ -84,8 +93,16 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     @track isNavigateExpanded = false;
 
     // Selected policies for each section
-    _selectedQuotingPolicyId = null;
+    _selectedQuotingPolicyIds = new Set();
     _selectedProposalPolicyIds = new Set();
+    @track showRatingMasterView = false;
+    @track ratingMasterPolicyIds = [];
+    @track showRatingMasterConfirmView = false;
+    @track ratingMasterSelectedAddresses = {};
+    // Prepared Flood bundles coming out of the multi-confirm modal. Array of
+    // { pairedHomePolicyId, floodPolicyId, floodQuoteRequestId }. Passed through to the
+    // landing page so submitQuote can skip Flood find-or-create on the hot path.
+    @track ratingMasterFloodBundles = [];
     _selectedSubmissionPolicyId = null;
     _rawPolicyRecordsMap = new Map(); // Map<policyId, raw SObject record>
 
@@ -176,6 +193,19 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         return this.policies && this.policies.length > 0;
     }
 
+    // Flood is auto-bundled with the paired Home submission and is never
+    // independently quoted from QuickCreate, so hide it from Start Quoting only.
+    // The other sections (Create Proposal, Submit Policy, Go to Policy Page) still show Flood.
+    get quotingPolicies() {
+        return (this.policies || []).filter(
+            (p) => (p.policyType || '').toLowerCase() !== 'flood'
+        );
+    }
+
+    get hasQuotingPolicies() {
+        return this.quotingPolicies.length > 0;
+    }
+
     get anchorPolicy() {
         return this.policies?.find(p => p.isAnchor);
     }
@@ -189,7 +219,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     get isStartQuotingDisabled() {
-        return !this._selectedQuotingPolicyId;
+        return this._selectedQuotingPolicyIds.size === 0;
     }
 
     get isCreateProposalDisabled() {
@@ -200,6 +230,36 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
         return !this._selectedSubmissionPolicyId;
     }
 
+    // ── Selection counts / footer labels ──
+
+    get quotingSelectedCount() {
+        return this._selectedQuotingPolicyIds.size;
+    }
+
+    get proposalSelectedCount() {
+        return this._selectedProposalPolicyIds.size;
+    }
+
+    get quotingSelectionLabel() {
+        return this.buildSelectionLabel(this.quotingSelectedCount);
+    }
+
+    get proposalSelectionLabel() {
+        return this.buildSelectionLabel(this.proposalSelectedCount);
+    }
+
+    get startQuotingButtonLabel() {
+        return `Start Quoting (${this.quotingSelectedCount})`;
+    }
+
+    get createProposalButtonLabel() {
+        return `Create Proposal (${this.proposalSelectedCount})`;
+    }
+
+    buildSelectionLabel(count) {
+        return `${count} ${count === 1 ? 'opportunity' : 'opportunities'} selected`;
+    }
+
 
     // ============================================================
     // Data Processing
@@ -207,7 +267,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     
     processPolicies(rawPolicies) {
         // Sort by CreatedDate or Effective Date (oldest first for anchor)
-        const sortedPolicies = [...rawPolicies].sort((a, b) => {
+        const sortedPolicies = [...(rawPolicies || [])].sort((a, b) => {
             const dateA = new Date(a.VRNA__Effective_Date__c || a.CreatedDate);
             const dateB = new Date(b.VRNA__Effective_Date__c || b.CreatedDate);
             return dateA - dateB;
@@ -233,6 +293,7 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
                 policyType: policyType,
                 isPackageParent,
                 policyIcon: this.getPolicyIcon(policyType),
+                iconName: POLICY_TYPE_TO_ICON_NAME[policyType] || 'document',
                 effectiveDateFormatted: this.formatDate(policy.VRNA__Effective_Date__c),
                 expirationDateFormatted: this.formatDate(policy.VRNA__Expiration_Date__c),
                 addressLine: addressLine,
@@ -241,10 +302,10 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
                 statusStyle: `background-color: ${statusColor.bg}; color: ${statusColor.text}`,
                 isAnchor: index === 0, // First (oldest) policy is anchor
                 identifierTag: policy.Policy_Identifier_Tag__c || '',
-                isSelectedForQuoting: this._selectedQuotingPolicyId === policy.Id,
+                isSelectedForQuoting: this._selectedQuotingPolicyIds.has(policy.Id),
                 isSelectedForProposal: this._selectedProposalPolicyIds.has(policy.Id),
                 isSelectedForSubmission: this._selectedSubmissionPolicyId === policy.Id,
-                quotingItemClass: this._selectedQuotingPolicyId === policy.Id ? 'policy-item policy-item--selected' : 'policy-item',
+                quotingItemClass: this._selectedQuotingPolicyIds.has(policy.Id) ? 'policy-item policy-item--selected' : 'policy-item',
                 proposalItemClass: this._selectedProposalPolicyIds.has(policy.Id) ? 'policy-item policy-item--selected' : 'policy-item',
                 submissionItemClass: this._selectedSubmissionPolicyId === policy.Id ? 'policy-item policy-item--selected' : 'policy-item'
             };
@@ -372,8 +433,12 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
 
         switch (section) {
             case 'quoting':
-                // Single selection for quoting
-                this._selectedQuotingPolicyId = isChecked ? policyId : null;
+                // Multiple selection for quoting
+                if (isChecked) {
+                    this._selectedQuotingPolicyIds.add(policyId);
+                } else {
+                    this._selectedQuotingPolicyIds.delete(policyId);
+                }
                 break;
             case 'proposal':
                 // Multiple selection for proposal
@@ -400,10 +465,10 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     refreshPolicySelections() {
         this.policies = this.policies.map(policy => ({
             ...policy,
-            isSelectedForQuoting: this._selectedQuotingPolicyId === policy.id,
+            isSelectedForQuoting: this._selectedQuotingPolicyIds.has(policy.id),
             isSelectedForProposal: this._selectedProposalPolicyIds.has(policy.id),
             isSelectedForSubmission: this._selectedSubmissionPolicyId === policy.id,
-            quotingItemClass: this._selectedQuotingPolicyId === policy.id ? 'policy-item policy-item--selected' : 'policy-item',
+            quotingItemClass: this._selectedQuotingPolicyIds.has(policy.id) ? 'policy-item policy-item--selected' : 'policy-item',
             proposalItemClass: this._selectedProposalPolicyIds.has(policy.id) ? 'policy-item policy-item--selected' : 'policy-item',
             submissionItemClass: this._selectedSubmissionPolicyId === policy.id ? 'policy-item policy-item--selected' : 'policy-item'
         }));
@@ -414,15 +479,32 @@ export default class Ri_quickCreateAction extends NavigationMixin(LightningEleme
     // ============================================================
     
     /**
-     * Opens the Market Access modal for the selected quoting policy
+     * Launches ratingMaster with selected policies
      */
     handleStartQuoting() {
-        if (this._selectedQuotingPolicyId) {
-            const policyRecord = this._rawPolicyRecordsMap.get(this._selectedQuotingPolicyId);
-            this.marketAccessPolicyId = this._selectedQuotingPolicyId;
-            this.marketAccessActionRow = policyRecord || {};
-            this.isMarketAccessModalOpen = true;
+        if (this._selectedQuotingPolicyIds.size > 0) {
+            this.ratingMasterPolicyIds = Array.from(this._selectedQuotingPolicyIds);
+            this.ratingMasterSelectedAddresses = {};
+            this.showRatingMasterConfirmView = true;
         }
+    }
+
+    handleRatingMasterConfirmCancel() {
+        this.showRatingMasterConfirmView = false;
+        this.ratingMasterPolicyIds = [];
+    }
+
+    handleRatingMasterConfirm(event) {
+        this.ratingMasterSelectedAddresses = event.detail?.policyAddresses || {};
+        this.ratingMasterFloodBundles = event.detail?.floodBundles || [];
+        this.showRatingMasterConfirmView = false;
+        this.showRatingMasterView = true;
+    }
+
+    handleRatingMasterBack() {
+        this.showRatingMasterView = false;
+        this.ratingMasterSelectedAddresses = {};
+        this.ratingMasterFloodBundles = [];
     }
 
     /**

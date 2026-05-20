@@ -134,31 +134,13 @@ private class RI_EnigmaServiceImpl_TEST {
         insertEnigmaSetting();
         Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
-        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-        
-        // Set all required fields explicitly
-        payload.agentId = agentId;
-        payload.carrierCode = 'NEW';
-        payload.username = 'newuser';
-        payload.password = 'newpass';
-        payload.subcode = 'newsubcode';
-        payload.isDefault = false;
-        
-        // Ensure lists are initialized
-        if (payload.states == null) {
-            payload.states = new List<String>();
-        }
-        if (payload.policyTypes == null) {
-            payload.policyTypes = new List<String>();
-        }
-        
-        payload.states.add('GA');
-        payload.policyTypes.add('Homeowners');
-        
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'NEW', 'GA', 'Homeowners');
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
         Test.startTest();
         service.saveCredential(payload);
         Test.stopTest();
-        
+
         List<Agent_Carrier_Credential__c> savedCreds = [
             SELECT Id, Username__c, Carrier_Code__c, State__c, Policy_Type__c
             FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'NEW'
@@ -167,6 +149,70 @@ private class RI_EnigmaServiceImpl_TEST {
         System.assertEquals('newuser', savedCreds[0].Username__c, 'Username should match');
         System.assertEquals('GA', savedCreds[0].State__c, 'State should match');
         System.assertEquals('Homeowners', savedCreds[0].Policy_Type__c, 'Policy type should match');
+    }
+
+    @isTest static void saveCredentialBlockedWhenHelixRejects() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'BLOCKED', 'GA', 'Homeowners');
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.authFailed('Invalid credentials'));
+        Test.startTest();
+        try {
+            service.saveCredential(payload);
+            System.assert(false, 'expected helix to reject');
+        } catch (RI_HelixCredentialValidator.CredentialValidationException e) {
+            System.assertEquals('Invalid credentials', e.getMessage());
+        }
+        Test.stopTest();
+
+        Integer count = [
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'BLOCKED'
+        ];
+        System.assertEquals(0, count, 'no row should be inserted on helix rejection');
+    }
+
+    @isTest static void saveCredentialBlockedWhenHelixReturns400() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'BAD400', 'GA', 'Homeowners');
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.badRequest('Password ciphertext is too short'));
+        Test.startTest();
+        try {
+            service.saveCredential(payload);
+            System.assert(false, 'expected throw');
+        } catch (RI_HelixCredentialValidator.CredentialValidationException e) {
+            System.assertEquals('Password ciphertext is too short', e.getMessage());
+        }
+        Test.stopTest();
+
+        System.assertEquals(0, [
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'BAD400'
+        ]);
+    }
+
+    @isTest static void saveCredentialBlockedWhenCalloutThrows() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'TIMEOUT', 'GA', 'Homeowners');
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.calloutException());
+        Test.startTest();
+        try {
+            service.saveCredential(payload);
+            System.assert(false, 'expected throw');
+        } catch (RI_HelixCredentialValidator.CredentialValidationException e) {
+            System.assert(e.getMessage().contains('Could not reach the credential validator'));
+        }
+        Test.stopTest();
+
+        System.assertEquals(0, [
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'TIMEOUT'
+        ]);
     }
 
     @isTest static void editCredentialShouldUpdateInsertAndSoftDelete() {
@@ -186,6 +232,8 @@ private class RI_EnigmaServiceImpl_TEST {
         payload.isDefault = false;
         payload.states.add('FL');
         payload.policyTypes.add('Personal Auto');
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
         Test.startTest();
         service.editCredential(payload);
         Test.stopTest();
@@ -203,6 +251,61 @@ private class RI_EnigmaServiceImpl_TEST {
         System.assertEquals('updateduser', newCred.Username__c, 'Username should be updated');
         System.assertEquals('FL', newCred.State__c, 'State should be updated');
         System.assertEquals('Personal Auto', newCred.Policy_Type__c, 'Policy type should be updated');
+    }
+
+    @isTest static void editCredentialBlockedWhenHelixRejects() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
+        Agent_Carrier_Credential__c existingCred = [
+            SELECT Id, Username__c, Is_Deleted__c FROM Agent_Carrier_Credential__c
+            WHERE Carrier_Code__c = 'STILLWATER' LIMIT 1
+        ];
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
+        payload.recordIds.add(existingCred.Id);
+        payload.username = 'attempted';
+        payload.password = 'wrong';
+        payload.subcode = 'sc';
+        payload.agentId = agentId;
+        payload.carrierCode = 'STILLWATER';
+        payload.isDefault = false;
+        payload.states.add('FL');
+        payload.policyTypes.add('Personal Auto');
+
+        Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.authFailed('Invalid credentials'));
+        Test.startTest();
+        try {
+            service.editCredential(payload);
+            System.assert(false, 'expected helix to reject');
+        } catch (RI_HelixCredentialValidator.CredentialValidationException e) {
+            System.assertEquals('Invalid credentials', e.getMessage());
+        }
+        Test.stopTest();
+
+        Agent_Carrier_Credential__c reloaded = [
+            SELECT Is_Deleted__c FROM Agent_Carrier_Credential__c WHERE Id = :existingCred.Id
+        ];
+        System.assertEquals(false, reloaded.Is_Deleted__c,
+            'original row must not be soft-deleted when helix rejects the new credential');
+
+        Integer newCount = [
+            SELECT COUNT() FROM Agent_Carrier_Credential__c
+            WHERE Carrier_Code__c = 'STILLWATER' AND State__c = 'FL' AND Policy_Type__c = 'Personal Auto' AND Is_Deleted__c = false
+        ];
+        System.assertEquals(0, newCount, 'no new row should be created on helix rejection');
+    }
+
+    private static RI_EnigmaCredentialPayload newPayload(Id agentId, String carrierCode, String state, String policyType) {
+        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
+        payload.agentId = agentId;
+        payload.carrierCode = carrierCode;
+        payload.username = 'newuser';
+        payload.password = 'newpass';
+        payload.subcode = 'newsubcode';
+        payload.isDefault = false;
+        payload.states.add(state);
+        payload.policyTypes.add(policyType);
+        return payload;
     }
 
     @isTest static void deleteCredentialShouldSoftDelete() {

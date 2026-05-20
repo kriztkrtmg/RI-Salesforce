@@ -117,10 +117,11 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService {
     public void saveCredential(RI_EnigmaCredentialPayload payload) {
         RI_EnigmaServiceHelper.validateCredentialPayload(payload);
 
-        // Convert payload to credential record
-        Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload);
+        // Encrypt once, gate on helix, then DML. Callout must precede DML in the same transaction.
+        String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
 
-        // Save credential
+        Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, encryptedPwd);
         RI_AgentCarrierCredentialRepo.saveCredential(credential);
     }
 
@@ -132,10 +133,12 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService {
     public void editCredential(RI_EnigmaCredentialPayload payload) {
         RI_EnigmaServiceHelper.validateCredentialPayload(payload);
 
-        // Convert payload to credential record
-        Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload);
+        // Encrypt once, gate on helix, then DML.
+        String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
 
         // Save new credential
+        Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, encryptedPwd);
         credential = RI_AgentCarrierCredentialRepo.saveCredential(credential);
 
         // Soft delete old credential

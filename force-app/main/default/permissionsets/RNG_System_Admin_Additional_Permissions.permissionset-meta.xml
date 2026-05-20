@@ -39,6 +39,10 @@
     <description>This permission set is used to grant additional permissions for the System
         Administrator that we can &apos; t assign with the standard profile.</description>
     <classAccesses>
+        <apexClass>RI_AddressCountyGenerator</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AgencyPulseAllBranchQueryService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -90,6 +94,10 @@
         <apexClass>RI_RenewalRateGoalService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Auth0_Master-Default</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Goal__c.Actual_Bound_Premium__c</field>
@@ -7123,6 +7131,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Risk_Address__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Risk_Address_County__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

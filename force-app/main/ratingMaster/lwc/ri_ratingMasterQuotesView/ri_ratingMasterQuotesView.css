@@ -1,0 +1,554 @@
+/* ── Quotes View ── */
+
+.quotes-view {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ── Header ── */
+
+.quotes-header-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.quotes-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    color: #191919;
+    margin: 0;
+}
+
+.quotes-subtitle {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #757575;
+}
+
+/* ── Policy Card ── */
+
+.policy-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    box-shadow: 0px 8px 16px rgba(236, 236, 236, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ── Nested Flood Insurance Section (inside a Home policy card) ── */
+
+.flood-nested {
+    display: flex;
+    flex-direction: column;
+    margin: 0 12px 12px;
+    background: #f4f2fb;
+    border-radius: 10px;
+    border: 1px solid #e6e1f5;
+}
+
+.flood-nested-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    min-height: 32px;
+    border-bottom: 1px solid #e6e1f5;
+}
+
+.flood-nested-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.flood-nested-title {
+    font-size: 15px;
+    font-weight: 590;
+    line-height: 22px;
+    color: #191919;
+}
+
+.flood-recommended-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 17px;
+    color: #4338ca;
+    background: #e0e7ff;
+    border-radius: 9999px;
+}
+
+.flood-empty-state {
+    padding: 16px;
+}
+
+/* ── Card Header ── */
+
+.policy-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e5e5;
+    border-radius: 12px 12px 0 0;
+    min-height: 32px;
+}
+
+.policy-card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.policy-card-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.policy-card-name {
+    font-size: 16px;
+    font-weight: 590;
+    line-height: 22px;
+    color: #191919;
+}
+
+.policy-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #5c5c5c;
+    background: #e5e5e5;
+    border-radius: 4px;
+}
+
+/* ── Pill Buttons ── */
+
+.btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    padding: 1px 16px;
+    font-size: 14px;
+    font-weight: 590;
+    line-height: 19px;
+    color: #232a40;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.btn-pill:hover {
+    background: #f1f5f9;
+}
+
+.btn-icon {
+    flex-shrink: 0;
+}
+
+.btn-icon-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-icon-circle:hover {
+    background: #f1f5f9;
+}
+
+/* ── Quote Rows Container ── */
+
+.quote-rows-container {
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px 16px;
+}
+
+/* ── Quote Row ── */
+
+.quote-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    gap: 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.quote-row:last-child {
+    border-bottom: none;
+}
+
+/* Checkbox */
+.quote-checkbox {
+    flex: 0 0 16px;
+}
+
+.quote-checkbox input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    accent-color: #232a40;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+
+/* Carrier Info */
+.quote-carrier-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.carrier-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.carrier-name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    color: #000000;
+}
+
+.carrier-date {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 15px;
+    color: #757575;
+}
+
+/* ── Status Badges ── */
+
+.quote-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    border-radius: 4px;
+}
+
+.badge-quoted {
+    background: #acf3e4;
+    color: #056764;
+}
+
+.badge-failed {
+    background: #fecdd3;
+    color: #be123c;
+}
+
+.badge-manual {
+    background: #e5e5e5;
+    color: #5c5c5c;
+}
+
+.badge-other {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+/* Pricing */
+.quote-pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: 0 0 auto;
+    min-width: 80px;
+}
+
+.price-amount {
+    font-size: 16px;
+    font-weight: 590;
+    line-height: 22px;
+    color: #000000;
+    text-align: right;
+}
+
+.price-term {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 15px;
+    color: #757575;
+    text-align: right;
+}
+
+.price-dash {
+    font-size: 16px;
+    font-weight: 590;
+    line-height: 22px;
+    color: #cbd5e1;
+}
+
+/* Actions */
+.quote-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.btn-pill-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 1px 16px;
+    font-size: 14px;
+    font-weight: 590;
+    line-height: 19px;
+    color: #232a40;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.btn-pill-sm:hover {
+    background: #f1f5f9;
+}
+
+.btn-icon-circle-sm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-icon-circle-sm:hover {
+    background: #f1f5f9;
+}
+
+/* ── Inline Error ── */
+
+.quote-error-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 4px 10px;
+    background: #fef2f2;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+}
+
+.error-icon {
+    flex-shrink: 0;
+}
+
+.error-msg {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 15px;
+    color: #991b1b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.error-fix {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 15px;
+    color: #000000;
+    cursor: pointer;
+    text-decoration: underline;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ── Submit Error ── */
+
+.submit-error-banner {
+    padding: 10px 24px;
+    background: #fef2f2;
+    border-bottom: 1px solid #fecaca;
+}
+
+.error-text {
+    font-size: 12px;
+    color: #991b1b;
+}
+
+/* ── Fetching / Skeleton ── */
+
+.fetching-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+.fetching-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid #e2e8f0;
+    border-top: 2.5px solid #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.fetching-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #3b82f6;
+    background: #eff6ff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.fetching-text {
+    font-size: 13px;
+    font-weight: 400;
+    color: #757575;
+}
+
+.skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+
+.skeleton-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.skeleton-line {
+    height: 12px;
+    border-radius: 6px;
+    background: #e5e5e5;
+}
+
+.skeleton-line.long {
+    width: 60%;
+}
+
+.skeleton-line.short {
+    width: 35%;
+}
+
+.skeleton-block {
+    width: 80px;
+    height: 32px;
+    border-radius: 6px;
+    background: #e5e5e5;
+}
+
+/* ── Empty State ── */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    gap: 6px;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.empty-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    color: #000000;
+    margin: 0;
+}
+
+.empty-text {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+    color: #000000;
+    margin: 0;
+}
+
+.empty-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    width: 100%;
+    max-width: 375px;
+}
+
+.btn-empty {
+    flex: 1;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 590;
+    line-height: 19px;
+    text-align: center;
+    color: #232a40;
+    background: #ffffff;
+    border: 1px solid #5c5c5c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    padding: 1px 16px;
+}
+
+.btn-empty:hover {
+    background: #f1f5f9;
+}

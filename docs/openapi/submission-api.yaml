@@ -1,0 +1,3159 @@
+openapi: 3.0.3
+
+info:
+  title: Renegade Submission & External-Mirror REST API
+  version: 2.0.0
+  description: |
+    REST API exposing the Renegade Submission ingest pipeline and the v2 mirror
+    surface for Account, Contact, Policy, Agency, Producer, Sub-Producer, and
+    User Permissions.
+
+    ## Companion docs
+
+    - [Department ↔ Line of Business matrix](./department-lob-matrix.html) — which LOBs are allowed under which `department`.
+    - [Line of Business glossary](./line-of-business-glossary.html) — plain-English definitions and industry shortcuts for each LOB.
+    - [API gaps blocking the W-02 renewal-scoring engine](./api-gaps-renewal-scoring.html) — server-side derivation of every BRD-W02 §8.2 / §8.2a scoring input, plus the one remaining real gap (`Open_Service_Requests`).
+
+    ## Conventions
+
+    - **Identity keying**: every resource carries a Salesforce Id on read —
+      `accountId`, `contactId`, `policyId`, plus every nested `*Id`
+      (`driverId`, `vehicleId`, `coverageId`, `locationId`, `beneficiaryId`)
+      — so consumers can round-trip the value back into Salesforce without
+      a lookup. On write, the path / body field accepts **either** the
+      Salesforce Id (15/18-char internal form) **or** the legacy external
+      key (`Legacy_*Id__c`); the server resolves either form. Producer /
+      Sub-Producer / User Permissions endpoints continue to key on
+      `Username`. On submission ingest, `accountId`, `contactId`, and
+      `policyId` are optional — when omitted, the server generates new
+      ids and returns them in the response.
+    - **Soft delete**: DELETE flips a status field rather than physically
+      removing the row (account status set to Inactive, policy status set to
+      Cancelled, agency status set to Closed). Contact has no status field so
+      DELETE moves the row to the recycle bin (15-day window).
+    - **Pagination**: list endpoints accept `limit` (default 50, max 200) and
+      `offset` (default 0). The total row count is returned both in the body
+      (`totalCount`) and as the `X-Total-Count` response header.
+    - **Response envelope**: every response is wrapped in `ApiResponse`. `data`
+      is present on success and absent on error.
+    - **Path encoding**: path segments are RFC-3986 decoded by the server.
+      Both `+` literal and `%2B` percent-encoded forms are accepted in
+      usernames and other ids that may contain reserved characters.
+    - **Authorization**: all endpoints require an OAuth bearer token. The User
+      Permissions endpoint additionally requires the
+      `RNG_Read_User_Permissions` custom permission on the integration user.
+
+  contact:
+    name: Renegade Engineering
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://{instance}.my.salesforce.com/services/apexrest
+    description: Renegade API base URL
+    variables:
+      instance:
+        default: renegadeinsurancellc--orion.sandbox
+        description: Your org domain (e.g. `renegadeinsurancellc--orion.sandbox`).
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: CAP
+    description: |
+      Carrier Application Platform endpoint. POST `/api/v2/cap` ingests the
+      full envelope (account + business + contacts + policies + submission
+      meta). Account + Contacts are created synchronously; each policy is
+      enqueued. GET / list / search round out the surface — all keyed on the
+      account id (SF Id or legacy external key).
+  - name: Accounts
+    description: |
+      Full CRUD mirror of Account. Path `accountId` accepts either the
+      Salesforce Id (15/18-char internal form) or the legacy external key.
+  - name: Contacts
+    description: |
+      Full CRUD mirror of Contact. Path `contactId` and inbound
+      `accountId` accept either the Salesforce Id or the legacy external key.
+  - name: Policies
+    description: |
+      Full CRUD mirror of Policy. Path `policyId` and inbound `accountId`
+      accept either the Salesforce Id or the legacy external key.
+      Coverages, drivers, and vehicles are managed via PATCH sub-resources.
+  - name: Agencies
+    description: |
+      Full CRUD mirror of Agency, keyed on the agency external id.
+  - name: Producers
+    description: |
+      Read-only view of producer users, keyed on `Username`.
+  - name: Sub-Producers
+    description: |
+      Read-only view of users joined to an Agency through an agency membership,
+      keyed on `Username`.
+  - name: User Permissions
+    description: |
+      Effective permissions snapshot for a user — profile, role, business
+      flags, permission sets, custom permissions, object permissions, FLS,
+      and agency memberships. Gated by the `RNG_Read_User_Permissions`
+      custom permission on the caller.
+
+paths:
+  # =========================================================================
+  # CAP
+  # =========================================================================
+  /api/v2/cap:
+    post:
+      operationId: ingestCapEnvelope
+      summary: Ingest a CAP envelope (account + business + contacts + policies)
+      tags: [CAP]
+      description: |
+        Ingests a full submission. Account + Contacts are created
+        synchronously; each policy is enqueued.
+
+        ## Idempotency
+        Re-POSTing with the same `submission.submissionId` after a completed
+        run returns the cached result with `cached: true`. The envelope is
+        not re-processed.
+
+        ## Per-object duplicate detection
+        Independently of envelope-level idempotency, every object inside the
+        envelope is deduplicated against existing records before write.
+        If a match is found, the existing row is **reused or updated** rather
+        than a new one created. Match keys (in priority order):
+
+        | Object       | Primary key             | Fallback natural key                                  |
+        |--------------|-------------------------|-------------------------------------------------------|
+        | `account`    | `accountId`             | `email` + `phone`, then `firstName + lastName + dob`  |
+        | `business`   | `account.accountId`     | `fein`, then `legalName + primaryAddress.postalCode`  |
+        | `contacts[]` | `contactId`             | `email`, then `firstName + lastName + dateOfBirth`    |
+        | `policies[]` | `policyId`              | `carrier.code` + `policyNumber` (when both present)   |
+        | `drivers[]`  | `driverId`              | `licenseNumber` + `licenseState`                      |
+        | `vehicles[]` | `vehicleId`             | `vin`                                                 |
+        | `coverages[]`| `coverageId`            | `type` + `coverageCode` (within the parent policy)    |
+        | `locations[]`| `locationId`            | `address.street + postalCode` (within the parent policy) |
+        | `mortgagee`  | n/a                     | `name` + `address.postalCode`                         |
+        | `beneficiaries[]` | n/a                | `firstName + lastName + relationship`                 |
+
+        Matched rows are **updated in place** with any non-null fields from
+        the request; supplied null values do not overwrite existing data.
+        New rows are created only when no match is found. The
+        `duplicates` summary in the response itemises which objects were
+        reused vs. created so callers can audit the merge.
+
+        Same-envelope deduplication: when the array contains two entries
+        with the same natural key (e.g. two `vehicles` with the same VIN),
+        the server returns **400** with a `DUPLICATE_IN_REQUEST` error code
+        identifying the conflicting field path.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionEnvelope'
+            examples:
+              personalAuto:
+                $ref: '#/components/examples/personalAuto'
+      responses:
+        '200':
+          description: Cached replay (envelope already completed)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/SubmissionAcceptedResult'
+        '206':
+          description: Submission accepted; policies queued
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/SubmissionAcceptedResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v2/cap/list:
+    get:
+      operationId: listCap
+      summary: List CAP envelopes (paged)
+      description: |
+        Returns paged CAP envelopes ordered by most recent activity. Each
+        item carries the full CAP envelope shape — account, business,
+        contacts[], policies[], submission — identical to
+        `GET /api/v2/cap/{accountId}`.
+
+        Page-size cap is 25 because full envelopes carry LOB sub-trees
+        (drivers, vehicles, coverages, property, locations, beneficiaries,
+        quoted carriers) and the response can be heavy.
+
+        For accounts that have no `Submission__c` snapshot (legacy data
+        created outside the CAP ingest path), the `submission` block is
+        synthesized from the account's creator and `CreatedDate`.
+      tags: [CAP]
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 25, default: 25 }
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Paged envelopes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/SubmissionDetail' }
+                          totalCount: { type: integer }
+                          limit:      { type: integer }
+                          offset:     { type: integer }
+
+  /api/v2/cap/search:
+    post:
+      operationId: searchCap
+      summary: Search CAP envelopes by phone / name / email / business / etc.
+      description: |
+        Multi-criteria search across accounts. Returns the same full CAP
+        envelope shape as `GET /api/v2/cap/list` — account, business,
+        contacts[], policies[], submission. All criteria are ANDed; empty
+        body returns the first page.
+      tags: [CAP]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CapSearchRequest' }
+      responses:
+        '200':
+          description: Search hits with full CAP envelopes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/SubmissionDetail' }
+                          totalCount: { type: integer }
+                          limit:      { type: integer }
+                          offset:     { type: integer }
+
+  /api/v2/cap/{accountId}:
+    get:
+      operationId: getCapEnvelope
+      summary: Get the CAP envelope for an account (account + business + contacts + policies)
+      description: |
+        Returns the merged CAP envelope keyed by the account id (SF Id or legacy external key).
+        Shape mirrors the POST request: `account`, `business`, `contacts`,
+        `policies`, `submission` (meta). Live state is overlaid on the most
+        recent input replay so callers get a single canonical view. When no
+        ingest snapshot exists yet, the envelope is built from live state alone.
+      tags: [CAP]
+      parameters:
+        - $ref: '#/components/parameters/AccountIdPath'
+      responses:
+        '200':
+          description: CAP envelope
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/SubmissionDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # Accounts
+  # =========================================================================
+  /api/v2/cap/accounts:
+    post:
+      operationId: createAccount
+      summary: Create an Account
+      tags: [Accounts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          accountId: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    get:
+      operationId: listAccounts
+      summary: List Accounts
+      tags: [Accounts]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: accountType
+          schema:
+            type: string
+            enum: [individual, commercial]
+          description: |
+            Optional filter on the derived `type`. Only Individual and Business
+            record types are ever returned regardless of this filter.
+      responses:
+        '200':
+          description: Paginated account list
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+              description: Total matching rows (full count, not page count)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/AccountListResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/cap/accounts/{accountId}:
+    parameters:
+      - $ref: '#/components/parameters/AccountIdPath'
+    get:
+      operationId: getAccount
+      summary: Read an Account by accountId
+      tags: [Accounts]
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Account'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      operationId: patchAccount
+      summary: Partial update of an Account
+      description: Null/omitted fields leave the underlying record unchanged.
+      tags: [Accounts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountPatchRequest'
+      responses:
+        '200':
+          description: Account updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/MutationAck'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: softDeleteAccount
+      summary: Soft-delete (sets account status to Inactive)
+      tags: [Accounts]
+      responses:
+        '200':
+          description: Account soft-deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          accountId:   { type: string }
+                          softDeleted: { type: boolean, example: true }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # Contacts
+  # =========================================================================
+  /api/v2/cap/contacts:
+    post:
+      operationId: createContact
+      summary: Create a Contact under an Account
+      tags: [Contacts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactCreateRequest'
+      responses:
+        '201':
+          description: Contact created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          contactId: { type: string }
+                          accountId: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    get:
+      operationId: listContacts
+      summary: List Contacts
+      tags: [Contacts]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: accountId
+          schema: { type: string }
+          description: Filter to contacts under a specific Account
+        - in: query
+          name: role
+          schema: { type: string }
+          description: Filter on contact role
+      responses:
+        '200':
+          description: Paginated contact list
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/ContactListResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/cap/contacts/{contactId}:
+    parameters:
+      - $ref: '#/components/parameters/ContactIdPath'
+    get:
+      operationId: getContact
+      summary: Read a Contact by contactId
+      tags: [Contacts]
+      responses:
+        '200':
+          description: Contact
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Contact'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      operationId: patchContact
+      summary: Partial update of a Contact
+      tags: [Contacts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactPatchRequest'
+      responses:
+        '200':
+          description: Contact updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/MutationAck'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: softDeleteContact
+      summary: Move Contact to recycle bin (15-day recovery)
+      tags: [Contacts]
+      responses:
+        '200':
+          description: Contact soft-deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          contactId: { type: string }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # Policies
+  # =========================================================================
+  /api/v2/cap/policies:
+    post:
+      operationId: createPolicy
+      summary: Create a Policy under an Account
+      description: |
+        Creates a policy and (optionally) its child collections in one request.
+        `policy.coverages[]`, `policy.drivers[]`, and `policy.vehicles[]` are
+        all accepted in the body and persisted as `Coverage`, `Driver`, and
+        `Vehicle` records linked to the policy. Drivers and vehicles are also
+        mirrored onto the underwriting schedule tables (same behavior as the
+        submission ingest).
+
+        Pass an empty body for those collections (or omit them entirely) to
+        create just a policy shell — the PATCH sub-resources below can add
+        them later, idempotently.
+      tags: [Policies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyCreateRequest'
+      responses:
+        '201':
+          description: Policy created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          policyId:  { type: string }
+                          accountId: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    get:
+      operationId: listPolicies
+      summary: List Policies
+      tags: [Policies]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: accountId
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+          description: Filter on policy status (e.g. "Written (Sold)")
+        - in: query
+          name: lineOfBusiness
+          schema:
+            type: string
+            enum:
+              [
+                personal_auto,
+                homeowners,
+                life,
+                commercial_auto,
+                bop,
+                general_liability,
+                commercial_property,
+                workers_compensation,
+                umbrella,
+                trucking,
+              ]
+          description: Filter on line of business.
+      responses:
+        '200':
+          description: Paginated policy list
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/PolicyListResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/cap/policies/{policyId}:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    get:
+      operationId: getPolicy
+      summary: Read a Policy by policyId
+      tags: [Policies]
+      responses:
+        '200':
+          description: Policy
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Policy'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      operationId: patchPolicy
+      summary: Partial update of a Policy
+      tags: [Policies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyPatchRequest'
+      responses:
+        '200':
+          description: Policy updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/MutationAck'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: softDeletePolicy
+      summary: Soft-delete (sets policy status to Cancelled)
+      tags: [Policies]
+      responses:
+        '200':
+          description: Policy soft-deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          policyId: { type: string }
+                          status:         { type: string, example: Cancelled }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/policies/{policyId}/coverages:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    patch:
+      operationId: upsertCoverages
+      summary: Upsert coverages under a Policy
+      description: Idempotent upsert keyed by `coverageId`.
+      tags: [Policies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                coverages:
+                  type: array
+                  items: { $ref: '#/components/schemas/Coverage' }
+              required: [coverages]
+      responses:
+        '200':
+          description: Coverages upserted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          coverageCount: { type: integer }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/policies/{policyId}/drivers:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    patch:
+      operationId: upsertDrivers
+      summary: Upsert drivers under a Policy
+      description: Idempotent upsert keyed by `driverId`.
+      tags: [Policies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                drivers:
+                  type: array
+                  items: { $ref: '#/components/schemas/Driver' }
+              required: [drivers]
+      responses:
+        '200':
+          description: Drivers upserted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          driverCount: { type: integer }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/policies/{policyId}/vehicles:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    patch:
+      operationId: upsertVehicles
+      summary: Upsert vehicles under a Policy
+      description: Idempotent upsert keyed by `vehicleId`.
+      tags: [Policies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vehicles:
+                  type: array
+                  items: { $ref: '#/components/schemas/Vehicle' }
+              required: [vehicles]
+      responses:
+        '200':
+          description: Vehicles upserted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          vehicleCount: { type: integer }
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/policies/{policyId}/quotes:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    get:
+      operationId: listPolicyQuotes
+      summary: List proposed carrier quotes for a Policy
+      description: |
+        Read-only projection of proposed carrier quote records attached to the
+        policy. Symmetric with the inbound `policy.quotedCarriers[]` write
+        path. Quote creation/update is not part of the Submission API — write
+        paths live on the MCP API.
+      tags: [Policies]
+      responses:
+        '200':
+          description: Quotes list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/PolicyQuote' }
+                          totalCount: { type: integer }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/policies/{policyId}/documents:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    get:
+      operationId: listPolicyDocuments
+      summary: List document items for a Policy
+      description: |
+        Read-only projection of document item records linked to the policy.
+        Document creation/upload/status updates live on the MCP API.
+      tags: [Policies]
+      responses:
+        '200':
+          description: Documents list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/PolicyDocument' }
+                          totalCount: { type: integer }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/policies/{policyId}/changes:
+    parameters:
+      - $ref: '#/components/parameters/PolicyIdPath'
+    get:
+      operationId: listPolicyChanges
+      summary: List change requests / endorsements for a Policy
+      description: |
+        Read-only projection of policy change / endorsement records linked to
+        the policy. Change request creation/state transitions live on the MCP
+        API; this endpoint exposes them so integrators can round-trip.
+      tags: [Policies]
+      responses:
+        '200':
+          description: Changes list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/PolicyChange' }
+                          totalCount: { type: integer }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # Agencies
+  # =========================================================================
+
+  /api/v2/cap/agencies:
+    post:
+      operationId: createAgency
+      summary: Create an Agency
+      tags: [Agencies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgencyWriteRequest' }
+      responses:
+        '201':
+          description: Agency created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          externalAgencyId: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    get:
+      operationId: listAgencies
+      summary: List Agencies
+      tags: [Agencies]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: agencyStatus
+          schema:
+            type: string
+            enum: [Onboarding, Active, Suspended, Closed]
+        - in: query
+          name: agencyType
+          schema:
+            type: string
+            enum: [Platform, Retail, Hive, Franchise]
+      responses:
+        '200':
+          description: Paginated agency list
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/AgencyListResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/cap/agencies/{externalAgencyId}:
+    parameters:
+      - $ref: '#/components/parameters/ExternalAgencyIdPath'
+    get:
+      operationId: getAgency
+      summary: Read an Agency by externalAgencyId
+      tags: [Agencies]
+      responses:
+        '200':
+          description: Agency
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Agency'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      operationId: patchAgency
+      summary: Partial update of an Agency
+      tags: [Agencies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgencyWriteRequest' }
+      responses:
+        '200':
+          description: Agency updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          externalAgencyId: { type: string }
+                          updatedAt: { type: string, format: date-time }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: softDeleteAgency
+      summary: Soft-delete (sets agency status to Closed)
+      tags: [Agencies]
+      responses:
+        '200':
+          description: Agency soft-deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          externalAgencyId: { type: string }
+                          agencyStatus: { type: string, example: Closed }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # Producers (read-only)
+  # =========================================================================
+  /api/v2/cap/producers:
+    get:
+      operationId: listProducers
+      summary: List producer Users
+      description: |
+        Returns producer users. Read-only by design; creating/modifying users
+        via REST is not exposed because license, profile, and role assignment
+        must happen through the platform UI.
+      tags: [Producers]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: activeOnly
+          schema: { type: boolean, default: false }
+          description: Filter to `IsActive = true`
+      responses:
+        '200':
+          description: Paginated producer list
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/ProducerListResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/cap/producers/{username}:
+    parameters:
+      - $ref: '#/components/parameters/UsernamePath'
+    get:
+      operationId: getProducer
+      summary: Read a producer by username
+      tags: [Producers]
+      responses:
+        '200':
+          description: Producer
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Producer'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # Sub-Producers (read-only)
+  # =========================================================================
+  /api/v2/cap/sub-producers:
+    get:
+      operationId: listSubProducers
+      summary: List agency memberships
+      tags: [Sub-Producers]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: externalAgencyId
+          schema: { type: string }
+          description: Filter memberships to one Agency
+        - in: query
+          name: activeOnly
+          schema: { type: boolean, default: false }
+          description: Filter to members with an active status
+      responses:
+        '200':
+          description: Paginated membership list
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/SubProducerListResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v2/cap/sub-producers/{username}:
+    parameters:
+      - $ref: '#/components/parameters/UsernamePath'
+    get:
+      operationId: getSubProducerMemberships
+      summary: Read all sub-producer memberships for a username
+      description: A user may belong to multiple agencies; the response is an array.
+      tags: [Sub-Producers]
+      responses:
+        '200':
+          description: Memberships
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          username: { type: string }
+                          memberships:
+                            type: array
+                            items: { $ref: '#/components/schemas/SubProducerMembership' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # =========================================================================
+  # User Permissions
+  # =========================================================================
+  /api/v2/cap/users/{username}/permissions:
+    parameters:
+      - $ref: '#/components/parameters/UsernamePath'
+    get:
+      operationId: getUserPermissionsSnapshot
+      summary: Get effective roles and permissions snapshot for a user
+      description: |
+        The caller must hold the `RNG_Read_User_Permissions` custom permission;
+        otherwise the response is **403 Forbidden**.
+        `{username}` is the *subject* of the query, not the caller.
+      tags: [User Permissions]
+      parameters:
+        - in: query
+          name: objects
+          schema: { type: string }
+          description: |
+            Comma-separated object API names. Defaults to a curated set covering
+            accounts, contacts, policies, quote requests, agencies, and agency
+            memberships.
+        - in: query
+          name: includeFls
+          schema: { type: boolean, default: false }
+          description: Include field-level permissions per object (large payload)
+      responses:
+        '200':
+          description: Snapshot
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/UserPermissionsSnapshot'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/users/{username}/permissions/check:
+    parameters:
+      - $ref: '#/components/parameters/UsernamePath'
+    get:
+      operationId: checkUserPermission
+      summary: Boolean check — does this user have {action} on {object}?
+      tags: [User Permissions]
+      parameters:
+        - in: query
+          name: object
+          required: true
+          schema: { type: string }
+        - in: query
+          name: action
+          required: true
+          schema:
+            type: string
+            enum: [read, create, edit, delete, viewAll, modifyAll]
+      responses:
+        '200':
+          description: Allowed/denied result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          username: { type: string }
+                          object:   { type: string }
+                          action:   { type: string }
+                          allowed:  { type: boolean }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+# ===========================================================================
+# Components
+# ===========================================================================
+components:
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: OAuth 2.0 Access Token
+
+  parameters:
+    Limit:
+      in: query
+      name: limit
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Offset:
+      in: query
+      name: offset
+      schema: { type: integer, minimum: 0, default: 0 }
+    SubmissionIdPath:
+      in: path
+      name: submissionId
+      required: true
+      schema: { type: string }
+    AccountIdPath:
+      in: path
+      name: accountId
+      required: true
+      schema: { type: string }
+    ContactIdPath:
+      in: path
+      name: contactId
+      required: true
+      schema: { type: string }
+    PolicyIdPath:
+      in: path
+      name: policyId
+      required: true
+      schema: { type: string }
+    ExternalAgencyIdPath:
+      in: path
+      name: externalAgencyId
+      required: true
+      schema: { type: string }
+    UsernamePath:
+      in: path
+      name: username
+      required: true
+      schema: { type: string }
+      description: |
+        User username. Both literal `+` and percent-encoded `%2B` are accepted
+        (the server applies RFC-3986 path-segment decoding).
+
+  responses:
+    BadRequest:
+      description: Bad request — validation failed or required field missing
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    Forbidden:
+      description: Forbidden — caller lacks required permission
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    NotFound:
+      description: Not found — no row matches the supplied external id
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    Conflict:
+      description: Conflict — duplicate external id
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+
+  examples:
+    personalAuto:
+      summary: Personal-auto submission
+      value:
+        submission:
+          submissionId: sub-demo-001
+          source: agency_height
+          agentCode: AGT-001
+          channel: web
+        account:
+          accountId: acc-demo-001
+          type: individual
+          firstName: James
+          lastName: Richardson
+          email: james.richardson@example.com
+          phone: '5551234567'
+          dateOfBirth: '1985-06-15'
+          mailingAddress:
+            street: 742 Evergreen Terrace
+            city: Denver
+            state: CO
+            postalCode: '80202'
+        contacts:
+          - contactId: ctc-demo-001
+            firstName: James
+            lastName: Richardson
+            email: james.richardson@example.com
+            isPrimary: true
+            role: primary_insured
+            phone: '5551234567'
+            dateOfBirth: '1985-06-15'
+            consent: { allowTexting: true, allowEmail: true, allowVoice: false }
+        policies:
+          - policyId: pol-demo-001
+            lineOfBusiness: personal_auto
+            department: personal
+            effectiveDate: '2026-04-15'
+            expirationDate: '2027-04-15'
+            riskAddress:
+              street: 742 Evergreen Terrace
+              city: Denver
+              state: CO
+              postalCode: '80202'
+            carrier: { name: Progressive Insurance, code: PROG }
+            premium: { annual: 2450.00, currency: USD }
+            billing: { frequency: monthly, type: direct_bill }
+            drivers:
+              - driverId: drv-demo-1
+                firstName: James
+                lastName: Richardson
+                dateOfBirth: '1985-06-15'
+                licenseNumber: CO-1234567890
+                licenseState: CO
+                isPrimary: true
+                relationship: insured
+            vehicles:
+              - vehicleId: veh-demo-1
+                vin: 1HGCV1F34LA000001
+                year: 2024
+                make: Honda
+                model: Accord
+                usage: pleasure
+                ownershipType: owned
+                primaryDriverRef: CO-1234567890
+            coverages:
+              - coverageId: cov-demo-1
+                type: bodily_injury_liability
+                perPersonLimit: 100000
+                perOccurrenceLimit: 300000
+
+  schemas:
+
+    # ----- Envelope ----------------------------------------------------------
+    ApiResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code mirrored in the body
+        message:
+          type: string
+        data:
+          description: Present on success; absent on error
+          oneOf:
+            - type: object
+            - type: array
+            - type: string
+            - type: integer
+            - type: boolean
+        errors:
+          type: array
+          description: Present on error responses
+          items:
+            type: object
+            properties:
+              code:    { type: string }
+              message: { type: string }
+              fields:  { type: array, items: { type: string } }
+      required: [statusCode, message]
+
+    MutationAck:
+      type: object
+      description: Standard ack for PATCH responses
+      properties:
+        accountId: { type: string }
+        contactId: { type: string }
+        policyId:  { type: string }
+        externalAgencyId: { type: string }
+        updatedAt: { type: string, format: date-time }
+
+    # ----- Address shared ----------------------------------------------------
+    Address:
+      type: object
+      properties:
+        street: { type: string }
+        city: { type: string }
+        state: { type: string, description: 'ISO/USPS code, e.g. "CO"' }
+        postalCode: { type: string }
+        country: { type: string }
+        sameAsMailing: { type: boolean }
+        sameAsAccount: { type: boolean }
+        sameAsRiskAddress: { type: boolean }
+
+    # ----- CAP --------------------------------------------------------------
+    SubmissionEnvelope:
+      type: object
+      required: [submission, account, contacts, policies]
+      properties:
+        submission:
+          $ref: '#/components/schemas/SubmissionMeta'
+        account:
+          $ref: '#/components/schemas/SubmissionAccountDTO'
+        business:
+          $ref: '#/components/schemas/SubmissionBusinessDTO'
+        contacts:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/SubmissionContactDTO' }
+        policies:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Policy' }
+
+    SubmissionMeta:
+      type: object
+      required: [source, agentCode]
+      properties:
+        submissionId:
+          type: string
+          description: Caller-supplied idempotency key. Server generates one if absent.
+        source: { type: string }
+        agentCode: { type: string }
+        channel: { type: string }
+        submittedAt: { type: string, format: date-time }
+        remarks: { type: string }
+
+    SubmissionAccountDTO:
+      type: object
+      required: [type, firstName, lastName, email, phone, mailingAddress]
+      properties:
+        accountId:
+          type: string
+          description: |
+            Optional client-supplied id. Accepts the Salesforce Id (15/18-char
+            internal form) or the legacy external key. Omit on first submission
+            to let the server generate one (returned in the response). Supplying
+            an existing `accountId` upserts the matching account.
+        type:
+          type: string
+          enum: [individual, commercial]
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        dateOfBirth: { type: string, format: date }
+        agency: { type: string }
+        branch: { type: string }
+        referralSource: { type: string }
+        mailingAddress: { $ref: '#/components/schemas/Address' }
+        physicalAddress: { $ref: '#/components/schemas/Address' }
+        billingAddress: { $ref: '#/components/schemas/Address' }
+
+    SubmissionBusinessDTO:
+      type: object
+      description: |
+        Required when `account.type = commercial`. The server validates this
+        block conditionally — when `account.type = commercial` and `business`
+        is missing or any of (`legalName`, `entityType`, `primaryAddress`)
+        is missing, the response is **400** with a field-level validation
+        message identifying the missing field.
+      required: [legalName, entityType, primaryAddress]
+      properties:
+        legalName: { type: string }
+        dba: { type: string }
+        entityType:
+          type: string
+          enum: [llc, corporation, sole_proprietor, partnership, non_profit]
+        fein: { type: string }
+        yearsInBusiness: { type: integer }
+        annualRevenue: { type: number }
+        fullTimeEmployees: { type: integer }
+        partTimeEmployees: { type: integer }
+        industryCode: { type: string }
+        industryDescription: { type: string }
+        website: { type: string }
+        primaryAddress: { $ref: '#/components/schemas/Address' }
+
+    SubmissionContactDTO:
+      type: object
+      description: |
+        At least one contact must have `isPrimary: true`. The server returns
+        **400** when the array contains zero primary contacts or more than
+        one primary contact. `dateOfBirth` is conditionally required when the
+        contact appears as a driver or as a life insured on any policy in the
+        same envelope.
+      required: [firstName, lastName, email, isPrimary, role]
+      properties:
+        contactId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        email:
+          type: string
+          format: email
+          description: Required on every contact (primary and non-primary).
+        isPrimary: { type: boolean }
+        role:
+          type: string
+          enum:
+            - primary_insured
+            - spouse
+            - dependent
+            - other
+            - business_owner
+            - officer
+            - employee
+            - authorized_representative
+        phone: { type: string }
+        mobilePhone: { type: string }
+        dateOfBirth: { type: string, format: date }
+        gender: { type: string }
+        maritalStatus: { type: string }
+        occupation: { type: string }
+        consent: { $ref: '#/components/schemas/Consent' }
+        mailingAddress: { $ref: '#/components/schemas/Address' }
+
+    Consent:
+      type: object
+      properties:
+        allowTexting: { type: boolean }
+        allowEmail: { type: boolean }
+        allowVoice: { type: boolean }
+
+    SubmissionAcceptedResult:
+      type: object
+      properties:
+        submissionId: { type: string }
+        accountId:    { type: string, description: 'External account id of the upserted account' }
+        envelopeId:   { type: string, description: 'Internal id of the submission envelope record (never exposed in downstream calls)' }
+        contactIds:   { type: array, items: { type: string } }
+        policyJobIds: { type: array, items: { type: string } }
+        ingestStatus: { type: string, enum: [processing, partial, completed, failed] }
+        cached:       { type: boolean, description: 'true on idempotent replay' }
+        policies:
+          type: array
+          description: Per-policy results (cached replay only)
+          items: { type: object }
+        duplicates:
+          $ref: '#/components/schemas/DuplicateSummary'
+
+    DuplicateSummary:
+      type: object
+      description: |
+        Per-object summary of how each object in the envelope was resolved.
+        `created` lists objects newly inserted; `reused` lists objects matched
+        against an existing record (updated in place if any fields differed).
+      properties:
+        account:
+          type: object
+          properties:
+            outcome: { type: string, enum: [created, reused] }
+            accountId: { type: string }
+            matchedBy: { type: string, description: 'e.g. accountId, email_phone, name_dob' }
+        business:
+          type: object
+          nullable: true
+          properties:
+            outcome: { type: string, enum: [created, reused] }
+            matchedBy: { type: string }
+        contacts:
+          type: array
+          items:
+            type: object
+            properties:
+              contactId: { type: string }
+              outcome:   { type: string, enum: [created, reused] }
+              matchedBy: { type: string }
+        policies:
+          type: array
+          items:
+            type: object
+            properties:
+              policyIndex: { type: integer }
+              policyId:    { type: string }
+              outcome:     { type: string, enum: [created, reused] }
+              matchedBy:   { type: string }
+              drivers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    driverId:  { type: string }
+                    outcome:   { type: string, enum: [created, reused] }
+                    matchedBy: { type: string }
+              vehicles:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    vehicleId: { type: string }
+                    outcome:   { type: string, enum: [created, reused] }
+                    matchedBy: { type: string }
+              coverages:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    coverageId: { type: string }
+                    outcome:    { type: string, enum: [created, reused] }
+                    matchedBy:  { type: string }
+              locations:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    locationId: { type: string }
+                    outcome:    { type: string, enum: [created, reused] }
+                    matchedBy:  { type: string }
+
+    CapSearchRequest:
+      type: object
+      description: |
+        Body for `POST /api/v2/cap/search`. All criteria are optional; provided
+        criteria are ANDed together. Designed for MCP-style multi-field caller
+        lookups (e.g., phone + last name + DOB).
+      properties:
+        accountId:    { type: string, description: 'Exact match on the account id (SF Id or legacy external key).' }
+        phone:        { type: string, description: 'Exact match on Account.Phone.' }
+        email:        { type: string, description: 'Exact match on the account email.' }
+        firstName:    { type: string, description: 'LIKE %firstName%.' }
+        lastName:     { type: string, description: 'LIKE %lastName%.' }
+        name:         { type: string, description: 'LIKE %name% against the full account name.' }
+        dateOfBirth:  { type: string, format: date, description: 'Exact DOB match.' }
+        businessName: { type: string, description: 'LIKE match against legal name or DBA.' }
+        fein:         { type: string, description: 'Exact FEIN match.' }
+        branch:       { type: string }
+        agency:       { type: string }
+        dotNumber:    { type: string, description: 'Exact DOT number match (trucking accounts).' }
+        mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
+        limit:        { type: integer, minimum: 1, maximum: 25 }
+        offset:       { type: integer, minimum: 0 }
+
+    SubmissionDetail:
+      type: object
+      description: |
+        Submission envelope with ingest metadata and per-policy outcomes.
+
+        `account`, `contacts`, and `policies` are **merged views**: the
+        input-envelope replay (preserving LOB-specific sub-trees like
+        `drivers`, `vehicles`, `coverages`, `beneficiaries`, etc., and the
+        input-only `consent` block on contacts) with the live persisted state
+        overlaid on top (rep info as UserRef objects with phone + 8x8 Agent ID,
+        agency metadata, current status / premium, lookup objects). Match keys:
+
+        - Contacts: `contactId`
+        - Policies: `policyId`
+
+        Any live entity linked to the submission but absent from the input
+        replay is appended. `business` comes from the input envelope only —
+        the live equivalent is nested inside `account.business`.
+      required: [submission, ingestStatus, account, contacts, policies]
+      properties:
+        submission:
+          $ref: '#/components/schemas/SubmissionMeta'
+        ingestStatus:
+          type: string
+          enum: [processing, partial, completed, failed]
+        envelopeId:
+          type: string
+          description: Internal id of the submission envelope record
+        accountId:
+          type: string
+          description: External account id (`accountId`) the envelope resolved to
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        account:
+          $ref: '#/components/schemas/Account'
+        business:
+          $ref: '#/components/schemas/SubmissionBusinessDTO'
+        contacts:
+          type: array
+          description: |
+            Merged contacts — input replay overlaid with live state, matched
+            by `contactId`. Input-only fields like `consent` are preserved.
+          items: { $ref: '#/components/schemas/Contact' }
+        policies:
+          type: array
+          description: |
+            Merged policies — input replay overlaid with live state, matched
+            by `policyId`. Same shape as `GET /policies/{policyId}` plus the
+            input's LOB-specific sub-trees.
+          items: { $ref: '#/components/schemas/Policy' }
+        policyOutcomes:
+          type: array
+          description: Per-policy ingest results, parallel to `policies` by `policyIndex`.
+          items:
+            type: object
+            properties:
+              policyIndex:    { type: integer }
+              policyId:       { type: string }
+              lineOfBusiness: { type: string }
+              status:         { type: string, enum: [ok, failed] }
+              error:          { type: string, description: 'Present when status = failed' }
+        duplicates:
+          $ref: '#/components/schemas/DuplicateSummary'
+
+    # ----- Account ----------------------------------------------------------
+    AccountCreateRequest:
+      type: object
+      required: [account]
+      properties:
+        account:  { $ref: '#/components/schemas/SubmissionAccountDTO' }
+        business: { $ref: '#/components/schemas/SubmissionBusinessDTO' }
+
+    AccountPatchRequest:
+      type: object
+      description: All fields optional. Null/omitted fields are not written.
+      properties:
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        dateOfBirth: { type: string, format: date }
+        referralSource: { type: string }
+        mailingAddress: { $ref: '#/components/schemas/Address' }
+        billingAddress: { $ref: '#/components/schemas/Address' }
+
+    Account:
+      type: object
+      description: |
+        Account read projection. **Scope: only Individual and Business Account
+        record types are exposed through the API.** Carrier, Employee, Vendor,
+        Partner, and Agent record types are filtered out at the selector layer
+        and will never appear in list or read responses.
+      properties:
+        accountId: { type: string, description: 'Salesforce Account.Id.' }
+        name: { type: string }
+        type:
+          type: string
+          enum: [individual, commercial]
+          description: |
+            Derived from the account record type. `commercial` for business /
+            commercial account types; `individual` for individual account types.
+        prefix: { type: string, nullable: true }
+        firstName: { type: string }
+        middleName: { type: string, nullable: true }
+        lastName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        cellPhone: { type: string, nullable: true }
+        gender: { type: string, nullable: true }
+        dateOfBirth: { type: string, format: date, nullable: true }
+        customerTier: { type: string, nullable: true, description: 'Customer tier picklist value' }
+        customerStatus: { type: string, nullable: true, description: 'Customer lifecycle status (Active, Inactive, etc.)' }
+        automatedInsuredCommunication: { type: boolean, nullable: true }
+        vipAccount: { type: boolean, nullable: true }
+        houseAccount: { type: boolean, nullable: true }
+        popUpAlert: { type: string, nullable: true }
+        notes: { type: string, nullable: true, description: 'Free-form notes' }
+        languagePreference: { type: string, nullable: true }
+        dotNumber: { type: string, nullable: true, description: 'USDOT number (trucking accounts)' }
+        mcNumber: { type: string, nullable: true, description: 'Motor Carrier number (trucking accounts)' }
+        referralSource: { type: string, nullable: true }
+        agency: { type: string, nullable: true }
+        branch: { type: string, nullable: true }
+        branchPhone:
+          type: string
+          nullable: true
+          description: |
+            Flat convenience copy of `agencyMeta.phone`. Provided so call-routing
+            displays don't have to drill into the nested block.
+        agencyMeta:
+          $ref: '#/components/schemas/AgencyMetaRef'
+        creationSource: { type: string, nullable: true }
+        totalInForcePLPolicies:
+          type: number
+          nullable: true
+          description: 'Count of in-force personal-lines policies on this account.'
+        totalInForceCLPolicies:
+          type: number
+          nullable: true
+          description: 'Count of in-force commercial-lines policies on this account.'
+        totalPolicies:
+          type: number
+          nullable: true
+          description: 'Total number of policies on this account.'
+        totalCancelledNonRenewedPolicies:
+          type: number
+          nullable: true
+          description: 'Count of cancelled or non-renewed policies on this account.'
+        nextRenewalDate:
+          type: string
+          format: date
+          nullable: true
+          description: 'Soonest upcoming policy renewal date.'
+        recordType:
+          type: string
+          nullable: true
+          description: 'Account record type name'
+        primaryProducer:
+          $ref: '#/components/schemas/UserRef'
+        accountManager:
+          $ref: '#/components/schemas/UserRef'
+        customerServiceRep:
+          $ref: '#/components/schemas/UserRef'
+        owner:
+          $ref: '#/components/schemas/UserRef'
+        createdBy:
+          $ref: '#/components/schemas/UserRef'
+        subProducer:
+          $ref: '#/components/schemas/AccountRef'
+        businessNaics:
+          $ref: '#/components/schemas/NaicsRef'
+        business:
+          type: object
+          nullable: true
+          properties:
+            dba: { type: string }
+            fein: { type: string }
+            entityType: { type: string }
+        mailingAddress: { $ref: '#/components/schemas/Address' }
+        billingAddress: { $ref: '#/components/schemas/Address' }
+        contacts:
+          type: array
+          nullable: true
+          description: |
+            Contacts linked to this account. Only populated on single-record
+            reads (`GET /accounts/{id}`, `GET /submissions/{id}.account`).
+            List endpoints (`GET /accounts`) omit this block to avoid N+1
+            queries; fetch contacts via `GET /contacts?accountId={id}` instead.
+          items:
+            type: object
+            properties:
+              contactId:     { type: string }
+              firstName:     { type: string }
+              lastName:      { type: string }
+              name:          { type: string, description: 'Salutation + first + middle + last as stored.' }
+              email:         { type: string, nullable: true }
+              phone:         { type: string, nullable: true }
+              mobilePhone:   { type: string, nullable: true }
+              homePhone:     { type: string, nullable: true }
+              title:         { type: string, nullable: true }
+              dateOfBirth:   { type: string, format: date, nullable: true }
+              mailingAddress: { $ref: '#/components/schemas/Address' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UserRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of a user reference. The internal system id is never
+        exposed; callers identify users by username. Rep-info fields (`phone`,
+        `eightByEightAgentId`, `isActive`) are surfaced so the same projection
+        can drive call-routing / contact-rep displays without a second request.
+      properties:
+        username:            { type: string }
+        fullName:            { type: string }
+        email:               { type: string }
+        phone:               { type: string, nullable: true, description: 'User direct phone.' }
+        eightByEightAgentId: { type: string, nullable: true, description: '8x8 phone-system agent id for call transfer.' }
+        isActive:            { type: boolean, nullable: true, description: 'Whether the user is active.' }
+
+    AccountRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of an account reference (used for sub-producer and
+        billing company lookups, which are account relationships, not user
+        relationships).
+      properties:
+        accountId: { type: string, description: 'Salesforce Account.Id on read; accepts either form on write.' }
+        name:      { type: string }
+
+    CarrierRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of a carrier account reference (used for the issuing
+        carrier lookup). The carrier code is the external write key.
+      properties:
+        code: { type: string, description: 'Carrier code — the API write key.' }
+        name: { type: string, description: 'Carrier name.' }
+
+    PolicyRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of a related policy reference (used for prior expired
+        policy and superseded-by policy lookups).
+      properties:
+        policyId:     { type: string, description: 'Salesforce Policy.Id on read; accepts either form on write.' }
+        policyNumber: { type: string, description: 'Policy number.' }
+
+    NaicsRef:
+      type: object
+      nullable: true
+      description: 'Projection of the linked business NAICS code record.'
+      properties:
+        code:          { type: string }
+        description:   { type: string }
+        industryTitle: { type: string }
+
+    AccountListResult:
+      type: object
+      properties:
+        items:      { type: array, items: { $ref: '#/components/schemas/Account' } }
+        totalCount: { type: integer }
+        limit:      { type: integer }
+        offset:     { type: integer }
+
+    # ----- Contact ----------------------------------------------------------
+    ContactCreateRequest:
+      type: object
+      required: [accountId, contact]
+      properties:
+        accountId:
+          type: string
+          description: |
+            Owning account id. Accepts either the Salesforce Account.Id
+            (15/18-char internal form) or the legacy external key.
+        contact: { $ref: '#/components/schemas/SubmissionContactDTO' }
+
+    ContactPatchRequest:
+      type: object
+      properties:
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        mobilePhone: { type: string }
+        dateOfBirth: { type: string, format: date }
+        gender: { type: string }
+        maritalStatus: { type: string }
+        occupation: { type: string }
+        role: { type: string }
+        isPrimary: { type: boolean }
+        consent: { $ref: '#/components/schemas/Consent' }
+
+    Contact:
+      type: object
+      properties:
+        contactId: { type: string, description: 'Salesforce Contact.Id.' }
+        accountId: { type: string, description: 'Salesforce Account.Id of the owning account.' }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        mobilePhone: { type: string }
+        dateOfBirth: { type: string, format: date, nullable: true }
+        gender: { type: string }
+        maritalStatus: { type: string }
+        occupation: { type: string }
+        role: { type: string }
+        isPrimary: { type: boolean }
+        consent: { $ref: '#/components/schemas/Consent' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ContactListResult:
+      type: object
+      properties:
+        items:      { type: array, items: { $ref: '#/components/schemas/Contact' } }
+        totalCount: { type: integer }
+        limit:      { type: integer }
+        offset:     { type: integer }
+
+    # ----- Policy + child collections ---------------------------------------
+    PolicyCreateRequest:
+      type: object
+      required: [accountId, policy]
+      properties:
+        accountId:
+          type: string
+          description: |
+            Owning account id. Accepts either the Salesforce Account.Id
+            (15/18-char internal form) or the legacy external key.
+        policy: { $ref: '#/components/schemas/Policy' }
+
+    PolicyPatchRequest:
+      type: object
+      description: All fields optional.
+      properties:
+        policyNumber:   { type: string }
+        status:         { type: string }
+        effectiveDate:  { type: string, format: date }
+        expirationDate: { type: string, format: date }
+        boundDate:      { type: string, format: date }
+        remarks:        { type: string }
+        carrier:        { $ref: '#/components/schemas/Carrier' }
+        premium:        { $ref: '#/components/schemas/Premium' }
+        billing:        { $ref: '#/components/schemas/Billing' }
+        flags:          { $ref: '#/components/schemas/PolicyFlags' }
+
+    Policy:
+      type: object
+      description: |
+        LOB-specific blocks are conditionally required:
+        - `personal_auto` / `commercial_auto` / `trucking` → `drivers` (≥1) and `vehicles` (≥1)
+        - `homeowners` → `property`
+        - `life` → `lifeInsured` and `beneficiaries` (≥1, percentages must total 100)
+        - `bop` / `commercial_property` → `locations` (≥1, exactly one with `isPrimary: true`)
+        - `workers_compensation` → `workersComp`
+        - `umbrella` → `umbrella.underlyingPolicies` (≥1)
+        - `general_liability` → `generalLiability`
+        - `trucking` → `truckingOperations`
+        Missing or partial LOB blocks return **400** with a field-level
+        validation message identifying the LOB-required field.
+
+        ## Department ↔ Line of Business
+
+        `lineOfBusiness` is constrained by `department`. The validator rejects
+        any combination outside the matrix below with **400
+        `INCONSISTENT_FIELDS`**. See [the Department ↔ LOB matrix](./department-lob-matrix.html)
+        for the full reference, and [the LOB glossary](./line-of-business-glossary.html)
+        for plain-English definitions of each LOB code and its industry
+        shortcut(s).
+
+        | `department` | Allowed `lineOfBusiness` |
+        |---|---|
+        | `personal`   | `personal_auto`, `homeowners` |
+        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` |
+        | `benefits`   | `life` |
+
+        ## Symmetric on read
+
+        GET responses emit `lineOfBusiness` and `department` using the same
+        wire codes the POST/PATCH bodies accept (e.g. `personal_auto`,
+        `personal`) — not the underlying Salesforce picklist labels.
+
+        ## CCV policies
+
+        CCV policies (`flags.isCCV: true`) are **accepted on POST** and
+        persisted internally, but they are **filtered out of every read path**
+        (GET /policies and GET /policies/{id}). Contact Renegade Engineering
+        if you need to retrieve CCV policies.
+
+        ## Schedules
+
+        When the submission ingest creates driver, vehicle, and property
+        records, matching schedule records are also created automatically.
+        The field mappings come from platform configuration metadata.
+
+        ## Agency Meta
+
+        On reads, when the policy's `branch` matches an agency metadata record,
+        the response includes an `agencyMeta` block with phone, timing,
+        assignment type, etc.
+      required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress, carrier, premium, billing, coverages]
+      properties:
+        policyId:
+          type: string
+          description: |
+            Salesforce Policy.Id on read. On write, accepts either the
+            Salesforce Id (15/18-char internal form) or the legacy external
+            key. Optional on POST — server generates when omitted; returned
+            in response.
+        accountId:
+          type: string
+          description: |
+            Salesforce Account.Id on read so callers can round-trip back into
+            Salesforce. Read-only — supplied on the policy create wrapper
+            (not in this block) and ignored if present here.
+        lineOfBusiness:
+          type: string
+          enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
+          description: |
+            Constrained by `department` — see the matrix on the `Policy`
+            schema. Symmetric on read: GET emits the same snake_case code
+            POST/PATCH accept.
+        department:
+          type: string
+          enum: [personal, commercial, benefits]
+          description: |
+            Drives which `lineOfBusiness` values are accepted. Symmetric on
+            read: GET emits the same lowercase code POST/PATCH accept (not
+            the underlying picklist label).
+        policyNumber:   { type: string }
+        status:         { type: string }
+        effectiveDate:  { type: string, format: date }
+        expirationDate: { type: string, format: date }
+        boundDate:      { type: string, format: date }
+        term:
+          type: string
+          enum: [12_months, 6_months, 10_years, 15_years, 20_years, 30_years, whole, universal, variable]
+          description: |
+            Defaults to `12_months` for property/casualty LOBs. Life uses term
+            length (`10_years`…`30_years`) or permanent variants (`whole`,
+            `universal`, `variable`).
+        remarks:        { type: string }
+        riskAddress:    { $ref: '#/components/schemas/Address' }
+        carrier:        { $ref: '#/components/schemas/Carrier' }
+        premium:        { $ref: '#/components/schemas/Premium' }
+        billing:        { $ref: '#/components/schemas/Billing' }
+        flags:          { $ref: '#/components/schemas/PolicyFlags' }
+        # Personal/commercial auto + trucking
+        drivers:        { type: array, items: { $ref: '#/components/schemas/Driver' } }
+        vehicles:       { type: array, items: { $ref: '#/components/schemas/Vehicle' } }
+        # Homeowners
+        property:       { $ref: '#/components/schemas/Property' }
+        mortgagee:      { $ref: '#/components/schemas/Mortgagee' }
+        # BOP / commercial property
+        locations:      { type: array, items: { $ref: '#/components/schemas/Location' } }
+        # Life
+        lifeInsured:    { $ref: '#/components/schemas/LifeInsured' }
+        beneficiaries:  { type: array, items: { $ref: '#/components/schemas/Beneficiary' } }
+        # Workers comp
+        workersComp:    { $ref: '#/components/schemas/WorkersComp' }
+        # Umbrella
+        umbrella:       { $ref: '#/components/schemas/Umbrella' }
+        # GL
+        generalLiability: { $ref: '#/components/schemas/GeneralLiability' }
+        # Trucking
+        truckingOperations: { $ref: '#/components/schemas/TruckingOperations' }
+        # Shared
+        coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
+        quotedCarriers:   { type: array, items: { $ref: '#/components/schemas/QuotedCarrier' } }
+        # Risk flags (read-only). Each list is the parsed value of the
+        # corresponding semicolon-delimited multiselect picklist on the
+        # policy. Omitted from the response when no selections are made.
+        riskFlags:        { $ref: '#/components/schemas/RiskFlags' }
+        # ---- Column-backed metadata (in/out) ----
+        cancellationDate:    { type: string, format: date, description: 'Cancellation date' }
+        cancellationReason:  { type: string, nullable: true, description: 'Cancellation reason' }
+        agency:              { type: string, description: 'Agency picklist value' }
+        branch:              { type: string, description: 'Branch picklist value. Matched against agency metadata records on read.' }
+        paymentType:         { type: string, description: 'Payment type' }
+        policyIssuingState:  { type: string, description: 'Policy issuing state' }
+        limitCategory:       { type: string, description: 'Limit category' }
+        oldProducer:         { type: string, description: 'Prior producer name (free text)' }
+        agentOfRecord:
+          type: string
+          enum: ['N/A', 'Mid-Term AOR', 'Renewal AOR']
+          nullable: true
+          description: |
+            **Read-only**. Agent-of-record status sourced from
+            `VRNA__Policy__c.Agent_of_Record__c`. Surfaced for the W-02
+            renewal-agent scoring engine (BRD-W02 §8.2a "context only").
+        customerTier:
+          type: string
+          enum: [Diamond, Platinum, Gold, Silver]
+          nullable: true
+          description: |
+            **Read-only**. Customer-tier picklist on the parent Account
+            (`Account.Customer_Tier__c`). Used by the W-02 renewal-agent
+            loyalty modifier (BRD-W02 §8.2a). Note: the SF picklist values
+            are Diamond/Platinum/Gold/Silver — the BRD's mention of
+            "Bronze" does not exist in the data model.
+        renewalPriceIncreasePct:
+          type: number
+          format: float
+          nullable: true
+          description: |
+            **Read-only, server-derived**. Raw renewal price increase
+            percentage (BRD-W02 §8.2a). Computed as
+            `((annualPremium − priorPremium) / priorPremium) × 100` from
+            `VRNA__Initial_Premium_Amount__c` and
+            `Prior_Policy_Initial_Premium_Amount__c`. Null when either
+            side is missing or prior premium is zero. Banded values still
+            available via `riskFlags.paymentRelatedRisks[]` for analytics
+            consumers (`Premium_Increase_0_to_14` etc.).
+        carrierNonRenewal:
+          type: boolean
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a +60.) True when
+            the current carrier non-renewed this policy — derived from
+            `riskFlags.carrierRelatedRisks[]` membership of
+            `Carrier_Non_Renewal`. Null when `carrierRelatedRisks` is null.
+            Independently fires the W-01 sub-workflow.
+        previousTermCarrierNonRenewed:
+          type: boolean
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a +20.) True when
+            the prior expired policy was carrier-non-renewed — derived by
+            traversing `VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c`
+            and checking for `Carrier_Non_Renewal`. Null when there is no
+            prior policy.
+        policyTag:
+          type: string
+          enum: [Cross_Sell, Win_Back, Anchor]
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a, context-only.)
+            Precedence (first match wins):
+            1. `Cross_Sell` ← `Cross_Sell__c == true`
+            2. `Win_Back` ← `Has_Winback_Prospect__c == true`
+            3. `Anchor` ← `annualPremium ≥ anchorPremiumThreshold` (default
+               5000; agency-configurable per v2 §8.4)
+            Null when none match.
+        crossSellOpportunities:
+          type: integer
+          nullable: true
+          description: |
+            **Read-only, server-derived**. (BRD-W02 §8.2a, context-only.)
+            Count of LOBs the parent account doesn't hold against the
+            expected lineup for the account type:
+            • individual ⇒ `personal_auto, homeowners, umbrella, life`
+            • commercial ⇒ `bop, commercial_auto, workers_compensation, umbrella`
+            Populated on `GET /policies/{policyId}` and `GET /cap/{accountId}`.
+            **Null on the bulk `/cap/list` and `/cap/search` paths** for
+            governor-limit safety — treat null as "not loaded" rather than
+            "zero opportunities".
+        agencyCode:          { type: string, nullable: true, description: 'Agency code' }
+        house:
+          type: boolean
+          nullable: true
+          description: |
+            House policy flag. On write, also accepts the string `'true'`/`'false'`
+            and overlaps with `flags.isHouse` (flags wins if both are set).
+        # ---- Lookup-backed fields ----
+        # Symmetric on the wire: POST may send either a bare string (the external
+        # key) or the structured object form (same shape returned on GET). The
+        # server resolves the key internally either way.
+        #   Bare-string keys: Username (user lookups), accountId (account
+        #   lookups), carrier code (issuing carrier), policyId (policy lookups).
+        primaryProducer:
+          oneOf:
+            - type: string
+              description: 'POST: user username (bare-string back-compat).'
+            - $ref: '#/components/schemas/UserRef'
+        customerServiceRep:
+          oneOf:
+            - type: string
+              description: 'POST: user username (bare-string back-compat).'
+            - $ref: '#/components/schemas/UserRef'
+        accountManager:
+          oneOf:
+            - type: string
+              description: 'POST: user username (bare-string back-compat).'
+            - $ref: '#/components/schemas/UserRef'
+        subProducer:
+          oneOf:
+            - type: string
+              description: 'POST: accountId (bare-string back-compat).'
+            - $ref: '#/components/schemas/AccountRef'
+        billingCompany:
+          oneOf:
+            - type: string
+              description: 'POST: accountId (bare-string back-compat).'
+            - $ref: '#/components/schemas/AccountRef'
+        issuingCarrier:
+          oneOf:
+            - type: string
+              description: 'POST: carrier code (bare-string back-compat).'
+            - $ref: '#/components/schemas/CarrierRef'
+        priorExpiredPolicy:
+          oneOf:
+            - type: string
+              description: 'POST: policy external id (bare-string back-compat).'
+            - $ref: '#/components/schemas/PolicyRef'
+        supersededBy:
+          oneOf:
+            - type: string
+              description: 'POST: policy external id (bare-string back-compat).'
+            - $ref: '#/components/schemas/PolicyRef'
+        # ---- Read-only projections ----
+        owner:
+          $ref: '#/components/schemas/UserRef'
+        createdBy:
+          $ref: '#/components/schemas/UserRef'
+        agencyMeta:
+          $ref: '#/components/schemas/AgencyMetaRef'
+        # ---- Free-form submitter identity ----
+        submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup).' }
+        # ---- Outbound only ----
+        annualPremium:        { type: number, description: 'Read-only on output — initial annual premium amount.' }
+        annualizedPremium:    { type: number, nullable: true, description: 'Read-only on output — annualized premium.' }
+        targetPremium:        { type: number, nullable: true, description: 'Read-only on output — target premium. Overlaps with premium.target.' }
+        renewalSummary:       { type: string, nullable: true, description: 'Read-only on output — renewal summary text.' }
+        comparisonSummary:    { type: string, nullable: true, description: 'Read-only on output — comparison summary text.' }
+        policySummary:        { type: string, nullable: true, description: 'Read-only on output — policy summary text.' }
+        billingFrequency:     { type: string, description: 'Read-only on output' }
+        billingType:          { type: string, description: 'Read-only on output' }
+        payMode:              { type: string, description: 'Read-only on output — pay mode.' }
+        billedViaBroker:      { type: boolean, description: 'Read-only on output — indicates broker billing.' }
+        submissionId:         { type: string, description: 'Read-only on output — links policy to its submission envelope.' }
+        creationSource:       { type: string, description: 'Read-only on output' }
+        createdAt:            { type: string, format: date-time }
+        updatedAt:            { type: string, format: date-time }
+
+    AgencyMetaRef:
+      type: object
+      nullable: true
+      description: |
+        Compact projection of agency metadata surfaced on policy reads when
+        `policy.branch` matches an agency metadata record.
+      properties:
+        agencyName:           { type: string }
+        phone:                { type: string }
+        timing:               { type: string }
+        assignmentType:       { type: string }
+        insuredCommunication: { type: boolean, description: 'Insured communication flag' }
+        obQueueId:            { type: string }
+
+    PolicyQuote:
+      type: object
+      description: |
+        Read-only projection of a proposed carrier quote record attached to a
+        policy. Mirrors the shape of inbound `policy.quotedCarriers[]` so
+        round-trips don't lose information.
+      properties:
+        name:        { type: string, description: 'Carrier name' }
+        code:        { type: string, description: 'Quoting carrier code' }
+        premium:     { type: number, nullable: true }
+        status:      { type: string, nullable: true }
+        term:        { type: string, nullable: true, description: 'Policy term' }
+        comments:    { type: string, nullable: true }
+        source:      { type: string, nullable: true }
+        competitive: { type: boolean, nullable: true, description: 'Competitive quote flag' }
+        createdAt:   { type: string, format: date-time }
+        updatedAt:   { type: string, format: date-time }
+
+    PolicyDocument:
+      type: object
+      description: |
+        Read-only projection of a document item linked to a policy. Document
+        management (request, upload, status update) is on the MCP API; this is
+        a passive surface for integrators.
+      properties:
+        documentType:     { type: string, nullable: true }
+        customerLabel:    { type: string, nullable: true }
+        agentLabel:       { type: string, nullable: true }
+        status:           { type: string, nullable: true }
+        isRequired:       { type: boolean, nullable: true }
+        isInternal:       { type: boolean, nullable: true }
+        needsESign:       { type: boolean, nullable: true }
+        requestDate:      { type: string, format: date, nullable: true }
+        uploadDate:       { type: string, format: date, nullable: true }
+        completedDate:    { type: string, format: date, nullable: true }
+        notes:            { type: string, nullable: true }
+        source:           { type: string, nullable: true }
+        parentObjectType: { type: string, nullable: true }
+        createdAt:        { type: string, format: date-time }
+        updatedAt:        { type: string, format: date-time }
+
+    PolicyChange:
+      type: object
+      description: |
+        Read-only projection of a policy change / endorsement record linked to
+        a policy. Endorsement creation lives on the MCP API; this surface is
+        exposed so Submission integrators can discover related changes.
+      properties:
+        name:                     { type: string }
+        type:                     { type: string, nullable: true, description: 'Change type' }
+        cancellationMethod:       { type: string, nullable: true, description: 'Cancellation method' }
+        cancellationReason:       { type: string, nullable: true, description: 'Cancellation reason' }
+        endorsementEffectiveDate: { type: string, format: date, nullable: true, description: 'Endorsement effective date' }
+        createdAt:                { type: string, format: date-time }
+        updatedAt:                { type: string, format: date-time }
+
+    PolicyListResult:
+      type: object
+      properties:
+        items:      { type: array, items: { $ref: '#/components/schemas/Policy' } }
+        totalCount: { type: integer }
+        limit:      { type: integer }
+        offset:     { type: integer }
+
+    Carrier:
+      type: object
+      required: [name, code]
+      properties:
+        name: { type: string }
+        code: { type: string }
+        quoteNumber: { type: string }
+
+    Premium:
+      type: object
+      required: [annual, currency]
+      properties:
+        annual: { type: number }
+        currency:
+          type: string
+          description: 'ISO 4217 currency code; renamed in JSON body to `currency` even though Apex DTO field is `currencyIso`.'
+          x-apex-mapping: currencyIso
+        target: { type: number }
+        initialAmountCollected: { type: number }
+
+    Billing:
+      type: object
+      required: [frequency, type]
+      properties:
+        frequency: { type: string, enum: [monthly, quarterly, semi_annual, annual] }
+        type:      { type: string, enum: [direct_bill, agency_bill] }
+        payMode:   { type: string }
+        paymentMethod:
+          type: string
+          enum: [ach_eft, credit_card, check, mortgagee_pay]
+          description: |
+            `mortgagee_pay` is conditionally required when a `mortgagee` block
+            is present on a homeowners policy. Server returns **400** when the
+            two are inconsistent.
+
+    PolicyFlags:
+      type: object
+      properties:
+        isNewBusiness: { type: boolean }
+        isCCV: { type: boolean }
+        billedViaBroker: { type: boolean }
+        isHouse: { type: boolean }
+        postBindInspectionRequired: { type: boolean }
+        offered300kPersonalLiability: { type: boolean }
+        insuredPreferredLowerLiabilityLimit: { type: boolean }
+
+    RiskFlags:
+      type: object
+      description: |
+        Read-only risk-flag selections for a policy. Each list is the
+        parsed value of a semicolon-delimited multiselect picklist on
+        `VRNA__Policy__c`. Empty selections are omitted from the response.
+      properties:
+        riskCategory:
+          type: string
+          description: Overall risk category (from `Risk_Category__c`, single-select picklist).
+          enum:
+            - Critical
+            - High
+            - Moderate
+            - Low
+        carrierRelatedRisks:
+          type: array
+          description: Parsed selections from `Carrier_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Carrier_De_Population
+              - Carrier_Non_Renewal
+              - Excess_and_Surplus
+              - Lapsed_Policy_History
+              - Pending_Policy_Inspection
+              - Pending_Underwriting_Decision
+              - Policy_Delays
+              - Previously_Remarketed_Policy
+        claimsRelatedRisks:
+          type: array
+          description: Parsed selections from `Claims_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - High_Severity_Claims
+              - Multiple_Claims
+              - Open_or_Unresolved_Claims
+              - Recent_Claims_Filed
+        coverageRelatedRisks:
+          type: array
+          description: Parsed selections from `Coverage_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Coverage_Gaps_Identified
+              - Inadequate_Coverage_Limits
+              - Monoline_Policy
+              - New_Assets_Uninsured
+              - No_Bundled_Policies
+              - No_Cross_Sell_Products
+              - No_Umbrella_Coverage
+              - Non_Standard_Endorsements
+        documentsRelatedRisks:
+          type: array
+          description: Parsed selections from `Documents_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Compliance_Document_Gaps
+              - Delayed_Document_Submission
+              - Expired_or_Invalid_Documents
+              - Incomplete_Policy_Application
+              - Inconsistent_Supporting_Documents
+              - Incorrect_Documentation
+              - Late_Document_Notification
+              - Missing_Inspection_Reports
+              - Missing_Key_Policy_Documents
+              - Missing_Proof_of_Insurance
+              - Missing_Proof_of_Ownership
+              - Outdated_Policy_Information
+              - Pending_Endorsements
+              - Pending_Underwriting_Document_Approval
+              - Unverified_Customer_Documents
+        engagementRelatedRisks:
+          type: array
+          description: Parsed selections from `Engagement_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Client_Dissatisfaction_Flagged
+              - Low_CSAT
+              - Low_Engagement_Score
+              - Missing_Contact_Information
+              - No_Recent_Contact
+              - No_Risk_Review_Conducted
+              - Persistent_Issue
+              - Unresolved_Issue
+        paymentRelatedRisks:
+          type: array
+          description: Parsed selections from `Payment_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Expiring_Discounts
+              - Manual_Payment
+              - Missed_Payments
+              - Premium_Increase_0_to_14
+              - Premium_Increase_15_to_24
+              - Premium_Increase_Greater_Than_25
+              - Premium_Increase_Without_Endorsement
+        peopleRelatedRisks:
+          type: array
+          description: Parsed selections from `People_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Broker_of_Record_Change
+              - Client_Relationship_Duration_Concern
+              - House_Account
+              - Inactive_Producer
+              - Recent_Change_in_Account_Manager
+              - Recent_Change_in_Service_Staff
+        riskProfileRelatedRisks:
+          type: array
+          description: Parsed selections from `Risk_Profile_Related_Risk__c`.
+          items:
+            type: string
+            enum:
+              - Aging_Asset
+              - Change_in_Risk_Profile
+              - High_Premium_Value
+              - High_Risk_Location
+              - Increased_Usage_or_Exposure
+        priorTermClaims:
+          type: array
+          description: |
+            **Server-derived** (BRD-W02 §8.2 Cat 3, max 8 pts). Remap of the
+            prior expired policy's current-term `claimsRelatedRisks[]` values
+            so the renewal agent has them locally without a second GET. Null
+            when the policy has no prior expired policy, or when the prior
+            policy has no claims flags set.
+          items:
+            type: string
+            enum:
+              - Prior_Term_Recent_Claims
+              - Prior_Term_Multiple_Claims
+              - Prior_Term_High_Severity
+              - Prior_Term_Open_or_Unresolved_Claims
+        serviceRelatedRisks:
+          type: array
+          description: |
+            **Server-derived** (BRD-W02 §8.2 Cat 6, max 5 pts). Combines
+            change-request-endorsement child rows with the policy's
+            current-term claims flags. Currently emitted on single-record
+            `GET /policies/{policyId}` only — bulk list paths return null
+            (governor-limit safety). `Open_Service_Requests` is **not yet
+            emitted** because `Case` has no `Policy__c` lookup in the
+            current data model; tracked in `api-gaps-renewal-scoring.html`.
+          items:
+            type: string
+            enum:
+              - Endorsements_This_Term
+              - No_Endorsement_or_Claim_This_Term
+              - Open_Service_Requests
+
+    Driver:
+      type: object
+      description: |
+        Exactly one driver per policy must have `isPrimary: true`. For
+        `trucking`, `licenseClass` is additionally required (CDL).
+      required: [firstName, lastName, dateOfBirth, licenseNumber, licenseState, isPrimary, relationship]
+      properties:
+        driverId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        dateOfBirth: { type: string, format: date }
+        licenseNumber: { type: string }
+        licenseState: { type: string }
+        licenseClass:
+          type: string
+          enum: [A, B, C]
+          description: CDL class. Required for `trucking` LOB.
+        isPrimary: { type: boolean }
+        relationship:
+          type: string
+          enum: [insured, spouse, dependent, other, owner, employee, subcontractor]
+        gender: { type: string }
+        maritalStatus: { type: string }
+        licenseStatus: { type: string }
+        firstLicensedDate: { type: string, format: date }
+        yearsExperience: { type: integer }
+        occupation: { type: string }
+        industry: { type: string }
+        mvrStatus: { type: string, enum: [clean, minor_violations, major_violations] }
+
+    Vehicle:
+      type: object
+      description: |
+        `insuredValue` is conditionally required when `ownershipType` is
+        `financed` or `leased`. For `trucking`, `gvwr` and `vehicleClass`
+        are additionally required. The server returns **400** with a
+        field-level validation message when these conditions are violated.
+      required: [vin, year, make, model, usage, ownershipType, primaryDriverRef]
+      properties:
+        vehicleId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
+        vin: { type: string, description: '17-char VIN excluding I, O, Q' }
+        year: { type: integer }
+        make: { type: string }
+        model: { type: string }
+        usage:
+          type: string
+          enum: [pleasure, commute, business, commercial, service, delivery]
+        ownershipType: { type: string, enum: [owned, financed, leased] }
+        primaryDriverRef: { type: string, description: 'Driver licenseNumber of the primary driver' }
+        bodyType: { type: string }
+        color: { type: string }
+        vehicleType:
+          type: string
+          enum:
+            - private_passenger
+            - semi_truck
+            - box_truck
+            - van
+            - pickup
+            - trailer
+            - flatbed
+            - tanker
+            - refrigerated
+            - dump
+            - tow
+        fuelType: { type: string }
+        driveSystem: { type: string }
+        annualMileage: { type: integer }
+        commuteOneWayMiles: { type: integer }
+        registeredState: { type: string }
+        purchaseDate: { type: string, format: date }
+        costNew: { type: number }
+        insuredValue: { type: number }
+        gvwr: { type: integer, description: 'Gross vehicle weight rating in lbs. Required for trucking.' }
+        vehicleClass:
+          type: string
+          enum: [class_1, class_2, class_3, class_4, class_5, class_6, class_7, class_8]
+          description: Required for trucking.
+        radiusOfOperation: { type: string, enum: [local, intermediate, long_haul] }
+        features: { $ref: '#/components/schemas/VehicleFeatures' }
+        garageAddress: { $ref: '#/components/schemas/Address' }
+
+    VehicleFeatures:
+      type: object
+      properties:
+        antiLockBrakes: { type: boolean }
+        antiTheft: { type: boolean }
+        multiVehicleDiscount: { type: boolean }
+
+    Property:
+      type: object
+      description: Required for `homeowners` LOB.
+      required: [address, dwellingType, occupancy, use, yearBuilt, squareFeet, valuation]
+      properties:
+        address: { $ref: '#/components/schemas/Address' }
+        dwellingType:
+          type: string
+          enum: [single_family, condo, townhouse, mobile_home]
+        occupancy:
+          type: string
+          enum: [owner_occupied, tenant, seasonal]
+        use:
+          type: string
+          enum: [primary, secondary, seasonal]
+          x-apex-mapping: use_x
+          description: 'JSON key is `use`; renamed in Apex DTO to `use_x` (reserved word).'
+        yearBuilt: { type: integer }
+        squareFeet: { type: integer }
+        valuation: { $ref: '#/components/schemas/PropertyValuation' }
+        constructionType: { type: string, enum: [frame, masonry, mixed] }
+        constructionStyle: { type: string }
+        buildingQuality: { type: string }
+        condition: { type: string }
+        bedrooms: { type: integer }
+        fullBaths: { type: integer }
+        halfBaths: { type: integer }
+        roofMaterial: { type: string }
+        exteriorWall: { type: string }
+        basement: { $ref: '#/components/schemas/PropertyBasement' }
+        hvac: { $ref: '#/components/schemas/PropertyHvac' }
+        electrical: { $ref: '#/components/schemas/PropertyElectrical' }
+        security: { $ref: '#/components/schemas/PropertySecurity' }
+        fireProtection: { $ref: '#/components/schemas/PropertyFireProtection' }
+        exposures: { $ref: '#/components/schemas/PropertyExposures' }
+
+    PropertyBasement:
+      type: object
+      properties:
+        present: { type: boolean }
+        type: { type: string, enum: [finished, unfinished] }
+
+    PropertyHvac:
+      type: object
+      properties:
+        airConditioning: { type: string }
+
+    PropertyElectrical:
+      type: object
+      properties:
+        updated: { type: boolean }
+        updateYear: { type: integer }
+
+    PropertySecurity:
+      type: object
+      properties:
+        burglarAlarm: { type: boolean }
+        doorLocks: { type: string }
+
+    PropertyFireProtection:
+      type: object
+      properties:
+        distanceToHydrantFt: { type: integer }
+        distanceToStationMiles: { type: number }
+
+    PropertyExposures:
+      type: object
+      properties:
+        businessOnPremises: { type: boolean }
+        animals: { type: string }
+
+    PropertyValuation:
+      type: object
+      properties:
+        replacementCost: { type: number }
+        purchasePrice: { type: number }
+        purchaseDate: { type: string, format: date }
+        assessedMarketValue: { type: number }
+
+    Mortgagee:
+      type: object
+      description: |
+        Optional block on homeowners. When present, `name` and `address` are
+        required and `billing.paymentMethod` should be `mortgagee_pay`.
+      required: [name, address]
+      properties:
+        name: { type: string }
+        loanNumber: { type: string }
+        address: { $ref: '#/components/schemas/Address' }
+
+    Location:
+      type: object
+      description: |
+        For `bop`, only `address` and `isPrimary` are required. For
+        `commercial_property`, `buildingOwnership`, `yearBuilt`, `squareFeet`,
+        `constructionType`, and `occupancyType` are additionally required;
+        `buildingLimit` is conditionally required when `buildingOwnership =
+        owned`. Exactly one location per policy must have `isPrimary: true`.
+      required: [address, isPrimary]
+      properties:
+        locationId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
+        address: { $ref: '#/components/schemas/Address' }
+        isPrimary: { type: boolean }
+        buildingOwnership: { type: string, enum: [owned, leased] }
+        yearBuilt: { type: integer }
+        squareFeet: { type: integer }
+        constructionType: { type: string, enum: [frame, masonry, mixed, fire_resistive] }
+        occupancyType: { type: string, enum: [office, retail, warehouse, manufacturing, restaurant] }
+        buildingLimit: { type: number }
+        businessPersonalPropertyLimit: { type: number }
+        roofYear: { type: integer }
+        sprinklerSystem: { type: boolean }
+        alarmSystem: { type: boolean }
+
+    LifeInsured:
+      type: object
+      description: Required for `life` LOB.
+      required: [firstName, lastName, dateOfBirth, gender, occupation, tobaccoUse]
+      properties:
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        dateOfBirth: { type: string, format: date }
+        gender: { type: string }
+        maritalStatus: { type: string }
+        occupation: { type: string }
+        tobaccoUse: { type: boolean }
+        healthClass:
+          type: string
+          enum: [preferred_plus, preferred, standard_plus, standard, substandard]
+        heightInches: { type: integer }
+        weightLbs: { type: integer }
+        annualIncome: { type: number }
+        existingCoverage: { type: number }
+
+    Beneficiary:
+      type: object
+      description: |
+        At least one beneficiary is required for `life` LOB. The sum of
+        `percentage` across all beneficiaries must equal 100; the server
+        returns **400** otherwise.
+      required: [firstName, lastName, relationship, percentage, type]
+      properties:
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        relationship:
+          type: string
+          enum: [spouse, child, parent, sibling, trust, estate, other]
+        percentage: { type: number }
+        type: { type: string, enum: [primary, contingent] }
+        dateOfBirth: { type: string, format: date }
+        ssn:
+          type: string
+          nullable: true
+          description: |
+            Optional. Sensitive — collect offline rather than over the API.
+            Server stores only when explicitly required by the carrier.
+
+    WorkersComp:
+      type: object
+      description: Required for `workers_compensation` LOB.
+      required: [totalAnnualPayroll, classificationCodes]
+      properties:
+        totalAnnualPayroll: { type: number }
+        experienceModifier: { type: number }
+        classificationCodes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [code, payroll]
+            properties:
+              code: { type: string, description: 'NCCI class code' }
+              description: { type: string }
+              payroll: { type: number }
+              rate: { type: number, description: 'Per $100 of payroll' }
+
+    Umbrella:
+      type: object
+      description: Required for `umbrella` LOB.
+      required: [underlyingPolicies]
+      properties:
+        underlyingPolicies:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [policyNumber, lineOfBusiness]
+            properties:
+              policyNumber: { type: string }
+              lineOfBusiness: { type: string }
+
+    GeneralLiability:
+      type: object
+      description: Required for `general_liability` LOB.
+      required: [annualRevenue, operationsDescription]
+      properties:
+        annualRevenue: { type: number }
+        squareFootage: { type: integer }
+        numEmployees: { type: integer }
+        yearsInBusiness: { type: integer }
+        priorLosses: { type: integer, description: 'Number of losses in past 3 years' }
+        operationsDescription: { type: string }
+        additionalInsureds:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: { type: string }
+              address: { $ref: '#/components/schemas/Address' }
+
+    TruckingOperations:
+      type: object
+      description: |
+        Required for `trucking` LOB. Server returns **400** with a
+        field-level validation message when the LOB is `trucking` and any
+        required field is missing.
+      required: [dotNumber, operationType, radiusOfOperation, commoditiesHauled, annualMileage, numPowerUnits]
+      properties:
+        dotNumber: { type: string, description: 'USDOT number' }
+        mcNumber: { type: string, description: 'Motor Carrier number (interstate)' }
+        operationType: { type: string, enum: [for_hire, private_carrier, both] }
+        radiusOfOperation: { type: string, enum: [local, intermediate, long_haul] }
+        commoditiesHauled:
+          type: array
+          minItems: 1
+          items: { type: string }
+        annualMileage: { type: integer, description: 'Total fleet miles' }
+        hazmtCertified: { type: boolean, description: 'Hazardous materials certified' }
+        numPowerUnits: { type: integer, description: 'Number of trucks/tractors' }
+        numTrailers: { type: integer }
+
+    Coverage:
+      type: object
+      description: |
+        Different `type` values use different limit fields. The server enforces
+        per-type required fields and returns **400** with a field-level
+        validation message when the wrong combination is supplied.
+      required: [type]
+      properties:
+        coverageId:
+          type: string
+          description: Optional on input. Server generates if omitted; returned in response.
+        type: { type: string }
+        coverageCode: { type: string }
+        perPersonLimit: { type: number }
+        perOccurrenceLimit: { type: number }
+        aggregateLimit: { type: number }
+        limit:
+          type: number
+          x-apex-mapping: limit_x
+          description: 'JSON key is `limit`; renamed in Apex DTO to `limit_x` (reserved word).'
+        deductible: { type: number }
+        deductibleType: { type: string }
+        faceAmount: { type: number }
+        dailyLimit: { type: number }
+        perDisablementLimit:
+          type: number
+          description: 'Used by `roadside_assistance` coverage.'
+        maxDays: { type: integer }
+        appliesTo: { type: string }
+        waitingPeriodDays: { type: integer }
+        percentOfA: { type: number }
+
+    QuotedCarrier:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+        quoteNumber: { type: string }
+        premium: { type: number }
+        status: { type: string }
+        term: { type: string }
+        failureReason: { type: string }
+
+    # ----- Agency -----------------------------------------------------------
+    AgencyWriteRequest:
+      type: object
+      properties:
+        externalAgencyId:    { type: string, description: 'Required on POST; ignored on PATCH (path is authoritative)' }
+        name:                { type: string }
+        dbaName:             { type: string }
+        agencyStatus:        { type: string, enum: [Onboarding, Active, Suspended, Closed] }
+        agencyType:          { type: string, enum: [Platform, Retail, Hive, Franchise] }
+        tier:                { type: string, enum: ['1', '2', '3', '4'] }
+        typeOfOffice:        { type: string }
+        franchisePlan:       { type: string }
+        financed:            { type: boolean }
+        pendingPayment:      { type: number }
+        onboardingDate:      { type: string, format: date }
+        contractSigningDate: { type: string, format: date }
+        agencyLandingPage:   { type: string }
+        facebookPage:        { type: string }
+        otherExternalPage:   { type: string }
+        gmbProfile:          { type: string }
+        gmbRating:           { type: string }
+        teamPhoto:           { type: string }
+        bizDevLink:          { type: string }
+      required: [externalAgencyId, name, agencyStatus, agencyType]
+
+    Agency:
+      allOf:
+        - $ref: '#/components/schemas/AgencyWriteRequest'
+        - type: object
+          properties:
+            uniqueAgencyId: { type: string, description: 'Unique agency identifier formula value (read-only)' }
+            currentStatus:  { type: string, enum: [Contract Signed, Onboarded, Offboarded, Retail Setup] }
+            agencySequence: { type: string }
+            createdAt:      { type: string, format: date-time }
+            updatedAt:      { type: string, format: date-time }
+
+    AgencyListResult:
+      type: object
+      properties:
+        items:      { type: array, items: { $ref: '#/components/schemas/Agency' } }
+        totalCount: { type: integer }
+        limit:      { type: integer }
+        offset:     { type: integer }
+
+    # ----- Producer / Sub-Producer ------------------------------------------
+    Producer:
+      type: object
+      properties:
+        username:    { type: string }
+        firstName:   { type: string }
+        lastName:    { type: string }
+        fullName:    { type: string }
+        email:       { type: string }
+        phone:       { type: string }
+        mobilePhone: { type: string }
+        title:       { type: string }
+        department:  { type: string }
+        isActive:    { type: boolean }
+        isProducer:  { type: boolean }
+        createdAt:   { type: string, format: date-time }
+        updatedAt:   { type: string, format: date-time }
+
+    ProducerListResult:
+      type: object
+      properties:
+        items:      { type: array, items: { $ref: '#/components/schemas/Producer' } }
+        totalCount: { type: integer }
+        limit:      { type: integer }
+        offset:     { type: integer }
+
+    SubProducerMembership:
+      type: object
+      properties:
+        username:                 { type: string }
+        firstName:                { type: string }
+        lastName:                 { type: string }
+        fullName:                 { type: string }
+        email:                    { type: string }
+        phone:                    { type: string }
+        mobilePhone:              { type: string }
+        title:                    { type: string }
+        userIsActive:             { type: boolean }
+        externalAgencyId:         { type: string }
+        agencyName:               { type: string }
+        agencyStatus:             { type: string }
+        role:                     { type: string }
+        primaryProducerUsername:  { type: string, nullable: true }
+        activeStatus:             { type: string, enum: [Active, Inactive] }
+        onboardingDate:           { type: string, format: date, nullable: true }
+        offboardingDate:          { type: string, format: date, nullable: true }
+        createdAt:                { type: string, format: date-time }
+        updatedAt:                { type: string, format: date-time }
+
+    SubProducerListResult:
+      type: object
+      properties:
+        items:      { type: array, items: { $ref: '#/components/schemas/SubProducerMembership' } }
+        totalCount: { type: integer }
+        limit:      { type: integer }
+        offset:     { type: integer }
+
+    # ----- User permissions -------------------------------------------------
+    UserPermissionsSnapshot:
+      type: object
+      properties:
+        username: { type: string }
+        fullName: { type: string }
+        email:    { type: string }
+        isActive: { type: boolean }
+        profile:
+          type: object
+          nullable: true
+          properties:
+            name:     { type: string }
+            userType: { type: string }
+        role:
+          type: object
+          nullable: true
+          properties:
+            name:          { type: string }
+            developerName: { type: string }
+        businessFlags:
+          type: object
+          properties:
+            isProducer: { type: boolean }
+            isCsr:      { type: boolean }
+            isTestUser: { type: boolean }
+        permissionSets:
+          type: array
+          description: Names of assigned permission sets (excludes the synthetic profile-backed set)
+          items: { type: string }
+        customPermissions:
+          type: array
+          description: 'API names of assigned custom permissions'
+          items: { type: string }
+        objectPermissions:
+          type: object
+          description: Map keyed by object name
+          additionalProperties:
+            type: object
+            properties:
+              read:      { type: boolean }
+              create:    { type: boolean }
+              edit:      { type: boolean }
+              delete:    { type: boolean }
+              viewAll:   { type: boolean }
+              modifyAll: { type: boolean }
+        fieldPermissions:
+          type: object
+          description: 'Present only when `?includeFls=true`. Keyed by object name → field name → {read, edit}.'
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: object
+              properties:
+                read: { type: boolean }
+                edit: { type: boolean }
+        agencyMemberships:
+          type: array
+          items:
+            type: object
+            properties:
+              externalAgencyId:        { type: string }
+              agencyName:              { type: string }
+              agencyStatus:            { type: string }
+              role:                    { type: string }
+              primaryProducerUsername: { type: string, nullable: true }
+              activeStatus:            { type: string }
+              vendorType:              { type: string }

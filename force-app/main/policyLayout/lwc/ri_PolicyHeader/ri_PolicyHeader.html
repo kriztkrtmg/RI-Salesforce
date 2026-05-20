@@ -366,7 +366,15 @@
         </div>
     </c-popup-modal>
 
-    <!-- Explore Markets Modal -->
+    <!-- Rating Master Flow (Start Quoting / Add Quote) -->
+    <c-ri_rating-master-flow
+        is-open={isRatingMasterFlowOpen}
+        policy-ids={ratingMasterPolicyIds}
+        oncancel={handleCloseRatingMasterFlow}
+        oncomplete={handleRatingMasterComplete}
+    ></c-ri_rating-master-flow>
+
+    <!-- Explore Markets Modal (Athena auto-launch path only) -->
     <c-popup-modal is-open={isExploreMarketsModalOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
         <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
             style="overflow-y: auto">

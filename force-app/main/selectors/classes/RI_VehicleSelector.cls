@@ -33,7 +33,8 @@ public with sharing class RI_VehicleSelector {
         'AntiTheft__c',
         'Multi_car_Discount__c',
         'New_Cost_Amount__c',
-        'AntiLock__c'
+        'AntiLock__c',
+        'Lookup_Source__c'
     };
 
 

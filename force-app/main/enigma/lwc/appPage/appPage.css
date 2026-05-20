@@ -58,4 +58,47 @@
 
 .back-button:hover {
     color: #005fb2;
-} 
+}
+
+.helix-error-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    background: #fff4f4;
+    border: 1px solid #c23934;
+    border-left: 4px solid #c23934;
+    border-radius: 6px;
+    color: #c23934;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    box-shadow: 0 1px 3px rgba(194, 57, 52, 0.08);
+}
+
+.helix-error-banner__icon {
+    --sds-c-icon-color-foreground-default: #c23934;
+    flex: 0 0 auto;
+}
+
+.helix-error-banner__message {
+    flex: 1 1 auto;
+    word-break: break-word;
+}
+
+.helix-error-banner__dismiss {
+    flex: 0 0 auto;
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: #c23934;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.helix-error-banner__dismiss:hover {
+    background: rgba(194, 57, 52, 0.1);
+}

@@ -64,6 +64,14 @@ const STATUS_COLORS = {
 
 const DEFAULT_STATUS_COLOR = { bg: '#E6E9F0', text: '#191919' };
 
+// Branded SVG icon names from ri_iconLibrary. Unknown types fall back to
+// 'document' (matches the default branch of the old ri_quickCreatePolicyIcon).
+const POLICY_TYPE_TO_ICON_NAME = {
+    'Homeowners': 'home',
+    'Personal Auto': 'auto',
+    'Flood': 'flood'
+};
+
 export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
     // Public API Properties
     @api
@@ -848,6 +856,7 @@ export default class Ri_quickCreate extends NavigationMixin(LightningElement) {
                         ? `${policyType || policy.Name || 'Unknown Policy'}`
                         : policyType || policy.Name || 'Unknown Policy',
                     policyType,
+                    iconName: POLICY_TYPE_TO_ICON_NAME[policyType] || 'document',
                     policyMeta: `Effective Date: ${effectiveDate}`,
                     status,
                     hasStatus: !!status,

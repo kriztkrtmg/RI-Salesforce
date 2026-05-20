@@ -16,6 +16,7 @@ export default class AppPage extends LightningElement {
     @track selectedCarrier;// holds the selected carrier object
     @track editData = null; // holds the data for editing a login
     @track pendingRefresh = false; // flag to refresh when tab becomes active
+    @track helixError = ''; // server-side credential validation error from loginEntry
     
     handleTabChange(event) {
         this.activeTab = event.target.value;
@@ -40,6 +41,7 @@ export default class AppPage extends LightningElement {
         this.selectedCarrierLoginSet = isLoginSet;
         this.selectedCarrier = selectedCarrier;
         this.showLoginContainer = true;
+        this.helixError = '';
     }
 
     handleBackToCarriers() {
@@ -54,6 +56,7 @@ export default class AppPage extends LightningElement {
         this.selectedCarrierLogoUrl = '';
         this.selectedCarrierLoginSet = false;
         this.editData = null; // Clear edit data when going back
+        this.helixError = '';
         
         // Update the carrier login status in the carrier grid component for the immediate selected carrier
         // Use a longer timeout to ensure the component is fully rendered
@@ -169,6 +172,23 @@ export default class AppPage extends LightningElement {
         // Clear the edit data when edit is cancelled
         this.editData = null;
         console.log('editData cleared after cancel');
+        this.helixError = '';
+    }
+
+    handleHelixError(event) {
+        this.helixError = (event?.detail?.message) || 'Credential validation failed. Please retry.';
+    }
+
+    handleHelixErrorClear() {
+        this.helixError = '';
+    }
+
+    dismissHelixError() {
+        this.helixError = '';
+    }
+
+    get hasHelixError() {
+        return !!this.helixError;
     }
 
     showSuccessMessage(title, message) {

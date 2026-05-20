@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Duplicate_Summary_JSON__c</fullName>
+    <description>Per-object created-vs-reused summary captured by the dedupe matcher (ADR-009). Source for the `duplicates` block in POST and GET responses.</description>
+    <externalId>false</externalId>
+    <label>Duplicate Summary JSON</label>
+    <length>32768</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
+</CustomField>

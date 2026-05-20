@@ -80,6 +80,7 @@ public class RI_RNQ_Controller_TEST {
         );
         insert settings;
 
+        RI_Auth0TokenService.setMockToken('Phoenix', 'test-token');
         Test.setMock(HttpCalloutMock.class, new RI_RNQ_ApiMock.CarrierHttpMock());
 
         Test.startTest();
@@ -277,6 +278,7 @@ public class RI_RNQ_Controller_TEST {
         );
         insert settings;
 
+        RI_Auth0TokenService.setMockToken('Phoenix', 'test-token');
         Test.setMock(HttpCalloutMock.class, new RI_RNQ_ApiMock.CarrierHttpMock());
         Test.startTest();
         String numberOfCarriers = RI_RNQ_Controller.getNumberOfCarriersAvailable('Homeowners', 'GA', 'Personal');

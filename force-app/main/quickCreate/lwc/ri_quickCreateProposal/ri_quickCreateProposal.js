@@ -21,6 +21,14 @@ const POLICY_TYPE_ICONS = {
     default: 'standard:policy',
 };
 
+// Branded SVG icon names from ri_iconLibrary. Unknown types fall back to
+// 'document' (matches the default branch of the old ri_quickCreatePolicyIcon).
+const POLICY_TYPE_TO_ICON_NAME = {
+    Homeowners: 'home',
+    'Personal Auto': 'auto',
+    Flood: 'flood',
+};
+
 /**
  * @description Quick Create Proposal component - displays policies with their related quotes
  */
@@ -86,10 +94,9 @@ export default class Ri_quickCreateProposal extends LightningElement {
     @track isEditMode = false;
     @track proposalToEdit = null;
 
-    // Market Access Modal State
-    @track isMarketAccessModalOpen = false;
-    @track marketAccessPolicyId = null;
-    @track marketAccessActionRow = null;
+    // Rating Master inline view state (per-policy View Carriers)
+    @track showRatingMasterView = false;
+    @track ratingMasterPolicyIds = [];
 
     // Step state: Add Quotes → Preview → Email → Success
     @track showPreviewStep = false;
@@ -382,6 +389,7 @@ export default class Ri_quickCreateProposal extends LightningElement {
             policyName: policyType || policy.Name || 'Unknown Policy',
             policyType,
             policyIcon: this.getPolicyIcon(policyType),
+            iconName: POLICY_TYPE_TO_ICON_NAME[policyType] || 'document',
             effectiveDateFormatted: this.formatDate(
                 policy.VRNA__Effective_Date__c || policy.effectiveDate
             ),
@@ -647,24 +655,22 @@ export default class Ri_quickCreateProposal extends LightningElement {
     }
 
     /**
-     * Opens the Market Access modal for the selected policy
+     * Routes to the rating master landing page inline for a single policy.
      */
     handleStartQuoting(event) {
         const policyId = event.currentTarget.dataset.policyId;
-        const policyRecord = this._policyRecordsMap.get(policyId);
+        if (!policyId) return;
 
-        this.marketAccessPolicyId = policyId;
-        this.marketAccessActionRow = policyRecord || {};
-        this.isMarketAccessModalOpen = true;
+        this.ratingMasterPolicyIds = [policyId];
+        this.showRatingMasterView = true;
     }
 
     /**
-     * Closes the Market Access modal
+     * Returns from the rating master inline view back to the proposal list.
      */
-    handleCloseMarketAccessModal() {
-        this.isMarketAccessModalOpen = false;
-        this.marketAccessPolicyId = null;
-        this.marketAccessActionRow = null;
+    handleRatingMasterBack() {
+        this.showRatingMasterView = false;
+        this.ratingMasterPolicyIds = [];
     }
 
     /**

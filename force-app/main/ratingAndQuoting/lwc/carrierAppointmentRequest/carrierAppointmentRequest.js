@@ -64,6 +64,10 @@ export default class CarrierAppointmentRequest extends LightningElement {
         })
         .catch(error => {
             console.error('Error creating appointment request:', error);
+            // Bubble the real DML reason up so the parent can render it in its
+            // shared validationError banner (same surface as Start-Quoting errors).
+            const message = error?.body?.message || error?.message || 'Failed to create appointment request.';
+            this.dispatchEvent(new CustomEvent('requesterror', { detail: { message } }));
         })
         .finally(() => {
             this.handleCloseModal();

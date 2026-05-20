@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Ranjan Koirala
+  @group             : 
+  @last modified on  : 04-28-2026
+  @last modified by  : Ranjan Koirala
+-->
 <template>
     <!-- Proposal View — rendered when Create Proposal is clicked -->
     <template lwc:if={showProposalView}>
@@ -7,6 +14,16 @@
             onsaveandexit={handleChildSaveAndExit}
             onproposalcomplete={handleProposalComplete}
         ></c-ri_quick-create-proposal>
+    </template>
+
+    <!-- Rating Master View — rendered after the confirmation is accepted -->
+    <template lwc:elseif={showRatingMasterView}>
+        <c-ri_rating-master-landing-page
+            policy-ids={ratingMasterPolicyIds}
+            selected-addresses={ratingMasterSelectedAddresses}
+            flood-bundles={ratingMasterFloodBundles}
+            onsaveandexit={handleRatingMasterBack}
+        ></c-ri_rating-master-landing-page>
     </template>
 
     <!-- Submission View — rendered when Go to Submission is clicked -->
@@ -90,25 +107,25 @@
                     </button>
                     <template lwc:if={isQuotingExpanded}>
                         <div class="section-content">
-                            <template lwc:if={hasPolicies}>
+                            <template lwc:if={hasQuotingPolicies}>
                                 <div class="policy-list">
-                                    <template for:each={policies} for:item="policy">
+                                    <template for:each={quotingPolicies} for:item="policy">
                                         <div key={policy.id} class={policy.quotingItemClass}>
                                             <label class="policy-label">
                                                 <input
-                                                    type="radio"
-                                                    name="quoting-policy"
-                                                    class="custom-radio"
+                                                    type="checkbox"
+                                                    class="custom-checkbox"
                                                     value={policy.id}
                                                     checked={policy.isSelectedForQuoting}
                                                     data-section="quoting"
                                                     onchange={handlePolicySelection}
                                                 />
-                                                <span class="radio-checkmark"></span>
+                                                <span class="checkbox-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
-                                                    <c-ri_quick-create-policy-icon
-                                                        policy-type={policy.policyType}
-                                                    ></c-ri_quick-create-policy-icon>
+                                                    <c-ri_icon-library
+                                                        name={policy.iconName}
+                                                        size="40"
+                                                    ></c-ri_icon-library>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -132,7 +149,8 @@
                                     <p>No policies available for this account.</p>
                                 </div>
                             </template>
-                            <div class="section-action">
+                            <div class="section-footer">
+                                <span class="selection-count">{quotingSelectionLabel}</span>
                                 <button
                                     class="action-btn"
                                     onclick={handleStartQuoting}
@@ -183,9 +201,10 @@
                                                 />
                                                 <span class="checkbox-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
-                                                    <c-ri_quick-create-policy-icon
-                                                        policy-type={policy.policyType}
-                                                    ></c-ri_quick-create-policy-icon>
+                                                    <c-ri_icon-library
+                                                        name={policy.iconName}
+                                                        size="40"
+                                                    ></c-ri_icon-library>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -209,7 +228,8 @@
                                     <p>No policies available for this account.</p>
                                 </div>
                             </template>
-                            <div class="section-action">
+                            <div class="section-footer">
+                                <span class="selection-count">{proposalSelectionLabel}</span>
                                 <button
                                     class="action-btn"
                                     onclick={handleCreateProposal}
@@ -261,9 +281,10 @@
                                                 />
                                                 <span class="radio-checkmark"></span>
                                                 <div class="policy-icon-wrapper">
-                                                    <c-ri_quick-create-policy-icon
-                                                        policy-type={policy.policyType}
-                                                    ></c-ri_quick-create-policy-icon>
+                                                    <c-ri_icon-library
+                                                        name={policy.iconName}
+                                                        size="40"
+                                                    ></c-ri_icon-library>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -334,9 +355,10 @@
                                         >
                                             <div class="policy-label">
                                                 <div class="policy-icon-wrapper">
-                                                    <c-ri_quick-create-policy-icon
-                                                        policy-type={policy.policyType}
-                                                    ></c-ri_quick-create-policy-icon>
+                                                    <c-ri_icon-library
+                                                        name={policy.iconName}
+                                                        size="40"
+                                                    ></c-ri_icon-library>
                                                 </div>
                                                 <div class="policy-details">
                                                     <div class="policy-title-row">
@@ -366,6 +388,21 @@
 
             </div>
         </div>
+
+        <!-- Rating Master multi-policy confirmation popup -->
+        <c-popup-modal
+            is-open={showRatingMasterConfirmView}
+            size="medium"
+            onclosemodal={handleRatingMasterConfirmCancel}
+        >
+            <template lwc:if={showRatingMasterConfirmView}>
+                <c-ri_rating-master-multi-confirmation
+                    policy-ids={ratingMasterPolicyIds}
+                    oncancel={handleRatingMasterConfirmCancel}
+                    onconfirm={handleRatingMasterConfirm}
+                ></c-ri_rating-master-multi-confirmation>
+            </template>
+        </c-popup-modal>
 
         <!-- Market Access / Start Quoting Modal -->
         <c-popup-modal

@@ -12,14 +12,25 @@
         <div class="main-container slds-p-around_x-large">
             <!-- Back Button -->
             <div class="slds-m-bottom_medium">
-                <lightning-button 
-                    label="← Back to Carriers" 
-                    variant="base" 
+                <lightning-button
+                    label="← Back to Carriers"
+                    variant="base"
                     onclick={handleBackToCarriers}
                     class="back-button slds-p-around_none">
                 </lightning-button>
             </div>
-            
+
+            <template lwc:if={hasHelixError}>
+                <div class="helix-error-banner" role="alert" aria-live="polite">
+                    <lightning-icon icon-name="utility:error" alternative-text="Error" size="small" class="helix-error-banner__icon"></lightning-icon>
+                    <span class="helix-error-banner__message">{helixError}</span>
+                    <button type="button"
+                            class="helix-error-banner__dismiss"
+                            aria-label="Dismiss error"
+                            onclick={dismissHelixError}>×</button>
+                </div>
+            </template>
+
             <div class="slds-grid slds-gutters">
                 <!-- Left Card: Carrier Info + Login Entry -->
                 <div class="left-panel slds-col slds-size_1-of-3">
@@ -41,7 +52,7 @@
                         </div>
                     </div>
                     <hr />
-                    <c-login-entry selected-carrier={selectedCarrier} agent-id={agentId} is-login-set={selectedCarrierLoginSet} edit-data={editData} onloginsaved={handleSavedLogin} oneditcancelled={handleEditCancelled}></c-login-entry>
+                    <c-login-entry selected-carrier={selectedCarrier} agent-id={agentId} is-login-set={selectedCarrierLoginSet} edit-data={editData} onloginsaved={handleSavedLogin} oneditcancelled={handleEditCancelled} onhelixerror={handleHelixError} onhelixerrorclear={handleHelixErrorClear}></c-login-entry>
                     </div>
                 </div>
                 <!-- Right Card: Tabs -->

@@ -1,4 +1,13 @@
 <template>
+    <!-- Rating Master inline view — rendered when View Carriers is clicked on a policy -->
+    <template lwc:if={showRatingMasterView}>
+        <c-ri_rating-master-landing-page
+            policy-ids={ratingMasterPolicyIds}
+            onsaveandexit={handleRatingMasterBack}
+        ></c-ri_rating-master-landing-page>
+    </template>
+
+    <template lwc:else>
     <div class={pageWrapperClass}>
 
         <!-- Page Header Banner (quickCreate only) -->
@@ -520,9 +529,10 @@
                                             </button>
 
                                             <div class="policy-icon-wrapper">
-                                                <c-ri_quick-create-policy-icon
-                                                    policy-type={policy.policyType}
-                                                ></c-ri_quick-create-policy-icon>
+                                                <c-ri_icon-library
+                                                    name={policy.iconName}
+                                                    size="40"
+                                                ></c-ri_icon-library>
                                             </div>
 
                                             <div class="policy-info">
@@ -671,22 +681,6 @@
                     </div>
                     </div><!-- /content-card -->
 
-                    <!-- Market Access / Start Quoting Modal (quickCreate only) -->
-                    <c-popup-modal
-                        is-open={isMarketAccessModalOpen}
-                        size="xlarge"
-                        onclosemodal={handleCloseMarketAccessModal}
-                    >
-                        <template lwc:if={marketAccessPolicyId}>
-                            <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
-                                <c-ri_-policy-pipeline-market-access
-                                    record-id={marketAccessPolicyId}
-                                    action-row={marketAccessActionRow}
-                                    source="policyHeader"
-                                ></c-ri_-policy-pipeline-market-access>
-                            </div>
-                        </template>
-                    </c-popup-modal>
                 </div>
             </template>
 
@@ -802,4 +796,5 @@
             </div>
         </template>
     </div>
+    </template>
 </template>

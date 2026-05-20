@@ -20,9 +20,7 @@ public with sharing class RI_EnigmaController {
         try {
             return ENIGMA_SERVICE.getCredentials(agentId, carrierCode);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.getCredentials: Error retrieving credentials: ' + e.getMessage());
-            Logger.saveLog();
-            throw new AuraHandledException('Error retrieving credentials: ' + e.getMessage());
+            throw toUserFacingException('getCredentials', e);
         }
     }
 
@@ -35,9 +33,7 @@ public with sharing class RI_EnigmaController {
         try {
             ENIGMA_SERVICE.saveCredential(payload);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.saveCredential: Error saving credential: ' + e.getMessage());
-            Logger.saveLog();
-            throw new AuraHandledException('Error saving credential: ' + e.getMessage());
+            throw toUserFacingException('saveCredential', e);
         }
     }
 
@@ -51,12 +47,10 @@ public with sharing class RI_EnigmaController {
         try {
             ENIGMA_SERVICE.editCredential(payload);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.editCredential: Error editing credential: ' + e.getMessage());
-            Logger.saveLog();
-            throw new AuraHandledException('Error editing credential: ' + e.getMessage());
+            throw toUserFacingException('editCredential', e);
         }
     }
-    
+
     /**
      * @description Deletes a credential by record ID.
      * @param recordId The record ID to delete.
@@ -66,9 +60,23 @@ public with sharing class RI_EnigmaController {
         try {
             ENIGMA_SERVICE.deleteCredential(recordId);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.deleteCredential: Error deleting credential: ' + e.getMessage());
-            Logger.saveLog();
-            throw new AuraHandledException('Error deleting credential: ' + e.getMessage());
+            throw toUserFacingException('deleteCredential', e);
         }
+    }
+
+    /**
+     * @description Surfaces a bare user-facing message (so the LWC banner shows just the helix
+     *              reason / detail), while logging the verbose form server-side for diagnostics.
+     */
+    private static AuraHandledException toUserFacingException(String label, Exception e) {
+        String userMsg = e == null || String.isBlank(e.getMessage())
+            ? 'Something went wrong. Please try again.'
+            : e.getMessage();
+        String causeType = e == null ? 'null' : e.getTypeName();
+        Logger.error('RI_EnigmaController.' + label + ' [' + causeType + ']: ' + userMsg);
+        Logger.saveLog();
+        AuraHandledException aex = new AuraHandledException(userMsg);
+        aex.setMessage(userMsg);
+        return aex;
     }
 }

@@ -23,6 +23,7 @@ public class RI_RNQ_Service_TEST {
 		);
 		insert settings;
 
+		RI_Auth0TokenService.setMockToken('Phoenix', 'test-token');
 		Test.setMock(HttpCalloutMock.class, new RI_RNQ_ApiMock.CarrierHttpMock());
 
 		Test.startTest();

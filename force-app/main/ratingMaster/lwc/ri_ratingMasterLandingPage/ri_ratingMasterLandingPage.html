@@ -1,0 +1,521 @@
+<template>
+    <div class="page-container">
+
+        <!-- Full Page Loading Overlay -->
+        <template lwc:if={showFullPageLoading}>
+            <div class="loading-overlay">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                    <p class="spinner-text">{fullPageLoadingText}</p>
+                </div>
+            </div>
+        </template>
+
+        <!-- Error Banner -->
+        <template lwc:if={hasError}>
+            <div class="error-banner">
+                <lightning-icon icon-name="utility:error" size="x-small" variant="inverse"></lightning-icon>
+                <span>{error}</span>
+            </div>
+        </template>
+
+        <!-- Page Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <c-ri_icon-library name="bolt" size="32"></c-ri_icon-library>
+                <h1 class="header-title">Start Quoting</h1>
+            </div>
+        </header>
+
+        <!-- Info Banner -->
+        <template lwc:if={showInfoBanner}>
+            <div class="info-banner">
+                <lightning-icon icon-name="utility:info" size="xx-small"></lightning-icon>
+                <span class="info-banner-text">Some information is pre-filled from the uploaded document and our Renegade Intelligence. Please confirm the details before submitting.</span>
+            </div>
+        </template>
+
+        <!-- 3-Column Layout -->
+        <div class={contentGridClass}>
+
+            <!-- Column 1: Policy Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <template for:each={displayPolicies} for:item="policy">
+                        <div key={policy.id}
+                             class={policy.accordionClass}
+                             data-id={policy.id}
+                             onclick={handlePolicySelect}>
+
+                            <div class="policy-header">
+                                <div class="policy-info">
+                                    <c-ri_icon-library class="sidebar-icon" name="tag" size="20"></c-ri_icon-library>
+                                    <span class="policy-label">{policy.label}</span>
+                                </div>
+                                <!-- Progress badge hidden until percent-complete logic is wired up.
+                                <span class={policy.progressBadgeClass}>{policy.progressLabel}</span>
+                                -->
+                            </div>
+
+                            <template lwc:if={policy.isExpanded}>
+                                <div class={navListClass}>
+                                    <div class="nav-line"></div>
+                                    <template for:each={policy.displayNavItems} for:item="nav">
+                                        <div key={nav.id}
+                                             class={nav.itemClass}
+                                             data-nav-index={nav.navIndex}
+                                             onclick={handleNavItemClick}>
+                                            <span class={nav.dotClass}></span>
+                                            <span class="nav-label">{nav.label}</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div class="sidebar-static-items">
+                        <div class={quotesStaticItemClass} onclick={handleQuotesNavClick}>
+                            <c-ri_icon-library class="sidebar-icon" name="clipboard" size="20"></c-ri_icon-library>
+                            <span class="static-label">Quotes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client Info Widget -->
+                <!-- <div class="client-info-widget">
+                    <div class="client-widget-row">
+                        <div class="client-widget-avatar">
+                            <lightning-icon icon-name="utility:user" size="small" variant="inverse"></lightning-icon>
+                        </div>
+                        <div class="client-widget-text">
+                            <span class="client-widget-label">Your Client</span>
+                            <span class="client-widget-name">Johnson Manson</span>
+                        </div>
+                    </div>
+                    <div class="client-widget-actions">
+                        <button class="client-intake-pill-btn">Send Intake &rarr;</button>
+                        <button class="client-icon-btn">
+                            <lightning-icon icon-name="utility:call" size="xx-small"></lightning-icon>
+                        </button>
+                        <button class="client-icon-btn">
+                            <lightning-icon icon-name="utility:email" size="xx-small"></lightning-icon>
+                        </button>
+                    </div>
+                </div> -->
+
+            </aside>
+
+            <!-- Column 2: Main Content -->
+            <main class="main-content">
+
+                <!-- ═══ QUOTING MODE: Question Step ═══ -->
+                <template lwc:if={isQuestionsView}>
+                    <section class="section-card">
+                        <c-ri_rating-master-question-step
+                            quote-request-id={quoteRequestId}
+                            headers={questionHeaders}
+                            initial-header-index={resumeHeaderIndex}
+                            is-last-policy={isLastPolicy}
+                            confirmed-address={activePolicyConfirmedAddress}
+                            onback={handleBackToCarriers}
+                            onsubmit={handleQuestionSubmit}
+                            onheaderchange={handleHeaderChange}
+                            onsaveandexit={handleSaveAndExit}>
+                        </c-ri_rating-master-question-step>
+                    </section>
+                </template>
+
+                <!-- ═══ QUOTES VIEW ═══ -->
+                <template lwc:if={isQuotesMode}>
+                    <c-ri_rating-master-quotes-view
+                        policies={quotesViewPolicies}
+                        flood-cards={floodCards}
+                        submit-on-load={_quotesSubmitOnLoad}
+                        onrequote={handleRequote}
+                        onselectionchange={handleQuoteSelectionChange}
+                        onhomesubmitted={handleHomeSubmitted}>
+                    </c-ri_rating-master-quotes-view>
+
+                    <template lwc:if={pollingError}>
+                        <div class="quotes-error-banner">{pollingError}</div>
+                    </template>
+
+                    <!-- Fixed Bottom Footer -->
+                    <div class="bottom-navigation">
+                        <div class="nav-content-wrapper">
+                            <div class="nav-left">
+                                <button type="button" class="back-button" onclick={handleRequote}>
+                                    &larr; Back
+                                </button>
+                            </div>
+                            <div class="nav-right">
+                                <button type="button" class="save-exit-button" onclick={handleSaveAndExit}>
+                                    Save and Exit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+
+                <!-- ═══ CARRIER MODE: Tables ═══ -->
+                <template lwc:if={showCarrierSection}>
+
+                <!-- File Upload Drop Zone -->
+                <!-- <div class="upload-dropzone">
+                    <div class="upload-dropzone-inner">
+                        <p class="upload-dropzone-title">Drag &amp; drop your file here (dec-page, binders, etc.)</p>
+                        <p class="upload-dropzone-subtitle">PDF, JPEG, JPG formats, up to 50MB</p>
+                    </div>
+                    <button class="upload-browse-btn">Browse Files</button>
+                </div> -->
+
+                <!-- Quote via QuoteRush Card -->
+                <!-- <section class="section-card quoterush-card">
+                    <div class="quoterush-content">
+                        <svg class="section-svg-icon" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="48" height="48" rx="24" fill="#3BA755"/>
+                            <path d="M28.9845 22.3383H19.0153C18.683 22.3383 18.4614 22.5598 18.4614 22.8921V24.5537C18.4614 24.886 18.683 25.1075 19.0153 25.1075H28.9845C29.3168 25.1075 29.5384 24.886 29.5384 24.5537V22.8921C29.5384 22.5598 29.3168 22.3383 28.9845 22.3383ZM27.8768 27.3229H20.123C19.7907 27.3229 19.5691 27.5444 19.5691 27.8767V29.5383C19.5691 29.8706 19.7907 30.0921 20.123 30.0921H27.8768C28.2091 30.0921 28.4307 29.8706 28.4307 29.5383V27.8767C28.4307 27.5444 28.2091 27.3229 27.8768 27.3229ZM34.9661 16.4121L29.6491 11.3168C29.2061 10.9291 28.6522 10.7075 28.0984 10.7075H19.9014C19.3476 10.7075 18.7938 10.9291 18.3507 11.3168L13.0338 16.4121C12.5907 16.8552 12.3691 17.4091 12.3691 18.0183V35.0767C12.3691 36.2952 13.3661 37.2921 14.5845 37.2921H33.4153C34.6338 37.2921 35.6307 36.2952 35.6307 35.0767V18.0183C35.6307 17.4091 35.4091 16.8552 34.9661 16.4121ZM23.9999 12.3691C25.2184 12.3691 26.2153 13.366 26.2153 14.5844C26.2153 15.8029 25.2184 16.7998 23.9999 16.7998C22.7814 16.7998 21.7845 15.8029 21.7845 14.5844C21.7845 13.366 22.7814 12.3691 23.9999 12.3691ZM32.3076 33.1383C32.3076 33.5814 31.9199 33.9691 31.4768 33.9691H16.523C16.0799 33.9691 15.6922 33.5814 15.6922 33.1383V19.2921C15.6922 18.8491 16.0799 18.4614 16.523 18.4614H31.4768C31.9199 18.4614 32.3076 18.8491 32.3076 19.2921V33.1383Z" fill="white"/>
+                        </svg>
+                        <div class="quoterush-text">
+                            <h2 class="quoterush-title">Quote via QuoteRush</h2>
+                            <p class="quoterush-subtitle">Get quotes externally and sync the quotes from QuoteRush</p>
+                        </div>
+                        <button class="quoterush-btn">Go to QuoteRush &#x2197;</button>
+                    </div>
+                </section> -->
+
+                <!-- Table 1: Get Quotes from Salesforce Rater -->
+                <template lwc:if={hasQuotingCarriers}>
+                <section class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <c-ri_icon-library class="section-svg-icon" name="globe" size="48"></c-ri_icon-library>
+                            <div>
+                                <h2 class="section-title">Get quotes from salesforce rater</h2>
+                                <p class="section-subtitle">{selectedCarrierLabel}</p>
+                            </div>
+                        </div>
+                        <button class={startQuotingButtonClass}
+                                disabled={startQuotingDisabled}
+                                onclick={handleStartQuoting}>Start Quoting &rarr;</button>
+                    </div>
+
+                    <template lwc:if={validationError}>
+                        <div class="inline-validation-banner" role="alert">
+                            <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Warning" class="inline-validation-banner__icon"></lightning-icon>
+                            <div class="inline-validation-banner__body">
+                                <p class="inline-validation-banner__title">{validationError.title}</p>
+                                <p class="inline-validation-banner__message">{validationError.message}</p>
+                            </div>
+                            <button type="button"
+                                    class="inline-validation-banner__close"
+                                    aria-label="Dismiss"
+                                    onclick={handleDismissValidationError}>
+                                <lightning-icon icon-name="utility:close" size="xx-small" alternative-text="Dismiss"></lightning-icon>
+                            </button>
+                        </div>
+                    </template>
+
+                    <!--
+                        Quick Quote toggle: visually pinned ON and non-interactive while full-quote feature is in progress.
+                        Underlying isFullQuote stays false so the quoting flow runs as quick-quote.
+                    -->
+                    <div class="toggle-row">
+                        <span class="toggle-label-prefix">Full Quote</span>
+                        <div class="toggle-track toggle-track--locked"
+                             role="switch"
+                             aria-checked="false"
+                             aria-disabled="true">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                        <span class="toggle-description">We're working on full quote to have more rate accuracy.</span>
+                    </div>
+
+
+                    <div class="table-wrapper" data-section="home">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-check">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox"
+                                                   checked={allCarriersSelected}
+                                                   onchange={handleSelectAllCarriers} />
+                                            <span class="checkbox-custom header-check"></span>
+                                        </label>
+                                    </th>
+                                    <th class="col-carrier">Carrier</th>
+                                    <th class="col-popularity">Popularity</th>
+                                    <th lwc:if={showAppointmentColumn} class="col-appointment">Appointment</th>
+                                    <th class="col-commission">Commission</th>
+                                    <th class="col-credentials">Credentials</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={displayQuotingCarriers} for:item="carrier">
+                                    <tr key={carrier.id}>
+                                        <td class="col-check">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox"
+                                                       checked={carrier.selected}
+                                                       data-id={carrier.id}
+                                                       onchange={handleCarrierSelect} />
+                                                <span class="checkbox-custom"></span>
+                                            </label>
+                                        </td>
+                                        <td class="col-carrier">
+                                            <div class="carrier-identity">
+                                                <template lwc:if={carrier.hasLogo}>
+                                                    <img class="carrier-logo" src={carrier.logoUrl} alt={carrier.name} onerror={handleLogoError} data-id={carrier.id} />
+                                                </template>
+                                                <template lwc:else>
+                                                    <span class="carrier-name bold">{carrier.name}</span>
+                                                </template>
+                                            </div>
+                                        </td>
+                                        <td class="col-popularity">
+                                            <div class={carrier.popularityPillClass}>
+                                                <span class="popularity-label">{carrier.popularityLabel}</span>
+                                            </div>
+                                        </td>
+                                        <td lwc:if={showAppointmentColumn} class="col-appointment">
+                                            <c-carrier-appointment-request-controller
+                                                account-id={carrier.carrierAccountId}
+                                                record-status={carrier.appointmentStatus}
+                                                set-request={carrier.setRequest}
+                                                onsetrequest={handleRequestAppointment}>
+                                            </c-carrier-appointment-request-controller>
+                                        </td>
+                                        <td class="col-commission">
+                                            <c-quoting-commission-info-controller
+                                                rich-text-content={carrier.commissionStatement}
+                                                text-content={carrier.commission}>
+                                            </c-quoting-commission-info-controller>
+                                        </td>
+                                        <td class="col-credentials">
+                                            <button class="btn btn-outline-table"
+                                                    data-id={carrier.id}
+                                                    data-action={carrier.credentialAction}
+                                                    onclick={handleCredentialAction}>
+                                                {carrier.credentialLabel}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Flood carrier subsection — nested inside the rater card when policy is Homeowners -->
+                    <template lwc:if={hasFloodSection}>
+                        <div class="flood-nested">
+                            <div class="flood-nested-header">
+                                <div class="flood-nested-header-left">
+                                    <span class="flood-nested-title">Flood Insurance</span>
+                                    <span class="flood-recommended-pill">Mandatory with Home</span>
+                                </div>
+                            </div>
+                            <div class="table-wrapper flood-table-wrapper">
+                                <table class="data-table flood-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="col-check">
+                                                <label class="checkbox-label">
+                                                    <input type="checkbox"
+                                                           checked={allFloodCarriersSelected}
+                                                           onchange={handleSelectAllFloodCarriers} />
+                                                    <span class="checkbox-custom header-check"></span>
+                                                </label>
+                                            </th>
+                                            <th class="col-carrier">Carrier</th>
+                                            <th class="col-popularity">Popularity</th>
+                                            <th lwc:if={showAppointmentColumn} class="col-appointment">Appointment</th>
+                                            <th class="col-commission">Commission</th>
+                                            <th class="col-credentials">Credentials</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={displayFloodCarriers} for:item="carrier">
+                                            <tr key={carrier.id}>
+                                                <td class="col-check">
+                                                    <label class="checkbox-label">
+                                                        <input type="checkbox"
+                                                               checked={carrier.selected}
+                                                               data-id={carrier.id}
+                                                               onchange={handleFloodCarrierSelect} />
+                                                        <span class="checkbox-custom"></span>
+                                                    </label>
+                                                </td>
+                                                <td class="col-carrier">
+                                                    <div class="carrier-identity">
+                                                        <template lwc:if={carrier.hasLogo}>
+                                                            <img class="carrier-logo" src={carrier.logoUrl} alt={carrier.name} onerror={handleLogoError} data-id={carrier.id} />
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <span class="carrier-name bold">{carrier.name}</span>
+                                                        </template>
+                                                    </div>
+                                                </td>
+                                                <td class="col-popularity">
+                                                    <div class={carrier.popularityPillClass}>
+                                                        <span class="popularity-label">{carrier.popularityLabel}</span>
+                                                    </div>
+                                                </td>
+                                                <td lwc:if={showAppointmentColumn} class="col-appointment">
+                                                    <c-carrier-appointment-request-controller
+                                                        account-id={carrier.carrierAccountId}
+                                                        record-status={carrier.appointmentStatus}
+                                                        set-request={carrier.setRequest}
+                                                        onsetrequest={handleFloodRequestAppointment}>
+                                                    </c-carrier-appointment-request-controller>
+                                                </td>
+                                                <td class="col-commission">
+                                                    <c-quoting-commission-info-controller
+                                                        rich-text-content={carrier.commissionStatement}
+                                                        text-content={carrier.commission}>
+                                                    </c-quoting-commission-info-controller>
+                                                </td>
+                                                <td class="col-credentials">
+                                                    <button class="btn btn-outline-table"
+                                                            data-id={carrier.id}
+                                                            data-action={carrier.credentialAction}
+                                                            onclick={handleFloodCredentialAction}>
+                                                        {carrier.credentialLabel}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+                </template>
+
+                <!-- Table 2: Explore Markets and Get Quotes -->
+                <template lwc:if={hasExploreCarriers}>
+                <section class="section-card explore-section">
+                    <div class="explore-header" onclick={handleToggleExplore} role="button">
+                        <div class="section-header-left">
+                            <c-ri_icon-library class="section-svg-icon" name="people-group" size="48"></c-ri_icon-library>
+                            <div>
+                                <h2 class="section-title">Explore markets and get quotes</h2>
+                                <p class="section-subtitle">{exploreMarketLabel}</p>
+                            </div>
+                        </div>
+                        <div class={chevronClass}>
+                            <lightning-icon icon-name="utility:chevrondown" size="xx-small"></lightning-icon>
+                        </div>
+                    </div>
+
+                    <template lwc:if={isExploreExpanded}>
+                        <div class="table-wrapper explore-table-wrapper">
+                            <table class="data-table explore-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-carrier">Carrier</th>
+                                        <th class="col-popularity">Popularity</th>
+                                        <th class="col-appointment">Appointment</th>
+                                        <th class="col-commission">Commission</th>
+                                        <th class="col-portal">Portal Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={displayExploreCarriers} for:item="carrier">
+                                        <tr key={carrier.id}>
+                                            <td class="col-carrier">
+                                                <span class="carrier-name">{carrier.name}</span>
+                                            </td>
+                                            <td class="col-popularity">
+                                                <div class={carrier.popularityPillClass}>
+                                                    <span class="popularity-label">{carrier.popularityLabel}</span>
+                                                </div>
+                                            </td>
+                                            <td class="col-appointment">
+                                                <c-carrier-appointment-request-controller
+                                                    account-id={carrier.carrierAccountId}
+                                                    record-status={carrier.appointmentStatus}
+                                                    set-request={carrier.setRequest}
+                                                    onsetrequest={handleRequestAppointment}>
+                                                </c-carrier-appointment-request-controller>
+                                            </td>
+                                            <td class="col-commission">
+                                                <c-quoting-commission-info-controller
+                                                    rich-text-content={carrier.commissionStatement}
+                                                    text-content={carrier.commission}>
+                                                </c-quoting-commission-info-controller>
+                                            </td>
+                                            <td class="col-portal">
+                                                <template lwc:if={carrier.portalUrl}>
+                                                    <a class="btn btn-outline-table portal-link"
+                                                       href={carrier.portalUrl}
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        Visit Carrier
+                                                    </a>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </section>
+                </template>
+
+                </template>
+                <!-- End CARRIER MODE -->
+
+            </main>
+
+            <!-- Column 3: Insights (hidden on Quotes view) -->
+            <!-- <template lwc:if={showRightPanel}>
+                <aside class="right-panel">
+                    <div class="right-panel-card">
+                        <h2 class="rp-panel-title">Insights</h2>
+
+                        <div class="insights-updates-card">
+                            <div class="insights-updates-header">
+                                <div class="insights-updates-icon">
+                                    <lightning-icon icon-name="utility:notification" size="xx-small" variant="inverse"></lightning-icon>
+                                </div>
+                                <span class="insights-updates-title">Updates</span>
+                            </div>
+                            <ol class="insights-updates-list">
+                                <li>Client not contacted within 30 days.</li>
+                                <li>Policy expires within 45 days.</li>
+                                <li>Flood Policy added by default for Home policies in Florida.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </aside>
+            </template> -->
+
+        </div>
+    </div>
+
+    <template lwc:if={openSetRequest}>
+        <c-carrier-appointment-request
+            account-id={activeCarrierAccountId}
+            policy-type={activePolicyType}
+            quoting-state={activeRiskState}
+            onsetloading={handleSetLoading}
+            onclosemodal={handleAppointmentClose}
+            onsaverequest={handleAppointmentSaved}
+            onrequesterror={handleAppointmentError}>
+        </c-carrier-appointment-request>
+    </template>
+
+    <c-ri_credential-modal
+        is-open={openSetLogin}
+        carrier={activeLoginCarrier}
+        state={activeLoginState}
+        policy-type={activeLoginPolicyType}
+        mode={activeLoginMode}
+        oncredentialsaved={handleLoginSaved}
+        onclose={handleLoginClose}>
+    </c-ri_credential-modal>
+</template>
