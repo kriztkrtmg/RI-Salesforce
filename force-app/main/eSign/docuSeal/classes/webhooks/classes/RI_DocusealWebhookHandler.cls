@@ -341,7 +341,7 @@ global without sharing class RI_DocusealWebhookHandler {
                     //Overriding the value as this is the correct value to be used later
                     recipient.id = webhookEntry.Submission_ID__c;
                     recipient.external_id = externalId;
-                    processRecipient(recipient);
+                    processRecipient(recipient, documentType);
                 }
             } catch (Exception e) {
                 Logger.error('@@Error processing submission.created: ' + e.getMessage());
@@ -350,15 +350,15 @@ global without sharing class RI_DocusealWebhookHandler {
         }
 
         private Boolean isApiSubmission() {
-            if (Test.isRunningTest()) {
-                return true;
+            if (payload.data != null && String.isNotBlank(payload.data.source)) {
+                return payload.data.source == 'api';
             }
-            return (payload.data.source == 'api');
+            return Test.isRunningTest();
         }
 
-        private void processRecipient(SubmissionDetails recipient) {
+        private void processRecipient(SubmissionDetails recipient, String documentType) {
             Boolean isAccount = recipient.external_id.startsWith('001');
-            insertESignSubmissions(recipient, payload.data.template.name, isAccount);
+            insertESignSubmissions(recipient, payload.data.template.name, documentType, isAccount);
         }
 
         private void handleFormViewed() {
@@ -646,11 +646,18 @@ global without sharing class RI_DocusealWebhookHandler {
     /**
      * @description Method to insert eSign submissions
      * @param submitter Submission details
-     * @param templateName Template name
+     * @param templateName Raw DocuSeal template name (stored in Template_Name__c)
+     * @param documentType Parsed document type derived in handleSubmissionCreated
+     *                     (stored in Document_Type__c)
      * @param isAccount Whether the submission is for an account
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    private static void insertESignSubmissions(SubmissionDetails submitter, String templateName, Boolean isAccount) {
+    private static void insertESignSubmissions(
+        SubmissionDetails submitter,
+        String templateName,
+        String documentType,
+        Boolean isAccount
+    ) {
         // Check for existing ESign_Submission__c to prevent duplicates
         // One record per submitter (Submission_ID__c + Recipient_Email__c combination)
         List<ESign_Submission__c> existingSubmissions = [
@@ -682,7 +689,7 @@ global without sharing class RI_DocusealWebhookHandler {
             newSubmission.Recipient_Name__c = submitter.name;
             newSubmission.Recipient_Email__c = submitter.email;
             newSubmission.Recipient_Phone__c = submitter.phone;
-            newSubmission.Document_Type__c = templateName;
+            newSubmission.Document_Type__c = documentType;
             newSubmission.Role__c = submitter.role != null ? submitter.role : DEFAULT_ROLE;
             newSubmission.Status__c = submitter.status;
             newSubmission.Sent_At__c = submitter.sent_at;
