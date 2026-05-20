@@ -587,6 +587,165 @@ private class TF_AccountFieldUpdateService_TEST {
     }
 
     /**
+     * @description On insert, Owner snaps to Primary Producer for Individual/Business accounts.
+     */
+    @IsTest
+    static void testEnforceOwnerFromPrimaryProducer_OnInsert() {
+        System.runAs(testUser) {
+            User producer = RI_TestUtility.createUser('Prim', 'Producer', testUser.ProfileId);
+
+            Account individual = RI_TestUtility.createAccount('Insert PP Individual');
+            individual.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+            individual.Record_Type_Initial__c = 'Individual';
+            individual.OwnerId = testUser.Id;
+            individual.VRNA__Primary_Producer__c = producer.Id;
+
+            Account business = RI_TestUtility.createAccount('Insert PP Business');
+            business.RecordTypeId = RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT;
+            business.Record_Type_Initial__c = 'Business';
+            business.OwnerId = testUser.Id;
+            business.VRNA__Primary_Producer__c = producer.Id;
+
+            Test.startTest();
+            TF_AccountFieldUpdateService.enforceOwnerFromPrimaryProducer(
+                new List<Account>{ individual, business },
+                null
+            );
+            Test.stopTest();
+
+            System.assertEquals(producer.Id, individual.OwnerId, 'Individual owner should snap to Primary Producer');
+            System.assertEquals(producer.Id, business.OwnerId, 'Business owner should snap to Primary Producer');
+        }
+    }
+
+    /**
+     * @description Only Individual/Business (prospective or customer) record types are
+     * affected. Employee, Carrier, Agent, Referral Partner and Vendor accounts keep their
+     * existing ownership rules and are skipped.
+     */
+    @IsTest
+    static void testEnforceOwnerFromPrimaryProducer_SkipsNonProspectiveCustomerRecordTypes() {
+        System.runAs(testUser) {
+            User producer = RI_TestUtility.createUser('NonPC', 'Producer', testUser.ProfileId);
+
+            Account employee = RI_TestUtility.createAccount('Insert PP Employee');
+            employee.RecordTypeId = RI_TestUtility.EMPLOYEE;
+            employee.Record_Type_Initial__c = 'Employee';
+            employee.OwnerId = testUser.Id;
+            employee.VRNA__Primary_Producer__c = producer.Id;
+
+            Account carrier = RI_TestUtility.createAccount('Insert PP Carrier');
+            carrier.RecordTypeId = RI_TestUtility.CARRIER_ACCOUNT;
+            carrier.Record_Type_Initial__c = 'Carrier';
+            carrier.OwnerId = testUser.Id;
+            carrier.VRNA__Primary_Producer__c = producer.Id;
+
+            Account agent = RI_TestUtility.createAccount('Insert PP Agent');
+            agent.Record_Type_Initial__c = 'Agent';
+            agent.OwnerId = testUser.Id;
+            agent.VRNA__Primary_Producer__c = producer.Id;
+
+            Account vendor = RI_TestUtility.createAccount('Insert PP Vendor');
+            vendor.Record_Type_Initial__c = 'Vendor';
+            vendor.OwnerId = testUser.Id;
+            vendor.VRNA__Primary_Producer__c = producer.Id;
+
+            Test.startTest();
+            TF_AccountFieldUpdateService.enforceOwnerFromPrimaryProducer(
+                new List<Account>{ employee, carrier, agent, vendor },
+                null
+            );
+            Test.stopTest();
+
+            System.assertEquals(testUser.Id, employee.OwnerId, 'Employee accounts should not be re-owned');
+            System.assertEquals(testUser.Id, carrier.OwnerId, 'Carrier accounts should not be re-owned');
+            System.assertEquals(testUser.Id, agent.OwnerId, 'Agent accounts should not be re-owned');
+            System.assertEquals(testUser.Id, vendor.OwnerId, 'Vendor accounts should not be re-owned');
+        }
+    }
+
+    /**
+     * @description When Primary Producer is null on insert, Owner is left untouched.
+     */
+    @IsTest
+    static void testEnforceOwnerFromPrimaryProducer_NullProducerLeavesOwner() {
+        System.runAs(testUser) {
+            Account acc = RI_TestUtility.createAccount('Insert No PP');
+            acc.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+            acc.Record_Type_Initial__c = 'Individual';
+            acc.OwnerId = testUser.Id;
+            acc.VRNA__Primary_Producer__c = null;
+
+            Test.startTest();
+            TF_AccountFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<Account>{ acc }, null);
+            Test.stopTest();
+
+            System.assertEquals(testUser.Id, acc.OwnerId, 'Owner stays put when Primary Producer is null');
+        }
+    }
+
+    /**
+     * @description On update, Owner re-snaps to Primary Producer when Primary Producer changes.
+     */
+    @IsTest
+    static void testEnforceOwnerFromPrimaryProducer_PrimaryProducerChange() {
+        System.runAs(testUser) {
+            User newProducer = RI_TestUtility.createUser('New', 'Producer', testUser.ProfileId);
+
+            Account acc = RI_TestUtility.createAccount('Update PP Individual');
+            acc.Id = RI_TestUtility.getFakeId(Account.SObjectType);
+            acc.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+            acc.Record_Type_Initial__c = 'Individual';
+            acc.OwnerId = testUser.Id;
+            acc.VRNA__Primary_Producer__c = newProducer.Id;
+
+            Account oldAcc = acc.clone(true, true, true, true);
+            oldAcc.OwnerId = testUser.Id;
+            oldAcc.VRNA__Primary_Producer__c = testUser.Id;
+
+            Map<Id, SObject> historyMap = new Map<Id, SObject>{ acc.Id => oldAcc };
+
+            Test.startTest();
+            TF_AccountFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<Account>{ acc }, historyMap);
+            Test.stopTest();
+
+            System.assertEquals(newProducer.Id, acc.OwnerId, 'Owner should snap to new Primary Producer on update');
+        }
+    }
+
+    /**
+     * @description On update, AM-only changes still re-affirm Owner = Primary Producer
+     * (defensive re-snap when the related ownership fields are being touched).
+     */
+    @IsTest
+    static void testEnforceOwnerFromPrimaryProducer_AccountManagerChangeReaffirms() {
+        System.runAs(testUser) {
+            User newAm = RI_TestUtility.createUser('New', 'AccountMgr', testUser.ProfileId);
+
+            Account acc = RI_TestUtility.createAccount('Update AM Individual');
+            acc.Id = RI_TestUtility.getFakeId(Account.SObjectType);
+            acc.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+            acc.Record_Type_Initial__c = 'Individual';
+            acc.OwnerId = testUser.Id; // out of sync with PP
+            acc.VRNA__Primary_Producer__c = testUser.Id;
+            acc.VRNA__Account_Manager__c = newAm.Id;
+
+            Account oldAcc = acc.clone(true, true, true, true);
+            oldAcc.OwnerId = testUser.Id;
+            oldAcc.VRNA__Primary_Producer__c = testUser.Id;
+            oldAcc.VRNA__Account_Manager__c = null; // AM is what's changing
+
+            Map<Id, SObject> historyMap = new Map<Id, SObject>{ acc.Id => oldAcc };
+
+            Test.startTest();
+            TF_AccountFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<Account>{ acc }, historyMap);
+            Test.stopTest();
+
+            System.assertEquals(testUser.Id, acc.OwnerId, 'Owner is re-affirmed to PP when AM changes');
+        }
+    }
+
+    /**
      * @description Test updateAccountFields with bulk operations
      */
     @IsTest

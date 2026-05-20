@@ -2,7 +2,7 @@
   @description       : 
   @author            : Ranjan Koirala
   @group             : 
-  @last modified on  : 03-19-2026
+  @last modified on  : 05-19-2026
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -377,9 +377,13 @@
 
     <!-- Send Proposal Modal -->
     <c-popup-modal is-open={isSendProposalModalOpen} onclosemodal={handleCloseSendProposalModal} size="xlarge">
-        <div class="slds-p-around_medium">
-            <c-ri_quick-proposal record-id={recordId} is-new-business-flow="true"></c-ri_quick-proposal>
-        </div>
+        <c-ri_quick-create-proposal
+            record-id={recordId}
+            source="policyHeader"
+            onsaveandexit={handleSendProposalSaveAndExit}
+            onproposalcomplete={handleSendProposalSaveAndExit}
+            onback={handleCloseSendProposalModal}
+        ></c-ri_quick-create-proposal>
     </c-popup-modal>
 
     <!-- Mark as Lost Modal -->
@@ -396,35 +400,24 @@
 
     <!-- Submit Policy (Won) Modal -->
     <c-popup-modal is-open={isSubmitPolicyModalOpen} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
-        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
-            style="overflow-y: auto; max-height: calc(100vh - 4rem); height: 100%">
-            <template lwc:if={accountId}>
-                <c-ri-_-quick-_-submission account-id={accountId} policy-id={recordId} is-in-modal
-                    onsubmissioncomplete={handleSubmitPolicy}></c-ri-_-quick-_-submission>
-            </template>
-            <template lwc:else>
-                <div class="slds-p-around_large">
-                    <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
-                </div>
-            </template>
-        </div>
+        <c-ri_-quick-create-submission
+            account-id={accountId}
+            policy-id={recordId}
+            header-label="Mark as Won"
+            onback={handleSubmissionBack}
+            onsaveandexit={handleSubmissionSaveAndExit}
+        ></c-ri_-quick-create-submission>
     </c-popup-modal>
 
     <!-- Renew Policy Modal -->
-    <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="large">
-        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small"
-            style="overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                    Complete the policy details to renew to Written (Sold) status
-                </p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_renew-policy row-id={recordId} onclose={handleCloseRenewPolicyModal}
-                    onpolicyrenewed={handlePolicyRenewed}></c-ri-_renew-policy>
-            </div>
-        </div>
+    <c-popup-modal is-open={isRenewPolicyModalOpen} onclosemodal={handleCloseRenewPolicyModal} size="xlarge">
+        <c-ri_-quick-create-submission
+            account-id={accountId}
+            policy-id={recordId}
+            header-label="Mark as Renewed"
+            onback={handleCloseRenewPolicyModal}
+            onsaveandexit={handlePolicyRenewed}
+        ></c-ri_-quick-create-submission>
     </c-popup-modal>
 
     <!-- Renewal Prep Form Modal -->
