@@ -134,10 +134,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'OR Sub_LOBs__c LIKE \'%' +
             query +
             '%\' ' +
-            'OR Additional_Qualifier__c LIKE \'%' +
-            query +
-            '%\' ' +
-            'OR Additional_Qualifier_c__c LIKE \'%' +
+            'OR Tags__c LIKE \'%' +
             query +
             '%\')';
 
@@ -225,12 +222,11 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Sub_LOBs__c,' +
             'State__c,' +
             'Rating__c,' +
-            'Additional_Qualifier_c__c,' +
+            'Tags__c,' +
             'Promotions__c,' +
             'Renegade_Appointment__c,' +
             'Accepting_Appointment__c,' +
             'Appointment_Fees__c,' +
-            'Additional_Qualifier__c,' +
             'Rater_Available__c,' +
             'Discounts__c,' +
             'Commission_Percent__c ' +

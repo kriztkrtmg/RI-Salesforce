@@ -33,7 +33,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Additional_Qualifier_c__c</field>
+                <field>Tags__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -56,10 +56,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Appointment_Fees__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>Additional_Qualifier__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

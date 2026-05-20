@@ -6,7 +6,7 @@
     <columns>Appointed_LOBs__c</columns>
     <columns>Sub_LOBs__c</columns>
     <columns>Discounts__c</columns>
-    <columns>Additional_Qualifier__c</columns>
+    <columns>Tags__c</columns>
     <columns>Rater_Available__c</columns>
     <columns>Renegade_Appointment__c</columns>
     <columns>Agency_Height_Appointment__c</columns>

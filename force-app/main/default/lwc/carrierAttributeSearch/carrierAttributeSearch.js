@@ -73,7 +73,7 @@ export default class CarrierAttributeSearch extends LightningElement {
             }
         },
         // { label: 'Appoint Fee', fieldName: 'Fee', sortable: true },
-        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },        
+        { label: 'Tags', fieldName: 'Tags__c', sortable: true },
         { label: 'SF Rater', fieldName: 'RaterCheck', sortable: true, 
             cellAttributes: { 
                 class: { fieldName: 'raterColorClass' }

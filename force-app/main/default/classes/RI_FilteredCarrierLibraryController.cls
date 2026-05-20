@@ -35,7 +35,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 Carrier__r.Name,
                 Carrier__r.Commission_Percentage__c,
                 Carrier__r.Carrier_Portal_URL__c,
-                Additional_Qualifier_c__c,
+                Tags__c,
                 Appointed_LOBs__c,
                 State__c,
                 Rating__c,
@@ -45,7 +45,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 Promotions__c
             FROM Carrier_Attribute__c
             WHERE
-                Additional_Qualifier_c__c LIKE :departmentFilter
+                Tags__c LIKE :departmentFilter
                 AND Appointed_LOBs__c = :policyType
                 AND State__c = :riskState
                 AND Rating__c != 'Not Accepting'
@@ -97,7 +97,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
         List<String> carrierAttributesFields = new List<String>{
             'Id',
             'Carrier__c',
-            'Additional_Qualifier_c__c',
+            'Tags__c',
             'Appointed_LOBs__c',
             'State__c',
             'Rating__c',

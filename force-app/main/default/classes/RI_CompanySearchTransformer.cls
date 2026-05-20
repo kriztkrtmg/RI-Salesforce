@@ -227,12 +227,12 @@ public with sharing class RI_CompanySearchTransformer {
         detail.lob = record.Appointed_LOBs__c;
         detail.subLobs = record.Sub_LOBs__c;
         detail.acceptingAppointments = parseBooleanPicklist(record.Accepting_Appointment__c);
-        detail.additionalQualifier = record.Additional_Qualifier__c;
+        detail.additionalQualifier = record.Tags__c;
         detail.raterAvailable = record.Rater_Available__c;
         detail.appointmentFees = String.valueOf(record.Appointment_Fees__c);
         detail.commission = String.valueOf(record.Commission_Percent__c);
         detail.promotions = record.Promotions__c;
-        detail.tags = record.Additional_Qualifier_c__c;
+        detail.tags = record.Tags__c;
 
         // Handle discounts (multi-select picklist)
         if (String.isNotBlank(record.Discounts__c)) {
@@ -257,14 +257,9 @@ public with sharing class RI_CompanySearchTransformer {
         RI_CompanySearchDTOs.CarrierAttribute carrierAttr,
         Carrier_Attribute__c record
     ) {
-        if (String.isNotBlank(record.Additional_Qualifier__c)) {
-            if (!carrierAttr.availableTags.contains(record.Additional_Qualifier__c)) {
-                carrierAttr.availableTags.add(record.Additional_Qualifier__c);
-            }
-        }
-        if (String.isNotBlank(record.Additional_Qualifier_c__c)) {
-            if (!carrierAttr.availableTags.contains(record.Additional_Qualifier_c__c)) {
-                carrierAttr.availableTags.add(record.Additional_Qualifier_c__c);
+        if (String.isNotBlank(record.Tags__c)) {
+            if (!carrierAttr.availableTags.contains(record.Tags__c)) {
+                carrierAttr.availableTags.add(record.Tags__c);
             }
         }
     }
