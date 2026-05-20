@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <description>Whenever renewal shell is created, invokes the lookup service to get the assets like property(s), vehicle(s), drivers(s).</description>
+        <description
+        >Whenever renewal shell is created, invokes the lookup service to get the assets like property(s), vehicle(s), drivers(s).</description>
         <name>Asset_Lookup_Service</name>
         <label>Asset Lookup Service</label>
         <locationX>688</locationX>
@@ -186,6 +187,13 @@
                 <booleanValue>false</booleanValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Alternative_Quotes_Obtained__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Is_Package_Parent_Policy</targetReference>
         </connector>
@@ -275,7 +283,8 @@
             <assignToReference>$Record.VRNA__Target_Premium__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</elementReference>
+                <elementReference
+                >$Record.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</elementReference>
             </value>
         </assignmentItems>
         <connector>

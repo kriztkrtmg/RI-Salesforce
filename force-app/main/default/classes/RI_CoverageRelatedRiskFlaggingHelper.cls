@@ -84,11 +84,13 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
     }
 
     /**
-     * @description Returns the set of Account Ids that have at least one policy with
+     * @description Returns the set of Account Ids that have at least one ACTIVE policy with
      * VRNA__Package_Type__c = 'Package Parent'. Drives the No_Bundled_Policies flag.
+     * Expired/cancelled Package Parent policies are ignored — an account is only considered
+     * "bundled" if it currently has an in-force Package Parent.
      *
      * @param accountIds Set of account IDs to evaluate
-     * @return Set of account IDs that have at least one Package Parent policy
+     * @return Set of account IDs that have at least one active Package Parent policy
      */
     private static Set<Id> getAccountsWithPackageParent(Set<Id> accountIds) {
         Set<Id> result = new Set<Id>();
@@ -99,7 +101,10 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
         for (VRNA__Policy__c policy : [
             SELECT VRNA__Account__c
             FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :accountIds AND VRNA__Package_Type__c = 'Package Parent'
+            WHERE
+                VRNA__Account__c IN :accountIds
+                AND VRNA__Package_Type__c = 'Package Parent'
+                AND Active_Policy__c = TRUE
         ]) {
             if (policy.VRNA__Account__c != null) {
                 result.add(policy.VRNA__Account__c);
@@ -175,11 +180,12 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
 
     /**
      * @description Handles the No_Bundled_Policies flag.
-     * Set when the policy's Account has no policy with VRNA__Package_Type__c = 'Package Parent'.
-     * Applies to every policy on such an account regardless of its own active status or package type.
+     * Set on an ACTIVE policy when its Account has no active Package Parent policy.
+     * Inactive (expired/cancelled) policies are skipped entirely — any stale flag is cleared
+     * so the flag only ever lives on currently-in-force records.
      *
      * @param policy Policy to evaluate
-     * @param accountsWithPackageParent Set of account Ids that have at least one Package Parent policy
+     * @param accountsWithPackageParent Set of account Ids that have at least one active Package Parent policy
      * @param riskFlags Set of risk flags to update
      */
     private static void handleNoBundledPoliciesFlag(
@@ -187,6 +193,11 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
         Set<Id> accountsWithPackageParent,
         Set<String> riskFlags
     ) {
+        if (policy.Active_Policy__c != true) {
+            riskFlags.remove('No_Bundled_Policies');
+            return;
+        }
+
         Boolean accountHasPackageParent =
             policy.VRNA__Account__c != null && accountsWithPackageParent.contains(policy.VRNA__Account__c);
 

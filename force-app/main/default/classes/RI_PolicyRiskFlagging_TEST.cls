@@ -495,8 +495,16 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         // directly with a synthesized accountsWithPackageParent set instead of going through the
         // batch scheduler.
         Id acct = RI_TestUtility.getFakeId(Account.SObjectType);
-        VRNA__Policy__c monoline = new VRNA__Policy__c(VRNA__Account__c = acct, VRNA__Package_Type__c = 'Monoline');
-        VRNA__Policy__c parent = new VRNA__Policy__c(VRNA__Account__c = acct, VRNA__Package_Type__c = 'Package Parent');
+        VRNA__Policy__c monoline = new VRNA__Policy__c(
+            VRNA__Account__c = acct,
+            VRNA__Package_Type__c = 'Monoline',
+            Active_Policy__c = true
+        );
+        VRNA__Policy__c parent = new VRNA__Policy__c(
+            VRNA__Account__c = acct,
+            VRNA__Package_Type__c = 'Package Parent',
+            Active_Policy__c = true
+        );
 
         Set<Id> accountsWithUmbrella = new Set<Id>();
         Set<Id> accountsWithPackageParent = new Set<Id>{ acct };
@@ -556,7 +564,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     }
 
     @IsTest
-    static void testNoBundledPoliciesSetOnInactivePolicyWhenAccountHasNoPackageParent() {
+    static void testNoBundledPoliciesNotSetOnInactivePolicyWhenAccountHasNoPackageParent() {
         setupTestData();
 
         System.runAs(testUser) {
@@ -580,10 +588,56 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 LIMIT 1
             ];
 
+            Boolean hasFlag =
+                refreshed.Coverage_Related_Risk__c != null &&
+                refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies');
+            System.assert(
+                !hasFlag,
+                'No_Bundled_Policies should NOT be set on an inactive policy — flag only applies to active policies.'
+            );
+        }
+    }
+
+    @IsTest
+    static void testNoBundledPoliciesSetWhenOnlyPackageParentIsInactive() {
+        setupTestData();
+
+        System.runAs(testUser) {
+            // Inactive Package Parent — should NOT count toward "account has a bundle".
+            VRNA__Policy__c parent = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            parent.VRNA__Package_Type__c = 'Package Parent';
+            parent.VRNA__Target_Premium__c = 1500;
+            parent.VRNA__Annualized_Premium__c = 1500;
+            parent.VRNA__Initial_Premium_Amount__c = 1500;
+            parent.Active_Policy__c = false;
+            insert parent;
+
+            // Active Monoline on the same account — should get No_Bundled_Policies because the
+            // only Package Parent on the account is inactive.
+            VRNA__Policy__c monoline = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
+            monoline.VRNA__Package_Type__c = 'Monoline';
+            monoline.VRNA__Target_Premium__c = 1500;
+            monoline.VRNA__Annualized_Premium__c = 1500;
+            monoline.VRNA__Initial_Premium_Amount__c = 1500;
+            monoline.Active_Policy__c = true;
+            insert monoline;
+
+            Test.startTest();
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+            Test.stopTest();
+
+            VRNA__Policy__c refreshed = [
+                SELECT Id, Coverage_Related_Risk__c
+                FROM VRNA__Policy__c
+                WHERE Id = :monoline.Id
+                LIMIT 1
+            ];
+
             System.assert(
                 refreshed.Coverage_Related_Risk__c != null &&
                 refreshed.Coverage_Related_Risk__c.contains('No_Bundled_Policies'),
-                'No_Bundled_Policies should be set regardless of the policy\'s active status when account has no Package Parent.'
+                'No_Bundled_Policies should be set when the only Package Parent on the account is inactive.'
             );
         }
     }
