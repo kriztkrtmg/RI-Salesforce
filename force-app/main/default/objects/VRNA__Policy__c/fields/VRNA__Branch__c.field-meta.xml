@@ -418,6 +418,11 @@
                 <label>Pari Business Group</label>
             </value>
             <value>
+                <fullName>Pariyar Grace Insurance LLC</fullName>
+                <default>false</default>
+                <label>Pariyar Grace Insurance LLC</label>
+            </value>
+            <value>
                 <fullName>Peacock Insurance Agency</fullName>
                 <default>false</default>
                 <label>Peacock Insurance Agency</label>
@@ -803,6 +808,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Pari Business Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Pariyar Grace Insurance LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
