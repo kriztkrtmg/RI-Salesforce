@@ -33,7 +33,7 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
             }
             when 'priceIncreaseNoEndorsement' {
                 String cutoff = String.valueOf(Date.today().addDays(60));
-                return '(Renewal_Price_Increase_Pct__c > 15 ' +
+                return '(VRNA__Superseded_By__r.Renewal_Price_Increase_Pct__c > 15 ' +
                     'AND VRNA__Expiration_Date__c >= TODAY ' +
                     'AND VRNA__Expiration_Date__c <= ' +
                     cutoff +
@@ -42,7 +42,7 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
             }
             when 'priceIncreaseAboveThreshold' {
                 String cutoff = String.valueOf(Date.today().addDays(60));
-                return '(Renewal_Price_Increase_Pct__c > 15 ' +
+                return '(VRNA__Superseded_By__r.Renewal_Price_Increase_Pct__c > 15 ' +
                     'AND VRNA__Expiration_Date__c >= TODAY ' +
                     'AND VRNA__Expiration_Date__c <= ' +
                     cutoff +

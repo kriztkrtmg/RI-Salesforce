@@ -59,21 +59,26 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
         Account acc = RI_TestUtility.createAccount('Price Increase Match');
         insert acc;
 
-        // The new renewal policy — higher premium. We'll wire it up as the
-        // Superseded_By target so the formula on the expiring policy populates.
+        // Expiring policy — base for the renewal pipeline row.
+        VRNA__Policy__c expiringPolicy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
+        expiringPolicy.VRNA__Initial_Premium_Amount__c = 1000;
+        expiringPolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
+        insert expiringPolicy;
+
+        // Renewal shell — higher premium. Linked back to the expiring policy via
+        // VRNA__Prior_Expired_Policy__c so Renewal_Price_Increase_Pct__c formula on the
+        // shell evaluates to (1200 - 1000) / 1000 = 20%.
         VRNA__Policy__c newRenewal = RI_TestUtility.createPolicy(acc.Id, 'New', false);
-        newRenewal.VRNA__Initial_Premium_Amount__c = 1700;
+        newRenewal.VRNA__Initial_Premium_Amount__c = 1200;
         newRenewal.VRNA__Effective_Date__c = Date.today().addDays(30);
         newRenewal.VRNA__Expiration_Date__c = Date.today().addDays(395);
+        newRenewal.VRNA__Prior_Expired_Policy__c = expiringPolicy.Id;
         insert newRenewal;
 
-        // Expiring policy — Renewal_Price_Increase_Pct__c is a formula:
-        //   (Superseded_By.Initial - Initial) / Initial = (1700 - 100) / 100 = 16 > 15
-        VRNA__Policy__c expiringPolicy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
-        expiringPolicy.VRNA__Initial_Premium_Amount__c = 100;
-        expiringPolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
+        // Wire the forward Superseded_By link so the predicate's
+        // VRNA__Superseded_By__r.Renewal_Price_Increase_Pct__c traversal resolves.
         expiringPolicy.VRNA__Superseded_By__c = newRenewal.Id;
-        insert expiringPolicy;
+        update expiringPolicy;
 
         Test.startTest();
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('priceIncreaseAboveThreshold');
@@ -82,7 +87,7 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
         List<VRNA__Policy__c> results = Database.query(
             'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + expiringPolicy.Id + '\' AND ' + pred
         );
-        System.assert(!results.isEmpty(), 'Policy with Renewal_Price_Increase_Pct__c = 16 SHOULD appear');
+        System.assert(!results.isEmpty(), 'Policy with Renewal_Price_Increase_Pct__c = 20 SHOULD appear');
     }
 
     @IsTest
@@ -118,19 +123,25 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
         Account acc = RI_TestUtility.createAccount('No Endorsement Match');
         insert acc;
 
+        // Expiring policy: risk flag set; will become the renewal pipeline row.
+        VRNA__Policy__c expiringPolicy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
+        expiringPolicy.VRNA__Initial_Premium_Amount__c = 100;
+        expiringPolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
+        expiringPolicy.Service_Related_Risks__c = 'No_Endorsement_Or_Claim_This_Term';
+        insert expiringPolicy;
+
+        // Renewal shell — linked back to expiring via Prior_Expired_Policy__c so the
+        // formula on the shell evaluates to (1700 - 100) / 100 = 16 > 15.
         VRNA__Policy__c newRenewal = RI_TestUtility.createPolicy(acc.Id, 'New', false);
         newRenewal.VRNA__Initial_Premium_Amount__c = 1700;
         newRenewal.VRNA__Effective_Date__c = Date.today().addDays(30);
         newRenewal.VRNA__Expiration_Date__c = Date.today().addDays(395);
+        newRenewal.VRNA__Prior_Expired_Policy__c = expiringPolicy.Id;
         insert newRenewal;
 
-        // Expiring policy: ratio = (1700-100)/100 = 16; risk flag set.
-        VRNA__Policy__c expiringPolicy = RI_TestUtility.createPolicy(acc.Id, 'Renewal', false);
-        expiringPolicy.VRNA__Initial_Premium_Amount__c = 100;
-        expiringPolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
+        // Forward link so the predicate's VRNA__Superseded_By__r traversal resolves.
         expiringPolicy.VRNA__Superseded_By__c = newRenewal.Id;
-        expiringPolicy.Service_Related_Risks__c = 'No_Endorsement_Or_Claim_This_Term';
-        insert expiringPolicy;
+        update expiringPolicy;
 
         Test.startTest();
         String pred = RI_RenewalPipelineSpotlightPredicate.buildPredicate('priceIncreaseNoEndorsement');

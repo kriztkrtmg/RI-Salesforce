@@ -384,4 +384,168 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         );
         System.assert(results.isEmpty(), 'Policy cancelled 31 days ago SHOULD NOT appear');
     }
+
+    // ---------- nonPaymentSaveable description-match coverage ----------
+
+    private static VRNA__Policy__c insertSavableNonPaymentSetup(String description) {
+        Account acc = RI_TestUtility.createAccount('Saveable NP Desc Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = description
+        );
+
+        // PCH-insert triggers may flip policy status; re-stamp to isolate the description-match path.
+        policy.VRNA__Status__c = 'Pending Cancellation';
+        update policy;
+        return policy;
+    }
+
+    @IsTest
+    static void nonPaymentSaveableSpaceDescriptionMatches() {
+        VRNA__Policy__c policy = insertSavableNonPaymentSetup('Non Payment');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Description "Non Payment" SHOULD match');
+    }
+
+    @IsTest
+    static void nonPaymentSaveableHyphenDescriptionMatches() {
+        VRNA__Policy__c policy = insertSavableNonPaymentSetup('Non-Payment of premium');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Description "Non-Payment of premium" SHOULD match');
+    }
+
+    @IsTest
+    static void nonPaymentSaveablePunctuationDescriptionMatches() {
+        VRNA__Policy__c policy = insertSavableNonPaymentSetup('NON.PAYMENT issue');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Description "NON.PAYMENT issue" SHOULD match');
+    }
+
+    @IsTest
+    static void nonPaymentSaveableNoSeparatorDescriptionMatches() {
+        VRNA__Policy__c policy = insertSavableNonPaymentSetup('nonpayment from insured');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Description "nonpayment from insured" SHOULD match');
+    }
+
+    @IsTest
+    static void nonPaymentSaveableTypoExcluded() {
+        VRNA__Policy__c policy = insertSavableNonPaymentSetup('Non Paymnet test');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Typo "Paymnet" should NOT match (documents intentional behavior)');
+    }
+
+    @IsTest
+    static void nonPaymentSaveableUnrelatedDescriptionExcluded() {
+        VRNA__Policy__c policy = insertSavableNonPaymentSetup('Customer cancelled by request');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Unrelated description should NOT match');
+    }
+
+    // ---------- uwCancellationNoRemarket description-match coverage ----------
+
+    private static VRNA__Policy__c insertUwCancellationSetup(String description) {
+        Account acc = RI_TestUtility.createAccount('UW Desc Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = description
+        );
+
+        // PCH-insert triggers may flip policy status; re-stamp to isolate the description-match path.
+        policy.VRNA__Status__c = 'Pending Cancellation';
+        update policy;
+        return policy;
+    }
+
+    @IsTest
+    static void uwCancellationUnderwritingDescriptionMatches() {
+        VRNA__Policy__c policy = insertUwCancellationSetup('Underwriting decline');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_UW_No_Remarket'));
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Description "Underwriting decline" SHOULD match');
+    }
+
+    @IsTest
+    static void uwCancellationShortFormDescriptionMatches() {
+        VRNA__Policy__c policy = insertUwCancellationSetup('UW review failed');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_UW_No_Remarket'));
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(!results.isEmpty(), 'Description "UW review failed" SHOULD match');
+    }
+
+    @IsTest
+    static void uwCancellationUnrelatedDescriptionExcluded() {
+        VRNA__Policy__c policy = insertUwCancellationSetup('Customer moved to another state');
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_UW_No_Remarket'));
+        Test.stopTest();
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(results.isEmpty(), 'Unrelated description should NOT match');
+    }
 }
