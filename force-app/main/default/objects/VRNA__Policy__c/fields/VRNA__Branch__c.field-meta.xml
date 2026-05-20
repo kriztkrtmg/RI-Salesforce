@@ -328,6 +328,11 @@
                 <label>Kisilevich Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>KRS BUSINESS GROUP INC</fullName>
+                <default>false</default>
+                <label>KRS BUSINESS GROUP INC</label>
+            </value>
+            <value>
                 <fullName>LAG GROUP CORP</fullName>
                 <default>false</default>
                 <label>LAG GROUP CORP</label>
@@ -416,6 +421,11 @@
                 <fullName>Pari Business Group</fullName>
                 <default>false</default>
                 <label>Pari Business Group</label>
+            </value>
+            <value>
+                <fullName>Pariyar Grace Insurance LLC</fullName>
+                <default>false</default>
+                <label>Pariyar Grace Insurance LLC</label>
             </value>
             <value>
                 <fullName>Peacock Insurance Agency</fullName>
@@ -774,6 +784,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>KRS BUSINESS GROUP INC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Laurene Roberts Agency</valueName>
         </valueSettings>
         <valueSettings>
@@ -803,6 +817,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Pari Business Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Pariyar Grace Insurance LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
