@@ -27,7 +27,7 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
                 return '(Carrier_Non_Renewal__c = true AND VRNA__Expiration_Date__c >= TODAY)';
             }
             when 'nonRenewalsNoQuote' {
-                return '(Carrier_Non_Renewal__c = true ' +
+                return '(VRNA__Prior_Expired_Policy__r.Carrier_Non_Renewal__c = true ' +
                     'AND Alternative_Quotes_Obtained__c = false ' +
                     'AND VRNA__Expiration_Date__c >= N_DAYS_AGO:30)';
             }
