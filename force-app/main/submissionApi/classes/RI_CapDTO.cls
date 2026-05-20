@@ -2,6 +2,12 @@
  * @description Top-level DTO mirror of the Renegade policy-submission JSON schema v1.
  *              Deserialised with `JSON.deserialize(body, RI_CapDTO.class)`.
  *              Policy sub-types live in RI_CapPolicyDTO.
+ *
+ *              Identity fields (`accountId`, `contactId`, etc.) are present here
+ *              for backwards JSON parse compat only. The server owns identity:
+ *              `RI_CapIngestService.prepareExternalIds` always overwrites these
+ *              with server-generated values. Caller-supplied IDs are silently
+ *              discarded. GET responses surface the Salesforce 18-char Id.
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions')
 public class RI_CapDTO {

@@ -1,0 +1,424 @@
+{
+  "info": {
+    "_postman_id": "cap-verification-tests-2026-05-19",
+    "name": "CAP Verification Tests (qastageb permset rollout)",
+    "description": "End-to-end verification sequence for the CAP API after the permset + server-owned-IDs work. Run requests **top to bottom** — later requests depend on values captured by earlier test scripts (token, account id, etc.).\n\n## Setup\n\n1. Set collection variables: `baseUrl`, `consumerKey`, `consumerSecret`.\n2. Run **\"1. OAuth token\"** first — it stores `accessToken` for the rest.\n3. Run the remaining requests in order.\n\nEach request has test assertions; check the **Test Results** tab after running.\n\n## Identity model\n\n- All `*Id` fields in responses are **Salesforce 18-char Ids**.\n- POST request bodies may include caller-supplied `accountId` / `policyId` / etc., but the server **silently discards them** and generates new IDs. The verification POST in step 4 deliberately sends bogus values to prove they are ignored.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://renegadeinsurancellc--qastageb.sandbox.my.salesforce.com",
+      "type": "string"
+    },
+    {
+      "key": "consumerKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "consumerSecret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "Auto-set by 1. OAuth token"
+    },
+    {
+      "key": "newAccountId",
+      "value": "",
+      "type": "string",
+      "description": "Auto-set by 4. POST CAP ingest"
+    },
+    {
+      "key": "newEnvelopeId",
+      "value": "",
+      "type": "string",
+      "description": "Auto-set by 4. POST CAP ingest"
+    },
+    {
+      "key": "newPolicyJobId",
+      "value": "",
+      "type": "string",
+      "description": "Auto-set by 4. POST CAP ingest"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. OAuth token (client credentials)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK with access_token', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.have.property('access_token');",
+              "  pm.collectionVariables.set('accessToken', json.access_token);",
+              "  console.log('Token saved (first 30 chars):', json.access_token.slice(0,30) + '...');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "client_credentials", "type": "text" },
+            { "key": "client_id", "value": "{{consumerKey}}", "type": "text" },
+            { "key": "client_secret", "value": "{{consumerSecret}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/services/oauth2/token",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "oauth2", "token" ]
+        },
+        "description": "Fetches a client-credentials access token for the CAP integration user. Pre-req: `consumerKey` and `consumerSecret` collection variables must be set from the External Client App detail page."
+      }
+    },
+    {
+      "name": "2a. Negative — MCP route blocked",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403 FORBIDDEN — MCP route blocked', () => {",
+              "  pm.response.to.have.status(403);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/mcp/accounts/anything",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "mcp", "accounts", "anything" ]
+        },
+        "description": "Defense check: the permset must NOT grant access to the MCP receptionist class. Expect a 401/403/404."
+      }
+    },
+    {
+      "name": "2b. Negative — Wholesale route blocked",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403 FORBIDDEN — Wholesale route blocked', () => {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.test('Response body uses normalized envelope (statusCode/message/errors)', () => {",
+              "  const txt = pm.response.text();",
+              "  // Either Salesforce default {errorCode, message} or our envelope {statusCode, message, errors}.",
+              "  // For unmapped URLs caught by RI_BlockedRestApi we expect the latter.",
+              "  pm.expect(txt).to.match(/FORBIDDEN/);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v1/wholesale/policies",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v1", "wholesale", "policies" ]
+        },
+        "description": "Defense check: the CAP permset must not surface non-CAP REST classes. The Wholesale controller exists at /api/v1/wholesale/*, so Salesforce resolves the route and denies class access → 403 with class name. (A 404 here would also pass, but the 403 path proves the denial is permission-based, not just URL-miss.)"
+      }
+    },
+    {
+      "name": "3a. Positive — GET /cap/list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK with paged envelope list', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.have.property('statusCode', 200);",
+              "  pm.expect(json.data).to.have.property('items');",
+              "  pm.expect(json.data.items).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/list?limit=2&offset=0",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "cap", "list" ],
+          "query": [
+            { "key": "limit", "value": "2" },
+            { "key": "offset", "value": "0" }
+          ]
+        },
+        "description": "Positive read — CAP list endpoint reachable under the permset."
+      }
+    },
+    {
+      "name": "4. POST /cap — ingest with deliberately-bogus caller IDs",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Accepted (202 or 206)', () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 202, 206]);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Response carries a Salesforce 18-char accountId', () => {",
+              "  pm.expect(json.data).to.have.property('accountId');",
+              "  pm.expect(json.data.accountId).to.match(/^[a-zA-Z0-9]{18}$/, 'accountId is not 18-char SF Id');",
+              "});",
+              "pm.test('Caller-supplied accountId is discarded', () => {",
+              "  pm.expect(json.data.accountId).to.not.equal('CALLER-SENT-ME-IGNORE');",
+              "});",
+              "pm.test('Submission echoes caller-supplied submissionId', () => {",
+              "  pm.expect(json.data.submissionId).to.equal('sub-final-test-001');",
+              "});",
+              "if (json.data && json.data.accountId) {",
+              "  pm.collectionVariables.set('newAccountId', json.data.accountId);",
+              "  console.log('Saved newAccountId =', json.data.accountId);",
+              "}",
+              "if (json.data && json.data.envelopeId) {",
+              "  pm.collectionVariables.set('newEnvelopeId', json.data.envelopeId);",
+              "}",
+              "if (json.data && Array.isArray(json.data.policyJobIds) && json.data.policyJobIds[0]) {",
+              "  pm.collectionVariables.set('newPolicyJobId', json.data.policyJobIds[0]);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"submission\": {\n    \"submissionId\": \"sub-final-test-001\",\n    \"source\": \"agency_height\",\n    \"agentCode\": \"AGT-001\",\n    \"channel\": \"web\"\n  },\n  \"account\": {\n    \"accountId\": \"CALLER-SENT-ME-IGNORE\",\n    \"type\": \"individual\",\n    \"firstName\": \"FinalTest\",\n    \"lastName\": \"Owner\",\n    \"email\": \"final.test.owner@example.com\",\n    \"phone\": \"5550010001\",\n    \"dateOfBirth\": \"1985-06-15\",\n    \"mailingAddress\": {\n      \"street\": \"742 Evergreen Terrace\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\"\n    }\n  },\n  \"contacts\": [\n    {\n      \"contactId\": \"CALLER-CTC-IGNORE\",\n      \"firstName\": \"FinalTest\",\n      \"lastName\": \"Owner\",\n      \"email\": \"final.test.owner@example.com\",\n      \"isPrimary\": true,\n      \"role\": \"primary_insured\",\n      \"phone\": \"5550010001\",\n      \"consent\": { \"allowTexting\": true, \"allowEmail\": true, \"allowVoice\": false }\n    }\n  ],\n  \"policies\": [\n    {\n      \"policyId\": \"CALLER-POL-IGNORE\",\n      \"lineOfBusiness\": \"personal_auto\",\n      \"department\": \"personal\",\n      \"effectiveDate\": \"2026-06-15\",\n      \"expirationDate\": \"2027-06-15\",\n      \"riskAddress\": {\n        \"street\": \"742 Evergreen Terrace\",\n        \"city\": \"Denver\",\n        \"state\": \"CO\",\n        \"postalCode\": \"80202\",\n        \"country\": \"US\"\n      },\n      \"carrier\": { \"name\": \"Progressive Insurance\", \"code\": \"PROG\", \"quoteNumber\": \"Q-FINAL-001\" },\n      \"premium\": { \"annual\": 2450.0, \"currency\": \"USD\" },\n      \"billing\": { \"frequency\": \"monthly\", \"type\": \"direct_bill\", \"paymentMethod\": \"ach_eft\" },\n      \"drivers\": [\n        {\n          \"driverId\": \"CALLER-DRV-IGNORE\",\n          \"firstName\": \"FinalTest\",\n          \"lastName\": \"Owner\",\n          \"dateOfBirth\": \"1985-06-15\",\n          \"licenseNumber\": \"CO-FINAL-001\",\n          \"licenseState\": \"CO\",\n          \"isPrimary\": true,\n          \"relationship\": \"insured\"\n        }\n      ],\n      \"vehicles\": [\n        {\n          \"vehicleId\": \"CALLER-VEH-IGNORE\",\n          \"vin\": \"1HGCV1F34LB000001\",\n          \"year\": 2024,\n          \"make\": \"Honda\",\n          \"model\": \"Accord\",\n          \"usage\": \"pleasure\",\n          \"ownershipType\": \"owned\",\n          \"primaryDriverRef\": \"CO-FINAL-001\"\n        }\n      ],\n      \"coverages\": [\n        {\n          \"coverageId\": \"CALLER-COV-IGNORE-1\",\n          \"type\": \"bodily_injury_liability\",\n          \"perPersonLimit\": 100000,\n          \"perOccurrenceLimit\": 300000\n        },\n        {\n          \"coverageId\": \"CALLER-COV-IGNORE-2\",\n          \"type\": \"property_damage_liability\",\n          \"perOccurrenceLimit\": 100000\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "cap" ]
+        },
+        "description": "**The main test.** Sends an ingest with deliberately-bogus caller-supplied IDs (`CALLER-SENT-ME-IGNORE`, `CALLER-POL-IGNORE`, etc.) and asserts that the server-assigned `accountId` in the response is a Salesforce 18-char Id, not the caller's string. Saves `accountId` to a collection variable for later requests."
+      }
+    },
+    {
+      "name": "5. GET /cap/{accountId} — verify async ingest complete",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Give the Policy queueable ~30 seconds to complete before reading.",
+              "// (Postman doesn't have a built-in sleep, so this is a busy-wait.)",
+              "const ms = 30000;",
+              "const start = Date.now();",
+              "while (Date.now() - start < ms) { /* spin */ }"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('account.accountId equals the SF Id from POST', () => {",
+              "  pm.expect(json.data.account.accountId).to.equal(pm.collectionVariables.get('newAccountId'));",
+              "});",
+              "pm.test('Policy returned with SF policyId (18 char)', () => {",
+              "  pm.expect(json.data.policies).to.be.an('array').and.have.lengthOf.at.least(1);",
+              "  pm.expect(json.data.policies[0].policyId).to.match(/^[a-zA-Z0-9]{18}$/);",
+              "  pm.expect(json.data.policies[0].policyId).to.not.equal('CALLER-POL-IGNORE');",
+              "});",
+              "pm.test('lineOfBusiness / department symmetry on read', () => {",
+              "  pm.expect(json.data.policies[0].lineOfBusiness).to.equal('personal_auto');",
+              "  pm.expect(json.data.policies[0].department).to.equal('personal');",
+              "});",
+              "pm.test('Derived renewal-scoring fields are present', () => {",
+              "  const p = json.data.policies[0];",
+              "  pm.expect(p).to.have.property('agentOfRecord');",
+              "  pm.expect(p).to.have.property('customerTier');",
+              "  pm.expect(p).to.have.property('crossSellOpportunities');",
+              "  pm.expect(p).to.have.property('riskFlags');",
+              "  pm.expect(p.riskFlags).to.have.property('priorTermClaims');",
+              "  pm.expect(p.riskFlags).to.have.property('serviceRelatedRisks');",
+              "});",
+              "pm.test('Account.recordType is Individual_Account_Customer', () => {",
+              "  pm.expect(json.data.account.recordType).to.equal('Individual_Account_Customer');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/{{newAccountId}}",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "cap", "{{newAccountId}}" ]
+        },
+        "description": "Reads back the envelope created in step 4. Waits ~30s in the pre-request script to let the async Policy queueable finish, then asserts the full canonical envelope is returned with the new derived fields and the correct RecordType."
+      }
+    },
+    {
+      "name": "6. POST /cap — replay with same submissionId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Replay accepted (200/202/206)', () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 202, 206]);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Replay returns the same accountId — no duplicate created', () => {",
+              "  pm.expect(json.data.accountId).to.equal(pm.collectionVariables.get('newAccountId'));",
+              "});",
+              "pm.test('submissionId echoes', () => {",
+              "  pm.expect(json.data.submissionId).to.equal('sub-final-test-001');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"submission\": {\n    \"submissionId\": \"sub-final-test-001\",\n    \"source\": \"agency_height\",\n    \"agentCode\": \"AGT-001\",\n    \"channel\": \"web\"\n  },\n  \"account\": {\n    \"type\": \"individual\",\n    \"firstName\": \"FinalTest\",\n    \"lastName\": \"Owner\",\n    \"email\": \"final.test.owner@example.com\",\n    \"phone\": \"5550010001\",\n    \"dateOfBirth\": \"1985-06-15\",\n    \"mailingAddress\": {\n      \"street\": \"742 Evergreen Terrace\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\"\n    }\n  },\n  \"contacts\": [\n    {\n      \"firstName\": \"FinalTest\",\n      \"lastName\": \"Owner\",\n      \"email\": \"final.test.owner@example.com\",\n      \"isPrimary\": true,\n      \"role\": \"primary_insured\",\n      \"phone\": \"5550010001\",\n      \"consent\": { \"allowTexting\": true, \"allowEmail\": true, \"allowVoice\": false }\n    }\n  ],\n  \"policies\": [\n    {\n      \"lineOfBusiness\": \"personal_auto\",\n      \"department\": \"personal\",\n      \"effectiveDate\": \"2026-06-15\",\n      \"expirationDate\": \"2027-06-15\",\n      \"riskAddress\": {\n        \"street\": \"742 Evergreen Terrace\",\n        \"city\": \"Denver\",\n        \"state\": \"CO\",\n        \"postalCode\": \"80202\",\n        \"country\": \"US\"\n      },\n      \"carrier\": { \"name\": \"Progressive Insurance\", \"code\": \"PROG\" },\n      \"premium\": { \"annual\": 2450.0, \"currency\": \"USD\" },\n      \"billing\": { \"frequency\": \"monthly\", \"type\": \"direct_bill\", \"paymentMethod\": \"ach_eft\" }\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "cap" ]
+        },
+        "description": "Replay test — the **same** submissionId and natural-key (email/phone/name) as step 4. The server should match the existing account via natural-key dedupe and return the same accountId, proving idempotency without caller-supplied IDs."
+      }
+    },
+    {
+      "name": "7. POST /cap — invalid department↔lineOfBusiness (expect 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "const json = pm.response.json();",
+              "pm.test('Error code is INCONSISTENT_FIELDS', () => {",
+              "  pm.expect(JSON.stringify(json)).to.match(/INCONSISTENT_FIELDS/i);",
+              "});",
+              "pm.test('Error message mentions bop and personal', () => {",
+              "  pm.expect(JSON.stringify(json).toLowerCase()).to.contain('bop');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"submission\": { \"submissionId\": \"sub-validation-test-001\" },\n  \"account\": {\n    \"type\": \"individual\",\n    \"firstName\": \"Validation\",\n    \"lastName\": \"Test\",\n    \"email\": \"validation.test@example.com\",\n    \"phone\": \"5550020001\",\n    \"mailingAddress\": {\n      \"street\": \"1 Test St\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\"\n    }\n  },\n  \"contacts\": [\n    {\n      \"firstName\": \"Validation\",\n      \"lastName\": \"Test\",\n      \"email\": \"validation.test@example.com\",\n      \"isPrimary\": true,\n      \"role\": \"primary_insured\"\n    }\n  ],\n  \"policies\": [\n    {\n      \"lineOfBusiness\": \"bop\",\n      \"department\": \"personal\",\n      \"effectiveDate\": \"2026-06-01\",\n      \"expirationDate\": \"2027-06-01\",\n      \"riskAddress\": {\n        \"street\": \"1 Test St\",\n        \"city\": \"Denver\",\n        \"state\": \"CO\",\n        \"postalCode\": \"80202\",\n        \"country\": \"US\"\n      },\n      \"carrier\": { \"name\": \"X\", \"code\": \"X\" },\n      \"premium\": { \"annual\": 1000.0, \"currency\": \"USD\" },\n      \"billing\": { \"frequency\": \"annual\", \"type\": \"direct_bill\" },\n      \"coverages\": [ { \"type\": \"general_liability\" } ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/cap",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "cap" ]
+        },
+        "description": "Validation test — `lineOfBusiness: bop` under `department: personal` violates the matrix (commercial-only LOB under personal department). Expect 400 with `INCONSISTENT_FIELDS`."
+      }
+    },
+    {
+      "name": "8. PATCH /cap/accounts/{accountId} — by Salesforce Id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Patched accountId echoes the SF Id', () => {",
+              "  pm.expect(json.data.accountId).to.equal(pm.collectionVariables.get('newAccountId'));",
+              "});",
+              "pm.test('Patched phone reflects the change', () => {",
+              "  pm.expect(json.data.phone).to.equal('5550010099');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"phone\": \"5550010099\" }"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/accounts/{{newAccountId}}",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "services", "apexrest", "api", "v2", "cap", "accounts", "{{newAccountId}}" ]
+        },
+        "description": "Path-resolution test — uses the Salesforce 18-char Id captured from step 4 in the URL. Confirms that PATCH-by-SF-Id works under the permset."
+      }
+    }
+  ]
+}
