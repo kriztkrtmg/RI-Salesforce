@@ -2048,6 +2048,20 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>source</name>
+                    <value>flexipage</value>
+                </componentInstanceProperties>
+                <componentName>ri_quickCreateProposal</componentName>
+                <identifier>c_ri_quickCreateProposal</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-5bb97950-a112-45e2-8178-fd06f70d2612</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -4329,6 +4343,20 @@
                         <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-5bb97950-a112-45e2-8178-fd06f70d2612</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Quotes &amp; Proposals</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab10</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

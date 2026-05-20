@@ -41,7 +41,7 @@ const CUSTOM_PAGE_GROUPS = {
     'Setup': ['/lightning/setup/'],
     'Pipelines': ['_Pipeline', 'Pipeline'],
     'Flows': ['New_Business_Flow', 'Quick_Submission'],
-    'Tools': ['Carrier_Appointment_List', 'Carrier_Library',
+    'Tools': ['Carrier_Appointment_List', 'Carrier_Library_V2',
         'Carrier_Login_Management', 'Inbound_Lead_Form', 'Partner_Bank',
         'Website Lead Assignment'],
     'Automation': ['Automation'],

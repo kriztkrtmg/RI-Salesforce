@@ -344,10 +344,10 @@
             <name>Requested</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>IsNew</leftValueReference>
+                <leftValueReference>$Record.Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <stringValue>Requested</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
@@ -520,11 +520,6 @@
         NULL
     )
 )</expression>
-    </formulas>
-    <formulas>
-        <name>IsNew</name>
-        <dataType>Boolean</dataType>
-        <expression>ISNEW()</expression>
     </formulas>
     <formulas>
         <name>TenMinutesBeforeNow</name>
@@ -832,6 +827,11 @@
     OR(
         AND(
             ISNEW(),
+            ISPICKVAL({!$Record.Status__c}, &quot;Requested&quot;)
+        ),
+        AND(
+            NOT(ISNEW()),
+            ISCHANGED({!$Record.Status__c}),
             ISPICKVAL({!$Record.Status__c}, &quot;Requested&quot;)
         ),
         AND(

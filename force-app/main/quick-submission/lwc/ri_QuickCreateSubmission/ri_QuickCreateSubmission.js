@@ -6,6 +6,7 @@ import hasBillingRecord from '@salesforce/apex/RI_QuickSubmissionService.hasBill
 export default class Ri_QuickCreateSubmission extends LightningElement {
     @api accountId;
     @api policyId;
+    @api headerLabel = 'Quick Submission';
 
     @track currentStepIndex = 0;
     @track account = null;
