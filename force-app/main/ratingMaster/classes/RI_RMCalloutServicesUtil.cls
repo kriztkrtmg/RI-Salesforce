@@ -60,62 +60,25 @@ public with sharing class RI_RMCalloutServicesUtil {
         return carrierNode;
     }
 
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    /**
+     * Sources the outbound address node exclusively from the Policy's risk address
+     * (Risk_Address__* compound + Risk_Address_County__c). The multi-confirmation
+     * modal writes these fields, so they reflect what the user actually confirmed
+     * for rating — Account.Shipping* and Property__c are intentionally ignored
+     * because either can drift from the confirmed risk address.
+     */
     public static Map<String, String> buildAddressNode(Quote_Request__c quoteRequest) {
-        // Try property first
-        List<Property__c> properties = new List<Property__c>();
-        if (quoteRequest.Property__c != null) {
-            properties = RI_PropertySelector.getPropertyByIds(new List<Id>{ quoteRequest.Property__c });
-        }
-        Property__c propertyOnQuote;
-        if (!properties.isEmpty()) {
-            propertyOnQuote = properties[0];
-        }
-
-        // Policy.Risk_Address_County__c is the new source of truth (populated by
-        // the multi-confirmation modal). Prefer it; fall back to Property/Account
-        // for legacy policies that pre-date the field.
-        String policyCounty = quoteRequest.Policy__r != null
-            ? quoteRequest.Policy__r.Risk_Address_County__c
-            : null;
-
         Map<String, String> addressNode = new Map<String, String>();
-        if (propertyOnQuote != null) {
-            addressNode.put('typeCode', 'MAILING_ADDRESS');
-            addressNode.put('line1', propertyOnQuote.Property_Street__c);
-            addressNode.put('city', propertyOnQuote.Property_City__c);
-            addressNode.put('postalCode', propertyOnQuote.Property_Postal_Code__c);
-            addressNode.put('stateOrProvinceCode', propertyOnQuote.Property_State__c);
-            addressNode.put(
-                'county',
-                String.isNotBlank(policyCounty) ? policyCounty : propertyOnQuote.Property_County__c
-            );
-        } else if (quoteRequest.Policy__c != null && quoteRequest.Policy__r.VRNA__Account__c != null) {
-            if (!Account.SObjectType.getDescribe().isAccessible()) {
-                throw new SecurityException('Insufficient permissions to access Account records');
-            }
-            Account associatedAccount = [
-                SELECT
-                    Id,
-                    ShippingStreet,
-                    ShippingCity,
-                    ShippingStateCode,
-                    ShippingPostalCode,
-                    ShippingCountryCode,
-                    Mailing_County__c
-                FROM Account
-                WHERE Id = :quoteRequest.Policy__r.VRNA__Account__c
-            ];
-            addressNode.put('typeCode', 'MAILING_ADDRESS');
-            addressNode.put('line1', associatedAccount.ShippingStreet);
-            addressNode.put('city', associatedAccount.ShippingCity);
-            addressNode.put('postalCode', associatedAccount.ShippingPostalCode);
-            addressNode.put('stateOrProvinceCode', associatedAccount.ShippingStateCode);
-            addressNode.put(
-                'county',
-                String.isNotBlank(policyCounty) ? policyCounty : associatedAccount.Mailing_County__c
-            );
+        if (quoteRequest == null || quoteRequest.Policy__r == null) {
+            return addressNode;
         }
+        VRNA__Policy__c policy = quoteRequest.Policy__r;
+        addressNode.put('typeCode', 'MAILING_ADDRESS');
+        addressNode.put('line1', policy.Risk_Address__Street__s);
+        addressNode.put('city', policy.Risk_Address__City__s);
+        addressNode.put('postalCode', policy.Risk_Address__PostalCode__s);
+        addressNode.put('stateOrProvinceCode', policy.Risk_Address__StateCode__s);
+        addressNode.put('county', policy.Risk_Address_County__c);
         return addressNode;
     }
 

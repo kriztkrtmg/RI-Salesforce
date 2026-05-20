@@ -153,7 +153,8 @@ public class RI_RMPrismService {
     ) {
         Set<String> codesToResolve = new Set<String>();
         for (QuoteResultFlattenedResponse r : responses) {
-            if (String.isBlank(r.carrierName) && String.isNotBlank(r.carrierCode)) {
+            if (String.isNotBlank(r.carrierCode) &&
+                    (String.isBlank(r.carrierName) || String.isBlank(r.carrierLogoUrl))) {
                 codesToResolve.add(r.carrierCode);
             }
         }
@@ -166,20 +167,30 @@ public class RI_RMPrismService {
             return;
         }
         Map<String, String> nameByCode = new Map<String, String>();
+        Map<String, String> logoByCode = new Map<String, String>();
         try {
             for (RI_RatingMasterDTO.PhoenixCarrier pc :
                     RI_RatingMasterPhoenixService.getCarriers(lobCode, stateCode)) {
-                if (String.isNotBlank(pc.carrierCode) && String.isNotBlank(pc.carrierName)) {
+                if (String.isBlank(pc.carrierCode)) {
+                    continue;
+                }
+                if (String.isNotBlank(pc.carrierName)) {
                     nameByCode.put(pc.carrierCode, pc.carrierName);
+                }
+                if (String.isNotBlank(pc.carrierLogo)) {
+                    logoByCode.put(pc.carrierCode, pc.carrierLogo);
                 }
             }
         } catch (Exception e) {
-            // Non-fatal — leave names blank rather than break the result fetch.
+            // Non-fatal — leave names/logos blank rather than break the result fetch.
             return;
         }
         for (QuoteResultFlattenedResponse r : responses) {
             if (String.isBlank(r.carrierName) && nameByCode.containsKey(r.carrierCode)) {
                 r.carrierName = nameByCode.get(r.carrierCode);
+            }
+            if (String.isBlank(r.carrierLogoUrl) && logoByCode.containsKey(r.carrierCode)) {
+                r.carrierLogoUrl = logoByCode.get(r.carrierCode);
             }
         }
     }
@@ -260,6 +271,7 @@ public class RI_RMPrismService {
     private class CarrierQuote {
         public String carrierCode;
         public String carrierName;
+        public String carrierLogo;
         public String status;
         public String statusText;
         public Double premium;
@@ -321,6 +333,8 @@ public class RI_RMPrismService {
         @AuraEnabled
         public String carrierId;
         @AuraEnabled
+        public String carrierLogoUrl;
+        @AuraEnabled
         public Boolean bindable;
         @AuraEnabled
         public String rawResponse;
@@ -346,6 +360,7 @@ public class RI_RMPrismService {
             this.policyTerm = formatPolicyTerm(carrier.policyTerm);
             this.carrierName = carrier.carrierName;
             this.carrierCode = carrier.carrierCode;
+            this.carrierLogoUrl = carrier.carrierLogo;
             this.bindable = carrier.bindable == true;
             this.rawResponse = null;
             this.paymentPlans = mapPaymentPlans(carrier.paymentPlans);

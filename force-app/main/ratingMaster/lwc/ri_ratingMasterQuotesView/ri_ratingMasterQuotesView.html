@@ -92,7 +92,12 @@
                                 </div>
                                 <div class="quote-carrier-info">
                                     <div class="carrier-name-row">
-                                        <span class="carrier-name">{quote.carrierName}</span>
+                                        <template lwc:if={quote.hasLogo}>
+                                            <img class="carrier-logo" src={quote.carrierLogoUrl} alt={quote.carrierName} title={quote.carrierName} />
+                                        </template>
+                                        <template lwc:else>
+                                            <span class="carrier-name">{quote.carrierName}</span>
+                                        </template>
                                         <span class={quote.statusBadgeClass}>{quote.status}</span>
                                     </div>
                                     <span class="carrier-date">Added date: {quote.addedDate}</span>
@@ -228,7 +233,12 @@
                                         </div>
                                         <div class="quote-carrier-info">
                                             <div class="carrier-name-row">
-                                                <span class="carrier-name">{quote.carrierName}</span>
+                                                <template lwc:if={quote.hasLogo}>
+                                                    <img class="carrier-logo" src={quote.carrierLogoUrl} alt={quote.carrierName} title={quote.carrierName} />
+                                                </template>
+                                                <template lwc:else>
+                                                    <span class="carrier-name">{quote.carrierName}</span>
+                                                </template>
                                                 <span class={quote.statusBadgeClass}>{quote.status}</span>
                                             </div>
                                             <span class="carrier-date">Added date: {quote.addedDate}</span>
