@@ -19,10 +19,7 @@ private class TF_PolicyFieldUpdateService_TEST {
             policy.VRNA__Primary_Producer__c = producer.Id;
 
             Test.startTest();
-            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(
-                new List<VRNA__Policy__c>{ policy },
-                null
-            );
+            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<VRNA__Policy__c>{ policy }, null);
             Test.stopTest();
 
             System.assertEquals(producer.Id, policy.OwnerId, 'Owner should snap to Primary Producer on insert');
@@ -47,17 +44,10 @@ private class TF_PolicyFieldUpdateService_TEST {
             policy.VRNA__Primary_Producer__c = producer.Id;
 
             Test.startTest();
-            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(
-                new List<VRNA__Policy__c>{ policy },
-                null
-            );
+            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<VRNA__Policy__c>{ policy }, null);
             Test.stopTest();
 
-            System.assertEquals(
-                accountMgr.Id,
-                policy.OwnerId,
-                'House policy owner should snap to Account Manager'
-            );
+            System.assertEquals(accountMgr.Id, policy.OwnerId, 'House policy owner should snap to Account Manager');
         }
     }
 
@@ -77,10 +67,7 @@ private class TF_PolicyFieldUpdateService_TEST {
             policy.VRNA__Primary_Producer__c = producer.Id;
 
             Test.startTest();
-            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(
-                new List<VRNA__Policy__c>{ policy },
-                null
-            );
+            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<VRNA__Policy__c>{ policy }, null);
             Test.stopTest();
 
             System.assertEquals(
@@ -145,10 +132,7 @@ private class TF_PolicyFieldUpdateService_TEST {
             policy.VRNA__Primary_Producer__c = null;
 
             Test.startTest();
-            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(
-                new List<VRNA__Policy__c>{ policy },
-                null
-            );
+            TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(new List<VRNA__Policy__c>{ policy }, null);
             Test.stopTest();
 
             System.assertEquals(testUser.Id, policy.OwnerId, 'Owner stays put when Primary Producer is null');
@@ -184,11 +168,7 @@ private class TF_PolicyFieldUpdateService_TEST {
             );
             Test.stopTest();
 
-            System.assertEquals(
-                newProducer.Id,
-                policy.OwnerId,
-                'Owner should snap to new Primary Producer on update'
-            );
+            System.assertEquals(newProducer.Id, policy.OwnerId, 'Owner should snap to new Primary Producer on update');
         }
     }
 
@@ -260,11 +240,7 @@ private class TF_PolicyFieldUpdateService_TEST {
             );
             Test.stopTest();
 
-            System.assertEquals(
-                testUser.Id,
-                policy.OwnerId,
-                'Owner is untouched when PP and AM are unchanged'
-            );
+            System.assertEquals(testUser.Id, policy.OwnerId, 'Owner is untouched when PP and AM are unchanged');
         }
     }
 }

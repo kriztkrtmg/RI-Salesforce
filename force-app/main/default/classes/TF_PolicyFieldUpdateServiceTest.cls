@@ -631,4 +631,210 @@ private class TF_PolicyFieldUpdateServiceTest {
             'Cancellation follow-up reason should be preserved when PCH set Cancellation Notice Received Date'
         );
     }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // resetCarrierNonRenewalOnInsert tests
+    // The trigger handler bypasses logic during tests (Test.isRunningTest() guard),
+    // so these tests invoke the service method directly with an explicit scope.
+    // ──────────────────────────────────────────────────────────────────────────
+
+    @IsTest
+    static void testResetCarrierNonRenewalForcesFalseOnInsert() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'New', false);
+        // Simulate clone leak — caller passed Carrier_Non_Renewal__c = true
+        policy.Carrier_Non_Renewal__c = true;
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(new List<SObject>{ policy });
+        Test.stopTest();
+
+        System.assertEquals(
+            false,
+            policy.Carrier_Non_Renewal__c,
+            'Carrier_Non_Renewal__c must be force-reset to false on insert (clone leak block)'
+        );
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalNullScopeIsNoOp() {
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(null);
+        Test.stopTest();
+        // No exception thrown — pass
+        System.assert(true, 'Null scope must not throw');
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalEmptyScopeIsNoOp() {
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(new List<SObject>());
+        Test.stopTest();
+        System.assert(true, 'Empty scope must not throw');
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalSetsPreviousTermWhenPriorTrue() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+
+        // Insert prior policy with Carrier_Non_Renewal__c = true
+        VRNA__Policy__c prior = RI_TestUtility.createPolicy(acct.Id, 'Non-Renewed', false);
+        prior.Carrier_Non_Renewal__c = true;
+        insert prior;
+
+        // Build a new (in-memory) policy pointing at the prior
+        VRNA__Policy__c renewal = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        renewal.VRNA__Prior_Expired_Policy__c = prior.Id;
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(new List<SObject>{ renewal });
+        Test.stopTest();
+
+        System.assertEquals(
+            false,
+            renewal.Carrier_Non_Renewal__c,
+            'Carrier_Non_Renewal__c must be false on the new shell'
+        );
+        System.assertEquals(
+            true,
+            renewal.Previous_Term_Carrier_Non_Renewed__c,
+            'Previous_Term_Carrier_Non_Renewed__c must be set when prior has Carrier_Non_Renewal__c = true'
+        );
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalLeavesPreviousTermWhenPriorFalse() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+
+        // Insert prior policy with Carrier_Non_Renewal__c = false (default)
+        VRNA__Policy__c prior = RI_TestUtility.createPolicy(acct.Id, 'New', false);
+        insert prior;
+
+        VRNA__Policy__c renewal = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        renewal.VRNA__Prior_Expired_Policy__c = prior.Id;
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(new List<SObject>{ renewal });
+        Test.stopTest();
+
+        System.assertEquals(
+            false,
+            renewal.Previous_Term_Carrier_Non_Renewed__c,
+            'Previous_Term_Carrier_Non_Renewed__c must stay false when prior has Carrier_Non_Renewal__c = false'
+        );
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalNoPriorLeavesPreviousTermFalse() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'New', false);
+        // No VRNA__Prior_Expired_Policy__c set
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(new List<SObject>{ policy });
+        Test.stopTest();
+
+        System.assertEquals(false, policy.Carrier_Non_Renewal__c, 'Carrier_Non_Renewal__c must be false');
+        System.assertEquals(
+            false,
+            policy.Previous_Term_Carrier_Non_Renewed__c,
+            'Previous_Term_Carrier_Non_Renewed__c must stay false when there is no prior'
+        );
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalBulkMixedScenarios() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+
+        // Two priors — one true, one false
+        VRNA__Policy__c priorTrue = RI_TestUtility.createPolicy(acct.Id, 'Non-Renewed', false);
+        priorTrue.Carrier_Non_Renewal__c = true;
+
+        VRNA__Policy__c priorFalse = RI_TestUtility.createPolicy(acct.Id, 'New', false);
+        insert new List<VRNA__Policy__c>{ priorTrue, priorFalse };
+
+        // Three new shells in one batch:
+        //   renewalA → priorTrue (expects Previous_Term = true)
+        //   renewalB → priorFalse (expects Previous_Term = false)
+        //   renewalC → no prior (expects Previous_Term = false)
+        // All three pass Carrier_Non_Renewal__c = true (clone leak) → expect false after reset
+        VRNA__Policy__c renewalA = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        renewalA.VRNA__Prior_Expired_Policy__c = priorTrue.Id;
+        renewalA.Carrier_Non_Renewal__c = true;
+
+        VRNA__Policy__c renewalB = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        renewalB.VRNA__Prior_Expired_Policy__c = priorFalse.Id;
+        renewalB.Carrier_Non_Renewal__c = true;
+
+        VRNA__Policy__c renewalC = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        renewalC.Carrier_Non_Renewal__c = true;
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(new List<SObject>{ renewalA, renewalB, renewalC });
+        Test.stopTest();
+
+        // All three Booleans force-reset
+        System.assertEquals(false, renewalA.Carrier_Non_Renewal__c, 'A reset to false');
+        System.assertEquals(false, renewalB.Carrier_Non_Renewal__c, 'B reset to false');
+        System.assertEquals(false, renewalC.Carrier_Non_Renewal__c, 'C reset to false');
+
+        // Previous_Term carry-forward varies per prior
+        System.assertEquals(
+            true,
+            renewalA.Previous_Term_Carrier_Non_Renewed__c,
+            'A: prior had Carrier_Non_Renewal=true → Previous_Term=true'
+        );
+        System.assertEquals(
+            false,
+            renewalB.Previous_Term_Carrier_Non_Renewed__c,
+            'B: prior had Carrier_Non_Renewal=false → Previous_Term=false'
+        );
+        System.assertEquals(false, renewalC.Previous_Term_Carrier_Non_Renewed__c, 'C: no prior → Previous_Term=false');
+    }
+
+    @IsTest
+    static void testResetCarrierNonRenewalClearsPreviousTermFromCloneLeak() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+
+        // Scenario A — clone leak, no prior linked: must reset to false
+        VRNA__Policy__c orphanClone = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        orphanClone.Previous_Term_Carrier_Non_Renewed__c = true;
+
+        // Scenario B — clone leak, prior has Carrier_Non_Renewal=false: must reset to false
+        VRNA__Policy__c priorFalse = RI_TestUtility.createPolicy(acct.Id, 'New', false);
+        VRNA__Policy__c priorTrue = RI_TestUtility.createPolicy(acct.Id, 'Non-Renewed', false);
+        priorTrue.Carrier_Non_Renewal__c = true;
+        insert new List<VRNA__Policy__c>{ priorFalse, priorTrue };
+
+        VRNA__Policy__c cloneWithSafePrior = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        cloneWithSafePrior.VRNA__Prior_Expired_Policy__c = priorFalse.Id;
+        cloneWithSafePrior.Previous_Term_Carrier_Non_Renewed__c = true;
+
+        // Scenario C — clone leak, prior has Carrier_Non_Renewal=true: legitimately true after reset+set
+        VRNA__Policy__c cloneWithNonRenewalPrior = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+        cloneWithNonRenewalPrior.VRNA__Prior_Expired_Policy__c = priorTrue.Id;
+        cloneWithNonRenewalPrior.Previous_Term_Carrier_Non_Renewed__c = true;
+
+        Test.startTest();
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(
+            new List<SObject>{ orphanClone, cloneWithSafePrior, cloneWithNonRenewalPrior }
+        );
+        Test.stopTest();
+
+        System.assertEquals(
+            false,
+            orphanClone.Previous_Term_Carrier_Non_Renewed__c,
+            'A: clone leak with no prior must be cleared'
+        );
+        System.assertEquals(
+            false,
+            cloneWithSafePrior.Previous_Term_Carrier_Non_Renewed__c,
+            'B: clone leak whose prior has Carrier_Non_Renewal=false must be cleared'
+        );
+        System.assertEquals(
+            true,
+            cloneWithNonRenewalPrior.Previous_Term_Carrier_Non_Renewed__c,
+            'C: clone leak whose prior has Carrier_Non_Renewal=true must end up true (legitimate)'
+        );
+    }
 }

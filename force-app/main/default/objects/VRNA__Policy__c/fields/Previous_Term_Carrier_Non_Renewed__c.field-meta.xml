@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Previous_Term_Carrier_Non_Renewed__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Non-Renewal context carried from the prior expired policy. Set TRUE on policy insert when VRNA__Prior_Expired_Policy__r.Carrier_Non_Renewal__c = TRUE. </description>
+    <label>Previous Term Carrier Non-Renewed</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
