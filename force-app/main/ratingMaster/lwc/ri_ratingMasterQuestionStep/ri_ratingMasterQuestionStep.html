@@ -5,7 +5,7 @@
             <div class="qs-loading-overlay">
                 <div class="spinner-container">
                     <div class="spinner"></div>
-                    <p class="spinner-text">Loading questions...</p>
+                    <p class="spinner-text">{loadingMessage}</p>
                 </div>
             </div>
         </template>
@@ -40,6 +40,7 @@
                                 quote-request-id={quoteRequestId}
                                 header-api-name={currentHeaderApiName}
                                 onformvalidation={handleFormValidation}
+                                onentryvalidate={handleEntryValidate}
                             ></c-ri_rating-master-form-question>
                         </template>
 

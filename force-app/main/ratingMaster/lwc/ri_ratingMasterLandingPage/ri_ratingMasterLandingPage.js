@@ -15,6 +15,13 @@ const LOB_MAP = {
     'Flood': 'FLOOD'
 };
 
+const POLICY_TYPE_ICON_MAP = {
+    'Homeowners': 'home',
+    'Personal Auto': 'auto',
+    'Flood': 'flood'
+};
+const DEFAULT_POLICY_ICON = 'tag';
+
 const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
 
 export default class Ri_ratingMasterLandingPage extends LightningElement {
@@ -367,6 +374,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             ...p,
             accordionClass: 'policy-accordion' + (p.isSelected ? ' selected' : ''),
             lob: p.lob,
+            iconName: POLICY_TYPE_ICON_MAP[p.policyType] || DEFAULT_POLICY_ICON,
             progressLabel: p.progress + '%',
             progressBadgeClass: 'progress-badge' + (p.isSelected ? ' progress-badge-active' : ' progress-badge-default'),
             displayNavItems: (p.navItems || []).map(n => ({

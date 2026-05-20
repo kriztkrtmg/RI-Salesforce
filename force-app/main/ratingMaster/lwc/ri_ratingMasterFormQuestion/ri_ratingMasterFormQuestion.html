@@ -303,6 +303,11 @@
                                                 />
                                             </template>
 
+                                            <!-- Inline validation error -->
+                                            <template lwc:if={question.validationFailedMessage}>
+                                                <div class="qs-field-error">{question.validationFailedMessage}</div>
+                                            </template>
+
                                             <!-- Follow-up Loading -->
                                             <template lwc:if={question.isFollowUpLoading}>
                                                 <div class="qs-followup-loading">
@@ -462,6 +467,13 @@
                                                                     </template>
                                                                 </div>
                                                             </template>
+                                                            <!-- Inline validation error -->
+                                                            <template
+                                                                lwc:if={followUp.validationFailedMessage}
+                                                            >
+                                                                <div class="qs-field-error">{followUp.validationFailedMessage}</div>
+                                                            </template>
+
                                                             <template
                                                                 lwc:if={followUp.isFollowUpLoading}
                                                             >
@@ -586,6 +598,12 @@
                                                                                     data-id={followUp2.questionId}
                                                                                     onchange={handleEntryAnswerChange}
                                                                                 />
+                                                                            </template>
+                                                                            <!-- Inline validation error -->
+                                                                            <template
+                                                                                lwc:if={followUp2.validationFailedMessage}
+                                                                            >
+                                                                                <div class="qs-field-error">{followUp2.validationFailedMessage}</div>
                                                                             </template>
                                                                         </div>
                                                                     </template>
