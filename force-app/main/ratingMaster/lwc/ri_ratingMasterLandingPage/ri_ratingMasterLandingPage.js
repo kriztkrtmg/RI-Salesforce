@@ -847,26 +847,24 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             return false;
         }
 
-        // TEMP: appointment + credential gating disabled. Re-enable by restoring
-        // the needsAppointment / needsCredentials checks below.
-        // const allSelected = selectedFloodCarriers
-        //     ? [...selectedCarriers, ...selectedFloodCarriers]
-        //     : selectedCarriers;
-        // const needsAppointment = !this.hideAppointment && allSelected.some(
-        //     c => (c.appointmentStatus || 'Request Now') !== 'Appointed'
-        // );
-        // const needsCredentials = allSelected.some(c => !c.hasCredential);
-        //
-        // if (needsAppointment || needsCredentials) {
-        //     const issues = [];
-        //     if (needsAppointment) issues.push('complete carrier appointment');
-        //     if (needsCredentials) issues.push('set login credentials');
-        //     this._showValidationError(
-        //         'Action Required',
-        //         `Please ${issues.join(' and ')} for all selected carriers before proceeding.`
-        //     );
-        //     return false;
-        // }
+        const allSelected = selectedFloodCarriers
+            ? [...selectedCarriers, ...selectedFloodCarriers]
+            : selectedCarriers;
+        const needsAppointment = !this.hideAppointment && allSelected.some(
+            c => (c.appointmentStatus || 'Request Now') !== 'Appointed'
+        );
+        const needsCredentials = allSelected.some(c => !c.hasCredential);
+
+        if (needsAppointment || needsCredentials) {
+            const issues = [];
+            if (needsAppointment) issues.push('complete carrier appointment');
+            if (needsCredentials) issues.push('set login credentials');
+            this._showValidationError(
+                'Action Required',
+                `Please ${issues.join(' and ')} for all selected carriers before proceeding.`
+            );
+            return false;
+        }
 
         this.validationError = null;
         return true;
