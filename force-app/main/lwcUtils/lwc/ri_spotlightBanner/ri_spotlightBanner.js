@@ -1,7 +1,4 @@
 import { LightningElement, api } from 'lwc';
-import userId from '@salesforce/user/Id';
-import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
-import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
 import logEvent from '@salesforce/apex/RI_SpotlightAnalyticsLogger.logEvent';
 
 const URGENCY_COLORS = {
@@ -26,9 +23,9 @@ const PIPELINE_DEFAULTS = {
     },
 };
 
-// Pipeline-cache "pipeline name" used to store the user's dismissed-banner map.
-// Stored under cache key `SpotlightDismiss<userId>` in the `pipelines` Org partition.
-const DISMISS_PIPELINE_NAME = 'SpotlightDismiss';
+// sessionStorage key holding the per-tab dismissed-filter map.
+// Cleared automatically when the browser tab closes — session-scoped only.
+const DISMISS_STORAGE_KEY = 'ri_spotlightDismissed';
 
 export default class RiSpotlightBanner extends LightningElement {
     @api pipeline;
@@ -47,61 +44,15 @@ export default class RiSpotlightBanner extends LightningElement {
     set filterKey(value) {
         if (value !== this._filterKey) {
             this._filterKey = value;
-            this._dismissed = false;
-            if (value) {
-                this.loadDismissedState(value);
-            }
+            this._dismissed = value
+                ? readDismissedMap()[value] === true
+                : false;
         }
     }
 
     @api
     resetDismiss() {
         this._dismissed = false;
-    }
-
-    async loadDismissedState(filterKey) {
-        try {
-            const dismissed = await this.readDismissedMap();
-            if (
-                filterKey === this._filterKey &&
-                dismissed[filterKey] === true
-            ) {
-                this._dismissed = true;
-            }
-        } catch (e) {
-            // Cache miss or call failure — leave _dismissed=false.
-        }
-    }
-
-    async readDismissedMap() {
-        if (!userId) return {};
-        const result = await loadUserFilters({
-            userId,
-            pipelineName: DISMISS_PIPELINE_NAME,
-        });
-        if (!result || !result.success || !result.data) return {};
-        try {
-            const parsed = JSON.parse(result.data);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch (e) {
-            return {};
-        }
-    }
-
-    async persistDismissedFilterKey(filterKey) {
-        if (!userId || !filterKey) return;
-        try {
-            const dismissed = await this.readDismissedMap();
-            if (dismissed[filterKey] === true) return; // already stored
-            dismissed[filterKey] = true;
-            await saveUserFilters({
-                userId,
-                filterData: JSON.stringify(dismissed),
-                pipelineName: DISMISS_PIPELINE_NAME,
-            });
-        } catch (e) {
-            // Non-fatal — UI dismissal stands even if persistence fails.
-        }
     }
 
     get hasActiveFilter() {
@@ -175,7 +126,7 @@ export default class RiSpotlightBanner extends LightningElement {
     handleDismiss() {
         this._dismissed = true;
         if (this._filterKey) {
-            this.persistDismissedFilterKey(this._filterKey);
+            persistDismissedFilterKey(this._filterKey);
         }
         this.fireAnalytics('banner_dismissed');
         this.dispatchEvent(
@@ -200,5 +151,28 @@ export default class RiSpotlightBanner extends LightningElement {
         }).catch(() => {
             // Analytics failures must not disrupt the UX.
         });
+    }
+}
+
+// Module-private helpers — sessionStorage holds one shared map keyed by filterKey.
+function readDismissedMap() {
+    try {
+        const raw = sessionStorage.getItem(DISMISS_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function persistDismissedFilterKey(filterKey) {
+    try {
+        const dismissed = readDismissedMap();
+        if (dismissed[filterKey] === true) return;
+        dismissed[filterKey] = true;
+        sessionStorage.setItem(DISMISS_STORAGE_KEY, JSON.stringify(dismissed));
+    } catch (e) {
+        // Non-fatal — UI dismissal still works in-memory for the rest of the page.
     }
 }
