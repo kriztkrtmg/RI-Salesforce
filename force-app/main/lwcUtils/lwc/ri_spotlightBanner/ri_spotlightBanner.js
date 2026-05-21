@@ -1,4 +1,7 @@
 import { LightningElement, api } from 'lwc';
+import userId from '@salesforce/user/Id';
+import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
+import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
 import logEvent from '@salesforce/apex/RI_SpotlightAnalyticsLogger.logEvent';
 
 const URGENCY_COLORS = {
@@ -23,6 +26,10 @@ const PIPELINE_DEFAULTS = {
     },
 };
 
+// Pipeline-cache "pipeline name" used to store the user's dismissed-banner map.
+// Stored under cache key `SpotlightDismiss<userId>` in the `pipelines` Org partition.
+const DISMISS_PIPELINE_NAME = 'SpotlightDismiss';
+
 export default class RiSpotlightBanner extends LightningElement {
     @api pipeline;
     @api filterLabel;
@@ -41,12 +48,60 @@ export default class RiSpotlightBanner extends LightningElement {
         if (value !== this._filterKey) {
             this._filterKey = value;
             this._dismissed = false;
+            if (value) {
+                this.loadDismissedState(value);
+            }
         }
     }
 
     @api
     resetDismiss() {
         this._dismissed = false;
+    }
+
+    async loadDismissedState(filterKey) {
+        try {
+            const dismissed = await this.readDismissedMap();
+            if (
+                filterKey === this._filterKey &&
+                dismissed[filterKey] === true
+            ) {
+                this._dismissed = true;
+            }
+        } catch (e) {
+            // Cache miss or call failure — leave _dismissed=false.
+        }
+    }
+
+    async readDismissedMap() {
+        if (!userId) return {};
+        const result = await loadUserFilters({
+            userId,
+            pipelineName: DISMISS_PIPELINE_NAME,
+        });
+        if (!result || !result.success || !result.data) return {};
+        try {
+            const parsed = JSON.parse(result.data);
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    async persistDismissedFilterKey(filterKey) {
+        if (!userId || !filterKey) return;
+        try {
+            const dismissed = await this.readDismissedMap();
+            if (dismissed[filterKey] === true) return; // already stored
+            dismissed[filterKey] = true;
+            await saveUserFilters({
+                userId,
+                filterData: JSON.stringify(dismissed),
+                pipelineName: DISMISS_PIPELINE_NAME,
+            });
+        } catch (e) {
+            // Non-fatal — UI dismissal stands even if persistence fails.
+        }
     }
 
     get hasActiveFilter() {
@@ -119,6 +174,9 @@ export default class RiSpotlightBanner extends LightningElement {
 
     handleDismiss() {
         this._dismissed = true;
+        if (this._filterKey) {
+            this.persistDismissedFilterKey(this._filterKey);
+        }
         this.fireAnalytics('banner_dismissed');
         this.dispatchEvent(
             new CustomEvent('bannerdismiss', {
