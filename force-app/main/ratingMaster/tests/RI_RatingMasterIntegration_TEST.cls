@@ -400,7 +400,7 @@ private class RI_RatingMasterIntegration_TEST {
         Test.startTest();
         try {
             RI_RatingMasterController.getPolicyConfirmationData(home.Id);
-            RI_RatingMasterController.getMultiPolicyConfirmationData(new List<String>{ home.Id });
+            RI_RatingMasterController.getMultiPolicyConfirmationData(new List<String>{ home.Id }, false);
 
             Map<String, Map<String, String>> addrs = new Map<String, Map<String, String>>();
             addrs.put(home.Id, new Map<String, String>{

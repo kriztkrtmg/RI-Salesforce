@@ -41,6 +41,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // Consumed later when looking up / linking Property__c records.
     @api selectedAddresses = {};
 
+    // Caller-supplied entry point. 'policyHeader' enables the standalone Flood path
+    // (Flood policies render in the sidebar instead of being filtered). Anything else
+    // (including undefined for QuickCreate) keeps the existing Home-only sidebar.
+    @api source;
+
     // Prepared Flood bundles from the multi-confirmation modal.
     // Shape: [{ pairedHomePolicyId, floodPolicyId, floodQuoteRequestId }, ...]
     // Used by quotesViewPolicies to stamp pairedFloodQuoteRequestId on each Home card so
@@ -144,9 +149,13 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
             // Flood is auto-bundled as a side-effect of Home's submit — never show it in the
             // sidebar, even if a user accidentally selected a Flood policy in Quick Create.
+            // Exception: when opened from ri_PolicyHeader (source='policyHeader'), Flood is
+            // surfaced as an independent policy so a Flood record page's Start Quoting
+            // action can quote it directly.
+            const allowFlood = this.source === 'policyHeader';
             const result = (rawResult || []).filter((p) => {
                 const lob = p.lob || LOB_MAP[p.policyType] || p.policyType;
-                return lob !== 'FLOOD';
+                return lob !== 'FLOOD' || allowFlood;
             });
             if (result.length !== (rawResult || []).length) {
                 console.log(
@@ -543,7 +552,12 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get showCarrierSection() {
-        return this.currentView === 'carriers' && !this._carrierDataUnavailable;
+        // Always render the carrier section in carriers view — even if the
+        // current selection happens to have no rater/explore/flood rows.
+        // Hiding the section entirely (the old behavior tied to
+        // `_carrierDataUnavailable`) left standalone Flood users staring at a
+        // blank page with no way to navigate.
+        return this.currentView === 'carriers';
     }
 
     get hasQuotingCarriers() {

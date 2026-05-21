@@ -197,6 +197,19 @@ public with sharing class RI_RatingMasterService {
     public static List<RI_RatingMasterDTO.MultiPolicyConfirmation> getMultiPolicyConfirmationData(
         List<String> policyIds
     ) {
+        return getMultiPolicyConfirmationData(policyIds, false);
+    }
+
+    /**
+     * Overload accepting `allowFlood`. When true (ri_PolicyHeader's Start Quoting on a
+     * Flood policy), Flood is surfaced in the multi-confirm accordion so it can be
+     * quoted standalone. Default-false preserves the QuickCreate behavior of treating
+     * Flood as an auto-bundle of Homeowners.
+     */
+    public static List<RI_RatingMasterDTO.MultiPolicyConfirmation> getMultiPolicyConfirmationData(
+        List<String> policyIds,
+        Boolean allowFlood
+    ) {
         List<RI_RatingMasterDTO.MultiPolicyConfirmation> results = new List<RI_RatingMasterDTO.MultiPolicyConfirmation>();
         if (policyIds == null || policyIds.isEmpty()) {
             return results;
@@ -211,10 +224,11 @@ public with sharing class RI_RatingMasterService {
             if (p == null) {
                 continue;
             }
-            // Skip Flood — it's never quoted independently. Flood is auto-bundled
-            // as a side-effect of the paired Home submission. Filtering here keeps
-            // the multi-confirm modal clean even if a caller passes a Flood ID.
-            if ('Flood'.equalsIgnoreCase(p.VRNA__Policy_Type__c)) {
+            // Skip Flood unless the caller explicitly opted in (e.g. standalone Flood
+            // from ri_PolicyHeader). Flood is normally auto-bundled as a side-effect of
+            // the paired Home submission, so this filter keeps the multi-confirm modal
+            // clean for QuickCreate even if a caller passes a Flood ID.
+            if (allowFlood != true && 'Flood'.equalsIgnoreCase(p.VRNA__Policy_Type__c)) {
                 continue;
             }
             RI_RatingMasterDTO.MultiPolicyConfirmation item = new RI_RatingMasterDTO.MultiPolicyConfirmation();

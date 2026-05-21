@@ -165,10 +165,11 @@ public with sharing class RI_RatingMasterController {
 
     @AuraEnabled
     public static List<RI_RatingMasterDTO.MultiPolicyConfirmation> getMultiPolicyConfirmationData(
-        List<String> policyIds
+        List<String> policyIds,
+        Boolean allowFlood
     ) {
         try {
-            return RI_RatingMasterService.getMultiPolicyConfirmationData(policyIds);
+            return RI_RatingMasterService.getMultiPolicyConfirmationData(policyIds, allowFlood == true);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }

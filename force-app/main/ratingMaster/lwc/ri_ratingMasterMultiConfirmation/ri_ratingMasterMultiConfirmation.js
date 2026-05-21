@@ -18,6 +18,10 @@ const LOB_ICONS = {
 
 export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
     @api policyIds = [];
+    // Caller-supplied entry point. When 'policyHeader', the standalone Flood path is
+    // enabled — Flood policies are surfaced in the multi-confirm accordion instead of
+    // being filtered server-side. Undefined for QuickCreate (existing behavior).
+    @api source;
 
     @track policies = [];
     @track isLoading = false;
@@ -35,7 +39,10 @@ export default class Ri_ratingMasterMultiConfirmation extends LightningElement {
         this.isLoading = true;
         this.error = null;
         try {
-            const data = await getMultiPolicyConfirmationData({ policyIds: this.policyIds });
+            const data = await getMultiPolicyConfirmationData({
+                policyIds: this.policyIds,
+                allowFlood: this.source === 'policyHeader'
+            });
             this.policies = (data || []).map((p) => {
                 const addresses = (p.addresses || []).map(a => {
                     const withCounty = { ...a, county: a.county || '' };

@@ -4,6 +4,7 @@
             <template lwc:if={isConfirmPhase}>
                 <c-ri_rating-master-multi-confirmation
                     policy-ids={policyIds}
+                    source={source}
                     oncancel={handleCancel}
                     onconfirm={handleConfirm}
                 ></c-ri_rating-master-multi-confirmation>
@@ -13,6 +14,7 @@
                     policy-ids={policyIds}
                     selected-addresses={_selectedAddresses}
                     flood-bundles={_floodBundles}
+                    source={source}
                     onsaveandexit={handleSaveAndExit}
                 ></c-ri_rating-master-landing-page>
             </template>
