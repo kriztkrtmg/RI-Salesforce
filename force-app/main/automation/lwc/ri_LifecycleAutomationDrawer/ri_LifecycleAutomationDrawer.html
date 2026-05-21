@@ -181,17 +181,35 @@
                                             <div class="question-group-fields">
                                                 <template for:each={group.questions} for:item="row">
                                                     <div key={row.id} class="question-field">
+                                                        <!-- Lock indicator — appears at top of any question whose
+                                                             field is constrained by the active lifecycle mapping. -->
+                                                        <template if:true={row.isLocked}>
+                                                            <div class="locked-indicator" title={row.lockedTooltip}>
+                                                                <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                                                <span>Set by lifecycle mapping</span>
+                                                            </div>
+                                                        </template>
+
                                                         <!-- Single Picklist — combobox like Target Object -->
                                                         <template if:true={row.isPicklist}>
-                                                            <lightning-combobox
-                                                                data-id={row.id}
-                                                                label={row.label}
-                                                                value={row.answerValue}
-                                                                options={row.comboboxOptions}
-                                                                onchange={handlePicklistChange}
-                                                                disabled={isFormDisabled}
-                                                                placeholder="Select an option"
-                                                            ></lightning-combobox>
+                                                            <!-- Single-picklist field locked by an IN-multi constraint
+                                                                 can't be represented by a single-value combobox.
+                                                                 Render it as a read-only text panel instead. -->
+                                                            <template if:true={row.isLockedReadOnlyText}>
+                                                                <div class="field-label">{row.label}</div>
+                                                                <div class="locked-readonly-value" title={row.lockedTooltip}>{row.lockedDisplayValue}</div>
+                                                            </template>
+                                                            <template if:false={row.isLockedReadOnlyText}>
+                                                                <lightning-combobox
+                                                                    data-id={row.id}
+                                                                    label={row.label}
+                                                                    value={row.answerValue}
+                                                                    options={row.comboboxOptions}
+                                                                    onchange={handlePicklistChange}
+                                                                    disabled={row.isLockedOrDisabled}
+                                                                    placeholder="Select an option"
+                                                                ></lightning-combobox>
+                                                            </template>
                                                         </template>
 
                                                         <!-- Multi Picklist with short option list — lightning-combobox -->
@@ -202,7 +220,7 @@
                                                                 value=""
                                                                 options={row.availableMultiOptions}
                                                                 onchange={handleMultiPicklistAdd}
-                                                                disabled={isFormDisabled}
+                                                                disabled={row.isLockedOrDisabled}
                                                                 placeholder="Select a value…"
                                                             ></lightning-combobox>
                                                         </template>
@@ -221,7 +239,7 @@
                                                                     value={row.multiPicklistFilter}
                                                                     onfocus={handleCustomMultiPicklistOpen}
                                                                     oninput={handleCustomMultiPicklistFilter}
-                                                                    disabled={isFormDisabled}
+                                                                    disabled={row.isLockedOrDisabled}
                                                                     autocomplete="off"
                                                                 />
                                                                 <template if:true={row.isMultiPicklistOpen}>
@@ -257,7 +275,7 @@
                                                                             data-row-id={row.id}
                                                                             data-value={pill.value}
                                                                             onclick={handleMultiPicklistRemove}
-                                                                            disabled={isFormDisabled}
+                                                                            disabled={row.isLockedOrDisabled}
                                                                         >{pill.label} &times;</button>
                                                                     </template>
                                                                 </div>
@@ -274,7 +292,7 @@
                                                                     filter={row.pickerFilters}
                                                                     data-id={row.id}
                                                                     onchange={handlePickerRecordSelected}
-                                                                    disabled={isFormDisabled}
+                                                                    disabled={row.isLockedOrDisabled}
                                                                 ></lightning-record-picker>
                                                                 <div class="pill-group">
                                                                     <template for:each={row.selectedRecords} for:item="rec">
@@ -285,7 +303,7 @@
                                                                             data-row-id={row.id}
                                                                             data-record-id={rec.id}
                                                                             onclick={handleRemovePickerRecord}
-                                                                            disabled={isFormDisabled}
+                                                                            disabled={row.isLockedOrDisabled}
                                                                         >{rec.name} &times;</button>
                                                                     </template>
                                                                 </div>
@@ -300,7 +318,7 @@
                                                                 label={row.label}
                                                                 checked={row.answerChecked}
                                                                 onchange={handleCheckboxChange}
-                                                                disabled={isFormDisabled}
+                                                                disabled={row.isLockedOrDisabled}
                                                             ></lightning-input>
                                                         </template>
 
@@ -313,7 +331,7 @@
                                                                 value={row.answerValue}
                                                                 onchange={handleTextChange}
                                                                 placeholder="Enter a number"
-                                                                disabled={isFormDisabled}
+                                                                disabled={row.isLockedOrDisabled}
                                                             ></lightning-input>
                                                         </template>
 
@@ -325,7 +343,7 @@
                                                                 label={row.label}
                                                                 value={row.answerValue}
                                                                 onchange={handleTextChange}
-                                                                disabled={isFormDisabled}
+                                                                disabled={row.isLockedOrDisabled}
                                                             ></lightning-input>
                                                         </template>
 
@@ -342,7 +360,7 @@
                                                                                 value={row.answerValue}
                                                                                 onchange={handleTextChange}
                                                                                 placeholder="Placeholder text..."
-                                                                                disabled={isFormDisabled}
+                                                                                disabled={row.isLockedOrDisabled}
                                                                             ></lightning-input>
                                                                         </template>
                                                                     </template>

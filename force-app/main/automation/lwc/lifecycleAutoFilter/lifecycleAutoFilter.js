@@ -133,6 +133,65 @@ export function stripAutoFilter(storedClause, stage, period, subMenu, targetObje
     return stored;
 }
 
+/**
+ * Parses a mapping prefix where clause into a Map<fieldName, { operator, values }>.
+ * Used by the drawer to pre-fill + lock question fields that the lifecycle mapping
+ * already constrains, so admins don't accidentally double-AND the same condition
+ * onto their own filter clause.
+ *
+ * Only handles the two shapes produced by RI_LifecycleStageMappingController.composeWhereClause:
+ *   - `Field = 'value'`
+ *   - `Field IN ('a','b',...)`
+ *
+ * This is deterministic for our generator's output; it is NOT a general SOQL parser.
+ * Quoted values may contain escaped single-quotes (`\'`) — both regexes account for that.
+ *
+ * @param {string} whereClause - The mapping's composed prefix clause.
+ * @returns {Map<string, { operator: 'EQ'|'IN', values: string[] }>} keyed by field API name.
+ */
+export function extractLockedFields(whereClause) {
+    const map = new Map();
+    if (!whereClause) {
+        return map;
+    }
+    // `Field IN ('a','b',...)`. `[\w.]+` handles dotted relationship paths like
+    // `RecordType.DeveloperName`. Body capture stops at the first unescaped `)`.
+    const inRegex = /([\w.]+)\s+IN\s*\(((?:[^)']|'(?:[^'\\]|\\.)*')+)\)/gi;
+    let match;
+    while ((match = inRegex.exec(whereClause)) !== null) {
+        const field = match[1];
+        const values = _parseQuotedValues(match[2]);
+        if (values.length > 0 && !map.has(field)) {
+            map.set(field, { operator: 'IN', values });
+        }
+    }
+    // `Field = 'value'`. Lookahead-style: must be followed by a quoted literal.
+    const eqRegex = /([\w.]+)\s*=\s*'((?:[^'\\]|\\.)*)'/gi;
+    while ((match = eqRegex.exec(whereClause)) !== null) {
+        const field = match[1];
+        // Don't clobber an IN entry for the same field — IN is more specific.
+        if (map.has(field)) {
+            continue;
+        }
+        map.set(field, { operator: 'EQ', values: [_unescape(match[2])] });
+    }
+    return map;
+}
+
+function _parseQuotedValues(body) {
+    const out = [];
+    const re = /'((?:[^'\\]|\\.)*)'/g;
+    let m;
+    while ((m = re.exec(body)) !== null) {
+        out.push(_unescape(m[1]));
+    }
+    return out;
+}
+
+function _unescape(s) {
+    return String(s || '').replace(/\\(.)/g, '$1');
+}
+
 // Test-only: clears the cache so tests can re-hydrate with mocked Apex responses.
 export function __resetCache() {
     _cache = null;

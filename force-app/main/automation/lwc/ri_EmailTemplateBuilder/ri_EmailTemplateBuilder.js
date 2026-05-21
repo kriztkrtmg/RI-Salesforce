@@ -1170,31 +1170,61 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
 
-    handleLinkClick() {
+    // Fires on mousedown — BEFORE the button steals focus from the editor. By
+    // calling preventDefault we keep the caret in the editor; document.execCommand
+    // then drops a placeholder marker AT the native cursor position. No Range or
+    // Selection cloning involved — the marker is a real DOM node we can find by id
+    // at insert time, immune to focus changes and shadow-DOM retargeting.
+    handleLinkMouseDown(event) {
+        event.preventDefault();
         const editor = this.template.querySelector('.rich-text-editor');
         if (!editor) return;
-        editor.focus();
-        const selection = window.getSelection();
+        // Clean up any stale marker from a previous cancelled flow.
+        const stale = editor.querySelector('#link-insert-marker');
+        if (stale) stale.remove();
+        // If editor doesn't currently have focus, fall back to appending the marker
+        // at the end (user never clicked into the editor).
+        const active = this.template.activeElement || document.activeElement;
+        const editorHasFocus = active === editor;
+        if (editorHasFocus) {
+            // Insert marker at native cursor position. execCommand respects the
+            // current selection; preventDefault above kept the editor focused.
+            document.execCommand(
+                'insertHTML',
+                false,
+                '<span id="link-insert-marker" data-link-marker="true" style="display:none"></span>'
+            );
+        } else {
+            const marker = document.createElement('span');
+            marker.id = 'link-insert-marker';
+            marker.setAttribute('data-link-marker', 'true');
+            marker.style.display = 'none';
+            editor.appendChild(marker);
+        }
+        // Pre-fill Display Text with selected text if any was present at click time.
+        const sel = window.getSelection();
         let preselected = '';
-        if (selection.rangeCount > 0) {
-            const range = selection.getRangeAt(0);
+        if (sel && sel.rangeCount > 0) {
+            const range = sel.getRangeAt(0);
             if (editor.contains(range.commonAncestorContainer)) {
-                // Clone the range so subsequent selection changes (from clicking modal
-                // inputs) don't blow it away. We restore this exact range at insert time.
-                this._savedLinkRange = range.cloneRange();
                 preselected = range.toString();
             }
         }
-        if (!this._savedLinkRange) {
-            // No selection inside the editor — anchor a collapsed range at the end so the
-            // link still lands inside the editor and not somewhere random in the DOM.
-            const fallback = document.createRange();
-            fallback.selectNodeContents(editor);
-            fallback.collapse(false);
-            this._savedLinkRange = fallback;
-        }
         this.linkUrl = '';
         this.linkText = preselected;
+    }
+
+    handleLinkClick() {
+        // mousedown already dropped the marker; this just opens the modal.
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (!editor || !editor.querySelector('#link-insert-marker')) {
+            // Defensive: if mousedown was skipped for some reason, place marker now.
+            const marker = document.createElement('span');
+            marker.id = 'link-insert-marker';
+            marker.setAttribute('data-link-marker', 'true');
+            marker.style.display = 'none';
+            if (editor) editor.appendChild(marker);
+        }
         this.showLinkModal = true;
     }
 
@@ -1211,6 +1241,12 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     handleLinkCancel() {
+        // Strip any leftover marker (success path already removed it via replaceChild).
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (editor) {
+            const marker = editor.querySelector('#link-insert-marker');
+            if (marker) marker.remove();
+        }
         this.showLinkModal = false;
         this.linkUrl = '';
         this.linkText = '';
@@ -1220,31 +1256,21 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     handleLinkInsert() {
         if (this.isLinkInsertDisabled) return;
         const editor = this.template.querySelector('.rich-text-editor');
-        if (!editor || !this._savedLinkRange) {
+        const marker = editor && editor.querySelector('#link-insert-marker');
+        if (!editor || !marker) {
             this.handleLinkCancel();
             return;
         }
-        editor.focus();
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(this._savedLinkRange);
-
-        const range = selection.getRangeAt(0);
-        range.deleteContents();
 
         const a = document.createElement('a');
         a.href = this.linkUrl.trim();
         a.textContent = (this.linkText && this.linkText.trim()) || this.linkUrl.trim();
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        range.insertNode(a);
 
-        // Place the cursor after the inserted link so typing continues outside it.
-        const after = document.createRange();
-        after.setStartAfter(a);
-        after.setEndAfter(a);
-        selection.removeAllRanges();
-        selection.addRange(after);
+        // Replace the placeholder marker with the real anchor. Single DOM op,
+        // no Selection/Range/focus interaction.
+        marker.parentNode.replaceChild(a, marker);
 
         this.emailContent = editor.innerHTML;
         this.updatePreview();
