@@ -119,7 +119,8 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService {
 
         // Encrypt once, gate on helix, then DML. Callout must precede DML in the same transaction.
         String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
+        String portalUrl = resolvePortalUrl(payload);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, portalUrl, payload.username, encryptedPwd);
 
         Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, encryptedPwd);
         RI_AgentCarrierCredentialRepo.saveCredential(credential);
@@ -135,7 +136,8 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService {
 
         // Encrypt once, gate on helix, then DML.
         String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
+        String portalUrl = resolvePortalUrl(payload);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, portalUrl, payload.username, encryptedPwd);
 
         // Save new credential
         Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, encryptedPwd);
@@ -294,5 +296,23 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService {
             Logger.saveLog();
             throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
         }
+    }
+
+    private String resolvePortalUrl(RI_EnigmaCredentialPayload payload) {
+        String state = (payload.states != null && !payload.states.isEmpty())
+            ? payload.states[0]
+            : null;
+        String policyType = (payload.policyTypes != null && !payload.policyTypes.isEmpty())
+            ? payload.policyTypes[0]
+            : null;
+        String url = RI_RatingMasterSelector.queryQuotingPortalUrl(payload.carrierCode, state, policyType);
+        if (String.isBlank(url)) {
+            String msg = 'No quoting portal URL is configured for ' + payload.carrierName +
+                '. Please contact your administrator.';
+            AuraHandledException ahe = new AuraHandledException(msg);
+            ahe.setMessage(msg);
+            throw ahe;
+        }
+        return url;
     }
 }

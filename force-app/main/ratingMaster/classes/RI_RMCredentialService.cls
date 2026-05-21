@@ -53,7 +53,8 @@ public with sharing class RI_RMCredentialService {
     public static void save(RI_RMCredentialPayload payload) {
         RI_RMCredentialHelper.validatePayload(payload);
         String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
+        String portalUrl = resolvePortalUrl(payload);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, portalUrl, payload.username, encryptedPwd);
         insert buildRow(payload, encryptedPwd);
     }
 
@@ -70,7 +71,8 @@ public with sharing class RI_RMCredentialService {
             );
         }
         String encryptedPwd = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        RI_HelixCredentialValidator.validate(payload.carrierCode, payload.username, encryptedPwd);
+        String portalUrl = resolvePortalUrl(payload);
+        RI_HelixCredentialValidator.validate(payload.carrierCode, portalUrl, payload.username, encryptedPwd);
 
         Agent_Carrier_Credential__c row = new Agent_Carrier_Credential__c(
             Id = payload.recordId,
@@ -111,5 +113,20 @@ public with sharing class RI_RMCredentialService {
         List<Carrier_Credential_Management__mdt> labels = RI_RatingMasterSelector.queryCredentialLabels(payload.carrierCode);
         Carrier_Credential_Management__mdt mdt = RI_RMCredentialHelper.pickLabel(labels, payload.state, payload.policyType);
         return mdt == null ? null : mdt.SubCode_Label__c;
+    }
+
+    private static String resolvePortalUrl(RI_RMCredentialPayload payload) {
+        String url = RI_RatingMasterSelector.queryQuotingPortalUrl(
+            payload.carrierCode,
+            payload.state,
+            payload.policyType
+        );
+        if (String.isBlank(url)) {
+            throw new RI_RMCredentialHelper.CredentialValidationException(
+                'No quoting portal URL is configured for ' + payload.carrierName +
+                ' in ' + payload.state + '. Please contact your administrator.'
+            );
+        }
+        return url;
     }
 }
