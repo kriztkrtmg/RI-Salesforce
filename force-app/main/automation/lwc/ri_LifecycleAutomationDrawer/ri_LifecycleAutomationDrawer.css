@@ -696,3 +696,40 @@
 .email-template-overlay-modal {
     z-index: 20101 !important;
 }
+
+/* Locked field indicator — appears above any question whose field is constrained
+   by the active Lifecycle_Stage_Mapping__c prefix. Pre-empts duplicate predicate
+   emission by signaling that the value is mapping-controlled. */
+.locked-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #706e6b;
+    background: #f4f6f9;
+    border: 1px solid #d8dde6;
+    border-radius: 12px;
+    padding: 2px 8px;
+    line-height: 16px;
+    width: fit-content;
+}
+
+.locked-indicator lightning-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+/* Read-only display for a single-picklist question whose mapping prefix imposes
+   an IN-multi constraint (which a single combobox can't represent). Matches the
+   visual weight of a disabled lightning-combobox so the form still reads cleanly. */
+.locked-readonly-value {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px dashed #c9c9c9;
+    border-radius: 8px;
+    background: #f3f3f3;
+    color: #444;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+}

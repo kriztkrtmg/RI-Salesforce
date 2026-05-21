@@ -26,7 +26,7 @@ import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Prio
 import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
 import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
-import { hydrateLifecycleFilters, getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter } from 'c/lifecycleAutoFilter';
+import { hydrateLifecycleFilters, getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter, extractLockedFields } from 'c/lifecycleAutoFilter';
 
 export default class RiLifecycleAutomationDrawer extends LightningElement {
     _showDrawer = false;
@@ -460,6 +460,19 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         const groups = [];
         const groupMap = new Map();
 
+        // Fields constrained by the active Lifecycle_Stage_Mapping__c. We pre-fill
+        // and lock matching questions so the user can't double-AND the same predicate
+        // onto their filter clause (and so they see what the mapping is enforcing).
+        const lockedFields = (this.lifecycleAutoFilter && this.lifecycleAutoFilter.whereClause)
+            ? extractLockedFields(this.lifecycleAutoFilter.whereClause)
+            : new Map();
+        // Tooltip suffix shows the stage / period / sub-menu the lock is coming from.
+        const lockSource = [this._lifecycleStage, this._period, this._subMenu]
+            .filter(Boolean)
+            .join(' · ');
+        const lockTooltipFor = (label) =>
+            lockSource ? `${label} — set by the lifecycle mapping (${lockSource})` : `${label} — set by the lifecycle mapping`;
+
         this.questions.forEach(row => {
             const key = row.header || 'Other';
             if (!groupMap.has(key)) {
@@ -470,9 +483,34 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
             const isPicklistType = row.isPicklist || row.isMultiPicklist;
             const allOptions = isPicklistType && row.picklistValues ? row.picklistValues : [];
+
+            // Lock detection. A question is locked when the active mapping's
+            // composed where clause constrains its `fieldName`.
+            const lockedConstraint = row.fieldName ? lockedFields.get(row.fieldName) : null;
+            const isLocked = Boolean(lockedConstraint);
+            // Single-picklist questions can't represent a multi-value IN — render as
+            // read-only display text in that one specific case.
+            const isLockedReadOnlyText = isLocked
+                && lockedConstraint.operator === 'IN'
+                && lockedConstraint.values.length > 1
+                && row.isPicklist
+                && !row.isMultiPicklist;
+            // Effective answer values from the lock override whatever was loaded —
+            // mapping is authoritative (matches stale-prefix fix from earlier).
+            const effectiveAnswerValue = isLocked && !isLockedReadOnlyText
+                ? (lockedConstraint.values[0] || '')
+                : row.answerValue;
+            const effectiveAnswerValues = isLocked && row.isMultiPicklist
+                ? lockedConstraint.values.slice()
+                : (row.answerValues || []);
+            const lockedDisplayValue = isLocked && lockedConstraint.values.length > 0
+                ? lockedConstraint.values.join(', ')
+                : '';
+            const lockedTooltip = isLocked ? lockTooltipFor(row.label || row.name || 'This field') : '';
             // Single-picklist combobox sees all options; multi-picklist combobox filters
             // out already-selected values so the user can't pick the same one twice.
-            const selectedSet = new Set(row.answerValues || []);
+            // For locked rows we operate on the lock-derived answerValues.
+            const selectedSet = new Set(effectiveAnswerValues);
             const availableMultiOptions = row.isMultiPicklist
                 ? allOptions.filter(o => !selectedSet.has(o.value))
                 : [];
@@ -492,7 +530,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             // Look up the label from picklistValues; fall back to the raw value if the
             // admin has since removed the option from Lifecycle_Question__c.Picklist_Values__c.
             const selectedPills = row.isMultiPicklist
-                ? (row.answerValues || []).map(v => {
+                ? effectiveAnswerValues.map(v => {
                     const match = allOptions.find(o => o.value === v);
                     return { value: v, label: match ? match.label : v };
                 })
@@ -521,7 +559,18 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 hasSelectedPills: selectedPills.length > 0,
                 sanitizedFilters: isValidPicker && row.pickerFilters && Object.keys(row.pickerFilters).length > 0
                     ? row.pickerFilters
-                    : undefined
+                    : undefined,
+                // Lock state. `answerValue` / `answerValues` are overridden so the
+                // template binds to the mapping value; `isLockedOrDisabled` is what
+                // every input's disabled binding should consult instead of plain
+                // `isFormDisabled` so view mode + lock both deactivate the control.
+                isLocked,
+                isLockedReadOnlyText,
+                lockedTooltip,
+                lockedDisplayValue,
+                isLockedOrDisabled: isLocked || this.isFormDisabled,
+                answerValue: effectiveAnswerValue,
+                answerValues: effectiveAnswerValues
             });
         });
 
@@ -676,6 +725,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
      * Agency combobox change → add pill, remove from options, refresh producer list.
      */
     handleAgencySelect(event) {
+        const target = event.target;
         const agencyId = event.detail.value;
         if (!agencyId) {
             return;
@@ -687,6 +737,11 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this._selectedAgencyPills = [...this._selectedAgencyPills, { id: agency.Id, name: agency.Name }];
         this._availableAgencyOptions = this._availableAgencyOptions.filter(o => o.value !== agencyId);
         this._refreshProducerOptions();
+        // Clear the combobox display imperatively. The template binds value="" but
+        // LWC's reactive diff sees no change (it was "" before too), so the
+        // component would otherwise keep showing the just-picked agency in its
+        // trigger — and when the user removes the pill the stale label persists.
+        target.value = '';
     }
 
     /**
@@ -708,6 +763,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
      * Producer combobox change → add pill, remove from options.
      */
     handleProducerSelect(event) {
+        const target = event.target;
         const producerId = event.detail.value;
         if (!producerId) {
             return;
@@ -718,6 +774,9 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         }
         this._selectedProducerPills = [...this._selectedProducerPills, { id: option.value, name: option.label }];
         this._availableProducerOptions = this._availableProducerOptions.filter(o => o.value !== producerId);
+        // Same value-sticky reset as handleAgencySelect — keeps the trigger clear so
+        // the just-picked producer doesn't visually persist after its pill is removed.
+        target.value = '';
     }
 
     /**
@@ -1362,8 +1421,25 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.generatedWhereClause = parts.join(' AND ');
     }
 
+    // Returns true when the running Lifecycle_Stage_Mapping__c prefix already
+    // constrains this field. Consulted by buildClauseFromRow to avoid emitting a
+    // duplicate predicate, and by groupedQuestions to flag the row as locked.
+    _isFieldLockedByMapping(fieldName) {
+        if (!fieldName) return false;
+        const mapping = this.lifecycleAutoFilter;
+        if (!mapping || !mapping.whereClause) return false;
+        return extractLockedFields(mapping.whereClause).has(fieldName);
+    }
+
     buildClauseFromRow(row) {
         if (!row?.fieldName) {
+            return '';
+        }
+        // If this question's field is constrained by the active mapping prefix,
+        // skip emission — the prefix already AND's the predicate into the merged
+        // where clause and re-emitting it here would duplicate it (the bug we
+        // are fixing).
+        if (this._isFieldLockedByMapping(row.fieldName)) {
             return '';
         }
         const type = (row.type || 'Text').toLowerCase();
