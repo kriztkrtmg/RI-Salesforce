@@ -8,6 +8,8 @@ import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.sav
 import updateAutomation from '@salesforce/apex/RI_CommAutomationCoreController.updateAutomation';
 import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
+import getAutomationsUsingTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.getAutomationsUsingTemplate';
+import deleteEmailTemplateApex from '@salesforce/apex/RI_EmailTemplateBuilderController.deleteEmailTemplate';
 import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreviewWithRecipient';
@@ -120,6 +122,10 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track emailContactField = '';
     @track emailTemplateWarning = '';
     @track emailTemplates = [];
+    // Email template Edit / Delete UI state.
+    @track showDeleteEmailTemplateConfirm = false;
+    @track showEmailTemplateInUseModal = false;
+    @track emailTemplateInUseAutomations = [];
 
     // Pills = currently-selected items. Available = combobox options.
     // _allAgencies caches the raw response so we can rehydrate display names on load.
@@ -1517,6 +1523,12 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     // --- Template builder handlers ---
 
+    get isEmailTemplateActionDisabled() {
+        // Edit / Delete are no-ops without a selected template, and editing while
+        // the drawer is in View mode would be confusing.
+        return !this.emailTemplateId || this.isFormDisabled;
+    }
+
     handleCreateEmailTemplate() {
         this.dispatchEvent(new CustomEvent('createemailtemplate', {
             detail: {
@@ -1525,6 +1537,73 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 lifecycleStage: this._lifecycleStage
             }
         }));
+    }
+
+    handleEditEmailTemplate() {
+        if (!this.emailTemplateId) return;
+        // Layout opens the builder modal in edit mode using this templateId.
+        this.dispatchEvent(new CustomEvent('editemailtemplate', {
+            detail: {
+                templateId: this.emailTemplateId,
+                recipientType: this.emailRecipientType,
+                targetObjectType: this.selectedObjectType,
+                lifecycleStage: this._lifecycleStage
+            }
+        }));
+    }
+
+    async handleDeleteEmailTemplate() {
+        if (!this.emailTemplateId) return;
+        try {
+            // Pre-check: which automations currently reference this template? If any,
+            // we block the deletion outright and show the offending list — admins
+            // must reassign/stop those automations first. This mirrors the Apex
+            // safety check, but lets us show a useful UI before the delete fires.
+            const rows = await getAutomationsUsingTemplate({ templateId: this.emailTemplateId });
+            if (rows && rows.length > 0) {
+                this.emailTemplateInUseAutomations = rows;
+                this.showEmailTemplateInUseModal = true;
+                return;
+            }
+            this.showDeleteEmailTemplateConfirm = true;
+        } catch (error) {
+            const msg = (error && error.body && error.body.message) || 'Unable to check template usage';
+            this._showToast('Error', msg, 'error');
+        }
+    }
+
+    handleCloseDeleteEmailTemplate() {
+        this.showDeleteEmailTemplateConfirm = false;
+    }
+
+    handleCloseEmailTemplateInUseModal() {
+        this.showEmailTemplateInUseModal = false;
+        this.emailTemplateInUseAutomations = [];
+    }
+
+    async handleConfirmDeleteEmailTemplate() {
+        const deletedId = this.emailTemplateId;
+        if (!deletedId) {
+            this.showDeleteEmailTemplateConfirm = false;
+            return;
+        }
+        try {
+            await deleteEmailTemplateApex({ templateId: deletedId });
+            // Drop the deleted entry locally so the combobox updates immediately
+            // without a full reload round-trip.
+            this._setEmailTemplates(this.emailTemplates.filter(t => t.value !== deletedId));
+            this.emailTemplateId = '';
+            this.showDeleteEmailTemplateConfirm = false;
+            this._showToast('Success', 'Email template deleted.', 'success');
+        } catch (error) {
+            const msg = (error && error.body && error.body.message) || 'Failed to delete email template';
+            this.showDeleteEmailTemplateConfirm = false;
+            this._showToast('Error', msg, 'error');
+        }
+    }
+
+    _showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 
     handleCreateSmsTemplate() {

@@ -805,6 +805,7 @@
         onclose={handleCloseAutomationDrawer}
         onautomationcreated={handleDrawerAutomationCreated}
         oncreateemailtemplate={handleDrawerCreateEmailTemplate}
+        oneditemailtemplate={handleDrawerEditEmailTemplate}
         oncreatesmstemplate={handleDrawerCreateSmsTemplate}
     ></c-ri-_-lifecycle-automation-drawer>
 
@@ -815,6 +816,7 @@
             recipient-type={drawerEmailRecipientType}
             target-object-type={drawerTargetObjectType}
             lifecycle-stage={drawerTemplateLifecycleStage}
+            editing-template-id={drawerEmailEditingTemplateId}
             onclosemodal={handleCloseDrawerEmailTemplateBuilder}
             ontemplaterefreshed={handleDrawerEmailTemplateCreated}
         ></c-ri_-email-template-builder-modal>

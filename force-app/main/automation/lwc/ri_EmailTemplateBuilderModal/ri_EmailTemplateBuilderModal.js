@@ -6,8 +6,14 @@ export default class RiEmailTemplateBuilderModal extends LightningElement {
     @api recipientType;
     @api targetObjectType;
     @api lifecycleStage;
-    
+    // When set, the embedded builder opens in edit mode for this existing template.
+    @api editingTemplateId;
+
     @track isLoading = false;
+
+    get headingTitle() {
+        return this.editingTemplateId ? 'Edit Email Template' : 'Create Email Template';
+    }
 
     connectedCallback() {
         console.log('EmailTemplateBuilderModal connected - lifecycleStage:', this.lifecycleStage);
@@ -61,17 +67,18 @@ export default class RiEmailTemplateBuilderModal extends LightningElement {
     }
 
     handleTemplateCreated(event) {
-        // Show success message
-        this.showToast('Success', 'Email template created successfully!', 'success');
-        
+        const isUpdate = !!(event.detail && event.detail.isUpdate);
+        this.showToast('Success', isUpdate ? 'Email template updated successfully!' : 'Email template created successfully!', 'success');
+
         // Close modal
         this.handleCloseModal();
-        
+
         // Dispatch event to parent to refresh template list
         const refreshEvent = new CustomEvent('templaterefreshed', {
             detail: {
                 templateId: event.detail.templateId,
-                templateName: event.detail.templateName
+                templateName: event.detail.templateName,
+                isUpdate
             }
         });
         this.dispatchEvent(refreshEvent);

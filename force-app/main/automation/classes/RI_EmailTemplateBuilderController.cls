@@ -141,6 +141,175 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     /**
+     * @description Fetches an existing email template's editable fields. Used by the
+     *              builder when opened in edit mode.
+     * @param templateId Id of the EmailTemplate to load.
+     * @return Map of editable fields keyed by camelCase name expected by the builder LWC.
+     */
+    @AuraEnabled(cacheable=false)
+    public static Map<String, Object> getEmailTemplateById(String templateId) {
+        try {
+            if (String.isBlank(templateId)) {
+                throw new AuraHandledException('Template Id is required.');
+            }
+            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+                throw new AuraHandledException('You do not have access to EmailTemplate records.');
+            }
+            List<EmailTemplate> templates = [
+                SELECT Id, Name, Description, Subject, Body, HtmlValue
+                FROM EmailTemplate
+                WHERE Id = :templateId
+                LIMIT 1
+            ];
+            if (templates.isEmpty()) {
+                throw new AuraHandledException('Email template not found.');
+            }
+            EmailTemplate t = templates[0];
+            // Detect whether the template was saved with the Renegade header/footer
+            // wrapper applied (mergeTemplate inserts `body-here` into the wrapper). We
+            // sniff for the wrapper's distinguishing marker; admins can untick the box
+            // on edit if they want to remove the wrapping on next save.
+            Boolean useHeaderFooter = t.HtmlValue != null && t.HtmlValue.contains('Renegade');
+            return new Map<String, Object>{
+                'id' => t.Id,
+                'templateName' => t.Name,
+                'templateDescription' => t.Description,
+                'emailSubject' => t.Subject,
+                'emailContent' => t.Body,
+                'useHeaderFooter' => useHeaderFooter
+            };
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new AuraHandledException('Failed to load email template: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Updates an existing email template. Mirrors createEmailTemplate but
+     *              issues an UPDATE on the existing record. Does not touch immutable
+     *              fields (DeveloperName, TemplateType, FolderId, CreatedById).
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String updateEmailTemplate(
+        String templateId,
+        String templateName,
+        String templateDescription,
+        String emailContent,
+        String emailSubject,
+        Boolean useHeaderFooter
+    ) {
+        try {
+            if (String.isBlank(templateId)) {
+                throw new AuraHandledException('Template Id is required.');
+            }
+            if (!Schema.sObjectType.EmailTemplate.isUpdateable()) {
+                throw new AuraHandledException('You do not have update access to EmailTemplate.');
+            }
+            RI_EmailTemplateCreationHelper.validateInputs(templateName, emailContent);
+            List<EmailTemplate> templates = [SELECT Id FROM EmailTemplate WHERE Id = :templateId LIMIT 1];
+            if (templates.isEmpty()) {
+                throw new AuraHandledException('Email template not found.');
+            }
+            EmailTemplate t = templates[0];
+            t.Name = templateName.trim();
+            t.Description = String.isBlank(templateDescription) ? null : templateDescription.trim();
+            t.Subject = String.isBlank(emailSubject) ? 'Email Template' : emailSubject.trim();
+            t.Body = emailContent;
+            t.HtmlValue = mergeTemplate(emailContent, emailSubject, useHeaderFooter);
+            update t;
+            return t.Id;
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (DmlException e) {
+            String errorMessage = RI_EmailTemplateCreationHelper.handleDmlException(e);
+            throw new AuraHandledException(errorMessage);
+        } catch (Exception e) {
+            throw new AuraHandledException('Failed to update email template: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Returns the ACTIVE automations currently using this template
+     *              (joined via Email_Automation__c → Communication_Automation__c.Is_Active__c).
+     *              Inactive automations are excluded — deleting a template referenced only
+     *              by inactive automations is allowed since those won't fire and the orphan
+     *              reference can't break a send. Used by the delete pre-check.
+     * @param templateId EmailTemplate Id to inspect.
+     * @return List of { automationId, automationName } maps, active automations only.
+     */
+    @AuraEnabled(cacheable=false)
+    public static List<Map<String, String>> getAutomationsUsingTemplate(String templateId) {
+        List<Map<String, String>> result = new List<Map<String, String>>();
+        if (String.isBlank(templateId)) {
+            return result;
+        }
+        if (!Schema.sObjectType.Email_Automation__c.isAccessible()) {
+            return result;
+        }
+        for (Email_Automation__c row : [
+            SELECT Communication_Automation__c, Communication_Automation__r.Name
+            FROM Email_Automation__c
+            WHERE Email_Template__c = :templateId AND Communication_Automation__r.Is_Active__c = TRUE
+        ]) {
+            if (row.Communication_Automation__c == null) {
+                continue;
+            }
+            result.add(
+                new Map<String, String>{
+                    'automationId' => String.valueOf(row.Communication_Automation__c),
+                    'automationName' => row.Communication_Automation__r != null
+                        ? row.Communication_Automation__r.Name
+                        : ''
+                }
+            );
+        }
+        return result;
+    }
+
+    /**
+     * @description Deletes an email template after a pre-check that no automation
+     *              currently references it. Throws AuraHandledException listing the
+     *              offending automations when the template is in use.
+     */
+    @AuraEnabled
+    public static void deleteEmailTemplate(String templateId) {
+        try {
+            if (String.isBlank(templateId)) {
+                throw new AuraHandledException('Template Id is required.');
+            }
+            if (!Schema.sObjectType.EmailTemplate.isDeletable()) {
+                throw new AuraHandledException('You do not have delete access to EmailTemplate.');
+            }
+            List<Map<String, String>> users = getAutomationsUsingTemplate(templateId);
+            if (!users.isEmpty()) {
+                List<String> names = new List<String>();
+                for (Map<String, String> u : users) {
+                    names.add(u.get('automationName'));
+                }
+                throw new AuraHandledException(
+                    'Cannot delete — template is used by ' +
+                        users.size() +
+                        ' automation' +
+                        (users.size() == 1 ? '' : 's') +
+                        ': ' +
+                        String.join(names, ', ')
+                );
+            }
+            EmailTemplate t = new EmailTemplate(Id = templateId);
+            delete t;
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (DmlException e) {
+            String errorMessage = RI_EmailTemplateCreationHelper.handleDmlException(e);
+            throw new AuraHandledException(errorMessage);
+        } catch (Exception e) {
+            throw new AuraHandledException('Failed to delete email template: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Merge template with default template wrapper
      * @param body Email body content
      * @param subject Email subject

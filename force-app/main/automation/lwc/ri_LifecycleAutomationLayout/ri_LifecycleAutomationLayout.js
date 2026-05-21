@@ -94,6 +94,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track drawerSmsRecipientType = '';
     @track drawerTargetObjectType = 'VRNA__Policy__c';
     @track drawerTemplateLifecycleStage = '';
+    // When the drawer fires `editemailtemplate`, we forward the templateId to the
+    // modal which passes it down to ri_EmailTemplateBuilder for edit-mode loading.
+    @track drawerEmailEditingTemplateId = '';
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
@@ -1404,15 +1407,33 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
         this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
         this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerEmailEditingTemplateId = '';
+        this.showDrawerEmailTemplateBuilder = true;
+    }
+
+    // Opens the same email template builder modal in edit mode. editingTemplateId
+    // tells the embedded builder to fetch the existing template's fields and route
+    // Save to updateEmailTemplate instead of createEmailTemplate.
+    handleDrawerEditEmailTemplate(event) {
+        const detail = event.detail || {};
+        if (!detail.templateId) return;
+        this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerEmailEditingTemplateId = detail.templateId;
         this.showDrawerEmailTemplateBuilder = true;
     }
 
     handleCloseDrawerEmailTemplateBuilder() {
         this.showDrawerEmailTemplateBuilder = false;
+        // Reset editing state so the next "+ Create New Template" click opens the
+        // builder in create mode, not stuck in edit mode.
+        this.drawerEmailEditingTemplateId = '';
     }
 
     async handleDrawerEmailTemplateCreated(event) {
         this.showDrawerEmailTemplateBuilder = false;
+        this.drawerEmailEditingTemplateId = '';
         const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
         if (drawer) {
             await drawer.onEmailTemplateCreated(event.detail?.templateId);

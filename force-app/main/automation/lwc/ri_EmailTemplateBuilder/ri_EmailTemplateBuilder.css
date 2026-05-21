@@ -479,3 +479,97 @@ body.dragging-merge-field .rich-text-editor {
     -webkit-backdrop-filter: blur(2px);
 }
 
+
+/* Subject input + Insert Field button (Bug #58) */
+.subject-with-action {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+}
+
+.subject-with-action .slds-input {
+    flex: 1;
+}
+
+.subject-insert-field-btn {
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.subject-field-picker {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    width: 320px;
+    max-width: calc(100% + 8px);
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.subject-field-picker__search {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #ebebeb;
+    background: #fafafa;
+}
+
+.subject-field-picker__search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    color: #2E2E2E;
+}
+
+.subject-field-picker__list {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.subject-field-picker__item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f3f3;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    user-select: none;
+}
+
+.subject-field-picker__item:last-child {
+    border-bottom: none;
+}
+
+.subject-field-picker__item:hover {
+    background: #f3f3f3;
+}
+
+.subject-field-picker__item-label {
+    font-size: 13px;
+    color: #2E2E2E;
+    font-weight: 500;
+}
+
+.subject-field-picker__item-value {
+    font-size: 11px;
+    color: #706e6b;
+    font-family: monospace;
+}
+
+.subject-field-picker__empty {
+    padding: 16px 12px;
+    text-align: center;
+    color: #999;
+    font-size: 13px;
+    font-style: italic;
+}

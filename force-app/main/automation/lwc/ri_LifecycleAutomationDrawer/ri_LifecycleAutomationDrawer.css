@@ -666,3 +666,33 @@
     color: #5c5c5c;
     white-space: nowrap;
 }
+
+/* Email Template combobox + Edit/Delete action buttons */
+.email-template-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    width: 100%;
+}
+
+.email-template-row .email-template-combobox {
+    flex: 1;
+    min-width: 0;
+}
+
+.email-template-actions {
+    display: flex;
+    gap: 4px;
+    padding-bottom: 4px;
+}
+
+/* Email template Delete confirmation + in-use modals must layer above the drawer
+   (drawer container uses 10000/10001). SLDS default modal z-index is ~9001 and
+   that's why these were getting hidden behind the drawer content. */
+.email-template-overlay-backdrop {
+    z-index: 20100 !important;
+}
+
+.email-template-overlay-modal {
+    z-index: 20101 !important;
+}
