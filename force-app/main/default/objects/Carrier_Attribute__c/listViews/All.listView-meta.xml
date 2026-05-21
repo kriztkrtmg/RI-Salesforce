@@ -8,8 +8,8 @@
     <columns>Discounts__c</columns>
     <columns>Tags__c</columns>
     <columns>Rater_Available__c</columns>
-    <columns>Renegade_Appointment__c</columns>
-    <columns>Agency_Height_Appointment__c</columns>
+    <columns>Source__c</columns>
+    <columns>Appointment_Status__c</columns>
     <columns>Quoting_Portal_URL__c</columns>
     <filterScope>Everything</filterScope>
     <label>All</label>

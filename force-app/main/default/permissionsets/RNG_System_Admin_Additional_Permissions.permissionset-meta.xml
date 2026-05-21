@@ -381,11 +381,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Agency_Height_Appointment_Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.Agency_Principal__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -477,11 +472,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Appointment_Requirements__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1492,11 +1482,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Related_Branch__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Renegade_Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3226,7 +3211,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Carrier_Attribute__c.Agency_Height_Appointment__c</field>
+        <field>Carrier_Attribute__c.Appointment_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Carrier_Attribute__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

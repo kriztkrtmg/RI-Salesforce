@@ -706,6 +706,7 @@ public without sharing class RI_QuotingController {
                     AND State__c = :quotingStateCode
                     AND Rater_Available__c = TRUE
                     AND Tags__c LIKE :('%' + policy.VRNA__Department__c + '%')
+                    AND Source__c = 'Renegade'
                     AND Quoting_Carrier_Code__c IN :carriersSet
             ];
 

@@ -30,11 +30,11 @@ public with sharing class RI_CarrierAttributeController {
      * @return query string
      */
     private static String getBaseQuery() {
-        return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Renegade_Appointment__c, Discounts__c ' +
-            ', Tags__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointment__c ' +
+        return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Appointment_Status__c, Discounts__c ' +
+            ', Tags__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointment_Status__c ' +
             ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Commission_Percent__c, Promotions__c ' +
             ' FROM Carrier_Attribute__c ' +
-            ' WHERE Carrier__c != \'\' AND Carrier__r.Agent_Visibility__c = true';
+            ' WHERE Carrier__c != \'\' AND Carrier__r.Agent_Visibility__c = true AND Source__c = \'Renegade\'';
     }
 
     /**
@@ -45,7 +45,7 @@ public with sharing class RI_CarrierAttributeController {
     public static String getSimpleQuery() {
         return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
             ' FROM Carrier_Attribute__c ' +
-            ' WHERE Carrier__c != \'\'';
+            ' WHERE Carrier__c != \'\' AND Source__c = \'Renegade\'';
     }
 
     /**
@@ -57,7 +57,7 @@ public with sharing class RI_CarrierAttributeController {
         return 'SELECT Id, Carrier_Name__c, Quoting_Carrier_Code__c, Carrier__r.VRNA__Company_Logo_URL__c, ' +
                            'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c ' +
                            'FROM Carrier_Attribute__c ' +
-                           'WHERE Carrier__c != \'\'';
+                           'WHERE Carrier__c != \'\' AND Source__c = \'Renegade\'';
     }
 
     /**
@@ -165,7 +165,7 @@ public with sharing class RI_CarrierAttributeController {
          * @return WHERE clause for status filter
          */
         public String applyFilter(RI_CarrierAttributeFilter filter) {
-            return simpleValueFilter('Renegade_Appointment__c', filter.appointmentStatus);
+            return simpleValueFilter('Appointment_Status__c', filter.appointmentStatus);
         }
     }
 

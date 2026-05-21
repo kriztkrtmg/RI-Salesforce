@@ -190,16 +190,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Renegade_Appointment_Status__c</fieldItem>
-                <identifier>RecordRenegade_Appointment_Status_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Quote_TAT__c</fieldItem>
                 <identifier>RecordQuote_TAT_cField</identifier>
             </fieldInstance>
@@ -1191,10 +1181,10 @@
                             <value>Rater_Available__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Renegade_Appointment__c</value>
+                            <value>Source__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Agency_Height_Appointment__c</value>
+                            <value>Appointment_Status__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>

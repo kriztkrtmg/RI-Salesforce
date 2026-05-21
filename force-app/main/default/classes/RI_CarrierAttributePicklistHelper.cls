@@ -34,9 +34,10 @@ public with sharing class RI_CarrierAttributePicklistHelper{
         picklistValues.add('All');
         if (lobValue != null && lobValue != 'All') {
             String escapedLobValue = String.escapeSingleQuotes(lobValue);
-            for (Carrier_Attribute__c subLob : [SELECT Sub_LOBs__c 
-                                                FROM Carrier_Attribute__c 
-                                                WHERE Appointed_LOBs__c = :escapedLobValue]) {
+            for (Carrier_Attribute__c subLob : [SELECT Sub_LOBs__c
+                                                FROM Carrier_Attribute__c
+                                                WHERE Appointed_LOBs__c = :escapedLobValue
+                                                AND Source__c = 'Renegade']) {
                 if (String.isNotBlank(subLob.Sub_LOBs__c)) {
                     picklistValues.add(subLob.Sub_LOBs__c);
                 }
@@ -62,7 +63,7 @@ public with sharing class RI_CarrierAttributePicklistHelper{
      */
     @AuraEnabled(cacheable = true)
     public static List<String> getAppointmentStatus() {
-        return getPicklistValuesWithAll(Carrier_Attribute__c.Renegade_Appointment__c.getDescribe());
+        return getPicklistValuesWithAll(Carrier_Attribute__c.Appointment_Status__c.getDescribe());
     }
 
 

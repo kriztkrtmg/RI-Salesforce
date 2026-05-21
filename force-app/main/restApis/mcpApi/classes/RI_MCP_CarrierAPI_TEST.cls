@@ -29,7 +29,8 @@ private class RI_MCP_CarrierAPI_TEST {
             State__c = 'TX',
             Appointed_LOBs__c = 'Homeowners',
             Rater_Available__c = true,
-            Renegade_Appointment__c = 'Active'
+            Appointment_Status__c = 'Active',
+            Source__c = 'Renegade'
         );
         insert ca;
     }

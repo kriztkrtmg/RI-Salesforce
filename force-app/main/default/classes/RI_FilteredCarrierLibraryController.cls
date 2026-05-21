@@ -50,6 +50,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 AND State__c = :riskState
                 AND Rating__c != 'Not Accepting'
                 AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Source__c = 'Renegade'
                 AND (Rater_Available__c = :raterAvailable
                 OR Rater_Available__c = FALSE)
             ORDER BY Rating__c DESC
@@ -104,7 +105,8 @@ public with sharing class RI_FilteredCarrierLibraryController {
             'Accepting_Appointment__c',
             'Rater_Available__c',
             'Commission_Percent__c',
-            'Promotions__c'
+            'Promotions__c',
+            'Source__c'
         };
 
         List<String> accountFields = new List<String>{ 'Commission_Percentage__c', 'Carrier_Portal_URL__c', 'Name' };

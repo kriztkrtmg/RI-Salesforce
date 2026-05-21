@@ -54,7 +54,8 @@ public class RI_RNQ_Controller_TEST {
             'Homeowners',
             'GA'
         );
-        ca.Renegade_Appointment__c = 'Active';
+        ca.Appointment_Status__c = 'Active';
+        ca.Source__c = 'Renegade';
         ca.Accepting_Appointment__c = 'Yes';
         insert ca;
 
