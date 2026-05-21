@@ -5043,6 +5043,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Carrier_Attribute__c.Regulation__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Carrier_Attribute__c.Eligible_NAICS__c</field>
         <readable>true</readable>
     </fieldPermissions>
