@@ -16,9 +16,10 @@ public with sharing class RI_HelixCredentialValidator {
 
     public class CredentialValidationException extends Exception {}
 
-    public static void validate(String carrierCode, String username, String encryptedPassword) {
+    public static void validate(String carrierCode, String carrierUrl, String username, String encryptedPassword) {
         Request body = new Request();
         body.carrier_code = carrierCode;
+        body.carrier_url = carrierUrl;
         body.username = username;
         body.password = encryptedPassword;
 
@@ -97,6 +98,7 @@ public with sharing class RI_HelixCredentialValidator {
     @SuppressWarnings('PMD.VariableNamingConventions')
     public class Request {
         public String carrier_code;
+        public String carrier_url;
         public String username;
         public String password;
     }

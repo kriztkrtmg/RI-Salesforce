@@ -656,4 +656,29 @@ public with sharing class RI_RatingMasterSelector {
         }
         return carrierAccountMap;
     }
+
+    /**
+     * Resolves Carrier_Attribute__c.Quoting_Portal_URL__c for the credential validator.
+     * Always requires a non-null URL on the matched row. Tightens the WHERE clause with
+     * State__c and Appointed_LOBs__c when those values are supplied — since each
+     * (carrier, state, LOB) tuple is its own row, omitting either yields ambiguity.
+     */
+    public static String queryQuotingPortalUrl(String carrierCode, String state, String policyType) {
+        if (String.isBlank(carrierCode)) {
+            return null;
+        }
+        String soql = 'SELECT Quoting_Portal_URL__c FROM Carrier_Attribute__c '
+            + 'WHERE Quoting_Carrier_Code__c = :carrierCode '
+            + 'AND Quoting_Portal_URL__c != null';
+        if (String.isNotBlank(state)) {
+            soql += ' AND State__c = :state';
+        }
+        if (String.isNotBlank(policyType)) {
+            soql += ' AND Appointed_LOBs__c = :policyType';
+        }
+        soql += ' LIMIT 1';
+
+        List<Carrier_Attribute__c> attrs = Database.query(soql);
+        return attrs.isEmpty() ? null : attrs[0].Quoting_Portal_URL__c;
+    }
 }
