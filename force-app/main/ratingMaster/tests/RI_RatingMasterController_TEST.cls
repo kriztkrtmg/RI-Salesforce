@@ -224,7 +224,8 @@ private class RI_RatingMasterController_TEST {
     @IsTest
     static void getMultiPolicyConfirmationDataReturnslist() {
         List<RI_RatingMasterDTO.MultiPolicyConfirmation> r = RI_RatingMasterController.getMultiPolicyConfirmationData(
-            new List<String>{ queryHome().Id }
+            new List<String>{ queryHome().Id },
+            false
         );
         System.assertNotEquals(null, r);
     }
@@ -650,7 +651,7 @@ private class RI_RatingMasterController_TEST {
     @IsTest
     static void getMultiPolicyConfirmationDataInvalididsHandles() {
         try {
-            RI_RatingMasterController.getMultiPolicyConfirmationData(new List<String>{ 'NOT-AN-ID' });
+            RI_RatingMasterController.getMultiPolicyConfirmationData(new List<String>{ 'NOT-AN-ID' }, false);
         } catch (Exception e) { System.assert(true); }
     }
 

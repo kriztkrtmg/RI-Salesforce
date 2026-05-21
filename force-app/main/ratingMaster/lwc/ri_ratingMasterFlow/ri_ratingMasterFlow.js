@@ -5,6 +5,9 @@ const PHASE_LANDING = 'landing';
 
 export default class Ri_ratingMasterFlow extends LightningElement {
     @api policyIds = [];
+    // Set by callers to identify their entry point (e.g. 'policyHeader' from the Policy
+    // flexipage Start Quoting action). Undefined when opened from QuickCreate.
+    @api source;
 
     _isOpen = false;
     @track _phase = PHASE_CONFIRM;

@@ -63,7 +63,7 @@ private class RI_RatingMasterController_Extra_TEST {
 
     @IsTest
     static void getMultiPolicyConfirmationDataThrowsOnNull() {
-        try { RI_RatingMasterController.getMultiPolicyConfirmationData(null); } catch (Exception e) { System.assert(e != null); }
+        try { RI_RatingMasterController.getMultiPolicyConfirmationData(null, false); } catch (Exception e) { System.assert(e != null); }
     }
 
     @IsTest
