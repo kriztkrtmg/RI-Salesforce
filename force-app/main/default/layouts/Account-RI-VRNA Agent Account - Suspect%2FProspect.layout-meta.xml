@@ -24,7 +24,8 @@
                 <field>Name</field>
             </layoutItems>
             <layoutItems>
-                <emptySpace>true</emptySpace>
+                <behavior>Edit</behavior>
+                <field>AH_User_Id__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
