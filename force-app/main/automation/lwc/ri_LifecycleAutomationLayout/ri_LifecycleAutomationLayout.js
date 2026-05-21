@@ -94,6 +94,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track drawerSmsRecipientType = '';
     @track drawerTargetObjectType = 'VRNA__Policy__c';
     @track drawerTemplateLifecycleStage = '';
+    // When the drawer fires `editemailtemplate`, we forward the templateId to the
+    // modal which passes it down to ri_EmailTemplateBuilder for edit-mode loading.
+    @track drawerEmailEditingTemplateId = '';
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
@@ -245,9 +248,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (!list || list.length === 0) {
             return [];
         }
-        return list.map((a, i) => ({
+        return list.map(a => ({
             ...a,
-            daySequenceLabel: a.timelineDate ? `${a.timelineDate.month} ${a.timelineDate.day}` : `D${i + 1}`,
+            // Day pill reflects the automation's per-record biz-days offset from the
+            // lifecycle anchor (`D1`, `D5`, `D10`). Null Biz_Days_From_Anchor__c → null
+            // label → template hides the pill entirely.
+            daySequenceLabel: (a.Biz_Days_From_Anchor__c !== null && a.Biz_Days_From_Anchor__c !== undefined)
+                ? `D${a.Biz_Days_From_Anchor__c}`
+                : null,
             lifecycleListClass: `lifecycle-list lifecycle-list--${a.lifecycleAccent || 'default'}`,
             lifecycleIconClass: `lifecycle-card-icon lifecycle-card-icon--${a.lifecycleAccent || 'default'}`,
             lifecycleChannelIcon: this.resolveLifecycleChannelIcon(a),
@@ -708,7 +716,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     hasTask: channels.includes('Task'),
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
                     formattedNextExecution,
-                    timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleLabelShort,
                     scheduleFrequencyLabel,
@@ -1287,38 +1294,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
-    formatDateForTimeline(dateTimeString) {
-        if (!dateTimeString) return null;
-        
-        try {
-            const date = new Date(dateTimeString);
-            if (isNaN(date.getTime())) return null;
-            
-            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
-                               'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
-            
-            // Date pill on the timeline (e.g. "MAY 19") — lock to America/New_York so
-            // it stays in sync with the EST-displayed trigger time on the card.
-            const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York',
-                month: 'numeric',
-                day: 'numeric'
-            });
-            
-            const parts = formatter.formatToParts(date);
-            const monthIndex = parseInt(parts.find(p => p.type === 'month').value) - 1;
-            const day = parts.find(p => p.type === 'day').value;
-            
-            return {
-                month: monthNames[monthIndex],
-                day: day
-            };
-        } catch (error) {
-            console.error('Error formatting timeline date:', error);
-            return null;
-        }
-    }
-
     handleLifecycleClick(event) {
         const lifecycle = event.currentTarget.dataset.lifecycle;
         if (this.selectedCategory === lifecycle) {
@@ -1432,15 +1407,33 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
         this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
         this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerEmailEditingTemplateId = '';
+        this.showDrawerEmailTemplateBuilder = true;
+    }
+
+    // Opens the same email template builder modal in edit mode. editingTemplateId
+    // tells the embedded builder to fetch the existing template's fields and route
+    // Save to updateEmailTemplate instead of createEmailTemplate.
+    handleDrawerEditEmailTemplate(event) {
+        const detail = event.detail || {};
+        if (!detail.templateId) return;
+        this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerEmailEditingTemplateId = detail.templateId;
         this.showDrawerEmailTemplateBuilder = true;
     }
 
     handleCloseDrawerEmailTemplateBuilder() {
         this.showDrawerEmailTemplateBuilder = false;
+        // Reset editing state so the next "+ Create New Template" click opens the
+        // builder in create mode, not stuck in edit mode.
+        this.drawerEmailEditingTemplateId = '';
     }
 
     async handleDrawerEmailTemplateCreated(event) {
         this.showDrawerEmailTemplateBuilder = false;
+        this.drawerEmailEditingTemplateId = '';
         const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
         if (drawer) {
             await drawer.onEmailTemplateCreated(event.detail?.templateId);

@@ -249,6 +249,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 Lifecycle_Stage__c,
                 Period__c,
                 Sub_Menu__c,
+                Biz_Days_From_Anchor__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
                 Is_Active__c,

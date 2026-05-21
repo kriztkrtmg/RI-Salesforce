@@ -245,6 +245,78 @@
     gap: 4px;
 }
 
+/* Stretch question-field controls to the column width so single-picklist combobox
+   and multi-picklist combobox match Billing Company's lightning-record-picker. */
+.question-field lightning-combobox {
+    width: 100%;
+}
+
+/* Custom multi-picklist dropdown (long option lists, e.g. Policy Type). Replaces
+   lightning-combobox when allOptions.length > 10 to avoid its scroll-anchor reset
+   on the scrollable .drawer-panel. */
+.custom-multi-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.custom-multi-dropdown__input {
+    width: 100%;
+    height: 32px;
+    border: 1px solid #5C5C5C;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #2E2E2E;
+    background: #ffffff;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.custom-multi-dropdown__input:focus {
+    border-color: #1B5297;
+    box-shadow: 0 0 0 1px #1B5297;
+}
+
+.custom-multi-dropdown__input:disabled {
+    background: #f3f3f3;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.custom-multi-dropdown__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.075);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.custom-multi-dropdown__option {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #2E2E2E;
+    cursor: pointer;
+    user-select: none;
+}
+
+.custom-multi-dropdown__option:hover {
+    background: #f3f3f3;
+}
+
+.custom-multi-dropdown__empty {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #999;
+    font-style: italic;
+}
+
 /* Field labels — Body/font-scale-base/Semibold */
 .field-label {
     font-size: 12px;
@@ -593,4 +665,34 @@
     line-height: 18px;
     color: #5c5c5c;
     white-space: nowrap;
+}
+
+/* Email Template combobox + Edit/Delete action buttons */
+.email-template-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    width: 100%;
+}
+
+.email-template-row .email-template-combobox {
+    flex: 1;
+    min-width: 0;
+}
+
+.email-template-actions {
+    display: flex;
+    gap: 4px;
+    padding-bottom: 4px;
+}
+
+/* Email template Delete confirmation + in-use modals must layer above the drawer
+   (drawer container uses 10000/10001). SLDS default modal z-index is ~9001 and
+   that's why these were getting hidden behind the drawer content. */
+.email-template-overlay-backdrop {
+    z-index: 20100 !important;
+}
+
+.email-template-overlay-modal {
+    z-index: 20101 !important;
 }

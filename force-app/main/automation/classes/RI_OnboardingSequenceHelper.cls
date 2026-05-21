@@ -220,6 +220,12 @@ public with sharing class RI_OnboardingSequenceHelper {
         // 2. Single query: which of the feasible Daily automations have already been triggered for this record today?
         Set<Id> alreadyRunToday = getAutomationIdsAlreadyRunForRecordToday(recordId, feasibleDailyAutomationIds);
 
+        // 2b. Single query: which feasible automations have an active Skipped_Automation__c row
+        // matching their next-execution date for this record? Pre-computes the per-card
+        // "isOnboardingEnabled" flag in one SOQL instead of one per automation (Bug: SOQL-101 in
+        // RI_OnboardingAutomationController.getOnboardingStatus loop).
+        Set<Id> skippedAutomationIds = getSkippedAutomationIdsForRecord(feasibleAutomations, recordId);
+
         // 3. Second pass: only show automations that are upcoming and not already executed
         Date today = Date.today();
         for (Communication_Automation__c automation : feasibleAutomations) {
@@ -235,7 +241,8 @@ public with sharing class RI_OnboardingSequenceHelper {
                 RI_OnboardingSequenceController.AutomationData data = buildAutomationData(
                     automation,
                     record,
-                    objectType
+                    objectType,
+                    skippedAutomationIds
                 );
 
                 // Exclude automations whose calculated execution date is in the past
@@ -490,6 +497,64 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
+     * @description Bulk equivalent of RI_OnboardingAutomationController.getOnboardingStatus.
+     *              For every feasible automation, returns the set whose Skipped_Automation__c
+     *              row matches the automation's next-execution date for this record. Used by
+     *              buildAutomationData to flip isOnboardingEnabled without an N+1 SOQL.
+     *
+     *              Next-execution date is derived in-memory from the already-loaded
+     *              Communication_Automation__c fields (Next_Execution_Time__c → Execution_Time__c
+     *              → TODAY fallback), mirroring RI_SkippedAutomationHandler.getNextExecutionDate.
+     * @param feasibleAutomations Automations that passed the criteria check
+     * @param recordId Target record Id
+     * @return Set<Id> Automation Ids that should render as toggle-off (skipped) on the UI
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Set<Id> getSkippedAutomationIdsForRecord(
+        List<Communication_Automation__c> feasibleAutomations,
+        String recordId
+    ) {
+        Set<Id> skipped = new Set<Id>();
+        if (feasibleAutomations == null || feasibleAutomations.isEmpty() || String.isBlank(recordId)) {
+            return skipped;
+        }
+        if (!Schema.sObjectType.Skipped_Automation__c.isAccessible()) {
+            return skipped;
+        }
+
+        Map<Id, Date> nextExecByAutomation = new Map<Id, Date>();
+        for (Communication_Automation__c automation : feasibleAutomations) {
+            Date nextExec = Date.today();
+            if (automation.Next_Execution_Time__c != null) {
+                nextExec = automation.Next_Execution_Time__c.date();
+            } else if (automation.Execution_Time__c != null) {
+                nextExec = automation.Execution_Time__c.date();
+            }
+            nextExecByAutomation.put(automation.Id, nextExec);
+        }
+
+        Set<Id> automationIds = nextExecByAutomation.keySet();
+        try {
+            for (Skipped_Automation__c row : [
+                SELECT Communication_Automation__c, Next_Execution_Date__c
+                FROM Skipped_Automation__c
+                WHERE
+                    Communication_Automation__c IN :automationIds
+                    AND Target_Record_ID__c = :recordId
+                    AND Active__c = TRUE
+            ]) {
+                Date expected = nextExecByAutomation.get(row.Communication_Automation__c);
+                if (expected != null && expected == row.Next_Execution_Date__c) {
+                    skipped.add(row.Communication_Automation__c);
+                }
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not bulk-query Skipped_Automation__c: ' + e.getMessage());
+        }
+        return skipped;
+    }
+
+    /**
      * @description Builds automation data for a record
      * @param automation The automation configuration
      * @param record The record
@@ -500,6 +565,24 @@ public with sharing class RI_OnboardingSequenceHelper {
         Communication_Automation__c automation,
         SObject record,
         String objectType
+    ) {
+        // Legacy entry point. The bulk-aware overload below avoids the per-call
+        // RI_OnboardingAutomationController.getOnboardingStatus SOQL. Kept for callers
+        // that don't have a precomputed skipped-set yet.
+        return buildAutomationData(automation, record, objectType, null);
+    }
+
+    /**
+     * @description Bulk-aware overload. When `skippedAutomationIds` is non-null, the
+     * per-automation onboarding-status SOQL in RI_OnboardingAutomationController is
+     * short-circuited; callers are responsible for pre-fetching the set in a single
+     * query (see getSkippedAutomationIdsForRecord).
+     */
+    public static RI_OnboardingSequenceController.AutomationData buildAutomationData(
+        Communication_Automation__c automation,
+        SObject record,
+        String objectType,
+        Set<Id> skippedAutomationIds
     ) {
         RI_OnboardingSequenceController.AutomationData data = new RI_OnboardingSequenceController.AutomationData();
 
@@ -515,7 +598,9 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.appliesTo = getObjectTypeLabel(automation.Target_Object__c);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
-        data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
+        data.isOnboardingEnabled = skippedAutomationIds != null
+            ? !skippedAutomationIds.contains(automation.Id)
+            : RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
 
