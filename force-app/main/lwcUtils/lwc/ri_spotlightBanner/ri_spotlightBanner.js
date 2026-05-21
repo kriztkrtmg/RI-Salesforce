@@ -23,16 +23,26 @@ const PIPELINE_DEFAULTS = {
     },
 };
 
-
 export default class RiSpotlightBanner extends LightningElement {
     @api pipeline;
     @api filterLabel;
     @api filterCopy;
     @api urgency;
     @api learnMoreUrl;
-    @api filterKey;
 
+    _filterKey;
     _dismissed = false;
+
+    @api
+    get filterKey() {
+        return this._filterKey;
+    }
+    set filterKey(value) {
+        if (value !== this._filterKey) {
+            this._filterKey = value;
+            this._dismissed = false;
+        }
+    }
 
     @api
     resetDismiss() {
