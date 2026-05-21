@@ -23,6 +23,7 @@ const PIPELINE_DEFAULTS = {
     },
 };
 
+
 export default class RiSpotlightBanner extends LightningElement {
     @api pipeline;
     @api filterLabel;
