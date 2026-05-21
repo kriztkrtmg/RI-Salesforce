@@ -360,7 +360,12 @@
 
                                 </div>
                                 <div class="slds-button-group" role="group">
-                                    <button class="slds-button slds-button_neutral" onclick={handleLinkClick} title="Insert Link">
+                                    <button
+                                        class="slds-button slds-button_neutral"
+                                        onmousedown={handleLinkMouseDown}
+                                        onclick={handleLinkClick}
+                                        title="Insert Link"
+                                    >
                                         <lightning-icon icon-name="utility:link" size="x-small"></lightning-icon>
                                     </button>
                                 </div>
