@@ -38,11 +38,6 @@
                 <label>No Bundled Policies</label>
             </value>
             <value>
-                <fullName>No_Cross_Sell_Products</fullName>
-                <default>false</default>
-                <label>No Cross-Sell Products</label>
-            </value>
-            <value>
                 <fullName>No_Umbrella_Coverage</fullName>
                 <default>false</default>
                 <label>No Umbrella Coverage</label>

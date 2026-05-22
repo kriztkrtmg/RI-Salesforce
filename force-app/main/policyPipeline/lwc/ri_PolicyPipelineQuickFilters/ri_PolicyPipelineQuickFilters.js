@@ -16,6 +16,8 @@ import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
 export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @api totalOpportunities = {};
     @api activeFilterSections = [];
+    // Controlled by landing page so the spotlight tile survives sidebar remounts
+    @api spotlightFilterKey = null;
 
     @track localFilters = {};
     @track _initialFilterState = null;
@@ -540,18 +542,19 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             : 'house-segment-button';
     }
 
-    get availablePolicyIdentifierTagOptions() {
-        const selectedValues =
-            this.localFilters.policyIdentifierTagFilter || [];
-        const selectedStringValues = selectedValues.map((val) =>
-            typeof val === 'object' && val !== null && val.value !== undefined
-                ? val.value
-                : val
-        );
-        return this.policyIdentifierTagOptions.filter(
-            (option) => !selectedStringValues.includes(option.value)
-        );
-    }
+    // Identifier Tag filter temporarily disabled — template binding commented out
+    // get availablePolicyIdentifierTagOptions() {
+    //     const selectedValues =
+    //         this.localFilters.policyIdentifierTagFilter || [];
+    //     const selectedStringValues = selectedValues.map((val) =>
+    //         typeof val === 'object' && val !== null && val.value !== undefined
+    //             ? val.value
+    //             : val
+    //     );
+    //     return this.policyIdentifierTagOptions.filter(
+    //         (option) => !selectedStringValues.includes(option.value)
+    //     );
+    // }
 
     get isQuoteAssistChecked() {
         return this.localFilters.quoteAssistFilter === true;
@@ -1774,45 +1777,46 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         }
     }
 
-    handlePolicyIdentifierTagChange(event) {
-        const selectedValue = event.target.value;
-        if (selectedValue) {
-            let tagFilter = [
-                ...(this.localFilters.policyIdentifierTagFilter || []),
-            ];
-            const exists = tagFilter.some((item) => {
-                const value =
-                    typeof item === 'object' &&
-                    item !== null &&
-                    item.value !== undefined
-                        ? item.value
-                        : item;
-                return value === selectedValue;
-            });
-            if (!exists) {
-                tagFilter.push(selectedValue);
-                this.localFilters.policyIdentifierTagFilter = tagFilter;
-                this.updatePolicyIdentifierTagPills();
-            }
-            event.target.value = '';
-        }
-    }
+    // Identifier Tag filter temporarily disabled — template binding commented out
+    // handlePolicyIdentifierTagChange(event) {
+    //     const selectedValue = event.target.value;
+    //     if (selectedValue) {
+    //         let tagFilter = [
+    //             ...(this.localFilters.policyIdentifierTagFilter || []),
+    //         ];
+    //         const exists = tagFilter.some((item) => {
+    //             const value =
+    //                 typeof item === 'object' &&
+    //                 item !== null &&
+    //                 item.value !== undefined
+    //                     ? item.value
+    //                     : item;
+    //             return value === selectedValue;
+    //         });
+    //         if (!exists) {
+    //             tagFilter.push(selectedValue);
+    //             this.localFilters.policyIdentifierTagFilter = tagFilter;
+    //             this.updatePolicyIdentifierTagPills();
+    //         }
+    //         event.target.value = '';
+    //     }
+    // }
 
-    handleRemovePolicyIdentifierTag(event) {
-        const removedValue = event.detail.item.name;
-        this.localFilters.policyIdentifierTagFilter = (
-            this.localFilters.policyIdentifierTagFilter || []
-        ).filter((item) => {
-            const value =
-                typeof item === 'object' &&
-                item !== null &&
-                item.value !== undefined
-                    ? item.value
-                    : item;
-            return value !== removedValue;
-        });
-        this.updatePolicyIdentifierTagPills();
-    }
+    // handleRemovePolicyIdentifierTag(event) {
+    //     const removedValue = event.detail.item.name;
+    //     this.localFilters.policyIdentifierTagFilter = (
+    //         this.localFilters.policyIdentifierTagFilter || []
+    //     ).filter((item) => {
+    //         const value =
+    //             typeof item === 'object' &&
+    //             item !== null &&
+    //             item.value !== undefined
+    //                 ? item.value
+    //                 : item;
+    //         return value !== removedValue;
+    //     });
+    //     this.updatePolicyIdentifierTagPills();
+    // }
 
     handleQuoteAssistChange(event) {
         this.localFilters.quoteAssistFilter = event.target.checked;
@@ -2010,6 +2014,13 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     }
 
     handleResetFilters() {
+        const spotlightSidebar = this.template.querySelector(
+            'c-ri-_spotlight-sidebar'
+        );
+        if (spotlightSidebar) {
+            spotlightSidebar.reset();
+        }
+
         this.localFilters = {
             tagFilter: [],
             statusFilter: [],

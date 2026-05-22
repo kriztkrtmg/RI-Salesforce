@@ -80,6 +80,11 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     };
     @track isSidebarVisible = true;
     timeoutId;
+    @track spotlightFilterKey = null;
+    @track spotlightLabel = null;
+    @track spotlightCopy = null;
+    @track spotlightUrgency = null;
+    @track spotlightLearnMoreUrl = null;
 
     @track totalOpportunities = {};
     connectedCallback() {
@@ -195,6 +200,11 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             typeof filters.initialPremiumMaximumFilter === 'string' &&
             filters.initialPremiumMaximumFilter.trim() !== ''
         ) {
+            return true;
+        }
+
+        // Spotlight tile selection should also light up the filter icon
+        if (this.spotlightFilterKey) {
             return true;
         }
 
@@ -363,6 +373,18 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         await this.init();
     }
 
+    handleSpotlightFilterChange(event) {
+        const { filterKey, urgency, label, bannerCopy, learnMoreUrl } =
+            event.detail;
+        this.spotlightFilterKey = filterKey || null;
+        this.spotlightLabel = label || null;
+        this.spotlightCopy = bannerCopy || null;
+        this.spotlightUrgency = urgency || null;
+        this.spotlightLearnMoreUrl = learnMoreUrl || null;
+        this.pageNumber = 1;
+        this.init();
+    }
+
     async fetchTotalCount() {
         try {
             const countParams = {
@@ -395,6 +417,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 supportTypeFilter: this.filters.supportTypeFilter || [],
                 policyIdentifierTagFilter:
                     this.filters.policyIdentifierTagFilter,
+                spotlightFilterKey: this.spotlightFilterKey || null,
             };
             // Only include houseFilter if it's not null (null means "All" - don't filter)
             if (
@@ -449,6 +472,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 supportTypeFilter: this.filters.supportTypeFilter || [],
                 policyIdentifierTagFilter:
                     this.filters.policyIdentifierTagFilter,
+                spotlightFilterKey: this.spotlightFilterKey || null,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -566,6 +590,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 supportTypeFilter: this.filters.supportTypeFilter || [],
                 policyIdentifierTagFilter:
                     this.filters.policyIdentifierTagFilter,
+                spotlightFilterKey: this.spotlightFilterKey || null,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -647,6 +672,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             leadSourceFilter: [],
             referralPartnerFilter: [],
         };
+
+        // Clear Spotlight tile selection (banner + filter key) so Reset also clears the active tile
+        this.spotlightFilterKey = null;
+        this.spotlightLabel = null;
+        this.spotlightCopy = null;
+        this.spotlightUrgency = null;
+        this.spotlightLearnMoreUrl = null;
 
         // Clear persisted filters
         this.clearPersistedFilters();

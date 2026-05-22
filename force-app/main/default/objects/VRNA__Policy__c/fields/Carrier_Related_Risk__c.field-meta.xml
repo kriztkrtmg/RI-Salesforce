@@ -18,16 +18,6 @@
                 <label>Carrier De-Population</label>
             </value>
             <value>
-                <fullName>Carrier_Non_Renewal</fullName>
-                <default>false</default>
-                <label>Carrier Non-Renewal</label>
-            </value>
-            <value>
-                <fullName>Excess_and_Surplus</fullName>
-                <default>false</default>
-                <label>E&amp;S (Excess and Surplus)</label>
-            </value>
-            <value>
                 <fullName>Lapsed_Policy_History</fullName>
                 <default>false</default>
                 <label>Lapsed Policy History</label>
