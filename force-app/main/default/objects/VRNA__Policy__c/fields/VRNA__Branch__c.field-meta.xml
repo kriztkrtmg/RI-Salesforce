@@ -63,6 +63,11 @@
                 <label>Alpha Advantage</label>
             </value>
             <value>
+                <fullName>Ammar Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Ammar Insurance Agency LLC</label>
+            </value>
+            <value>
                 <fullName>Anthony Fauci LLC</fullName>
                 <default>false</default>
                 <label>Anthony Fauci LLC</label>
@@ -701,6 +706,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>All Coverage Insurance Solutions, Inc.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Ammar Insurance Agency LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
