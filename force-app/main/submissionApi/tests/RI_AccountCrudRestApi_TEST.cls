@@ -1,7 +1,7 @@
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveAsserts')
 private class RI_AccountCrudRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/accounts';
+    private static final String BASE_PATH = '/api/v2/cap/accounts';
 
     @TestSetup
     static void setup() {
@@ -158,8 +158,9 @@ private class RI_AccountCrudRestApi_TEST {
             RI_AccountRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('acc-list-1'), 'Body should include accountId');
-            System.assert(!body.contains('"id":"001'), 'Body should not expose Salesforce Id');
+            // accountId is the Salesforce Id (server-owns-IDs contract); verify the field is present
+            System.assert(body.contains('"accountId"'), 'Body should include accountId field');
+            System.assert(!body.contains('"id":"001'), 'Body should not expose Salesforce Id via bare "id" key');
             // Account read DTO must surface the individual|commercial type
             System.assert(
                 body.contains('"type":"individual"') || body.contains('"type":"commercial"'),

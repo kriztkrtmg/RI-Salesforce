@@ -1,7 +1,7 @@
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveAsserts')
 private class RI_UserPermissionsRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/users';
+    private static final String BASE_PATH = '/api/v2/cap/users';
 
     @TestSetup
     static void setup() {

@@ -1,7 +1,7 @@
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveAsserts')
 private class RI_ProducerRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/producers';
+    private static final String BASE_PATH = '/api/v2/cap/producers';
 
     @TestSetup
     static void setup() {

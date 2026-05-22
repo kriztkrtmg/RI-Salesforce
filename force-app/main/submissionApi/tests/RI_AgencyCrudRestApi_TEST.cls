@@ -1,7 +1,7 @@
 @IsTest
 @SuppressWarnings('PMD.ApexUnitTestClassShouldHaveAsserts')
 private class RI_AgencyCrudRestApi_TEST {
-    private static final String BASE_PATH = '/api/v2/agencies';
+    private static final String BASE_PATH = '/api/v2/cap/agencies';
 
     @TestSetup
     static void setup() {
