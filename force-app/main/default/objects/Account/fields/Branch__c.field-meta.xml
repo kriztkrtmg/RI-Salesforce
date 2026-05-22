@@ -14,14 +14,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>AAD Group LLC</fullName>
-                <default>false</default>
-                <label>AAD Group LLC</label>
-            </value>
-            <value>
                 <fullName>A&amp;A Insurance Group LLC</fullName>
                 <default>false</default>
                 <label>A&amp;A Insurance Group LLC</label>
+            </value>
+            <value>
+                <fullName>A&amp;J Insurance agency LLC</fullName>
+                <default>false</default>
+                <label>A&amp;J Insurance agency LLC</label>
+            </value>
+            <value>
+                <fullName>AAD Group LLC</fullName>
+                <default>false</default>
+                <label>AAD Group LLC</label>
             </value>
             <value>
                 <fullName>Aardvark Risk Management LLC</fullName>
@@ -44,11 +49,6 @@
                 <label>AGILE LLC</label>
             </value>
             <value>
-                <fullName>A&amp;J Insurance agency LLC</fullName>
-                <default>false</default>
-                <label>A&amp;J Insurance agency LLC</label>
-            </value>
-            <value>
                 <fullName>All Coverage Insurance Solutions, Inc.</fullName>
                 <default>false</default>
                 <label>All Coverage Insurance Solutions, Inc.</label>
@@ -62,6 +62,11 @@
                 <fullName>Alpha Advantage</fullName>
                 <default>false</default>
                 <label>Alpha Advantage</label>
+            </value>
+            <value>
+                <fullName>Ammar Insurance Agency LLC</fullName>
+                <default>false</default>
+                <label>Ammar Insurance Agency LLC</label>
             </value>
             <value>
                 <fullName>Anthony Fauci LLC</fullName>
@@ -329,6 +334,11 @@
                 <label>Kisilevich Insurance Services LLC</label>
             </value>
             <value>
+                <fullName>KRS BUSINESS GROUP INC</fullName>
+                <default>false</default>
+                <label>KRS BUSINESS GROUP INC</label>
+            </value>
+            <value>
                 <fullName>LAG GROUP CORP</fullName>
                 <default>false</default>
                 <label>LAG GROUP CORP</label>
@@ -417,6 +427,11 @@
                 <fullName>Pari Business Group</fullName>
                 <default>false</default>
                 <label>Pari Business Group</label>
+            </value>
+            <value>
+                <fullName>Pariyar Grace Insurance LLC</fullName>
+                <default>false</default>
+                <label>Pariyar Grace Insurance LLC</label>
             </value>
             <value>
                 <fullName>Peacock Insurance Agency</fullName>
@@ -653,11 +668,11 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>JSI &amp; Associates, LLC</valueName>
+            <valueName>Janus Insurance Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>Janus Insurance Group</valueName>
+            <valueName>JSI &amp; Associates, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -692,6 +707,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>All Coverage Insurance Solutions, Inc.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Ammar Insurance Agency LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -743,15 +762,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>HIG Advisors LLC</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Hello Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>HIG Advisors LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -772,6 +791,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Kapoor &amp; Associates Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>KRS BUSINESS GROUP INC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -804,6 +827,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Pari Business Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Pariyar Grace Insurance LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

@@ -45,7 +45,10 @@ export default class Ri_quickCreateProposal extends LightningElement {
     _recordId = null;
 
     /**
-     * Operating mode: 'quickCreate' (wizard flow) or 'flexipage' (record page).
+     * Operating mode:
+     *  - 'quickCreate'  : full multi-policy wizard flow
+     *  - 'flexipage'    : single-policy flat table on the record page (reloads page on save)
+     *  - 'policyHeader' : single-policy flat table inside PolicyHeader's popup modal (dispatches events on save)
      */
     @api source = 'quickCreate';
 
@@ -55,7 +58,7 @@ export default class Ri_quickCreateProposal extends LightningElement {
     }
     set recordId(value) {
         this._recordId = value;
-        if (this.isFlexipageMode && value && this._policies.length === 0) {
+        if (this.isSinglePolicyMode && value && this._policies.length === 0) {
             this._policies = [value];
             this.initializePolicies();
         }
@@ -123,7 +126,7 @@ export default class Ri_quickCreateProposal extends LightningElement {
     connectedCallback() {
         if (this._policies.length > 0) {
             this.initializePolicies();
-        } else if (this.isFlexipageMode && this.recordId) {
+        } else if (this.isSinglePolicyMode && this.recordId) {
             this._policies = [this.recordId];
             this.initializePolicies();
         }
@@ -220,8 +223,25 @@ export default class Ri_quickCreateProposal extends LightningElement {
         return this.source === 'flexipage';
     }
 
+    get isPolicyHeaderMode() {
+        return this.source === 'policyHeader';
+    }
+
+    /**
+     * Single-policy modes share the flat table + wizard-modal rendering.
+     * They differ only in how "Save & Exit" finalizes (page reload vs event dispatch).
+     */
+    get isSinglePolicyMode() {
+        return this.isFlexipageMode || this.isPolicyHeaderMode;
+    }
+
+    /**
+     * Accordion + inline step flow (Quick Proposal layout).
+     * Both 'quickCreate' (multi-policy wizard) and 'policyHeader' (single policy inside a popup-modal)
+     * use this UI.
+     */
     get isQuickCreateMode() {
-        return !this.isFlexipageMode;
+        return this.source === 'quickCreate' || this.source === 'policyHeader';
     }
 
     get pageWrapperClass() {

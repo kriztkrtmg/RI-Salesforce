@@ -6,85 +6,97 @@
    @last modified by  : Christopher
    -->
 <template>
-   <div class="pipeline-container">
-      <!-- Left Sidebar Filter -->
-      <template if:true={isSidebarVisible}>
-         <div class="sidebar-filter">
-            <c-ri-_-policy-pipeline-quick-filters 
-               filters={filters}
-               selected-quick-filter={selectedQuickFilters}
-               onquickfilterchange={handleQuickFilterChange} 
-               total-opportunities={totalOpportunities}
-               onfilterchange={handleFilterChange}
-               onresetfilters={handleResetColumnWidths}
-               active-filter-sections={activeFilterSections}
-               onactivesectionschange={handleActiveSectionsChange}
-               >
-            </c-ri-_-policy-pipeline-quick-filters>
-         </div>
-      </template>
-
-      <!-- Main Content Area -->
-      <div class={mainContentClass}>
-         <!-- Pipeline Info Banner -->
-         <c-ri-_pipeline-info-banner pipeline-type="prospect"></c-ri-_pipeline-info-banner>
-
-         <!-- Header Section Container -->
-         <div class="header-container">
-            <c-ri-_-nb-premium-goal-indicator></c-ri-_-nb-premium-goal-indicator>
-            <div class="filter-container">
-               <div class="search-filter-group">
-                  <button class="filter-toggle-button" onclick={handleToggleFilters}>
-                     <lightning-icon
-                        icon-name="utility:filterList"
-                        size="x-small"
-                        class="filter-icon">
-                     </lightning-icon>
-                     <template if:true={hasActiveFilters}>
-                        <span class="filter-badge"></span>
-                     </template>
-                  </button>
-                  <c-ri-_-policy-pipeline-search-bar
-                     search-term={filters.searchTerm}
-                     onsearch={handleSearch}
-                     class="search-bar">
-                  </c-ri-_-policy-pipeline-search-bar>
-                  <button class="refresh-button" onclick={handleRefresh} title="Refresh">
-                     <lightning-icon
-                           icon-name="utility:refresh"
-                           size="x-small"
-                           class="refresh-icon">
-                     </lightning-icon>
-                  </button>
-               </div>
+    <div class="pipeline-container">
+        <!-- Left Sidebar Filter -->
+        <template if:true={isSidebarVisible}>
+            <div class="sidebar-filter">
+                <c-ri-_-policy-pipeline-quick-filters
+                    filters={filters}
+                    selected-quick-filter={selectedQuickFilters}
+                    onquickfilterchange={handleQuickFilterChange}
+                    total-opportunities={totalOpportunities}
+                    onfilterchange={handleFilterChange}
+                    onresetfilters={handleResetColumnWidths}
+                    active-filter-sections={activeFilterSections}
+                    onactivesectionschange={handleActiveSectionsChange}
+                    onspotlightfilterchange={handleSpotlightFilterChange}
+                    spotlight-filter-key={spotlightFilterKey}
+                ></c-ri-_-policy-pipeline-quick-filters>
             </div>
-            <c-ri-_-policy-pipeline-counter-bar
-               total-opportunities={totalOpportunities}>
-            </c-ri-_-policy-pipeline-counter-bar>
-         </div>
+        </template>
 
-         <!-- Table Container -->
-         <div class="table-container-wrapper">
-            <c-ri-_-policy-pipeline-custom-table
-               policies={policies}
-               loading={loading}
-               total-count={totalRecords}
-               page-size={pageSize}
-               page-number={pageNumber}
-               onpagenavigate={handlePageNavigate}
-               onsortchange={handleSortChange}
-               onfollowupupdated={handleFollowUpUpdated}
-               onpipelinedatareload={handlePipelineDataReload}>
-            </c-ri-_-policy-pipeline-custom-table>
-         </div>
+        <!-- Main Content Area -->
+        <div class={mainContentClass}>
+            <!-- Pipeline Info Banner -->
+            <template lwc:if={spotlightFilterKey}>
+                <c-ri-_spotlight-banner
+                    pipeline="Prospect"
+                    filter-key={spotlightFilterKey}
+                    filter-label={spotlightLabel}
+                    filter-copy={spotlightCopy}
+                    urgency={spotlightUrgency}
+                    learn-more-url={spotlightLearnMoreUrl}
+                ></c-ri-_spotlight-banner>
+            </template>
+            <template lwc:else>
+                <c-ri-_pipeline-info-banner pipeline-type="prospect"></c-ri-_pipeline-info-banner>
+            </template>
 
-         <!-- Error Handling -->
-         <template if:true={error}>
-            <div class="slds-text-color_error slds-p-around_medium">
-               Error loading policies: {error.body.message}
+            <!-- Header Section Container -->
+            <div class="header-container">
+                <c-ri-_-nb-premium-goal-indicator></c-ri-_-nb-premium-goal-indicator>
+                <div class="filter-container">
+                    <div class="search-filter-group">
+                        <button class="filter-toggle-button" onclick={handleToggleFilters}>
+                            <lightning-icon
+                                icon-name="utility:filterList"
+                                size="x-small"
+                                class="filter-icon"
+                            ></lightning-icon>
+                            <template if:true={hasActiveFilters}>
+                                <span class="filter-badge"></span>
+                            </template>
+                        </button>
+                        <c-ri-_-policy-pipeline-search-bar
+                            search-term={filters.searchTerm}
+                            onsearch={handleSearch}
+                            class="search-bar"
+                        ></c-ri-_-policy-pipeline-search-bar>
+                        <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                            <lightning-icon
+                                icon-name="utility:refresh"
+                                size="x-small"
+                                class="refresh-icon"
+                            ></lightning-icon>
+                        </button>
+                    </div>
+                </div>
+                <c-ri-_-policy-pipeline-counter-bar
+                    total-opportunities={totalOpportunities}
+                ></c-ri-_-policy-pipeline-counter-bar>
             </div>
-         </template>
-      </div>
-   </div>
 
+            <!-- Table Container -->
+            <div class="table-container-wrapper">
+                <c-ri-_-policy-pipeline-custom-table
+                    policies={policies}
+                    loading={loading}
+                    total-count={totalRecords}
+                    page-size={pageSize}
+                    page-number={pageNumber}
+                    onpagenavigate={handlePageNavigate}
+                    onsortchange={handleSortChange}
+                    onfollowupupdated={handleFollowUpUpdated}
+                    onpipelinedatareload={handlePipelineDataReload}
+                ></c-ri-_-policy-pipeline-custom-table>
+            </div>
+
+            <!-- Error Handling -->
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-p-around_medium">
+                    Error loading policies: {error.body.message}
+                </div>
+            </template>
+        </div>
+    </div>
 </template>

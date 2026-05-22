@@ -11,14 +11,15 @@ public with sharing class RI_PolicyRiskCategoryHelper {
      * Lower precedence number = higher severity.
      */
     private static final Map<String, RiskFlagMeta> FLAG_METADATA = new Map<String, RiskFlagMeta>{
-        'Carrier_Non_Renewal' => new RiskFlagMeta('Critical', 1),
+        // 'Carrier_Non_Renewal' => new RiskFlagMeta('Critical', 1),  // moved to Boolean field Carrier_Non_Renewal__c
         'Monoline_Policy' => new RiskFlagMeta('High', 2),
         'Premium_Increase_Greater_Than_25' => new RiskFlagMeta('High', 2),
-        'Broker_of_Record_Change' => new RiskFlagMeta('High', 2),
         'Inactive_Producer' => new RiskFlagMeta('High', 2),
+        'Recent_Change_in_Producer' => new RiskFlagMeta('High', 2),
+        'Recent_Change_in_Service_Staff' => new RiskFlagMeta('High', 2),
         'High_Premium_Value' => new RiskFlagMeta('High', 2),
         'Recent_Claims_Filed' => new RiskFlagMeta('High', 2),
-        'Excess_and_Surplus' => new RiskFlagMeta('High', 2),
+        // 'Excess_and_Surplus' => new RiskFlagMeta('High', 2),
         'No_Recent_Contact' => new RiskFlagMeta('High', 2),
         'Carrier_De_Population' => new RiskFlagMeta('High', 2),
         'Premium_Increase_15_to_24' => new RiskFlagMeta('Moderate', 3),
@@ -103,7 +104,8 @@ public with sharing class RI_PolicyRiskCategoryHelper {
             policy.Engagement_Related_Risk__c,
             policy.Payment_Related_Risk__c,
             policy.People_Related_Risk__c,
-            policy.Risk_Profile_Related_Risk__c
+            policy.Risk_Profile_Related_Risk__c,
+            policy.Service_Related_Risks__c
         };
 
         for (String fieldVal : fieldValues) {

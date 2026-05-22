@@ -6,80 +6,97 @@
    @last modified by  : Renegade
    -->
 <template>
-   <div class="pipeline-container">
-      <!-- Left Sidebar Filter -->
-      <template if:true={isSidebarVisible}>
-         <div class="sidebar-filter">
-            <c-ri-_cancellation-quick-filter
-               filters={filters}
-               onfilterchange={handleFilterChange}
-               onresetfilters={handleResetColumnWidths}>
-            </c-ri-_cancellation-quick-filter>
-         </div>
-      </template>
-
-      <!-- Main Content Area -->
-      <div class={mainContentClass}>
-         <!-- Pipeline Info Banner -->
-         <c-ri-_pipeline-info-banner pipeline-type="cancellation"></c-ri-_pipeline-info-banner>
-
-         <!-- Header Section Container -->
-         <div class="header-container">
-            <div class="filter-container">
-               <div class="search-filter-group">
-                  <button class="filter-toggle-button" onclick={handleToggleFilters}>
-                     <lightning-icon
-                        icon-name="utility:filterList"
-                        size="x-small"
-                        class="filter-icon">
-                     </lightning-icon>
-                     <template if:true={hasActiveFilters}>
-                        <span class="filter-badge"></span>
-                     </template>
-                  </button>
-                  <c-cancellation-pipeline-search-bar
-                     search-term={filters.searchTerm}
-                     onsearch={handleSearch}
-                     class="search-bar">
-                  </c-cancellation-pipeline-search-bar>
-                  <button class="refresh-button" onclick={handleRefresh} title="Refresh">
-                     <lightning-icon
-                        icon-name="utility:refresh"
-                        size="x-small"
-                        class="refresh-icon">
-                     </lightning-icon>
-                  </button>
-               </div>
+    <div class="pipeline-container">
+        <!-- Left Sidebar Filter -->
+        <template if:true={isSidebarVisible}>
+            <div class="sidebar-filter">
+                <c-ri-_cancellation-quick-filter
+                    filters={filters}
+                    onfilterchange={handleFilterChange}
+                    onresetfilters={handleResetColumnWidths}
+                    onspotlightfilterchange={handleSpotlightFilterChange}
+                    spotlight-filter-key={spotlightFilterKey}
+                ></c-ri-_cancellation-quick-filter>
             </div>
-            <!-- Summary Cards -->
-            <c-cancellation-pipeline-counter-bar counter-data={counterData}></c-cancellation-pipeline-counter-bar>
-         </div>
+        </template>
 
-         <!-- Custom Cancellation Table -->
-         <div class="table-container-wrapper">
-            <c-ri-_custom-cancellation-table
-               policies={policies}
-               loading={loading}
-               total-count={totalRecords}
-               page-size={pageSize}
-               page-number={pageNumber}
-               onpagenavigate={handlePageNavigate}
-               onactionclick={handleActionClick}
-               onreinstate={handleReinstate}
-               onremarket={handleRemarket}
-               onsortchange={handleSortChange}
-               onfollowupupdated={handleFollowUpUpdated}
-               onpipelinedatareload={handlePipelineDataReload}>
-            </c-ri-_custom-cancellation-table>
-         </div>
+        <!-- Main Content Area -->
+        <div class={mainContentClass}>
+            <!-- Pipeline Info Banner -->
+            <template lwc:if={spotlightFilterKey}>
+                <c-ri-_spotlight-banner
+                    pipeline="Cancellation"
+                    filter-key={spotlightFilterKey}
+                    filter-label={spotlightLabel}
+                    filter-copy={spotlightCopy}
+                    urgency={spotlightUrgency}
+                    learn-more-url={spotlightLearnMoreUrl}
+                ></c-ri-_spotlight-banner>
+            </template>
+            <template lwc:else>
+                <c-ri-_pipeline-info-banner
+                    pipeline-type="cancellation"
+                ></c-ri-_pipeline-info-banner>
+            </template>
 
-         <!-- Error Handling -->
-         <template if:true={error}>
-            <div class="slds-text-color_error slds-p-around_medium">
-               Error loading policies: {error.body.message}
+            <!-- Header Section Container -->
+            <div class="header-container">
+                <div class="filter-container">
+                    <div class="search-filter-group">
+                        <button class="filter-toggle-button" onclick={handleToggleFilters}>
+                            <lightning-icon
+                                icon-name="utility:filterList"
+                                size="x-small"
+                                class="filter-icon"
+                            ></lightning-icon>
+                            <template if:true={hasActiveFilters}>
+                                <span class="filter-badge"></span>
+                            </template>
+                        </button>
+                        <c-cancellation-pipeline-search-bar
+                            search-term={filters.searchTerm}
+                            onsearch={handleSearch}
+                            class="search-bar"
+                        ></c-cancellation-pipeline-search-bar>
+                        <button class="refresh-button" onclick={handleRefresh} title="Refresh">
+                            <lightning-icon
+                                icon-name="utility:refresh"
+                                size="x-small"
+                                class="refresh-icon"
+                            ></lightning-icon>
+                        </button>
+                    </div>
+                </div>
+                <!-- Summary Cards -->
+                <c-cancellation-pipeline-counter-bar
+                    counter-data={counterData}
+                ></c-cancellation-pipeline-counter-bar>
             </div>
-         </template>
-      </div>
-      
-   </div>
+
+            <!-- Custom Cancellation Table -->
+            <div class="table-container-wrapper">
+                <c-ri-_custom-cancellation-table
+                    policies={policies}
+                    loading={loading}
+                    total-count={totalRecords}
+                    page-size={pageSize}
+                    page-number={pageNumber}
+                    onpagenavigate={handlePageNavigate}
+                    onactionclick={handleActionClick}
+                    onreinstate={handleReinstate}
+                    onremarket={handleRemarket}
+                    onsortchange={handleSortChange}
+                    onfollowupupdated={handleFollowUpUpdated}
+                    onpipelinedatareload={handlePipelineDataReload}
+                ></c-ri-_custom-cancellation-table>
+            </div>
+
+            <!-- Error Handling -->
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-p-around_medium">
+                    Error loading policies: {error.body.message}
+                </div>
+            </template>
+        </div>
+    </div>
 </template>

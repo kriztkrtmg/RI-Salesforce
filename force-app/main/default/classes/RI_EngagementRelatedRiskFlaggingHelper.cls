@@ -2,6 +2,8 @@
  * @description Helper class for engagement-related risk flagging
  */
 public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
+    private static final Integer NO_CONTACT_WINDOW_DAYS = 180;
+
     /**
      * @description Processes engagement-related risk flags for a list of policies
      * @param scope List of policies to evaluate
@@ -31,6 +33,7 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
         }
 
         Map<Id, Account> accountsMap = fetchAccountsWithContacts(accountIds);
+        Set<Id> accountsWithRecentContact = getAccountsWithRecentContact(accountIds);
 
         // Loop through policies and flag engagement-related risks
         for (VRNA__Policy__c policy : scope) {
@@ -39,7 +42,7 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
                 continue;
             }
 
-            Set<String> newFlags = evaluateEngagementRelatedRiskFlags(policy, account);
+            Set<String> newFlags = evaluateEngagementRelatedRiskFlags(policy, account, accountsWithRecentContact);
             String existingFlags = policy.Engagement_Related_Risk__c;
 
             if (RI_PolicyRiskFlagging.isNotEqual(newFlags, existingFlags)) {
@@ -86,12 +89,74 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
     }
 
     /**
+     * @description Returns the set of Account Ids that have had any inbound or outbound
+     * contact (Call_Log__c, Task, or EmailMessage) in the last NO_CONTACT_WINDOW_DAYS.
+     *
+     * @param accountIds Set of account IDs to evaluate
+     * @return Set of account IDs that have at least one recent contact event
+     */
+    private static Set<Id> getAccountsWithRecentContact(Set<Id> accountIds) {
+        Set<Id> result = new Set<Id>();
+        if (accountIds == null || accountIds.isEmpty()) {
+            return result;
+        }
+
+        DateTime windowStart = DateTime.now().addDays(-NO_CONTACT_WINDOW_DAYS);
+
+        // 1. Call_Log__c — captures both inbound and outbound calls
+        if (Schema.sObjectType.Call_Log__c.isAccessible()) {
+            for (Call_Log__c c : [
+                SELECT Account__c
+                FROM Call_Log__c
+                WHERE Account__c IN :accountIds AND CreatedDate >= :windowStart
+            ]) {
+                if (c.Account__c != null) {
+                    result.add(c.Account__c);
+                }
+            }
+        }
+
+        // 2. Task — covers Email / Call / SMS / generic activities (any direction)
+        if (Schema.sObjectType.Task.isAccessible()) {
+            for (Task t : [
+                SELECT WhatId
+                FROM Task
+                WHERE WhatId IN :accountIds AND CreatedDate >= :windowStart
+            ]) {
+                if (t.WhatId != null) {
+                    result.add(t.WhatId);
+                }
+            }
+        }
+
+        // 3. EmailMessage via EmailMessageRelation — catches emails not surfaced as Tasks
+        if (Schema.sObjectType.EmailMessageRelation.isAccessible()) {
+            for (EmailMessageRelation emr : [
+                SELECT EmailMessage.RelatedToId
+                FROM EmailMessageRelation
+                WHERE EmailMessage.RelatedToId IN :accountIds AND EmailMessage.CreatedDate >= :windowStart
+            ]) {
+                if (emr.EmailMessage != null && emr.EmailMessage.RelatedToId != null) {
+                    result.add((Id) emr.EmailMessage.RelatedToId);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * @description Evaluates engagement-related risk flags for a policy
      * @param policy Policy to evaluate
      * @param account Account related to the policy with contacts
+     * @param accountsWithRecentContact Set of account IDs that have had recent contact
      * @return Set of risk flags
      */
-    private static Set<String> evaluateEngagementRelatedRiskFlags(VRNA__Policy__c policy, Account account) {
+    private static Set<String> evaluateEngagementRelatedRiskFlags(
+        VRNA__Policy__c policy,
+        Account account,
+        Set<Id> accountsWithRecentContact
+    ) {
         Set<String> riskFlags = new Set<String>();
 
         // Maintain existing risk flags
@@ -103,7 +168,7 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
         handleMissingContactInformationFlag(account, riskFlags);
 
         // Handle No_Recent_Contact flag
-        handleRecentContactFlag(policy, riskFlags);
+        handleRecentContactFlag(policy, accountsWithRecentContact, riskFlags);
 
         return riskFlags;
     }
@@ -128,14 +193,23 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
     }
 
     /**
-     * @description Handles the No_Recent_Contact flag
+     * @description Handles the No_Recent_Contact flag.
+     * Set when the policy's Account has had no Call_Log / Task / Email activity
+     * in the last 180 days.
+     *
      * @param policy Policy to evaluate
+     * @param accountsWithRecentContact Set of account IDs that have had recent contact
      * @param riskFlags Set of risk flags
      */
-    private static void handleRecentContactFlag(VRNA__Policy__c policy, Set<String> riskFlags) {
-        Boolean wasContacted = policy.Risk_Review_Call_Outcome_Logged__c == 'Connected';
+    private static void handleRecentContactFlag(
+        VRNA__Policy__c policy,
+        Set<Id> accountsWithRecentContact,
+        Set<String> riskFlags
+    ) {
+        Boolean hasRecentContact =
+            policy.VRNA__Account__c != null && accountsWithRecentContact.contains(policy.VRNA__Account__c);
 
-        if (wasContacted) {
+        if (hasRecentContact) {
             riskFlags.remove('No_Recent_Contact');
         } else {
             riskFlags.add('No_Recent_Contact');

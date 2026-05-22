@@ -12,6 +12,59 @@ public with sharing class TF_PolicyFieldUpdateService {
     private static final String OTHER_POLICY_TERM = 'Other';
     private static final String PROSPECTIVE_RECORD_TYPE = 'Prospective';
 
+    @TestVisible
+    private static Boolean bypassOwnerEnforcement = false;
+
+    /**
+     * @description Forces OwnerId to align with the policy's responsible user whenever the
+     * Primary Producer or Account Manager changes (or on insert).
+     *
+     * Rule:
+     *   - House policy (VRNA__House__c == true) → Owner = VRNA__Account_Manager__c
+     *   - Non-house policy                      → Owner = VRNA__Primary_Producer__c
+     *
+     * When the target field for the policy's branch is null, Owner is left alone so the
+     * Unclaimed Account / Veruna Admin housekeeping lifecycle and pre-claim intake flows
+     * continue to work.
+     *
+     * @param current List of Policy records (Trigger.new)
+     * @param historyMap Map of old Policy records by ID (null on before insert)
+     */
+    public static void enforceOwnerFromPrimaryProducer(List<SObject> current, Map<Id, SObject> historyMap) {
+        if (bypassOwnerEnforcement) {
+            return;
+        }
+
+        List<VRNA__Policy__c> scope;
+        if (historyMap == null) {
+            scope = (List<VRNA__Policy__c>) current;
+        } else {
+            scope = (List<VRNA__Policy__c>) TF_TriggerScopeUtils.getScopeRecords(
+                current,
+                historyMap,
+                new List<String>{ 'VRNA__Primary_Producer__c', 'VRNA__Account_Manager__c', 'VRNA__House__c' },
+                TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
+            );
+        }
+
+        bypassOwnerEnforcement = true;
+        try {
+            for (VRNA__Policy__c policy : scope) {
+                Id targetOwner = policy.VRNA__House__c == true
+                    ? policy.VRNA__Account_Manager__c
+                    : policy.VRNA__Primary_Producer__c;
+                if (targetOwner == null) {
+                    continue;
+                }
+                if (policy.OwnerId != targetOwner) {
+                    policy.OwnerId = targetOwner;
+                }
+            }
+        } finally {
+            bypassOwnerEnforcement = false;
+        }
+    }
+
     /**
      * @description Updates Agency and Branch on Policy if not already populated
      * @param current List of Policy records
@@ -320,5 +373,57 @@ public with sharing class TF_PolicyFieldUpdateService {
             : Integer.valueOf(policyTerm);
 
         return effectiveDate.addMonths(monthsToAdd);
+    }
+
+    /**
+     * @description Normalizes Carrier Non-Renewal fields on every new policy insert.
+     *  - Forces Carrier_Non_Renewal__c = false: blocks UI Clone, Apex `policy.clone()`,
+     *    bulk imports, etc. from leaking a true value. Boolean must only become true
+     *    via Create_Non_Renewal_Followup_Task_for_AM flow on a real Non-Renewal PCH.
+     *  - Forces Previous_Term_Carrier_Non_Renewed__c = false for the same clone-leak
+     *    reason, then conditionally sets it back to true at insert when the prior
+     *    expired policy has Carrier_Non_Renewal__c = true. Real-time per spec.
+     *
+     * @param newPolicies Trigger.new from VRNA__Policy__c before-insert
+     */
+    public static void resetCarrierNonRenewalOnInsert(List<SObject> newPolicies) {
+        if (newPolicies == null || newPolicies.isEmpty()) {
+            return;
+        }
+
+        Set<Id> priorIds = new Set<Id>();
+        for (SObject so : newPolicies) {
+            VRNA__Policy__c p = (VRNA__Policy__c) so;
+            // Force-reset both flags to block clone leak. Carrier_Non_Renewal__c is only
+            // legitimately set by the Create_Non_Renewal_Followup_Task_for_AM flow on a real
+            // PCH; Previous_Term_Carrier_Non_Renewed__c is only legitimately set by the
+            // conditional block below when the prior has Carrier_Non_Renewal__c = true.
+            p.Carrier_Non_Renewal__c = false;
+            p.Previous_Term_Carrier_Non_Renewed__c = false;
+            if (p.VRNA__Prior_Expired_Policy__c != null) {
+                priorIds.add(p.VRNA__Prior_Expired_Policy__c);
+            }
+        }
+        if (priorIds.isEmpty()) {
+            return;
+        }
+
+        Map<Id, VRNA__Policy__c> priors = new Map<Id, VRNA__Policy__c>(
+            [
+                SELECT Id, Carrier_Non_Renewal__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :priorIds
+            ]
+        );
+        for (SObject so : newPolicies) {
+            VRNA__Policy__c p = (VRNA__Policy__c) so;
+            if (p.VRNA__Prior_Expired_Policy__c == null) {
+                continue;
+            }
+            VRNA__Policy__c prior = priors.get(p.VRNA__Prior_Expired_Policy__c);
+            if (prior != null && prior.Carrier_Non_Renewal__c == true) {
+                p.Previous_Term_Carrier_Non_Renewed__c = true;
+            }
+        }
     }
 }

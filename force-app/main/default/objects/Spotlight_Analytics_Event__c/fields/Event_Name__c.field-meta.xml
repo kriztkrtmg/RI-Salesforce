@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Event_Name__c</fullName>
+    <description>Type of Spotlight interaction recorded.</description>
+    <externalId>false</externalId>
+    <label>Event Name</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>filter_selected</fullName>
+                <default>false</default>
+                <label>Filter Selected</label>
+            </value>
+            <value>
+                <fullName>filter_deselected</fullName>
+                <default>false</default>
+                <label>Filter Deselected</label>
+            </value>
+            <value>
+                <fullName>banner_dismissed</fullName>
+                <default>false</default>
+                <label>Banner Dismissed</label>
+            </value>
+            <value>
+                <fullName>learn_more_clicked</fullName>
+                <default>false</default>
+                <label>Learn More Clicked</label>
+            </value>
+            <value>
+                <fullName>record_opened</fullName>
+                <default>false</default>
+                <label>Record Opened</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
