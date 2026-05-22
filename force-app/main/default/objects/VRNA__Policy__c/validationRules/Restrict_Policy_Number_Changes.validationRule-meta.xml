@@ -13,7 +13,9 @@
         $User.Id = VRNA__Primary_Producer__c,
         $User.Id = Customer_Service_Representative__c,
         $Profile.Name = &apos;System Administrator&apos;,
-        $Permission.RNG_Service_User_Permission_Set
+        $Permission.RNG_Service_User_Permission_Set,
+        $Permission.RNG_Policy_Correction_Access
+
     )),
     OR(
         RecordType.DeveloperName = &apos;Written_PL&apos;,
