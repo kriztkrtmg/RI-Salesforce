@@ -632,7 +632,7 @@ public with sharing class RI_RatingMasterSelector {
                 Carrier_Name__r.Carrier_Short_Name__c,
                 Billing_Company__c,
                 Billing_Company__r.Name,
-                Premium__c, Policy_Term__c, Status__c,
+                Premium__c, Policy_Term__c, Status__c, Source__c,
                 Comments__c, Competitive_Quote_Flag__c, CreatedDate
             FROM Proposed_Carrier__c
             WHERE Policy__c = :policyId

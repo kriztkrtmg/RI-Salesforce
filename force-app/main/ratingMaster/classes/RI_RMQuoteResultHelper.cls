@@ -62,6 +62,8 @@ public without sharing class RI_RMQuoteResultHelper {
         }
         qr.Status__c = 'Quote Results Received';
         update qr;
+
+        RI_RMQuoteResponseHelper.saveQuoteResponses(quoteRequestId);
     }
 
     /**

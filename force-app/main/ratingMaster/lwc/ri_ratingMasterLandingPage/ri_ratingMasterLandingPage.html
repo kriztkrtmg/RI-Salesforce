@@ -230,7 +230,7 @@
                              aria-disabled="true">
                             <div class="toggle-thumb"></div>
                         </div>
-                        <span class="toggle-description">We're working on full quote to have more rate accuracy.</span>
+                        <span class="toggle-description">Full Quote is on the way for maximum rate precision.</span>
                     </div>
 
 
@@ -295,7 +295,7 @@
                                             </c-quoting-commission-info-controller>
                                         </td>
                                         <td class="col-credentials">
-                                            <button class="btn btn-outline-table"
+                                            <button class={carrier.credentialBtnClass}
                                                     data-id={carrier.id}
                                                     data-action={carrier.credentialAction}
                                                     onclick={handleCredentialAction}>
@@ -377,7 +377,7 @@
                                                     </c-quoting-commission-info-controller>
                                                 </td>
                                                 <td class="col-credentials">
-                                                    <button class="btn btn-outline-table"
+                                                    <button class={carrier.credentialBtnClass}
                                                             data-id={carrier.id}
                                                             data-action={carrier.credentialAction}
                                                             onclick={handleFloodCredentialAction}>
