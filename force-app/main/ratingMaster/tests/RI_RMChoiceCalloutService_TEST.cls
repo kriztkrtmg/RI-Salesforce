@@ -10,10 +10,24 @@ private class RI_RMChoiceCalloutService_TEST {
         VRNA__Policy__c p = RI_RMTestDataFactory.newHomePolicy(a.Id);
         Quote_Request__c q = RI_RMTestDataFactory.newHomeQuoteRequest(p.Id);
         // hydrate Policy__r relationship for buildAddressNode
-        return [SELECT Id, Quoting_State__c, Carrier_Codes__c, Quick_Quote__c,
-                       Line_of_Business_Type__c, Policy__c, Property__c,
-                       Policy__r.VRNA__Account__c
-                FROM Quote_Request__c WHERE Id = :q.Id];
+        return [
+            SELECT
+                Id,
+                Quoting_State__c,
+                Carrier_Codes__c,
+                Quick_Quote__c,
+                Line_of_Business_Type__c,
+                Policy__c,
+                Property__c,
+                Policy__r.VRNA__Account__c,
+                Policy__r.Risk_Address__Street__s,
+                Policy__r.Risk_Address__City__s,
+                Policy__r.Risk_Address__StateCode__s,
+                Policy__r.Risk_Address__PostalCode__s,
+                Policy__r.Risk_Address_County__c
+            FROM Quote_Request__c
+            WHERE Id = :q.Id
+        ];
     }
 
     @IsTest
@@ -27,7 +41,9 @@ private class RI_RMChoiceCalloutService_TEST {
         Quote_Request__c q = qr();
         Test.startTest();
         List<RI_RMChoiceWrapper> result = RI_RMChoiceCalloutService.getChoicesForQuestion(
-            q, 'someQuestionId', new List<RI_RMQuestionWrapper>()
+            q,
+            'someQuestionId',
+            new List<RI_RMQuestionWrapper>()
         );
         Test.stopTest();
         System.assertEquals(0, result.size());

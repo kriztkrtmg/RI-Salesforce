@@ -113,7 +113,8 @@ public class RI_TestUtility {
             LocaleSidKey = 'en_US',
             ProfileId = adminProfiles[0].Id,
             UserRoleId = role.Id,
-            MobilePhone = '3035555555'
+            MobilePhone = '3035555555',
+            VRNA__Account_Manager__c = true
         );
         insert adminUser;
 

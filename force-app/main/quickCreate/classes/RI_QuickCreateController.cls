@@ -1188,18 +1188,22 @@ public with sharing class RI_QuickCreateController {
             return null;
         }
 
-        List<Account> accounts = [
-            SELECT Business_NAICS_Code__r.NAICS_Code__c
-            FROM Account
-            WHERE Id = :accountId
-            WITH USER_MODE
-            LIMIT 1
-        ];
+        try {
+            List<Account> accounts = [
+                SELECT Business_NAICS_Code__r.NAICS_Code__c
+                FROM Account
+                WHERE Id = :accountId
+                WITH USER_MODE
+                LIMIT 1
+            ];
 
-        if (accounts.isEmpty()) {
+            if (accounts.isEmpty()) {
+                return null;
+            }
+
+            return accounts[0].Business_NAICS_Code__r != null ? accounts[0].Business_NAICS_Code__r.NAICS_Code__c : null;
+        } catch (Exception e) {
             return null;
         }
-
-        return accounts[0].Business_NAICS_Code__r != null ? accounts[0].Business_NAICS_Code__r.NAICS_Code__c : null;
     }
 }

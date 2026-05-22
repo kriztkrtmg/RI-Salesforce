@@ -6,10 +6,26 @@ private class RI_RMPayloadGenerator_TEST {
     }
 
     private static Quote_Request__c hydrate(Quote_Request__c q) {
-        return [SELECT Id, JSON_Payload__c, Line_of_Business_Type__c, Quoting_State__c,
-                       Carrier_Codes__c, Quick_Quote__c, Property__c, Policy__c,
-                       Policy__r.VRNA__Account__c, Policy__r.VRNA__Effective_Date__c
-                FROM Quote_Request__c WHERE Id = :q.Id];
+        return [
+            SELECT
+                Id,
+                JSON_Payload__c,
+                Line_of_Business_Type__c,
+                Quoting_State__c,
+                Carrier_Codes__c,
+                Quick_Quote__c,
+                Property__c,
+                Policy__c,
+                Policy__r.VRNA__Account__c,
+                Policy__r.VRNA__Effective_Date__c,
+                Policy__r.Risk_Address__Street__s,
+                Policy__r.Risk_Address__City__s,
+                Policy__r.Risk_Address__StateCode__s,
+                Policy__r.Risk_Address__PostalCode__s,
+                Policy__r.Risk_Address_County__c
+            FROM Quote_Request__c
+            WHERE Id = :q.Id
+        ];
     }
 
     @IsTest
@@ -36,7 +52,10 @@ private class RI_RMPayloadGenerator_TEST {
         Account a = RI_RMTestDataFactory.newIndividualAccount();
         VRNA__Policy__c p = RI_RMTestDataFactory.newHomePolicy(a.Id);
         Quote_Request__c q = RI_RMTestDataFactory.newQuoteRequestWithPayload(
-            p.Id, RI_RMTestDataFactory.LOB_HOME, RI_RMTestDataFactory.DEFAULT_STATE,'{"policyData":{"existing":"value"}}'
+            p.Id,
+            RI_RMTestDataFactory.LOB_HOME,
+            RI_RMTestDataFactory.DEFAULT_STATE,
+            '{"policyData":{"existing":"value"}}'
         );
         Quote_Request__c hyd = hydrate(q);
 
@@ -57,7 +76,10 @@ private class RI_RMPayloadGenerator_TEST {
         Account a = RI_RMTestDataFactory.newIndividualAccount();
         VRNA__Policy__c p = RI_RMTestDataFactory.newHomePolicy(a.Id);
         Quote_Request__c q = RI_RMTestDataFactory.newQuoteRequestWithPayload(
-            p.Id, RI_RMTestDataFactory.LOB_HOME, RI_RMTestDataFactory.DEFAULT_STATE,'{"policyData":{"x":1}}'
+            p.Id,
+            RI_RMTestDataFactory.LOB_HOME,
+            RI_RMTestDataFactory.DEFAULT_STATE,
+            '{"policyData":{"x":1}}'
         );
         Quote_Request__c hyd = hydrate(q);
 

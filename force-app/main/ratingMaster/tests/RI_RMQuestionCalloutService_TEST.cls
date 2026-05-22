@@ -13,10 +13,25 @@ private class RI_RMQuestionCalloutService_TEST {
             q.JSON_Payload__c = jsonPayload;
             update q;
         }
-        return [SELECT Id, Line_of_Business_Type__c, Quoting_State__c, Carrier_Codes__c,
-                       Quick_Quote__c, Property__c, Policy__c, JSON_Payload__c,
-                       Policy__r.VRNA__Account__c
-                FROM Quote_Request__c WHERE Id = :q.Id];
+        return [
+            SELECT
+                Id,
+                Line_of_Business_Type__c,
+                Quoting_State__c,
+                Carrier_Codes__c,
+                Quick_Quote__c,
+                Property__c,
+                Policy__c,
+                JSON_Payload__c,
+                Policy__r.VRNA__Account__c,
+                Policy__r.Risk_Address__Street__s,
+                Policy__r.Risk_Address__City__s,
+                Policy__r.Risk_Address__StateCode__s,
+                Policy__r.Risk_Address__PostalCode__s,
+                Policy__r.Risk_Address_County__c
+            FROM Quote_Request__c
+            WHERE Id = :q.Id
+        ];
     }
 
     @IsTest
@@ -30,7 +45,8 @@ private class RI_RMQuestionCalloutService_TEST {
         Quote_Request__c q = qr('{}');
         Test.startTest();
         RI_RMQuestionApiResponse r = RI_RMQuestionCalloutService.getFollowUpQuestions(
-            q, new List<RI_RMQuestionWrapper>()
+            q,
+            new List<RI_RMQuestionWrapper>()
         );
         Test.stopTest();
         System.assertNotEquals(null, r);
@@ -46,7 +62,10 @@ private class RI_RMQuestionCalloutService_TEST {
 
         Quote_Request__c q = qr('{"_formEntryData":1,"_floodCarrierCodes":2,"policyData":{"x":1}}');
         Test.startTest();
-        RI_RMQuestionApiResponse r = RI_RMQuestionCalloutService.getQuestionsByCategory(q, RI_QuestionCategoryType.SAGE_PARTY_HOME.name());
+        RI_RMQuestionApiResponse r = RI_RMQuestionCalloutService.getQuestionsByCategory(
+            q,
+            RI_QuestionCategoryType.SAGE_PARTY_HOME.name()
+        );
         Test.stopTest();
         System.assertNotEquals(null, r);
     }
@@ -61,7 +80,10 @@ private class RI_RMQuestionCalloutService_TEST {
 
         Quote_Request__c q = qr(null);
         Test.startTest();
-        RI_RMQuestionApiResponse r = RI_RMQuestionCalloutService.getQuestionsByCategory(q, RI_QuestionCategoryType.SAGE_PARTY_HOME.name());
+        RI_RMQuestionApiResponse r = RI_RMQuestionCalloutService.getQuestionsByCategory(
+            q,
+            RI_QuestionCategoryType.SAGE_PARTY_HOME.name()
+        );
         Test.stopTest();
         System.assertNotEquals(null, r);
     }
