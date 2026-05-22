@@ -17,7 +17,7 @@
         <!-- Policy Information Card -->
         <div class="policy-card">
             <h2 class="section-header">Policy Information</h2>
-            
+
             <div class="form-fields-grid" data-section="policy">
                 <!-- Row 1: Policy Type & Effective Date -->
                 <div class="field-wrapper">
@@ -30,8 +30,8 @@
                         onchange={handlePolicyFieldChange}
                         required
                         message-when-value-missing="Policy/Coverage Type is required"
-                        class={policyCoverageTypeClass}>
-                    </lightning-combobox>
+                        class={policyCoverageTypeClass}
+                    ></lightning-combobox>
                 </div>
 
                 <div class="field-wrapper">
@@ -44,8 +44,8 @@
                         type="date"
                         required
                         message-when-value-missing="Effective Date is required"
-                        class={effectiveDateClass}>
-                    </lightning-input>
+                        class={effectiveDateClass}
+                    ></lightning-input>
                 </div>
 
                 <!-- Row 2: Issuing Carrier & Expiration Date -->
@@ -61,11 +61,11 @@
                         matching-info={carrierMatchingInfo}
                         required
                         placeholder="Type and search carrier here..."
-                        class={carrierClass}>
-                    </lightning-record-picker>
+                        class={carrierClass}
+                    ></lightning-record-picker>
                 </div>
-                
-                 <div class="field-wrapper">
+
+                <div class="field-wrapper">
                     <lightning-input
                         data-id="expirationDate"
                         label="Expiration Date"
@@ -75,8 +75,8 @@
                         type="date"
                         required
                         message-when-value-missing="Expiration Date is required"
-                        class={expirationDateClass}>
-                    </lightning-input>
+                        class={expirationDateClass}
+                    ></lightning-input>
                 </div>
 
                 <!-- Row 3: Policy Bound Date -->
@@ -90,8 +90,8 @@
                         type="date"
                         required
                         message-when-value-missing="Policy Bound Date is required"
-                        class={policyBoundDateClass}>
-                    </lightning-input>
+                        class={policyBoundDateClass}
+                    ></lightning-input>
                 </div>
 
                 <!-- Row 4: Policy Number -->
@@ -105,8 +105,8 @@
                         required
                         message-when-value-missing="Policy Number is required"
                         placeholder="Enter the policy number..."
-                        class={policyNumberClass}>
-                    </lightning-input>
+                        class={policyNumberClass}
+                    ></lightning-input>
                 </div>
             </div>
         </div>
@@ -119,8 +119,8 @@
                     <lightning-icon
                         icon-name="utility:switch"
                         size="xx-small"
-                        class={childPoliciesChevronClass}>
-                    </lightning-icon>
+                        class={childPoliciesChevronClass}
+                    ></lightning-icon>
                 </div>
 
                 <template lwc:if={childPoliciesExpanded}>
@@ -134,8 +134,8 @@
                                                 label="Line of Business"
                                                 value={child.policyCoverageTypeLabel}
                                                 read-only
-                                                class="readonly-field">
-                                            </lightning-input>
+                                                class="readonly-field"
+                                            ></lightning-input>
                                         </template>
                                         <template lwc:else>
                                             <lightning-combobox
@@ -145,8 +145,8 @@
                                                 data-index={child.index}
                                                 onchange={handleChildPolicyTypeChange}
                                                 required
-                                                placeholder="Select Policy Type">
-                                            </lightning-combobox>
+                                                placeholder="Select Policy Type"
+                                            ></lightning-combobox>
                                         </template>
                                     </div>
 
@@ -158,8 +158,8 @@
                                             step="0.01"
                                             value={child.premiumAmount}
                                             data-index={child.index}
-                                            onchange={handleChildPremiumChange}>
-                                        </lightning-input>
+                                            onchange={handleChildPremiumChange}
+                                        ></lightning-input>
 
                                         <template lwc:if={child.isExisting}>
                                             <div class="child-delete-placeholder"></div>
@@ -170,11 +170,12 @@
                                                 class="child-delete-btn"
                                                 data-index={child.index}
                                                 onclick={handleRemoveChildPolicy}
-                                                aria-label="Remove line of business">
+                                                aria-label="Remove line of business"
+                                            >
                                                 <lightning-icon
                                                     icon-name="utility:delete"
-                                                    size="xx-small">
-                                                </lightning-icon>
+                                                    size="xx-small"
+                                                ></lightning-icon>
                                             </button>
                                         </template>
                                     </div>
@@ -185,7 +186,10 @@
                         </template>
 
                         <button type="button" class="add-child-btn" onclick={handleAddChildPolicy}>
-                            <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                            <lightning-icon
+                                icon-name="utility:add"
+                                size="xx-small"
+                            ></lightning-icon>
                             Add Line of Business
                         </button>
                     </div>
@@ -209,8 +213,8 @@
                         onchange={handleBillingFieldChange}
                         required
                         placeholder="Select Billing Type"
-                        message-when-value-missing="Billing Type is required">
-                    </lightning-combobox>
+                        message-when-value-missing="Billing Type is required"
+                    ></lightning-combobox>
                 </div>
 
                 <div class="field-wrapper">
@@ -223,8 +227,8 @@
                         onchange={handleBillingFieldChange}
                         required
                         placeholder="Select Billing Frequency"
-                        message-when-value-missing="Billing Frequency is required">
-                    </lightning-combobox>
+                        message-when-value-missing="Billing Frequency is required"
+                    ></lightning-combobox>
                 </div>
 
                 <!-- Row 2: Payment Method | Pay Mode -->
@@ -238,8 +242,8 @@
                         onchange={handleBillingFieldChange}
                         required
                         placeholder="Select Payment Method"
-                        message-when-value-missing="Payment Method is required">
-                    </lightning-combobox>
+                        message-when-value-missing="Payment Method is required"
+                    ></lightning-combobox>
                 </div>
 
                 <div class="field-wrapper">
@@ -252,8 +256,8 @@
                         onchange={handleBillingFieldChange}
                         required
                         placeholder="Select Pay Mode"
-                        message-when-value-missing="Pay Mode is required">
-                    </lightning-combobox>
+                        message-when-value-missing="Pay Mode is required"
+                    ></lightning-combobox>
                 </div>
 
                 <!-- Row 3: Initial Premium Amount | Initial Amount Collected -->
@@ -271,11 +275,11 @@
                         disabled={isInitialPremiumReadOnly}
                         placeholder="Enter Initial Premium Amount"
                         message-when-value-missing="Initial Premium Amount is required"
-                        class={initialPremiumFieldClass}>
-                    </lightning-input>
+                        class={initialPremiumFieldClass}
+                    ></lightning-input>
                 </div>
 
-                 <div class="field-wrapper">
+                <div class="field-wrapper">
                     <lightning-input
                         data-id="initialAmountCollected"
                         label="Initial Amount Collected"
@@ -287,8 +291,8 @@
                         step="0.01"
                         required
                         placeholder="Enter Initial Amount Collected"
-                        message-when-value-missing="Initial Amount Collected is required">
-                    </lightning-input>
+                        message-when-value-missing="Initial Amount Collected is required"
+                    ></lightning-input>
                 </div>
 
                 <!-- Row 4: Billed Via Broker | Post-Bind Inspection Required? -->
@@ -301,11 +305,11 @@
                             checked={billingFormData.billedViaBroker}
                             onchange={handleBilledViaBrokerChange}
                             message-toggle-active=""
-                            message-toggle-inactive="">
-                        </lightning-input>
+                            message-toggle-inactive=""
+                        ></lightning-input>
                         <lightning-helptext
-                            content="Check this box if you're working with a broker/MGA">
-                        </lightning-helptext>
+                            content="Check this box if you're working with a broker/MGA"
+                        ></lightning-helptext>
                     </div>
                 </div>
 
@@ -318,8 +322,22 @@
                             checked={billingFormData.postBindInspectionRequired}
                             onchange={handlePostBindInspectionChange}
                             message-toggle-active=""
-                            message-toggle-inactive="">
-                        </lightning-input>
+                            message-toggle-inactive=""
+                        ></lightning-input>
+                    </div>
+                </div>
+
+                <div class={postBindBannerClass}>
+                    <div class="inspection-banner-inner">
+                        <lightning-icon
+                            icon-name="utility:warning"
+                            size="x-small"
+                            class="warn-icon"
+                        ></lightning-icon>
+                        <span class="warn-text">
+                            A post-bind inspection reminder email will be automatically sent to the
+                            customer.
+                        </span>
                     </div>
                 </div>
 
@@ -335,8 +353,8 @@
                         display-info={billingCompanyDisplayInfo}
                         matching-info={billingCompanyMatchingInfo}
                         required
-                        placeholder="Search billing companies...">
-                    </lightning-record-picker>
+                        placeholder="Search billing companies..."
+                    ></lightning-record-picker>
                 </div>
 
                 <div class="field-wrapper lookup-field-wrapper">
@@ -358,14 +376,23 @@
                             oninput={handleAgencyCodeSearch}
                             data-id="agencyCodeSearch"
                             role="combobox"
-                            aria-autocomplete="list" />
+                            aria-autocomplete="list"
+                        />
 
                         <template if:true={showAgencyCodeDropdown}>
                             <div class="lookup-dropdown" role="listbox">
                                 <template for:each={filteredAgencyCodeOptions} for:item="option">
-                                    <div key={option.id} class="lookup-dropdown-item" data-id={option.id} onclick={handleAgencyCodeSelect} role="option">
+                                    <div
+                                        key={option.id}
+                                        class="lookup-dropdown-item"
+                                        data-id={option.id}
+                                        onclick={handleAgencyCodeSelect}
+                                        role="option"
+                                    >
                                         <span class="dropdown-item-primary">{option.code}</span>
-                                        <span class="dropdown-item-secondary">{option.carrierName} · {option.formattedState}</span>
+                                        <span class="dropdown-item-secondary">
+                                            {option.carrierName} · {option.formattedState}
+                                        </span>
                                     </div>
                                 </template>
                             </div>
@@ -375,8 +402,14 @@
                     <div class="info-toast">
                         <div class="info-toast-border"></div>
                         <div class="info-toast-body">
-                            <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
-                            <span class="info-toast-text">Agency Code is mandatory for Agency billed policies.</span>
+                            <lightning-icon
+                                icon-name="utility:info"
+                                size="x-small"
+                                class="info-toast-icon"
+                            ></lightning-icon>
+                            <span class="info-toast-text">
+                                Agency Code is mandatory for Agency billed policies.
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -394,15 +427,27 @@
                         <template if:true={selectedUWContact}>
                             <div class="lookup-selected">
                                 <span class="lookup-selected-text">{selectedUWContact.name}</span>
-                                <button type="button" class="lookup-clear-btn" onclick={clearUWContactSelection} aria-label="Clear underwriting contact">
-                                    <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                                <button
+                                    type="button"
+                                    class="lookup-clear-btn"
+                                    onclick={clearUWContactSelection}
+                                    aria-label="Clear underwriting contact"
+                                >
+                                    <lightning-icon
+                                        icon-name="utility:close"
+                                        size="xx-small"
+                                    ></lightning-icon>
                                 </button>
                             </div>
                         </template>
 
                         <template if:true={showUWContactSearchInput}>
                             <div class="lookup-input-wrapper">
-                                <lightning-icon icon-name="utility:search" size="xx-small" class="lookup-search-icon"></lightning-icon>
+                                <lightning-icon
+                                    icon-name="utility:search"
+                                    size="xx-small"
+                                    class="lookup-search-icon"
+                                ></lightning-icon>
                                 <input
                                     type="text"
                                     class="lookup-input"
@@ -413,33 +458,59 @@
                                     oninput={handleUWContactSearch}
                                     data-id="uwContactSearch"
                                     role="combobox"
-                                    aria-autocomplete="list" />
+                                    aria-autocomplete="list"
+                                />
                             </div>
                         </template>
 
                         <template if:true={showUWContactDropdown}>
                             <div class="lookup-dropdown lookup-dropdown-above" role="listbox">
                                 <template for:each={filteredUWContactOptions} for:item="contact">
-                                    <div key={contact.id} class="lookup-dropdown-item uw-contact-item" data-id={contact.id} onclick={handleUWContactSelect} role="option">
+                                    <div
+                                        key={contact.id}
+                                        class="lookup-dropdown-item uw-contact-item"
+                                        data-id={contact.id}
+                                        onclick={handleUWContactSelect}
+                                        role="option"
+                                    >
                                         <div class="uw-contact-avatar">
-                                            <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                                            <lightning-icon
+                                                icon-name="standard:contact"
+                                                size="small"
+                                            ></lightning-icon>
                                         </div>
                                         <div class="uw-contact-info">
-                                            <span class="dropdown-item-primary">{contact.name}</span>
+                                            <span class="dropdown-item-primary">
+                                                {contact.name}
+                                            </span>
                                             <span class="dropdown-item-secondary">
-                                                <template if:true={contact.title}><strong>{contact.title}</strong> | </template>
-                                                <template if:true={contact.phone}>{contact.phone} | </template>
+                                                <template if:true={contact.title}>
+                                                    <strong>{contact.title}</strong>
+                                                    |
+                                                </template>
+                                                <template if:true={contact.phone}>
+                                                    {contact.phone} |
+                                                </template>
                                                 {contact.email}
                                             </span>
                                         </div>
                                     </div>
                                 </template>
                                 <div class="lookup-dropdown-divider"></div>
-                                <div class="lookup-dropdown-item uw-contact-add-new" onclick={handleToggleCreateUWContactForm} role="option">
+                                <div
+                                    class="lookup-dropdown-item uw-contact-add-new"
+                                    onclick={handleToggleCreateUWContactForm}
+                                    role="option"
+                                >
                                     <div class="uw-contact-add-icon">
-                                        <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                                        <lightning-icon
+                                            icon-name="utility:add"
+                                            size="xx-small"
+                                        ></lightning-icon>
                                     </div>
-                                    <span class="dropdown-item-primary">Add new underwriting contact</span>
+                                    <span class="dropdown-item-primary">
+                                        Add new underwriting contact
+                                    </span>
                                 </div>
                             </div>
                         </template>
@@ -448,27 +519,70 @@
                             <div class="create-uw-contact-form">
                                 <template if:true={isCreatingUWContact}>
                                     <div class="create-form-spinner">
-                                        <lightning-spinner alternative-text="Creating contact..." size="small"></lightning-spinner>
+                                        <lightning-spinner
+                                            alternative-text="Creating contact..."
+                                            size="small"
+                                        ></lightning-spinner>
                                     </div>
                                 </template>
                                 <h4 class="create-form-title">Create New Underwriting Contact</h4>
                                 <div class="create-form-fields">
-                                    <lightning-input label="First Name" value={newUWContact.firstName}
-                                        onchange={handleNewUWContactFieldChange} data-field="firstName"
-                                        required disabled={isCreatingUWContact} class="create-form-field"></lightning-input>
-                                    <lightning-input label="Last Name" value={newUWContact.lastName}
-                                        onchange={handleNewUWContactFieldChange} data-field="lastName"
-                                        required disabled={isCreatingUWContact} class="create-form-field"></lightning-input>
-                                    <lightning-input type="email" label="Email" value={newUWContact.email}
-                                        onchange={handleNewUWContactFieldChange} data-field="email"
-                                        required disabled={isCreatingUWContact} class="create-form-field"></lightning-input>
-                                    <lightning-input type="tel" label="Phone" value={newUWContact.phone}
-                                        onchange={handleNewUWContactFieldChange} data-field="phone"
-                                        disabled={isCreatingUWContact} class="create-form-field" max-length="10"></lightning-input>
+                                    <lightning-input
+                                        label="First Name"
+                                        value={newUWContact.firstName}
+                                        onchange={handleNewUWContactFieldChange}
+                                        data-field="firstName"
+                                        required
+                                        disabled={isCreatingUWContact}
+                                        class="create-form-field"
+                                    ></lightning-input>
+                                    <lightning-input
+                                        label="Last Name"
+                                        value={newUWContact.lastName}
+                                        onchange={handleNewUWContactFieldChange}
+                                        data-field="lastName"
+                                        required
+                                        disabled={isCreatingUWContact}
+                                        class="create-form-field"
+                                    ></lightning-input>
+                                    <lightning-input
+                                        type="email"
+                                        label="Email"
+                                        value={newUWContact.email}
+                                        onchange={handleNewUWContactFieldChange}
+                                        data-field="email"
+                                        required
+                                        disabled={isCreatingUWContact}
+                                        class="create-form-field"
+                                    ></lightning-input>
+                                    <lightning-input
+                                        type="tel"
+                                        label="Phone"
+                                        value={newUWContact.phone}
+                                        onchange={handleNewUWContactFieldChange}
+                                        data-field="phone"
+                                        disabled={isCreatingUWContact}
+                                        class="create-form-field"
+                                        max-length="10"
+                                    ></lightning-input>
                                 </div>
                                 <div class="create-form-actions">
-                                    <button type="button" class="create-form-cancel" onclick={handleCancelCreateUWContact} disabled={isCreatingUWContact}>Cancel</button>
-                                    <button type="button" class="create-form-save" onclick={handleSaveNewUWContact} disabled={isCreateUWContactSaveDisabled}>Create</button>
+                                    <button
+                                        type="button"
+                                        class="create-form-cancel"
+                                        onclick={handleCancelCreateUWContact}
+                                        disabled={isCreatingUWContact}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="create-form-save"
+                                        onclick={handleSaveNewUWContact}
+                                        disabled={isCreateUWContactSaveDisabled}
+                                    >
+                                        Create
+                                    </button>
                                 </div>
                             </div>
                         </template>
@@ -477,8 +591,14 @@
                     <div class="info-toast">
                         <div class="info-toast-border"></div>
                         <div class="info-toast-body">
-                            <lightning-icon icon-name="utility:info" size="x-small" class="info-toast-icon"></lightning-icon>
-                            <span class="info-toast-text">UW Contact is mandatory for Agency-billed Commercial policies.</span>
+                            <lightning-icon
+                                icon-name="utility:info"
+                                size="x-small"
+                                class="info-toast-icon"
+                            ></lightning-icon>
+                            <span class="info-toast-text">
+                                UW Contact is mandatory for Agency-billed Commercial policies.
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -495,8 +615,8 @@
                             rows="4"
                             required
                             message-when-value-missing="Description of Operations is required"
-                            field-level-help="A quick narrative snapshot of the business: – Core activity first – &quot;Manufacturer of…&quot; or &quot;Provides on-site HVAC install…&quot; – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words.">
-                        </lightning-textarea>
+                            field-level-help='A quick narrative snapshot of the business: – Core activity first – "Manufacturer of…" or "Provides on-site HVAC install…" – Key exposures – flammables, heavy vehicle use, data-storage, etc. – Scale indicators – # employees, annual payroll or units (if known). – Unique/atypical factors – 24-hour ops, multi-state work, overseas vendors. – Risk controls – sprinklers, formal cybersecurity plan, driver telematics. Write in present tense, avoid jargon and uncommon abbreviations. Target 30–50 words.'
+                        ></lightning-textarea>
                     </div>
                 </template>
 
@@ -510,12 +630,11 @@
                             required
                             onnaicsselected={handleNaicsSelected}
                             onclearsearch={handleNaicsCleared}
-                            data-id="naicsCode">
-                        </c-ri_-naics-input>
+                            data-id="naicsCode"
+                        ></c-ri_-naics-input>
                     </div>
                 </template>
             </div>
-
         </div>
 
         <!-- Bottom Navigation: Back left; Save & Exit + Save & Continue right (outlined secondaries + primary CTA) -->
@@ -526,7 +645,8 @@
                         type="button"
                         onclick={handleBackClick}
                         class="back-button"
-                        disabled={isLoading}>
+                        disabled={isLoading}
+                    >
                         Back
                     </button>
                 </div>
@@ -536,13 +656,14 @@
                         type="button"
                         onclick={handleSaveAndExit}
                         class="save-exit-button"
-                        disabled={isLoading}>
+                        disabled={isLoading}
+                    >
                         <lightning-icon
                             icon-name="utility:save"
                             size="x-small"
                             alternative-text="Save"
-                            class="nav-button-icon">
-                        </lightning-icon>
+                            class="nav-button-icon"
+                        ></lightning-icon>
                         <span>Save & Exit</span>
                     </button>
 
@@ -550,25 +671,21 @@
                         <button
                             type="button"
                             onclick={handleSaveAndContinue}
-                            class="continue-button">
+                            class="continue-button"
+                        >
                             <span>Save &amp; Continue</span>
                             <lightning-icon
                                 icon-name="utility:forward"
                                 size="x-small"
                                 alternative-text="Continue"
                                 variant="inverse"
-                                class="nav-button-icon">
-                            </lightning-icon>
+                                class="nav-button-icon"
+                            ></lightning-icon>
                         </button>
                     </template>
 
                     <template if:true={isLoading}>
-                        <button
-                            type="button"
-                            class="continue-button"
-                            disabled>
-                            Saving...
-                        </button>
+                        <button type="button" class="continue-button" disabled>Saving...</button>
                     </template>
                 </div>
             </div>

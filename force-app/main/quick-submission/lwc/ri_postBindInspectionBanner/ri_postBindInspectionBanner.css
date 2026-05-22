@@ -1,0 +1,42 @@
+.inspection-banner {
+    width: 100%;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    margin-bottom: 0;
+    transition:
+        max-height 0.35s ease,
+        opacity 0.3s ease,
+        margin 0.3s ease;
+}
+
+.inspection-banner.visible {
+    max-height: 80px;
+    opacity: 1;
+    margin-top: 10px;
+    margin-bottom: 18px;
+}
+
+.inspection-banner-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fef9e7;
+    border: 1px solid #f5e6a3;
+    border-left: 4px solid #f0c436;
+    border-radius: 6px;
+    padding: 14px 16px;
+}
+
+.inspection-banner-inner .warn-icon {
+    flex-shrink: 0;
+    --slds-c-icon-color-foreground-default: #f0c436;
+}
+
+.inspection-banner-inner .warn-text {
+    font-family: "Archivo", Arial, sans-serif;
+    font-size: 14.5px;
+    line-height: 21px;
+    color: #4a3c28;
+}
