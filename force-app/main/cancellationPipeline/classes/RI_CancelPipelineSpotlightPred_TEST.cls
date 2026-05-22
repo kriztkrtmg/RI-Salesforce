@@ -1,8 +1,18 @@
 @IsTest
 private class RI_CancelPipelineSpotlightPred_TEST {
+    // Filter keys mirror Spotlight_Filter__mdt.Filter_Key__c — values match the literals
+    // RI_CancellationPipelineSpotlightPred.buildPredicate switches on. Hardcoded so tests
+    // do not require deployed CMT records (matches RI_RenewalPipelineSpotlightPred_TEST).
+    private static final Map<String, String> FILTER_KEY_BY_DEV_NAME = new Map<String, String>{
+        'Cancellation_New_Notices_7_Days' => 'newNotices7Days',
+        'Cancellation_Non_Payment_Saveable' => 'nonPaymentSaveable',
+        'Cancellation_UW_No_Remarket' => 'uwCancellationNoRemarket',
+        'Cancellation_No_Lost_Reason_90' => 'cancelledNoLostReason90Days',
+        'Cancellation_Lost_For_Price_30' => 'lostForPrice30Days'
+    };
+
     private static String filterKey(String developerName) {
-        return [SELECT Filter_Key__c FROM Spotlight_Filter__mdt WHERE DeveloperName = :developerName LIMIT 1]
-        .Filter_Key__c;
+        return FILTER_KEY_BY_DEV_NAME.get(developerName);
     }
     @IsTest
     static void blankKeyReturnsNull() {

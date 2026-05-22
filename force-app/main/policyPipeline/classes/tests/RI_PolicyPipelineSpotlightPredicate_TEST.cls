@@ -1,8 +1,17 @@
 @IsTest
 private class RI_PolicyPipelineSpotlightPredicate_TEST {
+    // Filter keys mirror Spotlight_Filter__mdt.Filter_Key__c — values match the literals
+    // RI_PolicyPipelineSpotlightPredicate.buildPredicate switches on. Hardcoded so tests
+    // do not require deployed CMT records (matches RI_RenewalPipelineSpotlightPred_TEST).
+    private static final Map<String, String> FILTER_KEY_BY_DEV_NAME = new Map<String, String>{
+        'Prospect_No_Activity_7_Days' => 'noActivity7Days',
+        'Prospect_Monoline_Cross_Sell' => 'monolineCrossSell',
+        'Prospect_Win_Back' => 'winBack',
+        'Prospect_Written_Last_30_Pending' => 'writtenLast30Pending'
+    };
+
     private static String filterKey(String developerName) {
-        return [SELECT Filter_Key__c FROM Spotlight_Filter__mdt WHERE DeveloperName = :developerName LIMIT 1]
-        .Filter_Key__c;
+        return FILTER_KEY_BY_DEV_NAME.get(developerName);
     }
     @IsTest
     static void blankKeyReturnsNull() {
