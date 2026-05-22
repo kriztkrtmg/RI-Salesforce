@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Non-renewals — not yet expired</label>
+    <protected>false</protected>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">All non-renewed policies where the expiration date hasn&apos;t passed yet. These clients are losing coverage — your job is to find them a new home before the term ends. Notices can arrive 90 days out, so this catches everything from just-received to expiring this week.</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">nonRenewalsNotExpired</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Non-renewals — not yet expired</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Learn_More_URL__c</field>
+        <value xsi:type="xsd:string">https://university.renegadeinsurance.com/knowledge-base/introducing-smart-filters/</value>
+    </values>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Renewal</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Warning</value>
+    </values>
+</CustomMetadata>

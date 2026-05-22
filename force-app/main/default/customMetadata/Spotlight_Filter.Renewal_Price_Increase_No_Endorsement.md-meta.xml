@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Renewal - Price Increase No Endorsement</label>
+    <protected>false</protected>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">Renewal premium increased above threshold  the policy had no endorsements or claims this term. This is an organic rate action with no explanation — the client will see a bigger bill with nothing to justify it. Proactive outreach to explain or present alternatives.</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">priceIncreaseNoEndorsement</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Price increase + no endorsement or claim — next 60 days</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Learn_More_URL__c</field>
+        <value xsi:type="xsd:string">https://university.renegadeinsurance.com/knowledge-base/introducing-smart-filters/</value>
+    </values>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Renewal</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">4.0</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Warning</value>
+    </values>
+</CustomMetadata>

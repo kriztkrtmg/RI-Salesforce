@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Non-payment — still saveable</label>
+    <protected>false</protected>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">Pending cancellations due to non-payment. These clients didn&apos;t choose to leave — they missed a payment. One phone call to collect payment and request reinstatement can save the policy. Highest save rate of any cancellation type.</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">nonPaymentSaveable</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Non-payment — still saveable</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Learn_More_URL__c</field>
+        <value xsi:type="xsd:string">https://university.renegadeinsurance.com/knowledge-base/introducing-smart-filters/</value>
+    </values>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Cancellation</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Critical</value>
+    </values>
+</CustomMetadata>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Cancelled — no lost reason logged</label>
+    <protected>false</protected>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">Cancelled policies in the last 90 days where no one has tagged a lost reason. If there&apos;s no lost reason, nobody evaluated whether this client could have been saved. Review each one and tag the reason.</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">cancelledNoLostReason90Days</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Cancelled — no lost reason logged</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Learn_More_URL__c</field>
+        <value xsi:type="xsd:string">https://university.renegadeinsurance.com/knowledge-base/introducing-smart-filters/</value>
+    </values>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Cancellation</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">4.0</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Warning</value>
+    </values>
+</CustomMetadata>

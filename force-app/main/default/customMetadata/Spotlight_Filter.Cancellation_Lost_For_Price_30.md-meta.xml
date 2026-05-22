@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Lost for price — last 30 days</label>
+    <protected>false</protected>
+    <values>
+        <field>Banner_Content__c</field>
+        <value xsi:type="xsd:string">Clients who cancelled in the last 30 days because of price. They&apos;re still in the market, they haven&apos;t fully settled with another agent, and a re-quote with alternative carriers could bring them back. Create a win-back prospect from here.</value>
+    </values>
+    <values>
+        <field>Filter_Key__c</field>
+        <value xsi:type="xsd:string">lostForPrice30Days</value>
+    </values>
+    <values>
+        <field>Filter_Label__c</field>
+        <value xsi:type="xsd:string">Lost for price — last 30 days</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Learn_More_URL__c</field>
+        <value xsi:type="xsd:string">https://university.renegadeinsurance.com/knowledge-base/introducing-smart-filters/</value>
+    </values>
+    <values>
+        <field>Pipeline__c</field>
+        <value xsi:type="xsd:string">Cancellation</value>
+    </values>
+    <values>
+        <field>Priority_Order__c</field>
+        <value xsi:type="xsd:double">5.0</value>
+    </values>
+    <values>
+        <field>Urgency__c</field>
+        <value xsi:type="xsd:string">Info</value>
+    </values>
+</CustomMetadata>
