@@ -31,7 +31,7 @@ public with sharing class RI_CarrierAttributeController {
      */
     private static String getBaseQuery() {
         return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Appointment_Status__c, Discounts__c ' +
-            ', Tags__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointment_Status__c ' +
+            ', Tags__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointment__c ' +
             ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Commission_Percent__c, Promotions__c ' +
             ' FROM Carrier_Attribute__c ' +
             ' WHERE Carrier__c != \'\' AND Carrier__r.Agent_Visibility__c = true AND Source__c = \'Renegade\'';
@@ -55,9 +55,9 @@ public with sharing class RI_CarrierAttributeController {
     @AuraEnabled(cacheable=true)
     public static String getEnigmaQuery() {
         return 'SELECT Id, Carrier_Name__c, Quoting_Carrier_Code__c, Carrier__r.VRNA__Company_Logo_URL__c, ' +
-                           'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c ' +
-                           'FROM Carrier_Attribute__c ' +
-                           'WHERE Carrier__c != \'\' AND Source__c = \'Renegade\'';
+            'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c ' +
+            'FROM Carrier_Attribute__c ' +
+            'WHERE Carrier__c != \'\' AND Source__c = \'Renegade\'';
     }
 
     /**
