@@ -516,7 +516,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 carrierName: pc.Carrier_Name__r?.Name || pc.Name || '',
                 carrierCode: null,
                 carrierLogoUrl: pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
-                status: 'Manual',
+                status: pc.Source__c === 'Quoting Tool' ? 'Rater' : 'Manual',
                 premium: pc.Premium__c,
                 policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
                 addedDate: this._formatDate(pc.CreatedDate),
@@ -561,7 +561,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 hasFloodSection: !!floodSection,
                 quoteCountLabel: (() => {
                     const successCount = quotes.filter(
-                        (q) => q.status === 'Quoted' || q.status === 'Manual'
+                        (q) => q.status === 'Quoted' || q.status === 'Manual' || q.status === 'Rater'
                     ).length;
                     return successCount + ' Quote' + (successCount > 1 ? 's' : '');
                 })(),
@@ -622,7 +622,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 carrierName: pc.Carrier_Name__r?.Name || pc.Name || '',
                 carrierCode: null,
                 carrierLogoUrl: pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
-                status: 'Manual',
+                status: pc.Source__c === 'Quoting Tool' ? 'Rater' : 'Manual',
                 premium: pc.Premium__c,
                 policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
                 addedDate: this._formatDate(pc.CreatedDate),
@@ -650,7 +650,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 showBridge: !!q.bridgeURL && q.status === 'Quoted'
             }));
             const hasQuotes = display.length > 0;
-            const successCount = display.filter((q) => q.status === 'Quoted' || q.status === 'Manual').length;
+            const successCount = display.filter((q) => q.status === 'Quoted' || q.status === 'Manual' || q.status === 'Rater').length;
             return {
                 ...card,
                 displayQuotes: display,
@@ -880,6 +880,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             case 'Ineligible':
                 return 'quote-badge badge-failed';
             case 'Manual':
+            case 'Rater':
                 return 'quote-badge badge-manual';
             case 'Internal Server Error':
                 return 'quote-badge badge-failed';

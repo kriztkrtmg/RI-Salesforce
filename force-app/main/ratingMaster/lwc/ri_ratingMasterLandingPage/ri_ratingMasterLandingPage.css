@@ -946,6 +946,31 @@
     border-color: #232A40;
 }
 
+/* Credentials column — state-based variants.
+   Set Login = action required, draws the eye. Manage = configured, recedes. */
+.col-credentials .btn-credential-setlogin {
+    background: var(--color-orange);
+    border-color: var(--color-orange);
+    color: var(--color-white);
+}
+
+.col-credentials .btn-credential-setlogin:hover {
+    background: #d97706;
+    border-color: #d97706;
+    color: var(--color-white);
+}
+
+.col-credentials .btn-credential-manage {
+    color: var(--color-gray-600);
+    border-color: var(--color-gray-300);
+}
+
+.col-credentials .btn-credential-manage:hover {
+    background: var(--color-gray-50);
+    border-color: var(--color-gray-500);
+    color: var(--color-gray-700);
+}
+
 .col-portal .portal-link,
 .col-portal .portal-link:hover,
 .col-portal .portal-link:focus,

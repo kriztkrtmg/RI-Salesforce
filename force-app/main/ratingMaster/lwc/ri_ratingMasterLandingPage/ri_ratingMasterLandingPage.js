@@ -421,7 +421,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             appointmentStatus: c.appointmentStatus || 'Request Now',
             setRequest: c.setRequest !== false,
             credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
-            credentialAction: c.hasCredential ? 'manage' : 'setLogin'
+            credentialAction: c.hasCredential ? 'manage' : 'setLogin',
+            credentialBtnClass: c.hasCredential
+                ? 'btn btn-outline-table btn-credential-manage'
+                : 'btn btn-outline-table btn-credential-setlogin'
         }));
     }
 
@@ -450,7 +453,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             appointmentStatus: c.appointmentStatus || 'Request Now',
             setRequest: c.setRequest !== false,
             credentialLabel: c.hasCredential ? 'Manage' : 'Set Login',
-            credentialAction: c.hasCredential ? 'manage' : 'setLogin'
+            credentialAction: c.hasCredential ? 'manage' : 'setLogin',
+            credentialBtnClass: c.hasCredential
+                ? 'btn btn-outline-table btn-credential-manage'
+                : 'btn btn-outline-table btn-credential-setlogin'
         }));
     }
 
