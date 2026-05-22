@@ -23,6 +23,9 @@ const PIPELINE_DEFAULTS = {
     },
 };
 
+// sessionStorage key holding the per-tab dismissed-filter map.
+// Cleared automatically when the browser tab closes — session-scoped only.
+const DISMISS_STORAGE_KEY = 'ri_spotlightDismissed';
 
 export default class RiSpotlightBanner extends LightningElement {
     @api pipeline;
@@ -41,7 +44,9 @@ export default class RiSpotlightBanner extends LightningElement {
     set filterKey(value) {
         if (value !== this._filterKey) {
             this._filterKey = value;
-            this._dismissed = false;
+            this._dismissed = value
+                ? readDismissedMap()[value] === true
+                : false;
         }
     }
 
@@ -120,6 +125,9 @@ export default class RiSpotlightBanner extends LightningElement {
 
     handleDismiss() {
         this._dismissed = true;
+        if (this._filterKey) {
+            persistDismissedFilterKey(this._filterKey);
+        }
         this.fireAnalytics('banner_dismissed');
         this.dispatchEvent(
             new CustomEvent('bannerdismiss', {
@@ -143,5 +151,28 @@ export default class RiSpotlightBanner extends LightningElement {
         }).catch(() => {
             // Analytics failures must not disrupt the UX.
         });
+    }
+}
+
+// Module-private helpers — sessionStorage holds one shared map keyed by filterKey.
+function readDismissedMap() {
+    try {
+        const raw = sessionStorage.getItem(DISMISS_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function persistDismissedFilterKey(filterKey) {
+    try {
+        const dismissed = readDismissedMap();
+        if (dismissed[filterKey] === true) return;
+        dismissed[filterKey] = true;
+        sessionStorage.setItem(DISMISS_STORAGE_KEY, JSON.stringify(dismissed));
+    } catch (e) {
+        // Non-fatal — UI dismissal still works in-memory for the rest of the page.
     }
 }
