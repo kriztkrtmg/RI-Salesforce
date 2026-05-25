@@ -32,6 +32,10 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
 
         System.assertNotEquals(null, pred, 'Should return a SOQL fragment');
         System.assert(!pred.contains('LastActivityDate'), 'Should not reference LastActivityDate');
+        System.assert(
+            pred.contains('CreatedDate <= N_DAYS_AGO:7'),
+            'Fragment should require policy to be at least 7 days old'
+        );
         System.assert(pred.contains('Pre-Qualification'), 'Fragment should include Pre-Qualification status');
         System.assert(
             pred.contains('Submission to Carrier(s)'),
@@ -208,6 +212,8 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         VRNA__Policy__c policyWithEmail = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         VRNA__Policy__c policyNoActivity = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         insert new List<VRNA__Policy__c>{ policyWithEmail, policyNoActivity };
+        Test.setCreatedDate(policyWithEmail.Id, DateTime.now().addDays(-10));
+        Test.setCreatedDate(policyNoActivity.Id, DateTime.now().addDays(-10));
 
         insert new EmailMessage(
             RelatedToId = policyWithEmail.Id,
@@ -256,6 +262,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
 
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         insert policy;
+        Test.setCreatedDate(policy.Id, DateTime.now().addDays(-10));
 
         insert new Task(
             WhatId = policy.Id,
@@ -283,6 +290,8 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         VRNA__Policy__c policyWithEmail = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         VRNA__Policy__c policyGoalOnly = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
         insert new List<VRNA__Policy__c>{ policyWithEmail, policyGoalOnly };
+        Test.setCreatedDate(policyWithEmail.Id, DateTime.now().addDays(-10));
+        Test.setCreatedDate(policyGoalOnly.Id, DateTime.now().addDays(-10));
 
         // Rep-sent email — should count as activity, policy must be excluded from filter
         insert new Task(
@@ -325,5 +334,26 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
             resultIds.contains(policyGoalOnly.Id),
             'Policy with only a Goal Activity task SHOULD appear — system tasks do not count as rep activity'
         );
+    }
+
+    @IsTest
+    static void noActivity7DaysBrandNewPolicyExcluded() {
+        // A policy created today cannot logically have a 7-day stale window yet,
+        // so it must be excluded regardless of activity.
+        Account acc = RI_TestUtility.createAccount('Brand New Policy Test');
+        insert acc;
+
+        VRNA__Policy__c brandNewPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        insert brandNewPolicy;
+        // CreatedDate is today (test runtime) — no backdating
+
+        Test.startTest();
+        String predicate = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_No_Activity_7_Days'));
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + brandNewPolicy.Id + '\' AND ' + predicate
+        );
+        Test.stopTest();
+
+        System.assert(results.isEmpty(), 'Brand-new policy (< 7 days old) should NOT appear in noActivity7Days filter');
     }
 }
