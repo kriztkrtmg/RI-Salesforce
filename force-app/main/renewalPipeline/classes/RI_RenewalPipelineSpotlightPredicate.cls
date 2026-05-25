@@ -16,47 +16,55 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
 
         switch on filterKey {
             when 'expiredStillPending' {
-                return '(VRNA__Expiration_Date__c < TODAY ' +
-                    'AND (' +
-                    'VRNA__Superseded_By__c = null ' +
-                    'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Written (Sold)\', \'Renewal\', \'New\')' +
-                    ') ' +
-                    'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\', \'Expired\'))';
+                return '(VRNA__Expiration_Date__c = LAST_N_DAYS:60 ' +
+                    'AND (VRNA__Superseded_By__c = null ' +
+                    'OR VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
+                    'OR VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\') ' +
+                    'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
+                    ')';
             }
             when 'nonRenewalsNotExpired' {
-                return '(Carrier_Non_Renewal__c = true AND VRNA__Expiration_Date__c >= TODAY)';
+                return '(VRNA__Expiration_Date__c = NEXT_N_DAYS:90 ' +
+                    'AND Carrier_Non_Renewal__c = true ' +
+                    'AND VRNA__Status__c = \'Non-Renewed\' ' +
+                    'AND VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+                    'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
+                    ')';
             }
             when 'nonRenewalsNoQuote' {
-                return '(VRNA__Prior_Expired_Policy__r.Carrier_Non_Renewal__c = true ' +
-                    'AND Alternative_Quotes_Obtained__c = false ' +
-                    'AND VRNA__Expiration_Date__c >= N_DAYS_AGO:30)';
+                return '(VRNA__Expiration_Date__c >= LAST_N_DAYS:30 ' +
+                    'AND VRNA__Expiration_Date__c = NEXT_N_DAYS:90 ' +
+                    'AND Carrier_Non_Renewal__c = true ' +
+                    'AND VRNA__Superseded_By__r.Alternative_Quotes_Obtained__c = false ' +
+                    'AND VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+                    'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
+                    ')';
             }
             when 'priceIncreaseNoEndorsement' {
-                String cutoff = String.valueOf(Date.today().addDays(60));
                 return '(VRNA__Superseded_By__r.Renewal_Price_Increase_Pct__c > 15 ' +
-                    'AND VRNA__Expiration_Date__c >= TODAY ' +
-                    'AND VRNA__Expiration_Date__c <= ' +
-                    cutoff +
-                    ' ' +
-                    'AND Service_Related_Risks__c INCLUDES (\'No_Endorsement_Or_Claim_This_Term\'))';
+                    'AND VRNA__Expiration_Date__c = NEXT_N_DAYS:60 ' +
+                    'AND Service_Related_Risks__c INCLUDES (\'No_Endorsement_Or_Claim_This_Term\') ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+                    'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
+                    ')';
             }
             when 'priceIncreaseAboveThreshold' {
-                String cutoff = String.valueOf(Date.today().addDays(60));
                 return '(VRNA__Superseded_By__r.Renewal_Price_Increase_Pct__c > 15 ' +
-                    'AND VRNA__Expiration_Date__c >= TODAY ' +
-                    'AND VRNA__Expiration_Date__c <= ' +
-                    cutoff +
+                    'AND VRNA__Expiration_Date__c = NEXT_N_DAYS:60 ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+                    'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
                     ')';
             }
             when 'esMortgageManualPay' {
-                String dateIn30 = String.valueOf(Date.today().addDays(30));
                 return '(' +
                     '(Billed_Via_Broker__c = true ' +
                     'OR Payment_Type__c = \'Mortgagee Pay\' ' +
                     'OR Pay_Mode__c = \'Manual\') ' +
-                    'AND VRNA__Expiration_Date__c >= TODAY ' +
-                    'AND VRNA__Expiration_Date__c <= ' +
-                    dateIn30 +
+                    'AND VRNA__Expiration_Date__c = NEXT_N_DAYS:30 ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+                    'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
                     ')';
             }
             when 'uwCancellationNoRemarket' {

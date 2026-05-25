@@ -60,16 +60,20 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
 
         System.assertNotEquals(null, pred, 'Should return a SOQL fragment');
         System.assert(
-            pred.contains('VRNA__Prior_Expired_Policy__r.Carrier_Non_Renewal__c = true'),
-            'Fragment should check the prior expired policy\'s Carrier_Non_Renewal__c flag'
+            pred.contains('Carrier_Non_Renewal__c = true'),
+            'Fragment should require the current policy to be flagged carrier non-renewal'
         );
         System.assert(
             pred.contains('Alternative_Quotes_Obtained__c = false'),
             'Fragment should require no alternative quote on file'
         );
         System.assert(
-            pred.contains('VRNA__Expiration_Date__c >= N_DAYS_AGO:30'),
-            'Fragment should restrict to policies not expired more than 30 days ago'
+            pred.contains('VRNA__Expiration_Date__c >= LAST_N_DAYS:30'),
+            'Fragment should set the lower bound to 30 days ago'
+        );
+        System.assert(
+            pred.contains('VRNA__Expiration_Date__c = NEXT_N_DAYS:90'),
+            'Fragment should also include the next 90 days range'
         );
     }
 
