@@ -27,9 +27,8 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
                 return '(VRNA__Expiration_Date__c = NEXT_N_DAYS:90 ' +
                     'AND Carrier_Non_Renewal__c = true ' +
                     'AND VRNA__Status__c = \'Non-Renewed\' ' +
-                    'AND (VRNA__Superseded_By__c = null ' +
-                    'OR VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
-                    'OR VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\') ' +
+                    'AND VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
                     'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
                     ')';
             }
@@ -37,9 +36,8 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
                 return '(VRNA__Expiration_Date__c = LAST_N_DAYS:30 ' +
                     'AND Carrier_Non_Renewal__c = true ' +
                     'AND VRNA__Superseded_By__r.Alternative_Quotes_Obtained__c = false ' +
-                    'AND (VRNA__Superseded_By__c = null ' +
-                    'OR VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
-                    'OR VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\') ' +
+                    'AND VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
                     'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
                     ')';
             }
