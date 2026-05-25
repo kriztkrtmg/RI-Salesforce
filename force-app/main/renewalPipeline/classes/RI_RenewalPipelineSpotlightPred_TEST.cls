@@ -68,8 +68,12 @@ private class RI_RenewalPipelineSpotlightPred_TEST {
             'Fragment should require no alternative quote on file'
         );
         System.assert(
-            pred.contains('VRNA__Expiration_Date__c = LAST_N_DAYS:30'),
-            'Fragment should restrict to policies expired in the last 30 days'
+            pred.contains('VRNA__Expiration_Date__c >= LAST_N_DAYS:30'),
+            'Fragment should set the lower bound to 30 days ago'
+        );
+        System.assert(
+            pred.contains('VRNA__Expiration_Date__c = NEXT_N_DAYS:90'),
+            'Fragment should also include the next 90 days range'
         );
     }
 

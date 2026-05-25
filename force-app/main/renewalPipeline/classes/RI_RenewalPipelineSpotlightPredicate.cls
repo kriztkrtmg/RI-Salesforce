@@ -33,7 +33,8 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
                     ')';
             }
             when 'nonRenewalsNoQuote' {
-                return '(VRNA__Expiration_Date__c = LAST_N_DAYS:30 ' +
+                return '(VRNA__Expiration_Date__c >= LAST_N_DAYS:30 ' +
+                    'AND VRNA__Expiration_Date__c = NEXT_N_DAYS:90 ' +
                     'AND Carrier_Non_Renewal__c = true ' +
                     'AND VRNA__Superseded_By__r.Alternative_Quotes_Obtained__c = false ' +
                     'AND VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
