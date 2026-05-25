@@ -64,7 +64,7 @@ private class RI_LOBTaggingService_TEST {
         Test.stopTest();
 
         System.assertEquals('Anchor', home.Policy_Identifier_Tag__c, 'Home outranks Auto in PL priority');
-        System.assertEquals('CrossSell', auto.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', auto.Policy_Identifier_Tag__c);
     }
 
     @IsTest
@@ -79,8 +79,8 @@ private class RI_LOBTaggingService_TEST {
         Test.stopTest();
 
         System.assertEquals('Anchor', auto.Policy_Identifier_Tag__c, 'Auto highest priority among the three (no Home)');
-        System.assertEquals('CrossSell', renters.Policy_Identifier_Tag__c);
-        System.assertEquals('CrossSell', condo.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', renters.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', condo.Policy_Identifier_Tag__c);
     }
 
     @IsTest
@@ -94,7 +94,7 @@ private class RI_LOBTaggingService_TEST {
         Test.stopTest();
 
         System.assertEquals('Anchor', bop.Policy_Identifier_Tag__c, 'BOP Liability outranks GL in CL priority');
-        System.assertEquals('CrossSell', gl.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', gl.Policy_Identifier_Tag__c);
     }
 
     @IsTest
@@ -128,7 +128,7 @@ private class RI_LOBTaggingService_TEST {
             animalLiab.Policy_Identifier_Tag__c,
             'Animal Liability sorts before Travel alphabetically -> Anchor'
         );
-        System.assertEquals('CrossSell', travel.Policy_Identifier_Tag__c, 'Lower-ranked specialty becomes CrossSell');
+        System.assertEquals('Cross-Sell', travel.Policy_Identifier_Tag__c, 'Lower-ranked specialty becomes CrossSell');
     }
 
     @IsTest
@@ -146,7 +146,7 @@ private class RI_LOBTaggingService_TEST {
             home.Policy_Identifier_Tag__c,
             'Bundle priority beats alphabetical fallback when a PL/CL LOB is present'
         );
-        System.assertEquals('CrossSell', accident.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', accident.Policy_Identifier_Tag__c);
     }
 
     @IsTest
@@ -162,7 +162,7 @@ private class RI_LOBTaggingService_TEST {
         Test.stopTest();
 
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             newPolicy.Policy_Identifier_Tag__c,
             'Non-fresh account -> new policy gets CrossSell'
         );
@@ -181,8 +181,8 @@ private class RI_LOBTaggingService_TEST {
         RI_LOBTaggingService.applyTagsOnInsert(new List<VRNA__Policy__c>{ auto, renters });
         Test.stopTest();
 
-        System.assertEquals('CrossSell', auto.Policy_Identifier_Tag__c);
-        System.assertEquals('CrossSell', renters.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', auto.Policy_Identifier_Tag__c);
+        System.assertEquals('Cross-Sell', renters.Policy_Identifier_Tag__c);
     }
 
     @IsTest
@@ -210,7 +210,7 @@ private class RI_LOBTaggingService_TEST {
         insert anchor;
 
         VRNA__Policy__c originalCrossSell = buildPLPolicy(acc.Id, 'Personal Auto', 1200);
-        originalCrossSell.Policy_Identifier_Tag__c = 'CrossSell';
+        originalCrossSell.Policy_Identifier_Tag__c = 'Cross-Sell';
         insert originalCrossSell;
 
         VRNA__Policy__c renewal = buildPLPolicy(acc.Id, 'Personal Auto', 1300);
@@ -220,7 +220,7 @@ private class RI_LOBTaggingService_TEST {
         RI_LOBTaggingService.applyTagsOnInsert(new List<VRNA__Policy__c>{ renewal });
         Test.stopTest();
 
-        System.assertEquals('CrossSell', renewal.Policy_Identifier_Tag__c, 'Same-LOB renewal carries CrossSell');
+        System.assertEquals('Cross-Sell', renewal.Policy_Identifier_Tag__c, 'Same-LOB renewal carries CrossSell');
     }
 
     @IsTest
@@ -255,7 +255,7 @@ private class RI_LOBTaggingService_TEST {
         Test.stopTest();
 
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             newTerm.Policy_Identifier_Tag__c,
             'LOB type change breaks lineage; non-fresh account -> CrossSell'
         );
@@ -323,7 +323,7 @@ private class RI_LOBTaggingService_TEST {
             if (p.VRNA__Policy_Type__c == 'Homeowners') {
                 System.assertEquals('Anchor', tag);
             } else {
-                System.assertEquals('CrossSell', tag);
+                System.assertEquals('Cross-Sell', tag);
             }
         }
     }

@@ -13,7 +13,7 @@
  */
 public with sharing class RI_LOBTaggingService {
     private static final String TAG_ANCHOR = 'Anchor';
-    private static final String TAG_CROSS_SELL = 'CrossSell';
+    private static final String TAG_CROSS_SELL = 'Cross-Sell';
 
     /**
      * @description PL bundle Anchor priority - lowest number wins.
