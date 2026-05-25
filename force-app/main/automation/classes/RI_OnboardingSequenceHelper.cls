@@ -48,6 +48,9 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Name,
                 Target_Object__c,
                 Lifecycle_Stage__c,
+                Period__c,
+                Sub_Menu__c,
+                Biz_Days_From_Anchor__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
                 Is_Active__c,
@@ -671,16 +674,24 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
-     * @description Calculates the execution date for a specific record based on the automation's
-     *              where clause date expression. E.g. if the policy expires May 23 and the
-     *              automation uses TODAY_PLUS_30, execution date = May 23 - 30 = April 23.
+     * @description Calculates the execution date for a specific record. Resolution order:
+     *              1. Biz-days anchor (Biz_Days_From_Anchor__c + Lifecycle_Stage_Mapping__c).
+     *                 Mirrors what RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition
+     *                 does at runtime, so the Automations tab and the scheduler agree on the
+     *                 fire date for any automation that uses the lifecycle-stage anchor mechanism.
+     *              2. Date literal in Where_Clause__c (TODAY_PLUS_N etc.) — legacy path.
      * @param automation The automation configuration
      * @param record The target record
-     * @return Date The calculated execution date, or null if not applicable
+     * @return Date The calculated execution date, or null if neither path resolves
      */
     @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
     private static Date calculateRecordExecutionDate(Communication_Automation__c automation, SObject record) {
         try {
+            Date bizDaysFireDate = resolveBizDaysAnchorFireDate(automation, record);
+            if (bizDaysFireDate != null) {
+                return bizDaysFireDate;
+            }
+
             RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
                 automation.Where_Clause__c
             );
@@ -688,50 +699,73 @@ public with sharing class RI_OnboardingSequenceHelper {
                 return null;
             }
 
-            // Query the target record's date field value.
-            // For Policy Change automations viewed from a Policy page, the target object
-            // is VRNA__Change_Request_Endorsement__c but the record is a Policy — query
-            // the endorsement linked to the policy instead.
-            String recordId = String.escapeSingleQuotes((String) record.get('Id'));
-            String targetObject = automation.Target_Object__c;
-            String recordObjectType = record.getSObjectType().getDescribe().getName();
-            String dateQuery;
-            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
-                dateQuery =
-                    'SELECT ' +
-                    dateInfo.fieldName +
-                    ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
-                    recordId +
-                    '\' ORDER BY CreatedDate DESC LIMIT 1';
-            } else {
-                dateQuery =
-                    'SELECT ' +
-                    dateInfo.fieldName +
-                    ' FROM ' +
-                    targetObject +
-                    ' WHERE Id = \'' +
-                    recordId +
-                    '\' LIMIT 1';
-            }
-            List<SObject> dateRecords = Database.query(dateQuery);
-
-            if (!dateRecords.isEmpty()) {
-                Object dateValue = dateRecords[0].get(dateInfo.fieldName);
-                Date anchorDate = null;
-                if (dateValue instanceof Date) {
-                    anchorDate = (Date) dateValue;
-                } else if (dateValue instanceof DateTime) {
-                    anchorDate = ((DateTime) dateValue).date();
-                }
-                if (anchorDate != null) {
-                    // PLUS adds, MINUS subtracts — offset sign already reflects direction
-                    // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
-                    // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
-                    return anchorDate.addDays(dateInfo.offset);
-                }
+            Date anchorDate = readAnchorDateFromRecord(automation.Target_Object__c, record, dateInfo.fieldName);
+            if (anchorDate != null) {
+                // PLUS adds, MINUS subtracts — offset sign already reflects direction
+                // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
+                // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
+                return anchorDate.addDays(dateInfo.offset);
             }
         } catch (Exception e) {
             Logger.warn('Could not calculate execution date: ' + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * @description Resolves the per-record fire date using the lifecycle-stage anchor mechanism.
+     *              Direction=FROM   → fireDate = anchor + offset biz days (forward from anchor)
+     *              Direction=BEFORE → fireDate = anchor − offset biz days (back from anchor)
+     *              Returns null when Biz_Days_From_Anchor__c is null, no active mapping matches,
+     *              or the anchor field on the record is null.
+     */
+    @TestVisible
+    private static Date resolveBizDaysAnchorFireDate(Communication_Automation__c automation, SObject record) {
+        if (automation == null || record == null || automation.Biz_Days_From_Anchor__c == null) {
+            return null;
+        }
+        Lifecycle_Stage_Mapping__c mapping = RI_CommAutomationSchedulerHelper.findMappingForAutomation(automation);
+        if (mapping == null || String.isBlank(mapping.Anchor_Date_Field__c)) {
+            return null;
+        }
+        Date anchorDate = readAnchorDateFromRecord(automation.Target_Object__c, record, mapping.Anchor_Date_Field__c);
+        if (anchorDate == null) {
+            return null;
+        }
+        Integer offset = automation.Biz_Days_From_Anchor__c.intValue();
+        Integer signedOffset = ('BEFORE' == mapping.Direction__c) ? -offset : offset;
+        return RI_CommunicationAutomationDateUtils.addBusinessDays(anchorDate, signedOffset);
+    }
+
+    /**
+     * @description Reads a Date or DateTime field off the target record by API name. Handles the
+     *              Policy-Change-viewed-from-Policy case by querying the latest endorsement.
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    private static Date readAnchorDateFromRecord(String targetObject, SObject record, String fieldName) {
+        String recordId = String.escapeSingleQuotes((String) record.get('Id'));
+        String recordObjectType = record.getSObjectType().getDescribe().getName();
+        String dateQuery;
+        if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
+            dateQuery =
+                'SELECT ' +
+                fieldName +
+                ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                recordId +
+                '\' ORDER BY CreatedDate DESC LIMIT 1';
+        } else {
+            dateQuery = 'SELECT ' + fieldName + ' FROM ' + targetObject + ' WHERE Id = \'' + recordId + '\' LIMIT 1';
+        }
+        List<SObject> dateRecords = Database.query(dateQuery);
+        if (dateRecords.isEmpty()) {
+            return null;
+        }
+        Object dateValue = dateRecords[0].get(fieldName);
+        if (dateValue instanceof Date) {
+            return (Date) dateValue;
+        }
+        if (dateValue instanceof DateTime) {
+            return ((DateTime) dateValue).date();
         }
         return null;
     }

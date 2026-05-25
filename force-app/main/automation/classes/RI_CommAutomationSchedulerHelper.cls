@@ -176,7 +176,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         mappingCache = null;
     }
 
-    private static Lifecycle_Stage_Mapping__c findMappingForAutomation(Communication_Automation__c automation) {
+    public static Lifecycle_Stage_Mapping__c findMappingForAutomation(Communication_Automation__c automation) {
         if (mappingCache == null) {
             mappingCache = new Map<String, Lifecycle_Stage_Mapping__c>();
             for (Lifecycle_Stage_Mapping__c m : RI_LifecycleStageMappingSelector.getActiveMappings()) {

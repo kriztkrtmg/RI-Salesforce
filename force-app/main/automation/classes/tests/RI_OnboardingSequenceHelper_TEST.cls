@@ -1184,4 +1184,237 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Should not match past-anchor record whose execution date has already passed'
         );
     }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  resolveBizDaysAnchorFireDate — Automations-tab timeline date math
+    // ────────────────────────────────────────────────────────────────────
+
+    @IsTest
+    static void resolveBizDaysAnchorFireDate_fromDirectionAddsOffset() {
+        Account acct = RI_TestUtility.createAccount('Anchor Account');
+        insert acct;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Renewal', false);
+        Date anchor = Date.today().addDays(10);
+        policy.VRNA__Effective_Date__c = anchor;
+        policy.VRNA__Expiration_Date__c = anchor.addDays(365);
+        insert policy;
+
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = 'Renewed|Renewal Onboarding|Personal|VRNA__Policy__c',
+            Lifecycle_Stage__c = 'Renewed',
+            Period__c = 'Renewal Onboarding',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Anchor_Date_Field__c = 'VRNA__Effective_Date__c',
+            Anchor_Date_Label__c = 'Effective Date',
+            Direction__c = 'FROM',
+            Is_Active__c = true
+        );
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Renewed',
+            Period__c = 'Renewal Onboarding',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 5
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        Date fireDate = RI_OnboardingSequenceHelper.resolveBizDaysAnchorFireDate(automation, policy);
+        Test.stopTest();
+
+        Assert.areEqual(anchor.addDays(5), fireDate, 'FROM direction should add offset to the anchor date');
+    }
+
+    @IsTest
+    static void resolveBizDaysAnchorFireDate_beforeDirectionSubtractsOffset() {
+        Account acct = RI_TestUtility.createAccount('Anchor Account');
+        insert acct;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        Date anchor = Date.today().addDays(60);
+        policy.VRNA__Expiration_Date__c = anchor;
+        insert policy;
+
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = 'Retention|Expiring|Personal|VRNA__Policy__c',
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Anchor_Date_Field__c = 'VRNA__Expiration_Date__c',
+            Anchor_Date_Label__c = 'Expiration Date',
+            Direction__c = 'BEFORE',
+            Is_Active__c = true
+        );
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 30
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        Date fireDate = RI_OnboardingSequenceHelper.resolveBizDaysAnchorFireDate(automation, policy);
+        Test.stopTest();
+
+        Assert.areEqual(anchor.addDays(-30), fireDate, 'BEFORE direction should subtract offset from the anchor date');
+    }
+
+    @IsTest
+    static void resolveBizDaysAnchorFireDate_nullBizDaysReturnsNull() {
+        Account acct = RI_TestUtility.createAccount('Anchor Account');
+        insert acct;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        insert policy;
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Renewed',
+            Period__c = 'Renewal Onboarding',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = null
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        Date fireDate = RI_OnboardingSequenceHelper.resolveBizDaysAnchorFireDate(automation, policy);
+        Test.stopTest();
+
+        Assert.areEqual(null, fireDate, 'Null biz-days offset should bypass the anchor path');
+    }
+
+    @IsTest
+    static void resolveBizDaysAnchorFireDate_missingMappingReturnsNull() {
+        Account acct = RI_TestUtility.createAccount('Anchor Account');
+        insert acct;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        insert policy;
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Sales',
+            Period__c = 'Prospecting',
+            Sub_Menu__c = 'Pre-Qualification',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 7
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        Date fireDate = RI_OnboardingSequenceHelper.resolveBizDaysAnchorFireDate(automation, policy);
+        Test.stopTest();
+
+        Assert.areEqual(null, fireDate, 'Should return null when no matching mapping exists');
+    }
+
+    @IsTest
+    static void resolveBizDaysAnchorFireDate_nullAnchorFieldReturnsNull() {
+        Account acct = RI_TestUtility.createAccount('Anchor Account');
+        insert acct;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        insert policy;
+        // Null out the anchor field — Non_Renewal_Notice_Received_Date__c is a custom Date field
+        // that defaults to null on a freshly created policy, perfect for this case.
+
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = 'Service|Carrier Non-Renewals|Personal|VRNA__Policy__c',
+            Lifecycle_Stage__c = 'Service',
+            Period__c = 'Carrier Non-Renewals',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Anchor_Date_Field__c = 'Non_Renewal_Notice_Received_Date__c',
+            Anchor_Date_Label__c = 'Non-Renewal Notice Received Date',
+            Direction__c = 'FROM',
+            Is_Active__c = true
+        );
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Service',
+            Period__c = 'Carrier Non-Renewals',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 0
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        Date fireDate = RI_OnboardingSequenceHelper.resolveBizDaysAnchorFireDate(automation, policy);
+        Test.stopTest();
+
+        Assert.areEqual(null, fireDate, 'Should return null when the anchor field on the record is null');
+    }
+
+    @IsTest
+    static void buildAutomationData_populatesCalculatedExecutionDateFromBizDaysAnchor() {
+        Account acct = RI_TestUtility.createAccount('Anchor Account');
+        insert acct;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        Date anchor = Date.today().addDays(30);
+        policy.VRNA__Effective_Date__c = anchor.addDays(-365);
+        policy.VRNA__Expiration_Date__c = anchor;
+        insert policy;
+
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = 'Retention|Expiring|Personal|VRNA__Policy__c',
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Anchor_Date_Field__c = 'VRNA__Expiration_Date__c',
+            Anchor_Date_Label__c = 'Expiration Date',
+            Direction__c = 'BEFORE',
+            Is_Active__c = true
+        );
+
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Biz-Days Test',
+            'VRNA__Policy__c'
+        );
+        automation.Lifecycle_Stage__c = 'Retention';
+        automation.Period__c = 'Expiring';
+        automation.Sub_Menu__c = 'Personal';
+        automation.Biz_Days_From_Anchor__c = 10;
+        insert automation;
+
+        VRNA__Policy__c reloaded = [
+            SELECT Id, VRNA__Effective_Date__c, VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        Communication_Automation__c reloadedAuto;
+        for (
+            Communication_Automation__c a : RI_OnboardingSequenceHelper.getActiveAutomationsForObjectType(
+                'VRNA__Policy__c'
+            )
+        ) {
+            if (a.Id == automation.Id) {
+                reloadedAuto = a;
+                break;
+            }
+        }
+        Assert.areNotEqual(
+            null,
+            reloadedAuto,
+            'Inserted automation should be returned by getActiveAutomationsForObjectType'
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        RI_OnboardingSequenceController.AutomationData data = RI_OnboardingSequenceHelper.buildAutomationData(
+            reloadedAuto,
+            reloaded,
+            'VRNA__Policy__c'
+        );
+        Test.stopTest();
+
+        // BEFORE direction with offset=10 means fire 10 days before the anchor (expiration date).
+        Assert.areEqual(
+            anchor.addDays(-10),
+            data.calculatedExecutionDate,
+            'buildAutomationData should populate calculatedExecutionDate via the biz-days anchor pipeline'
+        );
+    }
 }
