@@ -1,9 +1,16 @@
+/**
+ * @description       :
+ * @author            : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 05-25-2026
+ * @last modified by  : Ranjan Koirala
+ **/
 @IsTest
 private class RI_MarketsCarrierDetailAPI_TEST {
     private static Map<String, Object> invoke(String uriId, String source, String agentId) {
         RestRequest req = new RestRequest();
         req.httpMethod = 'GET';
-        req.requestURI = '/api/v1/markets/carriers/' + uriId;
+        req.requestURI = '/services/apexrest/api/v1/markets/carriers/' + uriId;
         if (source != null)
             req.params.put('source', source);
         if (agentId != null)

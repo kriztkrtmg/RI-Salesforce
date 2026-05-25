@@ -1,9 +1,16 @@
+/**
+ * @description       :
+ * @author            : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 05-25-2026
+ * @last modified by  : Ranjan Koirala
+ **/
 @IsTest
 private class RI_MarketsCarriersSearchAPI_TEST {
     private static Map<String, Object> invoke(String bodyJson) {
         RestRequest req = new RestRequest();
         req.httpMethod = 'POST';
-        req.requestURI = '/api/v1/markets/carriers/search';
+        req.requestURI = '/services/apexrest/api/v1/markets/carriers/search';
         if (bodyJson != null) {
             req.requestBody = Blob.valueOf(bodyJson);
         }

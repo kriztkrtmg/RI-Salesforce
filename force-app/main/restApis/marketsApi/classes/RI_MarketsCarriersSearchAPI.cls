@@ -1,19 +1,26 @@
 /**
- * POST /api/v1/markets/carriers/search
+ * @description REST endpoint: POST /services/apexrest/api/v1/markets/carriers/search
  *
- * Filtered carrier search. CarrierSummary shape — no appetites in the
- * response, no pagination. Body is a JSON RI_MarketsSearchRequestDTO.
+ * Filtered carrier search. `CarrierSummary` shape — no appetites in the
+ * response, no pagination. Body is a JSON `RI_MarketsSearchRequestDTO`.
  *
  * Required: source.
  * Optional filters: agentId, state, lob[], naics, regulation, appointmentType, amBest[].
  *
  * Match semantics: a carrier matches when ≥1 active appetite (filtered by
- * Source__c) satisfies ALL supplied filters together. NAICS is the only
- * appetite-level filter — it decides carrier membership via exact-match
- * against Carrier_Attribute__c.Eligible_NAICS__c.
+ * `Source__c`) satisfies ALL supplied filters together. NAICS is the only
+ * appetite-level filter evaluated in Apex — it decides carrier membership via
+ * exact-match against `Carrier_Attribute__c.Eligible_NAICS__c`.
  */
-@RestResource(urlMapping='/api/v1/markets/carriers/search')
+@RestResource(urlMapping='/services/apexrest/api/v1/markets/carriers/search')
 global with sharing class RI_MarketsCarriersSearchAPI {
+    /**
+     * @description Handle POST on the search endpoint. Parses the JSON body, validates each
+     *              supplied filter, delegates to `RI_MarketsCarrierService.searchCarriers`,
+     *              and writes the `{ code, message, data }` envelope. Missing/malformed
+     *              body, missing source, or invalid filter values all collapse to HTTP 400;
+     *              unexpected errors collapse to HTTP 500.
+     */
     @HttpPost
     global static void doPost() {
         RestRequest req = RestContext.request;

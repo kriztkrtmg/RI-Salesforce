@@ -1,8 +1,9 @@
 /**
- * offset/size pagination request used by GET /api/v1/markets/carriers.
+ * @description Offset/size pagination request used by GET /services/apexrest/api/v1/markets/carriers.
  *
  * Negative offsets and out-of-bounds sizes are clamped silently rather than
  * thrown — callers are exploring with rough URL params, not transacting.
+ * The clamped values are surfaced to the response via `RI_MarketsCarrierDTO.PageInfo`.
  */
 public with sharing class RI_PageRequest {
     public static final Integer DEFAULT_SIZE = 25;
@@ -12,6 +13,12 @@ public with sharing class RI_PageRequest {
     public Integer offset;
     public Integer size;
 
+    /**
+     * @description Build a page request with explicit, clamped values.
+     * @param offsetInput  Requested offset. null or negative → 0.
+     * @param sizeInput    Requested page size. null → DEFAULT_SIZE (25);
+     *                     &lt; MIN_SIZE → MIN_SIZE; &gt; MAX_SIZE → MAX_SIZE.
+     */
     public RI_PageRequest(Integer offsetInput, Integer sizeInput) {
         this.offset = (offsetInput == null || offsetInput < 0) ? 0 : offsetInput;
         if (sizeInput == null) {
@@ -25,6 +32,13 @@ public with sharing class RI_PageRequest {
         }
     }
 
+    /**
+     * @description Parse raw query-string values into a clamped page request. Bad numeric input
+     *              degrades gracefully to defaults rather than throwing — see the class-level note.
+     * @param offsetParam  Raw `offset` query-string value (may be null/blank/non-numeric).
+     * @param sizeParam    Raw `size` query-string value (may be null/blank/non-numeric).
+     * @return             A page request with offset/size already clamped to legal bounds.
+     */
     public static RI_PageRequest parse(String offsetParam, String sizeParam) {
         Integer parsedOffset = null;
         Integer parsedSize = null;

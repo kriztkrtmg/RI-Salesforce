@@ -1,8 +1,8 @@
 /**
- * GET /api/v1/markets/carriers/{carrierId}
+ * @description REST endpoint: GET /api/v1/markets/carriers/{carrierId}
  *
- * Returns one Carrier with its full source-scoped appetite footprint. When
- * agentId resolves to an Account, the carrier carries an appointments[]
+ * Returns one `Carrier` with its full source-scoped appetite footprint. When
+ * `agentId` resolves to an Account, the carrier carries an `appointments[]`
  * array. Returns 404 when the carrier has no active appetites under the
  * requested source — source segregation is enforced at the detail endpoint
  * the same way it is at list/search.
@@ -10,15 +10,22 @@
  * Path: /carriers/{id}
  * Query params:
  *   source   (required) — 'Renegade' | 'Agency Height'
- *   agentId  (optional) — external Id; matched against Account.AH_User_Id__c
+ *   agentId  (optional) — external Id; matched against `Account.AH_User_Id__c`
  *
- * Routing note: this class uses the /carriers/* wildcard, so it would also
- * match /carriers/search if the more-specific search mapping ever stopped
- * winning. The defensive guard below rejects the literal segment "search"
+ * Routing note: this class uses the `/carriers/*` wildcard, so it would also
+ * match `/carriers/search` if the more-specific search mapping ever stopped
+ * winning. The defensive guard below rejects the literal segment `"search"`
  * with a 404 to keep the contract clean.
  */
-@RestResource(urlMapping='/api/v1/markets/carriers/*')
+@RestResource(urlMapping='/services/apexrest/api/v1/markets/carriers/*')
 global with sharing class RI_MarketsCarrierDetailAPI {
+    /**
+     * @description Handle GET on the detail endpoint. Extracts the trailing path segment as
+     *              the carrier Id, validates query params, and delegates to
+     *              `RI_MarketsCarrierService.getCarrier`. Writes the `{ code, message, data }`
+     *              envelope; a null service result becomes a 404. Validation failures map
+     *              to their carried HTTP code; anything else collapses to HTTP 500.
+     */
     @HttpGet
     global static void doGet() {
         RestRequest req = RestContext.request;

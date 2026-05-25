@@ -1,24 +1,30 @@
 /**
- * GET /api/v1/markets/carriers
+ * @description REST endpoint: GET /services/apexrest/api/v1/markets/carriers
  *
- * Paginated carrier directory. CarrierSummary shape — no appetites in the
- * response. When agentId resolves to a Salesforce Account, each carrier card
- * carries an appointments[] array.
+ * Paginated carrier directory. `CarrierSummary` shape — no appetites in the
+ * response. When `agentId` resolves to a Salesforce Account, each carrier card
+ * carries an `appointments[]` array.
  *
  * Query params:
  *   source   (required) — 'Renegade' | 'Agency Height'
  *   scope    (optional) — 'available' (default) | 'mine'. With 'mine', the
  *                         list is restricted to carriers where the resolved
- *                         agent has ≥1 Appointment__c row.
- *   agentId  (optional) — external Id; matched against Account.AH_User_Id__c.
+ *                         agent has ≥1 `Appointment__c` row.
+ *   agentId  (optional) — external Id; matched against `Account.AH_User_Id__c`.
  *                         Required-in-practice for scope=mine; when blank or
  *                         unresolved under scope=mine, an empty page (total=0)
  *                         is returned.
  *   offset   (optional) — default 0
  *   size     (optional) — default 25, max 100
  */
-@RestResource(urlMapping='/api/v1/markets/carriers')
+@RestResource(urlMapping='/services/apexrest/api/v1/markets/carriers')
 global with sharing class RI_MarketsCarriersListAPI {
+    /**
+     * @description Handle GET on the list endpoint. Validates the query params, delegates to
+     *              `RI_MarketsCarrierService.listCarriers`, and writes the `{ code, message, data }`
+     *              envelope to the REST response. Validation failures map to their carried HTTP
+     *              code; anything else collapses to HTTP 500.
+     */
     @HttpGet
     global static void doGet() {
         RestRequest req = RestContext.request;

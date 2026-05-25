@@ -1,5 +1,9 @@
 /**
- * HTTP status code constants and default messages for the Markets REST API.
+ * @description HTTP status code constants and default messages for the Markets REST API.
+ *
+ * Status codes are reused across `RI_MarketsCarriersListAPI`,
+ * `RI_MarketsCarrierDetailAPI`, and `RI_MarketsCarriersSearchAPI` so the
+ * envelope `code` is consistent across endpoints.
  */
 public with sharing class RI_ApiErrorCode {
     public static final Integer OK = 200;

@@ -1,9 +1,14 @@
 /**
- * Input validation for the Markets REST API.
+ * @description Input validation for the Markets REST API.
  *
- * Each validator throws RI_ApiRequestValidator.ValidationException carrying the
+ * Each validator throws `RI_ApiRequestValidator.ValidationException` carrying the
  * HTTP code to return. Endpoint classes catch it and translate into the
- * { code, message } envelope.
+ * `{ code, message }` envelope produced by `RI_ApiResponseEnvelope`.
+ *
+ * Validators that accept an optional value (state, naics, regulation,
+ * appointmentType, scope) treat null/blank as "no constraint" and return
+ * without throwing; required-value validators (source, carrierId) throw on
+ * missing input.
  */
 public with sharing class RI_ApiRequestValidator {
     public static final String SOURCE_RENEGADE = 'Renegade';
@@ -72,20 +77,41 @@ public with sharing class RI_ApiRequestValidator {
 
     private static final Pattern NAICS_PATTERN = Pattern.compile('^[0-9]{3,6}$');
 
+    /**
+     * @description Validation failure carrying the HTTP code the endpoint should return.
+     *              Catch this in an endpoint and forward to `RI_ApiResponseEnvelope.error(...)`.
+     */
     public class ValidationException extends Exception {
         public Integer httpCode;
+
+        /**
+         * @param code     HTTP status code to return (typically `RI_ApiErrorCode.BAD_REQUEST`).
+         * @param message  Caller-facing description of the validation failure.
+         */
         public ValidationException(Integer code, String message) {
             this.setMessage(message);
             this.httpCode = code;
         }
     }
 
+    /**
+     * @description Assert that a required parameter is present (non-null and not blank).
+     * @param value      Raw value pulled from the query string or request body.
+     * @param paramName  Public-facing name surfaced in the error message.
+     * @throws ValidationException  HTTP 400 when the value is null or blank.
+     */
     public static void requireParam(String value, String paramName) {
         if (String.isBlank(value)) {
             throw new ValidationException(RI_ApiErrorCode.BAD_REQUEST, 'Missing required parameter: ' + paramName);
         }
     }
 
+    /**
+     * @description Validate the required `source` query/body param.
+     *              Match is case-sensitive against the canonical strings 'Renegade' and 'Agency Height'.
+     * @param source  Raw source value (case-sensitive).
+     * @throws ValidationException  HTTP 400 when the value is missing or not one of the allowed sources.
+     */
     public static void validateSource(String source) {
         requireParam(source, 'source');
         if (!ALLOWED_SOURCES.contains(source)) {
@@ -96,6 +122,11 @@ public with sharing class RI_ApiRequestValidator {
         }
     }
 
+    /**
+     * @description Validate an optional 2-character US state code. Match is case-insensitive.
+     * @param state  Raw state code; null is a no-op (filter not supplied).
+     * @throws ValidationException  HTTP 400 when the value is non-null and not a recognized US state.
+     */
     public static void validateStateCode(String state) {
         if (state == null)
             return;
@@ -104,6 +135,11 @@ public with sharing class RI_ApiRequestValidator {
         }
     }
 
+    /**
+     * @description Validate an optional NAICS code. Allowed shape is 3–6 digits.
+     * @param naics  Raw NAICS code; null is a no-op (filter not supplied).
+     * @throws ValidationException  HTTP 400 when the value is non-null and does not match `^[0-9]{3,6}$`.
+     */
     public static void validateNaics(String naics) {
         if (naics == null)
             return;
@@ -115,6 +151,11 @@ public with sharing class RI_ApiRequestValidator {
         }
     }
 
+    /**
+     * @description Validate an optional regulation filter. Accepts 'Admitted' or 'Non-Admitted' (case-sensitive).
+     * @param regulation  Raw regulation value; null is a no-op (filter not supplied).
+     * @throws ValidationException  HTTP 400 when the value is non-null and not one of the allowed regulations.
+     */
     public static void validateRegulation(String regulation) {
         if (regulation == null)
             return;
@@ -127,9 +168,13 @@ public with sharing class RI_ApiRequestValidator {
     }
 
     /**
-     * Normalize the optional `scope` query param. Blank/null collapses to
-     * 'available' (back-compat default). Accepted values are case-insensitive;
-     * the canonical lowercase form is returned for the service layer to switch on.
+     * @description Normalize the optional `scope` query param. Blank/null collapses to
+     *              'available' (back-compat default). Accepted values are case-insensitive;
+     *              the canonical lowercase form is returned for the service layer to switch on.
+     * @param scope  Raw scope value from the query string. null/blank → 'available'.
+     * @return       Canonical lowercase scope, either 'available' or 'mine'.
+     * @throws ValidationException  HTTP 400 when the value is non-blank and not 'available' or 'mine'
+     *                              (case-insensitive).
      */
     public static String validateScope(String scope) {
         if (String.isBlank(scope)) {
@@ -145,6 +190,11 @@ public with sharing class RI_ApiRequestValidator {
         return normalized;
     }
 
+    /**
+     * @description Validate an optional appointment-type filter. Accepts 'Wholesale', 'Direct', or 'JustInTime'.
+     * @param appointmentType  Raw value; null is a no-op (filter not supplied).
+     * @throws ValidationException  HTTP 400 when the value is non-null and not one of the allowed types.
+     */
     public static void validateAppointmentType(String appointmentType) {
         if (appointmentType == null)
             return;
@@ -156,6 +206,14 @@ public with sharing class RI_ApiRequestValidator {
         }
     }
 
+    /**
+     * @description Validate and parse a required carrier Id path segment. The Id must be 15 or 18
+     *              characters and resolve to the `Account` SObject type.
+     * @param carrierId  Raw Id captured from `/carriers/{carrierId}`.
+     * @return           Parsed `Id` value, guaranteed to be an Account Id.
+     * @throws ValidationException  HTTP 400 when the value is missing, wrong length, malformed,
+     *                              or refers to a non-Account SObject type.
+     */
     public static Id validateCarrierId(String carrierId) {
         requireParam(carrierId, 'carrierId');
         if (carrierId.length() != 15 && carrierId.length() != 18) {
@@ -175,8 +233,11 @@ public with sharing class RI_ApiRequestValidator {
     }
 
     /**
-     * Per-source authorization stub. Will be wired to a custom permission
-     * (e.g. RNG_MarketsAPI_AgencyHeight) in a follow-up. Allows everything today.
+     * @description Per-source authorization hook. Stub today — allows every request.
+     *              Will be wired to a custom permission (e.g. `RNG_MarketsAPI_AgencyHeight`)
+     *              in a follow-up; endpoints already invoke this hook so the wiring is
+     *              localized to this method.
+     * @param source  Validated source string (call `validateSource` first).
      */
     public static void assertAuthorizedForSource(String source) {
         return;

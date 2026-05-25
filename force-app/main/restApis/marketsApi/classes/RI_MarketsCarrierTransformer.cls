@@ -1,20 +1,28 @@
 /**
- * SObject → DTO mappers for the Markets REST API. Pure functions; no SOQL, no DML.
+ * @description SObject → DTO mappers for the Markets REST API. Pure functions; no SOQL, no DML.
  *
  * Account splits:
- *   Regulation__c, Tags__c are multipicklist / CSV — split into List<String>.
+ *   `Regulation__c`, `Tags__c` are multipicklist / CSV — split into `List&lt;String&gt;`.
  * Carrier_Attribute__c splits:
- *   Regulation__c (multipicklist), Tags__c (CSV), Eligible_NAICS__c (CSV).
+ *   `Regulation__c` (multipicklist), `Tags__c` (CSV), `Eligible_NAICS__c` (CSV).
  * Appointment__c expansion:
- *   State__c is a multipicklist (e.g. 'GA;CA') — one CarrierAppointment entry
- *   emitted per state, all sharing the row's Carrier_Appointment_Status__c.
- *   When the input list is null/empty, appointments is left null so JSON
+ *   `State__c` is a multipicklist (e.g. 'GA;CA') — one `CarrierAppointment` entry
+ *   emitted per state, all sharing the row's `Carrier_Appointment_Status__c`.
+ *   When the input list is null/empty, `appointments` is left null so JSON
  *   serialization omits the key from the carrier payload.
  */
 public with sharing class RI_MarketsCarrierTransformer {
     private static final String MULTIPICKLIST_DELIMITER = ';';
     private static final String CSV_DELIMITER = ',';
 
+    /**
+     * @description Map a carrier `Account` (+ optional appointments) into the lightweight
+     *              `CarrierSummary` shape used by the list and search endpoints.
+     * @param acct          Carrier Account row with the carrier-level fields populated.
+     * @param appointments  Appointments for this carrier scoped to the calling agent.
+     *                      Pass null or empty to omit the `appointments` key.
+     * @return              Populated DTO.
+     */
     public static RI_MarketsCarrierDTO.CarrierSummary toCarrierSummary(
         Account acct,
         List<Appointment__c> appointments
@@ -32,6 +40,16 @@ public with sharing class RI_MarketsCarrierTransformer {
         return dto;
     }
 
+    /**
+     * @description Map a carrier `Account` + its source-scoped appetite footprint + optional
+     *              appointments into the full `Carrier` shape used by the detail endpoint.
+     * @param acct          Carrier Account row with the carrier-level fields populated.
+     * @param appetites     `Carrier_Attribute__c` rows for this carrier (already source-filtered
+     *                      by the caller). null/empty → empty `appetites` array.
+     * @param appointments  Appointments for this carrier scoped to the calling agent.
+     *                      null/empty → `appointments` key omitted.
+     * @return              Populated DTO.
+     */
     public static RI_MarketsCarrierDTO.Carrier toCarrier(
         Account acct,
         List<Carrier_Attribute__c> appetites,
@@ -56,6 +74,13 @@ public with sharing class RI_MarketsCarrierTransformer {
         return dto;
     }
 
+    /**
+     * @description Map a single `Carrier_Attribute__c` row into the `Appetite` DTO.
+     *              Splits multipicklist/CSV fields and converts numeric Decimal columns
+     *              to Integer where the spec requires it.
+     * @param row  `Carrier_Attribute__c` record with the appetite-level fields populated.
+     * @return     Populated DTO.
+     */
     public static RI_MarketsCarrierDTO.Appetite toAppetite(Carrier_Attribute__c row) {
         RI_MarketsCarrierDTO.Appetite dto = new RI_MarketsCarrierDTO.Appetite();
         dto.id = row.Id;
@@ -73,6 +98,14 @@ public with sharing class RI_MarketsCarrierTransformer {
         return dto;
     }
 
+    /**
+     * @description Expand a list of `Appointment__c` rows into per-state `CarrierAppointment`
+     *              entries. Each row's `State__c` multipicklist contributes one entry per
+     *              state, all carrying the row's `Carrier_Appointment_Status__c`.
+     * @param appointments  Appointment rows scoped to (agent, carrier). May be null/empty.
+     * @return              null when the input is null/empty (so the JSON `appointments`
+     *                      key is suppressed); otherwise the expanded entries.
+     */
     public static List<RI_MarketsCarrierDTO.CarrierAppointment> expandAppointments(List<Appointment__c> appointments) {
         if (appointments == null || appointments.isEmpty()) {
             return null;

@@ -1,27 +1,27 @@
 /**
- * Data-access + filter layer for the Markets REST API.
+ * @description Data-access + filter layer for the Markets REST API.
  *
  * Three public entry points mirroring the three endpoints:
- *   listCarriers   — paginated CarrierSummary list. With scope='available'
+ *   listCarriers   — paginated `CarrierSummary` list. With scope='available'
  *                    (default), every carrier having ≥1 active appetite under
  *                    the requested source. With scope='mine', that set
  *                    additionally intersected with carriers the resolved
- *                    agent has ≥1 Appointment__c row against.
- *   getCarrier     — single Carrier with full source-scoped appetite footprint.
+ *                    agent has ≥1 `Appointment__c` row against.
+ *   getCarrier     — single `Carrier` with full source-scoped appetite footprint.
  *                    Returns null when no carrier is visible (endpoint maps to 404).
- *   searchCarriers — filtered CarrierSummary list, no pagination.
+ *   searchCarriers — filtered `CarrierSummary` list, no pagination.
  *
  * Source / status floor: every appetite query adds
- *   Source__c = :source AND Appointment_Status__c = 'Active'.
+ *   `Source__c = :source AND Appointment_Status__c = 'Active'`.
  *
  * NAICS: implemented in Apex (exact-match against the comma-separated
- * Eligible_NAICS__c). Other filters live in SOQL.
+ * `Eligible_NAICS__c`). Other filters live in SOQL.
  *
  * Agent join: optional for scope='available' (enrichment only), effectively
- * required for scope='mine' (filter). agentId resolves to an Account Id via
- * Account.AH_User_Id__c; if it resolves, Appointment__c rows for (agent,
+ * required for scope='mine' (filter). `agentId` resolves to an Account Id via
+ * `Account.AH_User_Id__c`; if it resolves, `Appointment__c` rows for (agent,
  * carriers) are loaded and exposed via the transformer. If it does not
- * resolve under scope='available', the appointments[] key is silently
+ * resolve under scope='available', the `appointments[]` key is silently
  * omitted. Under scope='mine', an unresolved agent short-circuits to an
  * empty page (total=0) — never a 4xx — so the UI's "My Carriers" tab renders
  * a clean empty state.
@@ -30,6 +30,16 @@ public with sharing class RI_MarketsCarrierService {
     private static final String ACTIVE_STATUS = 'Active';
     private static final String SCOPE_MINE = RI_ApiRequestValidator.SCOPE_MINE;
 
+    /**
+     * @description Return one page of the carrier directory. See the class header for the
+     *              scope semantics and the source/status floor applied to every query.
+     * @param source   Validated source ('Renegade' | 'Agency Height'). Scopes every appetite query.
+     * @param agentId  Optional external agent Id (`Account.AH_User_Id__c`). Drives appointment
+     *                 enrichment in either scope and the set filter when scope='mine'.
+     * @param scope    Canonical lowercase scope ('available' | 'mine') from `validateScope`.
+     * @param page     Clamped offset/size envelope from `RI_PageRequest`.
+     * @return         Carrier page with `total`/`hasMore` reflecting the scope's filter.
+     */
     public static RI_MarketsCarrierDTO.CarrierListPage listCarriers(
         String source,
         String agentId,
@@ -163,6 +173,17 @@ public with sharing class RI_MarketsCarrierService {
         return result;
     }
 
+    /**
+     * @description Load a single carrier's full source-scoped appetite footprint plus optional
+     *              agent appointments. Source segregation is enforced at the detail layer: a
+     *              carrier with no active appetites under the requested source returns null
+     *              (endpoint maps to 404), even if the carrier exists under another source.
+     * @param carrierId  Validated `Account` Id from `validateCarrierId`.
+     * @param source     Validated source ('Renegade' | 'Agency Height').
+     * @param agentId    Optional external agent Id; drives appointment enrichment only.
+     * @return           Populated DTO, or null when the carrier has no active appetite footprint
+     *                   under the source.
+     */
     public static RI_MarketsCarrierDTO.Carrier getCarrier(Id carrierId, String source, String agentId) {
         List<Carrier_Attribute__c> appetites = [
             SELECT
@@ -214,6 +235,15 @@ public with sharing class RI_MarketsCarrierService {
         return RI_MarketsCarrierTransformer.toCarrier(accounts[0], appetites, appointmentsByCarrier.get(carrierId));
     }
 
+    /**
+     * @description Filtered carrier search. Returns all matching carriers in a single response
+     *              (no pagination, per AHP-55 v5.0.0). SOQL filters: source, state, lob,
+     *              regulation, appointmentType, amBest. Apex filter (post-query): naics
+     *              (exact match via `RI_NaicsMatcher`).
+     * @param req  Parsed search request DTO. `source` is required; all other fields are
+     *             optional filters and have already been validated by the endpoint.
+     * @return     Search result wrapper. Empty `carriers` list when no candidate matches.
+     */
     public static RI_MarketsCarrierDTO.CarrierSearchResult searchCarriers(RI_MarketsSearchRequestDTO req) {
         List<Carrier_Attribute__c> candidates = querySearchCandidates(req);
 
