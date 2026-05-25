@@ -87,4 +87,75 @@ private class RI_RMQuestionCalloutService_TEST {
         Test.stopTest();
         System.assertNotEquals(null, r);
     }
+
+    @IsTest
+    static void validateAnswersEmptyArrayResponseReturnsEmptyList() {
+        RI_RMTestDataFactory.seedDefaultAuth0Tokens();
+        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
+            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+            .route('/validations', 200, '[]'));
+
+        Quote_Request__c q = qr('{"_formEntryData":1,"_floodCarrierCodes":2,"policyData":{"x":1}}');
+        Test.startTest();
+        List<RI_RMValidationFailedMessage> failures = RI_RMQuestionCalloutService.validateAnswers(
+            q,
+            new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals(0, failures.size(), 'empty array should produce no failures');
+    }
+
+    @IsTest
+    static void validateAnswersBlankResponseReturnsEmptyList() {
+        RI_RMTestDataFactory.seedDefaultAuth0Tokens();
+        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
+            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+            .route('/validations', 200, ''));
+
+        Quote_Request__c q = qr('{}');
+        Test.startTest();
+        List<RI_RMValidationFailedMessage> failures = RI_RMQuestionCalloutService.validateAnswers(
+            q,
+            new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals(0, failures.size(), 'blank body should produce no failures');
+    }
+
+    @IsTest
+    static void validateAnswersFailureListIsReturned() {
+        RI_RMTestDataFactory.seedDefaultAuth0Tokens();
+        String body = '[{"questionId":"Q1","errorMessage":"Year too old","acordPath":"policyData.Q1","category":"SAGE_PARTY_HOME"}]';
+        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
+            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+            .route('/validations', 200, body));
+
+        Quote_Request__c q = qr('{"policyData":{"x":1}}');
+        Test.startTest();
+        List<RI_RMValidationFailedMessage> failures = RI_RMQuestionCalloutService.validateAnswers(
+            q,
+            new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals(1, failures.size());
+        System.assertEquals('Q1', failures[0].questionId);
+        System.assertEquals('Year too old', failures[0].errorMessage);
+    }
+
+    @IsTest
+    static void validateAnswersMalformedResponseReturnsEmptyList() {
+        RI_RMTestDataFactory.seedDefaultAuth0Tokens();
+        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
+            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+            .route('/validations', 200, 'not-json-at-all'));
+
+        Quote_Request__c q = qr('{}');
+        Test.startTest();
+        List<RI_RMValidationFailedMessage> failures = RI_RMQuestionCalloutService.validateAnswers(
+            q,
+            new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals(0, failures.size(), 'malformed body should be swallowed and produce no failures');
+    }
 }

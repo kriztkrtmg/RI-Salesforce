@@ -46,6 +46,20 @@ private class RI_EnigmaController_TEST {
             );
             carrierAttr2.Rater_Available__c = true;
             insert carrierAttr2;
+
+            // saveCredential / editCredential resolvePortalUrl reads Carrier_Attribute__c.Quoting_Portal_URL__c
+            // (formula off Carrier__r.Carrier_Portal_URL__c) filtered by Quoting_Carrier_Code__c. Seed a row
+            // for the save/edit test code so the lookup returns the portal URL and tests reach the helix
+            // validator instead of throwing on the portal-URL lookup. The picklist is restricted to the
+            // Quoting_Carrier_Code global value set members — use a real one (LEMONADE).
+            Carrier_Attribute__c newCarrierAttr = RI_TestUtility.createCarrierAttribute(
+                testCarrier.Id,
+                'LEMONADE',
+                'Personal Auto',
+                'TX'
+            );
+            newCarrierAttr.Rater_Available__c = true;
+            insert newCarrierAttr;
             
             // Create agent carrier credential
             List<Agent_Carrier_Credential__c> credentials = new List<Agent_Carrier_Credential__c>();
@@ -107,7 +121,7 @@ private class RI_EnigmaController_TEST {
         // Create test payload
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.agentId = agentId;
-        payload.carrierCode = 'NEW_CARRIER';
+        payload.carrierCode = 'LEMONADE';
         payload.carrierName = 'New Test Carrier';
         payload.username = 'newuser';
         payload.password = 'newpass';
@@ -125,7 +139,7 @@ private class RI_EnigmaController_TEST {
         List<Agent_Carrier_Credential__c> createdCreds = [
             SELECT Id, Username__c, Carrier_Code__c, State__c, Policy_Type__c
             FROM Agent_Carrier_Credential__c
-            WHERE Agent__c = :agentId AND Carrier_Code__c = 'NEW_CARRIER' AND Is_Deleted__c = false
+            WHERE Agent__c = :agentId AND Carrier_Code__c = 'LEMONADE' AND Is_Deleted__c = false
         ];
 
         System.assertEquals(1, createdCreds.size(), 'Should have created one credential');
@@ -142,7 +156,7 @@ private class RI_EnigmaController_TEST {
 
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.agentId = agentId;
-        payload.carrierCode = 'NEW_CARRIER';
+        payload.carrierCode = 'LEMONADE';
         payload.carrierName = 'New Test Carrier';
         payload.username = 'newuser';
         payload.password = 'newpass';
@@ -161,7 +175,7 @@ private class RI_EnigmaController_TEST {
         Test.stopTest();
 
         Integer count = [
-            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'NEW_CARRIER'
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'LEMONADE'
         ];
         System.assertEquals(0, count, 'no row should be inserted when helix rejects');
     }

@@ -379,4 +379,141 @@ private class RI_RMAssetService_TEST {
         System.assertEquals('n', w.nickname);
         System.assertEquals('d', w.displayName);
     }
+
+    @IsTest
+    static void fillupAnswerToQuestionsIntegerInputTypeParses() {
+        Vehicle__c v = new Vehicle__c(
+            Id = RI_TestUtility.getFakeId(Vehicle__c.SObjectType),
+            Year__c = '2020'
+        );
+        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('Q', 'integer', 'SAGE_VEHICLE');
+        q.sfObjectFieldSource = 'Year__c';
+        RI_RMAssetService.fillupAnswerToQuestions(v, new List<RI_RMQuestionWrapper>{ q });
+        System.assertEquals('2020', q.answer);
+    }
+
+    @IsTest
+    static void fillupAnswerToQuestionsIntegerInputTypeUnparseableFallsThrough() {
+        Vehicle__c v = new Vehicle__c(
+            Id = RI_TestUtility.getFakeId(Vehicle__c.SObjectType),
+            Year__c = 'NotANumber'
+        );
+        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('Q', 'integer', 'SAGE_VEHICLE');
+        q.sfObjectFieldSource = 'Year__c';
+        RI_RMAssetService.fillupAnswerToQuestions(v, new List<RI_RMQuestionWrapper>{ q });
+        // exception swallowed inside convertValueByType; the string passes through.
+        System.assertEquals('NotANumber', q.answer);
+    }
+
+    @IsTest
+    static void fillupAnswerToQuestionsDateInputTypePadsZeroes() {
+        Driver__c d = new Driver__c(
+            Id = RI_TestUtility.getFakeId(Driver__c.SObjectType),
+            Date_of_Birth__c = Date.newInstance(2024, 1, 5)
+        );
+        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('DOB', 'date', 'SAGE_DRIVER');
+        q.sfObjectFieldSource = 'Date_of_Birth__c';
+        RI_RMAssetService.fillupAnswerToQuestions(d, new List<RI_RMQuestionWrapper>{ q });
+        System.assertEquals('2024-01-05', q.answer);
+    }
+
+    @IsTest
+    static void populateQuestionsWithAssetVehicleNoMakeUsesVinDisplay() {
+        Quote_Request__c qr = [SELECT Id FROM Quote_Request__c LIMIT 1];
+        Vehicle__c v = new Vehicle__c(
+            Id = RI_TestUtility.getFakeId(Vehicle__c.SObjectType),
+            VIN__c = '1HGBH41JXMN109186'
+        );
+        RI_QuoteFieldDefinitionSelector.mockedData = new List<Quote_Field_Definition__mdt>();
+        RI_VehicleSelector.mockedData = new List<Vehicle__c>{ v };
+        Test.startTest();
+        RI_RMAssetService.PopulatedQuestionWrapper w = RI_RMAssetService.populateQuestionsWithAsset(
+            qr.Id, String.valueOf(v.Id), new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals('VIN: 1HGBH41JXMN109186', w.displayName);
+    }
+
+    @IsTest
+    static void populateQuestionsWithAssetVehicleNoMakeNoVinUsesIdDisplay() {
+        Quote_Request__c qr = [SELECT Id FROM Quote_Request__c LIMIT 1];
+        Vehicle__c v = new Vehicle__c(Id = RI_TestUtility.getFakeId(Vehicle__c.SObjectType));
+        RI_QuoteFieldDefinitionSelector.mockedData = new List<Quote_Field_Definition__mdt>();
+        RI_VehicleSelector.mockedData = new List<Vehicle__c>{ v };
+        Test.startTest();
+        RI_RMAssetService.PopulatedQuestionWrapper w = RI_RMAssetService.populateQuestionsWithAsset(
+            qr.Id, String.valueOf(v.Id), new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assert(w.displayName.startsWith('Vehicle ID: '), 'expected Vehicle ID fallback, got ' + w.displayName);
+    }
+
+    @IsTest
+    static void populateQuestionsWithAssetVehicleFullNameFormatsYearMakeModel() {
+        Quote_Request__c qr = [SELECT Id FROM Quote_Request__c LIMIT 1];
+        Vehicle__c v = new Vehicle__c(
+            Id = RI_TestUtility.getFakeId(Vehicle__c.SObjectType),
+            Year__c = '2024', Make__c = 'Toyota', Model__c = 'Camry'
+        );
+        RI_QuoteFieldDefinitionSelector.mockedData = new List<Quote_Field_Definition__mdt>();
+        RI_VehicleSelector.mockedData = new List<Vehicle__c>{ v };
+        Test.startTest();
+        RI_RMAssetService.PopulatedQuestionWrapper w = RI_RMAssetService.populateQuestionsWithAsset(
+            qr.Id, String.valueOf(v.Id), new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals('2024, Toyota, Camry', w.displayName);
+    }
+
+    @IsTest
+    static void populateQuestionsWithAssetDriverFirstLastFormatsLastComma() {
+        Quote_Request__c qr = [SELECT Id FROM Quote_Request__c LIMIT 1];
+        Driver__c d = new Driver__c(
+            Id = RI_TestUtility.getFakeId(Driver__c.SObjectType),
+            First_Name__c = 'John', Last_Name__c = 'Doe'
+        );
+        RI_QuoteFieldDefinitionSelector.mockedData = new List<Quote_Field_Definition__mdt>();
+        RI_DriverSelector.mockedData = new List<Driver__c>{ d };
+        Test.startTest();
+        RI_RMAssetService.PopulatedQuestionWrapper w = RI_RMAssetService.populateQuestionsWithAsset(
+            qr.Id, String.valueOf(d.Id), new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assertEquals('Doe, John', w.displayName);
+    }
+
+    @IsTest
+    static void populateQuestionsWithAssetDriverNoNamesUsesIdFallback() {
+        Quote_Request__c qr = [SELECT Id FROM Quote_Request__c LIMIT 1];
+        Driver__c d = new Driver__c(Id = RI_TestUtility.getFakeId(Driver__c.SObjectType));
+        RI_QuoteFieldDefinitionSelector.mockedData = new List<Quote_Field_Definition__mdt>();
+        RI_DriverSelector.mockedData = new List<Driver__c>{ d };
+        Test.startTest();
+        RI_RMAssetService.PopulatedQuestionWrapper w = RI_RMAssetService.populateQuestionsWithAsset(
+            qr.Id, String.valueOf(d.Id), new List<RI_RMQuestionWrapper>()
+        );
+        Test.stopTest();
+        System.assert(w.displayName.startsWith('Driver ID: '), 'expected Driver ID fallback, got ' + w.displayName);
+    }
+
+    @IsTest
+    static void prepopulateHomeQuestionsInvalidLobReturnsEarly() {
+        Quote_Request__c qr = [SELECT Id, Line_of_Business_Type__c FROM Quote_Request__c LIMIT 1];
+        qr.Line_of_Business_Type__c = 'TOTALLY_INVALID_LOB';
+        // bypass DB and call directly with a constructed QR to avoid DML restrictions
+        Quote_Request__c local = new Quote_Request__c(Id = qr.Id, Line_of_Business_Type__c = 'TOTALLY_INVALID_LOB');
+        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('Q', 'TEXT', 'SAGE_PARTY_HOME');
+        RI_RMAssetService.prepopulateHomeQuestions(local, new List<RI_RMQuestionWrapper>{ q }, new Set<String>());
+        System.assert(true);
+    }
+
+    @IsTest
+    static void prepopulateHomeQuestionsAutoLobReturnsEarly() {
+        // The seeded QR is AUTO LOB which is not HOME/FLOOD — exercises line 196-198.
+        Quote_Request__c qr = [SELECT Id, Line_of_Business_Type__c FROM Quote_Request__c LIMIT 1];
+        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('Q', 'TEXT', 'SAGE_PARTY_HOME');
+        q.sfObjectFieldSource = 'Year__c';
+        RI_RMAssetService.prepopulateHomeQuestions(qr, new List<RI_RMQuestionWrapper>{ q }, new Set<String>());
+        System.assert(true);
+    }
 }

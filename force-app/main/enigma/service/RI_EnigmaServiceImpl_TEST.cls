@@ -32,6 +32,21 @@ private class RI_EnigmaServiceImpl_TEST {
             carrierAttr2.Rater_Available__c = true;
             insert carrierAttr2;
 
+            // saveCredential / editCredential resolvePortalUrl reads Carrier_Attribute__c.Quoting_Portal_URL__c
+            // (formula off Carrier__r.Carrier_Portal_URL__c) filtered by Quoting_Carrier_Code__c.
+            // Quoting_Carrier_Code__c is a restricted picklist (Quoting_Carrier_Code global value set),
+            // so we use real picklist members. Save tests below use these same codes so resolvePortalUrl
+            // returns a URL and the path reaches RI_HelixCredentialValidator (the actual mock target).
+            List<Carrier_Attribute__c> portalAttrs = new List<Carrier_Attribute__c>();
+            for (String code : new List<String>{'LEMONADE', 'KEMPER', 'GEICO', 'ALLSTATE'}) {
+                Carrier_Attribute__c ca = RI_TestUtility.createCarrierAttribute(
+                    testCarrier.Id, code, 'Homeowners', 'GA'
+                );
+                ca.Rater_Available__c = true;
+                portalAttrs.add(ca);
+            }
+            insert portalAttrs;
+
             // Create agent carrier credentials
             List<Agent_Carrier_Credential__c> credentials = new List<Agent_Carrier_Credential__c>();
             Agent_Carrier_Credential__c credential1 = RI_TestUtility.createAgentCarrierCredential(
@@ -134,7 +149,7 @@ private class RI_EnigmaServiceImpl_TEST {
         insertEnigmaSetting();
         Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
-        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'NEW', 'GA', 'Homeowners');
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'LEMONADE', 'GA', 'Homeowners');
 
         Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.success());
         Test.startTest();
@@ -143,7 +158,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
         List<Agent_Carrier_Credential__c> savedCreds = [
             SELECT Id, Username__c, Carrier_Code__c, State__c, Policy_Type__c
-            FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'NEW'
+            FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'LEMONADE'
         ];
         System.assertEquals(1, savedCreds.size(), 'Should have saved one credential');
         System.assertEquals('newuser', savedCreds[0].Username__c, 'Username should match');
@@ -155,7 +170,7 @@ private class RI_EnigmaServiceImpl_TEST {
         insertEnigmaSetting();
         Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
-        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'BLOCKED', 'GA', 'Homeowners');
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'KEMPER', 'GA', 'Homeowners');
 
         Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.authFailed('Invalid credentials'));
         Test.startTest();
@@ -168,7 +183,7 @@ private class RI_EnigmaServiceImpl_TEST {
         Test.stopTest();
 
         Integer count = [
-            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'BLOCKED'
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'KEMPER'
         ];
         System.assertEquals(0, count, 'no row should be inserted on helix rejection');
     }
@@ -177,7 +192,7 @@ private class RI_EnigmaServiceImpl_TEST {
         insertEnigmaSetting();
         Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
-        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'BAD400', 'GA', 'Homeowners');
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'GEICO', 'GA', 'Homeowners');
 
         Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.badRequest('Password ciphertext is too short'));
         Test.startTest();
@@ -190,7 +205,7 @@ private class RI_EnigmaServiceImpl_TEST {
         Test.stopTest();
 
         System.assertEquals(0, [
-            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'BAD400'
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'GEICO'
         ]);
     }
 
@@ -198,7 +213,7 @@ private class RI_EnigmaServiceImpl_TEST {
         insertEnigmaSetting();
         Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
-        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'TIMEOUT', 'GA', 'Homeowners');
+        RI_EnigmaCredentialPayload payload = newPayload(agentId, 'ALLSTATE', 'GA', 'Homeowners');
 
         Test.setMock(HttpCalloutMock.class, RI_HelixCalloutMock.calloutException());
         Test.startTest();
@@ -211,7 +226,7 @@ private class RI_EnigmaServiceImpl_TEST {
         Test.stopTest();
 
         System.assertEquals(0, [
-            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'TIMEOUT'
+            SELECT COUNT() FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'ALLSTATE'
         ]);
     }
 
