@@ -25,6 +25,15 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         // Set NB Follow Up Date to today for new Prospective policies
         TF_PolicyFieldUpdateService.updateNBFollowUpDate(newPolicies);
+
+        // Enforce Owner = Primary Producer (skipped when Primary Producer is null)
+        TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(newPolicies, null);
+
+        // Block clone/copy paths from leaking Carrier_Non_Renewal__c = true onto a fresh shell
+        TF_PolicyFieldUpdateService.resetCarrierNonRenewalOnInsert(newPolicies);
+
+        // LOB Tag (Anchor / CrossSell) — tags fresh-account policies based on bundle priority + lineage carry-over
+        RI_LOBTaggingService.applyTagsOnInsert((List<VRNA__Policy__c>) newPolicies);
     }
 
     /**
@@ -57,6 +66,9 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
 
         // Set Cancellation Follow Up Date when Cancellation Notice Received Date is first populated
         TF_PolicyFieldUpdateService.updateCancellationFollowUpDate(newPolicies, oldPoliciesMap);
+
+        // Enforce Owner = Primary Producer when Primary Producer or Account Manager changes
+        TF_PolicyFieldUpdateService.enforceOwnerFromPrimaryProducer(newPolicies, oldPoliciesMap);
     }
 
     /**

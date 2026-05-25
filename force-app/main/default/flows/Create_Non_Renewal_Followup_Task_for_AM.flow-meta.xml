@@ -20,93 +20,6 @@
         <nameSegment>RI_RenewPolicy</nameSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
-    <assignments>
-        <name>Add_All_Other_Carrier_Related_Risk_Flags_to_a_Variable</name>
-        <label>Add All Other Carrier Related Risk Flags to a Variable</label>
-        <locationX>578</locationX>
-        <locationY>492</locationY>
-        <assignmentItems>
-            <assignToReference>carrierRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>carrierRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <stringValue>;</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>carrierRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <stringValue>Carrier_Non_Renewal</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Add_Carrier_Non_Renewal_Flag_to_a_Variable</name>
-        <label>Add Carrier Non Renewal Flag to a Variable</label>
-        <locationX>314</locationX>
-        <locationY>492</locationY>
-        <assignmentItems>
-            <assignToReference>carrierRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <stringValue>Carrier_Non_Renewal</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_the_existing_Carrier_Related_Risk_Flags_to_a_Variable</name>
-        <label>Assign the existing Carrier Related Risk Flags to a Variable</label>
-        <locationX>50</locationX>
-        <locationY>384</locationY>
-        <assignmentItems>
-            <assignToReference>carrierRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
-        </connector>
-    </assignments>
-    <decisions>
-        <name>Carrier_Non_Renewal_Risk_Flagged</name>
-        <label>Carrier Non Renewal Risk Flagged?</label>
-        <locationX>248</locationX>
-        <locationY>276</locationY>
-        <defaultConnector>
-            <targetReference>Is_Carrier_Related_Risks_Empty</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</leftValueReference>
-                <operator>Contains</operator>
-                <rightValue>
-                    <stringValue>Carrier_Non_Renewal</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_the_existing_Carrier_Related_Risk_Flags_to_a_Variable</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
     <decisions>
         <name>Does_Non_Renewal_Followup_Task_Already_Exists</name>
         <label>Does Non-Renewal Followup Task Already Exists?</label>
@@ -156,38 +69,6 @@
                 </rightValue>
             </conditions>
             <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Is_Carrier_Related_Risks_Empty</name>
-        <label>Is Carrier Related Risks Empty?</label>
-        <locationX>446</locationX>
-        <locationY>384</locationY>
-        <defaultConnector>
-            <targetReference>Add_All_Other_Carrier_Related_Risk_Flags_to_a_Variable</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Non-Empty</defaultConnectorLabel>
-        <rules>
-            <name>Empty</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</leftValueReference>
-                <operator>IsBlank</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Add_Carrier_Non_Renewal_Flag_to_a_Variable</targetReference>
-            </connector>
-            <label>Empty</label>
         </rules>
     </decisions>
     <description>This flow defines the actions that are to be performed whenever a Non-Renewal PCH is created in the system.</description>
@@ -386,9 +267,9 @@
             <targetReference>Get_Record_Type_For_Non_Renewal_Followup_Task</targetReference>
         </connector>
         <inputAssignments>
-            <field>Carrier_Related_Risk__c</field>
+            <field>Carrier_Non_Renewal__c</field>
             <value>
-                <elementReference>carrierRelatedRisksVariable</elementReference>
+                <booleanValue>true</booleanValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -403,7 +284,7 @@
         <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Carrier_Non_Renewal_Risk_Flagged</targetReference>
+            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
         </connector>
         <filterLogic>(1 OR (2 AND 3)) AND 4 AND 5 AND 6</filterLogic>
         <filters>
@@ -472,11 +353,4 @@
 
             Note: This is an automated task.</text>
     </textTemplates>
-    <variables>
-        <name>carrierRelatedRisksVariable</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>true</isOutput>
-    </variables>
 </Flow>

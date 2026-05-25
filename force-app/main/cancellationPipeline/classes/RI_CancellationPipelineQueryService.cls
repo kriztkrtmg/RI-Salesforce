@@ -660,8 +660,12 @@ public with sharing class RI_CancellationPipelineQueryService {
             if (params == null) {
                 return false;
             }
+            // Spotlight filters bring their own date windows; the default 151-day
+            // window (LAST_N_DAYS:60 / TODAY / NEXT_N_DAYS:90) would otherwise
+            // truncate Spotlight windows that look further back (e.g. 90 days).
             return String.isNotBlank(params.cancellationDateFromFilter) ||
-                String.isNotBlank(params.cancellationDateToFilter);
+                String.isNotBlank(params.cancellationDateToFilter) ||
+                String.isNotBlank(params.spotlightFilterKey);
         }
 
         /**
@@ -817,6 +821,12 @@ public with sharing class RI_CancellationPipelineQueryService {
             // Add filter conditions from FilterBuilder
             List<String> filterConditions = RI_CancellationPipelineFilterBuilder.buildFilterConditions(params);
             conditions.addAll(filterConditions);
+
+            // Add Spotlight Smart Filter predicate if a filter key was provided
+            if (params != null && String.isNotBlank(params.spotlightFilterKey)) {
+                String spotlightClause = RI_CancellationPipelineSpotlightPred.buildPredicate(params.spotlightFilterKey);
+                conditions.add(spotlightClause != null ? spotlightClause : 'Id = null');
+            }
 
             return this;
         }

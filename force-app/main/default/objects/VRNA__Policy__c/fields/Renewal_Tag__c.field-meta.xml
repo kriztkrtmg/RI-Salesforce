@@ -6,11 +6,9 @@
 2. "High Risk" if Risk_Category__c = "High"
 3. "High Premium Value" if Risk_Profile_Related_Risk__c includes "High Premium Value"
 4. "Post Expiry" if Status__c = "Expired" and Expiration_Date__c is within the last 30 days
-5. "Cross Sell Opportunities" if Risk_Profile_Related_Risk__c includes "No Cross-Sell products"
-6. "Expiring Soon" if:
+5. "Expiring Soon" if:
    - Status = "New" AND Expiration_Date__c within 60 days
    - OR Risk_Category__c is None/Moderate/Low
-   - OR Risk_Profile_Related_Risk__c does NOT include "No Cross-Sell products"
 
 The first matching condition in the order above is returned. Blank if none match.</description>
     <externalId>false</externalId>
@@ -31,22 +29,17 @@ The first matching condition in the order above is returned. Blank if none match
                         ),
                         "Post Expiry",
                         IF(
-                            INCLUDES(Coverage_Related_Risk__c, "No_Cross_Sell_Products"),
-                            "Cross Sell Opportunities",
-                            IF(
-                                OR(
-                                    AND(
-                                        ISPICKVAL(VRNA__Status__c, "New"),
-                                        VRNA__Expiration_Date__c &lt;= (TODAY() + 60)
-                                    ),
-                                    ISPICKVAL(Risk_Category__c, "None"),
-                                    ISPICKVAL(Risk_Category__c, "Moderate"),
-                                    ISPICKVAL(Risk_Category__c, "Low"),
-                                    NOT(INCLUDES(Coverage_Related_Risk__c, "No_Cross_Sell_Products"))
+                            OR(
+                                AND(
+                                    ISPICKVAL(VRNA__Status__c, "New"),
+                                    VRNA__Expiration_Date__c &lt;= (TODAY() + 60)
                                 ),
-                                "Expiring Soon",
-                                ""
-                            )
+                                ISPICKVAL(Risk_Category__c, "None"),
+                                ISPICKVAL(Risk_Category__c, "Moderate"),
+                                ISPICKVAL(Risk_Category__c, "Low")
+                            ),
+                            "Expiring Soon",
+                            ""
                         )
                     )
                 )

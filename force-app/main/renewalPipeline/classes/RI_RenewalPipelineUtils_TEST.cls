@@ -88,7 +88,7 @@ private class RI_RenewalPipelineUtils_TEST {
         preQualPolicy.VRNA__Expiration_Date__c = System.today().addDays(10);
         preQualPolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
         preQualPolicy.VRNA__Department__c = 'Personal';
-        preQualPolicy.Date_Bound__c = System.today().addDays(15);
+        preQualPolicy.Date_Bound__c = System.today().addDays(-1);
         preQualPolicy.VRNA__Effective_Date__c = System.today();
         preQualPolicy.Approval_Status__c = 'Approved';
         preQualPolicy.VRNA__Branch__c = 'Main';

@@ -1,7 +1,7 @@
 /**
  * @description Test class for RI_MCP_CarrierAPI REST endpoint.
- *              Covers GET /library (with and without filters), GET /appointments,
- *              GET /appointments/states, and unknown-resource error path.
+ *              Covers GET /library (Carrier_Attribute__c backed, with and without filters),
+ *              GET /appointments, GET /appointments/states, and unknown-resource error path.
  * @group       MCP API
  */
 @isTest
@@ -15,14 +15,23 @@ private class RI_MCP_CarrierAPI_TEST {
 
     @testSetup
     static void setup() {
-        // Carrier account required for Carrier_Library__c records
         Account carrierAcc = RI_TestUtility.createAccount('MCP Carrier Test');
         carrierAcc.RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
             .get('Carrier_Broker_Billing_Company')
             .getRecordTypeId();
         carrierAcc.VRNA__Billing_Company__c = true;
         carrierAcc.Agent_Visibility__c = true;
+        carrierAcc.Carrier_Portal_URL__c = 'https://example.test/portal';
         insert carrierAcc;
+
+        Carrier_Attribute__c ca = new Carrier_Attribute__c(
+            Carrier__c = carrierAcc.Id,
+            State__c = 'TX',
+            Appointed_LOBs__c = 'Homeowners',
+            Rater_Available__c = true,
+            Renegade_Appointment__c = 'Active'
+        );
+        insert ca;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -61,9 +70,9 @@ private class RI_MCP_CarrierAPI_TEST {
         Test.stopTest();
 
         System.assertEquals(
-            true,
-            RestContext.response.statusCode == 200 || RestContext.response.statusCode == 500,
-            'GET /library with no filters should return 200 or 500; actual=' + RestContext.response.statusCode
+            200,
+            RestContext.response.statusCode,
+            'GET /library with no filters should return 200; actual=' + RestContext.response.statusCode
         );
     }
 
@@ -81,9 +90,9 @@ private class RI_MCP_CarrierAPI_TEST {
         Test.stopTest();
 
         System.assertEquals(
-            true,
-            RestContext.response.statusCode == 200 || RestContext.response.statusCode == 500,
-            'GET /library with state filter should return 200 or 500; actual=' + RestContext.response.statusCode
+            200,
+            RestContext.response.statusCode,
+            'GET /library with state filter should return 200; actual=' + RestContext.response.statusCode
         );
     }
 
@@ -94,9 +103,9 @@ private class RI_MCP_CarrierAPI_TEST {
     @isTest
     static void testGetLibrary_multipleFilters_returns200() {
         Map<String, String> params = new Map<String, String>{
-            'states' => 'GA',
+            'states' => 'TX',
             'lobs' => 'HOME',
-            'carrierName' => 'Safeco',
+            'carrierName' => 'MCP Carrier Test',
             'raterAvailabilities' => 'Yes'
         };
         setupGetContextWithParams(BASE_URI + 'library', params);

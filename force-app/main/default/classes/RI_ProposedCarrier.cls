@@ -22,6 +22,108 @@ public with sharing class RI_ProposedCarrier {
             } else if (Trigger.isUpdate) {
                 handleBeforeInsertOrUpdate(previous, current);
             }
+        } else if (Trigger.isAfter && Trigger.isInsert) {
+            updatePoliciesAlternativeQuotesObtained(current);
+        } else if (Trigger.isAfter && Trigger.isDelete) {
+            recomputeAlternativeQuotesAfterDelete(previous);
+        }
+    }
+
+    /**
+     * @description Flips Alternative_Quotes_Obtained__c to true on every parent Policy
+     * referenced by the newly inserted Proposed_Carrier__c records. Policies whose flag
+     * is already true are filtered out at query time to avoid unnecessary DML.
+     *
+     * @param newPC List of newly inserted Proposed Carrier records
+     */
+    private static void updatePoliciesAlternativeQuotesObtained(List<Proposed_Carrier__c> newPC) {
+        Set<Id> policyIds = new Set<Id>();
+        for (Proposed_Carrier__c pc : newPC) {
+            if (pc.Policy__c != null) {
+                policyIds.add(pc.Policy__c);
+            }
+        }
+        if (policyIds.isEmpty()) {
+            return;
+        }
+        if (
+            !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.sObjectType.VRNA__Policy__c.isUpdateable() ||
+            !Schema.sObjectType.VRNA__Policy__c.fields.Alternative_Quotes_Obtained__c.isUpdateable()
+        ) {
+            return;
+        }
+
+        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c policy : [
+            SELECT Id
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds AND Alternative_Quotes_Obtained__c = FALSE
+        ]) {
+            policy.Alternative_Quotes_Obtained__c = true;
+            policiesToUpdate.add(policy);
+        }
+        if (!policiesToUpdate.isEmpty()) {
+            update policiesToUpdate;
+        }
+    }
+
+    /**
+     * @description Resets Alternative_Quotes_Obtained__c to false on parent Policies that have
+     * no remaining Proposed_Carrier__c records after deletion. Policies that still have at
+     * least one Proposed Carrier are left alone (flag stays true).
+     *
+     * @param deletedPC List of deleted Proposed Carrier records (Trigger.old in after-delete)
+     */
+    private static void recomputeAlternativeQuotesAfterDelete(List<Proposed_Carrier__c> deletedPC) {
+        Set<Id> policyIds = new Set<Id>();
+        for (Proposed_Carrier__c pc : deletedPC) {
+            if (pc.Policy__c != null) {
+                policyIds.add(pc.Policy__c);
+            }
+        }
+        if (policyIds.isEmpty()) {
+            return;
+        }
+        if (
+            !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.sObjectType.VRNA__Policy__c.isUpdateable() ||
+            !Schema.sObjectType.VRNA__Policy__c.fields.Alternative_Quotes_Obtained__c.isUpdateable()
+        ) {
+            return;
+        }
+
+        Set<Id> policiesWithRemainingPC = new Set<Id>();
+        for (AggregateResult ar : [
+            SELECT Policy__c
+            FROM Proposed_Carrier__c
+            WHERE Policy__c IN :policyIds
+            GROUP BY Policy__c
+        ]) {
+            policiesWithRemainingPC.add((Id) ar.get('Policy__c'));
+        }
+
+        Set<Id> policiesNeedingReset = new Set<Id>();
+        for (Id policyId : policyIds) {
+            if (!policiesWithRemainingPC.contains(policyId)) {
+                policiesNeedingReset.add(policyId);
+            }
+        }
+        if (policiesNeedingReset.isEmpty()) {
+            return;
+        }
+
+        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c policy : [
+            SELECT Id
+            FROM VRNA__Policy__c
+            WHERE Id IN :policiesNeedingReset AND Alternative_Quotes_Obtained__c = TRUE
+        ]) {
+            policy.Alternative_Quotes_Obtained__c = false;
+            policiesToUpdate.add(policy);
+        }
+        if (!policiesToUpdate.isEmpty()) {
+            update policiesToUpdate;
         }
     }
 
