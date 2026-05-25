@@ -106,6 +106,8 @@ public with sharing class RI_RatingMasterQuestionService {
             RI_RMAssetService.prepopulateFromAsset(qr, followUpQuestions, selectedAssetId, resolvedFromJson);
         }
 
+        backfillMissingChoices(qr, followUpQuestions);
+
         return followUpQuestions;
     }
 
@@ -143,6 +145,8 @@ public with sharing class RI_RatingMasterQuestionService {
             resolvedFromJson = overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
         }
         RI_RMAssetService.prepopulateHomeQuestions(qr, questions, resolvedFromJson);
+
+        backfillMissingChoices(qr, questions);
 
         return questions;
     }
@@ -274,6 +278,104 @@ public with sharing class RI_RatingMasterQuestionService {
                 applyDefinitionsRecursive(q.followUps, defsByQuestionId);
             }
         }
+    }
+
+    /**
+     * Server-side guarantee that any prefilled list question returned to the LWC
+     * has its `choices` populated. Without this, prefilled answers render as blank
+     * dropdowns until the LWC's async autoFetchMissingChoices catches up — a race
+     * that QA hit on Homeowners (Exterior Wall, Foundation) and on vehicle
+     * Year/Make/Model/SubModel during resume.
+     *
+     * Walks top-level questions, followUps, and formEntryMap entries. For form
+     * entries the entry's own answered questions are added to the parent context
+     * so dependent lookups (Make-after-Year, Model-after-Make, SubModel-after-Model)
+     * resolve correctly.
+     */
+    private static void backfillMissingChoices(Quote_Request__c qr, List<RI_RMQuestionWrapper> questions) {
+        if (qr == null || questions == null || questions.isEmpty()) {
+            return;
+        }
+        List<RI_RMQuestionWrapper> contextAnswers = collectAnsweredQuestions(questions);
+        backfillChoicesRecursive(qr, questions, contextAnswers);
+    }
+
+    private static List<RI_RMQuestionWrapper> collectAnsweredQuestions(List<RI_RMQuestionWrapper> questions) {
+        List<RI_RMQuestionWrapper> answered = new List<RI_RMQuestionWrapper>();
+        if (questions == null) {
+            return answered;
+        }
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (String.isNotBlank(q.questionId) && String.isNotBlank(q.answer)) {
+                answered.add(q);
+            }
+            if (q.followUps != null) {
+                answered.addAll(collectAnsweredQuestions(q.followUps));
+            }
+        }
+        return answered;
+    }
+
+    private static void backfillChoicesRecursive(
+        Quote_Request__c qr,
+        List<RI_RMQuestionWrapper> questions,
+        List<RI_RMQuestionWrapper> contextAnswers
+    ) {
+        if (questions == null) {
+            return;
+        }
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (shouldBackfillChoices(q) && hasCalloutBudget()) {
+                try {
+                    List<RI_RMChoiceWrapper> fetched = RI_RMChoiceCalloutService.getChoicesForQuestion(
+                        qr, q.questionId, contextAnswers
+                    );
+                    if (fetched != null && !fetched.isEmpty()) {
+                        q.choices = fetched;
+                    }
+                } catch (Exception e) {
+                    // Best-effort: the LWC's autoFetchMissingChoices remains as a backstop
+                    // if a single Phoenix call fails. Don't abort the whole load.
+                }
+            }
+            if (q.followUps != null) {
+                backfillChoicesRecursive(qr, q.followUps, contextAnswers);
+            }
+            if (q.formEntryMap != null && !q.formEntryMap.isEmpty()) {
+                for (List<RI_RMQuestionWrapper> entryQuestions : q.formEntryMap.values()) {
+                    List<RI_RMQuestionWrapper> entryContext = new List<RI_RMQuestionWrapper>(contextAnswers);
+                    entryContext.addAll(collectAnsweredQuestions(entryQuestions));
+                    backfillChoicesRecursive(qr, entryQuestions, entryContext);
+                }
+            } else if (q.formQuestions != null && !q.formQuestions.isEmpty()) {
+                // No entries yet (fresh form) — still backfill template questions so
+                // the "add entry" flow shows populated dropdowns on first expand.
+                backfillChoicesRecursive(qr, q.formQuestions, contextAnswers);
+            }
+        }
+    }
+
+    private static Boolean shouldBackfillChoices(RI_RMQuestionWrapper q) {
+        if (q == null || String.isBlank(q.questionId)) {
+            return false;
+        }
+        if (q.inputType == null || !q.inputType.equalsIgnoreCase('list')) {
+            return false;
+        }
+        if (q.isTypeAhead == true) {
+            return false;
+        }
+        return q.choices == null || q.choices.isEmpty();
+    }
+
+    private static Boolean hasCalloutBudget() {
+        return Limits.getCallouts() < Limits.getLimitCallouts() - 2;
     }
 
     /**
@@ -577,6 +679,11 @@ public with sharing class RI_RatingMasterQuestionService {
             lightQ.put('category', entryQ.category);
             lightQ.put('inputType', entryQ.inputType);
             lightQ.put('questionDisplayOrder', entryQ.questionDisplayOrder);
+            // acordPath is required for processFormQuestion to write follow-up answers
+            // back into policyData on save. Without it, Year/Make/Model/SubModel are
+            // silently dropped from policyData and the index-matched merge fills them
+            // with previously-saved (potentially drifted) values.
+            lightQ.put('acordPath', entryQ.acordPath);
             lightweight.add(lightQ);
         }
         return lightweight;
@@ -646,7 +753,13 @@ public with sharing class RI_RatingMasterQuestionService {
                 }
             }
 
-            // Add remaining stored questions not in template (follow-ups) as minimal wrappers
+            String parentNodeName = FORM_ACORD_TO_NODE.get(q.acordPath);
+
+            // Add remaining stored questions not in template (follow-ups) as minimal wrappers.
+            // acordPath is required so processFormQuestion can write follow-up answers back
+            // into policyData on the next save — without it, Year/Make/Model/SubModel are
+            // dropped and the index-matched merge fills them from the previously-saved
+            // (potentially drifted) values in the same slot.
             for (String remainingId : answerMap.keySet()) {
                 Map<String, Object> sqMap = answerMap.get(remainingId);
                 RI_RMQuestionWrapper extraQ = new RI_RMQuestionWrapper();
@@ -659,6 +772,12 @@ public with sharing class RI_RatingMasterQuestionService {
                 if (dispOrder != null) {
                     extraQ.questionDisplayOrder = Integer.valueOf(String.valueOf(dispOrder));
                 }
+                extraQ.acordPath = (String) sqMap.get('acordPath');
+                if (String.isBlank(extraQ.acordPath)) {
+                    // Legacy _formEntryData saved before acordPath was persisted.
+                    // Infer from the parent form node + label so future saves round-trip.
+                    extraQ.acordPath = inferFollowUpAcordPath(parentNodeName, extraQ.label, remainingId);
+                }
                 entryQuestions.add(extraQ);
             }
 
@@ -668,9 +787,44 @@ public with sharing class RI_RatingMasterQuestionService {
         q.formEntryMap = restoredEntryMap;
     }
 
+    private static final Map<String, String> LABEL_TO_VEHICLE_FIELD = new Map<String, String>{
+        'Year' => 'modelYear',
+        'Make' => 'make',
+        'Model' => 'model',
+        'Sub-Model' => 'subModel',
+        'Sub Model' => 'subModel',
+        'SubModel' => 'subModel'
+    };
+
+    private static final Map<String, String> LABEL_TO_DRIVER_FIELD = new Map<String, String>{
+        'First Name' => 'givenName',
+        'Last Name' => 'surname'
+    };
+
     /**
-     * Detects whether stored _formEntryData uses the lightweight format (questionId + answer only)
-     * vs the old full-object format (has acordPath, hasFollowUp, etc.).
+     * Best-effort acordPath inference for legacy _formEntryData entries saved before
+     * acordPath was persisted. Maps well-known follow-up labels to their top-level
+     * field on the parent node; everything else falls back to the questionAnswers
+     * sub-map keyed by questionId.
+     */
+    private static String inferFollowUpAcordPath(String nodeName, String label, String questionId) {
+        if (String.isBlank(nodeName) || String.isBlank(questionId)) {
+            return null;
+        }
+        if (nodeName == 'vehicles' && String.isNotBlank(label) && LABEL_TO_VEHICLE_FIELD.containsKey(label)) {
+            return nodeName + '[0].' + LABEL_TO_VEHICLE_FIELD.get(label);
+        }
+        if (nodeName == 'drivers' && String.isNotBlank(label) && LABEL_TO_DRIVER_FIELD.containsKey(label)) {
+            return nodeName + '[0].' + LABEL_TO_DRIVER_FIELD.get(label);
+        }
+        return nodeName + '[0].questionAnswers.' + questionId + '.answer';
+    }
+
+    /**
+     * Detects whether stored _formEntryData uses the lightweight format vs the old
+     * full-object format (a full RI_RMQuestionWrapper serialized). Lightweight now
+     * carries acordPath, so it's no longer a useful discriminator — `hasFollowUp`
+     * is only emitted by the wrapper's auto-serialization, never by toLightweightQuestions.
      */
     private static Boolean isLightweightFormat(Map<String, Object> entriesMap) {
         for (String key : entriesMap.keySet()) {
@@ -679,7 +833,7 @@ public with sharing class RI_RatingMasterQuestionService {
                 List<Object> questions = (List<Object>) val;
                 if (!questions.isEmpty() && questions[0] instanceof Map<String, Object>) {
                     Map<String, Object> firstQ = (Map<String, Object>) questions[0];
-                    return firstQ.containsKey('questionId') && !firstQ.containsKey('acordPath');
+                    return firstQ.containsKey('questionId') && !firstQ.containsKey('hasFollowUp');
                 }
             }
             break;
@@ -710,19 +864,6 @@ public with sharing class RI_RatingMasterQuestionService {
         'addAccidentViolation' => 'accidentViolations'
     };
 
-    private static final Map<String, Map<String, String>> DISPLAY_FIELD_LABELS = new Map<String, Map<String, String>>{
-        'vehicles' => new Map<String, String>{
-            'modelYear' => 'Year',
-            'make' => 'Make',
-            'model' => 'Model',
-            'subModel' => 'Sub Model'
-        },
-        'drivers' => new Map<String, String>{
-            'givenName' => 'First Name',
-            'surname' => 'Last Name'
-        }
-    };
-
     private static void reconstructFormEntryMapFromPolicyData(
         RI_RMQuestionWrapper q,
         Map<String, Object> policyData
@@ -743,9 +884,6 @@ public with sharing class RI_RatingMasterQuestionService {
         }
 
         Map<String, List<RI_RMQuestionWrapper>> rebuiltEntryMap = new Map<String, List<RI_RMQuestionWrapper>>();
-        Map<String, String> fieldLabels = DISPLAY_FIELD_LABELS.containsKey(nodeName)
-            ? DISPLAY_FIELD_LABELS.get(nodeName)
-            : new Map<String, String>();
         Integer counter = 1;
 
         for (Object entryObj : entries) {
@@ -772,31 +910,6 @@ public with sharing class RI_RatingMasterQuestionService {
                         }
                     }
                     entryQuestions.add(cloned);
-                }
-            }
-
-            // Add display-critical fields (make, model, name) as lightweight wrappers
-            // so _buildDisplayLabel can show proper accordion labels
-            for (String fieldName : fieldLabels.keySet()) {
-                Object value = entryData.get(fieldName);
-                if (value != null) {
-                    // Skip if a template question already covers this field
-                    Boolean alreadyCovered = false;
-                    for (RI_RMQuestionWrapper eq : entryQuestions) {
-                        if (eq.answer != null && eq.label != null && eq.label == fieldLabels.get(fieldName)) {
-                            alreadyCovered = true;
-                            break;
-                        }
-                    }
-                    if (!alreadyCovered) {
-                        RI_RMQuestionWrapper displayQ = new RI_RMQuestionWrapper();
-                        displayQ.label = fieldLabels.get(fieldName);
-                        displayQ.answer = String.valueOf(value);
-                        displayQ.category = q.formQuestions != null && !q.formQuestions.isEmpty()
-                            ? q.formQuestions[0].category
-                            : null;
-                        entryQuestions.add(displayQ);
-                    }
                 }
             }
 
