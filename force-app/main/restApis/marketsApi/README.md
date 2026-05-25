@@ -1,7 +1,7 @@
 # Markets API (AHP-55)
 
 Read-only REST API exposing carrier appetite data to Agency Height and Renegade.
-All endpoints live under `/services/apexrest/api/v1/markets/`. Spec v5.0.0 — see
+All endpoints live under `/api/v1/markets/`. Spec v5.0.0 — see
 `.temp/ahp55-carrier-appetite-api.json` for the OpenAPI definition and
 `.temp/ahp55-carrier-appetite-examples.json` for request/response examples.
 
@@ -9,9 +9,9 @@ All endpoints live under `/services/apexrest/api/v1/markets/`. Spec v5.0.0 — s
 
 | Method | Path | Class | Returns |
 | ------ | ---- | ----- | ------- |
-| GET | `/services/apexrest/api/v1/markets/carriers` | `RI_MarketsCarriersListAPI` | Paginated `CarrierSummary` list (offset/size). |
-| GET | `/services/apexrest/api/v1/markets/carriers/{carrierId}` | `RI_MarketsCarrierDetailAPI` | Single `Carrier` with full source-scoped appetite footprint. |
-| POST | `/services/apexrest/api/v1/markets/carriers/search` | `RI_MarketsCarriersSearchAPI` | `CarrierSummary` list, **no pagination** — all matches in one response. |
+| GET | `/api/v1/markets/carriers` | `RI_MarketsCarriersListAPI` | Paginated `CarrierSummary` list (offset/size). |
+| GET | `/api/v1/markets/carriers/{carrierId}` | `RI_MarketsCarrierDetailAPI` | Single `Carrier` with full source-scoped appetite footprint. |
+| POST | `/api/v1/markets/carriers/search` | `RI_MarketsCarriersSearchAPI` | `CarrierSummary` list, **no pagination** — all matches in one response. |
 
 Every response uses the `{ code, message, data }` envelope produced by
 `RI_ApiResponseEnvelope`. Null fields are suppressed recursively at
@@ -171,12 +171,12 @@ deploy ahead of the AHP-55 schema migration in fresh environments.
 
 ## Routing notes
 
-- The detail class uses `/services/apexrest/api/v1/markets/carriers/*` (wildcard) and the
-  search class uses `/services/apexrest/api/v1/markets/carriers/search` (exact). Salesforce
+- The detail class uses `/api/v1/markets/carriers/*` (wildcard) and the
+  search class uses `/api/v1/markets/carriers/search` (exact). Salesforce
   REST matches the most specific URL first, so `/search` lands on the search
   class. The detail class defensively rejects the literal segment `"search"`
   with a 404 to keep the contract robust if routing order ever changes.
-- The list class uses `/services/apexrest/api/v1/markets/carriers` (no wildcard) — matches only
+- The list class uses `/api/v1/markets/carriers` (no wildcard) — matches only
   the bare path.
 
 ## Known follow-ups

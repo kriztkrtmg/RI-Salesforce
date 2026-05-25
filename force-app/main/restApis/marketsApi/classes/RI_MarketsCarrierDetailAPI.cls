@@ -17,7 +17,7 @@
  * winning. The defensive guard below rejects the literal segment `"search"`
  * with a 404 to keep the contract clean.
  */
-@RestResource(urlMapping='/services/apexrest/api/v1/markets/carriers/*')
+@RestResource(urlMapping='/api/v1/markets/carriers/*')
 global with sharing class RI_MarketsCarrierDetailAPI {
     /**
      * @description Handle GET on the detail endpoint. Extracts the trailing path segment as

@@ -1,5 +1,5 @@
 /**
- * @description REST endpoint: GET /services/apexrest/api/v1/markets/carriers
+ * @description REST endpoint: GET /api/v1/markets/carriers
  *
  * Paginated carrier directory. `CarrierSummary` shape — no appetites in the
  * response. When `agentId` resolves to a Salesforce Account, each carrier card
@@ -17,7 +17,7 @@
  *   offset   (optional) — default 0
  *   size     (optional) — default 25, max 100
  */
-@RestResource(urlMapping='/services/apexrest/api/v1/markets/carriers')
+@RestResource(urlMapping='/api/v1/markets/carriers')
 global with sharing class RI_MarketsCarriersListAPI {
     /**
      * @description Handle GET on the list endpoint. Validates the query params, delegates to

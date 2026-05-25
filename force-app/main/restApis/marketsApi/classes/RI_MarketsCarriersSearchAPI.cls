@@ -1,5 +1,5 @@
 /**
- * @description REST endpoint: POST /services/apexrest/api/v1/markets/carriers/search
+ * @description REST endpoint: POST /api/v1/markets/carriers/search
  *
  * Filtered carrier search. `CarrierSummary` shape — no appetites in the
  * response, no pagination. Body is a JSON `RI_MarketsSearchRequestDTO`.
@@ -12,7 +12,7 @@
  * appetite-level filter evaluated in Apex — it decides carrier membership via
  * exact-match against `Carrier_Attribute__c.Eligible_NAICS__c`.
  */
-@RestResource(urlMapping='/services/apexrest/api/v1/markets/carriers/search')
+@RestResource(urlMapping='/api/v1/markets/carriers/search')
 global with sharing class RI_MarketsCarriersSearchAPI {
     /**
      * @description Handle POST on the search endpoint. Parses the JSON body, validates each

@@ -1,5 +1,5 @@
 /**
- * @description Offset/size pagination request used by GET /services/apexrest/api/v1/markets/carriers.
+ * @description Offset/size pagination request used by GET /api/v1/markets/carriers.
  *
  * Negative offsets and out-of-bounds sizes are clamped silently rather than
  * thrown — callers are exploring with rough URL params, not transacting.

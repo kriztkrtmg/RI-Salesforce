@@ -1,5 +1,5 @@
 /**
- * @description POST /services/apexrest/api/v1/markets/carriers/search request body.
+ * @description POST /api/v1/markets/carriers/search request body.
  *
  * `source` is the only required field. All other fields are optional filters.
  * No offset/size — the search endpoint returns all matches in one response
