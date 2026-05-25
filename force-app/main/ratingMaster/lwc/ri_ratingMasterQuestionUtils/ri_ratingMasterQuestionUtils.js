@@ -36,6 +36,30 @@ const NUMBER_INPUT_TYPE_TO_FORMATTER = new Map([
     ['PERCENTAGE', 'percent-fixed'],
 ]);
 
+const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+});
+
+// Salesforce-standard currency UX: payload stays numeric, UI shows "$5,000.00".
+// Returns '' for null/empty so the input renders blank instead of "$0.00".
+const formatCurrency = (raw) => {
+    if (raw == null || raw === '') return '';
+    const num = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(num)) return '';
+    return CURRENCY_FORMATTER.format(num);
+};
+
+// Strip $ / commas / whitespace before parsing so blur-formatted text can be
+// re-edited without first clearing the field.
+const parseCurrency = (raw) => {
+    if (raw == null) return null;
+    const cleaned = String(raw).replace(/[^0-9.\-]/g, '');
+    if (cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+    const num = parseFloat(cleaned);
+    return Number.isNaN(num) ? null : num;
+};
+
 var DT = new Date();
 const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, '0')}-${String(DT.getDate()).padStart(2, '0')}`;
 
@@ -249,6 +273,9 @@ const configureForRatingMaster = (q) => {
     q.isPhone = q.lwcInputType === 'tel';
     q.isEmail = q.lwcInputType === 'email';
     q.isCurrency = type === 'currency';
+    if (q.isCurrency) {
+        q.currencyDisplay = formatCurrency(q.value);
+    }
     q.isPercentage = type === 'percentage';
     if (q.isPercentage) {
         const sliderVal = val !== '' ? Number(val) : Number(q.lwcInputMin);
@@ -339,4 +366,10 @@ const configureForRatingMaster = (q) => {
     q.displayFollowUps = q.followUps || [];
 };
 
-export { configureQuestion, configureListChoices, configureForRatingMaster };
+export {
+    configureQuestion,
+    configureListChoices,
+    configureForRatingMaster,
+    formatCurrency,
+    parseCurrency,
+};

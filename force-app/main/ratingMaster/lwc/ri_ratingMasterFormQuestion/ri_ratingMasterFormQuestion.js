@@ -6,7 +6,7 @@
  */
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { configureForRatingMaster } from 'c/ri_ratingMasterQuestionUtils';
+import { configureForRatingMaster, formatCurrency, parseCurrency } from 'c/ri_ratingMasterQuestionUtils';
 import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions';
 import getChoicesForDependentQuestion from '@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion';
 import getChoicesForTypeahead from '@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead';
@@ -1049,10 +1049,31 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             }
         }
         let answer = value;
-        if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
+        if (question && question.inputType === 'currency') {
+            // Strip $ / commas before parsing so the user can edit a blur-formatted value.
+            answer = parseCurrency(value);
+        } else if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
             answer = parseFloat(value);
         }
         this._updateActiveQuestionAnswer(questionId, answer);
+    }
+
+    // Salesforce-standard currency UX: blurred state shows "$5,000.00"; focused
+    // state drops to the raw number so the user can edit without fighting the
+    // formatter. We mutate event.target.value directly (instead of going through
+    // _updateActiveQuestionAnswer) because the underlying answer hasn't changed yet.
+    handleEntryCurrencyFocus(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const question = this._findActiveQuestion(questionId);
+        if (!question) return;
+        event.target.value = question.answer != null ? String(question.answer) : '';
+    }
+
+    handleEntryCurrencyBlur(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const question = this._findActiveQuestion(questionId);
+        if (!question) return;
+        event.target.value = formatCurrency(question.answer);
     }
 
     stopPropagation(event) {
