@@ -8,12 +8,16 @@ import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.sav
 import updateAutomation from '@salesforce/apex/RI_CommAutomationCoreController.updateAutomation';
 import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
+import getAutomationsUsingTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.getAutomationsUsingTemplate';
+import deleteEmailTemplateApex from '@salesforce/apex/RI_EmailTemplateBuilderController.deleteEmailTemplate';
 import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreviewWithRecipient';
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
 import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
+import getUserAgencies from '@salesforce/apex/RI_CommAutomationUserPermissions.getUserAgencies';
+import getAgencyProducers from '@salesforce/apex/RI_CommAutomationUserPermissions.getAgencyProducers';
 
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
@@ -22,7 +26,7 @@ import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Prio
 import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
 import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
-import { hydrateLifecycleFilters, getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter } from 'c/lifecycleAutoFilter';
+import { hydrateLifecycleFilters, getLifecycleAutoFilter, mergeAutoFilter, stripAutoFilter, extractLockedFields } from 'c/lifecycleAutoFilter';
 
 export default class RiLifecycleAutomationDrawer extends LightningElement {
     _showDrawer = false;
@@ -76,6 +80,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this.resetForm();
             this.loadQuestions();
             this.loadTemplates();
+            this._loadAgencyOptions();
             // Hydrate the lifecycle-filter cache. Fire-and-forget — the getters
             // gate on _filtersHydrated and re-render once this resolves.
             hydrateLifecycleFilters()
@@ -117,6 +122,19 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track emailContactField = '';
     @track emailTemplateWarning = '';
     @track emailTemplates = [];
+    // Email template Edit / Delete UI state.
+    @track showDeleteEmailTemplateConfirm = false;
+    @track showEmailTemplateInUseModal = false;
+    @track emailTemplateInUseAutomations = [];
+
+    // Pills = currently-selected items. Available = combobox options.
+    // _allAgencies caches the raw response so we can rehydrate display names on load.
+    @track _selectedAgencyPills = [];          // [{ id, name }]
+    @track _selectedProducerPills = [];        // [{ id, name }]
+    @track _availableAgencyOptions = [];       // [{ label, value }] for the agency combobox
+    @track _availableProducerOptions = [];     // [{ label, value }] for the producer combobox
+    @track _isLoadingProducers = false;
+    _allAgencies = [];                         // raw [{ Id, Name }] from getUserAgencies
 
     // SMS config
     @track smsTemplate = '';
@@ -203,9 +221,62 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @wire(getQueueOptions)
     wiredQueueOptions;
 
+    @track currentEstTime = '';
+    _estTimeInterval = null;
+
+    // Custom multi-picklist dropdown state. Keyed by row id so each long
+    // multi-picklist (option count > MULTI_PICKLIST_DROPDOWN_THRESHOLD) manages its
+    // own open/closed flag and filter input independently.
+    @track _multiPicklistOpenMap = {};
+    @track _multiPicklistFilters = {};
+    _documentMousedownHandler = null;
+
     async connectedCallback() {
         await this.loadTaskRecordTypeOptions();
         await this.loadQuestions();
+        this._updateCurrentEstTime();
+        // Refresh the EST display every second so admins always see the live clock
+        // when configuring an automation. Matches the pattern in ri_BasicInfoSection.
+        this._estTimeInterval = setInterval(() => this._updateCurrentEstTime(), 1000);
+        // Outside-click close for the custom multi-picklist panels. Uses
+        // composedPath() to penetrate the shadow boundary (event.target is
+        // retargeted to the LWC host by the time it reaches document).
+        this._documentMousedownHandler = this._handleDocumentMousedown.bind(this);
+        document.addEventListener('mousedown', this._documentMousedownHandler);
+    }
+
+    disconnectedCallback() {
+        if (this._estTimeInterval) {
+            clearInterval(this._estTimeInterval);
+            this._estTimeInterval = null;
+        }
+        if (this._documentMousedownHandler) {
+            document.removeEventListener('mousedown', this._documentMousedownHandler);
+            this._documentMousedownHandler = null;
+        }
+    }
+
+    /**
+     * Formats `new Date()` as "MM/DD/YYYY hh:mm:ss AM EST" using America/New_York
+     * (Intl handles DST automatically, so the suffix is logically EST/EDT but we
+     * stamp "EST" for consistency with the rest of the platform).
+     */
+    _updateCurrentEstTime() {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        const parts = formatter.formatToParts(new Date());
+        const get = type => parts.find(p => p.type === type)?.value || '';
+        this.currentEstTime =
+            `${get('month')}/${get('day')}/${get('year')} ` +
+            `${get('hour')}:${get('minute')}:${get('second')} ${get('dayPeriod')} EST`;
     }
 
     // --- Option getters for communication types section ---
@@ -230,14 +301,39 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             { label: 'Primary Contact', value: 'Primary Contact' },
             { label: 'Account Manager', value: 'Account Manager' },
             { label: 'Primary Producer', value: 'Primary Producer' },
-            { label: 'CSR', value: 'CSR' },
             { label: 'Owner', value: 'Owner' },
             { label: 'Custom Field', value: 'Custom Field' }
         ];
     }
 
-    get emailTemplateOptions() {
-        return this.emailTemplates.map(t => ({ label: t.label, value: t.value }));
+    // Cached options array for the Email Template lightning-combobox. Stored as a
+    // reactive field (not a getter) so the reference stays stable across renders —
+    // a fresh array on every render makes lightning-combobox treat options as
+    // "changed" and re-anchor its dropdown panel, which on a long template list
+    // visibly scrolls the dropdown back to the selected template.
+    @track emailTemplateOptions = [];
+
+    _setEmailTemplates(templates) {
+        this.emailTemplates = templates || [];
+        this.emailTemplateOptions = this.emailTemplates.map(t => ({ label: t.label, value: t.value }));
+    }
+
+    // CSV serializations used by the save payload.
+    get _targetAgenciesCsv() {
+        return this._selectedAgencyPills.map(p => p.id).join(',');
+    }
+    get _targetProducersCsv() {
+        return this._selectedProducerPills.map(p => p.id).join(',');
+    }
+    get _isProducerComboboxDisabled() {
+        // Producer combobox is disabled when no agencies are picked yet (matches legacy modal UX).
+        return this._selectedAgencyPills.length === 0;
+    }
+    get _hasAgencyPills() {
+        return this._selectedAgencyPills.length > 0;
+    }
+    get _hasProducerPills() {
+        return this._selectedProducerPills.length > 0;
     }
 
     get smsTemplateOptions() {
@@ -274,6 +370,10 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     get taskAssigneeQueueOptionsComputed() {
         return this.wiredQueueOptions?.data || [{ label: 'Select Queue', value: '' }];
+    }
+
+    get isQueueAssigneeType() {
+        return this.taskAssigneeType === 'Queue';
     }
 
     get isTemplateSelected() {
@@ -321,6 +421,20 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     /**
+     * Dynamic label for the Biz Days input, derived from the mapping's Direction
+     * (BEFORE vs FROM) and Anchor_Date_Label__c. Bug #49: Retention rows use
+     * Direction=BEFORE; the old hardcoded "From Anchor Date" misled admins.
+     */
+    get bizDaysInputLabel() {
+        const mapping = this.lifecycleAutoFilter;
+        if (!mapping || !mapping.direction || !mapping.anchorDateLabel) {
+            return 'Biz Days From Anchor Date';
+        }
+        const directionWord = mapping.direction === 'BEFORE' ? 'Before' : 'From';
+        return `Biz Days ${directionWord} ${mapping.anchorDateLabel}`;
+    }
+
+    /**
      * The exact where clause that will be persisted on save — user's conditions
      * ANDed with any lifecycle auto-filter. Drives the Generated Where Clause
      * preview so the user sees exactly what runs.
@@ -346,6 +460,19 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         const groups = [];
         const groupMap = new Map();
 
+        // Fields constrained by the active Lifecycle_Stage_Mapping__c. We pre-fill
+        // and lock matching questions so the user can't double-AND the same predicate
+        // onto their filter clause (and so they see what the mapping is enforcing).
+        const lockedFields = (this.lifecycleAutoFilter && this.lifecycleAutoFilter.whereClause)
+            ? extractLockedFields(this.lifecycleAutoFilter.whereClause)
+            : new Map();
+        // Tooltip suffix shows the stage / period / sub-menu the lock is coming from.
+        const lockSource = [this._lifecycleStage, this._period, this._subMenu]
+            .filter(Boolean)
+            .join(' · ');
+        const lockTooltipFor = (label) =>
+            lockSource ? `${label} — set by the lifecycle mapping (${lockSource})` : `${label} — set by the lifecycle mapping`;
+
         this.questions.forEach(row => {
             const key = row.header || 'Other';
             if (!groupMap.has(key)) {
@@ -355,20 +482,59 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             }
 
             const isPicklistType = row.isPicklist || row.isMultiPicklist;
-            let pills = [];
-            if (isPicklistType && row.picklistValues) {
-                const type = (row.type || '').toLowerCase();
-                pills = row.picklistValues.map(opt => {
-                    const selected = type === 'multi picklist'
-                        ? (row.answerValues || []).includes(opt.value)
-                        : row.answerValue === opt.value;
-                    return {
-                        label: opt.label,
-                        value: opt.value,
-                        pillClass: selected ? 'pill pill--selected' : 'pill'
-                    };
-                });
-            }
+            const allOptions = isPicklistType && row.picklistValues ? row.picklistValues : [];
+
+            // Lock detection. A question is locked when the active mapping's
+            // composed where clause constrains its `fieldName`.
+            const lockedConstraint = row.fieldName ? lockedFields.get(row.fieldName) : null;
+            const isLocked = Boolean(lockedConstraint);
+            // Single-picklist questions can't represent a multi-value IN — render as
+            // read-only display text in that one specific case.
+            const isLockedReadOnlyText = isLocked
+                && lockedConstraint.operator === 'IN'
+                && lockedConstraint.values.length > 1
+                && row.isPicklist
+                && !row.isMultiPicklist;
+            // Effective answer values from the lock override whatever was loaded —
+            // mapping is authoritative (matches stale-prefix fix from earlier).
+            const effectiveAnswerValue = isLocked && !isLockedReadOnlyText
+                ? (lockedConstraint.values[0] || '')
+                : row.answerValue;
+            const effectiveAnswerValues = isLocked && row.isMultiPicklist
+                ? lockedConstraint.values.slice()
+                : (row.answerValues || []);
+            const lockedDisplayValue = isLocked && lockedConstraint.values.length > 0
+                ? lockedConstraint.values.join(', ')
+                : '';
+            const lockedTooltip = isLocked ? lockTooltipFor(row.label || row.name || 'This field') : '';
+            // Single-picklist combobox sees all options; multi-picklist combobox filters
+            // out already-selected values so the user can't pick the same one twice.
+            // For locked rows we operate on the lock-derived answerValues.
+            const selectedSet = new Set(effectiveAnswerValues);
+            const availableMultiOptions = row.isMultiPicklist
+                ? allOptions.filter(o => !selectedSet.has(o.value))
+                : [];
+            // Long multi-picklists (e.g. Policy Type with 50+ options) use a custom
+            // dropdown instead of lightning-combobox because the latter's panel resets
+            // its scroll position when the parent .drawer-panel scroll triggers a
+            // re-anchor. Threshold of 10 keeps the common short lists (Billing Types,
+            // Pay Modes, Departments) on the native combobox.
+            const useCustomDropdown = row.isMultiPicklist && allOptions.length > 10;
+            const isOpen = !!this._multiPicklistOpenMap[row.id];
+            const filterValue = this._multiPicklistFilters[row.id] || '';
+            const filterLower = filterValue.toLowerCase();
+            const filteredOptions = useCustomDropdown
+                ? availableMultiOptions.filter(o => !filterLower || (o.label || '').toLowerCase().includes(filterLower))
+                : [];
+            // Pills shown below the multi-picklist combobox = currently-selected values.
+            // Look up the label from picklistValues; fall back to the raw value if the
+            // admin has since removed the option from Lifecycle_Question__c.Picklist_Values__c.
+            const selectedPills = row.isMultiPicklist
+                ? effectiveAnswerValues.map(v => {
+                    const match = allOptions.find(o => o.value === v);
+                    return { value: v, label: match ? match.label : v };
+                })
+                : [];
 
             // Picker is only valid if pickerObjectApiName differs from the question's own objectType
             // (meaning the Apex describe successfully resolved the lookup reference)
@@ -381,10 +547,30 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 isPicklistType,
                 isValidPicker,
                 isTextFallback: row.isPicker && !isValidPicker,
-                pills,
+                comboboxOptions: allOptions,
+                availableMultiOptions,
+                useCustomDropdown,
+                useLightningCombobox: row.isMultiPicklist && !useCustomDropdown,
+                isMultiPicklistOpen: isOpen,
+                multiPicklistFilter: filterValue,
+                filteredMultiOptions: filteredOptions,
+                hasFilteredMultiOptions: filteredOptions.length > 0,
+                selectedPills,
+                hasSelectedPills: selectedPills.length > 0,
                 sanitizedFilters: isValidPicker && row.pickerFilters && Object.keys(row.pickerFilters).length > 0
                     ? row.pickerFilters
-                    : undefined
+                    : undefined,
+                // Lock state. `answerValue` / `answerValues` are overridden so the
+                // template binds to the mapping value; `isLockedOrDisabled` is what
+                // every input's disabled binding should consult instead of plain
+                // `isFormDisabled` so view mode + lock both deactivate the control.
+                isLocked,
+                isLockedReadOnlyText,
+                lockedTooltip,
+                lockedDisplayValue,
+                isLockedOrDisabled: isLocked || this.isFormDisabled,
+                answerValue: effectiveAnswerValue,
+                answerValues: effectiveAnswerValues
             });
         });
 
@@ -469,7 +655,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.emailRecipientType = 'Primary Contact';
         this.emailContactField = '';
         this.emailTemplateWarning = '';
-        this.emailTemplates = [];
+        this._setEmailTemplates([]);
 
         // SMS config
         this.smsTemplate = '';
@@ -499,12 +685,153 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         // Saving
         this.isSaving = false;
 
+        // Targeting
+        this._selectedAgencyPills = [];
+        this._selectedProducerPills = [];
+        this._availableProducerOptions = [];
+        // Note: _availableAgencyOptions is repopulated by _loadAgencyOptions on each drawer-open;
+        // resetting it here would race with the in-flight Apex call.
+
         // Mode
         this._editingAutomationId = null;
         this.isViewMode = false;
         this.isEditMode = false;
         this.isCloneMode = false;
         this.isLoadingAutomation = false;
+    }
+
+    /**
+     * Loads the agencies the running user can see, populating the agency combobox source list.
+     * Fire-and-forget — failure leaves the picker empty, which is non-fatal.
+     */
+    _loadAgencyOptions() {
+        getUserAgencies()
+            .then(agencies => {
+                this._allAgencies = agencies || [];
+                this._availableAgencyOptions = this._allAgencies.map(a => ({
+                    label: a.Name,
+                    value: a.Id
+                }));
+            })
+            .catch(error => {
+                // eslint-disable-next-line no-console
+                console.error('[ri_LifecycleAutomationDrawer] getUserAgencies failed', error);
+                this._allAgencies = [];
+                this._availableAgencyOptions = [];
+            });
+    }
+
+    /**
+     * Agency combobox change → add pill, remove from options, refresh producer list.
+     */
+    handleAgencySelect(event) {
+        const target = event.target;
+        const agencyId = event.detail.value;
+        if (!agencyId) {
+            return;
+        }
+        const agency = this._allAgencies.find(a => a.Id === agencyId);
+        if (!agency) {
+            return;
+        }
+        this._selectedAgencyPills = [...this._selectedAgencyPills, { id: agency.Id, name: agency.Name }];
+        this._availableAgencyOptions = this._availableAgencyOptions.filter(o => o.value !== agencyId);
+        this._refreshProducerOptions();
+        // Clear the combobox display imperatively. The template binds value="" but
+        // LWC's reactive diff sees no change (it was "" before too), so the
+        // component would otherwise keep showing the just-picked agency in its
+        // trigger — and when the user removes the pill the stale label persists.
+        target.value = '';
+    }
+
+    /**
+     * Agency pill X → remove pill, restore to options, refresh producer list, strip orphan producer pills.
+     */
+    handleAgencyPillRemove(event) {
+        const agencyId = event.currentTarget.dataset.id;
+        const pill = this._selectedAgencyPills.find(p => p.id === agencyId);
+        if (!pill) {
+            return;
+        }
+        this._selectedAgencyPills = this._selectedAgencyPills.filter(p => p.id !== agencyId);
+        this._availableAgencyOptions = [...this._availableAgencyOptions, { label: pill.name, value: pill.id }]
+            .sort((a, b) => a.label.localeCompare(b.label));
+        this._refreshProducerOptions(/* stripOrphans */ true);
+    }
+
+    /**
+     * Producer combobox change → add pill, remove from options.
+     */
+    handleProducerSelect(event) {
+        const target = event.target;
+        const producerId = event.detail.value;
+        if (!producerId) {
+            return;
+        }
+        const option = this._availableProducerOptions.find(o => o.value === producerId);
+        if (!option) {
+            return;
+        }
+        this._selectedProducerPills = [...this._selectedProducerPills, { id: option.value, name: option.label }];
+        this._availableProducerOptions = this._availableProducerOptions.filter(o => o.value !== producerId);
+        // Same value-sticky reset as handleAgencySelect — keeps the trigger clear so
+        // the just-picked producer doesn't visually persist after its pill is removed.
+        target.value = '';
+    }
+
+    /**
+     * Producer pill X → remove pill, restore to options.
+     */
+    handleProducerPillRemove(event) {
+        const producerId = event.currentTarget.dataset.id;
+        const pill = this._selectedProducerPills.find(p => p.id === producerId);
+        if (!pill) {
+            return;
+        }
+        this._selectedProducerPills = this._selectedProducerPills.filter(p => p.id !== producerId);
+        this._availableProducerOptions = [...this._availableProducerOptions, { label: pill.name, value: pill.id }]
+            .sort((a, b) => a.label.localeCompare(b.label));
+    }
+
+    /**
+     * Fetches the active producers across the currently-selected agencies and updates
+     * `_availableProducerOptions`. When `stripOrphans` is true, also drops any
+     * currently-selected producer pills that aren't in the new reachable set —
+     * used when an agency is REMOVED to clean up out-of-scope producers.
+     */
+    _refreshProducerOptions(stripOrphans) {
+        const agenciesCsv = this._targetAgenciesCsv;
+        if (!agenciesCsv) {
+            this._availableProducerOptions = [];
+            if (stripOrphans) {
+                this._selectedProducerPills = [];
+            }
+            return;
+        }
+        this._isLoadingProducers = true;
+        getAgencyProducers({ agencyIds: agenciesCsv })
+            .then(producers => {
+                const list = producers || [];
+                const reachableIds = new Set(list.map(p => p.id));
+
+                if (stripOrphans) {
+                    this._selectedProducerPills = this._selectedProducerPills.filter(p => reachableIds.has(p.id));
+                }
+
+                const selectedIds = new Set(this._selectedProducerPills.map(p => p.id));
+                this._availableProducerOptions = list
+                    .filter(p => !selectedIds.has(p.id))
+                    .map(p => ({ label: p.name, value: p.id }))
+                    .sort((a, b) => a.label.localeCompare(b.label));
+            })
+            .catch(error => {
+                // eslint-disable-next-line no-console
+                console.error('[ri_LifecycleAutomationDrawer] getAgencyProducers failed', error);
+                this._availableProducerOptions = [];
+            })
+            .finally(() => {
+                this._isLoadingProducers = false;
+            });
     }
 
     @api
@@ -594,8 +921,8 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             this.taskRecordType = data.taskRecordType || '';
 
             // Load templates and questions, then parse WHERE clause into answers.
-            // Strip the auto-applied lifecycle filter first so the user sees only
-            // their own conditions; it will be re-prepended automatically on save.
+            // Strip the auto-applied lifecycle filter first so the parser only sees
+            // the user's own conditions; it will be re-prepended automatically on save.
             await this.loadTemplates();
             await this.loadQuestions();
             const userOnlyClause = stripAutoFilter(
@@ -606,7 +933,65 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 this.selectedObjectType
             );
             this._parseWhereClauseIntoAnswers(userOnlyClause);
-            this.generatedWhereClause = userOnlyClause;
+            // Regenerate from the freshly-parsed question state instead of caching the
+            // strip output. If an admin edited Lifecycle_Stage_Mapping__c since this
+            // automation was saved, the stored prefix no longer matches the current one,
+            // stripAutoFilter falls through to its "could not strip" branch, and the full
+            // stored clause (with the stale prefix) would otherwise carry forward — causing
+            // the merge preview to layer the new prefix on top of the old one.
+            this.updateGeneratedWhereClause();
+
+            // Targeting: hydrate pills from the CSV fields.
+            // We need the agency name lookup AND the agency-scoped producer list before rendering pills.
+            const targetAgenciesCsv = data.targetAgencies || '';
+            const targetProducersCsv = data.targetProducers || '';
+
+            if (targetAgenciesCsv) {
+                // _allAgencies should already be populated by _loadAgencyOptions() fired in the showDrawer setter,
+                // but await it explicitly here in case the user opens a record before that resolves.
+                if (this._allAgencies.length === 0) {
+                    try {
+                        const fetched = await getUserAgencies();
+                        this._allAgencies = fetched || [];
+                        this._availableAgencyOptions = this._allAgencies.map(a => ({ label: a.Name, value: a.Id }));
+                    } catch (e) {
+                        // eslint-disable-next-line no-console
+                        console.error('[ri_LifecycleAutomationDrawer] getUserAgencies (load path) failed', e);
+                    }
+                }
+                const agencyIds = targetAgenciesCsv.split(',').map(s => s.trim()).filter(Boolean);
+                this._selectedAgencyPills = agencyIds
+                    .map(id => {
+                        const agency = this._allAgencies.find(a => a.Id === id);
+                        return agency ? { id: agency.Id, name: agency.Name } : null;
+                    })
+                    .filter(Boolean);
+                this._availableAgencyOptions = this._availableAgencyOptions.filter(
+                    o => !this._selectedAgencyPills.find(p => p.id === o.value)
+                );
+
+                // Now fetch the agency-scoped producers, then hydrate producer pills.
+                try {
+                    const producers = await getAgencyProducers({ agencyIds: targetAgenciesCsv });
+                    const list = producers || [];
+                    const producerIds = targetProducersCsv
+                        ? targetProducersCsv.split(',').map(s => s.trim()).filter(Boolean)
+                        : [];
+                    this._selectedProducerPills = producerIds
+                        .map(id => {
+                            const p = list.find(x => x.id === id);
+                            return p ? { id: p.id, name: p.name } : { id, name: id };
+                        });
+                    const selectedIds = new Set(this._selectedProducerPills.map(p => p.id));
+                    this._availableProducerOptions = list
+                        .filter(p => !selectedIds.has(p.id))
+                        .map(p => ({ label: p.name, value: p.id }))
+                        .sort((a, b) => a.label.localeCompare(b.label));
+                } catch (e) {
+                    // eslint-disable-next-line no-console
+                    console.error('[ri_LifecycleAutomationDrawer] getAgencyProducers (load path) failed', e);
+                }
+            }
         } catch (error) {
             this.showToast('Error', error?.body?.message || 'Failed to load automation', 'error');
         } finally {
@@ -625,28 +1010,31 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
             const type = (row.type || 'Text').toLowerCase();
 
             // Multi picklist UX: accept either `INCLUDES (...)` (true MULTIPICKLIST fields) or
-            // `IN (...)` (single-value picklists with multi-select pill UX). Both legacy and current
-            // saves rehydrate cleanly.
-            const multiOperatorRegex = new RegExp(`${this._escRegex(field)}\\s+(?:INCLUDES|IN)\\s*\\(([^)]+)\\)`, 'i');
-            const multiMatch = whereClause.match(multiOperatorRegex);
-            if (multiMatch && (type === 'multi picklist')) {
-                const values = multiMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+            // `IN (...)` (single-value picklists with multi-select pill UX). Use a quote-aware
+            // scan instead of a greedy regex so we stop at the matching `)` and don't bleed
+            // into downstream `IN (...)` clauses when several are AND'd together.
+            const multiInBody = this._extractInOrIncludesBody(whereClause, field);
+            if (multiInBody !== null && (type === 'multi picklist')) {
+                const values = this._parseQuotedSoqlValues(multiInBody);
                 return { ...row, answerValues: values };
             }
 
             // Picker multi: Field IN ('id1', 'id2')
-            const inRegex = new RegExp(`${this._escRegex(field)}\\s+IN\\s*\\(([^)]+)\\)`, 'i');
-            const inMatch = whereClause.match(inRegex);
-            if (inMatch && type === 'picker') {
-                const ids = inMatch[1].match(/'([^']*)'/g)?.map(v => v.replace(/'/g, '')) || [];
+            if (multiInBody !== null && type === 'picker') {
+                const ids = this._parseQuotedSoqlValues(multiInBody);
                 return { ...row, selectedRecords: ids.map(id => ({ id, name: id })), answerValue: ids[0] || '' };
             }
 
-            // Single value: Field = 'value' or Field = value
-            const eqRegex = new RegExp(`${this._escRegex(field)}\\s*=\\s*(?:'([^']*)'|(\\S+))`, 'i');
+            // Single value: Field = 'value' or Field = value. Quoted values may contain escaped
+            // apostrophes (e.g. Worker\'s), so use a balanced-escape pattern instead of [^'].
+            const eqRegex = new RegExp(
+                `${this._escRegex(field)}\\s*=\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|(\\S+))`,
+                'i'
+            );
             const eqMatch = whereClause.match(eqRegex);
             if (eqMatch) {
-                const val = eqMatch[1] !== undefined ? eqMatch[1] : eqMatch[2];
+                const rawVal = eqMatch[1] !== undefined ? eqMatch[1] : eqMatch[2];
+                const val = eqMatch[1] !== undefined ? this._unescapeSoqlString(rawVal) : rawVal;
 
                 if (type === 'checkbox') {
                     const checked = val === 'true';
@@ -681,6 +1069,63 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     _escRegex(str) {
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    /**
+     * Reverses SOQL single-quote escaping: \' → ', \\ → \.
+     * Matches the inverse of esc() used at save time.
+     */
+    _unescapeSoqlString(s) {
+        return String(s || '').replace(/\\(.)/g, '$1');
+    }
+
+    /**
+     * Locates `field IN (...)` / `field INCLUDES (...)` in a WHERE clause and returns the body
+     * between the matching parens, ignoring `)` chars inside SOQL-quoted strings. Returns null
+     * when no match is found. Used instead of a greedy regex because the greedy form bleeds
+     * past the field's closing `)` when multiple IN clauses are AND'd together — every quoted
+     * value downstream gets attributed to the first matched field.
+     */
+    _extractInOrIncludesBody(whereClause, fieldName) {
+        const startRegex = new RegExp(`${this._escRegex(fieldName)}\\s+(?:INCLUDES|IN)\\s*\\(`, 'i');
+        const startMatch = whereClause.match(startRegex);
+        if (!startMatch) {
+            return null;
+        }
+        const bodyStart = startMatch.index + startMatch[0].length;
+        let inQuote = false;
+        for (let i = bodyStart; i < whereClause.length; i++) {
+            const ch = whereClause[i];
+            if (inQuote) {
+                if (ch === '\\' && i + 1 < whereClause.length) {
+                    i++;
+                } else if (ch === "'") {
+                    inQuote = false;
+                }
+                continue;
+            }
+            if (ch === "'") {
+                inQuote = true;
+            } else if (ch === ')') {
+                return whereClause.substring(bodyStart, i);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Parses a comma-joined sequence of SOQL-quoted strings into an array of unescaped values.
+     * Tolerates escaped apostrophes and backslashes inside values (e.g. 'Worker\'s Compensation'
+     * → "Worker's Compensation"). Avoids the classic [^']* trap that splits on escaped quotes.
+     */
+    _parseQuotedSoqlValues(body) {
+        const out = [];
+        const re = /'((?:[^'\\]|\\.)*)'/g;
+        let m;
+        while ((m = re.exec(body)) !== null) {
+            out.push(this._unescapeSoqlString(m[1]));
+        }
+        return out;
     }
 
     async loadQuestions() {
@@ -718,7 +1163,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                     : Promise.resolve([]),
                 getSMSTemplates({ folder: stage })
             ]);
-            this.emailTemplates = emailResults || [];
+            this._setEmailTemplates(emailResults || []);
             this.smsTemplates = smsResults || [];
         } catch (error) {
             console.error('Error loading templates:', error);
@@ -759,13 +1204,24 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
 
     handleExecutionTimeChange(event) {
-        this._executionTime = event.detail.value;
+        const raw = event.detail.value || '';
+        this._executionTime = raw ? raw.substring(0, 5) : '09:00';
     }
 
     /**
      * 96 quarter-hour slots from 12:00 AM to 11:45 PM.
      * value is 24-hour HH:mm (cron-friendly); label is 12-hour h:mm AM/PM (human-friendly).
      */
+    get executionTimeLabel() {
+        if (this._communicationType === 'Task') {
+            return 'Create Task At';
+        }
+        if (this._communicationType === 'SMS') {
+            return 'Send SMS At';
+        }
+        return 'Send Email At';
+    }
+
     get timeSlotOptions() {
         const options = [];
         for (let h = 0; h < 24; h++) {
@@ -808,27 +1264,99 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.updateRow(event.target.dataset.id, { answerValue: event.detail.value });
     }
 
-    handleMultiPicklistChange(event) {
-        this.updateRow(event.target.dataset.id, { answerValues: event.detail.value || [] });
-    }
-
-    handlePillClick(event) {
-        const rowId = event.currentTarget.dataset.rowId;
-        const pillValue = event.currentTarget.dataset.value;
+    // Multi-picklist UI: the combobox is a transient picker (always renders with
+    // value=""). Picking a value appends it to answerValues. A row of × pills below
+    // shows what's currently selected.
+    handleMultiPicklistAdd(event) {
+        const target = event.target;
+        const rowId = target.dataset.id;
+        const picked = event.detail.value;
+        if (!picked) return;
         const row = this.questions.find(r => String(r.id) === String(rowId));
         if (!row) return;
-
-        const type = (row.type || '').toLowerCase();
-        if (type === 'multi picklist') {
-            const current = row.answerValues || [];
-            const updated = current.includes(pillValue)
-                ? current.filter(v => v !== pillValue)
-                : [...current, pillValue];
-            this.updateRow(rowId, { answerValues: updated });
-        } else {
-            const newValue = row.answerValue === pillValue ? '' : pillValue;
-            this.updateRow(rowId, { answerValue: newValue });
+        const current = row.answerValues || [];
+        if (!current.includes(picked)) {
+            this.updateRow(rowId, { answerValues: [...current, picked] });
         }
+        // Clear the combobox's display imperatively so the "Broker" label doesn't stick
+        // around after the pick. The template binds value="", but LWC's reactive diff
+        // sees no change ("" → "") and doesn't tell the combobox to refresh its display;
+        // the component's internal state has already advanced to the picked value. Writing
+        // value="" on the component instance forces it to reset back to the placeholder.
+        target.value = '';
+    }
+
+    handleMultiPicklistRemove(event) {
+        const rowId = event.currentTarget.dataset.rowId;
+        const removed = event.currentTarget.dataset.value;
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row) return;
+        const current = row.answerValues || [];
+        this.updateRow(rowId, { answerValues: current.filter(v => v !== removed) });
+    }
+
+    // ---- Custom multi-picklist dropdown (used when option count > 10) ----
+    // The native lightning-combobox dropdown panel re-anchors on parent scroll, which
+    // resets its scroll position when long lists are scrolled. The custom dropdown is
+    // a plain DOM panel whose scroll is fully contained.
+
+    handleCustomMultiPicklistOpen(event) {
+        const rowId = event.target.dataset.id;
+        if (!rowId) return;
+        this._multiPicklistOpenMap = { ...this._multiPicklistOpenMap, [rowId]: true };
+    }
+
+    handleCustomMultiPicklistFilter(event) {
+        const rowId = event.target.dataset.id;
+        if (!rowId) return;
+        this._multiPicklistFilters = { ...this._multiPicklistFilters, [rowId]: event.target.value || '' };
+        if (!this._multiPicklistOpenMap[rowId]) {
+            this._multiPicklistOpenMap = { ...this._multiPicklistOpenMap, [rowId]: true };
+        }
+    }
+
+    // mousedown (not click) so the option-pick fires before the input's blur closes
+    // the panel; otherwise the document-mousedown handler kills the click.
+    handleCustomMultiPicklistSelect(event) {
+        event.preventDefault();
+        const rowId = event.currentTarget.dataset.rowId;
+        const picked = event.currentTarget.dataset.value;
+        const row = this.questions.find(r => String(r.id) === String(rowId));
+        if (!row || !picked) return;
+        const current = row.answerValues || [];
+        if (!current.includes(picked)) {
+            this.updateRow(rowId, { answerValues: [...current, picked] });
+        }
+        this._closeMultiPicklistRow(rowId);
+    }
+
+    _closeMultiPicklistRow(rowId) {
+        if (this._multiPicklistOpenMap[rowId]) {
+            const next = { ...this._multiPicklistOpenMap };
+            delete next[rowId];
+            this._multiPicklistOpenMap = next;
+        }
+        if (this._multiPicklistFilters[rowId]) {
+            const next = { ...this._multiPicklistFilters };
+            delete next[rowId];
+            this._multiPicklistFilters = next;
+        }
+    }
+
+    _handleDocumentMousedown(event) {
+        if (Object.keys(this._multiPicklistOpenMap).length === 0) {
+            return;
+        }
+        // composedPath() crosses the shadow boundary so we can tell whether the click
+        // landed inside any of our custom dropdowns; event.target by itself is
+        // retargeted to the LWC host on document.
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const clickedInside = path.some(el => el && el.classList && el.classList.contains('custom-multi-dropdown'));
+        if (clickedInside) {
+            return;
+        }
+        this._multiPicklistOpenMap = {};
+        this._multiPicklistFilters = {};
     }
 
     async handlePickerRecordSelected(event) {
@@ -893,8 +1421,25 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
         this.generatedWhereClause = parts.join(' AND ');
     }
 
+    // Returns true when the running Lifecycle_Stage_Mapping__c prefix already
+    // constrains this field. Consulted by buildClauseFromRow to avoid emitting a
+    // duplicate predicate, and by groupedQuestions to flag the row as locked.
+    _isFieldLockedByMapping(fieldName) {
+        if (!fieldName) return false;
+        const mapping = this.lifecycleAutoFilter;
+        if (!mapping || !mapping.whereClause) return false;
+        return extractLockedFields(mapping.whereClause).has(fieldName);
+    }
+
     buildClauseFromRow(row) {
         if (!row?.fieldName) {
+            return '';
+        }
+        // If this question's field is constrained by the active mapping prefix,
+        // skip emission — the prefix already AND's the predicate into the merged
+        // where clause and re-emitting it here would duplicate it (the bug we
+        // are fixing).
+        if (this._isFieldLockedByMapping(row.fieldName)) {
             return '';
         }
         const type = (row.type || 'Text').toLowerCase();
@@ -962,6 +1507,14 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     }
     handleTaskAssigneeTypeChange(event) {
         this.taskAssigneeType = event.detail.value;
+        // Clear the queue selection when switching away from Queue — prevents stale Id from
+        // persisting on save and creating tasks owned by a queue the user didn't intend.
+        if (this.taskAssigneeType !== 'Queue') {
+            this.taskAssigneeQueue = '';
+        }
+    }
+    handleTaskAssigneeQueueChange(event) {
+        this.taskAssigneeQueue = event.detail.value;
     }
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.target.value;
@@ -1046,6 +1599,12 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
 
     // --- Template builder handlers ---
 
+    get isEmailTemplateActionDisabled() {
+        // Edit / Delete are no-ops without a selected template, and editing while
+        // the drawer is in View mode would be confusing.
+        return !this.emailTemplateId || this.isFormDisabled;
+    }
+
     handleCreateEmailTemplate() {
         this.dispatchEvent(new CustomEvent('createemailtemplate', {
             detail: {
@@ -1054,6 +1613,73 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 lifecycleStage: this._lifecycleStage
             }
         }));
+    }
+
+    handleEditEmailTemplate() {
+        if (!this.emailTemplateId) return;
+        // Layout opens the builder modal in edit mode using this templateId.
+        this.dispatchEvent(new CustomEvent('editemailtemplate', {
+            detail: {
+                templateId: this.emailTemplateId,
+                recipientType: this.emailRecipientType,
+                targetObjectType: this.selectedObjectType,
+                lifecycleStage: this._lifecycleStage
+            }
+        }));
+    }
+
+    async handleDeleteEmailTemplate() {
+        if (!this.emailTemplateId) return;
+        try {
+            // Pre-check: which automations currently reference this template? If any,
+            // we block the deletion outright and show the offending list — admins
+            // must reassign/stop those automations first. This mirrors the Apex
+            // safety check, but lets us show a useful UI before the delete fires.
+            const rows = await getAutomationsUsingTemplate({ templateId: this.emailTemplateId });
+            if (rows && rows.length > 0) {
+                this.emailTemplateInUseAutomations = rows;
+                this.showEmailTemplateInUseModal = true;
+                return;
+            }
+            this.showDeleteEmailTemplateConfirm = true;
+        } catch (error) {
+            const msg = (error && error.body && error.body.message) || 'Unable to check template usage';
+            this._showToast('Error', msg, 'error');
+        }
+    }
+
+    handleCloseDeleteEmailTemplate() {
+        this.showDeleteEmailTemplateConfirm = false;
+    }
+
+    handleCloseEmailTemplateInUseModal() {
+        this.showEmailTemplateInUseModal = false;
+        this.emailTemplateInUseAutomations = [];
+    }
+
+    async handleConfirmDeleteEmailTemplate() {
+        const deletedId = this.emailTemplateId;
+        if (!deletedId) {
+            this.showDeleteEmailTemplateConfirm = false;
+            return;
+        }
+        try {
+            await deleteEmailTemplateApex({ templateId: deletedId });
+            // Drop the deleted entry locally so the combobox updates immediately
+            // without a full reload round-trip.
+            this._setEmailTemplates(this.emailTemplates.filter(t => t.value !== deletedId));
+            this.emailTemplateId = '';
+            this.showDeleteEmailTemplateConfirm = false;
+            this._showToast('Success', 'Email template deleted.', 'success');
+        } catch (error) {
+            const msg = (error && error.body && error.body.message) || 'Failed to delete email template';
+            this.showDeleteEmailTemplateConfirm = false;
+            this._showToast('Error', msg, 'error');
+        }
+    }
+
+    _showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 
     handleCreateSmsTemplate() {
@@ -1137,9 +1763,11 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 isActive: true,
                 description: '',
                 ownerId: userId,
-                automationType: 'Custom',
-                targetAgencies: '',
-                targetProducers: '',
+                // Drawer-created automations are tagged as 'System Automation' for now.
+                // 'Custom' wiring (with targeting/agency UI) is parked for a follow-up.
+                automationType: 'System Automation',
+                targetAgencies: this._targetAgenciesCsv,
+                targetProducers: this._targetProducersCsv,
                 whereClause: mergeAutoFilter(
                     this.generatedWhereClause,
                     this._lifecycleStage,

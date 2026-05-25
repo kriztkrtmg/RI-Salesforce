@@ -62,6 +62,20 @@
     flex-shrink: 0;
 }
 
+/* Task uses the SLDS utility:task icon (matches lifecycle-card-icon--task style):
+   green circle + white icon, instead of a bespoke inline SVG. */
+.drawer-header-icon--task {
+    background: #06a59a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.drawer-header-icon--task .drawer-header-icon-svg {
+    --sds-c-icon-color-foreground: #ffffff;
+    --sds-c-icon-color-foreground-default: #ffffff;
+}
+
 /* Title + subtitle block */
 .drawer-header-text {
     display: flex;
@@ -212,9 +226,9 @@
 
 .question-group-header {
     margin: 0;
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 700;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
     color: #2E2E2E;
 }
 
@@ -231,11 +245,83 @@
     gap: 4px;
 }
 
+/* Stretch question-field controls to the column width so single-picklist combobox
+   and multi-picklist combobox match Billing Company's lightning-record-picker. */
+.question-field lightning-combobox {
+    width: 100%;
+}
+
+/* Custom multi-picklist dropdown (long option lists, e.g. Policy Type). Replaces
+   lightning-combobox when allOptions.length > 10 to avoid its scroll-anchor reset
+   on the scrollable .drawer-panel. */
+.custom-multi-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.custom-multi-dropdown__input {
+    width: 100%;
+    height: 32px;
+    border: 1px solid #5C5C5C;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #2E2E2E;
+    background: #ffffff;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.custom-multi-dropdown__input:focus {
+    border-color: #1B5297;
+    box-shadow: 0 0 0 1px #1B5297;
+}
+
+.custom-multi-dropdown__input:disabled {
+    background: #f3f3f3;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.custom-multi-dropdown__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.075);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.custom-multi-dropdown__option {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #2E2E2E;
+    cursor: pointer;
+    user-select: none;
+}
+
+.custom-multi-dropdown__option:hover {
+    background: #f3f3f3;
+}
+
+.custom-multi-dropdown__empty {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #999;
+    font-style: italic;
+}
+
 /* Field labels — Body/font-scale-base/Semibold */
 .field-label {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 18px;
-    font-weight: 590;
+    font-weight: 400;
     color: #2E2E2E;
 }
 
@@ -269,7 +355,7 @@
     border-radius: 9999px;
     font-size: 14px;
     line-height: 19px;
-    font-weight: 590;
+    font-weight: 400;
     text-align: center;
     color: #232A40;
     cursor: pointer;
@@ -291,6 +377,57 @@
 .pill--selected:hover {
     background: #1a1f30;
     border-color: #1a1f30;
+}
+
+/* Disabled state (view mode) — visually muted, no hover changes, no clickability. */
+.pill:disabled,
+.pill--selected:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    pointer-events: none;
+}
+.pill:disabled:hover,
+.pill--selected:disabled:hover {
+    background: inherit;
+    border-color: inherit;
+}
+
+/* × inside a selected pill — transparent, inherits pill's dark bg */
+.pill-remove {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0 0 0 8px;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    outline: none;
+}
+
+.pill-remove:hover,
+.pill-remove:focus {
+    background: transparent;
+    color: #d0d0d0;
+}
+
+/* Targeting field cluster — label, pills (if any), combobox, help share 4px gap */
+.targeting-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-optional {
+    font-weight: 400;
+    color: #5C5C5C;
+}
+
+.field-help {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5C5C5C;
 }
 
 /* Multi-select picker container */
@@ -508,4 +645,91 @@
     margin-top: 4px;
     font-size: 12px;
     color: #5c5c5c;
+}
+
+/* Execution time + live EST clock — mirrors the legacy modal's BasicInfoSection. */
+.execution-time-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.execution-time-input {
+    flex: 0 0 auto;
+    min-width: 160px;
+}
+.execution-time-est {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: #5c5c5c;
+    white-space: nowrap;
+}
+
+/* Email Template combobox + Edit/Delete action buttons */
+.email-template-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    width: 100%;
+}
+
+.email-template-row .email-template-combobox {
+    flex: 1;
+    min-width: 0;
+}
+
+.email-template-actions {
+    display: flex;
+    gap: 4px;
+    padding-bottom: 4px;
+}
+
+/* Email template Delete confirmation + in-use modals must layer above the drawer
+   (drawer container uses 10000/10001). SLDS default modal z-index is ~9001 and
+   that's why these were getting hidden behind the drawer content. */
+.email-template-overlay-backdrop {
+    z-index: 20100 !important;
+}
+
+.email-template-overlay-modal {
+    z-index: 20101 !important;
+}
+
+/* Locked field indicator — appears above any question whose field is constrained
+   by the active Lifecycle_Stage_Mapping__c prefix. Pre-empts duplicate predicate
+   emission by signaling that the value is mapping-controlled. */
+.locked-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #706e6b;
+    background: #f4f6f9;
+    border: 1px solid #d8dde6;
+    border-radius: 12px;
+    padding: 2px 8px;
+    line-height: 16px;
+    width: fit-content;
+}
+
+.locked-indicator lightning-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+/* Read-only display for a single-picklist question whose mapping prefix imposes
+   an IN-multi constraint (which a single combobox can't represent). Matches the
+   visual weight of a disabled lightning-combobox so the form still reads cleanly. */
+.locked-readonly-value {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px dashed #c9c9c9;
+    border-radius: 8px;
+    background: #f3f3f3;
+    color: #444;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
 }

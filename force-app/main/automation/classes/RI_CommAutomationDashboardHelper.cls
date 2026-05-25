@@ -176,6 +176,7 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     Period__c,
                     Sub_Menu__c,
                     Biz_Days_From_Anchor__c,
+                    Schedule_Frequency__c,
                     Where_Clause__c,
                     Is_Active__c,
                     Target_Agencies__c,

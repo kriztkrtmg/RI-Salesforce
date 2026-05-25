@@ -171,9 +171,11 @@
                                 </template>
                             </div>
                             <h1 class="page-header-title">{displayTitle}</h1>
-                            <div class="page-header-meta">
-                                Anchor Date <span class="meta-highlight">{currentDirectionLabel}</span>
-                            </div>
+                            <template if:true={selectedSubMenu}>
+                                <div class="page-header-meta">
+                                    Anchor Date <span class="meta-highlight">{currentDirectionLabel}</span>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -270,10 +272,9 @@
                                             <span class="dropdown-label">SMS Automation</span>
                                         </div>
                                         <div class="dropdown-item" onclick={handleSelectTaskAutomation}>
-                                            <svg class="dropdown-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <rect width="24" height="24" rx="12" fill="#06A59A"></rect>
-                                                <path d="M18.2307 15.2678L16.5415 13.9109C16.3547 13.7587 16.1225 13.6733 15.8816 13.6683C15.6407 13.6632 15.4051 13.7389 15.2122 13.8832L13.7722 14.9355C13.6061 15.074 13.3568 15.0463 13.1907 14.8801L11.0307 12.9417L9.09222 10.7817C8.92607 10.6155 8.92607 10.394 9.03684 10.2001L10.0891 8.76011C10.3938 8.37242 10.3661 7.81857 10.0615 7.43088L8.70453 5.74165C8.60664 5.62286 8.48507 5.52577 8.34757 5.45658C8.21007 5.3874 8.05966 5.34762 7.90593 5.33981C7.7522 5.33199 7.59853 5.3563 7.45472 5.41118C7.31091 5.46607 7.18012 5.55032 7.07068 5.65857L5.68607 7.09857C5.46453 7.32011 5.35376 7.65242 5.35376 7.95704C5.49222 10.7817 6.76607 13.4678 8.64914 15.3509C10.5322 17.234 13.2184 18.5078 16.043 18.6463C16.3476 18.674 16.6522 18.5355 16.8738 18.314L18.3138 16.874C18.7845 16.4309 18.7568 15.6555 18.2307 15.2678Z" fill="white"></path>
-                                            </svg>
+                                            <div class="dropdown-icon dropdown-icon--task">
+                                                <lightning-icon icon-name="utility:task" size="xx-small" class="dropdown-icon-svg"></lightning-icon>
+                                            </div>
                                             <span class="dropdown-label">Task Automation</span>
                                         </div>
                                     </div>
@@ -315,17 +316,21 @@
                                         <span class="lifecycle-badge-icon lifecycle-badge-icon--start" aria-hidden="true"></span>
                                         <span class="lifecycle-badge-label">Start</span>
                                     </span>
-                                    <span class="lifecycle-anchor-text">
-                                        Anchor to <span class="lifecycle-anchor-strong">{currentAnchorDateLabel}</span>
-                                    </span>
+                                    <template if:true={selectedSubMenu}>
+                                        <span class="lifecycle-anchor-text">
+                                            Anchor to <span class="lifecycle-anchor-strong">{currentAnchorDateLabel}</span>
+                                        </span>
+                                    </template>
                                 </div>
 
                                 <div class="automation-steps">
                                     <template iterator:it={sequencedAutomations}>
                                         <div key={it.value.Id} class="automation-card-row">
-                                            <div class="day-pill">
-                                                <span class="day-pill-text">{it.value.daySequenceLabel}</span>
-                                            </div>
+                                            <template if:true={it.value.daySequenceLabel}>
+                                                <div class="day-pill">
+                                                    <span class="day-pill-text">{it.value.daySequenceLabel}</span>
+                                                </div>
+                                            </template>
                                             <div class={it.value.lifecycleListClass}>
                                                 <div class="lifecycle-card-header">
                                                     <div class="lifecycle-card-header-main">
@@ -347,12 +352,10 @@
                                                                 <span class="lifecycle-timing-badge">{it.value.timingBadgeText}</span>
                                                             </div>
                                                             <div class="lifecycle-meta-row">
-                                                                <template if:true={it.first}>
-                                                                    <p class="lifecycle-card-owner">
-                                                                        <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
-                                                                        <template if:false={it.value.Owner}>Owner: —</template>
-                                                                    </p>
-                                                                </template>
+                                                                <p class="lifecycle-card-owner">
+                                                                    <template if:true={it.value.Owner}>Owner: {it.value.Owner.Name}</template>
+                                                                    <template if:false={it.value.Owner}>Owner: —</template>
+                                                                </p>
                                                                 <div class="lifecycle-card-channels">
                                                                     <div class="channel-pill-combined">
                                                                         <template if:true={it.value.hasEmail}>
@@ -584,7 +587,7 @@
 
                                 <div class="lifecycle-end-row">
                                     <template if:true={canAddAutomation}>
-                                        <button type="button" class="lifecycle-add-step" onclick={handleAddAutomation}>
+                                        <button type="button" class="lifecycle-add-step" onclick={handleAddStepNewAutomation}>
                                             <svg class="lifecycle-add-step-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                                 <path d="M7 1.75V12.25M1.75 7H12.25" stroke="#232A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
                                             </svg>
@@ -651,7 +654,7 @@
                             <div class="empty-content">
                                 <h2 class="empty-title">No automations configured!</h2>
                                 <p class="empty-description">
-                                    Add automations that will trigger from the <strong>{currentAnchorDateLabel}</strong>.
+                                    Add automations that will trigger {currentDirectionPreposition} the <strong>{currentAnchorDateLabel}</strong>.
                                 </p>
                             </div>
 
@@ -802,6 +805,7 @@
         onclose={handleCloseAutomationDrawer}
         onautomationcreated={handleDrawerAutomationCreated}
         oncreateemailtemplate={handleDrawerCreateEmailTemplate}
+        oneditemailtemplate={handleDrawerEditEmailTemplate}
         oncreatesmstemplate={handleDrawerCreateSmsTemplate}
     ></c-ri-_-lifecycle-automation-drawer>
 
@@ -812,6 +816,7 @@
             recipient-type={drawerEmailRecipientType}
             target-object-type={drawerTargetObjectType}
             lifecycle-stage={drawerTemplateLifecycleStage}
+            editing-template-id={drawerEmailEditingTemplateId}
             onclosemodal={handleCloseDrawerEmailTemplateBuilder}
             ontemplaterefreshed={handleDrawerEmailTemplateCreated}
         ></c-ri_-email-template-builder-modal>

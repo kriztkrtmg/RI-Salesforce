@@ -9802,6 +9802,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Non_Renewal_Notice_Received_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Cancellation_Policy_Follow_Up_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9903,6 +9908,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Date_Bound__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Date_Moved_To_Pending__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Date_Moved_To_Quoting__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

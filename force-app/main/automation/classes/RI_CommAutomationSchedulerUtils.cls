@@ -28,18 +28,32 @@ public without sharing class RI_CommAutomationSchedulerUtils {
                     ')'
             );
 
-            // Remove any existing schedule for this automation
-            removeAutomationSchedule(automation.Id);
-
-            // Create the cron expression based on frequency and execution time
+            // Build cron expression FIRST, before tearing down the existing schedule.
+            // If we can't construct a valid cron, leaving the old job in place is strictly
+            // better than aborting it and ending up with no schedule at all (which is what
+            // happened previously when System.schedule threw after removeAutomationSchedule
+            // had already aborted the existing job).
             String cronExpression = buildCronExpression(automation);
 
-            if (String.isBlank(cronExpression) && automation.Schedule_Frequency__c == 'Once') {
-                Logger.error('scheduleAutomation - Could not generate cron expression for "Once" automation');
-                throw new AuraHandledException(
-                    'Could not schedule "Once" automation. Please check the execution time.'
+            if (String.isBlank(cronExpression)) {
+                if (automation.Schedule_Frequency__c == 'Once') {
+                    Logger.error('scheduleAutomation - Could not generate cron expression for "Once" automation');
+                    throw new AuraHandledException(
+                        'Could not schedule "Once" automation. Please check the execution time.'
+                    );
+                }
+                // Unsupported frequency (e.g., "On Demand") — leave existing cron untouched
+                // and let the caller decide whether to surface this as an error.
+                Logger.warn(
+                    'scheduleAutomation - Empty cron expression for frequency=' +
+                        automation.Schedule_Frequency__c +
+                        '; leaving existing schedule unchanged.'
                 );
+                return null;
             }
+
+            // Now safe to swap: cron is valid, attempt the abort + re-schedule.
+            removeAutomationSchedule(automation.Id);
 
             String jobId = scheduleJobAndUpdateAutomation(automation, cronExpression);
             return jobId;

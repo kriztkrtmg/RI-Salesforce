@@ -91,17 +91,76 @@ private class RI_CommAutoDateUtils_TEST {
     }
 
     @IsTest
-    static void processTodayBizDaysPlusFormat_dateTimeFieldUsesIsoFormat() {
+    static void processTodayBizDaysPlusFormat_dateTimeFieldExpandsToDayRange() {
+        // CreatedDate is a DateTime field. A single-instant equality predicate would never
+        // match real records (timestamps are rarely exact midnight UTC), so the biz-days
+        // processor expands `CreatedDate = TODAY_BIZ_DAYS_PLUS_N` into a day-range
+        // `CreatedDate >= startOfDay AND CreatedDate < startOfNextDay`.
         Test.startTest();
         String result = RI_CommunicationAutomationDateUtils.processTodayBizDaysPlusFormat(
             'CreatedDate = TODAY_BIZ_DAYS_PLUS_2'
         );
         Test.stopTest();
 
-        Date expected = RI_CommunicationAutomationDateUtils.addBusinessDays(Date.today(), 2);
+        Date expectedStart = RI_CommunicationAutomationDateUtils.addBusinessDays(Date.today(), 2);
+        String startIso = RI_CommunicationAutomationDateUtils.formatDateTimeToISO(expectedStart);
+        String endIso = RI_CommunicationAutomationDateUtils.formatDateTimeToISO(expectedStart.addDays(1));
+
         Assert.isTrue(
-            result.contains(RI_CommunicationAutomationDateUtils.formatDateTimeToISO(expected)),
-            'CreatedDate is a DateTime field; expected ISO datetime format. Got: ' + result
+            result.contains('CreatedDate >= ' + startIso),
+            'Expected lower bound `CreatedDate >= ' + startIso + '` in: ' + result
+        );
+        Assert.isTrue(
+            result.contains('CreatedDate < ' + endIso),
+            'Expected upper bound `CreatedDate < ' + endIso + '` in: ' + result
+        );
+        Assert.isFalse(
+            result.contains('TODAY_BIZ_DAYS_PLUS_'),
+            'The biz-days literal should be fully consumed: ' + result
+        );
+    }
+
+    @IsTest
+    static void processTodayBizDaysMinusFormat_dateTimeFieldExpandsToDayRange() {
+        Test.startTest();
+        String result = RI_CommunicationAutomationDateUtils.processTodayBizDaysMinusFormat(
+            'CreatedDate = TODAY_BIZ_DAYS_MINUS_3'
+        );
+        Test.stopTest();
+
+        Date expectedStart = RI_CommunicationAutomationDateUtils.addBusinessDays(Date.today(), -3);
+        String startIso = RI_CommunicationAutomationDateUtils.formatDateTimeToISO(expectedStart);
+        String endIso = RI_CommunicationAutomationDateUtils.formatDateTimeToISO(expectedStart.addDays(1));
+
+        Assert.isTrue(
+            result.contains('CreatedDate >= ' + startIso),
+            'Expected lower bound `CreatedDate >= ' + startIso + '` in: ' + result
+        );
+        Assert.isTrue(
+            result.contains('CreatedDate < ' + endIso),
+            'Expected upper bound `CreatedDate < ' + endIso + '` in: ' + result
+        );
+        Assert.isFalse(
+            result.contains('TODAY_BIZ_DAYS_MINUS_'),
+            'The biz-days literal should be fully consumed: ' + result
+        );
+    }
+
+    @IsTest
+    static void processTodayBizDaysPlusFormat_DateFieldStillUsesDayLiteral() {
+        // Regression guard: pure Date fields (no DateTime semantics) still get a
+        // day-literal substitution, not a range.
+        Test.startTest();
+        String result = RI_CommunicationAutomationDateUtils.processTodayBizDaysPlusFormat(
+            'VRNA__Effective_Date__c = TODAY_BIZ_DAYS_PLUS_5'
+        );
+        Test.stopTest();
+
+        Date expected = RI_CommunicationAutomationDateUtils.addBusinessDays(Date.today(), 5);
+        Assert.areEqual(
+            'VRNA__Effective_Date__c = ' + RI_CommunicationAutomationDateUtils.formatDateToISO(expected),
+            result,
+            'Date fields should remain as simple `Field = yyyy-MM-dd` (no range expansion).'
         );
     }
 

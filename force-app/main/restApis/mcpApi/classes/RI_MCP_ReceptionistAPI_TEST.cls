@@ -256,6 +256,159 @@ private class RI_MCP_ReceptionistAPI_TEST {
     // POST /lookup — response surfaces account-level Account Manager and contacts
     // ─────────────────────────────────────────────────────────────────────────
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — assign to User-like role (Account Manager) — 200
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_assignToAccountManager_returns200() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        String body =
+            '{' +
+            '"assigneeType":"AccountManager",' +
+            '"assigneeId":"' +
+            UserInfo.getUserId() +
+            '",' +
+            '"accountId":"' +
+            acc.Id +
+            '",' +
+            '"whatId":"' +
+            acc.Id +
+            '",' +
+            '"subject":"Missed forwarded call",' +
+            '"description":"VAPI forwarded call not answered.",' +
+            '"activityDate":"2026-06-01",' +
+            '"type":"Call"' +
+            '}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(
+            200,
+            RestContext.response.statusCode,
+            'POST /task should return 200 for valid User assignee'
+        );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — assign to Contact, falls back to Account Manager — 200
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_assignToContact_returns200() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+        Contact c = new Contact(AccountId = acc.Id, FirstName = 'Forwarded', LastName = 'Caller', Phone = '5559001234');
+        insert c;
+
+        String body =
+            '{' +
+            '"assigneeType":"Contact",' +
+            '"assigneeId":"' +
+            c.Id +
+            '",' +
+            '"accountId":"' +
+            acc.Id +
+            '",' +
+            '"subject":"Missed forwarded call",' +
+            '"activityDate":"2026-06-15"' +
+            '}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode, 'POST /task with Contact assignee should return 200');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — missing required field — 400
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_missingAssignee_returns400() {
+        String body = '{"subject":"Missed forwarded call","activityDate":"2026-06-01"}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'Missing assignee should return 400');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — invalid JSON body — 400
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_invalidJson_returns400() {
+        String body = '{not valid json';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'Invalid JSON should return 400');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — null body — 400
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_nullBody_returns400() {
+        setupNullBodyContext(BASE_URI + 'task');
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'Null body should return 400');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — phone-only payload resolves assignee + account — 200
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_phoneResolution_returns200() {
+        Account acc = [SELECT Id, Phone FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+
+        User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        u.Phone = '5557009999';
+        update u;
+
+        String body =
+            '{' +
+            '"callerPhone":"' +
+            acc.Phone +
+            '",' +
+            '"forwardedToPhone":"5557009999",' +
+            '"subject":"Missed forwarded call (phone-resolved)",' +
+            '"activityDate":"2026-06-01"' +
+            '}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode, 'Phone-only payload should return 200');
+        System.assert(
+            RestContext.response.responseBody.toString().contains('Receptionist task created successfully.'),
+            'Response should confirm task creation'
+        );
+    }
+
     @isTest
     static void testPostLookup_responseIncludesAccountManagerAndContacts() {
         Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
@@ -298,5 +451,66 @@ private class RI_MCP_ReceptionistAPI_TEST {
             'Contact mobilePhone should be present in the response'
         );
         System.assert(responseJson.contains('"mailingAddress"'), 'Contact mailingAddress block should be present');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // POST /task — dedupe path end-to-end: second call appends to existing Task
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testPostTask_dedupeEndToEnd_appendsDescriptionReturns200() {
+        Account acc = [SELECT Id FROM Account WHERE VRNA__Email__c = 'receptionist@test.com' LIMIT 1];
+        acc.VRNA__Account_Manager__c = UserInfo.getUserId();
+        update acc;
+
+        // Assign a known phone to the running User so forwardedToPhone resolution works.
+        User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        u.Phone = '5557008888';
+        update u;
+
+        // Seed an open Task on this Account with Type = 'Call' so the second call dedupes.
+        Task seed = new Task(
+            WhatId = acc.Id,
+            Subject = 'First missed call',
+            Description = 'Seeded description.',
+            ActivityDate = Date.today(),
+            Type = 'Call',
+            Status = 'Not Started',
+            Priority = 'Normal'
+        );
+        insert seed;
+
+        Integer tasksBefore = [SELECT COUNT() FROM Task WHERE WhatId = :acc.Id];
+
+        // Second call — same account (resolved via callerPhone), same type.
+        String body =
+            '{"callerPhone":"5559001234",' +
+            '"forwardedToPhone":"5557008888",' +
+            '"subject":"Missed forwarded call — second",' +
+            '"activityDate":"2026-06-15",' +
+            '"type":"Call",' +
+            '"description":"Caller called again."}';
+        setupPostContext(BASE_URI + 'task', body);
+
+        Test.startTest();
+        RI_MCP_ReceptionistAPI.doPost();
+        Test.stopTest();
+
+        // No new Task should have been created.
+        Integer tasksAfter = [SELECT COUNT() FROM Task WHERE WhatId = :acc.Id];
+        System.assertEquals(tasksBefore, tasksAfter, 'Dedupe: no new Task inserted on second call');
+
+        // The endpoint should still return 200.
+        System.assertEquals(200, RestContext.response.statusCode, 'Dedupe path should return 200');
+        System.assert(
+            RestContext.response.responseBody.toString().contains('Receptionist task created successfully.'),
+            'Response message should remain the same on dedupe'
+        );
+
+        // The seeded Task description should have the appended block.
+        Task updated = [SELECT Description FROM Task WHERE Id = :seed.Id LIMIT 1];
+        System.assert(updated.Description.contains('Seeded description.'), 'Original description preserved');
+        System.assert(updated.Description.contains('Forwarded-call follow-up'), 'Appended marker present');
+        System.assert(updated.Description.contains('Caller called again.'), 'New note appended');
     }
 }

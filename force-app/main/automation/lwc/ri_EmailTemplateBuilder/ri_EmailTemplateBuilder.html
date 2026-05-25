@@ -12,8 +12,8 @@
                             <div class="slds-page-header__name">
                                 <div class="slds-page-header__name-title">
                                     <h1>
-                                        <span class="slds-page-header__title slds-truncate" title="Email Template Builder">
-                                            Email Template Builder
+                                        <span class="slds-page-header__title slds-truncate" title={builderHeading}>
+                                            {builderHeading}
                                         </span>
                                     </h1>
                                 </div>
@@ -40,7 +40,7 @@
                         ></lightning-button>
                         <lightning-button
                             variant="brand"
-                            label="Save Template"
+                            label={saveButtonLabel}
                             icon-name="utility:save"
                             onclick={handleSaveTemplate}
                         ></lightning-button>
@@ -83,7 +83,7 @@
                                 <label class="slds-form-element__label" for="email-subject">
                                     Email Subject <span class="slds-required">*</span>
                                 </label>
-                                <div class="slds-form-element__control">
+                                <div class="slds-form-element__control subject-with-action">
                                     <input
                                         type="text"
                                         id="email-subject"
@@ -91,8 +91,51 @@
                                         class="slds-input"
                                         placeholder="e.g., Policy Renewal Notice"
                                         value={emailSubject}
-                                        onchange={handleEmailSubjectChange}
+                                        oninput={handleEmailSubjectChange}
+                                        onclick={handleSubjectCursorMove}
+                                        onkeyup={handleSubjectCursorMove}
+                                        onselect={handleSubjectCursorMove}
                                     />
+                                    <button
+                                        class="slds-button slds-button_icon slds-button_icon-border-filled subject-insert-field-btn"
+                                        title="Insert merge field"
+                                        onclick={handleSubjectInsertFieldClick}
+                                    >
+                                        <lightning-icon icon-name="utility:merge_field" size="x-small"></lightning-icon>
+                                    </button>
+                                    <template if:true={showSubjectFieldPicker}>
+                                        <div class="subject-field-picker">
+                                            <div class="subject-field-picker__search">
+                                                <lightning-icon icon-name="utility:search" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                <input
+                                                    type="text"
+                                                    class="subject-field-picker__search-input"
+                                                    placeholder="Search merge fields…"
+                                                    value={subjectFieldSearchTerm}
+                                                    oninput={handleSubjectFieldSearchChange}
+                                                />
+                                            </div>
+                                            <div class="subject-field-picker__list">
+                                                <template if:true={hasSubjectFieldMatches}>
+                                                    <template for:each={subjectFieldOptions} for:item="field">
+                                                        <div
+                                                            key={field.value}
+                                                            class="subject-field-picker__item"
+                                                            data-value={field.value}
+                                                            data-label={field.label}
+                                                            onmousedown={handleSubjectFieldSelect}
+                                                        >
+                                                            <span class="subject-field-picker__item-label">{field.label}</span>
+                                                            <span class="subject-field-picker__item-value">{field.value}</span>
+                                                        </div>
+                                                    </template>
+                                                </template>
+                                                <template if:false={hasSubjectFieldMatches}>
+                                                    <div class="subject-field-picker__empty">No matches</div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </div>
                                 <div class="slds-form-element__help" data-id="email-subject-error"></div>
                             </div>
@@ -317,6 +360,16 @@
 
                                 </div>
                                 <div class="slds-button-group" role="group">
+                                    <button
+                                        class="slds-button slds-button_neutral"
+                                        onmousedown={handleLinkMouseDown}
+                                        onclick={handleLinkClick}
+                                        title="Insert Link"
+                                    >
+                                        <lightning-icon icon-name="utility:link" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
+                                <div class="slds-button-group" role="group">
                                     <button 
                                         class="slds-button slds-button_neutral" 
                                         data-undo="true"
@@ -424,6 +477,49 @@
                     <footer class="slds-modal__footer">
                         <lightning-button variant="neutral" label="Cancel" onclick={handleCloseHtmlImport}></lightning-button>
                         <lightning-button variant="brand" label="Import" onclick={handleImportHtml} class="slds-m-left_small"></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
+        </template>
+
+        <!-- Insert Link modal -->
+        <template if:true={showLinkModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close" onclick={handleLinkCancel} title="Close">
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        </button>
+                        <h2 class="slds-modal__title slds-hyphenate">Insert Link</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-input
+                            type="url"
+                            label="URL"
+                            required
+                            value={linkUrl}
+                            onchange={handleLinkUrlChange}
+                            placeholder="https://example.com"
+                        ></lightning-input>
+                        <lightning-input
+                            type="text"
+                            label="Display Text"
+                            value={linkText}
+                            onchange={handleLinkTextChange}
+                            placeholder="Leave blank to use the URL"
+                            class="slds-m-top_small"
+                        ></lightning-input>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button variant="neutral" label="Cancel" onclick={handleLinkCancel}></lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Insert"
+                            onclick={handleLinkInsert}
+                            disabled={isLinkInsertDisabled}
+                            class="slds-m-left_small"
+                        ></lightning-button>
                     </footer>
                 </div>
             </section>

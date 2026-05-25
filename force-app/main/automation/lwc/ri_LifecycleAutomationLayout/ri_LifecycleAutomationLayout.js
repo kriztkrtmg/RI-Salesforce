@@ -1,7 +1,6 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import userId from '@salesforce/user/Id';
-import USER_TIME_ZONE from '@salesforce/i18n/timeZone';
 
 // User-specific operations
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
@@ -95,6 +94,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track drawerSmsRecipientType = '';
     @track drawerTargetObjectType = 'VRNA__Policy__c';
     @track drawerTemplateLifecycleStage = '';
+    // When the drawer fires `editemailtemplate`, we forward the templateId to the
+    // modal which passes it down to ri_EmailTemplateBuilder for edit-mode loading.
+    @track drawerEmailEditingTemplateId = '';
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
@@ -246,9 +248,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (!list || list.length === 0) {
             return [];
         }
-        return list.map((a, i) => ({
+        return list.map(a => ({
             ...a,
-            daySequenceLabel: a.timelineDate ? `${a.timelineDate.month} ${a.timelineDate.day}` : `D${i + 1}`,
+            // Day pill reflects the automation's per-record biz-days offset from the
+            // lifecycle anchor (`D1`, `D5`, `D10`). Null Biz_Days_From_Anchor__c → null
+            // label → template hides the pill entirely.
+            daySequenceLabel: (a.Biz_Days_From_Anchor__c !== null && a.Biz_Days_From_Anchor__c !== undefined)
+                ? `D${a.Biz_Days_From_Anchor__c}`
+                : null,
             lifecycleListClass: `lifecycle-list lifecycle-list--${a.lifecycleAccent || 'default'}`,
             lifecycleIconClass: `lifecycle-card-icon lifecycle-card-icon--${a.lifecycleAccent || 'default'}`,
             lifecycleChannelIcon: this.resolveLifecycleChannelIcon(a),
@@ -271,7 +278,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return 'utility:email';
         }
         if (automation.hasTask) {
-            return 'utility:call';
+            return 'utility:task';
         }
         return 'utility:automate';
     }
@@ -586,6 +593,19 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         return mapping && mapping.directionLabel ? mapping.directionLabel : this.currentAnchorDateLabel;
     }
 
+    /**
+     * Lower-cased direction preposition used in inline sentences like
+     * "Add automations that will trigger {from|before} the Expiration Date."
+     * (e.g. Retention/Expiring) it should read "trigger before".
+     */
+    get currentDirectionPreposition() {
+        const mapping = this._resolveCurrentMapping();
+        if (mapping && mapping.direction === 'BEFORE') {
+            return 'before';
+        }
+        return 'from';
+    }
+
     async loadAllAutomations() {
         this.isLoadingAutomations = true;
         
@@ -696,7 +716,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     hasTask: channels.includes('Task'),
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
                     formattedNextExecution,
-                    timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleLabelShort,
                     scheduleFrequencyLabel,
@@ -1077,7 +1096,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleAutomationMenuSelect(event) {
         const action = event.detail.value;
-        const automationId = event.target.dataset.id;
+        const automationId = event.currentTarget.dataset.id;
 
         if (!automationId) {
             return;
@@ -1253,57 +1272,24 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
 
-            // Render in the running user's Salesforce timezone so the dashboard's
-            // displayed time matches what the drawer shows. timeZoneName='short'
-            // produces dynamic abbreviations (EST/EDT/CST/PST/...) that follow
-            // DST automatically.
+            // Lock the dashboard display to America/New_York so every viewer sees the
+            // same trigger time regardless of their SF TZ. Hardcode "EST" suffix to
+            // match the rest of the platform (legacy modal also stamps EST during EDT).
             const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: USER_TIME_ZONE,
+                timeZone: 'America/New_York',
                 hour: '2-digit',
                 minute: '2-digit',
-                hour12: true,
-                timeZoneName: 'short'
+                hour12: true
             });
 
             const parts = formatter.formatToParts(date);
             const hour = parts.find(p => p.type === 'hour').value;
             const minute = parts.find(p => p.type === 'minute').value;
             const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
-            const tzAbbr = parts.find(p => p.type === 'timeZoneName')?.value || '';
 
-            return `${hour}:${minute} ${dayPeriod}${tzAbbr ? ' ' + tzAbbr : ''}`;
+            return `${hour}:${minute} ${dayPeriod} EST`;
         } catch (error) {
             console.error('Error formatting date:', error);
-            return null;
-        }
-    }
-
-    formatDateForTimeline(dateTimeString) {
-        if (!dateTimeString) return null;
-        
-        try {
-            const date = new Date(dateTimeString);
-            if (isNaN(date.getTime())) return null;
-            
-            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
-                               'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
-            
-            const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: USER_TIME_ZONE,
-                month: 'numeric',
-                day: 'numeric'
-            });
-            
-            const parts = formatter.formatToParts(date);
-            const monthIndex = parseInt(parts.find(p => p.type === 'month').value) - 1;
-            const day = parts.find(p => p.type === 'day').value;
-            
-            return {
-                month: monthNames[monthIndex],
-                day: day
-            };
-        } catch (error) {
-            console.error('Error formatting timeline date:', error);
             return null;
         }
     }
@@ -1313,9 +1299,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.selectedCategory === lifecycle) {
             return;
         }
+        // Auto-jump to the first period + first sub-menu under this lifecycle.
+        const config = this._lifecycleHierarchy[lifecycle];
+        const firstPeriod = config && config.periods ? Object.keys(config.periods)[0] || null : null;
+        const subMenus = firstPeriod ? config.periods[firstPeriod] : null;
+        const firstSubMenu = subMenus && subMenus.length > 0 ? subMenus[0] : null;
+
         this.selectedCategory = lifecycle;
-        this.selectedPeriod = null;
-        this.selectedSubMenu = null;
+        this.selectedPeriod = firstPeriod;
+        this.selectedSubMenu = firstSubMenu;
         this.selectedFilter = 'all';
         this.loadCountsForCurrentLifecycle();
     }
@@ -1350,11 +1342,23 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     handleAddAutomation() {
+        // QA #24 deferred: keep legacy Add Automation modal as the primary entry point
+        // for the header "New Automation" button + the empty-state CTA until the new
+        // drawer is fully verified. The QA team will flip this back when ready.
+        // QA #15 (+Add Step) routes through handleAddStepNewAutomation below.
         this.isEditing = false;
         this.editingAutomationId = null;
         this.defaultCommunicationType = 'SMS';
         this.showAddAutomationModal = true;
         this.showNewAutomationDropdown = false;
+    }
+
+    handleAddStepNewAutomation() {
+        // QA #15: +Add Step (inside a workflow card) opens the new drawer's
+        // Email/SMS/Task type-picker dropdown. Kept separate from handleAddAutomation
+        // so the QA #24 legacy-modal revert doesn't drag this path back too.
+        this.showAddAutomationModal = false;
+        this.showNewAutomationDropdown = true;
     }
 
     handleToggleNewAutomationDropdown() {
@@ -1403,15 +1407,33 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
         this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
         this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerEmailEditingTemplateId = '';
+        this.showDrawerEmailTemplateBuilder = true;
+    }
+
+    // Opens the same email template builder modal in edit mode. editingTemplateId
+    // tells the embedded builder to fetch the existing template's fields and route
+    // Save to updateEmailTemplate instead of createEmailTemplate.
+    handleDrawerEditEmailTemplate(event) {
+        const detail = event.detail || {};
+        if (!detail.templateId) return;
+        this.drawerEmailRecipientType = detail.recipientType || 'Primary Contact';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerEmailEditingTemplateId = detail.templateId;
         this.showDrawerEmailTemplateBuilder = true;
     }
 
     handleCloseDrawerEmailTemplateBuilder() {
         this.showDrawerEmailTemplateBuilder = false;
+        // Reset editing state so the next "+ Create New Template" click opens the
+        // builder in create mode, not stuck in edit mode.
+        this.drawerEmailEditingTemplateId = '';
     }
 
     async handleDrawerEmailTemplateCreated(event) {
         this.showDrawerEmailTemplateBuilder = false;
+        this.drawerEmailEditingTemplateId = '';
         const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
         if (drawer) {
             await drawer.onEmailTemplateCreated(event.detail?.templateId);
