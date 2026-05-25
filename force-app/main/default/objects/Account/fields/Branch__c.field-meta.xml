@@ -519,6 +519,11 @@
                 <label>Sylvia Acosta LLC</label>
             </value>
             <value>
+                <fullName>Tammy Randles Agency, LLC</fullName>
+                <default>false</default>
+                <label>Tammy Randles Agency, LLC</label>
+            </value>
+            <value>
                 <fullName>Thacker Insurance Agency LLC</fullName>
                 <default>false</default>
                 <label>Thacker Insurance Agency LLC</label>
@@ -851,6 +856,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Sundance Marketing Consultants Inc</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Tammy Randles Agency, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
