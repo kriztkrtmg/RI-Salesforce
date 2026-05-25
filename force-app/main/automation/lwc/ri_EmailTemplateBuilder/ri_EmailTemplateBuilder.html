@@ -104,16 +104,16 @@
                                         <lightning-icon icon-name="utility:merge_field" size="x-small"></lightning-icon>
                                     </button>
                                     <template if:true={showSubjectFieldPicker}>
-                                        <div class="subject-field-picker">
+                                        <div class="subject-field-picker" onmousedown={handleSubjectPickerMousedown}>
                                             <div class="subject-field-picker__search">
-                                                <lightning-icon icon-name="utility:search" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                <input
-                                                    type="text"
-                                                    class="subject-field-picker__search-input"
+                                                <lightning-input
+                                                    type="search"
+                                                    variant="label-hidden"
                                                     placeholder="Search merge fields…"
                                                     value={subjectFieldSearchTerm}
-                                                    oninput={handleSubjectFieldSearchChange}
-                                                />
+                                                    onchange={handleSubjectFieldSearchChange}
+                                                    class="subject-field-picker__search-input"
+                                                ></lightning-input>
                                             </div>
                                             <div class="subject-field-picker__list">
                                                 <template if:true={hasSubjectFieldMatches}>

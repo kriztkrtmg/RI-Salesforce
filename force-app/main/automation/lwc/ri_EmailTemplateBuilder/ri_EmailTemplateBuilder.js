@@ -285,7 +285,20 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     handleSubjectFieldSearchChange(event) {
-        this.subjectFieldSearchTerm = (event.target.value || '').toLowerCase();
+        // Preserve the user's case in state so the input doesn't visibly rewrite
+        // their keystrokes (typing "Acc" should display "Acc", not "acc"). The
+        // getter lowercases for comparison only.
+        this.subjectFieldSearchTerm = event.target.value || '';
+    }
+
+    // Mousedown anywhere inside the picker (search input, options, padding) must
+    // NOT reach the document-level outside-click handler. lightning-input lives in
+    // its own shadow root, so composedPath() retargeting was sometimes failing to
+    // include the .subject-field-picker host — relying on a check there closed the
+    // picker on first click in the search input. Stopping propagation at the
+    // picker boundary is more reliable than path inspection.
+    handleSubjectPickerMousedown(event) {
+        event.stopPropagation();
     }
 
     // onmousedown (not onclick) so the field-pick fires before the document
@@ -317,12 +330,14 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     get subjectFieldOptions() {
-        const term = (this.subjectFieldSearchTerm || '').trim();
+        const term = (this.subjectFieldSearchTerm || '').trim().toLowerCase();
         if (!term) return this.mergeFields;
-        return this.mergeFields.filter(f =>
-            (f.label || '').toLowerCase().includes(term) ||
-            (f.value || '').toLowerCase().includes(term)
-        );
+        return (this.mergeFields || []).filter(f => {
+            if (!f) return false;
+            const label = (f.label || '').toLowerCase();
+            const value = (f.value || '').toLowerCase();
+            return label.includes(term) || value.includes(term);
+        });
     }
 
     get hasSubjectFieldMatches() {
