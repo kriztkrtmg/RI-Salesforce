@@ -48,7 +48,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         String pred = RI_PolicyPipelineSpotlightPredicate.buildPredicate(filterKey('Prospect_Monoline_Cross_Sell'));
 
         System.assertNotEquals(null, pred);
-        System.assert(pred.contains('CrossSell'), 'Fragment should reference CrossSell tag');
+        System.assert(pred.contains('Cross-Sell'), 'Fragment should reference Cross-Sell tag');
         System.assert(pred.contains('Not Written (Not Sold)'), 'Fragment should exclude Not Written policies');
         System.assert(
             pred.contains('Prospective_PL') &&
@@ -65,7 +65,7 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
 
         // CrossSell policy in an active stage — should appear
         VRNA__Policy__c crossSellPolicy = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
-        crossSellPolicy.Policy_Identifier_Tag__c = 'CrossSell';
+        crossSellPolicy.Policy_Identifier_Tag__c = 'Cross-Sell';
         insert crossSellPolicy;
 
         // Non-CrossSell policy — should NOT appear
@@ -76,12 +76,12 @@ private class RI_PolicyPipelineSpotlightPredicate_TEST {
         // CrossSell on Written_PL record type — should NOT appear (new RecordType filter)
         VRNA__Policy__c writtenRtCrossSell = RI_TestUtility.createPolicy(acc.Id, 'New', false);
         writtenRtCrossSell.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
-        writtenRtCrossSell.Policy_Identifier_Tag__c = 'CrossSell';
+        writtenRtCrossSell.Policy_Identifier_Tag__c = 'Cross-Sell';
         insert writtenRtCrossSell;
 
         // CrossSell but terminal status — should NOT appear
         VRNA__Policy__c lostPolicy = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
-        lostPolicy.Policy_Identifier_Tag__c = 'CrossSell';
+        lostPolicy.Policy_Identifier_Tag__c = 'Cross-Sell';
         insert lostPolicy;
 
         Test.startTest();

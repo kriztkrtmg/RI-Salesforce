@@ -14,6 +14,102 @@ public with sharing class RI_PolicyPipelineQueryService {
     private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
     private static final List<String> VALID_STATUSES = RI_PolicyPipelineConstants.VALID_STATUSES;
 
+    // Canonical SOQL for the "Cross-sell — monoline, quote the bundle" Spotlight chip.
+    // Used verbatim when params.spotlightFilterKey = 'monolineCrossSell' — bypasses the
+    // general pipeline composition (no base status whitelist, no Recently Sold OR-branch,
+    // no shared sort/pagination). Keep this string in sync with the canonical query owned
+    // by the chip's product spec.
+    private static final String MONOLINE_CROSS_SELL_QUERY =
+        'SELECT Id, Policy_Identifier_Tag__c FROM VRNA__Policy__c ' +
+        'WHERE Policy_Identifier_Tag__c = \'Cross-Sell\' ' +
+        'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
+
+    private static final String MONOLINE_CROSS_SELL_COUNT_QUERY =
+        'SELECT COUNT() FROM VRNA__Policy__c ' +
+        'WHERE Policy_Identifier_Tag__c = \'Cross-Sell\' ' +
+        'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
+
+    // Canonical SOQL for the "Winback" Spotlight chip. Used verbatim when
+    // params.spotlightFilterKey = 'winBack'.
+    private static final String WINBACK_QUERY =
+        'SELECT Id, Policy_Identifier_Tag__c FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+        'AND Policy_Identifier_Tag__c = \'Winback\' ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\') ' +
+        'ORDER BY CreatedDate DESC';
+
+    private static final String WINBACK_COUNT_QUERY =
+        'SELECT COUNT() FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+        'AND Policy_Identifier_Tag__c = \'Winback\' ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
+
+    // Canonical SOQL for the "Written last 30 days — pending documents" Spotlight chip.
+    // Used verbatim when params.spotlightFilterKey = 'writtenLast30Pending'.
+    // Pins record type to Written_* and requires Submitted_Date in last 30 days with
+    // Documents_Related_Risk__c set.
+    private static final String WRITTEN_LAST_30_PENDING_QUERY =
+        'SELECT Id, Name, VRNA__Status__c, VRNA__Date_First_Written__c, Documents_Related_Risk__c ' +
+        'FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Status__c = \'New\' ' +
+        'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
+        'AND Documents_Related_Risk__c != null ' +
+        'AND VRNA__Agency_Business_Type__c IN (\'New Business\', \'Rewrite\') ' +
+        'AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != \'Expired\' ' +
+        'OR VRNA__Prior_Expired_Policy__c = null) ' +
+        'AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Written_PL\', \'Written_P_and_C\', \'Written_Benefits\') ' +
+        'ORDER BY VRNA__Date_First_Written__c DESC';
+
+    private static final String WRITTEN_LAST_30_PENDING_COUNT_QUERY =
+        'SELECT COUNT() FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Status__c = \'New\' ' +
+        'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
+        'AND Documents_Related_Risk__c != null ' +
+        'AND VRNA__Agency_Business_Type__c IN (\'New Business\', \'Rewrite\') ' +
+        'AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != \'Expired\' ' +
+        'OR VRNA__Prior_Expired_Policy__c = null) ' +
+        'AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Written_PL\', \'Written_P_and_C\', \'Written_Benefits\')';
+
     /**
      * @description Determines which record types to include based on filtered statuses
      * @param filteredStatuses Set of statuses being filtered
@@ -77,6 +173,18 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return List<VRNA__Policy__c> List of filtered and ordered policies
      */
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
+        // Spotlight chips with canonical standalone queries bypass the general pipeline
+        // composition. Other paths unaffected.
+        if ('monolineCrossSell'.equals(params.spotlightFilterKey)) {
+            return Database.query(MONOLINE_CROSS_SELL_QUERY);
+        }
+        if ('winBack'.equals(params.spotlightFilterKey)) {
+            return Database.query(WINBACK_QUERY);
+        }
+        if ('writtenLast30Pending'.equals(params.spotlightFilterKey)) {
+            return Database.query(WRITTEN_LAST_30_PENDING_QUERY);
+        }
+
         // Set up the parameters
         // Filter for statuses only
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
@@ -141,6 +249,17 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return Integer Count of matching policies
      */
     public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
+        // Mirror queryPolicies: chips with canonical standalone counts.
+        if ('monolineCrossSell'.equals(params.spotlightFilterKey)) {
+            return Database.countQuery(MONOLINE_CROSS_SELL_COUNT_QUERY);
+        }
+        if ('winBack'.equals(params.spotlightFilterKey)) {
+            return Database.countQuery(WINBACK_COUNT_QUERY);
+        }
+        if ('writtenLast30Pending'.equals(params.spotlightFilterKey)) {
+            return Database.countQuery(WRITTEN_LAST_30_PENDING_COUNT_QUERY);
+        }
+
         // Set up the parameters
         // Filter for statuses only
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
