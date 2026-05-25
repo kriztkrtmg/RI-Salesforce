@@ -20,7 +20,9 @@ public with sharing class RI_PolicyPipelineQueryService {
     // no shared sort/pagination). Keep this string in sync with the canonical query owned
     // by the chip's product spec.
     private static final String MONOLINE_CROSS_SELL_QUERY =
-        'SELECT Id, Policy_Identifier_Tag__c FROM VRNA__Policy__c ' +
+        'SELECT ' +
+        RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+        ' FROM VRNA__Policy__c ' +
         'WHERE Policy_Identifier_Tag__c = \'Cross-Sell\' ' +
         'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
         'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
@@ -46,7 +48,9 @@ public with sharing class RI_PolicyPipelineQueryService {
     // Canonical SOQL for the "Winback" Spotlight chip. Used verbatim when
     // params.spotlightFilterKey = 'winBack'.
     private static final String WINBACK_QUERY =
-        'SELECT Id, Policy_Identifier_Tag__c FROM VRNA__Policy__c ' +
+        'SELECT ' +
+        RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+        ' FROM VRNA__Policy__c ' +
         'WHERE VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
         'AND VRNA__Status__c != \'Not Written (Not Sold)\' ' +
         'AND Policy_Identifier_Tag__c = \'Winback\' ' +
@@ -75,7 +79,9 @@ public with sharing class RI_PolicyPipelineQueryService {
     // Pins record type to Written_* and requires Submitted_Date in last 30 days with
     // Documents_Related_Risk__c set.
     private static final String WRITTEN_LAST_30_PENDING_QUERY =
-        'SELECT Id, Name, VRNA__Status__c, VRNA__Date_First_Written__c, Documents_Related_Risk__c ' +
+        'SELECT ' +
+        RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+        ', VRNA__Date_First_Written__c, Documents_Related_Risk__c ' +
         'FROM VRNA__Policy__c ' +
         'WHERE VRNA__Status__c = \'New\' ' +
         'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
