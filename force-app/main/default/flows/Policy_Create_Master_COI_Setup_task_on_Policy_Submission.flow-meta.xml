@@ -219,7 +219,10 @@
             <targetReference>Check_for_Valid_coverage_type</targetReference>
         </connector>
         <filterFormula>AND(
-    ISCHANGED({!$Record.VRNA__Status__c}),
+    OR(
+        ISNEW(),
+        ISCHANGED({!$Record.VRNA__Status__c})
+    ),
     OR(
         ISPICKVAL({!$Record.VRNA__Status__c}, &quot;New&quot;),
         ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;)
@@ -228,7 +231,7 @@
     ISPICKVAL({!$Record.VRNA__Agency__c}, &quot;Renegade Insurance LLC&quot;)
 )</filterFormula>
         <object>VRNA__Policy__c</object>
-        <recordTriggerType>Update</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
