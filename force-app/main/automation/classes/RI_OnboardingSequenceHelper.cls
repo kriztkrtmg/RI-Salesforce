@@ -401,11 +401,15 @@ public with sharing class RI_OnboardingSequenceHelper {
             );
             Logger.info('Targeted where clause: ' + targetedWhereClause);
 
-            // Append communication flags for the automation's target object
+            // Append communication flags for the automation's target object.
+            // Task-only automations skip the insured-comm + CCV gates so internal
+            // tasks aren't blocked by customer opt-in.
             String targetObject = automation.Target_Object__c;
+            Boolean hasEmailOrSmsForFlags = RI_CommAutomationSchedulerHelper.automationHasEmailOrSmsChild(automation);
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
                 targetedWhereClause,
-                targetObject
+                targetObject,
+                hasEmailOrSmsForFlags
             );
             Logger.info('Final where clause: ' + finalWhereClause);
 

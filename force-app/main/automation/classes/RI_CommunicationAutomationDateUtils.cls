@@ -209,19 +209,13 @@ public with sharing class RI_CommunicationAutomationDateUtils {
         if (offset == null || offset == 0) {
             return startDate;
         }
-        Integer step = offset > 0 ? 1 : -1;
-        Integer remaining = Math.abs(offset);
-        Date result = startDate;
-        Date sundayBaseline = Date.newInstance(2000, 1, 2);
-
-        while (remaining > 0) {
-            result = result.addDays(step);
-            Integer dow = Math.mod(sundayBaseline.daysBetween(result), 7);
-            if (dow != 0 && dow != 6) {
-                remaining--;
-            }
-        }
-        return result;
+        // Calendar-day math. The historical weekend-skip implementation was removed —
+        // Product asked to stop treating Sat/Sun as non-business days because the
+        // result diverged from the user's mental model (admins set "60 biz days"
+        // expecting calendar weeks 8.5 weeks out, not 12 weeks). Name kept as
+        // addBusinessDays / "Biz Days" for back-compat with the field label and
+        // existing call sites; semantically these are now plain calendar days.
+        return startDate.addDays(offset);
     }
 
     /**

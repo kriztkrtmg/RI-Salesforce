@@ -120,7 +120,13 @@ public with sharing class RI_CommunicationAutomationDataHelper {
 
         // Apply communication flags so lifecycle counts and record lists match what will actually run
         // (Automated_Insured_Communication__c, Related_Branch__r.Insured_Communication__c, CCV_Policy__c, etc.)
-        whereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(whereClause, targetObject);
+        // Task-only automations skip these gates — insured-comm opt-in only applies to Email/SMS.
+        Boolean hasEmailOrSmsForFlags = RI_CommAutomationSchedulerHelper.automationHasEmailOrSmsChild(automation);
+        whereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+            whereClause,
+            targetObject,
+            hasEmailOrSmsForFlags
+        );
 
         // Build the count query
         String countQuery = 'SELECT COUNT() FROM ' + targetObject;

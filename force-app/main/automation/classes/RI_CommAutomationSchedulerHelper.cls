@@ -56,8 +56,10 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
         String baseQuery = 'SELECT ' + fieldList;
 
-        // Append communication flags to WHERE clause for relevant objects
-        String finalWhereClause = appendCommunicationFlags(whereClause, targetObject);
+        // Append communication flags to WHERE clause for relevant objects.
+        // Task-only automations skip the insured-comm + CCV gates
+        Boolean hasEmailOrSms = automationHasEmailOrSmsChild(automation);
+        String finalWhereClause = appendCommunicationFlags(whereClause, targetObject, hasEmailOrSms);
 
         baseQuery += ' FROM ' + targetObject + ' WHERE ' + finalWhereClause;
 
@@ -273,12 +275,32 @@ public with sharing class RI_CommAutomationSchedulerHelper {
     }
 
     /**
-     * @description Appends communication flags to WHERE clause for relevant objects
+     * @description Appends communication flags to WHERE clause for relevant objects.
+     *              Back-compat shim: defaults to including the flags (the legacy
+     *              behavior). Prefer the overload that takes hasEmailOrSmsChild so
+     *              Task-only automations can skip them.
      * @param whereClause The original where clause
      * @param targetObject The target object
      * @return String The WHERE clause with communication flags appended
      */
     public static String appendCommunicationFlags(String whereClause, String targetObject) {
+        return appendCommunicationFlags(whereClause, targetObject, true);
+    }
+
+    /**
+     * @description Appends Automated_Insured_Communication__c / Insured_Communication__c /
+     *              CCV_Policy__c flags to the WHERE clause for Account / Policy /
+     *              Policy-Change targets. When `hasEmailOrSmsChild` is false (i.e. the
+     *              automation has only Task child(ren)), these flags are NOT appended —
+     *              tasks are internal staff work and don't require the customer's
+     *              insured-communication opt-in.
+     * @param whereClause The original where clause
+     * @param targetObject The target object
+     * @param hasEmailOrSmsChild True when the automation has any Email_Automation__c or
+     *                           SMS_Automation__c child. Pass false for Task-only.
+     * @return String The WHERE clause with communication flags conditionally appended
+     */
+    public static String appendCommunicationFlags(String whereClause, String targetObject, Boolean hasEmailOrSmsChild) {
         List<String> conditions = new List<String>();
 
         // Add the original where clause if it exists
@@ -286,21 +308,25 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             conditions.add('(' + whereClause + ')');
         }
 
-        // Add communication flags based on target object
-        switch on targetObject {
-            when 'Account' {
-                conditions.add('Automated_Insured_Communication__c = TRUE');
-            }
-            when 'VRNA__Policy__c' {
-                conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
-                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
-                conditions.add('CCV_Policy__c = FALSE');
-            }
-            when 'VRNA__Change_Request_Endorsement__c' {
-                // Policy Change: apply same eligibility via related Policy
-                conditions.add('VRNA__Policy__r.VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
-                conditions.add('VRNA__Policy__r.Related_Branch__r.Insured_Communication__c = TRUE');
-                conditions.add('VRNA__Policy__r.CCV_Policy__c = FALSE');
+        // Only narrow by insured-communication opt-in / CCV flags when the
+        // automation actually sends an Email or SMS. Task-only automations skip
+        // these because internal tasks aren't subject to customer opt-in.
+        if (hasEmailOrSmsChild) {
+            switch on targetObject {
+                when 'Account' {
+                    conditions.add('Automated_Insured_Communication__c = TRUE');
+                }
+                when 'VRNA__Policy__c' {
+                    conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
+                    conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                    conditions.add('CCV_Policy__c = FALSE');
+                }
+                when 'VRNA__Change_Request_Endorsement__c' {
+                    // Policy Change: apply same eligibility via related Policy
+                    conditions.add('VRNA__Policy__r.VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
+                    conditions.add('VRNA__Policy__r.Related_Branch__r.Insured_Communication__c = TRUE');
+                    conditions.add('VRNA__Policy__r.CCV_Policy__c = FALSE');
+                }
             }
         }
         if (Test.isRunningTest()) {
@@ -308,5 +334,20 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         }
 
         return String.join(conditions, ' AND ');
+    }
+
+    /**
+     * @description Convenience helper. Returns true when the loaded automation has at
+     *              least one Email_Automation__c or SMS_Automation__c child. Used by
+     *              callers of appendCommunicationFlags to pass the third argument
+     *              consistently. Returns true on null automation as the safe default.
+     */
+    public static Boolean automationHasEmailOrSmsChild(Communication_Automation__c automation) {
+        if (automation == null) {
+            return true;
+        }
+        Boolean hasEmail = automation.Email_Automations__r != null && !automation.Email_Automations__r.isEmpty();
+        Boolean hasSms = automation.SMS_Automations__r != null && !automation.SMS_Automations__r.isEmpty();
+        return hasEmail || hasSms;
     }
 }
