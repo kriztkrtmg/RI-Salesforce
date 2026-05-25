@@ -5,11 +5,6 @@
  *              is supplied by VAPI and resolved here into the appropriate Task fields:
  *              OwnerId for User-like assignees, WhoId for Contact assignees with an
  *              Account-Manager OwnerId fallback so the work still routes to a human.
- *
- *              Dedupe: before inserting, the service checks for an existing open Task
- *              with the same WhatId (Account), Type, and CreatedById (integration user).
- *              When found it appends a timestamped comment block to Description and
- *              updates that Task instead of inserting a new one.
  * @group       MCP API
  */
 public with sharing class RI_MCPReceptionistTaskService {
@@ -55,21 +50,11 @@ public with sharing class RI_MCPReceptionistTaskService {
 
     /**
      * @description Validate the request, resolve the assignee into Task OwnerId/WhoId,
-     *              then dedupe against open Tasks before inserting.
-     *
-     *              Dedupe is attempted when both accountId is resolved AND request.type
-     *              is non-blank. A matching open Task (same WhatId/Account + Type +
-     *              CreatedById = integration user, IsClosed = false) is updated with an
-     *              appended comment block rather than triggering a new insert.
-     *
-     *              WhatId fallback: when request.whatId is omitted but accountId is
-     *              resolved, the inserted Task's WhatId is set to the account. This
-     *              enables consistent dedupe keying on future calls.
-     *
+     *              insert, and return the created Task record.
      * @param request Populated TaskRequest; subject and activityDate are mandatory.
      *                assigneeId may be resolved from forwardedToPhone, and accountId
      *                may be resolved from callerPhone.
-     * @return        The upserted Task record (existing updated, or new insert).
+     * @return        The inserted Task record (with Id populated).
      * @throws IllegalArgumentException when required fields are missing, the assigneeType
      *         is unrecognised, or any provided Id is not a valid Salesforce Id.
      */
@@ -112,54 +97,10 @@ public with sharing class RI_MCPReceptionistTaskService {
         String assigneeTypeNorm = request.assigneeType.toLowerCase();
         Id assigneeRecordId = parseId(request.assigneeId, 'assigneeId');
 
-        // ── Dedupe check ──────────────────────────────────────────────────────
-        // Only attempt when we have a concrete accountId and a type — these are
-        // the two variable key axes. CreatedById is always the calling user.
-        Id resolvedAccountId = parseAccountId(request.accountId);
-        if (resolvedAccountId != null && String.isNotBlank(request.type)) {
-            Task existing = findOpenTask(resolvedAccountId, request.type);
-            if (existing != null) {
-                String appended = appendCommentBlock(
-                    existing.Description,
-                    request.callerPhone,
-                    request.forwardedToPhone,
-                    request.description
-                );
-                existing.Description = truncateForDedupe(appended);
-                update existing;
-                // Re-query so the response reflects DB-side state (LastModifiedDate, IsClosed, etc).
-                return [
-                    SELECT
-                        Id,
-                        OwnerId,
-                        WhoId,
-                        WhatId,
-                        Subject,
-                        Description,
-                        Status,
-                        Priority,
-                        ActivityDate,
-                        Type,
-                        CreatedById,
-                        CreatedDate,
-                        LastModifiedDate,
-                        IsClosed
-                    FROM Task
-                    WHERE Id = :existing.Id
-                    LIMIT 1
-                ];
-            }
-        }
-        // ── End dedupe ────────────────────────────────────────────────────────
-
         Task t = new Task();
 
-        // WhatId fallback: explicit whatId wins; otherwise fall back to resolved
-        // accountId so future dedupe queries can match on WhatId = accountId.
         if (String.isNotBlank(request.whatId)) {
             t.WhatId = parseId(request.whatId, 'whatId');
-        } else if (resolvedAccountId != null) {
-            t.WhatId = resolvedAccountId;
         }
 
         t.Subject = request.subject;
@@ -192,107 +133,6 @@ public with sharing class RI_MCPReceptionistTaskService {
 
         insert t;
         return t;
-    }
-
-    // ── Dedupe helpers ────────────────────────────────────────────────────────
-
-    /**
-     * @description Look for an open Task created by the current user that shares the
-     *              same WhatId (Account) and Type. IsClosed = false covers all
-     *              non-terminal statuses without enumerating picklist values.
-     * @return The first matching open Task (with Description and Id), or null.
-     */
-    @TestVisible
-    private static Task findOpenTask(Id accountId, String taskType) {
-        try {
-            List<Task> tasks = [
-                SELECT Id, Description
-                FROM Task
-                WHERE
-                    WhatId = :accountId
-                    AND Type = :taskType
-                    AND CreatedById = :UserInfo.getUserId()
-                    AND IsClosed = FALSE
-                ORDER BY CreatedDate DESC
-                LIMIT 1
-            ];
-            return tasks.isEmpty() ? null : tasks[0];
-        } catch (Exception ex) {
-            Logger.warn('RI_MCPReceptionistTaskService: dedupe Task query failed — ' + ex.getMessage());
-            return null;
-        }
-    }
-
-    /**
-     * @description Cap the deduped-append Description to a safe length.
-     *
-     *              Task.Description has a 32,000-char platform field cap, but the org
-     *              enforces a tighter rule: when an existing Task's Description is
-     *              already ~14,950+ chars, any further-growing update is rejected with
-     *              "this task has reached the character limit for comments. Please
-     *              create a new task to continue." Cap at 14,500 — well below the
-     *              threshold — so each deduped append leaves the row update-safe for
-     *              the next call. Trim from the front to preserve the newest entry.
-     */
-    @TestVisible
-    private static String truncateForDedupe(String appended) {
-        if (appended == null || appended.length() <= 14500) {
-            return appended;
-        }
-        return '[...older entries truncated]\n' + appended.right(14471);
-    }
-
-    /**
-     * @description Append a timestamped forwarded-call comment block to an existing
-     *              Task Description. Separates with a blank line and a horizontal rule.
-     */
-    @TestVisible
-    private static String appendCommentBlock(
-        String existingDescription,
-        String callerPhone,
-        String forwardedToPhone,
-        String note
-    ) {
-        String timestamp = Datetime.now().formatGmt('yyyy-MM-dd\'T\'HH:mm:ss\'Z\'');
-        String caller = String.isNotBlank(callerPhone) ? callerPhone : 'unknown';
-        String forwarded = String.isNotBlank(forwardedToPhone) ? forwardedToPhone : 'unknown';
-        String noteText = String.isNotBlank(note) ? note : '(no additional notes)';
-
-        // Separator block always starts with a newline for visual spacing when
-        // appended to an existing description. When the existing description is
-        // blank we skip the leading newline so the field starts cleanly.
-        String separator = String.isNotBlank(existingDescription) ? '\n' : '';
-        String block =
-            separator +
-            '---\n' +
-            '[' +
-            timestamp +
-            '] Forwarded-call follow-up\n' +
-            'Caller: ' +
-            caller +
-            '\n' +
-            'Forwarded to: ' +
-            forwarded +
-            '\n' +
-            'Note: ' +
-            noteText;
-
-        return String.isNotBlank(existingDescription) ? existingDescription + block : block;
-    }
-
-    /**
-     * @description Safely cast the raw accountId string to a Salesforce Id.
-     *              Returns null on blank input or an invalid Id — never throws.
-     */
-    private static Id parseAccountId(String raw) {
-        if (String.isBlank(raw)) {
-            return null;
-        }
-        try {
-            return (Id) raw;
-        } catch (Exception ex) {
-            return null;
-        }
     }
 
     /**

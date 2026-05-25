@@ -1742,36 +1742,6 @@ paths:
             the Account has no Account Manager).
           - `assigneeType: User | Member | AccountManager | CSR | Producer` →
             Task.OwnerId = the supplied User Id.
-
-        **Dedupe behaviour (as of this version):**
-          Before inserting, the service checks for an existing *open* Task that matches
-          all of: `WhatId = <resolved accountId>`, `Type = <request.type>`, and
-          `CreatedById = <integration user>` (`IsClosed = false`). Open means any
-          non-terminal status — checked via the standard Task `IsClosed` formula field
-          rather than enumerating status picklist values.
-
-          - **Match found** — the existing Task's `Description` is extended with a
-            timestamped comment block (ISO-8601 UTC timestamp, caller phone, forwarded-to
-            phone, note). Only `Description` is updated; `Status`, `OwnerId`, `WhoId`,
-            `Subject`, `Priority`, and `ActivityDate` are not touched. The updated Task
-            is returned (same Id).
-          - **No match / dedupe skipped** — a new Task is inserted as before. Dedupe is
-            skipped entirely when `accountId` cannot be resolved **or** `type` is blank.
-
-        **WhatId fallback:** If `whatId` is omitted but `accountId` is resolved (via
-        explicit field or `callerPhone`), the inserted Task's `WhatId` is set to the
-        Account Id. This ensures future calls to the same account can dedupe correctly.
-
-        **Appended comment block format:**
-        ```
-        <existing description>
-
-        ---
-        [<ISO 8601 UTC>] Forwarded-call follow-up
-        Caller: <callerPhone or "unknown">
-        Forwarded to: <forwardedToPhone or "unknown">
-        Note: <description or "(no additional notes)">
-        ```
       tags: [AI Receptionist]
       requestBody:
         required: true
@@ -1807,19 +1777,9 @@ paths:
                   subject: "Missed forwarded call — resolved by phone"
                   description: "Caller phone resolves account; forwardedToPhone resolves assignee (User preferred, Contact fallback)."
                   activityDate: "2026-05-18"
-                  type: "Call"
-              deduped:
-                summary: Repeat call — deduped onto existing open Task
-                value:
-                  callerPhone: "555-900-1234"
-                  forwardedToPhone: "(404) 555-7890"
-                  subject: "Missed forwarded call — second attempt"
-                  description: "Caller rang again; still no answer."
-                  activityDate: "2026-05-18"
-                  type: "Call"
       responses:
         '200':
-          description: Task created or deduped (existing Task updated)
+          description: Task created
           content:
             application/json:
               schema:
@@ -1829,45 +1789,7 @@ paths:
                     properties:
                       data:
                         type: object
-                        description: |
-                          The Task record. On a fresh insert the Id is newly created.
-                          On a dedupe hit the Id is the existing Task — only the
-                          Description field will have changed.
-              examples:
-                newTask:
-                  summary: New Task inserted
-                  value:
-                    message: Receptionist task created successfully.
-                    statusCode: 200
-                    data:
-                      Id: 00T5f000001AbCdEAI
-                      Subject: Missed forwarded call — Account Manager
-                      Status: Not Started
-                      OwnerId: 005Ov00000Mg1234
-                      WhatId: 001Ov00000Ac5678
-                      Type: Call
-                      ActivityDate: "2026-05-18"
-                dedupedTask:
-                  summary: Existing open Task updated (dedupe hit)
-                  value:
-                    message: Receptionist task created successfully.
-                    statusCode: 200
-                    data:
-                      Id: 00T5f000001AbCdEAI
-                      Subject: Missed forwarded call — Account Manager
-                      Status: Not Started
-                      OwnerId: 005Ov00000Mg1234
-                      WhatId: 001Ov00000Ac5678
-                      Type: Call
-                      ActivityDate: "2026-05-18"
-                      Description: |
-                        VAPI forwarded call; AM did not answer.
-
-                        ---
-                        [2026-05-18T14:32:11Z] Forwarded-call follow-up
-                        Caller: 555-900-1234
-                        Forwarded to: (404) 555-7890
-                        Note: Caller rang again; still no answer.
+                        description: The inserted Task record (Id populated).
         '400':
           $ref: '#/components/responses/BadRequest'
 
