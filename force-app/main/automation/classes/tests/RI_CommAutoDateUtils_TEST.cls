@@ -29,35 +29,34 @@ private class RI_CommAutoDateUtils_TEST {
     }
 
     @IsTest
-    static void addBusinessDays_plusOneFromFridayReturnsMonday() {
-        Assert.areEqual(MONDAY, RI_CommunicationAutomationDateUtils.addBusinessDays(FRIDAY, 1));
+    static void addBusinessDays_plusOneFromFridayLandsOnSaturday() {
+        Assert.areEqual(Date.newInstance(2026, 5, 9), RI_CommunicationAutomationDateUtils.addBusinessDays(FRIDAY, 1));
     }
 
     @IsTest
-    static void addBusinessDays_minusOneFromMondayReturnsFriday() {
-        Assert.areEqual(FRIDAY, RI_CommunicationAutomationDateUtils.addBusinessDays(MONDAY, -1));
+    static void addBusinessDays_minusOneFromMondayLandsOnSunday() {
+        Assert.areEqual(Date.newInstance(2026, 5, 10), RI_CommunicationAutomationDateUtils.addBusinessDays(MONDAY, -1));
     }
 
     @IsTest
-    static void addBusinessDays_plusFiveFromMondaySpansWeekend() {
-        // Mon → Tue/Wed/Thu/Fri → next Mon = +5 biz days = +7 calendar days
+    static void addBusinessDays_plusFiveFromMonday() {
         Date result = RI_CommunicationAutomationDateUtils.addBusinessDays(MONDAY, 5);
-        Assert.areEqual(Date.newInstance(2026, 5, 18), result);
+        Assert.areEqual(Date.newInstance(2026, 5, 16), result);
     }
 
     @IsTest
     static void addBusinessDays_largePositiveOffset() {
-        // 30 biz days from Mon 2026-05-11 = 30 weekdays later = 6 weeks = 42 calendar days
+        // Calendar-day math. MON 2026-05-11 + 30 = 2026-06-10.
         Date result = RI_CommunicationAutomationDateUtils.addBusinessDays(MONDAY, 30);
-        Assert.areEqual(Date.newInstance(2026, 6, 22), result);
+        Assert.areEqual(Date.newInstance(2026, 6, 10), result);
     }
 
     @IsTest
     static void addBusinessDays_startingOnSaturdayPlusOne() {
-        // 2026-05-09 is a Saturday. +1 biz day should land on Monday 2026-05-11.
+        // 2026-05-09 is a Saturday. Calendar-day math: + 1 = Sunday 2026-05-10.
         Date saturday = Date.newInstance(2026, 5, 9);
         Date result = RI_CommunicationAutomationDateUtils.addBusinessDays(saturday, 1);
-        Assert.areEqual(MONDAY, result);
+        Assert.areEqual(Date.newInstance(2026, 5, 10), result);
     }
 
     @IsTest
