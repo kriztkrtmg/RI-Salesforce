@@ -6,8 +6,14 @@ export default class RiSmsTemplateBuilderModal extends LightningElement {
     @api recipientType;
     @api targetObjectType;
     @api lifecycleStage;
-    
+    // When set, the embedded builder opens in edit mode for this existing template.
+    @api editingTemplateId;
+
     @track isLoading = false;
+
+    get headingTitle() {
+        return this.editingTemplateId ? 'Edit SMS Template' : 'Create SMS Template';
+    }
 
     connectedCallback() {
         // Add event listener for template creation
@@ -58,17 +64,18 @@ export default class RiSmsTemplateBuilderModal extends LightningElement {
     }
 
     handleTemplateRefreshed(event) {
-        // Show success message
-        this.showToast('Success', 'SMS template created successfully!', 'success');
-        
+        const isUpdate = !!(event.detail && event.detail.isUpdate);
+        this.showToast('Success', isUpdate ? 'SMS template updated successfully!' : 'SMS template created successfully!', 'success');
+
         // Close modal
         this.handleCloseModal();
-        
+
         // Dispatch event to parent to refresh template list
         const refreshEvent = new CustomEvent('templaterefreshed', {
             detail: {
                 templateId: event.detail.templateId,
-                templateName: event.detail.templateName
+                templateName: event.detail.templateName,
+                isUpdate
             }
         });
         this.dispatchEvent(refreshEvent);

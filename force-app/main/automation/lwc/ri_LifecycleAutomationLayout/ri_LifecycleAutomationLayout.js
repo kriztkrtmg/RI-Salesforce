@@ -97,6 +97,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     // When the drawer fires `editemailtemplate`, we forward the templateId to the
     // modal which passes it down to ri_EmailTemplateBuilder for edit-mode loading.
     @track drawerEmailEditingTemplateId = '';
+    // Same pattern for the SMS template builder.
+    @track drawerSmsEditingTemplateId = '';
     
     // Action confirmation modal state
     @track showActionConfirmModal = false;
@@ -1445,15 +1447,33 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.drawerSmsRecipientType = detail.recipientType || '';
         this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
         this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerSmsEditingTemplateId = '';
+        this.showDrawerSmsTemplateBuilder = true;
+    }
+
+    // Opens the same SMS template builder modal in edit mode. editingTemplateId
+    // tells the embedded builder to fetch the existing template's fields and route
+    // Save to updateSmsTemplate instead of createSmsTemplate.
+    handleDrawerEditSmsTemplate(event) {
+        const detail = event.detail || {};
+        if (!detail.templateId) return;
+        this.drawerSmsRecipientType = detail.recipientType || '';
+        this.drawerTargetObjectType = detail.targetObjectType || 'VRNA__Policy__c';
+        this.drawerTemplateLifecycleStage = detail.lifecycleStage || this.selectedCategory || '';
+        this.drawerSmsEditingTemplateId = detail.templateId;
         this.showDrawerSmsTemplateBuilder = true;
     }
 
     handleCloseDrawerSmsTemplateBuilder() {
         this.showDrawerSmsTemplateBuilder = false;
+        // Reset editing state so the next "+ Create New Template" click opens the
+        // builder in create mode, not stuck in edit mode.
+        this.drawerSmsEditingTemplateId = '';
     }
 
     async handleDrawerSmsTemplateCreated(event) {
         this.showDrawerSmsTemplateBuilder = false;
+        this.drawerSmsEditingTemplateId = '';
         const drawer = this.template.querySelector('c-ri-_-lifecycle-automation-drawer');
         if (drawer) {
             await drawer.onSmsTemplateCreated(event.detail);
