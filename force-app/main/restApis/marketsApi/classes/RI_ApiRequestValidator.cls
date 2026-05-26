@@ -85,6 +85,7 @@ public with sharing class RI_ApiRequestValidator {
         public Integer httpCode;
 
         /**
+         * @description Construct a ValidationException carrying the HTTP status to return and a caller-facing message.
          * @param code     HTTP status code to return (typically `RI_ApiErrorCode.BAD_REQUEST`).
          * @param message  Caller-facing description of the validation failure.
          */

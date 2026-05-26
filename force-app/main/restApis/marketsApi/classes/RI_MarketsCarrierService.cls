@@ -291,8 +291,10 @@ public with sharing class RI_MarketsCarrierService {
     }
 
     /**
-     * Dynamic SOQL builder for the search endpoint. Every clause uses bind
-     * variables (no string interpolation of caller input).
+     * @description Dynamic SOQL builder for the search endpoint. Every clause uses bind
+     *              variables (no string interpolation of caller input).
+     * @param req  Search request carrying the source, state, lob, regulation, appointmentType, and amBest filters.
+     * @return     Matching `Carrier_Attribute__c` rows (active appetites only) to feed into post-query filtering.
      */
     private static List<Carrier_Attribute__c> querySearchCandidates(RI_MarketsSearchRequestDTO req) {
         String source = req.source;
@@ -331,10 +333,12 @@ public with sharing class RI_MarketsCarrierService {
     }
 
     /**
-     * Resolve the external agent identifier to a Salesforce Account Id.
-     * Returns null when the param is blank OR no Account matches — both
-     * cases collapse to "no agent data" and cause the endpoint to omit
-     * appointments[] from the response.
+     * @description Resolve the external agent identifier to a Salesforce Account Id.
+     *              Returns null when the param is blank OR no Account matches — both
+     *              cases collapse to "no agent data" and cause the endpoint to omit
+     *              appointments[] from the response.
+     * @param externalId  External agent identifier (e.g. `AH_User_Id__c`); blank → null.
+     * @return            Matching Account Id, or null when blank input / no match.
      */
     @TestVisible
     private static Id resolveAgentAccountId(String externalId) {
@@ -348,10 +352,13 @@ public with sharing class RI_MarketsCarrierService {
     }
 
     /**
-     * Loads Appointment__c rows for the (agent, page-of-carriers) pair and
-     * groups them by Carrier__c. Returns an empty map when there is no
-     * resolved agent or no carriers — callers can safely .get(carrierId) and
-     * get null, which the transformer treats as "no appointments".
+     * @description Loads Appointment__c rows for the (agent, page-of-carriers) pair and
+     *              groups them by Carrier__c. Returns an empty map when there is no
+     *              resolved agent or no carriers — callers can safely .get(carrierId) and
+     *              get null, which the transformer treats as "no appointments".
+     * @param agentAccountId  Resolved agent Account Id; null/blank short-circuits to an empty map.
+     * @param carrierIds      Carrier Account Ids for the current page; null/empty short-circuits.
+     * @return                Map of Carrier Id → list of Appointment__c rows for that carrier.
      */
     @TestVisible
     private static Map<Id, List<Appointment__c>> fetchCarrierAppointments(Id agentAccountId, Set<Id> carrierIds) {

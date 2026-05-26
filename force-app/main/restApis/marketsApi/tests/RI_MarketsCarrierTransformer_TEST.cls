@@ -28,7 +28,7 @@ private class RI_MarketsCarrierTransformer_TEST {
             Last_Reviewed__c = Date.newInstance(2026, 4, 30),
             Appointment_Status__c = 'Active'
         );
-        row.Id = 'a09000000000001AAA';
+        row.Id = RI_TestUtility.getFakeId(Carrier_Attribute__c.SObjectType);
         return row;
     }
 

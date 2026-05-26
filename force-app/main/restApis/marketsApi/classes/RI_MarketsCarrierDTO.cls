@@ -77,6 +77,7 @@ public with sharing class RI_MarketsCarrierDTO {
         public String status;
 
         /**
+         * @description Construct a CarrierAppointment entry for a single (state, status) pair.
          * @param state   Single state code (post-expansion from the multipicklist).
          * @param status  Raw `Carrier_Appointment_Status__c` from the appointment row.
          */

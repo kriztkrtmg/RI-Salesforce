@@ -12,7 +12,13 @@ private class RI_MarketsCarrierService_TEST {
         Account rngOnly = RI_MarketsApiTestDataFactory.insertCarrier('RNGOnly');
 
         RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
-        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Commercial Auto', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(
+            progressive.Id,
+            'GA',
+            'Business Automobile',
+            'Agency Height',
+            'Active'
+        );
         RI_MarketsApiTestDataFactory.insertAppetite(rngOnly.Id, 'GA', 'Homeowners', 'Renegade', 'Active');
 
         Test.startTest();
@@ -139,12 +145,18 @@ private class RI_MarketsCarrierService_TEST {
         Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
         Account travelers = RI_MarketsApiTestDataFactory.insertCarrier('Travelers');
         RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
-        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Commercial Auto', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(
+            progressive.Id,
+            'GA',
+            'Business Automobile',
+            'Agency Height',
+            'Active'
+        );
         RI_MarketsApiTestDataFactory.insertAppetite(travelers.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
 
         Account agent = RI_MarketsApiTestDataFactory.insertAgent('Agent One', AH_USER_ID);
         RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, safeco.Id, 'GA', 'Completed; Appointed');
-        RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, progressive.Id, 'FL', 'Terminated');
+        RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, progressive.Id, 'FL', 'Completed; Terminated');
 
         Test.startTest();
         RI_MarketsCarrierDTO.CarrierListPage page = RI_MarketsCarrierService.listCarriers(
@@ -447,7 +459,7 @@ private class RI_MarketsCarrierService_TEST {
         Carrier_Attribute__c progNaics = RI_MarketsApiTestDataFactory.buildAppetite(
             progressive.Id,
             'GA',
-            'Commercial Auto',
+            'Business Automobile',
             'Agency Height',
             'Active'
         );

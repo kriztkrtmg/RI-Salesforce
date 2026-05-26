@@ -1,3 +1,10 @@
+/**
+ * @description       :
+ * @author            : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 05-26-2026
+ * @last modified by  : Ranjan Koirala
+ **/
 @IsTest
 private class RI_ApiRequestValidator_TEST {
     @IsTest
@@ -134,7 +141,9 @@ private class RI_ApiRequestValidator_TEST {
     @IsTest
     static void validateCarrierId_wrongLength_throws() {
         try {
-            RI_ApiRequestValidator.validateCarrierId('001RN00000Short');
+            RI_ApiRequestValidator.validateCarrierId(
+                String.valueOf(RI_TestUtility.getFakeId(Schema.Account.SObjectType)).substring(0, 10)
+            );
             System.assert(false);
         } catch (RI_ApiRequestValidator.ValidationException ve) {
             System.assertEquals(RI_ApiErrorCode.BAD_REQUEST, ve.httpCode);

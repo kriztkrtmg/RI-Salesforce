@@ -121,11 +121,17 @@ private class RI_MarketsCarriersListAPI_TEST {
         Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
         Account travelers = RI_MarketsApiTestDataFactory.insertCarrier('Travelers');
         RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
-        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Commercial Auto', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(
+            progressive.Id,
+            'GA',
+            'Business Automobile',
+            'Agency Height',
+            'Active'
+        );
         RI_MarketsApiTestDataFactory.insertAppetite(travelers.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
         Account agent = RI_MarketsApiTestDataFactory.insertAgent('Agent One', 'ah-555');
         RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, safeco.Id, 'GA', 'Completed; Appointed');
-        RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, progressive.Id, 'FL', 'Terminated');
+        RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, progressive.Id, 'FL', 'Completed; Terminated');
 
         Test.startTest();
         Map<String, Object> body = invoke('Agency Height', 'mine', 'ah-555', null, null);
