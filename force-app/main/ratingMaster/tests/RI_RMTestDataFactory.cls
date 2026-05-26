@@ -50,6 +50,9 @@ public class RI_RMTestDataFactory {
     /** RI_TestUtility.createPolicy defaults to Homeowners — perfect for Home tests. */
     public static VRNA__Policy__c newHomePolicy(Id accountId) {
         VRNA__Policy__c p = RI_TestUtility.createPolicy(accountId, 'Quoting', false);
+        // Required for getCarrierDataForPolicy → queryRaterCarriers LIKE %department% filter.
+        // Defaults to null otherwise, which makes the SOQL match '%null%' and return nothing.
+        p.VRNA__Department__c = 'Personal';
         insert p;
         return p;
     }
@@ -123,11 +126,31 @@ public class RI_RMTestDataFactory {
         String state,
         String lobAppointed
     ) {
+        // Carrier_Attribute__c.Quoting_Portal_URL__c is a formula off Carrier__r.Carrier_Portal_URL__c —
+        // populate the Account so the formula resolves for resolvePortalUrl().
+        Account carrierAcc = [SELECT Id, Carrier_Portal_URL__c FROM Account WHERE Id = :carrierAccountId];
+        if (String.isBlank(carrierAcc.Carrier_Portal_URL__c)) {
+            carrierAcc.Carrier_Portal_URL__c = 'https://test.example.com/portal/' + code;
+            update carrierAcc;
+        }
         Carrier_Attribute__c ca = RI_TestUtility.createCarrierAttribute(
             carrierAccountId, code, lobAppointed, state
         );
+        // Rating__c is null by default; the rater SOQL filter `Rating__c != 'Not Accepting'`
+        // returns false for null values, so the row is excluded. Set Accepting so the
+        // query returns it and buildCarrierRows runs.
+        ca.Rating__c = 'Accepting';
         insert ca;
         return ca;
+    }
+
+    public static Carrier_Attribute__c seedCarrierAttributeForCredential(
+        String carrierCode,
+        String state,
+        String policyType
+    ) {
+        Account carrier = newCarrierAccount('Carrier ' + carrierCode);
+        return newCarrierAttribute(carrier.Id, carrierCode, state, policyType);
     }
 
     /* ========== Agent_Carrier_Credential__c ========== */

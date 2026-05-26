@@ -197,4 +197,54 @@ private class RI_EnigmaUtilityController_TEST {
             insert settings;
         }
     }
+
+    @isTest
+    static void testHasDefaultCredentialReturnsFalseWithoutDefault() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id;
+        Test.startTest();
+        Boolean result = RI_EnigmaUtilityController.hasDefaultCredential(agentId, 'STILLWATER');
+        Test.stopTest();
+        System.assertEquals(false, result,
+            'seeded STILLWATER credential is_default=false → hasDefaultCredential should be false');
+    }
+
+    @isTest
+    static void testHasDefaultCredentialReturnsTrueWhenFlagged() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id;
+        Agent_Carrier_Credential__c cred = [
+            SELECT Id FROM Agent_Carrier_Credential__c WHERE Agent__c = :agentId AND Carrier_Code__c = 'STILLWATER' LIMIT 1
+        ];
+        cred.Is_Default__c = true;
+        update cred;
+        Test.startTest();
+        Boolean result = RI_EnigmaUtilityController.hasDefaultCredential(agentId, 'STILLWATER');
+        Test.stopTest();
+        System.assertEquals(true, result);
+    }
+
+    @isTest
+    static void testHasDefaultCredentialWithUnknownAgent() {
+        insertEnigmaSetting();
+        Test.startTest();
+        Boolean result = RI_EnigmaUtilityController.hasDefaultCredential(
+            UserInfo.getUserId(), 'NONEXISTENT_CARRIER'
+        );
+        Test.stopTest();
+        System.assertEquals(false, result);
+    }
+
+    @isTest
+    static void testCredentialExistsForStateAndLobWithNullPayloadThrows() {
+        Test.startTest();
+        try {
+            RI_EnigmaUtilityController.credentialExistsForStateAndLob(null);
+            System.assert(false, 'expected AuraHandledException');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage() != null);
+        }
+        Test.stopTest();
+    }
+
 }

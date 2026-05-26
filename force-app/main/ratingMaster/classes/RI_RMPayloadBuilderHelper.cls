@@ -359,39 +359,43 @@ public class RI_RMPayloadBuilderHelper {
         if (String.isBlank(currentNodeName)) {
             return;
         }
-        Map<String, Object> currentQuestionMap = new Map<String, Object>();
 
+        // Index-matched existing entries. The previous implementation merged every
+        // entry against existingList[0], so any key missing from the LWC's payload
+        // for vehicle N got back-filled with vehicle 0's value — corrupting the
+        // second vehicle's make/model/year/subModel when the dropdowns rendered
+        // without selected values (e.g. the choices race on resume).
+        List<Object> existingList = null;
         if (existingData != null && existingData.containsKey(currentNodeName)) {
-            List<Object> currentQuestionList = (List<Object>) existingData.get(currentNodeName);
-            if (currentQuestionList != null && !currentQuestionList.isEmpty()) {
-                currentQuestionMap = (Map<String, Object>) currentQuestionList[0];
+            Object raw = existingData.get(currentNodeName);
+            if (raw instanceof List<Object>) {
+                existingList = (List<Object>) raw;
             }
         }
 
         List<Map<String, Object>> allEntries = new List<Map<String, Object>>();
         Integer entryCounter = 1;
 
-        for (List<RI_RMQuestionWrapper> formEntry : question.formEntries) {
+        for (Integer i = 0; i < question.formEntries.size(); i++) {
+            List<RI_RMQuestionWrapper> formEntry = question.formEntries[i];
             Map<String, Object> temp = new Map<String, Object>();
             for (RI_RMQuestionWrapper subQuestion : formEntry) {
-                if (subQuestion.acordPath != null) {
-                    List<String> modAcordPath = new List<String>(subQuestion.acordPath.split('\\.'));
-                    if (modAcordPath.size() > 1) {
-                        modAcordPath.remove(0);
-                    }
-                    Object subQA = convertAnswerForType(subQuestion.answer, subQuestion.inputType);
-                    temp.putAll(RI_NodeTraversalHelper.traverseNodePath(modAcordPath, subQA, temp));
-                }
+                writeSubQuestionToEntry(subQuestion, temp);
             }
 
             if (NODE_NAMES_FOR_IDS.contains(currentNodeName)) {
                 temp.put('id', String.valueOf(entryCounter));
             }
 
-            // Merge with existing data keys
-            for (String existingKey : currentQuestionMap.keySet()) {
-                if (!temp.containsKey(existingKey)) {
-                    temp.put(existingKey, currentQuestionMap.get(existingKey));
+            // Merge only with this entry's prior record (by index). Preserves
+            // server-set fields the LWC doesn't track, without leaking another
+            // entry's values.
+            if (existingList != null && i < existingList.size() && existingList[i] instanceof Map<String, Object>) {
+                Map<String, Object> existingEntry = (Map<String, Object>) existingList[i];
+                for (String existingKey : existingEntry.keySet()) {
+                    if (!temp.containsKey(existingKey)) {
+                        temp.put(existingKey, existingEntry.get(existingKey));
+                    }
                 }
             }
 
@@ -399,6 +403,36 @@ public class RI_RMPayloadBuilderHelper {
             entryCounter++;
         }
         payload.put(currentNodeName, allEntries);
+    }
+
+    /**
+     * Walks a form-entry subQuestion and its followUps tree, writing each answered
+     * leaf into the entry map via its acordPath. Without the followUp recursion,
+     * answers to nested questions (e.g. SAGEPL1019 = "One Way Mileage" follow-up
+     * under SAGEPL0018 = "COMMUTE") never reach policyData.vehicles[i] — they
+     * survive only in _formEntryData, then get overwritten with blanks when the
+     * LWC re-fetches follow-ups on resume.
+     */
+    private static void writeSubQuestionToEntry(
+        RI_RMQuestionWrapper subQuestion,
+        Map<String, Object> temp
+    ) {
+        if (subQuestion == null) {
+            return;
+        }
+        if (subQuestion.acordPath != null) {
+            List<String> modAcordPath = new List<String>(subQuestion.acordPath.split('\\.'));
+            if (modAcordPath.size() > 1) {
+                modAcordPath.remove(0);
+            }
+            Object subQA = convertAnswerForType(subQuestion.answer, subQuestion.inputType);
+            temp.putAll(RI_NodeTraversalHelper.traverseNodePath(modAcordPath, subQA, temp));
+        }
+        if (subQuestion.followUps != null && !subQuestion.followUps.isEmpty()) {
+            for (RI_RMQuestionWrapper fq : subQuestion.followUps) {
+                writeSubQuestionToEntry(fq, temp);
+            }
+        }
     }
 
     /**

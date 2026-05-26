@@ -6,4 +6,6 @@ export {
     configureQuestion,
     configureListChoices,
     configureForRatingMaster,
+    formatCurrency,
+    parseCurrency,
 } from 'c/ri_ratingMasterQuestionUtils';

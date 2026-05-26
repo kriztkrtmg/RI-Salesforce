@@ -278,14 +278,15 @@
                                             <!-- Currency -->
                                             <template lwc:if={question.isCurrency}>
                                                 <input
-                                                    type="number"
+                                                    type="text"
+                                                    inputmode="decimal"
                                                     class="qs-input"
-                                                    value={question.value}
-                                                    placeholder="0.00"
-                                                    step="0.01"
-                                                    min="0"
+                                                    value={question.currencyDisplay}
+                                                    placeholder="$0.00"
                                                     data-id={question.questionId}
+                                                    onfocus={handleEntryCurrencyFocus}
                                                     onchange={handleEntryAnswerChange}
+                                                    onblur={handleEntryCurrencyBlur}
                                                 />
                                             </template>
 
@@ -422,13 +423,15 @@
                                                             </template>
                                                             <template lwc:if={followUp.isCurrency}>
                                                                 <input
-                                                                    type="number"
+                                                                    type="text"
+                                                                    inputmode="decimal"
                                                                     class="qs-input"
-                                                                    value={followUp.value}
-                                                                    step="0.01"
-                                                                    min="0"
+                                                                    value={followUp.currencyDisplay}
+                                                                    placeholder="$0.00"
                                                                     data-id={followUp.questionId}
+                                                                    onfocus={handleEntryCurrencyFocus}
                                                                     onchange={handleEntryAnswerChange}
+                                                                    onblur={handleEntryCurrencyBlur}
                                                                 />
                                                             </template>
                                                             <template
@@ -590,13 +593,15 @@
                                                                                 lwc:if={followUp2.isCurrency}
                                                                             >
                                                                                 <input
-                                                                                    type="number"
+                                                                                    type="text"
+                                                                                    inputmode="decimal"
                                                                                     class="qs-input"
-                                                                                    value={followUp2.value}
-                                                                                    step="0.01"
-                                                                                    min="0"
+                                                                                    value={followUp2.currencyDisplay}
+                                                                                    placeholder="$0.00"
                                                                                     data-id={followUp2.questionId}
+                                                                                    onfocus={handleEntryCurrencyFocus}
                                                                                     onchange={handleEntryAnswerChange}
+                                                                                    onblur={handleEntryCurrencyBlur}
                                                                                 />
                                                                             </template>
                                                                             <!-- Inline validation error -->

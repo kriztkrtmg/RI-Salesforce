@@ -8,6 +8,9 @@ private class RI_RMCredentialService_TEST {
     static void seed() {
         // Encryption requires Renegade_Org_Settings__c populated with AES key/IV.
         RI_RMTestDataFactory.upsertOrgSettingsWithEnigmaKeys();
+        // resolvePortalUrl needs a Carrier_Attribute__c row matching (carrier, state, LOB)
+        // with a non-null Quoting_Portal_URL__c — otherwise save/update throws before reaching helix.
+        RI_RMTestDataFactory.seedCarrierAttributeForCredential(CARRIER_CODE, STATE, POLICY_TYPE);
     }
 
     private static RI_RMCredentialPayload basePayload() {

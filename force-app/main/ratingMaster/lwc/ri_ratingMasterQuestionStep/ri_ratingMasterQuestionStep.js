@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { configureForRatingMaster } from './questionUtils';
+import { configureForRatingMaster, formatCurrency, parseCurrency } from './questionUtils';
 import getQuestionsForCategory from '@salesforce/apex/RI_RatingMasterController.getQuestionsForCategory';
 import saveAnswers from '@salesforce/apex/RI_RatingMasterController.saveAnswers';
 import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions';
@@ -321,7 +321,10 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
 
         let answer = value;
-        if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
+        if (question && question.inputType === 'currency') {
+            // Strip $ / commas before parsing so the user can edit a blur-formatted value.
+            answer = parseCurrency(value);
+        } else if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
             // Empty / unparseable inputs must become null, not NaN — `validateRequired`
             // checks `answer == null || answer === ''`, and NaN passes both, letting a
             // cleared required number field navigate past the required-field gate.
@@ -333,6 +336,24 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             }
         }
         this._updateQuestionAnswer(uid, answer);
+    }
+
+    // Salesforce-standard currency UX: blurred state shows "$5,000.00"; focused
+    // state drops to the raw number so the user can edit without fighting the
+    // formatter. We mutate event.target.value directly (instead of going through
+    // _updateQuestionAnswer) because the underlying answer hasn't changed yet.
+    handleCurrencyFocus(event) {
+        const uid = event.currentTarget.dataset.id;
+        const question = this._findQuestion(uid);
+        if (!question) return;
+        event.target.value = question.answer != null ? String(question.answer) : '';
+    }
+
+    handleCurrencyBlur(event) {
+        const uid = event.currentTarget.dataset.id;
+        const question = this._findQuestion(uid);
+        if (!question) return;
+        event.target.value = formatCurrency(question.answer);
     }
 
     /**

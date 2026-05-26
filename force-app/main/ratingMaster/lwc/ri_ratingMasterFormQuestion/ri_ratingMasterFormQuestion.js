@@ -6,7 +6,7 @@
  */
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { configureForRatingMaster } from 'c/ri_ratingMasterQuestionUtils';
+import { configureForRatingMaster, formatCurrency, parseCurrency } from 'c/ri_ratingMasterQuestionUtils';
 import getFollowUpQuestions from '@salesforce/apex/RI_RatingMasterController.getFollowUpQuestions';
 import getChoicesForDependentQuestion from '@salesforce/apex/RI_RatingMasterController.getChoicesForDependentQuestion';
 import getChoicesForTypeahead from '@salesforce/apex/RI_RatingMasterController.getChoicesForTypeahead';
@@ -89,6 +89,12 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     _policyId = null;
     _typeaheadTimeout;
     _newBlankEntryId = null; // Track if expanded entry is a fresh "Add New" with no saves
+    // Snapshot of the expanded entry's stored answers (questionId -> answer),
+    // captured before _expandEntry's top-level filter discards follow-up entries.
+    // Used to override Phoenix's /follow-up scratchpad bleed — Phoenix returns
+    // the LAST-saved vehicle's Year/Make/Model regardless of which entry the
+    // user is editing, which silently corrupts the displayed answers.
+    _expandedEntryStoredAnswerMap = null;
 
     // ── Public API ──
 
@@ -648,6 +654,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         const entryId = event.currentTarget.dataset.id;
         if (this._expandedEntryId === entryId) {
             this._expandedEntryId = null;
+            this._expandedEntryStoredAnswerMap = null;
             this.activeQuestions = [];
         }
         this._formEntries.delete(entryId);
@@ -707,6 +714,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         this._newBlankEntryId = null;
 
         this._expandedEntryId = null;
+        this._expandedEntryStoredAnswerMap = null;
         this.activeQuestions = [];
         this._followUpLoadingMap = {};
         this._typeaheadResultsMap = {};
@@ -751,6 +759,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             this._newBlankEntryId = null;
         }
         this._expandedEntryId = null;
+        this._expandedEntryStoredAnswerMap = null;
         this.activeQuestions = [];
         this._followUpLoadingMap = {};
         this._typeaheadResultsMap = {};
@@ -762,9 +771,30 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         this._expandedEntryId = entryId;
         this._followUpLoadingMap = {};
         this._typeaheadResultsMap = {};
+        this._expandedEntryStoredAnswerMap = null;
 
         if (this._formEntries.has(entryId)) {
             const stored = this._formEntries.get(entryId);
+
+            // Snapshot every stored answer (including follow-up answers stored
+            // as flat extraQ items by Apex restoreFormEntryMap) BEFORE the
+            // top-level filter drops them. Used downstream to overwrite
+            // Phoenix-scratchpad bleed in _fetchActiveFollowUps.
+            const answerMap = new Map();
+            const collectAnswers = (list) => {
+                if (!Array.isArray(list)) return;
+                for (const q of list) {
+                    if (q && q.questionId && q.answer != null && q.answer !== '') {
+                        answerMap.set(q.questionId, q.answer);
+                    }
+                    if (q && q.followUps?.length) collectAnswers(q.followUps);
+                }
+            };
+            collectAnswers(stored);
+            if (answerMap.size > 0) {
+                this._expandedEntryStoredAnswerMap = answerMap;
+            }
+
             this.activeQuestions = JSON.parse(JSON.stringify(stored))
                 .filter((q) =>
                     this._initialQuestionList.some(
@@ -926,6 +956,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             this._newBlankEntryId = null;
         }
         this._expandedEntryId = null;
+        this._expandedEntryStoredAnswerMap = null;
         this.activeQuestions = [];
     }
 
@@ -1049,10 +1080,31 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
             }
         }
         let answer = value;
-        if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
+        if (question && question.inputType === 'currency') {
+            // Strip $ / commas before parsing so the user can edit a blur-formatted value.
+            answer = parseCurrency(value);
+        } else if (question && NUMBER_INPUT_TYPES.includes(question.inputType)) {
             answer = parseFloat(value);
         }
         this._updateActiveQuestionAnswer(questionId, answer);
+    }
+
+    // Salesforce-standard currency UX: blurred state shows "$5,000.00"; focused
+    // state drops to the raw number so the user can edit without fighting the
+    // formatter. We mutate event.target.value directly (instead of going through
+    // _updateActiveQuestionAnswer) because the underlying answer hasn't changed yet.
+    handleEntryCurrencyFocus(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const question = this._findActiveQuestion(questionId);
+        if (!question) return;
+        event.target.value = question.answer != null ? String(question.answer) : '';
+    }
+
+    handleEntryCurrencyBlur(event) {
+        const questionId = event.currentTarget.dataset.id;
+        const question = this._findActiveQuestion(questionId);
+        if (!question) return;
+        event.target.value = formatCurrency(question.answer);
     }
 
     stopPropagation(event) {
@@ -1201,7 +1253,8 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
     // ── Follow-up Fetching ──
 
-    async _fetchActiveFollowUps(parentQuestionId) {
+    async _fetchActiveFollowUps(parentQuestionId, options = {}) {
+        const { applyStoredAnswers = false } = options;
         const parent = this._findActiveQuestion(parentQuestionId);
         if (!parent) return;
         this._followUpLoadingMap = {
@@ -1234,6 +1287,13 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
 
             if (this._newBlankEntryId === this._expandedEntryId) {
                 this._stripFollowUpAnswers(sorted);
+            } else if (applyStoredAnswers && this._expandedEntryStoredAnswerMap) {
+                // Phoenix /follow-up returns answers from its scratchpad (the
+                // last-saved vehicle), which is the wrong source of truth when
+                // re-expanding an existing entry. Overwrite with the entry's
+                // own stored answers captured at expand time so a saved BMW
+                // entry stops showing AUDI's Year/Make/Model.
+                this._overrideAnswersFromStored(sorted, this._expandedEntryStoredAnswerMap);
             }
 
             // Fetch missing choices for root-only questions (no dependencies, like Year)
@@ -1256,7 +1316,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                         fq.hasFollowUp && fq.answer != null && fq.answer !== ''
                 );
                 for (const pa of preAnswered) {
-                    await this._fetchActiveFollowUps(pa.questionId);
+                    await this._fetchActiveFollowUps(pa.questionId, { applyStoredAnswers });
                 }
 
                 // Cascade choices for prefilled journey parents (directDependentQuestionId
@@ -1281,6 +1341,18 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 ...this._followUpLoadingMap,
                 [parentQuestionId]: false,
             };
+        }
+    }
+
+    _overrideAnswersFromStored(questions, storedMap) {
+        if (!Array.isArray(questions) || !storedMap) return;
+        for (const q of questions) {
+            if (q && q.questionId && storedMap.has(q.questionId)) {
+                q.answer = storedMap.get(q.questionId);
+            }
+            if (q && q.followUps?.length) {
+                this._overrideAnswersFromStored(q.followUps, storedMap);
+            }
         }
     }
 
@@ -1309,7 +1381,7 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 (!q.followUps || q.followUps.length === 0)
         );
         for (const parent of parentsWithAnswers) {
-            await this._fetchActiveFollowUps(parent.questionId);
+            await this._fetchActiveFollowUps(parent.questionId, { applyStoredAnswers: true });
         }
     }
 
