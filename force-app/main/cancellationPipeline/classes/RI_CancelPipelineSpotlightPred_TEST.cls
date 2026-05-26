@@ -125,7 +125,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void cancelledNoLostReason90DaysPendingCancellationExcluded() {
+    static void cancelledNoLostReason90DaysPendingCancellationMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Pending Cancel No Lost Reason Test');
         insert acc;
 
@@ -140,7 +140,10 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         List<VRNA__Policy__c> results = Database.query(
             'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
         );
-        System.assert(results.isEmpty(), 'Policy with Status = Pending Cancellation SHOULD NOT appear');
+        System.assert(
+            !results.isEmpty(),
+            'Pending Cancellation policy with no lost reason within 90 days SHOULD appear'
+        );
     }
 
     @IsTest
@@ -356,7 +359,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void lostForPrice30DaysPendingCancellationExcluded() {
+    static void lostForPrice30DaysPendingCancellationMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Pending Cancel Test');
         insert acc;
 
@@ -372,7 +375,10 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         List<VRNA__Policy__c> results = Database.query(
             'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
         );
-        System.assert(results.isEmpty(), 'Policy with Status = Pending Cancellation SHOULD NOT appear');
+        System.assert(
+            !results.isEmpty(),
+            'Pending Cancellation policy with Price lost reason within 30 days SHOULD appear'
+        );
     }
 
     @IsTest
@@ -412,7 +418,9 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         );
 
         // PCH-insert triggers may flip policy status; re-stamp to isolate the description-match path.
+        // Cancellation date set in-window so the new 60/90-day date filter doesn't exclude the row.
         policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
         update policy;
         return policy;
     }
@@ -519,6 +527,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
 
         // PCH-insert triggers may flip policy status; re-stamp to isolate the description-match path.
         policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
         update policy;
         return policy;
     }

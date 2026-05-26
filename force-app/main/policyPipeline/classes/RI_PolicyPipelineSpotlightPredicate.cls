@@ -32,10 +32,16 @@ public with sharing class RI_PolicyPipelineSpotlightPredicate {
             when 'noActivity7Days' {
                 String recentIds = buildRecentlyActivePolicyIds();
                 String notInPart = recentIds != null ? ' AND Id NOT IN (' + recentIds + ')' : '';
-                return '(' + ACTIVE_STAGES_CLAUSE + notInPart + ' AND ' + NOT_TERMINAL_CLAUSE + ')';
+                return '(' +
+                    ACTIVE_STAGES_CLAUSE +
+                    ' AND CreatedDate <= N_DAYS_AGO:7' +
+                    notInPart +
+                    ' AND ' +
+                    NOT_TERMINAL_CLAUSE +
+                    ')';
             }
             when 'monolineCrossSell' {
-                return '(Policy_Identifier_Tag__c = \'CrossSell\' ' +
+                return '(Policy_Identifier_Tag__c = \'Cross-Sell\' ' +
                     'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
                     'AND ' +
                     PROSPECTIVE_RECORD_TYPES_CLAUSE +

@@ -22,7 +22,9 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
             when 'nonPaymentSaveable' {
                 String descIds = buildDescriptionPolicyIds(new List<String>{ 'non payment', 'nonpayment' });
                 String descClause = descIds != null ? ' OR Id IN (' + descIds + ')' : '';
-                return '(VRNA__Status__c = \'Pending Cancellation\' ' +
+                return '(VRNA__Cancellation_Date__c >= LAST_N_DAYS:60 ' +
+                    'AND VRNA__Cancellation_Date__c <= NEXT_N_DAYS:90 ' +
+                    'AND VRNA__Status__c = \'Pending Cancellation\' ' +
                     'AND (Latest_Cancellation_Reason__c = \'Non-Payment\'' +
                     descClause +
                     '))';
@@ -41,19 +43,16 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
                     uwClause +
                     ') ' +
                     'AND (Cancellation_Tag__c = null OR Cancellation_Tag__c != \'Remarket Policy\') ' +
-                    'AND (' +
-                    'VRNA__Status__c = \'Pending Cancellation\' ' +
-                    'OR (VRNA__Status__c = \'Cancelled\' ' +
-                    'AND VRNA__Cancellation_Date__c = LAST_N_DAYS:90)' +
-                    '))';
+                    'AND VRNA__Status__c IN (\'Pending Cancellation\', \'Cancelled\') ' +
+                    'AND VRNA__Cancellation_Date__c = LAST_N_DAYS:90)';
             }
             when 'cancelledNoLostReason90Days' {
-                return '(VRNA__Status__c = \'Cancelled\' ' +
+                return '(VRNA__Status__c IN (\'Pending Cancellation\', \'Cancelled\') ' +
                     'AND Lost_Reason__c = null ' +
                     'AND VRNA__Cancellation_Date__c = LAST_N_DAYS:90)';
             }
             when 'lostForPrice30Days' {
-                return '(VRNA__Status__c = \'Cancelled\' ' +
+                return '(VRNA__Status__c IN (\'Pending Cancellation\', \'Cancelled\') ' +
                     'AND Lost_Reason__c = \'Price\' ' +
                     'AND VRNA__Cancellation_Date__c = LAST_N_DAYS:30)';
             }
