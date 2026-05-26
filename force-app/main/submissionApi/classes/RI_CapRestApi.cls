@@ -1,18 +1,19 @@
 /**
  * @description REST endpoint for the CAP (Carrier Application Platform) API.
- *              POST /api/v2/cap               — ingest the CAP envelope
- *                  (account + business + contacts + policies + submission meta).
- *                  Idempotency key is `account.accountId` — same id = update.
- *              GET  /api/v2/cap/{accountId}   — returns the merged CAP envelope:
+ *              POST  /api/v2/cap                              — ingest the CAP envelope
+ *                  (account + business + contacts + policies + submission meta + underwriting + callbackUrl).
+ *                  Idempotent on the natural-key hash of the envelope — same hash returns
+ *                  the existing Submission__c.Id without modification.
+ *              GET   /api/v2/cap/{accountId}                  — returns the merged CAP envelope:
  *                  account, business, contacts[], policies[] live state overlaid
- *                  on the most recent ingest replay.
- *              GET  /api/v2/cap/list           — paged envelopes.
- *              POST /api/v2/cap/search         — multi-criteria search.
+ *                  on the most recent ingest snapshot.
+ *              GET   /api/v2/cap/list                         — paged envelopes.
+ *              POST  /api/v2/cap/search                       — multi-criteria search.
+ *              PATCH /api/v2/cap/submissions/{salesforceId}   — update an existing Submission__c
+ *                  by SF Id. Mutable fields: status, remarks.
  *
  *              Account + Contacts are created synchronously; each policy is enqueued
- *              into RI_CapPolicyQueueable. Internally, each POST creates a
- *              Submission__c snapshot for audit/outcomes/replay caching — but that
- *              record is no longer part of the API surface.
+ *              into RI_CapPolicyQueueable.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier')
 @RestResource(urlMapping='/api/v2/cap/*')
@@ -39,12 +40,14 @@ global with sharing class RI_CapRestApi {
                 return;
             }
             Map<String, Object> result = RI_CapIngestService.ingest(dto, rawBody);
-            Object cachedFlag = result.get('cached');
-            Boolean cached = cachedFlag == true;
-            RI_ResponseCode code = cached ? RI_ResponseCode.OK : RI_ResponseCode.PARTIAL_SUCCESS;
+            Object idempotentFlag = result.get('idempotent');
+            Boolean idempotent = idempotentFlag == true;
+            RI_ResponseCode code = idempotent ? RI_ResponseCode.OK : RI_ResponseCode.PARTIAL_SUCCESS;
             sendSuccess(
                 code,
-                cached ? 'CAP envelope already processed' : 'CAP envelope accepted; policies queued',
+                idempotent
+                    ? 'CAP envelope already exists; returning existing Submission Id'
+                    : 'CAP envelope accepted; policies queued',
                 result
             );
         } catch (RI_CapValidationException ve) {
@@ -129,21 +132,17 @@ global with sharing class RI_CapRestApi {
             List<Submission__c> snapshots = [
                 SELECT
                     Id,
-                    Submission_External_Id__c,
-                    Ingest_Status__c,
+                    Natural_Key_Hash__c,
+                    Status__c,
                     Policy_Outcomes_JSON__c,
-                    Canonical_Envelope_JSON__c,
-                    Duplicate_Summary_JSON__c,
                     Raw_Payload_JSON__c,
                     Account__c,
-                    Primary_Contact__c,
+                    Underwriting__c,
                     Source__c,
                     Channel__c,
                     Agent_Code__c,
                     Submitted_At__c,
                     Remarks__c,
-                    API_Version__c,
-                    Cached_Replay_At__c,
                     CreatedDate,
                     LastModifiedDate
                 FROM Submission__c
@@ -265,51 +264,37 @@ global with sharing class RI_CapRestApi {
     @TestVisible
     private static Map<String, Object> buildSubmissionDetail(Submission__c env) {
         Map<String, Object> result = new Map<String, Object>();
-        result.put('submissionId', env.Submission_External_Id__c);
-        result.put('envelopeId', env.Id);
+        // schema v2: submissionId IS the Salesforce Id (no separate external id).
+        result.put('submissionId', env.Id);
         result.put('accountId', env.Account__c);
-        result.put('ingestStatus', env.Ingest_Status__c);
+        result.put('underwritingId', env.Underwriting__c);
+        result.put('status', env.Status__c);
         result.put('source', env.Source__c);
         result.put('channel', env.Channel__c);
         result.put('agentCode', env.Agent_Code__c);
         result.put('submittedAt', env.Submitted_At__c);
         result.put('remarks', env.Remarks__c);
-        result.put('apiVersion', env.API_Version__c);
         result.put('createdAt', env.CreatedDate);
         result.put('updatedAt', env.LastModifiedDate);
 
-        Boolean usingCache = String.isNotBlank(env.Canonical_Envelope_JSON__c);
-        result.put('dataSource', usingCache ? 'cached' : 'reconstructed');
+        // schema v2: Canonical_Envelope_JSON__c is gone — reconstruct from raw
+        // payload only. The DTO replay is no longer cached separately.
+        Boolean hasRaw = String.isNotBlank(env.Raw_Payload_JSON__c);
+        result.put('dataSource', hasRaw ? 'raw_payload' : 'live_state_only');
 
-        if (usingCache) {
-            Object canonical = parseJsonSafe(env.Canonical_Envelope_JSON__c);
-            if (canonical instanceof Map<String, Object>) {
-                Map<String, Object> envelope = (Map<String, Object>) canonical;
-                if (envelope.containsKey('account')) {
-                    result.put('account', envelope.get('account'));
-                }
-                if (envelope.containsKey('business')) {
-                    result.put('business', envelope.get('business'));
-                }
-                if (envelope.containsKey('contacts')) {
-                    result.put('contacts', envelope.get('contacts'));
-                }
-                if (envelope.containsKey('policies')) {
-                    result.put('policies', envelope.get('policies'));
-                }
-                if (envelope.containsKey('submission')) {
-                    result.put('submission', envelope.get('submission'));
+        if (hasRaw) {
+            Object replay = parseJsonSafe(env.Raw_Payload_JSON__c);
+            if (replay instanceof Map<String, Object>) {
+                Map<String, Object> envelope = (Map<String, Object>) replay;
+                for (String key : new List<String>{ 'account', 'business', 'contacts', 'policies', 'submission' }) {
+                    if (envelope.containsKey(key)) {
+                        result.put(key, envelope.get(key));
+                    }
                 }
             }
-        } else if (String.isNotBlank(env.Raw_Payload_JSON__c)) {
-            // Graceful-degradation fallback per ADR-010 D5.
-            result.put('rawPayload', parseJsonSafe(env.Raw_Payload_JSON__c));
         }
 
         result.put('policyOutcomes', parseJsonSafe(env.Policy_Outcomes_JSON__c));
-        if (String.isNotBlank(env.Duplicate_Summary_JSON__c)) {
-            result.put('duplicates', parseJsonSafe(env.Duplicate_Summary_JSON__c));
-        }
 
         // Replace the input-envelope replay with live snapshots so callers see
         // ONE `account` and `policies` block — the current persisted state with
@@ -529,5 +514,119 @@ global with sharing class RI_CapRestApi {
     private static void sendError(RI_ResponseCode code, String message) {
         CalloutException e = new CalloutException(message);
         RI_ApiResponseHelper.setResponse(new RI_ErrorResponse(code, new List<RI_ApiError>{ new RI_ApiError(e) }));
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // PATCH /api/v2/cap/submissions/{salesforceId}
+    //
+    // schema v2: server-owned identity. Callers update an existing Submission__c
+    // by passing its Salesforce Id in the URL. Mutable fields: status, remarks.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private static final String SUBMISSIONS_PATH = '/submissions/';
+    private static final Set<String> ALLOWED_PATCH_STATUSES = new Set<String>{
+        'processing',
+        'partial',
+        'completed',
+        'failed',
+        'cancelled'
+    };
+
+    @HttpPatch
+    global static void handlePatch() {
+        RestRequest req = RestContext.request;
+        RestContext.response.addHeader('Content-Type', 'application/json');
+        try {
+            String submissionId = extractSubmissionSfId(req.requestURI);
+            if (String.isBlank(submissionId)) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'submissionId path parameter is required');
+                return;
+            }
+            String rawBody = req.requestBody == null ? '' : req.requestBody.toString();
+            Map<String, Object> body;
+            try {
+                body = String.isBlank(rawBody)
+                    ? new Map<String, Object>()
+                    : (Map<String, Object>) JSON.deserializeUntyped(rawBody);
+            } catch (Exception e) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'Invalid JSON body');
+                return;
+            }
+            patchSubmission(submissionId, body);
+        } catch (Exception e) {
+            Logger.error('CAP PATCH failure: ' + e.getMessage());
+            sendError(e);
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    @TestVisible
+    private static void patchSubmission(String submissionId, Map<String, Object> body) {
+        List<Submission__c> found = [
+            SELECT Id, Status__c, Remarks__c
+            FROM Submission__c
+            WHERE Id = :submissionId
+            LIMIT 1
+        ];
+        if (found.isEmpty()) {
+            sendError(RI_ResponseCode.NOT_FOUND, 'No submission with id ' + submissionId);
+            return;
+        }
+        Submission__c env = found[0];
+
+        // status — validate against the restricted picklist before writing
+        if (body.containsKey('status')) {
+            Object statusVal = body.get('status');
+            if (statusVal == null) {
+                sendError(RI_ResponseCode.BAD_REQUEST, 'status cannot be null');
+                return;
+            }
+            String status = String.valueOf(statusVal);
+            if (!ALLOWED_PATCH_STATUSES.contains(status)) {
+                sendError(
+                    RI_ResponseCode.BAD_REQUEST,
+                    'status must be one of: ' + String.join(new List<String>(ALLOWED_PATCH_STATUSES), ', ')
+                );
+                return;
+            }
+            env.Status__c = status;
+        }
+
+        // remarks — string passthrough (truncate to LongText cap of 2000)
+        if (body.containsKey('remarks')) {
+            Object remarksVal = body.get('remarks');
+            String remarks = remarksVal == null ? null : String.valueOf(remarksVal);
+            if (remarks != null && remarks.length() > 2000) {
+                remarks = remarks.substring(0, 2000);
+            }
+            env.Remarks__c = remarks;
+        }
+
+        Database.update(env, true);
+
+        Map<String, Object> data = new Map<String, Object>{
+            'submissionId' => env.Id,
+            'status' => env.Status__c,
+            'remarks' => env.Remarks__c
+        };
+        sendSuccess(RI_ResponseCode.OK, 'Submission updated', data);
+    }
+
+    @TestVisible
+    private static String extractSubmissionSfId(String uri) {
+        if (String.isBlank(uri)) {
+            return null;
+        }
+        // /api/v2/cap/submissions/{sfId}[/]
+        Integer idx = uri.indexOf(SUBMISSIONS_PATH);
+        if (idx < 0) {
+            return null;
+        }
+        String tail = uri.substring(idx + SUBMISSIONS_PATH.length());
+        if (tail.endsWith('/')) {
+            tail = tail.substring(0, tail.length() - 1);
+        }
+        return String.isBlank(tail) ? null : tail;
     }
 }
