@@ -17,8 +17,8 @@ private class RI_RatingMasterController_Extra_TEST {
     }
 
     @IsTest
-    static void getPoliciesWithQuoteRequestsThrowsOnNull() {
-        try { RI_RatingMasterController.getPoliciesWithQuoteRequests(null); } catch (Exception e) { System.assert(e != null); }
+    static void getPolicyQuoteRequestStatusesThrowsOnNull() {
+        try { RI_RatingMasterController.getPolicyQuoteRequestStatuses(null); } catch (Exception e) { System.assert(e != null); }
     }
 
     @IsTest

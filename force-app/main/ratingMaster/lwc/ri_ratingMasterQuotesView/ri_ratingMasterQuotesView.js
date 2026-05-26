@@ -6,6 +6,11 @@ import getQuoteResults from '@salesforce/apex/RI_RatingMasterController.getQuote
 
 const RETRY_TIMES = [5000, 8000, 12000, 15000, 20000, 30000, 30000];
 
+// QR statuses that mean the user hasn't finished Q&A. The submit-on-load loop refuses to
+// dispatch a Prism call for these — a stale or out-of-band navigation must not push a
+// partially-answered policy into the Prism batch.
+const INCOMPLETE_QR_STATUSES = new Set(['Answering Questions', 'Beginning Quoting']);
+
 export default class Ri_ratingMasterQuotesView extends LightningElement {
     // Array of { id, label } — one card per policy
     @api
@@ -82,7 +87,8 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                     policyLabel: p.label,
                     quoteRequestId: p.quoteRequestId || existing.quoteRequestId || null,
                     pairedFloodQuoteRequestId:
-                        p.pairedFloodQuoteRequestId || existing.pairedFloodQuoteRequestId || null
+                        p.pairedFloodQuoteRequestId || existing.pairedFloodQuoteRequestId || null,
+                    qrStatus: p.qrStatus || existing.qrStatus || null
                 };
             }
             return {
@@ -90,6 +96,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 policyLabel: p.label,
                 quoteRequestId: p.quoteRequestId || null,
                 pairedFloodQuoteRequestId: p.pairedFloodQuoteRequestId || null,
+                qrStatus: p.qrStatus || null,
                 proposedCarriers: [],
                 prismResults: [],
                 combinedQuotes: [],
@@ -108,11 +115,33 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             }
         });
 
-        // Submit to Prism exactly once per policy per session.
+        // Submit to Prism exactly once per policy per session — and only when the parent
+        // confirmed that policy's QR has cleared Q&A. The landing page's navigation logic
+        // is the primary guard; this filter is defense against any future code path that
+        // lands a still-Answering-Questions policy here (e.g., stale tab, manual nav).
         if (this.submitOnLoad) {
             this.policyCards
                 .filter((c) => !!c.quoteRequestId && !this._submitDispatchedFor.has(c.policyId))
                 .forEach((c) => {
+                    if (INCOMPLETE_QR_STATUSES.has(c.qrStatus)) {
+                        console.warn(
+                            '[QuotesView] Skipping submit — policy still in',
+                            c.qrStatus,
+                            'for',
+                            c.policyId
+                        );
+                        this._submitDispatchedFor.add(c.policyId);
+                        const idx = this.policyCards.findIndex((card) => card.policyId === c.policyId);
+                        if (idx !== -1) {
+                            this._updateCard(idx, {
+                                isFetchingQuotes: false,
+                                isLoading: false,
+                                submitError:
+                                    'This policy still has unanswered questions. Finish the Q&A before submitting.'
+                            });
+                        }
+                        return;
+                    }
                     this._submitDispatchedFor.add(c.policyId);
                     this._submitAndPoll(c.policyId);
                 });

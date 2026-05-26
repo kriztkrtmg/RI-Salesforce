@@ -601,17 +601,21 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
-     * Returns the set of policy IDs (from the given list) that have an in-progress Quote_Request__c.
-     * Used to determine which policy to auto-select on load/resume.
+     * Returns the latest in-progress QR status per policy. Multi-policy resume uses this
+     * to pick the first policy still mid-Q&A vs. one already at 'Ready to Submit'.
+     * Key absent → no active QR for that policy.
      */
-    public static Set<String> queryPoliciesWithQuoteRequests(List<String> policyIds) {
-        Set<String> result = new Set<String>();
+    public static Map<Id, String> queryPolicyQuoteRequestStatuses(List<String> policyIds) {
+        Map<Id, String> result = new Map<Id, String>();
         for (Quote_Request__c qr : [
-            SELECT Policy__c
+            SELECT Policy__c, Status__c
             FROM Quote_Request__c
             WHERE Policy__c IN :policyIds AND Status__c NOT IN ('Completed', 'Abandoned')
+            ORDER BY LastModifiedDate DESC
         ]) {
-            result.add(qr.Policy__c);
+            if (!result.containsKey(qr.Policy__c)) {
+                result.put(qr.Policy__c, qr.Status__c);
+            }
         }
         return result;
     }

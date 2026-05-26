@@ -2,7 +2,8 @@ import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
-import getPoliciesWithQuoteRequests from '@salesforce/apex/RI_RatingMasterController.getPoliciesWithQuoteRequests';
+import getPolicyQuoteRequestStatuses from '@salesforce/apex/RI_RatingMasterController.getPolicyQuoteRequestStatuses';
+import markQuoteRequestReadyToSubmit from '@salesforce/apex/RI_RatingMasterController.markQuoteRequestReadyToSubmit';
 import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
 import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterController.updateQuoteRequestCarriers';
 import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController.getFloodCardsForPolicies';
@@ -23,6 +24,10 @@ const POLICY_TYPE_ICON_MAP = {
 const DEFAULT_POLICY_ICON = 'tag';
 
 const DEFAULT_NAV_ITEM = { id: 'nav-carriers', label: 'Select Carriers', isActive: true };
+
+// Statuses where the user still has questions to answer for that policy. A missing entry
+// in the status map (no QR yet) is also treated as incomplete for navigation purposes.
+const INCOMPLETE_QR_STATUSES = new Set(['Answering Questions', 'Beginning Quoting']);
 
 export default class Ri_ratingMasterLandingPage extends LightningElement {
     @api
@@ -72,6 +77,9 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     _policyIds = [];
     _initialized = false;
     _policyQuoteRequestIds = {}; // policyId → quoteRequestId for all policies
+    // policyId → latest non-(Completed|Abandoned) QR Status__c. Empty until first map load.
+    // Read by `nextPolicyId` and the resume picker; refreshed after each Ready-to-Submit flip.
+    _policyQrStatusById = {};
     @track _navLoading = false;
 
     @track policies = [];
@@ -165,32 +173,38 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 );
             }
 
-            // Find the last policy with existing QR data to auto-select on resume
+            // Pick the first policy still mid-Q&A; if every selected policy is already
+            // 'Ready to Submit', fall back to the last selected so the user reviews the
+            // final header before the Quotes view fires the Prism batch.
             let startIndex = 0;
             try {
                 const visibleIds = result.map((p) => p.id);
-                const idsWithQR = await getPoliciesWithQuoteRequests({
+                const statusByPolicyId = await getPolicyQuoteRequestStatuses({
                     policyIds: visibleIds,
                 });
-                const qrSet = new Set(idsWithQR || []);
-                // Walk backwards — pick the last policy that has QR data
-                for (let i = result.length - 1; i >= 0; i--) {
-                    if (qrSet.has(result[i].id)) {
-                        startIndex = i;
+                this._policyQrStatusById = statusByPolicyId || {};
+
+                let firstIncomplete = -1;
+                for (let i = 0; i < result.length; i++) {
+                    const status = this._policyQrStatusById[result[i].id];
+                    if (!status || INCOMPLETE_QR_STATUSES.has(status)) {
+                        firstIncomplete = i;
                         break;
                     }
                 }
+                startIndex = firstIncomplete >= 0 ? firstIncomplete : result.length - 1;
                 console.log(
-                    '[RatingMaster] Policies with QR:',
-                    idsWithQR,
+                    '[RatingMaster] QR statuses:',
+                    this._policyQrStatusById,
                     '→ startIndex:',
                     startIndex
                 );
             } catch (e) {
                 console.warn(
-                    '[RatingMaster] QR check failed, defaulting to first policy:',
+                    '[RatingMaster] QR status check failed, defaulting to first policy:',
                     e
                 );
+                this._policyQrStatusById = {};
             }
 
             this.policies = result.map((p, index) => ({
@@ -584,9 +598,17 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
 
     get nextPolicyId() {
-        const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
-        if (idx >= 0 && idx < this.policies.length - 1) {
-            return this.policies[idx + 1].id;
+        // Find the next selected policy still needing Q&A, scanning in selection order.
+        // Returning null means every selected policy is 'Ready to Submit' (or beyond),
+        // and the caller can safely advance to the Quotes view for the Prism batch.
+        for (const p of this.policies) {
+            if (p.id === this.selectedPolicyId) {
+                continue;
+            }
+            const status = this._policyQrStatusById[p.id];
+            if (!status || INCOMPLETE_QR_STATUSES.has(status)) {
+                return p.id;
+            }
         }
         return null;
     }
@@ -627,7 +649,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             quoteRequestId: this._policyQuoteRequestIds[p.id] || null,
             // Pre-computed at multi-confirm time. When present, submitQuote takes the
             // Flood fast path — no server-side find-or-create.
-            pairedFloodQuoteRequestId: this._floodQrByHomeId[p.id] || null
+            pairedFloodQuoteRequestId: this._floodQrByHomeId[p.id] || null,
+            // Quotes view gates its auto-submit on this so a policy still in
+            // 'Answering Questions' can never be sent to Prism with partial data.
+            qrStatus: this._policyQrStatusById[p.id] || null
         }));
     }
 
@@ -988,6 +1013,30 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     async _advanceAfterQuestions() {
+        // User just cleared the last header of the current policy — mark its QR ready so
+        // resume/next-policy logic can tell it from policies still mid-Q&A. Refresh the
+        // status cache from the server in case sibling policies were edited via the
+        // sidebar in this session (saveAnswers flips them back to 'Answering Questions').
+        if (this.quoteRequestId) {
+            try {
+                await markQuoteRequestReadyToSubmit({ quoteRequestId: this.quoteRequestId });
+                this._policyQrStatusById = {
+                    ...this._policyQrStatusById,
+                    [this.selectedPolicyId]: 'Ready to Submit'
+                };
+            } catch (e) {
+                console.error('[RatingMaster] markQuoteRequestReadyToSubmit failed:', e);
+            }
+            try {
+                const refreshed = await getPolicyQuoteRequestStatuses({
+                    policyIds: this.policies.map((p) => p.id)
+                });
+                this._policyQrStatusById = refreshed || {};
+            } catch (e) {
+                console.warn('[RatingMaster] QR status refresh failed:', e);
+            }
+        }
+
         const nextId = this.nextPolicyId;
         if (nextId) {
             // Navigate to next policy's carrier selection

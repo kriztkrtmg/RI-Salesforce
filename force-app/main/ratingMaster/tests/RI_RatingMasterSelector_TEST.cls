@@ -201,10 +201,12 @@ private class RI_RatingMasterSelector_TEST {
     }
 
     @IsTest
-    static void queryPoliciesWithQuoteRequestsReturnsactive() {
+    static void queryPolicyQuoteRequestStatusesReturnsactive() {
         VRNA__Policy__c flood = queryFlood();
-        Set<String> result = RI_RatingMasterSelector.queryPoliciesWithQuoteRequests(new List<String>{ flood.Id });
-        System.assert(result.contains(flood.Id));
+        Map<Id, String> result = RI_RatingMasterSelector.queryPolicyQuoteRequestStatuses(
+            new List<String>{ flood.Id }
+        );
+        System.assert(result.containsKey(flood.Id));
     }
 
     @IsTest

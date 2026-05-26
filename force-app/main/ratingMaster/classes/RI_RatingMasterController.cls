@@ -14,13 +14,27 @@ public with sharing class RI_RatingMasterController {
     }
 
     /**
-     * Returns the set of policy IDs (from the given list) that have in-progress Quote Request data.
-     * Used by the LWC to auto-select the last policy with progress on load/resume.
+     * Returns the latest in-progress QR status per policy. The LWC uses this to pick the
+     * first policy still mid-Q&A on resume, instead of the last one with any QR data.
      */
     @AuraEnabled
-    public static List<String> getPoliciesWithQuoteRequests(List<String> policyIds) {
+    public static Map<Id, String> getPolicyQuoteRequestStatuses(List<String> policyIds) {
         try {
-            return new List<String>(RI_RatingMasterSelector.queryPoliciesWithQuoteRequests(policyIds));
+            return RI_RatingMasterSelector.queryPolicyQuoteRequestStatuses(policyIds);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Marks a Quote Request as 'Ready to Submit'. Called when the user clears the last
+     * dynamic header of a policy so the next-policy/resume logic can distinguish "done
+     * with Q&A" from "still answering".
+     */
+    @AuraEnabled
+    public static void markQuoteRequestReadyToSubmit(String quoteRequestId) {
+        try {
+            RI_RatingMasterQuestionService.markQuoteRequestReadyToSubmit(quoteRequestId);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
