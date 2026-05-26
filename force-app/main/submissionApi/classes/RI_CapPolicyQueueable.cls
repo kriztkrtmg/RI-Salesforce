@@ -757,11 +757,11 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             }
         }
         if (anyFailed && anyOk) {
-            env.Ingest_Status__c = 'partial';
+            env.Status__c = 'partial';
         } else if (anyFailed) {
-            env.Ingest_Status__c = 'failed';
+            env.Status__c = 'failed';
         } else {
-            env.Ingest_Status__c = 'completed';
+            env.Status__c = 'completed';
         }
         Database.update(env, false);
     }

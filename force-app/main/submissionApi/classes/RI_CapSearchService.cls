@@ -261,7 +261,8 @@ public without sharing class RI_CapSearchService {
     private static Map<String, Object> buildSubmissionBlock(Submission__c snapshot, Account acct) {
         Map<String, Object> sub = new Map<String, Object>();
         if (snapshot != null) {
-            sub.put('submissionId', snapshot.Submission_External_Id__c);
+            // schema v2: submissionId IS the Salesforce Id.
+            sub.put('submissionId', snapshot.Id);
             sub.put('source', snapshot.Source__c);
             sub.put('channel', snapshot.Channel__c);
             sub.put('agentCode', snapshot.Agent_Code__c);
@@ -292,9 +293,10 @@ public without sharing class RI_CapSearchService {
         for (Submission__c s : [
             SELECT
                 Id,
-                Submission_External_Id__c,
-                Ingest_Status__c,
+                Natural_Key_Hash__c,
+                Status__c,
                 Account__c,
+                Underwriting__c,
                 Source__c,
                 Channel__c,
                 Agent_Code__c,
