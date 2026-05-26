@@ -1075,11 +1075,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <!-- Underwriting_Attribute__c -->
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Underwriting_Attribute__c.Attribute_Key__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
+    <!-- Attribute_Key__c is required at the field level; FLS grants are implicit and a permset entry is rejected at deploy time. -->
     <fieldPermissions>
         <editable>true</editable>
         <field>Underwriting_Attribute__c.Attribute_Value__c</field>
