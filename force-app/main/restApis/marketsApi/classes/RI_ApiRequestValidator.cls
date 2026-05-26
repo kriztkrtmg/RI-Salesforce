@@ -192,17 +192,17 @@ public with sharing class RI_ApiRequestValidator {
     }
 
     /**
-     * @description Validate an optional appointment-type filter. Accepts 'Wholesale', 'Direct', or 'JustInTime'.
+     * @description Validate an optional appointment-type filter. Accepts 'Wholesale', 'Direct', or 'Just In Time'.
      * @param appointmentType  Raw value; null is a no-op (filter not supplied).
      * @throws ValidationException  HTTP 400 when the value is non-null and not one of the allowed types.
      */
     public static void validateAppointmentType(String appointmentType) {
         if (appointmentType == null)
             return;
-        if (appointmentType != 'Wholesale' && appointmentType != 'Direct' && appointmentType != 'JustInTime') {
+        if (appointmentType != 'Wholesale' && appointmentType != 'Direct' && appointmentType != 'Just In Time') {
             throw new ValidationException(
                 RI_ApiErrorCode.BAD_REQUEST,
-                'Invalid appointmentType: ' + appointmentType + '. Allowed values: Wholesale, Direct, JustInTime'
+                'Invalid appointmentType: ' + appointmentType + '. Allowed values: Wholesale, Direct, Just In Time'
             );
         }
     }

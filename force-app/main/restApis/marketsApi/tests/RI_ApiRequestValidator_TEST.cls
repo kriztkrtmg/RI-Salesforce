@@ -115,7 +115,7 @@ private class RI_ApiRequestValidator_TEST {
         RI_ApiRequestValidator.validateAppointmentType(null);
         RI_ApiRequestValidator.validateAppointmentType('Wholesale');
         RI_ApiRequestValidator.validateAppointmentType('Direct');
-        RI_ApiRequestValidator.validateAppointmentType('JustInTime');
+        RI_ApiRequestValidator.validateAppointmentType('Just In Time');
     }
 
     @IsTest

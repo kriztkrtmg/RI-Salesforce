@@ -1,3 +1,10 @@
+/**
+ * @description       :
+ * @author            : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 05-26-2026
+ * @last modified by  : Ranjan Koirala
+ **/
 @IsTest
 private class RI_MarketsCarrierService_TEST {
     private static final String AH_USER_ID = 'ah-user-49281';
@@ -374,7 +381,7 @@ private class RI_MarketsCarrierService_TEST {
             return;
 
         Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
-        safeco.AH_Appointment_Type__c = 'JustInTime';
+        safeco.AH_Appointment_Type__c = 'Just In Time';
         safeco.AMBest_Rating__c = 'A';
         update safeco;
 
@@ -388,7 +395,7 @@ private class RI_MarketsCarrierService_TEST {
 
         RI_MarketsSearchRequestDTO req = new RI_MarketsSearchRequestDTO();
         req.source = 'Agency Height';
-        req.appointmentType = 'JustInTime';
+        req.appointmentType = 'Just In Time';
         req.amBest = new List<String>{ 'A', 'A+' };
 
         Test.startTest();

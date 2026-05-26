@@ -1,3 +1,10 @@
+/**
+ * @description       :
+ * @author            : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 05-26-2026
+ * @last modified by  : Ranjan Koirala
+ **/
 @IsTest
 private class RI_MarketsCarrierTransformer_TEST {
     private static Account buildCarrier() {
@@ -5,7 +12,7 @@ private class RI_MarketsCarrierTransformer_TEST {
             Name = 'Safeco',
             Logo_URL__c = 'https://cdn.example.com/safeco.png',
             Regulation__c = 'Admitted;Non-Admitted',
-            AH_Appointment_Type__c = 'JustInTime',
+            AH_Appointment_Type__c = 'Just In Time',
             AMBest_Rating__c = 'A',
             Carrier_Portal_URL__c = 'https://portal.safeco.com',
             Tags__c = 'preferred, fast-quote,preferred'
@@ -43,7 +50,7 @@ private class RI_MarketsCarrierTransformer_TEST {
         System.assertEquals(2, dto.regulation.size());
         System.assertEquals('Admitted', dto.regulation[0]);
         System.assertEquals('Non-Admitted', dto.regulation[1]);
-        System.assertEquals('JustInTime', dto.appointmentType);
+        System.assertEquals('Just In Time', dto.appointmentType);
         System.assertEquals('A', dto.amBestRating);
         System.assertEquals('https://portal.safeco.com', dto.portalLink);
         System.assertEquals(2, dto.tags.size(), 'Tags should dedupe');
