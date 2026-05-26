@@ -1,11 +1,15 @@
 /**
  * @description Orchestrates the synchronous portion of a Submission API ingest:
- *              validates the payload, checks replay state on Submission__c,
- *              upserts Account + Contacts, creates/updates the envelope record,
- *              and enqueues one RI_CapPolicyQueueable per policy.
+ *              validates the payload, computes a natural-key hash to enforce
+ *              idempotency, upserts Account + Contacts, persists the underwriting
+ *              block (if present), creates the Submission__c envelope, schedules
+ *              an outbound webhook callback (if requested), and enqueues one
+ *              RI_CapPolicyQueueable per policy.
  *
- *              Migrated from Quote_Request__c to the dedicated Submission__c
- *              SObject in Phase 1 (see ADR-011).
+ *              Schema v2: identity is the Salesforce Submission__c.Id. POST is
+ *              idempotent — same logical input (same natural-key hash) returns
+ *              the existing record without modification. To modify a submission
+ *              callers use PATCH /api/v2/cap/submissions/{salesforceId}.
  */
 @SuppressWarnings('PMD.AvoidGlobalModifier, PMD.CognitiveComplexity')
 public without sharing class RI_CapIngestService {
@@ -13,7 +17,6 @@ public without sharing class RI_CapIngestService {
     // VRNA__Policy__c.Creation_Source__c is a restricted picklist that does not yet include
     // a "Submission API" value, so reuse 'Wholesale' until the picklist is extended.
     public static final String POLICY_CREATION_SOURCE = 'Wholesale';
-    private static final String API_VERSION = 'v2.0.0';
 
     // Transaction-scoped flag set by prepareExternalIds so upsertAccount can
     // tell whether the accountId was caller-supplied, natural-key-matched, or
@@ -22,22 +25,28 @@ public without sharing class RI_CapIngestService {
     private static String accountIdMatchSource;
 
     /**
-     * @description Ingests a submission.
+     * @description Ingests a submission. Idempotent on (source, agentCode,
+     *              account.email, contact emails, policy fingerprints) — same
+     *              logical input returns the same Submission__c.Id.
      * @param dto The deserialized submission payload
      * @param rawPayload The original JSON body (staged on Submission__c.Raw_Payload_JSON__c for audit)
-     * @return A result map with submissionId, accountId, contactIds, envelopeId, cached flag
+     * @return A result map with submissionId (SF Id), accountId, contactIds, status, idempotent flag
      */
     public static Map<String, Object> ingest(RI_CapDTO dto, String rawPayload) {
         accountIdMatchSource = null; // reset transaction-scoped flag
         RI_CapApiValidator.validate(dto);
 
-        String submissionId = resolveSubmissionId(dto);
-        Submission__c existing = findEnvelopeBySubmissionId(submissionId);
-        if (existing != null && existing.Ingest_Status__c == 'completed') {
-            Logger.info('Submission replay detected for submissionId=' + submissionId + '; returning cached result');
-            existing.Cached_Replay_At__c = System.now();
-            Database.update(existing, false);
-            return buildReplayResult(existing);
+        // Compute the natural-key hash up-front. Same hash = same logical submission.
+        String naturalKeyHash = RI_CapNaturalKeyHasher.hash(dto);
+
+        // Idempotency: if a submission with this exact hash exists, return it
+        // unmodified. Callers wanting to update should use PATCH /submissions/{id}.
+        Submission__c existing = findEnvelopeByNaturalKey(naturalKeyHash);
+        if (existing != null) {
+            Logger.info(
+                'Submission idempotent match for hash=' + naturalKeyHash + '; returning existing Id ' + existing.Id
+            );
+            return buildIdempotentResult(existing);
         }
 
         // Phase 5 (ADR-009): scan envelope for in-request duplicates by natural
@@ -48,35 +57,37 @@ public without sharing class RI_CapIngestService {
             RI_CapDuplicateDetector.assertNoSameEnvelopeDuplicates(dto);
         }
 
-        // Phase 4: backfill any caller-omitted external ids so the rest of the
-        // pipeline (queueables, dedupe summary, GET replay) sees a fully-populated
-        // envelope. Done before any DML so a rollback leaves no orphaned ids.
+        // Phase 4: backfill any caller-omitted external ids for child entities
+        // (account/contact/policy/driver/vehicle/coverage/etc) so the
+        // queueables and downstream stages see fully-populated identifiers.
         prepareExternalIds(dto);
 
         Savepoint sp = Database.setSavepoint();
         try {
-            // Phase 5: synchronous duplicate summary captures account/contact outcomes.
             RI_CapDuplicateDetector.DuplicateSummary dupSummary = new RI_CapDuplicateDetector.DuplicateSummary();
             Account account = upsertAccount(dto, dupSummary);
             List<Contact> contacts = upsertContacts(dto, account.Id, dupSummary);
-            Submission__c envelope = upsertEnvelope(
-                dto,
-                rawPayload,
-                submissionId,
-                existing,
-                account.Id,
-                contacts,
-                dupSummary
-            );
-            List<Id> jobIds = enqueuePolicyJobs(dto, submissionId, account.Id, envelope.Id);
+
+            // Persist the underwriting block as an Underwriting_Disclosure__c
+            // anchor + N Underwriting_Attribute__c children. Returns null when
+            // the caller omitted the underwriting block.
+            Id underwritingId = RI_CapUnderwritingService.persist(dto.underwriting, account.Id);
+
+            Submission__c envelope = insertEnvelope(dto, rawPayload, naturalKeyHash, account.Id, underwritingId);
+
+            // Schedule outbound webhook callback (no-op when callbackUrl is blank).
+            RI_CapCallbackService.schedulePending(envelope.Id, dto.callbackUrl);
+
+            List<Id> jobIds = enqueuePolicyJobs(dto, account.Id, envelope.Id);
 
             Map<String, Object> result = new Map<String, Object>();
-            result.put('submissionId', submissionId);
+            result.put('submissionId', envelope.Id);
             result.put('accountId', account.Id);
-            result.put('envelopeId', envelope.Id);
+            result.put('underwritingId', underwritingId);
             result.put('contactIds', collectIds(contacts));
             result.put('policyJobIds', jobIds);
-            result.put('ingestStatus', envelope.Ingest_Status__c);
+            result.put('status', envelope.Status__c);
+            result.put('idempotent', false);
             return result;
         } catch (RI_CapValidationException ve) {
             Database.rollback(sp);
@@ -196,38 +207,26 @@ public without sharing class RI_CapIngestService {
         }
     }
 
-    private static String resolveSubmissionId(RI_CapDTO dto) {
-        if (dto.submission != null && String.isNotBlank(dto.submission.submissionId)) {
-            return dto.submission.submissionId;
-        }
-        return RI_CapExternalIdGenerator.generate(RI_CapExternalIdGenerator.PREFIX_SUBMISSION);
-    }
-
-    @TestVisible
-    private static String generateSubmissionId() {
-        return RI_CapExternalIdGenerator.generate(RI_CapExternalIdGenerator.PREFIX_SUBMISSION);
-    }
-
-    private static Submission__c findEnvelopeBySubmissionId(String submissionId) {
-        if (String.isBlank(submissionId)) {
+    private static Submission__c findEnvelopeByNaturalKey(String naturalKeyHash) {
+        if (String.isBlank(naturalKeyHash)) {
             return null;
         }
         List<Submission__c> found = [
-            SELECT Id, Submission_External_Id__c, Ingest_Status__c, Policy_Outcomes_JSON__c, Account__c
+            SELECT Id, Natural_Key_Hash__c, Status__c, Policy_Outcomes_JSON__c, Account__c, Underwriting__c
             FROM Submission__c
-            WHERE Submission_External_Id__c = :submissionId
+            WHERE Natural_Key_Hash__c = :naturalKeyHash
             LIMIT 1
         ];
         return found.isEmpty() ? null : found[0];
     }
 
-    private static Map<String, Object> buildReplayResult(Submission__c envelope) {
+    private static Map<String, Object> buildIdempotentResult(Submission__c envelope) {
         Map<String, Object> result = new Map<String, Object>();
-        result.put('submissionId', envelope.Submission_External_Id__c);
-        result.put('envelopeId', envelope.Id);
+        result.put('submissionId', envelope.Id);
         result.put('accountId', envelope.Account__c);
-        result.put('ingestStatus', envelope.Ingest_Status__c);
-        result.put('cached', true);
+        result.put('underwritingId', envelope.Underwriting__c);
+        result.put('status', envelope.Status__c);
+        result.put('idempotent', true);
         if (String.isNotBlank(envelope.Policy_Outcomes_JSON__c)) {
             try {
                 result.put('policies', JSON.deserializeUntyped(envelope.Policy_Outcomes_JSON__c));
@@ -412,33 +411,22 @@ public without sharing class RI_CapIngestService {
         return toUpsert;
     }
 
-    private static Submission__c upsertEnvelope(
+    private static Submission__c insertEnvelope(
         RI_CapDTO dto,
         String rawPayload,
-        String submissionId,
-        Submission__c existing,
+        String naturalKeyHash,
         Id accountId,
-        List<Contact> contacts,
-        RI_CapDuplicateDetector.DuplicateSummary dupSummary
+        Id underwritingId
     ) {
-        Submission__c envelope = existing == null ? new Submission__c() : existing;
-        envelope.Submission_External_Id__c = submissionId;
+        Submission__c envelope = new Submission__c();
+        envelope.Natural_Key_Hash__c = naturalKeyHash;
         envelope.Raw_Payload_JSON__c = truncate(rawPayload, 131072);
-        envelope.Canonical_Envelope_JSON__c = truncate(JSON.serialize(dto, true), 131072);
-        envelope.Ingest_Status__c = 'processing';
+        envelope.Status__c = 'processing';
         envelope.Policy_Outcomes_JSON__c = '[]';
-        envelope.Duplicate_Summary_JSON__c = dupSummary == null
-            ? null
-            : truncate(JSON.serialize(dupSummary, true), 32768);
         envelope.Account__c = accountId;
-        envelope.Primary_Contact__c = findPrimaryContactId(dto, contacts);
-        envelope.API_Version__c = API_VERSION;
+        envelope.Underwriting__c = underwritingId;
         applySubmissionMetadata(envelope, dto.submission);
-        if (envelope.Id == null) {
-            Database.insert(envelope, true);
-        } else {
-            Database.update(envelope, true);
-        }
+        Database.insert(envelope, true);
         return envelope;
     }
 
@@ -447,7 +435,10 @@ public without sharing class RI_CapIngestService {
             return;
         }
         envelope.Source__c = meta.source;
-        envelope.Channel__c = meta.channel;
+        // Channel__c default of "API" is enforced at the field level — only write a non-blank override.
+        if (String.isNotBlank(meta.channel)) {
+            envelope.Channel__c = meta.channel;
+        }
         envelope.Agent_Code__c = meta.agentCode;
         envelope.Remarks__c = meta.remarks;
         if (String.isNotBlank(meta.submittedAt)) {
@@ -462,26 +453,18 @@ public without sharing class RI_CapIngestService {
         }
     }
 
-    private static Id findPrimaryContactId(RI_CapDTO dto, List<Contact> contacts) {
-        if (dto == null || dto.contacts == null || contacts == null) {
-            return null;
-        }
-        for (Integer i = 0; i < dto.contacts.size() && i < contacts.size(); i++) {
-            if (dto.contacts[i].isPrimary == true) {
-                return contacts[i].Id;
-            }
-        }
-        return null;
-    }
-
-    private static List<Id> enqueuePolicyJobs(RI_CapDTO dto, String submissionId, Id accountId, Id envelopeId) {
+    private static List<Id> enqueuePolicyJobs(RI_CapDTO dto, Id accountId, Id envelopeId) {
         List<Id> jobIds = new List<Id>();
         Integer total = dto.policies.size();
         for (Integer i = 0; i < total; i++) {
             RI_CapPolicyDTO.PolicyDTO policy = dto.policies[i];
             Boolean isLast = (i == total - 1);
+            // Pass envelopeId as the submissionId parameter so the queueable can
+            // identify the parent Submission__c. The queueable signature still
+            // accepts a String submissionId for backward compat; Phase 5 will
+            // refactor it to take envelopeId directly.
             Id jobId = System.enqueueJob(
-                new RI_CapPolicyQueueable(policy, i, total, accountId, envelopeId, submissionId, isLast)
+                new RI_CapPolicyQueueable(policy, i, total, accountId, envelopeId, envelopeId, isLast)
             );
             jobIds.add(jobId);
         }
