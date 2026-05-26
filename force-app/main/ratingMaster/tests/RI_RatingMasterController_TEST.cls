@@ -52,8 +52,8 @@ private class RI_RatingMasterController_TEST {
     }
 
     @IsTest
-    static void getPoliciesWithQuoteRequestsReturnslist() {
-        List<String> result = RI_RatingMasterController.getPoliciesWithQuoteRequests(
+    static void getPolicyQuoteRequestStatusesReturnsmap() {
+        Map<Id, String> result = RI_RatingMasterController.getPolicyQuoteRequestStatuses(
             new List<String>{ queryHome().Id }
         );
         System.assertNotEquals(null, result);

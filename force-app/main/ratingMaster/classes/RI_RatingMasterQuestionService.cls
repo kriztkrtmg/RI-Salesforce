@@ -57,6 +57,20 @@ public with sharing class RI_RatingMasterQuestionService {
     }
 
     /**
+     * Flips the QR into 'Ready to Submit' — Q&A done, awaiting the Prism batch.
+     * Called when the user clears the last dynamic header so multi-policy resume can tell
+     * "still mid-Q&A" from "finished Q&A, waiting on sibling policies".
+     */
+    public static void markQuoteRequestReadyToSubmit(Id quoteRequestId) {
+        if (quoteRequestId == null) {
+            return;
+        }
+        Quote_Request__c qr = new Quote_Request__c(Id = quoteRequestId);
+        qr.Status__c = 'Ready to Submit';
+        update qr;
+    }
+
+    /**
      * Fetches follow-up questions from Phoenix.
      * Uses RI_RMQuestionCalloutService which builds the payload via RI_RMPayloadGenerator
      * (deep-merges triggering question's answer with stored JSON_Payload__c).

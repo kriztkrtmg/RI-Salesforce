@@ -29,6 +29,11 @@
                 <label>Answering Questions</label>
             </value>
             <value>
+                <fullName>Ready to Submit</fullName>
+                <default>false</default>
+                <label>Ready to Submit</label>
+            </value>
+            <value>
                 <fullName>Quote Submitted</fullName>
                 <default>false</default>
                 <label>Quote Submitted</label>
