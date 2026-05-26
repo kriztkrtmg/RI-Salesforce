@@ -497,10 +497,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_CreateTaskFromFilesController</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_CustomerSegmentationHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
