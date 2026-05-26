@@ -1067,11 +1067,7 @@
         <field>Submission_Callback__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.URL__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
+    <!-- URL__c is required at the field level; FLS grants are implicit and a permset entry is rejected at deploy time. -->
     <!-- Underwriting_Disclosure__c -->
     <fieldPermissions>
         <editable>true</editable>
