@@ -734,6 +734,16 @@ public with sharing class RI_QuickCreateController {
             RI_ExceptionUtils.throwAuraHandledException('At least one child opportunity is required');
         }
 
+        // Validate all children before touching the parent — avoids partial side effects
+        // (parent gets updated to Package Parent even when a child is invalid).
+        for (ChildPolicyData child : children) {
+            if (String.isBlank(child.policyCoverageType)) {
+                RI_ExceptionUtils.throwAuraHandledException(
+                    'All child opportunities must have a Policy / Coverage Type'
+                );
+            }
+        }
+
         try {
             VRNA__Policy__c parent = [
                 SELECT
@@ -763,11 +773,6 @@ public with sharing class RI_QuickCreateController {
 
             List<VRNA__Policy__c> childPolicies = new List<VRNA__Policy__c>();
             for (ChildPolicyData child : children) {
-                if (String.isBlank(child.policyCoverageType)) {
-                    RI_ExceptionUtils.throwAuraHandledException(
-                        'All child opportunities must have a Policy / Coverage Type'
-                    );
-                }
                 VRNA__Policy__c lob = new VRNA__Policy__c();
                 lob.VRNA__LOBs_Parent_Policy__c = parentPolicyId;
                 lob.VRNA__Package_Type__c = 'Package LOB';

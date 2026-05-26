@@ -158,8 +158,13 @@ private class RI_AccountCrudRestApi_TEST {
             RI_AccountRestApi.handleGet();
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            System.assert(body.contains('acc-list-1'), 'Body should include accountId');
-            System.assert(!body.contains('"id":"001'), 'Body should not expose Salesforce Id');
+            // Per CAP API contract: response surfaces Salesforce 18-char Id as accountId,
+            // never Legacy_AccountId__c. Lookup BY legacy id (URL path) still works.
+            System.assert(body.contains('"accountId":"001'), 'Body should include Salesforce accountId: ' + body);
+            System.assert(
+                !body.contains('"accountId":"acc-list-1"'),
+                'Body must not expose Legacy_AccountId__c as accountId'
+            );
             // Account read DTO must surface the individual|commercial type
             System.assert(
                 body.contains('"type":"individual"') || body.contains('"type":"commercial"'),
