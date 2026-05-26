@@ -807,6 +807,7 @@
         oncreateemailtemplate={handleDrawerCreateEmailTemplate}
         oneditemailtemplate={handleDrawerEditEmailTemplate}
         oncreatesmstemplate={handleDrawerCreateSmsTemplate}
+        oneditsmstemplate={handleDrawerEditSmsTemplate}
     ></c-ri-_-lifecycle-automation-drawer>
 
     <!-- Template Builder Modals (wrapped in elevated z-index container to sit above the drawer) -->
@@ -826,6 +827,7 @@
             recipient-type={drawerSmsRecipientType}
             target-object-type={drawerTargetObjectType}
             lifecycle-stage={drawerTemplateLifecycleStage}
+            editing-template-id={drawerSmsEditingTemplateId}
             onclosemodal={handleCloseDrawerSmsTemplateBuilder}
             ontemplaterefreshed={handleDrawerSmsTemplateCreated}
         ></c-ri_-sms-template-builder-modal>

@@ -10,6 +10,8 @@ import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loa
 import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
 import getAutomationsUsingTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.getAutomationsUsingTemplate';
 import deleteEmailTemplateApex from '@salesforce/apex/RI_EmailTemplateBuilderController.deleteEmailTemplate';
+import getAutomationsUsingSmsTemplate from '@salesforce/apex/RI_SmsTemplateBuilderController.getAutomationsUsingSmsTemplate';
+import deleteSmsTemplateApex from '@salesforce/apex/RI_SmsTemplateBuilderController.deleteSmsTemplate';
 import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreviewWithRecipient';
@@ -126,6 +128,10 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     @track showDeleteEmailTemplateConfirm = false;
     @track showEmailTemplateInUseModal = false;
     @track emailTemplateInUseAutomations = [];
+    // SMS template Edit / Delete UI state (mirrors the email-side fields above).
+    @track showDeleteSmsTemplateConfirm = false;
+    @track showSmsTemplateInUseModal = false;
+    @track smsTemplateInUseAutomations = [];
 
     // Pills = currently-selected items. Available = combobox options.
     // _allAgencies caches the raw response so we can rehydrate display names on load.
@@ -1690,6 +1696,69 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
                 lifecycleStage: this._lifecycleStage
             }
         }));
+    }
+
+    // --- SMS template Edit / Delete (mirror of email-side handlers above) ---
+
+    get isSmsTemplateActionDisabled() {
+        return !this.smsTemplate || this.isFormDisabled;
+    }
+
+    handleEditSmsTemplate() {
+        if (!this.smsTemplate) return;
+        this.dispatchEvent(new CustomEvent('editsmstemplate', {
+            detail: {
+                templateId: this.smsTemplate,
+                recipientType: this.smsRecipientType,
+                targetObjectType: this.selectedObjectType,
+                lifecycleStage: this._lifecycleStage
+            }
+        }));
+    }
+
+    async handleDeleteSmsTemplate() {
+        if (!this.smsTemplate) return;
+        try {
+            const rows = await getAutomationsUsingSmsTemplate({ templateId: this.smsTemplate });
+            if (rows && rows.length > 0) {
+                this.smsTemplateInUseAutomations = rows;
+                this.showSmsTemplateInUseModal = true;
+                return;
+            }
+            this.showDeleteSmsTemplateConfirm = true;
+        } catch (error) {
+            const msg = (error && error.body && error.body.message) || 'Unable to check template usage';
+            this._showToast('Error', msg, 'error');
+        }
+    }
+
+    handleCloseDeleteSmsTemplate() {
+        this.showDeleteSmsTemplateConfirm = false;
+    }
+
+    handleCloseSmsTemplateInUseModal() {
+        this.showSmsTemplateInUseModal = false;
+        this.smsTemplateInUseAutomations = [];
+    }
+
+    async handleConfirmDeleteSmsTemplate() {
+        const deletedId = this.smsTemplate;
+        if (!deletedId) {
+            this.showDeleteSmsTemplateConfirm = false;
+            return;
+        }
+        try {
+            await deleteSmsTemplateApex({ templateId: deletedId });
+            // Drop the deleted entry locally so the combobox updates immediately.
+            this.smsTemplates = (this.smsTemplates || []).filter(t => t.value !== deletedId);
+            this.smsTemplate = '';
+            this.showDeleteSmsTemplateConfirm = false;
+            this._showToast('Success', 'SMS template deleted.', 'success');
+        } catch (error) {
+            const msg = (error && error.body && error.body.message) || 'Failed to delete SMS template';
+            this.showDeleteSmsTemplateConfirm = false;
+            this._showToast('Error', msg, 'error');
+        }
     }
 
     @api
