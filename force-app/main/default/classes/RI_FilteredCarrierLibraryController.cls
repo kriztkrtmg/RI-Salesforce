@@ -35,7 +35,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 Carrier__r.Name,
                 Carrier__r.Commission_Percentage__c,
                 Carrier__r.Carrier_Portal_URL__c,
-                Additional_Qualifier_c__c,
+                Tags__c,
                 Appointed_LOBs__c,
                 State__c,
                 Rating__c,
@@ -45,11 +45,12 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 Promotions__c
             FROM Carrier_Attribute__c
             WHERE
-                Additional_Qualifier_c__c LIKE :departmentFilter
+                Tags__c LIKE :departmentFilter
                 AND Appointed_LOBs__c = :policyType
                 AND State__c = :riskState
                 AND Rating__c != 'Not Accepting'
                 AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Source__c = 'Renegade'
                 AND (Rater_Available__c = :raterAvailable
                 OR Rater_Available__c = FALSE)
             ORDER BY Rating__c DESC
@@ -97,14 +98,15 @@ public with sharing class RI_FilteredCarrierLibraryController {
         List<String> carrierAttributesFields = new List<String>{
             'Id',
             'Carrier__c',
-            'Additional_Qualifier_c__c',
+            'Tags__c',
             'Appointed_LOBs__c',
             'State__c',
             'Rating__c',
             'Accepting_Appointment__c',
             'Rater_Available__c',
             'Commission_Percent__c',
-            'Promotions__c'
+            'Promotions__c',
+            'Source__c'
         };
 
         List<String> accountFields = new List<String>{ 'Commission_Percentage__c', 'Carrier_Portal_URL__c', 'Name' };

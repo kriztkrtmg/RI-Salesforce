@@ -37,8 +37,7 @@ private class RI_CompanySearchAPI_TEST {
         attr1.Sub_LOBs__c = 'HO3';
         attr1.Accepting_Appointment__c = 'Yes';
         attr1.Rater_Available__c = true;
-        attr1.Additional_Qualifier__c = 'Standard';
-        attr1.Additional_Qualifier_c__c = 'Personal';
+        attr1.Tags__c = 'Standard, Personal';
         attr1.Appointment_Fees__c = 100.00;
         attr1.Commission_Percent__c = '15.5';
 
@@ -46,7 +45,7 @@ private class RI_CompanySearchAPI_TEST {
         attr2.Sub_LOBs__c = 'HO5';
         attr2.Accepting_Appointment__c = 'Yes';
         attr2.Rater_Available__c = true;
-        attr2.Additional_Qualifier__c = 'Preferred';
+        attr2.Tags__c = 'Preferred';
         attr2.Commission_Percent__c = '14.0';
 
         // Create carrier attributes for carrier2

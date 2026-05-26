@@ -17,7 +17,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
         Set<String> carrierIds = new Set<String>();
 
         if (!hasSearchFilters(filters)) {
-            String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c LIMIT 1000';
+            String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c WHERE Source__c = \'Renegade\' LIMIT 1000';
             List<Carrier_Attribute__c> allAttributes = Database.query(soql);
 
             for (Carrier_Attribute__c attr : allAttributes) {
@@ -34,8 +34,9 @@ public with sharing class RI_CompanySearchQueryBuilder {
             return carrierIds;
         }
 
-        // Build the SOQL string to get Carrier IDs (using Set to ensure uniqueness)
-        String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c WHERE ' + whereClause + ' LIMIT 1000';
+        // Build the SOQL string to get Carrier IDs (using Set to ensure uniqueness).
+        // Source__c='Renegade' gates the Renegade catalog; Agency Height rows must not leak into this search.
+        String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c WHERE Source__c = \'Renegade\' AND (' + whereClause + ') LIMIT 1000';
 
         List<Carrier_Attribute__c> matchingAttributes = Database.query(soql);
 
@@ -134,10 +135,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'OR Sub_LOBs__c LIKE \'%' +
             query +
             '%\' ' +
-            'OR Additional_Qualifier__c LIKE \'%' +
-            query +
-            '%\' ' +
-            'OR Additional_Qualifier_c__c LIKE \'%' +
+            'OR Tags__c LIKE \'%' +
             query +
             '%\')';
 
@@ -190,9 +188,9 @@ public with sharing class RI_CompanySearchQueryBuilder {
             return new List<Carrier_Attribute__c>();
         }
 
-        // Build SOQL for Carrier Attributes - get ALL attributes for the found carriers
+        // Build SOQL for Carrier Attributes - get ALL Renegade-source attributes for the found carriers
         String carrierIdList = String.join(new List<String>(carrierIds), '\',\'');
-        String whereClause = 'WHERE Carrier__c IN (\'' + carrierIdList + '\')';
+        String whereClause = 'WHERE Carrier__c IN (\'' + carrierIdList + '\') AND Source__c = \'Renegade\'';
 
         // Build the SOQL string
         String soql =
@@ -225,12 +223,11 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Sub_LOBs__c,' +
             'State__c,' +
             'Rating__c,' +
-            'Additional_Qualifier_c__c,' +
+            'Tags__c,' +
             'Promotions__c,' +
-            'Renegade_Appointment__c,' +
+            'Appointment_Status__c,' +
             'Accepting_Appointment__c,' +
             'Appointment_Fees__c,' +
-            'Additional_Qualifier__c,' +
             'Rater_Available__c,' +
             'Discounts__c,' +
             'Commission_Percent__c ' +

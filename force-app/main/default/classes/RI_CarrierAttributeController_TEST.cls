@@ -20,7 +20,7 @@ private class RI_CarrierAttributeController_TEST {
         );
         carrierAttr1.Rating__c = 'Accepting';
         carrierAttr1.Rater_Available__c = true;
-        carrierAttr1.Additional_Qualifier__c = 'Test Qualifier';
+        carrierAttr1.Tags__c = 'Test Qualifier';
         carrierAttr1.Commission_Percent__c = '15%';
 
         Carrier_Attribute__c carrierAttr2 = RI_TestUtility.createCarrierAttribute(
@@ -31,7 +31,7 @@ private class RI_CarrierAttributeController_TEST {
         );
         carrierAttr2.Rating__c = 'Not Accepting';
         carrierAttr2.Rater_Available__c = false;
-        carrierAttr2.Additional_Qualifier__c = 'Test Qualifier 2';
+        carrierAttr2.Tags__c = 'Test Qualifier 2';
         carrierAttr2.Commission_Percent__c = '12.5%';
 
         insert new List<Carrier_Attribute__c>{ carrierAttr1, carrierAttr2 };

@@ -10,7 +10,7 @@ public with sharing class RI_RNQ_QueryHelper {
      * @return String containing the base SELECT clause for carrier attributes
      */
     public static String getCarrierAttributeBaseQuery() {
-        return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c, Commission_Percent__c, Promotions__c' +
+        return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Tags__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c, Commission_Percent__c, Promotions__c' +
             ' FROM Carrier_Attribute__c';
     }
 

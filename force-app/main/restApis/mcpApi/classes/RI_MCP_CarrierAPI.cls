@@ -102,6 +102,7 @@ global with sharing class RI_MCP_CarrierAPI {
         Boolean raterAvailableValue = parseRaterAvailability(raterAvailabilities);
 
         List<String> whereClauses = new List<String>();
+        whereClauses.add('Source__c = \'Renegade\'');
         if (selectedStates != null) {
             whereClauses.add('State__c IN :selectedStates');
         }
@@ -116,7 +117,7 @@ global with sharing class RI_MCP_CarrierAPI {
         }
 
         String query =
-            'SELECT Id, State__c, Appointed_LOBs__c, Carrier__r.Name, Renegade_Appointment__c, ' +
+            'SELECT Id, State__c, Appointed_LOBs__c, Carrier__r.Name, Appointment_Status__c, ' +
             'Rater_Available__c, Quoting_Portal_URL__c FROM Carrier_Attribute__c';
         if (!whereClauses.isEmpty()) {
             query += ' WHERE ' + String.join(whereClauses, ' AND ');
@@ -196,7 +197,10 @@ global with sharing class RI_MCP_CarrierAPI {
             this.state = source.State__c;
             this.lob = source.Appointed_LOBs__c;
             this.carrier = source.Carrier__r != null ? source.Carrier__r.Name : null;
-            this.renegadeAppointment = source.Renegade_Appointment__c;
+            // DTO property name 'renegadeAppointment' intentionally retained for MCP-consumer backward compatibility.
+            // The backing SF field was renamed Appointment__c → Appointment_Status__c (avoiding the Appointment__c
+            // SObject name collision); the JSON contract emitted to clients is unchanged.
+            this.renegadeAppointment = source.Appointment_Status__c;
             this.raterAvailable = source.Rater_Available__c;
             this.link = source.Quoting_Portal_URL__c;
         }

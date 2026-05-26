@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Appointment_Status__c</fullName>
-    <description>Carrier appointment status with Renegade</description>
+    <description>Appointment status per (state, LOB, source). The row's Source__c determines which catalog this appointment applies to (Renegade or Agency Height). Renamed from Appointment__c to avoid name collision with the Appointment__c SObject.</description>
     <externalId>false</externalId>
-    <inlineHelpText>Status of Carrier&apos;s appointment with Renegade</inlineHelpText>
+    <inlineHelpText>Appointment status for this (carrier, state, LOB, source) row. Only Active rows are returned by the Markets API.</inlineHelpText>
     <label>Appointment Status</label>
-    <required>false</required>
-    <trackHistory>false</trackHistory>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
+            <value>
+                <fullName>Active</fullName>
+                <default>true</default>
+                <label>Active</label>
+            </value>
             <value>
                 <fullName>Prospecting</fullName>
                 <default>false</default>
@@ -21,11 +27,6 @@
                 <fullName>Approval Pending</fullName>
                 <default>false</default>
                 <label>Approval Pending</label>
-            </value>
-            <value>
-                <fullName>Active</fullName>
-                <default>false</default>
-                <label>Active</label>
             </value>
             <value>
                 <fullName>Suspended</fullName>
