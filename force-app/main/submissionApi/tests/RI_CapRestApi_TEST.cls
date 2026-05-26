@@ -33,19 +33,21 @@ private class RI_CapRestApi_TEST {
             Test.stopTest();
 
             System.assertEquals(206, RestContext.response.statusCode, 'expected partial-success accepted response');
+            // schema v2: query by Account, not by removed Submission_External_Id__c.
             List<Submission__c> envelopes = [
-                SELECT Id, Submission_External_Id__c, Ingest_Status__c
+                SELECT Id, Natural_Key_Hash__c, Status__c
                 FROM Submission__c
-                WHERE Submission_External_Id__c = 'sub-a'
+                WHERE Account__c IN (SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-a')
             ];
             System.assertEquals(1, envelopes.size());
+            System.assert(String.isNotBlank(envelopes[0].Natural_Key_Hash__c), 'hash should be persisted');
             List<Account> accts = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-a'];
             System.assertEquals(1, accts.size());
         }
     }
 
     @IsTest
-    static void postReplayReturnsCached() {
+    static void postIdempotentReturnsExistingId() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-b', 'acc-b');
             setRestContext('POST', BASE_PATH, bodyFor(dto));
@@ -53,16 +55,13 @@ private class RI_CapRestApi_TEST {
             RI_CapRestApi.handlePost();
             Test.stopTest();
 
-            // Force cached branch: mark envelope completed then replay.
-            Submission__c env = [SELECT Id FROM Submission__c WHERE Submission_External_Id__c = 'sub-b' LIMIT 1];
-            env.Ingest_Status__c = 'completed';
-            update env;
-
+            String firstBody = RestContext.response.responseBody.toString();
+            // schema v2: natural-key dedupe — same envelope returns the same Id.
             setRestContext('POST', BASE_PATH, bodyFor(dto));
             RI_CapRestApi.handlePost();
-            System.assertEquals(200, RestContext.response.statusCode, 'replay should be OK (200)');
+            System.assertEquals(200, RestContext.response.statusCode, 'idempotent match should be OK (200)');
             String responseBody = RestContext.response.responseBody.toString();
-            System.assert(responseBody.contains('"cached":true'), responseBody);
+            System.assert(responseBody.contains('"idempotent":true'), responseBody);
         }
     }
 
@@ -89,8 +88,8 @@ private class RI_CapRestApi_TEST {
         Account acct = new Account(Name = 'CAP GET Acct', Legacy_AccountId__c = 'acc-cap-get');
         insert acct;
         Submission__c env = new Submission__c(
-            Submission_External_Id__c = 'sub-x',
-            Ingest_Status__c = 'completed',
+            Natural_Key_Hash__c = 'hash-cap-get',
+            Status__c = 'completed',
             Account__c = acct.Id,
             Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
         );
@@ -100,7 +99,7 @@ private class RI_CapRestApi_TEST {
         RI_CapRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
-        System.assert(body.contains('"ingestStatus":"completed"'), body);
+        System.assert(body.contains('"status":"completed"'), body);
     }
 
     @IsTest
@@ -172,7 +171,7 @@ private class RI_CapRestApi_TEST {
     @IsTest
     static void postValidationFailureReturnsStructuredErrors() {
         // missing top-level account → multiple errors expected
-        String body = '{"submission":{"submissionId":"sub-fail","source":"api","agentCode":"A1"},"contacts":[],"policies":[]}';
+        String body = '{"submission":{"source":"api","agentCode":"A1"},"contacts":[],"policies":[]}';
         setRestContext('POST', BASE_PATH, body);
         RI_CapRestApi.handlePost();
 
@@ -241,23 +240,21 @@ private class RI_CapRestApi_TEST {
         }
     }
 
-    // ==== Phase 6: GET reshape with canonical envelope replay ====
+    // ==== GET envelope reshape (schema v2: raw payload replay only) ====
 
     @IsTest
-    static void getReplaysCanonicalEnvelopeAccount() {
+    static void getReplaysRawPayloadAccount() {
         Account acct = new Account(Name = 'Replay Acct', Legacy_AccountId__c = 'acc-replay');
         insert acct;
         Submission__c env = new Submission__c(
-            Submission_External_Id__c = 'sub-replay',
-            Ingest_Status__c = 'completed',
+            Natural_Key_Hash__c = 'hash-replay',
+            Status__c = 'completed',
             Source__c = 'api',
             Channel__c = 'web',
             Agent_Code__c = 'AGT-Z',
-            API_Version__c = 'v2.0.0',
             Account__c = acct.Id,
             Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]',
-            Canonical_Envelope_JSON__c = '{"submission":{"submissionId":"sub-replay","source":"api","agentCode":"AGT-Z"},"account":{"accountId":"acc-replay","firstName":"James","lastName":"Richardson"},"contacts":[{"contactId":"ctc-1","firstName":"James","lastName":"Richardson","isPrimary":true}],"policies":[{"policyId":"pol-r1","lineOfBusiness":"personal_auto"}]}',
-            Duplicate_Summary_JSON__c = '{"account":{"externalId":"acc-replay","outcome":"created","matchedBy":"generated"},"contacts":[]}'
+            Raw_Payload_JSON__c = '{"submission":{"source":"api","agentCode":"AGT-Z"},"account":{"accountId":"acc-replay","firstName":"James","lastName":"Richardson"},"contacts":[{"contactId":"ctc-1","firstName":"James","lastName":"Richardson","isPrimary":true}],"policies":[{"policyId":"pol-r1","lineOfBusiness":"personal_auto"}]}'
         );
         insert env;
 
@@ -265,56 +262,38 @@ private class RI_CapRestApi_TEST {
         RI_CapRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
-        // Replay shape: submission/account/contacts/policies should be present
-        System.assert(body.contains('"dataSource":"cached"'), 'expected dataSource cached: ' + body);
+        // schema v2: dataSource is "raw_payload" when we have one, "live_state_only" otherwise.
+        System.assert(body.contains('"dataSource":"raw_payload"'), 'expected raw_payload dataSource: ' + body);
         System.assert(body.contains('"account"'), 'should replay account block: ' + body);
         System.assert(body.contains('"contacts"'), 'should replay contacts block: ' + body);
         System.assert(body.contains('"policies"'), 'should replay policies block: ' + body);
         System.assert(body.contains('"policyOutcomes"'), 'should include policyOutcomes parallel array: ' + body);
-        System.assert(body.contains('"duplicates"'), 'should surface duplicates summary: ' + body);
         System.assert(body.contains('"source":"api"'), 'should include envelope metadata: ' + body);
     }
 
     @IsTest
-    static void getReshapeUsesReconstructedDataSourceWhenNoCache() {
-        Account acct = new Account(Name = 'No Cache Acct', Legacy_AccountId__c = 'acc-noc');
+    static void getReshapeUsesLiveStateOnlyWhenNoPayload() {
+        Account acct = new Account(Name = 'Live Only Acct', Legacy_AccountId__c = 'acc-live');
         insert acct;
         Submission__c env = new Submission__c(
-            Submission_External_Id__c = 'sub-noc',
-            Ingest_Status__c = 'processing',
+            Natural_Key_Hash__c = 'hash-live',
+            Status__c = 'processing',
             Source__c = 'api',
             Channel__c = 'web',
             Account__c = acct.Id,
             Policy_Outcomes_JSON__c = '[]'
-            // intentionally no Canonical_Envelope_JSON__c
+            // intentionally no Raw_Payload_JSON__c
         );
         insert env;
 
-        setRestContext('GET', BASE_PATH + '/acc-noc', null);
+        setRestContext('GET', BASE_PATH + '/acc-live', null);
         RI_CapRestApi.handleGet();
         System.assertEquals(200, RestContext.response.statusCode);
         String body = RestContext.response.responseBody.toString();
-        System.assert(body.contains('"dataSource":"reconstructed"'), 'expected reconstructed when no cache: ' + body);
-    }
-
-    @IsTest
-    static void getReshapeFallsBackToRawPayloadWhenNoCanonicalCache() {
-        Account acct = new Account(Name = 'Raw Acct', Legacy_AccountId__c = 'acc-raw');
-        insert acct;
-        Submission__c env = new Submission__c(
-            Submission_External_Id__c = 'sub-raw',
-            Ingest_Status__c = 'failed',
-            Account__c = acct.Id,
-            Raw_Payload_JSON__c = '{"submission":{"submissionId":"sub-raw"},"account":{"firstName":"Rawly"}}',
-            Policy_Outcomes_JSON__c = '[]'
+        System.assert(
+            body.contains('"dataSource":"live_state_only"'),
+            'expected live_state_only when no raw payload: ' + body
         );
-        insert env;
-
-        setRestContext('GET', BASE_PATH + '/acc-raw', null);
-        RI_CapRestApi.handleGet();
-        String body = RestContext.response.responseBody.toString();
-        System.assert(body.contains('"dataSource":"reconstructed"'), body);
-        System.assert(body.contains('"rawPayload"'), 'should surface raw payload as fallback: ' + body);
     }
 
     @IsTest
@@ -353,5 +332,106 @@ private class RI_CapRestApi_TEST {
         System.assert(body.contains('"drivers"'), 'envelope should include drivers: ' + body);
         System.assert(body.contains('"vehicles"'), 'envelope should include vehicles: ' + body);
         System.assert(body.contains('"coverages"'), 'envelope should include coverages: ' + body);
+    }
+
+    // ==== PATCH /api/v2/cap/submissions/{salesforceId} — schema v2 update path ====
+
+    @IsTest
+    static void patchUpdatesStatus() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account acct = new Account(Name = 'Patch Acct', Legacy_AccountId__c = 'acc-patch');
+            insert acct;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-patch',
+                Status__c = 'processing',
+                Account__c = acct.Id
+            );
+            insert env;
+
+            setRestContext('PATCH', BASE_PATH + '/submissions/' + env.Id, '{"status":"cancelled"}');
+            RI_CapRestApi.handlePatch();
+
+            System.assertEquals(200, RestContext.response.statusCode);
+            Submission__c reloaded = [SELECT Status__c FROM Submission__c WHERE Id = :env.Id];
+            System.assertEquals('cancelled', reloaded.Status__c);
+        }
+    }
+
+    @IsTest
+    static void patchUpdatesRemarks() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account acct = new Account(Name = 'Patch Remarks', Legacy_AccountId__c = 'acc-patch-r');
+            insert acct;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-patch-r',
+                Status__c = 'processing',
+                Account__c = acct.Id
+            );
+            insert env;
+
+            setRestContext(
+                'PATCH',
+                BASE_PATH + '/submissions/' + env.Id,
+                '{"remarks":"Underwriter requested IRP form"}'
+            );
+            RI_CapRestApi.handlePatch();
+
+            System.assertEquals(200, RestContext.response.statusCode);
+            Submission__c reloaded = [SELECT Remarks__c FROM Submission__c WHERE Id = :env.Id];
+            System.assertEquals('Underwriter requested IRP form', reloaded.Remarks__c);
+        }
+    }
+
+    @IsTest
+    static void patchUnknownIdReturns404() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // Use a syntactically-valid SF Id that doesn't resolve to a record.
+            setRestContext('PATCH', BASE_PATH + '/submissions/a000000000000000AAA', '{"status":"completed"}');
+            RI_CapRestApi.handlePatch();
+            System.assertEquals(404, RestContext.response.statusCode);
+        }
+    }
+
+    @IsTest
+    static void patchInvalidStatusReturns400() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account acct = new Account(Name = 'Patch Bad', Legacy_AccountId__c = 'acc-patch-bad');
+            insert acct;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-patch-bad',
+                Status__c = 'processing',
+                Account__c = acct.Id
+            );
+            insert env;
+
+            setRestContext('PATCH', BASE_PATH + '/submissions/' + env.Id, '{"status":"bogus"}');
+            RI_CapRestApi.handlePatch();
+            System.assertEquals(400, RestContext.response.statusCode);
+        }
+    }
+
+    @IsTest
+    static void patchMissingIdReturns400() {
+        setRestContext('PATCH', BASE_PATH + '/submissions/', '{"status":"completed"}');
+        RI_CapRestApi.handlePatch();
+        System.assertEquals(400, RestContext.response.statusCode);
+    }
+
+    @IsTest
+    static void patchInvalidJsonReturns400() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account acct = new Account(Name = 'Patch JSON', Legacy_AccountId__c = 'acc-patch-json');
+            insert acct;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-patch-json',
+                Status__c = 'processing',
+                Account__c = acct.Id
+            );
+            insert env;
+
+            setRestContext('PATCH', BASE_PATH + '/submissions/' + env.Id, '{ not-json');
+            RI_CapRestApi.handlePatch();
+            System.assertEquals(400, RestContext.response.statusCode);
+        }
     }
 }
