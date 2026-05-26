@@ -71,7 +71,12 @@ public with sharing class RI_SMSMessageResolver {
     }
 
     /**
-     * @description Prepares recipient records for field merger
+     * @description Prepares recipient records for field merger. Mirrors the email
+     *              path (see RI_CommAutomationEmailMessageBuilder.applyCustomMerge): the
+     *              bulk-data collector stores per-record recipients under
+     *              `recipientRecordsByRecordId` with keys `recipientContact` /
+     *              `recipientUser`. RI_FieldMerger expects them keyed by the SObject
+     *              name (`Contact`, `User`, ...), so we re-map here.
      * @param targetRecord The target record
      * @param bulkData Pre-queried bulk data
      * @return Map<String, Object> Map of recipient records for field merging
@@ -86,29 +91,73 @@ public with sharing class RI_SMSMessageResolver {
         String targetObjectType = targetRecord.getSObjectType().getDescribe().getName();
         recipientRecords.put(targetObjectType, targetRecord);
 
-        // Add account if available in bulk data
-        Map<Id, Account> accountMap = (Map<Id, Account>) bulkData.get('accountMap');
-        if (accountMap != null) {
-            Id accountId = getAccountIdForRecord(targetRecord, bulkData);
-            if (accountId != null && accountMap.containsKey(accountId)) {
-                recipientRecords.put('Account', accountMap.get(accountId));
+        // Add account if available in bulk data — but only when the target isn't a
+        // Policy. For Policy targets, Account fields are reached via the Policy
+        // relationship ([!VRNA__Policy__c.VRNA__Account__r.Name]), matching the
+        // email-side behavior.
+        if (targetObjectType != 'VRNA__Policy__c') {
+            Map<Id, Account> accountMap = (Map<Id, Account>) bulkData.get('accountMap');
+            if (accountMap != null) {
+                Id accountId = getAccountIdForRecord(targetRecord, bulkData);
+                if (accountId != null && accountMap.containsKey(accountId)) {
+                    recipientRecords.put('Account', accountMap.get(accountId));
+                }
             }
         }
 
-        // Add contact if available in bulk data
-        Map<String, Object> recipientRecordsMapFromBulk = (Map<String, Object>) bulkData.get('recipientRecordsMap');
-        if (recipientRecordsMapFromBulk != null) {
-            // Copy Contact if present
-            if (recipientRecordsMapFromBulk.containsKey('Contact')) {
-                recipientRecords.put('Contact', recipientRecordsMapFromBulk.get('Contact'));
+        // Pull recipient Contact / User out of the per-record map populated by
+        // RI_CommAutomationBulkDataCollector.buildRecipientRecords. That map is
+        // only built when an email child exists; for SMS-only automations we
+        // fall back to the first contact on the account (matches the phone
+        // resolver's "first contact" rule in RI_SMSPhoneNumberResolver).
+        Map<Id, Map<String, Object>> recipientRecordsByRecordId = (Map<Id, Map<String, Object>>) bulkData.get(
+            'recipientRecordsByRecordId'
+        );
+        if (recipientRecordsByRecordId != null && targetRecord.get('Id') != null) {
+            Map<String, Object> perRecordMap = recipientRecordsByRecordId.get((Id) targetRecord.get('Id'));
+            if (perRecordMap != null) {
+                if (perRecordMap.get('recipientContact') instanceof Contact) {
+                    recipientRecords.put('Contact', (Contact) perRecordMap.get('recipientContact'));
+                }
+                if (perRecordMap.get('recipientUser') instanceof User) {
+                    recipientRecords.put('User', (User) perRecordMap.get('recipientUser'));
+                }
             }
-            // Copy User if present
-            if (recipientRecordsMapFromBulk.containsKey('User')) {
-                recipientRecords.put('User', recipientRecordsMapFromBulk.get('User'));
+        }
+
+        if (!recipientRecords.containsKey('Contact')) {
+            Contact firstContact = getFirstAccountContact(targetRecord, bulkData);
+            if (firstContact != null) {
+                recipientRecords.put('Contact', firstContact);
             }
         }
 
         return recipientRecords;
+    }
+
+    /**
+     * @description Returns the first contact for the target's account from bulk data,
+     *              mirroring the SMS phone-number resolver's recipient rule. Used
+     *              when no email-side recipient was built for this record (SMS-only
+     *              automations).
+     * @param targetRecord The target record
+     * @param bulkData Pre-queried bulk data
+     * @return Contact The first contact, or null if not found
+     */
+    private static Contact getFirstAccountContact(sObject targetRecord, Map<String, Object> bulkData) {
+        Id accountId = getAccountIdForRecord(targetRecord, bulkData);
+        if (accountId == null) {
+            return null;
+        }
+        Map<Id, List<Contact>> accountContactsMap = (Map<Id, List<Contact>>) bulkData.get('accountContactsMap');
+        if (accountContactsMap == null || !accountContactsMap.containsKey(accountId)) {
+            return null;
+        }
+        List<Contact> contacts = accountContactsMap.get(accountId);
+        if (contacts == null || contacts.isEmpty()) {
+            return null;
+        }
+        return contacts[0];
     }
 
     /**
