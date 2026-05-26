@@ -10,8 +10,14 @@ public class RI_CapDTO {
     public BusinessDTO business;
     public List<ContactDTO> contacts;
     public List<RI_CapPolicyDTO.PolicyDTO> policies;
+    public Map<String, Object> underwriting;
+    public String callbackUrl;
 
     public class Submission {
+        // DEPRECATED: submissionId is removed from the public API contract in
+        // schema v2 — server owns Submission__c.Id. Kept here only so legacy
+        // callers/tests still deserialize cleanly. Will be removed in Phase 3
+        // alongside the ingest service rewrite.
         public String submissionId;
         public String source;
         public String agentCode;
