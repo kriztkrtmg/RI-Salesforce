@@ -11,7 +11,6 @@ public class RI_CapDTO {
     public List<ContactDTO> contacts;
     public List<RI_CapPolicyDTO.PolicyDTO> policies;
     public Map<String, Object> underwriting;
-    public String callbackUrl;
 
     public class Submission {
         // DEPRECATED: submissionId is removed from the public API contract in
@@ -24,6 +23,9 @@ public class RI_CapDTO {
         public String channel;
         public String submittedAt;
         public String remarks;
+        // schema v2: callback target moved into the submission block so the
+        // whole webhook config travels with submission metadata.
+        public String callbackUrl;
     }
 
     public class AccountDTO {
@@ -34,6 +36,7 @@ public class RI_CapDTO {
         public String lastName;
         public String email;
         public String phone;
+        public String mobilePhone; // → Account.VRNA__Cell_Phone__c
         public String dateOfBirth;
         public String agency;
         public String branch;
@@ -90,6 +93,7 @@ public class RI_CapDTO {
         public String state;
         public String postalCode;
         public String country;
+        public String county; // optional — only the mailing address county is currently persisted (Account.Mailing_County__c)
         public Boolean sameAsMailing;
         public Boolean sameAsAccount;
         public Boolean sameAsRiskAddress;

@@ -13,6 +13,8 @@ public class RI_CapPolicyDTO {
         public String department;
         public String effectiveDate;
         public String expirationDate;
+        public String recordType; // DeveloperName of VRNA__Policy__c.RecordTypeId (e.g. "Prospective_PL_LOB")
+        public Boolean isActive; // → VRNA__Policy__c.Active_Policy__c
         public RI_CapDTO.Address riskAddress;
         public Carrier carrier;
         public Premium premium;

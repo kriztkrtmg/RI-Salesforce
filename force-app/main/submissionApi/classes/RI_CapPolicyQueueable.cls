@@ -24,7 +24,8 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         'commercial_property' => 'Commercial Property',
         'workers_compensation' => 'Worker\'s Compensation',
         'umbrella' => 'Commercial Umbrella',
-        'trucking' => 'Truckers'
+        // schema v2: 'trucking' is now a department; the LOB code is 'trucker'.
+        'trucker' => 'Truckers'
     };
 
     private final RI_CapPolicyDTO.PolicyDTO policy;
@@ -109,6 +110,17 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             p.VRNA__Policy_Number__c = policy.policyNumber;
         }
         p.VRNA__Status__c = String.isNotBlank(policy.status) ? policy.status : 'Submission to Underwriters';
+        // schema v2: optional caller-supplied RecordType DeveloperName (resolved via cache).
+        if (String.isNotBlank(policy.recordType)) {
+            Id rtId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', policy.recordType);
+            if (rtId != null) {
+                p.RecordTypeId = rtId;
+            }
+        }
+        // schema v2: optional Active_Policy__c flag (defaults to org/field default when null).
+        if (policy.isActive != null) {
+            p.Active_Policy__c = policy.isActive;
+        }
         if (policy.boundDate != null) {
             p.VRNA__Date_First_Written__c = parseDate(policy.boundDate);
         }

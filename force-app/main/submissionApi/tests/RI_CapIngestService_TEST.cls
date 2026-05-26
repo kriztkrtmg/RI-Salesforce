@@ -273,7 +273,7 @@ private class RI_CapIngestService_TEST {
     static void callbackUrlSchedulesPendingDelivery() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-cb', 'acct-cb');
-            dto.callbackUrl = 'https://example.com/webhooks/sub';
+            dto.submission.callbackUrl = 'https://example.com/webhooks/sub';
 
             Test.startTest();
             Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
@@ -296,7 +296,7 @@ private class RI_CapIngestService_TEST {
     static void callbackUrlBlankSchedulesNothing() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-nocb', 'acct-nocb');
-            dto.callbackUrl = null;
+            dto.submission.callbackUrl = null;
 
             Test.startTest();
             Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));

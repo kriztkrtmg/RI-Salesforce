@@ -76,7 +76,9 @@ public without sharing class RI_CapIngestService {
             Submission__c envelope = insertEnvelope(dto, rawPayload, naturalKeyHash, account.Id, underwritingId);
 
             // Schedule outbound webhook callback (no-op when callbackUrl is blank).
-            RI_CapCallbackService.schedulePending(envelope.Id, dto.callbackUrl);
+            // schema v2: callbackUrl lives inside the submission block.
+            String callbackUrl = (dto.submission == null) ? null : dto.submission.callbackUrl;
+            RI_CapCallbackService.schedulePending(envelope.Id, callbackUrl);
 
             List<Id> jobIds = enqueuePolicyJobs(dto, account.Id, envelope.Id);
 
@@ -268,6 +270,9 @@ public without sharing class RI_CapIngestService {
         acct.VRNA__Last_Name__c = a.lastName;
         acct.VRNA__Email__c = a.email;
         acct.Phone = a.phone;
+        if (String.isNotBlank(a.mobilePhone)) {
+            acct.VRNA__Cell_Phone__c = a.mobilePhone;
+        }
         acct.Creation_Source__c = POLICY_CREATION_SOURCE;
         if (String.isNotBlank(a.agency)) {
             acct.Agency__c = a.agency;
@@ -297,6 +302,11 @@ public without sharing class RI_CapIngestService {
             }
             if (String.isNotBlank(a.mailingAddress.country)) {
                 acct.ShippingCountryCode = a.mailingAddress.country;
+            }
+            // Optional county — only persisted for the mailing address (no
+            // dedicated billing-county field on Account).
+            if (String.isNotBlank(a.mailingAddress.county)) {
+                acct.Mailing_County__c = a.mailingAddress.county;
             }
         }
         RI_CapDTO.Address billing = resolveBillingAddress(a);

@@ -60,10 +60,11 @@ private class RI_CapApiValidator_TEST {
     }
 
     @IsTest
-    static void truckingRequiresDot() {
+    static void truckerRequiresDot() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-t', 'acct-t');
-        dto.policies[0].lineOfBusiness = 'trucking';
-        dto.policies[0].department = 'commercial';
+        // schema v2: LOB code is now 'trucker', department is 'trucking'.
+        dto.policies[0].lineOfBusiness = 'trucker';
+        dto.policies[0].department = 'trucking';
         try {
             RI_CapApiValidator.validate(dto);
             System.assert(false);
@@ -168,17 +169,18 @@ private class RI_CapApiValidator_TEST {
     }
 
     @IsTest
-    static void truckingUnderPersonalIsRejected() {
+    static void truckerUnderPersonalIsRejected() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mismatch-2', 'acct-mismatch-2');
-        dto.policies[0].lineOfBusiness = 'trucking';
+        // schema v2: 'trucker' (LOB) is only valid under the 'trucking' department.
+        dto.policies[0].lineOfBusiness = 'trucker';
         dto.policies[0].department = 'personal';
         try {
             RI_CapApiValidator.validate(dto);
-            System.assert(false, 'expected INCONSISTENT_FIELDS on trucking + personal');
+            System.assert(false, 'expected INCONSISTENT_FIELDS on trucker + personal');
         } catch (RI_CapValidationException ve) {
             Boolean foundCrossField = false;
             for (RI_CapValidationException.ValidationError e : ve.getValidationErrors()) {
-                if (e.message.contains('lineOfBusiness=trucking') && e.message.contains('department=personal')) {
+                if (e.message.contains('lineOfBusiness=trucker') && e.message.contains('department=personal')) {
                     foundCrossField = true;
                 }
             }

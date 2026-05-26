@@ -31,7 +31,9 @@ public without sharing class RI_PolicyApiService {
         'commercial_property' => 'Commercial Property',
         'workers_compensation' => 'Worker\'s Compensation',
         'umbrella' => 'Commercial Umbrella',
-        'trucking' => 'Truckers'
+        // Renamed from 'trucking' (now a department code) to 'trucker' so the
+        // LOB code stays singular and doesn't collide with the department.
+        'trucker' => 'Truckers'
     };
 
     private static final Map<String, String> VRNA_TYPE_TO_LOB = buildInverseLobMap();
@@ -46,9 +48,10 @@ public without sharing class RI_PolicyApiService {
             'general_liability',
             'commercial_property',
             'workers_compensation',
-            'umbrella',
-            'trucking'
+            'umbrella'
         },
+        // New department for trucking lines (was previously under 'commercial').
+        'trucking' => new Set<String>{ 'trucker' },
         'benefits' => new Set<String>{ 'life' }
     };
 

@@ -1503,6 +1503,7 @@ components:
         state: { type: string, description: 'ISO/USPS code, e.g. "CO"' }
         postalCode: { type: string }
         country: { type: string }
+        county: { type: string, description: 'Optional. Only the mailing-address county is persisted (Account.Mailing_County__c).' }
         sameAsMailing: { type: boolean }
         sameAsAccount: { type: boolean }
         sameAsRiskAddress: { type: boolean }
@@ -1538,14 +1539,6 @@ components:
             priorLossOrClaim5yr: false
             coverageDisruption3yr: true
             coverageDisruptionNonpayment: false
-        callbackUrl:
-          type: string
-          format: uri
-          description: |
-            Schema-v2 outbound webhook destination. When provided, a
-            Submission_Callback__c row is created with status `pending`.
-            Actual HTTP delivery is implemented in a follow-up PR.
-          example: https://cap.example.com/webhooks/submission
 
     SubmissionMeta:
       type: object
@@ -1556,6 +1549,14 @@ components:
         channel: { type: string, description: 'Free-form (schema v2). Defaults to "API" when omitted.' }
         submittedAt: { type: string, format: date-time }
         remarks: { type: string }
+        callbackUrl:
+          type: string
+          format: uri
+          description: |
+            Schema-v2 outbound webhook destination. When provided, a
+            Submission_Callback__c row is created with status `pending`.
+            Actual HTTP delivery is implemented in a follow-up PR.
+          example: https://cap.example.com/webhooks/submission
 
     SubmissionAccountDTO:
       type: object
@@ -1576,6 +1577,7 @@ components:
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
+        mobilePhone: { type: string, description: 'Optional. Mapped to Account.VRNA__Cell_Phone__c.' }
         dateOfBirth: { type: string, format: date }
         agency: { type: string }
         branch: { type: string }
@@ -2122,14 +2124,14 @@ components:
       type: object
       description: |
         LOB-specific blocks are conditionally required:
-        - `personal_auto` / `commercial_auto` / `trucking` → `drivers` (≥1) and `vehicles` (≥1)
+        - `personal_auto` / `commercial_auto` / `trucker` → `drivers` (≥1) and `vehicles` (≥1)
         - `homeowners` → `property`
         - `life` → `lifeInsured` and `beneficiaries` (≥1, percentages must total 100)
         - `bop` / `commercial_property` → `locations` (≥1, exactly one with `isPrimary: true`)
         - `workers_compensation` → `workersComp`
         - `umbrella` → `umbrella.underlyingPolicies` (≥1)
         - `general_liability` → `generalLiability`
-        - `trucking` → `truckingOperations`
+        - `trucker` → `truckingOperations`
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
 
@@ -2145,7 +2147,8 @@ components:
         | `department` | Allowed `lineOfBusiness` |
         |---|---|
         | `personal`   | `personal_auto`, `homeowners` |
-        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` |
+        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella` |
+        | `trucking`   | `trucker` |
         | `benefits`   | `life` |
 
         ## Symmetric on read
@@ -2203,6 +2206,16 @@ components:
             the underlying picklist label).
         policyNumber:   { type: string }
         status:         { type: string }
+        recordType:
+          type: string
+          description: |
+            Optional. DeveloperName of the target VRNA__Policy__c RecordType
+            (e.g. `Prospective_PL_LOB`, `Prospective_P_C_LOB`,
+            `Prospective_Basic_Benefits`). When omitted the server picks a
+            default based on `department` and `lineOfBusiness`.
+        isActive:
+          type: boolean
+          description: 'Optional. Mapped to VRNA__Policy__c.Active_Policy__c. Defaults to the org/field default when omitted.'
         effectiveDate:  { type: string, format: date }
         expirationDate: { type: string, format: date }
         boundDate:      { type: string, format: date }
