@@ -822,10 +822,11 @@ public with sharing class RI_ReceptionistLookupService {
 
     /**
      * @description Strips all non-digit characters, then returns the last 10 digits.
-     *              Handles +1 country codes and formatted numbers alike.
+     *              Handles +1 country codes and formatted numbers alike. Public so
+     *              sibling receptionist services (e.g. RI_MCPReceptionistTaskService)
+     *              can normalise the same way without duplicating the implementation.
      */
-    @TestVisible
-    private static String normalizePhone(String phone) {
+    public static String normalizePhone(String phone) {
         if (String.isBlank(phone)) {
             return '';
         }

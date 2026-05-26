@@ -54,7 +54,7 @@ private class RI_LOBTaggingServiceDB_TEST {
         Map<Id, VRNA__Policy__c> db = requery(bundle);
         System.assertEquals('Anchor', db.get(home.Id).Policy_Identifier_Tag__c, 'Homeowners = Anchor (PL priority 1)');
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(auto.Id).Policy_Identifier_Tag__c,
             'Personal Auto = CrossSell (bundle sibling)'
         );
@@ -79,8 +79,8 @@ private class RI_LOBTaggingServiceDB_TEST {
             db.get(auto.Id).Policy_Identifier_Tag__c,
             'Auto = Anchor (highest PL rank among the three)'
         );
-        System.assertEquals('CrossSell', db.get(renters.Id).Policy_Identifier_Tag__c, 'Renters = CrossSell');
-        System.assertEquals('CrossSell', db.get(condo.Id).Policy_Identifier_Tag__c, 'Condo = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(renters.Id).Policy_Identifier_Tag__c, 'Renters = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(condo.Id).Policy_Identifier_Tag__c, 'Condo = CrossSell');
     }
 
     @IsTest
@@ -100,10 +100,10 @@ private class RI_LOBTaggingServiceDB_TEST {
 
         Map<Id, VRNA__Policy__c> db = requery(bundle);
         System.assertEquals('Anchor', db.get(home.Id).Policy_Identifier_Tag__c, 'Homeowners = Anchor (PL priority 1)');
-        System.assertEquals('CrossSell', db.get(auto.Id).Policy_Identifier_Tag__c, 'Auto = CrossSell');
-        System.assertEquals('CrossSell', db.get(renters.Id).Policy_Identifier_Tag__c, 'Renters = CrossSell');
-        System.assertEquals('CrossSell', db.get(condo.Id).Policy_Identifier_Tag__c, 'Condo = CrossSell');
-        System.assertEquals('CrossSell', db.get(umbrella.Id).Policy_Identifier_Tag__c, 'Umbrella = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(auto.Id).Policy_Identifier_Tag__c, 'Auto = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(renters.Id).Policy_Identifier_Tag__c, 'Renters = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(condo.Id).Policy_Identifier_Tag__c, 'Condo = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(umbrella.Id).Policy_Identifier_Tag__c, 'Umbrella = CrossSell');
     }
 
     // ─── CL Bundle ────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ private class RI_LOBTaggingServiceDB_TEST {
             db.get(bop.Id).Policy_Identifier_Tag__c,
             'BOP Liability = Anchor (CL priority 1)'
         );
-        System.assertEquals('CrossSell', db.get(gl.Id).Policy_Identifier_Tag__c, 'General Liability = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(gl.Id).Policy_Identifier_Tag__c, 'General Liability = CrossSell');
     }
 
     @IsTest
@@ -149,11 +149,11 @@ private class RI_LOBTaggingServiceDB_TEST {
             'BOP Property = Anchor (CL priority 2, highest present)'
         );
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(bizAuto.Id).Policy_Identifier_Tag__c,
             'Business Automobile = CrossSell'
         );
-        System.assertEquals('CrossSell', db.get(gl.Id).Policy_Identifier_Tag__c, 'General Liability = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(gl.Id).Policy_Identifier_Tag__c, 'General Liability = CrossSell');
     }
 
     @IsTest
@@ -178,15 +178,15 @@ private class RI_LOBTaggingServiceDB_TEST {
             db.get(bopLiab.Id).Policy_Identifier_Tag__c,
             'BOP Liability = Anchor (CL priority 1)'
         );
-        System.assertEquals('CrossSell', db.get(bopProp.Id).Policy_Identifier_Tag__c, 'BOP Property = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(bopProp.Id).Policy_Identifier_Tag__c, 'BOP Property = CrossSell');
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(bizAuto.Id).Policy_Identifier_Tag__c,
             'Business Automobile = CrossSell'
         );
-        System.assertEquals('CrossSell', db.get(gl.Id).Policy_Identifier_Tag__c, 'General Liability = CrossSell');
-        System.assertEquals('CrossSell', db.get(wc.Id).Policy_Identifier_Tag__c, 'WC = CrossSell');
-        System.assertEquals('CrossSell', db.get(cyber.Id).Policy_Identifier_Tag__c, 'Cyber = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(gl.Id).Policy_Identifier_Tag__c, 'General Liability = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(wc.Id).Policy_Identifier_Tag__c, 'WC = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(cyber.Id).Policy_Identifier_Tag__c, 'Cyber = CrossSell');
     }
 
     // ─── Mixed PL + CL Bundle ─────────────────────────────────────────────────
@@ -210,7 +210,7 @@ private class RI_LOBTaggingServiceDB_TEST {
             'PL priority is checked first — Homeowners wins Anchor over BOP'
         );
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(bop.Id).Policy_Identifier_Tag__c,
             'BOP Liability = CrossSell when PL type present in same bundle'
         );
@@ -235,9 +235,9 @@ private class RI_LOBTaggingServiceDB_TEST {
             db.get(bop.Id).Policy_Identifier_Tag__c,
             'BOP Liability = Anchor (CL priority wins; Accident is specialty with no PL priority rank)'
         );
-        System.assertEquals('CrossSell', db.get(gl.Id).Policy_Identifier_Tag__c, 'GL = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(gl.Id).Policy_Identifier_Tag__c, 'GL = CrossSell');
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(accident.Id).Policy_Identifier_Tag__c,
             'Accident = CrossSell (specialty sibling)'
         );
@@ -262,12 +262,12 @@ private class RI_LOBTaggingServiceDB_TEST {
 
         Map<Id, VRNA__Policy__c> db = requery(bundle);
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(auto.Id).Policy_Identifier_Tag__c,
             'Non-fresh account: Auto = CrossSell'
         );
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.get(renters.Id).Policy_Identifier_Tag__c,
             'Non-fresh account: Renters = CrossSell'
         );
@@ -289,8 +289,8 @@ private class RI_LOBTaggingServiceDB_TEST {
         Test.stopTest();
 
         Map<Id, VRNA__Policy__c> db = requery(bundle);
-        System.assertEquals('CrossSell', db.get(gl.Id).Policy_Identifier_Tag__c, 'Non-fresh account: GL = CrossSell');
-        System.assertEquals('CrossSell', db.get(wc.Id).Policy_Identifier_Tag__c, 'Non-fresh account: WC = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(gl.Id).Policy_Identifier_Tag__c, 'Non-fresh account: GL = CrossSell');
+        System.assertEquals('Cross-Sell', db.get(wc.Id).Policy_Identifier_Tag__c, 'Non-fresh account: WC = CrossSell');
     }
 
     // ─── Renewal lineage carries through DB round-trip ───────────────────────
@@ -326,7 +326,7 @@ private class RI_LOBTaggingServiceDB_TEST {
         insert anchor;
 
         VRNA__Policy__c priorGl = buildCL(acc.Id, 'General Liability', 3000);
-        priorGl.Policy_Identifier_Tag__c = 'CrossSell';
+        priorGl.Policy_Identifier_Tag__c = 'Cross-Sell';
         insert priorGl;
 
         VRNA__Policy__c renewal = buildCL(acc.Id, 'General Liability', 3200);
@@ -339,7 +339,7 @@ private class RI_LOBTaggingServiceDB_TEST {
 
         VRNA__Policy__c db = [SELECT Policy_Identifier_Tag__c FROM VRNA__Policy__c WHERE Id = :renewal.Id];
         System.assertEquals(
-            'CrossSell',
+            'Cross-Sell',
             db.Policy_Identifier_Tag__c,
             'CL renewal inherits CrossSell from prior GL — persisted to DB'
         );
