@@ -96,14 +96,55 @@ The 7 fields to remove via `--post-destructive-changes`:
 
 ---
 
+## Item 6 — qastageb org-state cleanup (uncovered by 2026-05-27 deploy validate)
+
+The schema-v2 code deployed cleanly to qastageb on 2026-05-27 (deploy `0Af7z00000uJH9mCAG`, NoTestRun), but a prior test-running validate surfaced three org-config issues that block CAP-test suites locally. Code is fine in CI — these are qastageb-only and need admin work.
+
+### 6a. Test user (`Dilip Ale`, 0057z00000Z9hmLAAR) missing a permset
+
+Manifest: `RI_QuickCreateController_TEST.getAdminUser()` picks the first active System Administrator alphabetically — that's Dilip in qastageb. Current state: only `RNG_System_Admin_Additional_Permissions` is assigned.
+
+**Fix:** also assign `RNG_Bypass_Validations`. Until that lands, validation rules silently reject test inserts, leading to the "Expected: 1, Actual: 0" cluster (14 tests in the May 27 validate).
+
+Permanent fix: item #5 in this doc (refactor `getAdminUser()` to create a fresh user).
+
+### 6b. `Carrier_Non_Renewal` not on Commercial-Lines RecordTypes
+
+`VRNA__Policy__c.Carrier_Related_Risk__c` has `Carrier_Non_Renewal` active globally, but the May 27 admin work only assigned it to **Personal-Line** RecordTypes. The default RecordType for new policies (and what the test admin user inherits) is `Prospective_P_C` (Commercial Lines) — which doesn't have the value.
+
+**Fix:** assign `Carrier_Non_Renewal` to every active VRNA__Policy__c RecordType (or at minimum to `Prospective_P_C`, `Written_P_and_C`, `Remarket_P_C`, etc.). The 2 `RI_PolicyReadDTO_TEST` failures (`previousTermCarrierNonRenewedTraversesPriorPolicy`, `carrierNonRenewalDerivedFromFlagMembership`) will then clear.
+
+### 6c. VRAS v1.237 NullPointerException in `AccountPaymentPreference` BeforeUpdate
+
+When CAP ingest runs `naturalKeyMatchReusesExistingAccount` against an existing Account in qastageb, VRAS's BeforeUpdate trigger dereferences a null object. Pure managed-package code, not ours.
+
+**Possible fixes (need product/admin call):**
+- Upgrade Veruna package (latest is past 1.237)
+- Open a ticket with Veruna support
+- If the failure is data-shaped, identify which field on the involved Account row is null and backfill
+
+Until then, that one ingest test fails in qastageb regardless of any CAP code changes.
+
+### 6d. (Optional) Decommission legacy `Submission__c` fields
+
+Per the org describe, qastageb still carries `Ingest_Status__c` and `Primary_Contact__c` on `Submission__c`. The schema-v2 code doesn't reference them — they're harmless clutter but worth removing for hygiene.
+
+**Fix:** add them to `manifest/destructive-cap-cleanup/destructiveChanges.xml` in a follow-up cleanup deploy.
+
+---
+
 ## Suggested Sequencing
 
-| Order | Item | Why first |
+Updated after the 2026-05-27 work session:
+
+| Order | Item | Status |
 |---|---|---|
-| 1 | #5 `getAdminUser()` fix | Fastest win, removes the fragility that bit us today |
-| 2 | #4 Real deploy to qastageb | Unblocks the team using the new schema |
-| 3 | #3 Postman refresh | Helps callers / QA test against the new shape |
-| 4 | #2 Webhook delivery | Largest scope; needs Remote Site vs Named Credential discussion before code |
+| ~~1~~ | ~~#4 Real deploy to qastageb~~ | ✅ **Done** — deploy `0Af7z00000uJH9mCAG`, schema-v2 + destructive landed |
+| ~~2~~ | ~~#3 Postman refresh~~ | ✅ **Done** — PR #239 (`feature/cap-response-symmetry-and-webhook`) |
+| ~~3~~ | ~~#2 Webhook delivery~~ | ✅ **Code done** in PR #239; per-env enablement (CMT rows + scheduler cron) still pending |
+| 1 | #6 qastageb org-state | **Admin work**, blocks CAP test suite runs in qastageb |
+| 2 | #5 `getAdminUser()` fix | 30-min code change, removes the fragility item #6a points at |
+| 3 | Per-env webhook enablement | After PR #239 merges + deploys: create `CAP_Webhook_Endpoint__mdt` rows, schedule retry job |
 
 ---
 
