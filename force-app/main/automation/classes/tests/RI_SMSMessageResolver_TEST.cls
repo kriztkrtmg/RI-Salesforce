@@ -63,9 +63,16 @@ private class RI_SMSMessageResolver_TEST {
         testPolicy.VRNA__Policy_Number__c = 'POL-12345';
         insert testPolicy;
 
+        // Re-query so VRNA__Account__r relationship is populated for the merger.
+        VRNA__Policy__c queriedPolicy = [
+            SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name
+            FROM VRNA__Policy__c
+            WHERE Id = :testPolicy.Id
+        ];
+
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Hello [!Account.Name], your policy [!VRNA__Policy__c.VRNA__Policy_Number__c]'
+            'Hello [!VRNA__Policy__c.VRNA__Account__r.Name], your policy [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -75,16 +82,12 @@ private class RI_SMSMessageResolver_TEST {
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<Id, Account> accountMap = new Map<Id, Account>();
-        accountMap.put(testAccount.Id, testAccount);
-
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('accountMap', accountMap);
 
         // Test
         Test.startTest();
-        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(testPolicy, smsAuto, bulkData);
+        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(queriedPolicy, smsAuto, bulkData);
         Test.stopTest();
 
         // Verify
@@ -180,16 +183,18 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
-        // Prepare bulk data with recipientRecordsMap containing Contact
+        // Bulk data shape: resolver reads recipients from
+        // recipientRecordsByRecordId[targetId] with keys recipientContact / recipientUser.
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<String, Object> recipientRecordsMap = new Map<String, Object>();
-        recipientRecordsMap.put('Contact', testContact);
+        Map<String, Object> perRecord = new Map<String, Object>{ 'recipientContact' => testContact };
+        Map<Id, Map<String, Object>> recipientRecordsByRecordId = new Map<Id, Map<String, Object>>();
+        recipientRecordsByRecordId.put(testPolicy.Id, perRecord);
 
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('recipientRecordsMap', recipientRecordsMap);
+        bulkData.put('recipientRecordsByRecordId', recipientRecordsByRecordId);
 
         // Test
         Test.startTest();
@@ -247,16 +252,18 @@ private class RI_SMSMessageResolver_TEST {
         SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
         smsAuto.Recipient_Type__c = 'Primary Producer';
 
-        // Prepare bulk data with recipientRecordsMap containing User
+        // Bulk data shape: resolver reads recipients from
+        // recipientRecordsByRecordId[targetId] with keys recipientContact / recipientUser.
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<String, Object> recipientRecordsMap = new Map<String, Object>();
-        recipientRecordsMap.put('User', producerUser);
+        Map<String, Object> perRecord = new Map<String, Object>{ 'recipientUser' => producerUser };
+        Map<Id, Map<String, Object>> recipientRecordsByRecordId = new Map<Id, Map<String, Object>>();
+        recipientRecordsByRecordId.put(testPolicy.Id, perRecord);
 
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('recipientRecordsMap', recipientRecordsMap);
+        bulkData.put('recipientRecordsByRecordId', recipientRecordsByRecordId);
 
         // Test
         Test.startTest();
@@ -286,31 +293,33 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
+        // Re-query so VRNA__Account__r relationship is populated for the merger.
+        VRNA__Policy__c queriedPolicy = [
+            SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.Type
+            FROM VRNA__Policy__c
+            WHERE Id = :testPolicy.Id
+        ];
+
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Account: [!Account.Name], Type: [!Account.Type], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
+            'Account: [!VRNA__Policy__c.VRNA__Account__r.Name], Type: [!VRNA__Policy__c.VRNA__Account__r.Type], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
         SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
-        // Prepare bulk data with accountMap
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<Id, Account> accountMap = new Map<Id, Account>();
-        accountMap.put(testAccount.Id, testAccount);
-
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('accountMap', accountMap);
 
         // Test
         Test.startTest();
-        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(testPolicy, smsAuto, bulkData);
+        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(queriedPolicy, smsAuto, bulkData);
         Test.stopTest();
 
-        // Verify Account merge fields were resolved from accountMap
+        // Verify Account merge fields were resolved via the Policy relationship
         Assert.isNotNull(resolvedMessage, 'Should return resolved message');
         Assert.isTrue(resolvedMessage.contains('Test Account'), 'Should contain account name');
         Assert.isTrue(resolvedMessage.contains('Customer'), 'Should contain account type');
@@ -358,9 +367,16 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
+        // Re-query so VRNA__Account__r relationship is populated for the merger.
+        VRNA__Policy__c queriedPolicy = [
+            SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name
+            FROM VRNA__Policy__c
+            WHERE Id = :testPolicy.Id
+        ];
+
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Contact: [!Contact.FirstName], Agent: [!User.FirstName], Account: [!Account.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
+            'Contact: [!Contact.FirstName], Agent: [!User.FirstName], Account: [!VRNA__Policy__c.VRNA__Account__r.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -370,21 +386,20 @@ private class RI_SMSMessageResolver_TEST {
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<Id, Account> accountMap = new Map<Id, Account>();
-        accountMap.put(testAccount.Id, testAccount);
-
-        Map<String, Object> recipientRecordsMap = new Map<String, Object>();
-        recipientRecordsMap.put('Contact', testContact);
-        recipientRecordsMap.put('User', producerUser);
+        Map<String, Object> perRecord = new Map<String, Object>{
+            'recipientContact' => testContact,
+            'recipientUser' => producerUser
+        };
+        Map<Id, Map<String, Object>> recipientRecordsByRecordId = new Map<Id, Map<String, Object>>();
+        recipientRecordsByRecordId.put(queriedPolicy.Id, perRecord);
 
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('accountMap', accountMap);
-        bulkData.put('recipientRecordsMap', recipientRecordsMap);
+        bulkData.put('recipientRecordsByRecordId', recipientRecordsByRecordId);
 
         // Test
         Test.startTest();
-        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(testPolicy, smsAuto, bulkData);
+        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(queriedPolicy, smsAuto, bulkData);
         Test.stopTest();
 
         // Verify ALL merge fields were resolved
@@ -427,24 +442,24 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
-        // Prepare bulk data WITHOUT accountMap but WITH recipientRecordsMap
+        // Bulk data with recipient Contact under recipientRecordsByRecordId, no accountMap.
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<String, Object> recipientRecordsMap = new Map<String, Object>();
-        recipientRecordsMap.put('Contact', testContact);
+        Map<String, Object> perRecord = new Map<String, Object>{ 'recipientContact' => testContact };
+        Map<Id, Map<String, Object>> recipientRecordsByRecordId = new Map<Id, Map<String, Object>>();
+        recipientRecordsByRecordId.put(testPolicy.Id, perRecord);
 
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('recipientRecordsMap', recipientRecordsMap);
-        // No accountMap added
+        bulkData.put('recipientRecordsByRecordId', recipientRecordsByRecordId);
 
         // Test
         Test.startTest();
         String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(testPolicy, smsAuto, bulkData);
         Test.stopTest();
 
-        // Verify Contact merge fields were resolved (tests recipientRecordsMap path)
+        // Verify Contact merge fields were resolved (tests recipientRecordsByRecordId path)
         Assert.isNotNull(resolvedMessage, 'Should return resolved message');
         Assert.isTrue(resolvedMessage.contains('Test'), 'Should contain contact first name');
         Assert.isTrue(resolvedMessage.contains('POL-11111'), 'Should contain policy number');
@@ -511,32 +526,34 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
+        // Re-query so VRNA__Account__r relationship is populated for the merger.
+        VRNA__Policy__c queriedPolicy = [
+            SELECT Id, VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name
+            FROM VRNA__Policy__c
+            WHERE Id = :testPolicy.Id
+        ];
+
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Account: [!Account.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
+            'Account: [!VRNA__Policy__c.VRNA__Account__r.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
         SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
-        // Prepare bulk data with accountMap but WITHOUT recipientRecordsMap
+        // Bulk data has only smsTemplateMap; no recipientRecordsByRecordId.
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
 
-        Map<Id, Account> accountMap = new Map<Id, Account>();
-        accountMap.put(testAccount.Id, testAccount);
-
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', smsTemplateMap);
-        bulkData.put('accountMap', accountMap);
-        // No recipientRecordsMap added
 
         // Test
         Test.startTest();
-        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(testPolicy, smsAuto, bulkData);
+        String resolvedMessage = RI_SMSMessageResolver.getResolvedSMSMessage(queriedPolicy, smsAuto, bulkData);
         Test.stopTest();
 
-        // Verify Account merge fields were resolved (tests accountMap path only)
+        // Verify Account merge fields were resolved via the Policy relationship
         Assert.isNotNull(resolvedMessage, 'Should return resolved message');
         Assert.isTrue(resolvedMessage.contains('Test Account'), 'Should contain account name from accountMap');
         Assert.isTrue(resolvedMessage.contains('POL-22222'), 'Should contain policy number');
