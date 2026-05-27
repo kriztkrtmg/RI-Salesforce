@@ -11,7 +11,8 @@ public with sharing class RI_RNQ_QueryHelper {
      */
     public static String getCarrierAttributeBaseQuery() {
         return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Tags__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c, Commission_Percent__c, Promotions__c' +
-            ' FROM Carrier_Attribute__c';
+            ' FROM Carrier_Attribute__c' +
+            ' WHERE Source__c = \'Renegade\'';
     }
 
     /**
@@ -23,7 +24,7 @@ public with sharing class RI_RNQ_QueryHelper {
      */
     public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
         if (filter != null && String.isNotBlank(query)) {
-            query = query + ' WHERE ' + RI_RNQUtils.getFilterClauses(filter) + ' ORDER BY Rating__c DESC';
+            query = query + ' AND ' + RI_RNQUtils.getFilterClauses(filter) + ' ORDER BY Rating__c DESC';
         }
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();

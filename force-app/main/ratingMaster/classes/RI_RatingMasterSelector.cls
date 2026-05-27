@@ -27,14 +27,21 @@ public with sharing class RI_RatingMasterSelector {
         'Commission_Percent__c',
         'Rating__c',
         'Promotions__c',
-        'Additional_Qualifier_c__c'
+        'Tags__c',
+        'Source__c'
     };
 
     // ── Policies ──
 
     public static List<VRNA__Policy__c> queryPolicies(List<String> policyIds) {
         return [
-            SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c, VRNA__Account__c
+            SELECT
+                Id,
+                Name,
+                VRNA__Policy_Type__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                VRNA__Department__c,
+                VRNA__Account__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
         ];
@@ -130,9 +137,7 @@ public with sharing class RI_RatingMasterSelector {
             return new List<Quote_Request__c>();
         }
         Set<Id> accountIds = new Set<Id>();
-        for (VRNA__Policy__c home : [
-            SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :homePolicyIds
-        ]) {
+        for (VRNA__Policy__c home : [SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :homePolicyIds]) {
             if (home.VRNA__Account__c != null) {
                 accountIds.add(home.VRNA__Account__c);
             }
@@ -251,7 +256,8 @@ public with sharing class RI_RatingMasterSelector {
                 AND Quoting_Carrier_Code__c IN :phoenixCarrierCodes
                 AND State__c = :state
                 AND Appointed_LOBs__c = :policyType
-                AND Additional_Qualifier_c__c LIKE :deptFilter
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
                 AND Carrier__r.Agent_Visibility__c = TRUE
                 AND Rating__c != 'Not Accepting'
             ORDER BY Rating__c DESC
@@ -281,7 +287,8 @@ public with sharing class RI_RatingMasterSelector {
                 Rater_Available__c = FALSE
                 AND State__c = :state
                 AND Appointed_LOBs__c = :policyType
-                AND Additional_Qualifier_c__c LIKE :deptFilter
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
                 AND Carrier__r.Agent_Visibility__c = TRUE
                 AND Rating__c != 'Not Accepting'
             ORDER BY Rating__c DESC
@@ -629,15 +636,22 @@ public with sharing class RI_RatingMasterSelector {
     public static List<Proposed_Carrier__c> queryProposedCarriersForPolicy(String policyId) {
         return [
             SELECT
-                Id, Name, Policy__c,
+                Id,
+                Name,
+                Policy__c,
                 Carrier_Name__c,
                 Carrier_Name__r.Name,
                 Carrier_Name__r.VRNA__Company_Logo_URL__c,
                 Carrier_Name__r.Carrier_Short_Name__c,
                 Billing_Company__c,
                 Billing_Company__r.Name,
-                Premium__c, Policy_Term__c, Status__c, Source__c,
-                Comments__c, Competitive_Quote_Flag__c, CreatedDate
+                Premium__c,
+                Policy_Term__c,
+                Status__c,
+                Source__c,
+                Comments__c,
+                Competitive_Quote_Flag__c,
+                CreatedDate
             FROM Proposed_Carrier__c
             WHERE Policy__c = :policyId
             ORDER BY CreatedDate DESC
@@ -653,7 +667,11 @@ public with sharing class RI_RatingMasterSelector {
         List<Carrier_Attribute__c> attrs = [
             SELECT Carrier__c, Quoting_Carrier_Code__c
             FROM Carrier_Attribute__c
-            WHERE Quoting_Carrier_Code__c IN :carrierCodes AND State__c = :state AND Rater_Available__c = TRUE
+            WHERE
+                Quoting_Carrier_Code__c IN :carrierCodes
+                AND State__c = :state
+                AND Rater_Available__c = TRUE
+                AND Source__c = 'Renegade'
         ];
         for (Carrier_Attribute__c attr : attrs) {
             carrierAccountMap.put(attr.Quoting_Carrier_Code__c, attr.Carrier__c);
@@ -671,9 +689,11 @@ public with sharing class RI_RatingMasterSelector {
         if (String.isBlank(carrierCode)) {
             return null;
         }
-        String soql = 'SELECT Quoting_Portal_URL__c FROM Carrier_Attribute__c '
-            + 'WHERE Quoting_Carrier_Code__c = :carrierCode '
-            + 'AND Quoting_Portal_URL__c != null';
+        String soql =
+            'SELECT Quoting_Portal_URL__c FROM Carrier_Attribute__c ' +
+            'WHERE Quoting_Carrier_Code__c = :carrierCode ' +
+            'AND Quoting_Portal_URL__c != null ' +
+            'AND Source__c = \'Renegade\'';
         if (String.isNotBlank(state)) {
             soql += ' AND State__c = :state';
         }

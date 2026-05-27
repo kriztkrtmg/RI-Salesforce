@@ -118,7 +118,7 @@ private class RI_CarrierAttributeController_TEST {
             try {
                 RI_CarrierAttributeController.fetchCarrierAttributes(
                     new RI_CarrierAttributeFilter(),
-                    'SELECT Id FROM Carrier_Attribute__c'
+                    'SELECT Id FROM Carrier_Attribute__c WHERE Source__c = \'Renegade\''
                 );
                 System.assert(false, 'Expected AuraHandledException was not thrown');
             } catch (AuraHandledException e) {
@@ -135,7 +135,7 @@ private class RI_CarrierAttributeController_TEST {
         filter.lob = 'Personal Auto';
         filter.raterAvailable = 'true';
 
-        String baseQuery = 'SELECT Id, State__c, Appointed_LOBs__c, Rater_Available__c, Commission_Percent__c FROM Carrier_Attribute__c WHERE Carrier__c != \'\'';
+        String baseQuery = 'SELECT Id, State__c, Appointed_LOBs__c, Rater_Available__c, Commission_Percent__c FROM Carrier_Attribute__c WHERE Carrier__c != \'\' AND Source__c = \'Renegade\'';
 
         Test.startTest();
         List<Carrier_Attribute__c> results = RI_CarrierAttributeController.fetchCarrierAttributes(filter, baseQuery);
