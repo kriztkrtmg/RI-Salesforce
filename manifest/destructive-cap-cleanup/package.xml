@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Empty payload package paired with destructiveChanges.xml.
+    sf project deploy start requires --manifest even when only doing a
+    post-destructive run; this package declares no components so nothing
+    is created or updated.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <version>59.0</version>
+</Package>

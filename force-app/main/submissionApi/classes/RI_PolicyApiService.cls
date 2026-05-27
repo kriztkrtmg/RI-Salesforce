@@ -392,6 +392,10 @@ public without sharing class RI_PolicyApiService {
     private static List<VRNA__Policy__c> querySelectPolicies(String tail, Map<String, Object> binds) {
         String soql =
             'SELECT Id, Legacy_PolicyId__c, Legacy_AccountId__c, VRNA__Account__c, ' +
+            // Schema v2: surface RecordType.DeveloperName and Active_Policy__c
+            // so the read DTO is symmetric with the POST request body fields
+            // recordType and isActive.
+            'RecordTypeId, RecordType.DeveloperName, Active_Policy__c, ' +
             'VRNA__Policy_Number__c, VRNA__Status__c, VRNA__Policy_Type__c, VRNA__Department__c, ' +
             'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c, ' +
             'VRNA__Cancellation_Date__c, VRNA__Cancellation_Reason__c, ' +

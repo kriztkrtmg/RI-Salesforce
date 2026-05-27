@@ -21,7 +21,9 @@ public class RI_AccountReadDTO {
     public String lastName;
     public String email;
     public String phone;
-    public String cellPhone;
+    // Renamed from `cellPhone` to `mobilePhone` in schema v2 so request and
+    // response use the same field name. Maps to Account.VRNA__Cell_Phone__c.
+    public String mobilePhone;
     public String gender;
     public String dateOfBirth;
     public String customerTier;
@@ -73,6 +75,7 @@ public class RI_AccountReadDTO {
         public String state;
         public String postalCode;
         public String country;
+        public String county;
     }
 
     public class UserRef {
@@ -137,7 +140,7 @@ public class RI_AccountReadDTO {
         dto.lastName = a.VRNA__Last_Name__c;
         dto.email = a.VRNA__Email__c;
         dto.phone = a.Phone;
-        dto.cellPhone = (String) safeGet(a, 'VRNA__Cell_Phone__c');
+        dto.mobilePhone = (String) safeGet(a, 'VRNA__Cell_Phone__c');
         dto.gender = (String) safeGet(a, 'VRNA__Gender__c');
         dto.dateOfBirth = a.VRNA__Birthdate__c == null ? null : String.valueOf(a.VRNA__Birthdate__c);
         dto.customerTier = a.Customer_Tier__c;
@@ -193,14 +196,16 @@ public class RI_AccountReadDTO {
             a.ShippingCity,
             a.ShippingStateCode,
             a.ShippingPostalCode,
-            a.ShippingCountryCode
+            a.ShippingCountryCode,
+            (String) safeGet(a, 'Mailing_County__c')
         );
         dto.billingAddress = projectAddress(
             a.BillingStreet,
             a.BillingCity,
             a.BillingStateCode,
             a.BillingPostalCode,
-            a.BillingCountryCode
+            a.BillingCountryCode,
+            null
         );
         return dto;
     }
@@ -422,9 +427,16 @@ public class RI_AccountReadDTO {
         String city,
         String stateCode,
         String postalCode,
-        String countryCode
+        String countryCode,
+        String county
     ) {
-        if (String.isBlank(street) && String.isBlank(city) && String.isBlank(stateCode) && String.isBlank(postalCode)) {
+        if (
+            String.isBlank(street) &&
+            String.isBlank(city) &&
+            String.isBlank(stateCode) &&
+            String.isBlank(postalCode) &&
+            String.isBlank(county)
+        ) {
             return null;
         }
         AddressProjection a = new AddressProjection();
@@ -433,6 +445,7 @@ public class RI_AccountReadDTO {
         a.state = stateCode;
         a.postalCode = postalCode;
         a.country = countryCode;
+        a.county = county;
         return a;
     }
 }

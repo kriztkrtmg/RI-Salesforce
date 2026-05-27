@@ -434,4 +434,148 @@ private class RI_CapRestApi_TEST {
             System.assertEquals(400, RestContext.response.statusCode);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Phase D — POST response is the same shape as GET
+    // ------------------------------------------------------------------
+
+    @IsTest
+    static void postResponseEchoesSubmissionDetail() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-echo', 'acc-echo');
+            setRestContext('POST', BASE_PATH, bodyFor(dto));
+
+            Test.startTest();
+            RI_CapRestApi.handlePost();
+            Test.stopTest();
+
+            String body = RestContext.response.responseBody.toString();
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+
+            // POST response now carries the same envelope GET returns: full
+            // submission detail, not just the bare ingest result.
+            System.assert(parsed.containsKey('submissionId'), 'response should include submissionId: ' + body);
+            System.assert(parsed.containsKey('accountId'), 'response should include accountId: ' + body);
+            System.assert(parsed.containsKey('status'), 'response should include status: ' + body);
+            System.assertEquals(
+                'agency_height',
+                parsed.get('source'),
+                'source from request body should echo back in response'
+            );
+            System.assertEquals(
+                'AGT-001',
+                parsed.get('agentCode'),
+                'agentCode from request body should echo back in response'
+            );
+            // Per-call signals from the ingest layer are still present alongside
+            // the detail block.
+            System.assert(parsed.containsKey('idempotent'), 'response should carry idempotent flag: ' + body);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Phase B — GET surfaces the underwriting map
+    // ------------------------------------------------------------------
+
+    @IsTest
+    static void getResponseIncludesUnderwritingMap() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account acct = new Account(Name = 'UW Echo Acct', Legacy_AccountId__c = 'acc-uw-echo');
+            insert acct;
+
+            // Build an underwriting disclosure + attributes off the same path
+            // production uses.
+            Map<String, Object> uw = new Map<String, Object>{ 'priorLossOrClaim5yr' => true, 'lapseDays' => 7 };
+            Id disclosureId = RI_CapUnderwritingService.persist(uw, acct.Id);
+            System.assertNotEquals(null, disclosureId, 'disclosure should persist');
+
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-uw-echo',
+                Status__c = 'completed',
+                Account__c = acct.Id,
+                Underwriting__c = disclosureId
+            );
+            insert env;
+
+            setRestContext('GET', BASE_PATH + '/acc-uw-echo', null);
+            Test.startTest();
+            RI_CapRestApi.handleGet();
+            Test.stopTest();
+
+            System.assertEquals(200, RestContext.response.statusCode);
+            String body = RestContext.response.responseBody.toString();
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+
+            System.assert(
+                parsed.containsKey('underwriting'),
+                'GET response should include underwriting block: ' + body
+            );
+            Map<String, Object> uwOut = (Map<String, Object>) parsed.get('underwriting');
+            System.assertEquals('true', uwOut.get('priorLossOrClaim5yr'), 'underwriting attribute should round-trip');
+            System.assertEquals(
+                '7',
+                uwOut.get('lapseDays'),
+                'underwriting numeric attribute should round-trip as text'
+            );
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Phase C — GET surfaces callback delivery history
+    // ------------------------------------------------------------------
+
+    @IsTest
+    static void getResponseIncludesCallbacks() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account acct = new Account(Name = 'CB Echo Acct', Legacy_AccountId__c = 'acc-cb-echo');
+            insert acct;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-cb-echo',
+                Status__c = 'completed',
+                Account__c = acct.Id
+            );
+            insert env;
+
+            insert new List<Submission_Callback__c>{
+                new Submission_Callback__c(
+                    Submission__c = env.Id,
+                    URL__c = 'https://example.com/cb',
+                    Status__c = 'delivered',
+                    Attempt_Number__c = 1,
+                    HTTP_Status_Code__c = 200
+                ),
+                new Submission_Callback__c(
+                    Submission__c = env.Id,
+                    URL__c = 'https://example.com/cb',
+                    Status__c = 'failed',
+                    Attempt_Number__c = 2,
+                    HTTP_Status_Code__c = 503,
+                    Error_Message__c = 'service unavailable'
+                )
+            };
+
+            setRestContext('GET', BASE_PATH + '/acc-cb-echo', null);
+            Test.startTest();
+            RI_CapRestApi.handleGet();
+            Test.stopTest();
+
+            System.assertEquals(200, RestContext.response.statusCode);
+            String body = RestContext.response.responseBody.toString();
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+
+            System.assert(parsed.containsKey('callbacks'), 'GET response should include callbacks array: ' + body);
+            List<Object> callbacks = (List<Object>) parsed.get('callbacks');
+            System.assertEquals(2, callbacks.size(), 'both attempts should be returned');
+            // Sorted attempt-desc so most recent attempt is first.
+            Map<String, Object> first = (Map<String, Object>) callbacks[0];
+            System.assertEquals(2, first.get('attemptNumber'), 'latest attempt first');
+            System.assertEquals('failed', first.get('status'));
+            // Heavy payload fields must NOT be surfaced.
+            System.assert(
+                !first.containsKey('requestPayload'),
+                'requestPayload should never be surfaced in GET response'
+            );
+            System.assert(!first.containsKey('responseBody'), 'responseBody should never be surfaced in GET response');
+        }
+    }
 }

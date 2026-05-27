@@ -43,12 +43,17 @@ global with sharing class RI_CapRestApi {
             Object idempotentFlag = result.get('idempotent');
             Boolean idempotent = idempotentFlag == true;
             RI_ResponseCode code = idempotent ? RI_ResponseCode.OK : RI_ResponseCode.PARTIAL_SUCCESS;
+            // Schema v2: enrich the POST response with the same detail shape
+            // GET emits, so consumers see the full echoed envelope (submission
+            // metadata, account, business, contacts, policies, underwriting,
+            // callbacks) without a follow-up GET round-trip.
+            Map<String, Object> body = enrichPostResponse(result);
             sendSuccess(
                 code,
                 idempotent
                     ? 'CAP envelope already exists; returning existing Submission Id'
                     : 'CAP envelope accepted; policies queued',
-                result
+                body
             );
         } catch (RI_CapValidationException ve) {
             Logger.error('CAP POST validation: ' + ve.getMessage());
@@ -261,6 +266,61 @@ global with sharing class RI_CapRestApi {
         return buildSubmissionDetail(env);
     }
 
+    /**
+     * @description Schema-v2 POST response augmentation. Takes the lean
+     *              ingest result map (submissionId, accountId, underwritingId,
+     *              contactIds, policyJobIds, status, idempotent) and re-emits
+     *              it as a full SubmissionDetail by loading the freshly-written
+     *              Submission__c and running it through buildSubmissionDetail —
+     *              the same shape GET /api/v2/cap/{accountId} returns.
+     *
+     *              The ingest-only keys (contactIds, policyJobIds, idempotent)
+     *              are carried over so the response still surfaces the
+     *              per-call signal the caller needs (e.g., "this was idempotent",
+     *              "here are the contact Salesforce Ids", "here are the
+     *              queued policy job Ids").
+     *
+     *              Falls back to the lean ingest result if the freshly-written
+     *              envelope can't be re-queried (defensive — shouldn't happen).
+     */
+    @TestVisible
+    private static Map<String, Object> enrichPostResponse(Map<String, Object> ingestResult) {
+        Object submissionIdObj = ingestResult == null ? null : ingestResult.get('submissionId');
+        if (submissionIdObj == null) {
+            return ingestResult;
+        }
+        Id submissionId = (Id) submissionIdObj;
+        List<Submission__c> envs = [
+            SELECT
+                Id,
+                Account__c,
+                Underwriting__c,
+                Status__c,
+                Source__c,
+                Channel__c,
+                Agent_Code__c,
+                Submitted_At__c,
+                Remarks__c,
+                Raw_Payload_JSON__c,
+                Policy_Outcomes_JSON__c,
+                CreatedDate,
+                LastModifiedDate
+            FROM Submission__c
+            WHERE Id = :submissionId
+            LIMIT 1
+        ];
+        if (envs.isEmpty()) {
+            return ingestResult;
+        }
+        Map<String, Object> detail = buildSubmissionDetail(envs[0]);
+        for (String key : new List<String>{ 'contactIds', 'policyJobIds', 'idempotent' }) {
+            if (ingestResult.containsKey(key)) {
+                detail.put(key, ingestResult.get(key));
+            }
+        }
+        return detail;
+    }
+
     @TestVisible
     private static Map<String, Object> buildSubmissionDetail(Submission__c env) {
         Map<String, Object> result = new Map<String, Object>();
@@ -295,6 +355,27 @@ global with sharing class RI_CapRestApi {
         }
 
         result.put('policyOutcomes', parseJsonSafe(env.Policy_Outcomes_JSON__c));
+
+        // Schema v2: expand the linked Underwriting_Disclosure__c into a
+        // key/value map under `underwriting`, mirroring the shape the POST
+        // body accepts. Null when no disclosure or no attributes.
+        if (env.Underwriting__c != null) {
+            Map<String, String> uwAttrs = RI_CapUnderwritingService.load(env.Underwriting__c);
+            if (uwAttrs != null) {
+                result.put('underwriting', uwAttrs);
+            }
+        }
+
+        // Schema v2: surface the outbound webhook delivery history under
+        // `callbacks` so consumers can see what was attempted/sent. Each
+        // entry is a lightweight summary (Request_Payload__c / Response_Body__c
+        // are intentionally omitted to keep the response size bounded).
+        if (env.Id != null) {
+            List<Map<String, Object>> callbacks = RI_CapCallbackService.load(env.Id);
+            if (callbacks != null) {
+                result.put('callbacks', callbacks);
+            }
+        }
 
         // Replace the input-envelope replay with live snapshots so callers see
         // ONE `account` and `policies` block — the current persisted state with
