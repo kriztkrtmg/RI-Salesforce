@@ -36,11 +36,11 @@ private class RI_CapWebhookPayloadBuilder_TEST {
             Submission__c env = freshSubmission('completed', 'completed');
 
             Test.startTest();
-            String json = RI_CapWebhookPayloadBuilder.build(env.Id, 1);
+            String payload = RI_CapWebhookPayloadBuilder.build(env.Id, 1);
             Test.stopTest();
 
-            System.assertNotEquals(null, json);
-            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(json);
+            System.assertNotEquals(null, payload);
+            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(payload);
             System.assertEquals('submission.completed', body.get('event'));
             System.assertEquals(env.Id, body.get('submissionId'));
             System.assertEquals(env.Account__c, body.get('accountId'));
