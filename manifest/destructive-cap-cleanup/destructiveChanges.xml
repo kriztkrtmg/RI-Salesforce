@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Post-destructive payload for the schema-v2 cleanup in qastageb (and any
+    other sandbox still carrying the legacy field). Run AFTER the forward
+    deploy of force-app/main/submissionApi completes; see
+    docs/openapi/cap-qastageb-cleanup-plan.md for the full procedure.
+
+    Of the original 7 fields targeted by /tmp/predestructive/, only
+    Submission_External_Id__c still exists in qastageb (verified
+    2026-05-27). The other 6 were already removed by an earlier partial
+    cleanup, so listing them here would fail the destructive run.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Submission__c.Submission_External_Id__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>59.0</version>
+</Package>
