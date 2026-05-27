@@ -45,7 +45,7 @@
             <value>
                 <fullName>Carrier_Non_Renewal</fullName>
                 <default>false</default>
-                <label>Carrier Non-Renewal</label>
+                <label>Carrier Non Renewal</label>
             </value>
         </valueSetDefinition>
     </valueSet>
