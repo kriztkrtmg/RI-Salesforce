@@ -1519,7 +1519,7 @@ components:
         state: { type: string, description: 'ISO/USPS code, e.g. "CO"' }
         postalCode: { type: string }
         country: { type: string }
-        county: { type: string, description: 'Optional. Only the mailing-address county is persisted (Account.Mailing_County__c).' }
+        county: { type: string, nullable: true, description: 'Optional. Only the mailing-address county is persisted (Account.Mailing_County__c); read responses surface it under mailingAddress.county.' }
         sameAsMailing: { type: boolean }
         sameAsAccount: { type: boolean }
         sameAsRiskAddress: { type: boolean }
@@ -1680,19 +1680,34 @@ components:
         allowVoice: { type: boolean }
 
     SubmissionAcceptedResult:
-      type: object
-      properties:
-        submissionId:   { type: string, description: 'Salesforce 18-char Id of the Submission__c record. Use this in PATCH /api/v2/cap/submissions/{salesforceId}.' }
-        accountId:      { type: string, description: 'Salesforce Id of the upserted Account' }
-        underwritingId: { type: string, nullable: true, description: 'Salesforce Id of the Underwriting_Disclosure__c (null when no underwriting block was sent)' }
-        contactIds:     { type: array, items: { type: string } }
-        policyJobIds:   { type: array, items: { type: string } }
-        status:         { type: string, enum: [processing, partial, completed, failed, cancelled] }
-        idempotent:     { type: boolean, description: 'true when this POST matched an existing Submission by natural-key hash and was not re-processed' }
-        policies:
-          type: array
-          description: Per-policy results (present on idempotent matches when prior outcomes exist)
-          items: { type: object }
+      description: |
+        POST /api/v2/cap response body. Schema-v2: re-uses the full
+        SubmissionDetail shape (the same one GET /api/v2/cap/{accountId}
+        returns) so the response echoes the submitted envelope plus the
+        live-state overlay, plus the per-call signals (contactIds,
+        policyJobIds, idempotent).
+      allOf:
+        - $ref: '#/components/schemas/SubmissionDetail'
+        - type: object
+          properties:
+            contactIds:
+              type: array
+              items: { type: string }
+              description: Salesforce Ids of the synchronously-upserted Contact records.
+            policyJobIds:
+              type: array
+              items: { type: string }
+              description: AsyncApexJob Ids for the per-policy queueables enqueued by this POST.
+            idempotent:
+              type: boolean
+              description: |
+                `true` when this POST matched an existing Submission by
+                natural-key hash and was not re-processed. `false` for fresh
+                ingests. The submission/account/contacts/policies/underwriting
+                blocks reflect the existing prior state when idempotent=true,
+                and the as-submitted state when idempotent=false (policies
+                from the raw payload only; live policies appear once the
+                queueables complete).
 
     DuplicateSummary:
       type: object
@@ -1804,21 +1819,37 @@ components:
         Any live entity linked to the submission but absent from the input
         replay is appended. `business` comes from the input envelope only —
         the live equivalent is nested inside `account.business`.
-      required: [submission, ingestStatus, account, contacts, policies]
+      required: [submissionId, accountId, status]
       properties:
-        submission:
-          $ref: '#/components/schemas/SubmissionMeta'
-        ingestStatus:
+        submissionId:
           type: string
-          enum: [processing, partial, completed, failed]
-        envelopeId:
-          type: string
-          description: Internal id of the submission envelope record
+          description: Salesforce 18-char Id of the Submission__c record (use in PATCH /api/v2/cap/submissions/{salesforceId}).
         accountId:
           type: string
-          description: External account id (`accountId`) the envelope resolved to
+          description: Salesforce Id of the resolved Account.
+        underwritingId:
+          type: string
+          nullable: true
+          description: Salesforce Id of the linked Underwriting_Disclosure__c (null when no underwriting block was submitted).
+        status:
+          type: string
+          enum: [processing, partial, completed, failed, cancelled]
+        source: { type: string, nullable: true }
+        channel: { type: string, nullable: true }
+        agentCode: { type: string, nullable: true }
+        submittedAt: { type: string, format: date-time, nullable: true }
+        remarks: { type: string, nullable: true }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+        dataSource:
+          type: string
+          enum: [raw_payload, live_state_only]
+          description: |
+            `raw_payload` when Submission__c.Raw_Payload_JSON__c is populated and the
+            response reconstructs the submitted envelope. `live_state_only` when
+            the envelope record exists but has no raw payload cached.
+        submission:
+          $ref: '#/components/schemas/SubmissionMeta'
         account:
           $ref: '#/components/schemas/Account'
         business:
@@ -1836,9 +1867,45 @@ components:
             by `policyId`. Same shape as `GET /policies/{policyId}` plus the
             input's LOB-specific sub-trees.
           items: { $ref: '#/components/schemas/Policy' }
+        underwriting:
+          type: object
+          additionalProperties: { type: string }
+          nullable: true
+          description: |
+            Schema-v2: the linked Underwriting_Disclosure__c expanded into the
+            same key/value map the POST body accepted. Values are surfaced as
+            the persisted text (booleans as `"true"`/`"false"`, numbers/dates
+            as their JSON string form); consumers parse per the known semantics
+            of each key. Null/omitted when no underwriting block was submitted.
+          example:
+            priorLossOrClaim5yr: 'false'
+            coverageDisruption3yr: 'true'
+            coverageDisruptionNonpayment: 'false'
+        callbacks:
+          type: array
+          nullable: true
+          description: |
+            Schema-v2: outbound webhook delivery history for this submission,
+            sorted by Attempt_Number__c desc (latest first). `requestPayload`
+            and `responseBody` are intentionally omitted to keep the response
+            size bounded; a focused per-callback endpoint can expose them later.
+          items:
+            type: object
+            properties:
+              callbackId:      { type: string }
+              url:             { type: string, format: uri }
+              status:          { type: string, enum: [pending, in_flight, delivered, failed] }
+              attemptNumber:   { type: integer }
+              httpStatusCode:  { type: integer, nullable: true }
+              lastAttemptedAt: { type: string, format: date-time, nullable: true }
+              nextRetryAt:     { type: string, format: date-time, nullable: true }
+              deliveredAt:     { type: string, format: date-time, nullable: true }
+              errorMessage:    { type: string, nullable: true }
         policyOutcomes:
           type: array
-          description: Per-policy ingest results, parallel to `policies` by `policyIndex`.
+          description: |
+            Per-policy ingest results. Empty on fresh POSTs (queueables haven't
+            run yet); populated as the per-policy queueables complete.
           items:
             type: object
             properties:
@@ -1847,8 +1914,6 @@ components:
               lineOfBusiness: { type: string }
               status:         { type: string, enum: [ok, failed] }
               error:          { type: string, description: 'Present when status = failed' }
-        duplicates:
-          $ref: '#/components/schemas/DuplicateSummary'
 
     # ----- Account ----------------------------------------------------------
     AccountCreateRequest:
@@ -1894,7 +1959,7 @@ components:
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
-        cellPhone: { type: string, nullable: true }
+        mobilePhone: { type: string, nullable: true, description: 'Account.VRNA__Cell_Phone__c. Renamed from cellPhone in schema v2 to match the POST request body field.' }
         gender: { type: string, nullable: true }
         dateOfBirth: { type: string, format: date, nullable: true }
         customerTier: { type: string, nullable: true, description: 'Customer tier picklist value' }

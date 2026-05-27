@@ -453,4 +453,87 @@ private class RI_PolicyReadDTO_TEST {
         // The malformed JSON should NOT cause an exception; submittedBy etc. just stay null.
         System.assertEquals(null, dto.submittedBy);
     }
+
+    /**
+     * Phase A — recordType (from RecordType.DeveloperName) and isActive (from
+     * Active_Policy__c) must surface on the read DTO so GET responses are
+     * symmetric with POST request bodies.
+     *
+     * RecordType is environment-dependent (the VRNA managed package owns the
+     * actual RecordType definitions), so we don't assert a specific value —
+     * just that whatever the queried policy carries is what the DTO emits.
+     */
+    @IsTest
+    static void recordTypeAndIsActiveSurfaceFromPolicy() {
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-rt-active-1',
+            VRNA__Status__c = 'Submission to Underwriters',
+            Active_Policy__c = true
+        );
+        insert p;
+
+        VRNA__Policy__c queried = [
+            SELECT
+                Id,
+                Active_Policy__c,
+                RecordTypeId,
+                RecordType.DeveloperName,
+                Legacy_PolicyId__c,
+                Legacy_AccountId__c,
+                VRNA__Status__c,
+                VRNA__Policy_Number__c,
+                VRNA__Branch__c,
+                Old_Producer__c,
+                Submission_Id__c,
+                Policy_Details_JSON__c,
+                CreatedDate,
+                LastModifiedDate,
+                VRNA__Account__c
+            FROM VRNA__Policy__c
+            WHERE Legacy_PolicyId__c = 'pol-rt-active-1'
+            LIMIT 1
+        ];
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
+
+        System.assertEquals(true, dto.isActive, 'isActive should mirror Active_Policy__c');
+        if (queried.RecordType != null) {
+            System.assertEquals(
+                queried.RecordType.DeveloperName,
+                dto.recordType,
+                'recordType should be RecordType.DeveloperName'
+            );
+        } else {
+            System.assertEquals(null, dto.recordType, 'no RecordType assigned → recordType should be null');
+        }
+    }
+
+    @IsTest
+    static void isActiveDefaultsToFalseWhenUnset() {
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-rt-active-2',
+            VRNA__Status__c = 'Submission to Underwriters'
+            // Active_Policy__c left unset → defaultValue=false applies
+        );
+        insert p;
+
+        VRNA__Policy__c queried = [
+            SELECT
+                Id,
+                Active_Policy__c,
+                RecordTypeId,
+                RecordType.DeveloperName,
+                Legacy_PolicyId__c,
+                Legacy_AccountId__c,
+                VRNA__Status__c
+            FROM VRNA__Policy__c
+            WHERE Legacy_PolicyId__c = 'pol-rt-active-2'
+            LIMIT 1
+        ];
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
+        System.assertEquals(false, dto.isActive, 'unset Active_Policy__c should surface as false');
+    }
 }

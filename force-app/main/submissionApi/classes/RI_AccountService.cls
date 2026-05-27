@@ -197,7 +197,11 @@ public without sharing class RI_AccountService {
         'VRNA__Cell_Phone__c',
         'VRNA__Middle_Name__c',
         'VRNA__Prefix__c',
-        'VRNA__Gender__c'
+        'VRNA__Gender__c',
+        // Schema v2: surfaces the mailing-address county under
+        // mailingAddress.county in the read DTO. Optional so legacy orgs
+        // without the field continue to work.
+        'Mailing_County__c'
     };
 
     private static Map<String, Schema.SObjectField> accountFieldMap;

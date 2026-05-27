@@ -23,6 +23,11 @@ public class RI_PolicyReadDTO {
     public String accountId;
     public String policyNumber;
     public String status;
+    // Schema v2 additions: symmetric with the POST request body.
+    // recordType is the DeveloperName of VRNA__Policy__c.RecordTypeId
+    // (e.g., "Prospective_PL_LOB"). isActive surfaces Active_Policy__c.
+    public String recordType;
+    public Boolean isActive;
     public String lineOfBusiness;
     public String department;
     public String effectiveDate;
@@ -219,6 +224,12 @@ public class RI_PolicyReadDTO {
         dto.accountId = p.VRNA__Account__c;
         dto.policyNumber = p.VRNA__Policy_Number__c;
         dto.status = p.VRNA__Status__c;
+        // Schema v2: surface the RecordType DeveloperName and Active_Policy__c
+        // flag so the read shape matches the POST body.
+        if (p.RecordType != null) {
+            dto.recordType = p.RecordType.DeveloperName;
+        }
+        dto.isActive = (Boolean) safeGet(p, 'Active_Policy__c');
         // Project the VRNA__Policy_Type__c picklist label back to the CAP
         // wire code (e.g. `Personal Auto` → `personal_auto`) so GET responses
         // are symmetric with POST request bodies. Unknown labels fall through
