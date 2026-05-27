@@ -3335,3 +3335,64 @@ components:
               primaryProducerUsername: { type: string, nullable: true }
               activeStatus:            { type: string }
               vendorType:              { type: string }
+
+    WebhookPayload:
+      type: object
+      description: |
+        Body POSTed by CAP to a receiver registered in `CAP_Webhook_Endpoint__mdt`
+        when a submission reaches a terminal state (`completed`, `partial`, or
+        `failed`). The body is a notification — call back to
+        `GET /api/v2/cap/{accountId}` for the full envelope.
+
+        Receivers MUST verify the `X-CAP-Signature` header before processing.
+        See `docs/openapi/webhook-receiver-guide.md` for verification examples.
+      required: [event, submissionId, accountId, status, attemptNumber, timestamp]
+      properties:
+        event:
+          type: string
+          description: 'Always `submission.<status>` (e.g., `submission.completed`).'
+          example: submission.completed
+        submissionId:
+          type: string
+          description: Salesforce Id of the Submission__c record.
+        accountId:
+          type: string
+          description: Salesforce Id of the related Account.
+        legacyAccountId:
+          type: string
+          nullable: true
+          description: The caller-provided external account identifier (Legacy_AccountId__c).
+        status:
+          type: string
+          enum: [completed, partial, failed]
+        source:
+          type: string
+          nullable: true
+          description: Echoes Submission.source from the request body.
+        channel:
+          type: string
+          nullable: true
+        agentCode:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+          nullable: true
+        policyOutcomes:
+          type: array
+          nullable: true
+          description: Per-policy ingestion outcome.
+          items:
+            type: object
+            properties:
+              policyIndex: { type: integer }
+              status:      { type: string, enum: [ok, failed] }
+              errorMessage: { type: string, nullable: true }
+        attemptNumber:
+          type: integer
+          description: 1-based delivery attempt that produced this POST.
+        timestamp:
+          type: integer
+          format: int64
+          description: Server time (epoch milliseconds) when the body was built; matches the `t=` value in `X-CAP-Signature`.

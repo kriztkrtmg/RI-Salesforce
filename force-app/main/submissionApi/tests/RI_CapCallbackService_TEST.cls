@@ -6,6 +6,23 @@ private class RI_CapCallbackService_TEST {
     }
 
     /**
+     * Seeds the allowlist cache so the schedule-time hostname guard passes for
+     * the test URL family ('https://x.example.com/...'). Custom Metadata can't
+     * be inserted via Apex in tests, so we go through the test seam.
+     */
+    private static void seedAllowlist() {
+        CAP_Webhook_Endpoint__mdt row = new CAP_Webhook_Endpoint__mdt(
+            DeveloperName = 'XExample',
+            MasterLabel = 'X Example',
+            Hostname__c = 'x.example.com',
+            Active__c = true,
+            Signing_Secret__c = 'unit-test-secret',
+            Max_Attempts__c = 5
+        );
+        RI_CapWebhookAllowlist.overrideCache(new Map<String, CAP_Webhook_Endpoint__mdt>{ 'x.example.com' => row });
+    }
+
+    /**
      * Creates a Submission__c parent that subsequent callback rows can hang off.
      * Uses a unique Natural_Key_Hash__c so multiple tests can run in parallel.
      */
@@ -45,6 +62,7 @@ private class RI_CapCallbackService_TEST {
     @IsTest
     static void schedulePendingInsertsRowWithDefaults() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
+            seedAllowlist();
             Submission__c env = freshSubmission('schedule');
 
             Test.startTest();
@@ -59,6 +77,78 @@ private class RI_CapCallbackService_TEST {
             System.assertEquals('pending', row.Status__c);
             System.assertEquals(1, row.Attempt_Number__c);
             System.assertEquals('https://x.example.com/hook', row.URL__c);
+        }
+    }
+
+    @IsTest
+    static void schedulePendingRejectsUrlNotOnAllowlist() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // Empty cache → every hostname is rejected.
+            RI_CapWebhookAllowlist.overrideCache(new Map<String, CAP_Webhook_Endpoint__mdt>());
+            Submission__c env = freshSubmission('reject');
+            Test.startTest();
+            Id cbId = RI_CapCallbackService.schedulePending(env.Id, 'https://unknown.example.com/hook');
+            Test.stopTest();
+            System.assertEquals(null, cbId, 'off-allowlist URL should not produce a row');
+            System.assertEquals(
+                0,
+                [SELECT COUNT() FROM Submission_Callback__c WHERE Submission__c = :env.Id],
+                'no callback row should have been inserted'
+            );
+        }
+    }
+
+    // -------- enqueueForSubmission ---------------------------------------------
+
+    @IsTest
+    static void enqueueForSubmissionReturnsZeroWhenSubmissionIdNull() {
+        Test.startTest();
+        Integer n = RI_CapCallbackService.enqueueForSubmission(null);
+        Test.stopTest();
+        System.assertEquals(0, n);
+    }
+
+    /**
+     * Minimal HttpCalloutMock — used here so the Queueable enqueued by
+     * enqueueForSubmission can run to completion when Test.stopTest() flushes
+     * async work. The end-to-end delivery state machine is exercised in
+     * RI_CapWebhookDispatcher_TEST; this test only asserts the count enqueued.
+     */
+    private class OkMock implements HttpCalloutMock {
+        public HttpResponse respond(HttpRequest req) {
+            HttpResponse r = new HttpResponse();
+            r.setStatusCode(200);
+            r.setStatus('OK');
+            r.setBody('{}');
+            return r;
+        }
+    }
+
+    @IsTest
+    static void enqueueForSubmissionEnqueuesOnlyPendingRows() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            seedAllowlist();
+            Submission__c env = freshSubmission('enq');
+            insert new List<Submission_Callback__c>{
+                new Submission_Callback__c(
+                    Submission__c = env.Id,
+                    URL__c = 'https://x.example.com/p',
+                    Status__c = 'pending',
+                    Attempt_Number__c = 1
+                ),
+                new Submission_Callback__c(
+                    Submission__c = env.Id,
+                    URL__c = 'https://x.example.com/d',
+                    Status__c = 'delivered',
+                    Attempt_Number__c = 1
+                )
+            };
+
+            Test.setMock(HttpCalloutMock.class, new OkMock());
+            Test.startTest();
+            Integer n = RI_CapCallbackService.enqueueForSubmission(env.Id);
+            Test.stopTest();
+            System.assertEquals(1, n, 'only the pending row should be enqueued');
         }
     }
 
