@@ -106,6 +106,21 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>AH_Appointment_Type__c</picklist>
+        <values>
+            <fullName>Direct</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Just In Time</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wholesale</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Creation_Source__c</picklist>
         <values>
             <fullName>ILF</fullName>
