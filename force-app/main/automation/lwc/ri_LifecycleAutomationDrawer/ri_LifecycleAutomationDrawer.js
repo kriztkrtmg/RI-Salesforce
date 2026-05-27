@@ -199,11 +199,7 @@ export default class RiLifecycleAutomationDrawer extends LightningElement {
     // intentionally hidden here because the execution path doesn't yet support
     // running automations against those objects. Phase 2 wires up Birthday +
     // Holiday execution and will widen this list.
-    objectTypeOptions = [
-        { label: 'Policy', value: 'VRNA__Policy__c' },
-        { label: 'Account', value: 'Account' },
-        { label: 'Policy Change', value: 'VRNA__Change_Request_Endorsement__c' }
-    ];
+    objectTypeOptions = [{ label: 'Policy', value: 'VRNA__Policy__c' }];
 
     // Wire picklist values for communication types section
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SENDER_TYPE_FIELD })
