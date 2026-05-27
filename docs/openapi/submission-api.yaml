@@ -141,7 +141,6 @@ paths:
         | `vehicles[]` | `vehicleId`             | `vin`                                                 |
         | `coverages[]`| `coverageId`            | `type` + `coverageCode` (within the parent policy)    |
         | `locations[]`| `locationId`            | `address.street + postalCode` (within the parent policy) |
-        | `mortgagee`  | n/a                     | `name` + `address.postalCode`                         |
         | `beneficiaries[]` | n/a                | `firstName + lastName + relationship`                 |
 
         Matched rows are **updated in place** with any non-null fields from
@@ -2218,6 +2217,15 @@ components:
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
 
+        **Persistence note (2026-05-27).** `lifeInsured`, `workersComp`,
+        `umbrella.underlyingPolicies[]`, `truckingOperations`, `mortgagee`, and
+        `generalLiability` (incl. `additionalInsureds[]`) are accepted by the
+        deserializer and validator, but the server has no SF column or child
+        object for any of them today — they are silently dropped after
+        validation and never round-trip. `drivers`, `vehicles`, `property`,
+        `locations`, `beneficiaries`, and `coverages` DO persist and round-trip
+        normally.
+
         ## Department ↔ Line of Business
 
         `lineOfBusiness` is constrained by `department`. The validator rejects
@@ -2319,19 +2327,26 @@ components:
         vehicles:       { type: array, items: { $ref: '#/components/schemas/Vehicle' } }
         # Homeowners
         property:       { $ref: '#/components/schemas/Property' }
+        # NOTE: `mortgagee` is accepted on the wire but NOT persisted (no SF column / child object).
+        #       It passes validation and is silently dropped on insert. GET responses never echo it.
         mortgagee:      { $ref: '#/components/schemas/Mortgagee' }
         # BOP / commercial property
         locations:      { type: array, items: { $ref: '#/components/schemas/Location' } }
         # Life
+        # NOTE: `lifeInsured` is request-only — no SF persistence. Beneficiaries DO persist (RI_Beneficiary__c).
         lifeInsured:    { $ref: '#/components/schemas/LifeInsured' }
         beneficiaries:  { type: array, items: { $ref: '#/components/schemas/Beneficiary' } }
         # Workers comp
+        # NOTE: `workersComp` is accepted on the wire but NOT persisted today.
         workersComp:    { $ref: '#/components/schemas/WorkersComp' }
         # Umbrella
+        # NOTE: `umbrella.underlyingPolicies[]` accepted on the wire but NOT persisted.
         umbrella:       { $ref: '#/components/schemas/Umbrella' }
         # GL
+        # NOTE: `generalLiability` (incl. `additionalInsureds[]`) accepted on the wire but NOT persisted.
         generalLiability: { $ref: '#/components/schemas/GeneralLiability' }
         # Trucking
+        # NOTE: `truckingOperations` accepted on the wire (and validated when LOB = trucker) but NOT persisted today.
         truckingOperations: { $ref: '#/components/schemas/TruckingOperations' }
         # Shared
         coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
@@ -2484,7 +2499,9 @@ components:
         agencyMeta:
           $ref: '#/components/schemas/AgencyMetaRef'
         # ---- Free-form submitter identity ----
-        submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup).' }
+        # NOTE: `submittedBy` is accepted on the wire but NOT persisted today (no SF column).
+        #       It is silently dropped after deserialize. GET responses never echo it.
+        submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup). Request-only — not persisted.' }
         # ---- Outbound only ----
         annualPremium:        { type: number, description: 'Read-only on output — initial annual premium amount.' }
         annualizedPremium:    { type: number, nullable: true, description: 'Read-only on output — annualized premium.' }
@@ -2496,7 +2513,6 @@ components:
         billingType:          { type: string, description: 'Read-only on output' }
         payMode:              { type: string, description: 'Read-only on output — pay mode.' }
         billedViaBroker:      { type: boolean, description: 'Read-only on output — indicates broker billing.' }
-        submissionId:         { type: string, description: 'Read-only on output — links policy to its submission envelope.' }
         creationSource:       { type: string, description: 'Read-only on output' }
         createdAt:            { type: string, format: date-time }
         updatedAt:            { type: string, format: date-time }

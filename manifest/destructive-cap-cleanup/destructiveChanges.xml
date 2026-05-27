@@ -1,18 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     Post-destructive payload for the schema-v2 cleanup in qastageb (and any
-    other sandbox still carrying the legacy field). Run AFTER the forward
+    other sandbox still carrying the legacy fields). Run AFTER the forward
     deploy of force-app/main/submissionApi completes; see
     docs/openapi/cap-qastageb-cleanup-plan.md for the full procedure.
 
-    Of the original 7 fields targeted by /tmp/predestructive/, only
-    Submission_External_Id__c still exists in qastageb (verified
-    2026-05-27). The other 6 were already removed by an earlier partial
-    cleanup, so listing them here would fail the destructive run.
+    Members:
+
+    1. Submission__c.Submission_External_Id__c
+       Legacy v1 external-id column on the envelope. Of the original 7
+       fields targeted by /tmp/predestructive/, only this one still exists
+       in qastageb (verified 2026-05-27). The other 6 were already removed
+       by an earlier partial cleanup, so listing them here would fail the
+       destructive run.
+
+    2. VRNA__Policy__c.Policy_Details_JSON__c
+       JSON sidecar for LOB-specific sub-trees (lifeInsured, workersComp,
+       umbrella.underlyingPolicies, truckingOperations, mortgagee,
+       generalLiability, submittedBy). Source-removed 2026-05-27; the
+       stash/unstash code in RI_CapPolicyQueueable, RI_PolicyReadDTO, and
+       RI_PolicyApiService was cut. Those request blocks are now accepted
+       on the wire but not persisted. ADR-006 / ADR-011 marked superseded.
+
+    3. VRNA__Policy__c.Submission_Id__c
+       Per-policy text grouper for the parent submission. Source-removed
+       2026-05-27. Policy→Submission linkage is severed; reverse direction
+       survives via Submission__c.Policy_Outcomes_JSON__c.
 -->
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
         <members>Submission__c.Submission_External_Id__c</members>
+        <members>VRNA__Policy__c.Policy_Details_JSON__c</members>
+        <members>VRNA__Policy__c.Submission_Id__c</members>
         <name>CustomField</name>
     </types>
     <version>59.0</version>

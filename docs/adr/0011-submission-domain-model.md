@@ -1,6 +1,6 @@
 # ADR-011: Submission Domain Model
 
-- **Status:** Proposed
+- **Status:** **Partially superseded** (2026-05-27). The `VRNA__Policy__c.Policy_Details_JSON__c` JSON-sidecar approach (proposed throughout this ADR for `umbrella.underlyingPolicies[]`, `generalLiability.additionalInsureds[]`, `workersComp.classificationCodes[]`, `Coverage.perDisablementLimit`) was implemented and then **reversed**: the column was deleted and the stash/unstash code was cut. Those request blocks are now accepted on the wire but not persisted. Likewise, `VRNA__Policy__c.Submission_Id__c` (the text grouper) was deleted — the Policy→Submission linkage is severed; reverse linkage survives via `Submission__c.Policy_Outcomes_JSON__c`. The `Submission__c` lookup on Policy (D2) was never implemented. The rest of the domain model (`Submission__c` envelope, `RI_Coverage__c`/`RI_Location__c`/`RI_Beneficiary__c` child objects, ADR-009 dedupe placement) stands.
 - **Date:** 2026-05-08
 - **Scope:** The Salesforce object that represents a submission ingest envelope, the lookups that link it to existing domain objects (Account, Contact, Policy, Driver, Vehicle, Property, Coverage), and the small set of new child objects required for LOB-specific blocks that have no existing home
 - **Deciders:** Renegade Engineering

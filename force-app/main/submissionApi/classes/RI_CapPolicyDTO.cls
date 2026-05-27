@@ -3,7 +3,8 @@
  *              A single flat PolicyDTO holds every possible field; untouched fields stay null
  *              after JSON.deserialize. LOB-specific sub-trees that have no SF object today
  *              (life insured, beneficiaries, WC classification, trucking ops, umbrella
- *              underlying, mortgagee) are staged on VRNA__Policy__c.Policy_Details_JSON__c.
+ *              underlying, mortgagee, GL) are accepted on the wire for forward-compat but
+ *              are not persisted — they round-trip nowhere.
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions, PMD.CyclomaticComplexity')
 public class RI_CapPolicyDTO {
@@ -26,9 +27,6 @@ public class RI_CapPolicyDTO {
         public String remarks;
         public Flags flags;
         public String cancellationDate;
-        // Submitter identity. Free-form text — not a User lookup. Server stores
-        // verbatim and echoes it back on read.
-        public String submittedBy;
         // Column-backed metadata
         public String agency;
         public String branch;
@@ -89,41 +87,6 @@ public class RI_CapPolicyDTO {
         // Shared
         public List<Coverage> coverages;
         public List<QuotedCarrier> quotedCarriers;
-
-        /**
-         * @description Returns a Map of the LOB-specific sub-trees that don't have dedicated SF
-         *              objects, to be serialized into Policy_Details_JSON__c.
-         */
-        public Map<String, Object> toPolicyDetailJson() {
-            Map<String, Object> out = new Map<String, Object>();
-            if (lifeInsured != null) {
-                out.put('lifeInsured', lifeInsured);
-            }
-            if (beneficiaries != null && !beneficiaries.isEmpty()) {
-                out.put('beneficiaries', beneficiaries);
-            }
-            if (workersComp != null) {
-                out.put('workersComp', workersComp);
-            }
-            if (umbrella != null) {
-                out.put('umbrella', umbrella);
-            }
-            if (truckingOperations != null) {
-                out.put('truckingOperations', truckingOperations);
-            }
-            if (mortgagee != null) {
-                out.put('mortgagee', mortgagee);
-            }
-            if (generalLiability != null) {
-                out.put('generalLiability', generalLiability);
-            }
-            // submittedBy stays in JSON-stash (no dedicated SF column for it).
-            // All other identity/metadata fields now have real columns and are written there.
-            if (String.isNotBlank(submittedBy)) {
-                out.put('submittedBy', submittedBy);
-            }
-            return out;
-        }
     }
 
     public class Carrier {
@@ -462,8 +425,8 @@ public class RI_CapPolicyDTO {
         public String appliesTo;
         public Integer waitingPeriodDays;
         public Decimal percentOfA;
-        // CAP additions — request/response only (no SF column today; stashed
-        // in Policy_Details_JSON__c). Workers comp + property-specific.
+        // CAP additions — request/response only (no SF column today; accepted on
+        // the wire but not persisted). Workers comp + property-specific.
         public Decimal perAccidentLimit;
         public Decimal perEmployeeLimit;
         public Decimal policyLimit;

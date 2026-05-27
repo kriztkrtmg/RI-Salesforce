@@ -1,7 +1,7 @@
 # ADR-006: Storage Strategy for Unmapped Submission Fields
 
-- **Status:** Superseded in part by ADR-011 (D3 below was wrong — `Property__c` already has columns for the property sub-objects)
-- **Date:** 2026-05-08 (amended after ADR-011 inventory)
+- **Status:** **Superseded** by the 2026-05-27 reversal. The JSON-stash mechanism described below was implemented (`VRNA__Policy__c.Policy_Details_JSON__c`) and then removed: the field was deleted and the stash/unstash code paths were cut. `lifeInsured`, `workersComp`, `umbrella.underlyingPolicies[]`, `truckingOperations`, `mortgagee`, `generalLiability`, and `submittedBy` are now accepted on the wire but **not persisted**. If round-trip is needed for any of these blocks, the path forward is dedicated child SObjects (per ADR-011), not a re-introduced JSON column. Property sub-objects continue to map to `Property__c` columns per ADR-011. Also superseded in part by ADR-011 (D3 below was wrong — `Property__c` already has columns for the property sub-objects).
+- **Date:** 2026-05-08 (amended after ADR-011 inventory; superseded 2026-05-27)
 - **Scope:** Where to persist new submission DTO fields that have no obvious home on the existing Salesforce schema. After the inventory in ADR-011, this ADR's scope is narrowed to: `Beneficiary.ssn`, `Coverage.perDisablementLimit`, the `hazmtCertified` rename, and a small set of leftover blocks (umbrella underlying policies, GL additional insureds, WC class codes) where the JSON-stash strategy still applies
 - **Deciders:** Renegade Engineering
 - **Related:** ADR-005 (sequencing — Phase 2 blocker), **ADR-011 (supersedes the property/mortgagee mapping decision originally in §D1 — those go to `Property__c` columns, not JSON)**

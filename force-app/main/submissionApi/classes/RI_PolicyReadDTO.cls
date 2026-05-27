@@ -10,9 +10,6 @@
  *              Account.Id, CarrierRef keyed on Carrier_Short_Name__c,
  *              PolicyRef keyed on Policy.Id).
  *
- *              submittedBy is still JSON-stashed (no dedicated SF column).
- *              All other lookup/metadata fields now read from real columns.
- *
  *              Agency Meta details (phone, timing, etc.) are surfaced when the
  *              policy's VRNA__Branch__c value matches a Agency_Meta__c record
  *              (see RI_PolicyReadDTO.fromRecords).
@@ -85,19 +82,6 @@ public class RI_PolicyReadDTO {
     public String renewalSummary;
     public String comparisonSummary;
     public String policySummary;
-    // JSON-stashed (no SF column) — `submittedBy` is a flat string; the
-    // other entries below are nested sub-trees stashed at ingest time
-    // because they have no dedicated SObject (mortgagee on its own,
-    // life-insured details, workers-comp classification codes,
-    // umbrella underlying-policies list, GL operations description, etc.).
-    public String submittedBy;
-    public Object mortgagee;
-    public Object lifeInsured;
-    public Object workersComp;
-    public Object umbrella;
-    public Object generalLiability;
-    public Object truckingOperations;
-    public Object flags;
     // LOB sub-trees projected from live child SObjects. Populated by the
     // bulk-aware fromRecord overload; null for the single-arg variant.
     public List<RI_CapPolicyDTO.Driver> drivers;
@@ -112,7 +96,6 @@ public class RI_PolicyReadDTO {
     // splits it into a list so callers don't have to.
     public RiskFlags riskFlags;
     // Envelope linkage
-    public String submissionId;
     public String creationSource;
     public Datetime createdAt;
     public Datetime updatedAt;
@@ -303,10 +286,6 @@ public class RI_PolicyReadDTO {
         dto.previousTermCarrierNonRenewed = isPreviousTermCarrierNonRenewed(p);
         dto.policyTag = derivePolicyTag(p);
 
-        // submittedBy is still JSON-stashed (no dedicated SF column for it).
-        applyDetailJson(dto, p.Policy_Details_JSON__c);
-
-        dto.submissionId = p.Submission_Id__c;
         dto.creationSource = p.Creation_Source__c;
         dto.createdAt = p.CreatedDate;
         dto.updatedAt = p.LastModifiedDate;
@@ -800,37 +779,6 @@ public class RI_PolicyReadDTO {
         } catch (Exception ignored) {
             return null;
         }
-    }
-
-    private static void applyDetailJson(RI_PolicyReadDTO dto, String rawJson) {
-        if (String.isBlank(rawJson)) {
-            return;
-        }
-        try {
-            Object parsed = JSON.deserializeUntyped(rawJson);
-            if (!(parsed instanceof Map<String, Object>)) {
-                return;
-            }
-            Map<String, Object> detailMap = (Map<String, Object>) parsed;
-            dto.submittedBy = stringFrom(detailMap, 'submittedBy');
-            // Nested sub-trees stashed at ingest time because they have no
-            // dedicated SObject. Pass through as untyped JSON so the wire
-            // shape matches what the caller originally sent.
-            dto.mortgagee = detailMap.get('mortgagee');
-            dto.lifeInsured = detailMap.get('lifeInsured');
-            dto.workersComp = detailMap.get('workersComp');
-            dto.umbrella = detailMap.get('umbrella');
-            dto.generalLiability = detailMap.get('generalLiability');
-            dto.truckingOperations = detailMap.get('truckingOperations');
-            dto.flags = detailMap.get('flags');
-        } catch (Exception ignored) {
-            // ignore parse errors — JSON content is best-effort metadata
-        }
-    }
-
-    private static String stringFrom(Map<String, Object> detailMap, String key) {
-        Object val = detailMap.get(key);
-        return val == null ? null : String.valueOf(val);
     }
 
     // ---- LOB sub-tree projections (live SObject → CAP DTO) -----------------

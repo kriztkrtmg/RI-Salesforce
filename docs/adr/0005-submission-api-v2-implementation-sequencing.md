@@ -1,6 +1,6 @@
 # ADR-005: Submission API v2 Implementation Sequencing
 
-- **Status:** Proposed
+- **Status:** **Partially superseded** (2026-05-27). The schema-asks table referenced `VRNA__Policy__c.Policy_Details_JSON__c` and `VRNA__Policy__c.Submission_Id__c` as Phase 2 deliverables — both columns were deleted from `VRNA__Policy__c` (no schema gain on Policy, JSON-stash semantics reversed). Phases otherwise stand.
 - **Date:** 2026-05-08
 - **Scope:** The order in which we land the runtime changes that bring `RI_SubmissionRestApi` and friends in line with the v2 OpenAPI spec at `docs/openapi/submission-api.yaml`
 - **Deciders:** Renegade Engineering

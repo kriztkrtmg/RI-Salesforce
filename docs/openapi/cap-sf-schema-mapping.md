@@ -194,8 +194,9 @@ and the object-meta XMLs.
 | JSON field | `VRNA__Policy__c` field | Type | Notes |
 |---|---|---|---|
 | (parent) | `VRNA__Account__c` | lookup → Account | Server-set from the upserted Account. |
-| (envelope) | `Submission_Id__c` | external id | Set from `submission.submissionId`. |
 | `lineOfBusiness` | `VRNA__Policy_Type__c` (mapped) + drives `RecordTypeId` | enum | Wire codes map to picklist labels: `personal_auto` → `Personal Auto`, `homeowners` → `Homeowners`, `life` → `Life`, `commercial_auto` → `Business Automobile`, `bop` → `BOP Liability`, `general_liability` → `General Liability`, `commercial_property` → `Commercial Property`, `workers_compensation` → `Worker's Compensation`, `umbrella` → `Commercial Umbrella`, `trucking` → `Truckers`. |
+
+> **Policy ↔ Submission linkage was severed (2026-05-27).** The former `VRNA__Policy__c.Submission_Id__c` column was deleted along with `Policy_Details_JSON__c`. Given a Policy row you can no longer find the envelope that created it. The reverse direction works via `Submission__c.Policy_Outcomes_JSON__c`, which lists every policy id created from a given envelope.
 | `department` | `VRNA__Department__c` | picklist | `personal` → `Personal`, `commercial` → `Commercial`, `benefits` → `Benefits`. Cross-validated with `lineOfBusiness` per the matrix; 400 `INCONSISTENT_FIELDS` if mismatched. |
 
 **RecordType resolution** (server-pinned via `LOB_TO_POLICY_RECORD_TYPE`):
@@ -266,19 +267,21 @@ GET responses always return the structured form: `{"username": "..."}`, `{"accou
 | `flags.billedViaBroker` | `Billed_Via_Broker__c` | checkbox | |
 | `flags.isCCV` | `CCV_Policy__c` | checkbox | |
 
-### LOB-specific sub-trees (staged as JSON, not separate SObjects)
+### LOB-specific sub-trees — accepted on wire, not persisted
 
-For LOBs with no dedicated child objects, the sub-tree is serialized into
-`VRNA__Policy__c.Policy_Details_JSON__c`:
+The following request blocks are accepted by the deserializer and pass validation, but the queueable has no write path for them and the read DTO has no corresponding fields. They are effectively write-only no-ops today:
 
 - `lifeInsured` (life LOB)
-- `beneficiaries[]` (life LOB — also writes to `RI_Beneficiary__c`, see below)
 - `workersComp` (workers_compensation LOB)
 - `umbrella.underlyingPolicies[]` (umbrella LOB)
 - `truckingOperations` (trucking LOB)
 - `mortgagee` (homeowners LOB)
+- `generalLiability` (general_liability LOB)
+- `submittedBy` (free-form submitter identity)
 
-The server emits these back on GET by deserializing `Policy_Details_JSON__c`.
+`beneficiaries[]` is the exception — it has its own SObject (`RI_Beneficiary__c`, see below) and round-trips.
+
+**History.** Until 2026-05-27 these sub-trees were JSON-stashed onto a `VRNA__Policy__c.Policy_Details_JSON__c` long-text column. The column and the stash logic were removed; if a future requirement needs round-trip for any of these blocks, the proper fix is dedicated child SObjects (e.g. `RI_GL_Detail__c` + `RI_Additional_Insured__c` for the GL case), not re-introducing a JSON stash.
 
 ---
 
@@ -557,8 +560,9 @@ These fields are accepted in the request but not yet persisted:
 
 These should either:
 1. Be added as new fields on the corresponding SObject, OR
-2. Be staged into `Policy_Details_JSON__c` (or a parallel JSON column on Account) for retention without persistent column, OR
-3. Be dropped from the request schema if the business doesn't need them.
+2. Be dropped from the request schema if the business doesn't need them.
+
+> The earlier option of "stash on `Policy_Details_JSON__c`" no longer applies — that column was deleted from `VRNA__Policy__c` on 2026-05-27.
 
 See `docs/openapi/api-gaps-renewal-scoring.md` for the related gap tracking on read-side derived fields.
 

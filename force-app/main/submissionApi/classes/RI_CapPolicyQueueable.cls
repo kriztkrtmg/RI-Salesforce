@@ -1,11 +1,10 @@
 /**
  * @description Async per-policy processor for the Submission API.
  *              Upserts VRNA__Policy__c and its children (coverages, locations,
- *              drivers, vehicles, property, proposed carriers), writes LOB-specific
- *              sub-trees to Policy_Details_JSON__c, and appends per-policy result to the
- *              Submission__c envelope. One Queueable per policy to keep governor-limit
- *              headroom. Migrated to Submission__c in Phase 1 (see ADR-011); the
- *              callback/webhook dispatch path was removed.
+ *              drivers, vehicles, property, proposed carriers) and appends per-policy
+ *              result to the Submission__c envelope. One Queueable per policy to keep
+ *              governor-limit headroom. Migrated to Submission__c in Phase 1
+ *              (see ADR-011); the callback/webhook dispatch path was removed.
  */
 @SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity, PMD.ExcessiveClassLength, PMD.ApexCRUDViolation')
 public without sharing class RI_CapPolicyQueueable implements Queueable {
@@ -98,7 +97,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         // Server owns identity. Plain insert; no Legacy_PolicyId__c written.
         VRNA__Policy__c p = new VRNA__Policy__c();
         p.VRNA__Account__c = accountId;
-        p.Submission_Id__c = submissionId;
         // Creation_Source__c is a restricted picklist with RecordType-specific filters;
         // describe doesn't expose those, so leave unset rather than risk a save-time reject.
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
@@ -341,11 +339,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         }
         if (houseValue != null) {
             p.VRNA__House__c = houseValue;
-        }
-
-        Map<String, Object> detailJson = policy.toPolicyDetailJson();
-        if (!detailJson.isEmpty()) {
-            p.Policy_Details_JSON__c = JSON.serialize(detailJson);
         }
 
         try {

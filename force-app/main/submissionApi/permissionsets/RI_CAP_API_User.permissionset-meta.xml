@@ -1231,11 +1231,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Policy_Details_JSON__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Policy_Summary__c</field>
         <readable>true</readable>
@@ -1248,11 +1243,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Risk_Address__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Submission_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -13,7 +13,7 @@
 |---|---|---|
 | Fields to **delete** from qastageb (legacy) | **1** | `Submission__c.Submission_External_Id__c` |
 | Fields to **deploy / add** to qastageb (forward) | **52** | `Submission__c` (+11), `Submission_Callback__c` (+9), `RI_Beneficiary__c` (+8), `RI_Coverage__c` (+15), `RI_Location__c` (+17), `Underwriting_Attribute__c` (+1), `Underwriting_Disclosure__c` (+1) |
-| Fields requiring **investigation** before action | **6** | `VRNA__Policy__c` on-disk-but-missing fields (`lob__c`, `Policy_Details_JSON__c`, `Submission_Id__c`, `RecordTypeDeveloperName__c`, `RI_Prior_Expired_Policy_Status__c`, `Owner_Primary_Producer_Same__c`) — also deployment gaps, not deletions |
+| Fields requiring **investigation** before action | **4** | `VRNA__Policy__c` on-disk-but-missing fields (`lob__c`, `RecordTypeDeveloperName__c`, `RI_Prior_Expired_Policy_Status__c`, `Owner_Primary_Producer_Same__c`) — also deployment gaps, not deletions. (`Policy_Details_JSON__c` and `Submission_Id__c` were removed from source on 2026-05-27 — see note below.) |
 | "Stale" entries on `Account` / `Contact` / `VRNA__Policy__c` that look unfamiliar | 405 total | **All managed-package fields** (`VRNA__`, `VRAS__`, `AcctSeed__`, `TwilioSF__`, `rcsfl__`). **Out of scope — cannot be deleted by source deploy.** |
 
 The pre-merge fear ("7 orphan fields") has mostly self-resolved — a prior partial cleanup already removed 6 of them. **Only `Submission_External_Id__c` actually remains in qastageb.** The staged `/tmp/predestructive/destructiveChanges.xml` will succeed for 1 of 7 members and error on the other 6 — see "Destructive manifest reconciliation" below.
@@ -92,7 +92,9 @@ Recommended replacement manifest (commit-tracked under `manifest/`, not `/tmp/`)
 </Package>
 ```
 
-> **Note on naming:** v2 introduces `Submission__c.Submission_Id__c` as the replacement external id (referenced by `RI_CapPolicyQueueable.cls:101`, `RI_PolicyReadDTO.cls:309`, `RI_PolicyApiService.cls:438`). The two are distinct API names — deleting `Submission_External_Id__c` does not affect the new `Submission_Id__c`.
+> **Note on naming:** v2 introduces `Submission__c.Submission_Id__c` (envelope external id) as the replacement for the old `Submission_External_Id__c`. The two are distinct API names — deleting `Submission_External_Id__c` does not affect the new `Submission_Id__c`.
+>
+> **Update (2026-05-27):** The previously-planned `VRNA__Policy__c.Submission_Id__c` and `VRNA__Policy__c.Policy_Details_JSON__c` forward-adds were **removed from source** instead of deployed. Policy ↔ Submission linkage is now severed; LOB sub-trees (`lifeInsured`, `workersComp`, `umbrella`, `truckingOperations`, `mortgagee`, `generalLiability`) are accepted on the wire but no longer persisted. See `RI_CapPolicyQueueable.cls`, `RI_PolicyReadDTO.cls`, `RI_PolicyApiService.cls` for the cut.
 
 ---
 

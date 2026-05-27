@@ -430,12 +430,11 @@ public without sharing class RI_PolicyApiService {
             'CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
             'Risk_Address__c, ' +
             'Renewal_Summary__c, Comparison_Summary__c, Policy_Summary__c, ' +
-            'Policy_Details_JSON__c, ' +
             'Risk_Category__c, ' +
             'Carrier_Related_Risk__c, Claims_Related_Risk__c, Coverage_Related_Risk__c, ' +
             'Documents_Related_Risk__c, Engagement_Related_Risk__c, Payment_Related_Risk__c, ' +
             'People_Related_Risk__c, Risk_Profile_Related_Risk__c, ' +
-            'Submission_Id__c, Creation_Source__c, ' +
+            'Creation_Source__c, ' +
             'CreatedDate, LastModifiedDate ' +
             'FROM VRNA__Policy__c ' +
             tail;

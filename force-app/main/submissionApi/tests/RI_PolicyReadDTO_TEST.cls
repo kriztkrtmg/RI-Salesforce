@@ -18,13 +18,10 @@ private class RI_PolicyReadDTO_TEST {
             // Legacy_AccountId__c is denormalized text on policy; set explicitly so the
             // read DTO can echo it (the production write path sets it the same way).
             Legacy_AccountId__c = 'acc-pol-read-1',
-            Submission_Id__c = 'sub-read-1',
             VRNA__Status__c = 'Submission to Underwriters',
             VRNA__Policy_Number__c = 'PR-001',
             VRNA__Branch__c = 'Test Branch RDT',
-            Old_Producer__c = 'Jane Doe',
-            // submittedBy is the only field still JSON-stashed.
-            Policy_Details_JSON__c = '{"submittedBy":"alice"}'
+            Old_Producer__c = 'Jane Doe'
         );
         insert policy;
 
@@ -75,7 +72,7 @@ private class RI_PolicyReadDTO_TEST {
         // ClassCastException from getSObject when the relationship wasn't queried.
         String soql =
             'SELECT Id, Legacy_PolicyId__c, Legacy_AccountId__c, VRNA__Status__c, VRNA__Policy_Number__c, ' +
-            'VRNA__Branch__c, Old_Producer__c, Submission_Id__c, Policy_Details_JSON__c, ' +
+            'VRNA__Branch__c, Old_Producer__c, ' +
             'CreatedDate, LastModifiedDate, CreatedById, CreatedBy.Username, CreatedBy.Name, CreatedBy.Email, ' +
             'OwnerId, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Sub_Producer__c, ' +
             'VRNA__Billing_Company__c, VRNA__Account__c, VRNA__Account__r.Customer_Tier__c, ' +
@@ -110,9 +107,6 @@ private class RI_PolicyReadDTO_TEST {
         System.assertEquals(p.VRNA__Account__c, dto.accountId, 'accountId should be the SF Account.Id');
         System.assertEquals('Test Branch RDT', dto.branch);
         System.assertEquals('Jane Doe', dto.oldProducer);
-
-        // submittedBy is still JSON-stashed
-        System.assertEquals('alice', dto.submittedBy);
 
         // Lookup-backed fields are null when no lookup is set (the test record
         // doesn't populate User/Account/Policy/Carrier lookups).
@@ -160,7 +154,6 @@ private class RI_PolicyReadDTO_TEST {
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
         System.assertEquals(queried.Id, dto.policyId, 'policyId should be the Salesforce Id');
         System.assertEquals(null, dto.agencyMeta);
-        System.assertEquals(null, dto.submittedBy);
         System.assertEquals(null, dto.issuingCarrier);
         System.assertEquals(null, dto.primaryProducer);
         System.assertEquals(null, dto.subProducer);
@@ -437,23 +430,6 @@ private class RI_PolicyReadDTO_TEST {
         );
     }
 
-    @IsTest
-    static void malformedDetailJsonIsSwallowed() {
-        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
-        VRNA__Policy__c p3 = new VRNA__Policy__c(
-            VRNA__Account__c = a.Id,
-            Legacy_PolicyId__c = 'pol-read-3',
-            VRNA__Status__c = 'Submission to Underwriters',
-            Policy_Details_JSON__c = '{ this is not valid json'
-        );
-        insert p3;
-        VRNA__Policy__c queried = fetchPolicy('pol-read-3');
-        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(queried);
-        System.assertEquals(queried.Id, dto.policyId, 'policyId should be the Salesforce Id');
-        // The malformed JSON should NOT cause an exception; submittedBy etc. just stay null.
-        System.assertEquals(null, dto.submittedBy);
-    }
-
     /**
      * Phase A — recordType (from RecordType.DeveloperName) and isActive (from
      * Active_Policy__c) must surface on the read DTO so GET responses are
@@ -486,8 +462,6 @@ private class RI_PolicyReadDTO_TEST {
                 VRNA__Policy_Number__c,
                 VRNA__Branch__c,
                 Old_Producer__c,
-                Submission_Id__c,
-                Policy_Details_JSON__c,
                 CreatedDate,
                 LastModifiedDate,
                 VRNA__Account__c

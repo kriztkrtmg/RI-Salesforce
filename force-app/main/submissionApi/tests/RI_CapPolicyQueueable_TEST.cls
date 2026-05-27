@@ -32,13 +32,12 @@ private class RI_CapPolicyQueueable_TEST {
             Test.stopTest();
 
             List<VRNA__Policy__c> policies = [
-                SELECT Id, Legacy_PolicyId__c, VRNA__Account__c, Submission_Id__c, VRNA__Policy_Type__c
+                SELECT Id, Legacy_PolicyId__c, VRNA__Account__c, VRNA__Policy_Type__c
                 FROM VRNA__Policy__c
                 WHERE Legacy_PolicyId__c = :policy.policyId
             ];
             System.assertEquals(1, policies.size(), 'policy should be upserted');
             System.assertEquals(a.Id, policies[0].VRNA__Account__c);
-            System.assertEquals('sub-pq-1', policies[0].Submission_Id__c);
 
             Id policyId = policies[0].Id;
             System.assertEquals(1, [SELECT COUNT() FROM Driver__c WHERE Policy__c = :policyId]);
@@ -172,58 +171,6 @@ private class RI_CapPolicyQueueable_TEST {
             Test.stopTest();
 
             System.assertEquals(1, [SELECT COUNT() FROM RI_Location__c WHERE Legacy_LocationId__c = 'loc-bp-1']);
-        }
-    }
-
-    @IsTest
-    static void lifePolicyStagesDetailsJson() {
-        System.runAs(RI_CapApi_TestData.adminUser()) {
-            Account a = new Account(
-                Name = 'L',
-                Legacy_AccountId__c = 'acc-lf',
-                VRNA__First_Name__c = 'L',
-                VRNA__Last_Name__c = 'F',
-                VRNA__Email__c = 'lf@example.com',
-                Phone = '5550008888'
-            );
-            insert a;
-            Submission__c env = new Submission__c(
-                Natural_Key_Hash__c = 'sub-lf',
-                Status__c = 'processing',
-                Policy_Outcomes_JSON__c = '[]',
-                Account__c = a.Id
-            );
-            insert env;
-
-            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-lf');
-            p.policyId = 'pol-lf-1';
-            p.lineOfBusiness = 'life';
-            p.drivers = null;
-            p.vehicles = null;
-            p.lifeInsured = new RI_CapPolicyDTO.LifeInsured();
-            p.lifeInsured.firstName = 'James';
-            p.lifeInsured.lastName = 'R';
-            p.beneficiaries = new List<RI_CapPolicyDTO.Beneficiary>();
-            RI_CapPolicyDTO.Beneficiary b = new RI_CapPolicyDTO.Beneficiary();
-            b.firstName = 'Sarah';
-            b.lastName = 'R';
-            b.relationship = 'spouse';
-            b.percentage = 100;
-            b.type = 'primary';
-            p.beneficiaries.add(b);
-
-            Test.startTest();
-            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-lf', true));
-            Test.stopTest();
-
-            VRNA__Policy__c policy = [
-                SELECT Policy_Details_JSON__c
-                FROM VRNA__Policy__c
-                WHERE Legacy_PolicyId__c = 'pol-lf-1'
-                LIMIT 1
-            ];
-            System.assert(policy.Policy_Details_JSON__c.contains('lifeInsured'), policy.Policy_Details_JSON__c);
-            System.assert(policy.Policy_Details_JSON__c.contains('beneficiaries'), policy.Policy_Details_JSON__c);
         }
     }
 
@@ -457,17 +404,12 @@ private class RI_CapPolicyQueueable_TEST {
             Test.stopTest();
 
             List<VRNA__Policy__c> policies = [
-                SELECT VRNA__Account__c, Submission_Id__c
+                SELECT VRNA__Account__c
                 FROM VRNA__Policy__c
                 WHERE Legacy_PolicyId__c = 'pol-lk'
             ];
             System.assertEquals(1, policies.size());
             System.assertEquals(a.Id, policies[0].VRNA__Account__c, 'policy should link to the account');
-            System.assertEquals(
-                'sub-lk',
-                policies[0].Submission_Id__c,
-                'denormalized text grouper should still be populated'
-            );
         }
     }
 }

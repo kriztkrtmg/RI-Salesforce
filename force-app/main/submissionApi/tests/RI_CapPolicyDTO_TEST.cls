@@ -1,37 +1,7 @@
 @IsTest
 private class RI_CapPolicyDTO_TEST {
     @IsTest
-    static void toPolicyDetailJsonStashesOnlySubmittedBy() {
-        // submittedBy is the only identity/metadata field still JSON-stashed.
-        // All other lookup-backed fields (issuingCarrier, accountManager, etc.)
-        // now write to real columns and must NOT appear in the stash.
-        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
-        p.submittedBy = 'alice';
-        p.issuingCarrier = makeCarrier('Geico');
-        p.accountManager = makeUser('Bob');
-        p.priorExpiredPolicy = makePolicy('PEP-1');
-        p.supersededBy = makePolicy('SUP-1');
-        p.agencyCode = 'AC-1';
-        p.house = 'true';
-        Map<String, Object> out = p.toPolicyDetailJson();
-        System.assertEquals('alice', out.get('submittedBy'));
-        System.assert(!out.containsKey('issuingCarrier'));
-        System.assert(!out.containsKey('accountManager'));
-        System.assert(!out.containsKey('priorExpiredPolicy'));
-        System.assert(!out.containsKey('supersededBy'));
-        System.assert(!out.containsKey('agencyCode'));
-        System.assert(!out.containsKey('house'));
-    }
-
-    @IsTest
-    static void toPolicyDetailJsonSkipsBlankSubmittedBy() {
-        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
-        Map<String, Object> out = p.toPolicyDetailJson();
-        System.assert(!out.containsKey('submittedBy'));
-    }
-
-    @IsTest
-    static void columnBackedFieldsCanBeSetIndependentlyOfJsonStash() {
+    static void columnBackedFieldsCanBeSetIndependently() {
         RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
         p.cancellationDate = '2026-04-10';
         p.cancellationReason = 'Non-Payment';
@@ -51,20 +21,6 @@ private class RI_CapPolicyDTO_TEST {
         p.supersededBy = makePolicy('SUP-1');
         p.agencyCode = 'AC-1';
         p.house = 'true';
-        // None of the above should appear in the JSON-stash output
-        Map<String, Object> out = p.toPolicyDetailJson();
-        System.assert(!out.containsKey('cancellationDate'));
-        System.assert(!out.containsKey('cancellationReason'));
-        System.assert(!out.containsKey('agency'));
-        System.assert(!out.containsKey('branch'));
-        System.assert(!out.containsKey('paymentType'));
-        System.assert(!out.containsKey('primaryProducer'));
-        System.assert(!out.containsKey('customerServiceRep'));
-        System.assert(!out.containsKey('billingCompany'));
-        System.assert(!out.containsKey('issuingCarrier'));
-        System.assert(!out.containsKey('accountManager'));
-        System.assert(!out.containsKey('agencyCode'));
-        System.assert(!out.containsKey('house'));
         // Verify the wrapper fields are accessible (round-trip on the DTO itself)
         System.assertEquals('producer@example.com', p.primaryProducer.username);
         System.assertEquals('sub-account-1', p.subProducer.accountId);
@@ -74,21 +30,6 @@ private class RI_CapPolicyDTO_TEST {
         System.assertEquals('am@example.com', p.accountManager.username);
         System.assertEquals('PEP-1', p.priorExpiredPolicy.policyId);
         System.assertEquals('SUP-1', p.supersededBy.policyId);
-    }
-
-    @IsTest
-    static void existingFieldsStillStashCorrectly() {
-        // Sanity: the pre-existing JSON-stashed sub-trees still get included.
-        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
-        p.lifeInsured = new RI_CapPolicyDTO.LifeInsured();
-        p.lifeInsured.firstName = 'James';
-        p.beneficiaries = new List<RI_CapPolicyDTO.Beneficiary>();
-        RI_CapPolicyDTO.Beneficiary b = new RI_CapPolicyDTO.Beneficiary();
-        b.firstName = 'Sarah';
-        p.beneficiaries.add(b);
-        Map<String, Object> out = p.toPolicyDetailJson();
-        System.assert(out.containsKey('lifeInsured'));
-        System.assert(out.containsKey('beneficiaries'));
     }
 
     @IsTest
