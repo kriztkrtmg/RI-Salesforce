@@ -43,12 +43,16 @@ private class RI_PolicyPatchService_TEST {
     }
 
     @IsTest
-    static void patchCoveragesUpsertsByLegacyId() {
+    static void patchCoveragesReplacesExistingSet() {
+        // PATCH semantics: re-PATCHing the same coverage list keeps the
+        // count at 1 (atomic delete-then-insert replace). Legacy_CoverageId__c
+        // was retired; idempotency is now expressed via "policy owns its
+        // coverage set" rather than per-row external id matching.
         System.runAs(RI_CapApi_TestData.adminUser()) {
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-pp-1' LIMIT 1];
             RI_PolicyPatchDTO.CoverageCollection dto = new RI_PolicyPatchDTO.CoverageCollection();
             dto.coverages = new List<RI_CapPolicyDTO.Coverage>();
             RI_CapPolicyDTO.Coverage c = new RI_CapPolicyDTO.Coverage();
-            c.coverageId = 'cov-pp-1';
             c.type = 'bodily_injury_liability';
             c.perOccurrenceLimit = 300000;
             dto.coverages.add(c);
@@ -56,10 +60,14 @@ private class RI_PolicyPatchService_TEST {
             List<RI_Coverage__c> saved = RI_PolicyPatchService.patchCoverages('pol-pp-1', dto);
             Test.stopTest();
             System.assertEquals(1, saved.size());
-            System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Legacy_CoverageId__c = 'cov-pp-1']);
+            System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Policy__c = :policy.Id]);
 
             RI_PolicyPatchService.patchCoverages('pol-pp-1', dto);
-            System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Legacy_CoverageId__c = 'cov-pp-1']);
+            System.assertEquals(
+                1,
+                [SELECT COUNT() FROM RI_Coverage__c WHERE Policy__c = :policy.Id],
+                're-PATCH should replace the existing set, not duplicate'
+            );
         }
     }
 

@@ -404,7 +404,6 @@ public without sharing class RI_CapSearchService {
                     Id,
                     Policy__c,
                     Coverage_Type__c,
-                    Legacy_CoverageId__c,
                     Coverage_Code__c,
                     Per_Person_Limit__c,
                     Per_Occurrence_Limit__c,
@@ -475,7 +474,6 @@ public without sharing class RI_CapSearchService {
                 SELECT
                     Id,
                     Policy__c,
-                    Legacy_LocationId__c,
                     Is_Primary__c,
                     Street__c,
                     City__c,
@@ -509,7 +507,6 @@ public without sharing class RI_CapSearchService {
                 SELECT
                     Id,
                     Policy__c,
-                    Legacy_BeneficiaryId__c,
                     First_Name__c,
                     Middle_Name__c,
                     Last_Name__c,

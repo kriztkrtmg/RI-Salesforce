@@ -26,6 +26,7 @@ private class RI_CapRestApi_TEST {
     static void postAcceptsAndEnqueues() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-a', 'acc-a');
+            String callerEmail = dto.account.email;
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 
             Test.startTest();
@@ -33,16 +34,17 @@ private class RI_CapRestApi_TEST {
             Test.stopTest();
 
             System.assertEquals(206, RestContext.response.statusCode, 'expected partial-success accepted response');
-            // schema v2: query by Account, not by removed Submission_External_Id__c.
+            // CAP discards caller-supplied accountId ('acc-a') — locate the new
+            // account via the natural-key field instead.
+            List<Account> accts = [SELECT Id FROM Account WHERE VRNA__Email__c = :callerEmail];
+            System.assertEquals(1, accts.size());
             List<Submission__c> envelopes = [
                 SELECT Id, Natural_Key_Hash__c, Status__c
                 FROM Submission__c
-                WHERE Account__c IN (SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-a')
+                WHERE Account__c = :accts[0].Id
             ];
             System.assertEquals(1, envelopes.size());
             System.assert(String.isNotBlank(envelopes[0].Natural_Key_Hash__c), 'hash should be persisted');
-            List<Account> accts = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-a'];
-            System.assertEquals(1, accts.size());
         }
     }
 
@@ -215,10 +217,14 @@ private class RI_CapRestApi_TEST {
     // ==== Phase 4: external id generation ====
 
     @IsTest
-    static void postWithoutAccountIdGeneratesOne() {
+    static void postWithoutAccountIdCreatesAccount() {
+        // CAP discards caller-supplied IDs (server-owns-identity). When the
+        // caller omits accountId, the server creates a fresh Account whose
+        // identity is the Salesforce Id (not a Legacy_AccountId__c value).
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-genid', 'placeholder');
             dto.account.accountId = null;
+            String callerEmail = dto.account.email;
             setRestContext('POST', BASE_PATH, bodyFor(dto));
 
             Test.startTest();
@@ -226,17 +232,21 @@ private class RI_CapRestApi_TEST {
             Test.stopTest();
 
             System.assertEquals(206, RestContext.response.statusCode);
-            // The new account record should exist; external id is server-generated.
-            List<Account> accounts = [
-                SELECT Legacy_AccountId__c
-                FROM Account
-                WHERE CreatedDate >= :System.now().addMinutes(-5)
-            ];
-            System.assert(!accounts.isEmpty(), 'expected a freshly-created account');
+            String body = RestContext.response.responseBody.toString();
+            Map<String, Object> envelope = (Map<String, Object>) JSON.deserializeUntyped(body);
+            Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+            System.assertNotEquals(null, data, 'response should include data block: ' + body);
+            // SF Account Id is at the top level of the data block (set by
+            // buildSubmissionDetail → `result.put('accountId', env.Account__c)`).
+            String sfAccountId = (String) data.get('accountId');
             System.assert(
-                String.isNotBlank(accounts[0].Legacy_AccountId__c),
-                'server should have backfilled Legacy_AccountId__c'
+                String.isNotBlank(sfAccountId),
+                'response should include the SF Account Id at data.accountId: ' + body
             );
+            // Round-trip via SF Id and confirm CAP did NOT populate Legacy_AccountId__c.
+            Account acct = [SELECT Id, Legacy_AccountId__c, VRNA__Email__c FROM Account WHERE Id = :sfAccountId];
+            System.assertEquals(callerEmail, acct.VRNA__Email__c);
+            System.assertEquals(null, acct.Legacy_AccountId__c, 'CAP must not populate Legacy_AccountId__c');
         }
     }
 
@@ -450,26 +460,28 @@ private class RI_CapRestApi_TEST {
             Test.stopTest();
 
             String body = RestContext.response.responseBody.toString();
-            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            Map<String, Object> envelope = (Map<String, Object>) JSON.deserializeUntyped(body);
+            // Standard apiResponse wrapper: { statusCode, message, data: {...} }.
+            // The submission detail lives under `data.submission`.
+            Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+            System.assertNotEquals(null, data, 'response body should have a data block: ' + body);
+            Map<String, Object> submission = (Map<String, Object>) data.get('submission');
+            System.assertNotEquals(null, submission, 'data should include submission block: ' + body);
 
-            // POST response now carries the same envelope GET returns: full
-            // submission detail, not just the bare ingest result.
-            System.assert(parsed.containsKey('submissionId'), 'response should include submissionId: ' + body);
-            System.assert(parsed.containsKey('accountId'), 'response should include accountId: ' + body);
-            System.assert(parsed.containsKey('status'), 'response should include status: ' + body);
+            // POST response carries the same submission detail GET returns.
+            System.assert(submission.containsKey('submissionId'), 'submission should include submissionId: ' + body);
             System.assertEquals(
                 'agency_height',
-                parsed.get('source'),
+                submission.get('source'),
                 'source from request body should echo back in response'
             );
             System.assertEquals(
                 'AGT-001',
-                parsed.get('agentCode'),
+                submission.get('agentCode'),
                 'agentCode from request body should echo back in response'
             );
-            // Per-call signals from the ingest layer are still present alongside
-            // the detail block.
-            System.assert(parsed.containsKey('idempotent'), 'response should carry idempotent flag: ' + body);
+            // Per-call signals from the ingest layer are at the data root.
+            System.assert(data.containsKey('idempotent'), 'response should carry idempotent flag: ' + body);
         }
     }
 
@@ -504,13 +516,13 @@ private class RI_CapRestApi_TEST {
 
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            Map<String, Object> envelope = (Map<String, Object>) JSON.deserializeUntyped(body);
+            // Standard apiResponse wrapper — unwrap `data` before reading payload keys.
+            Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+            System.assertNotEquals(null, data, 'response body should have a data block: ' + body);
 
-            System.assert(
-                parsed.containsKey('underwriting'),
-                'GET response should include underwriting block: ' + body
-            );
-            Map<String, Object> uwOut = (Map<String, Object>) parsed.get('underwriting');
+            System.assert(data.containsKey('underwriting'), 'GET response should include underwriting block: ' + body);
+            Map<String, Object> uwOut = (Map<String, Object>) data.get('underwriting');
             System.assertEquals('true', uwOut.get('priorLossOrClaim5yr'), 'underwriting attribute should round-trip');
             System.assertEquals(
                 '7',
@@ -561,10 +573,13 @@ private class RI_CapRestApi_TEST {
 
             System.assertEquals(200, RestContext.response.statusCode);
             String body = RestContext.response.responseBody.toString();
-            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            Map<String, Object> envelope = (Map<String, Object>) JSON.deserializeUntyped(body);
+            // Standard apiResponse wrapper — unwrap `data` before reading payload keys.
+            Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+            System.assertNotEquals(null, data, 'response body should have a data block: ' + body);
 
-            System.assert(parsed.containsKey('callbacks'), 'GET response should include callbacks array: ' + body);
-            List<Object> callbacks = (List<Object>) parsed.get('callbacks');
+            System.assert(data.containsKey('callbacks'), 'GET response should include callbacks array: ' + body);
+            List<Object> callbacks = (List<Object>) data.get('callbacks');
             System.assertEquals(2, callbacks.size(), 'both attempts should be returned');
             // Sorted attempt-desc so most recent attempt is first.
             Map<String, Object> first = (Map<String, Object>) callbacks[0];

@@ -59,7 +59,33 @@ private class RI_AccountReadDTO_TEST {
                 CreatedBy.Username,
                 CreatedBy.Name,
                 CreatedBy.Email,
-                CreatedBy.IsActive
+                CreatedBy.IsActive,
+                // Lookup relationships consumed by fromRecord via getSObject(...);
+                // even though projectUser uses safeGet for most fields, the parent
+                // SOQL must query the relationship to avoid SObjectException on
+                // getSObject. Username/Name/Email are direct reads in projectUser.
+                VRNA__Primary_Producer__c,
+                VRNA__Primary_Producer__r.Username,
+                VRNA__Primary_Producer__r.Name,
+                VRNA__Primary_Producer__r.Email,
+                CL_Account_Manager__c,
+                CL_Account_Manager__r.Username,
+                CL_Account_Manager__r.Name,
+                CL_Account_Manager__r.Email,
+                Customer_Service_Rep__c,
+                Customer_Service_Rep__r.Username,
+                Customer_Service_Rep__r.Name,
+                Customer_Service_Rep__r.Email,
+                VRNA__Sub_Producer__c,
+                VRNA__Sub_Producer__r.Id,
+                VRNA__Sub_Producer__r.Name,
+                // projectNaics consumes Business_NAICS_Code__r via getSObject;
+                // querying any single field of the relationship is enough to
+                // keep getSObject from throwing SObjectException.
+                Business_NAICS_Code__c,
+                Business_NAICS_Code__r.NAICS_Code__c,
+                Business_NAICS_Code__r.NAICS_Description__c,
+                Business_NAICS_Code__r.Industry_Title__c
             FROM Account
             WHERE Id = :accountId
             LIMIT 1

@@ -148,10 +148,10 @@ public without sharing class RI_CapIngestService {
         }
         if (dto.account != null) {
             // Server owns identity. Any caller-supplied accountId is discarded.
-            // No `Legacy_*Id__c` is written for new records — Salesforce Id is the
-            // sole identifier in the public contract. Replay safety lives on the
-            // Submission__c envelope (submissionId); record matching for replay
-            // uses natural-key dedupe (email + phone + name) on Account.
+            // No `Legacy_*Id__c` is written for new CAP-created records —
+            // Salesforce Id is the sole identifier on the public contract.
+            // Replay safety lives on the Submission__c envelope (submissionId);
+            // record matching uses natural-key dedupe (email + phone + name).
             Boolean callerSupplied = String.isNotBlank(dto.account.accountId);
             dto.account.accountId = null;
             if (RI_CapDuplicateDetector.isEnabled()) {

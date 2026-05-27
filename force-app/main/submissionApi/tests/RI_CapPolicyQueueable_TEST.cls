@@ -31,10 +31,13 @@ private class RI_CapPolicyQueueable_TEST {
             System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-1', true));
             Test.stopTest();
 
+            // CAP queueable does not write Legacy_PolicyId__c (server owns
+            // identity); find the inserted policy via the parent account.
             List<VRNA__Policy__c> policies = [
-                SELECT Id, Legacy_PolicyId__c, VRNA__Account__c, VRNA__Policy_Type__c
+                SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c
                 FROM VRNA__Policy__c
-                WHERE Legacy_PolicyId__c = :policy.policyId
+                WHERE VRNA__Account__c = :a.Id
+                ORDER BY CreatedDate DESC
             ];
             System.assertEquals(1, policies.size(), 'policy should be upserted');
             System.assertEquals(a.Id, policies[0].VRNA__Account__c);
@@ -80,7 +83,11 @@ private class RI_CapPolicyQueueable_TEST {
             System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-pq-2', true));
             Test.stopTest();
 
-            List<Vehicle__c> vs = [SELECT Primary_Driver__c FROM Vehicle__c WHERE Legacy_VehicleId__c = 'veh-1'];
+            List<Vehicle__c> vs = [
+                SELECT Primary_Driver__c
+                FROM Vehicle__c
+                WHERE Policy__r.VRNA__Account__c = :a.Id
+            ];
             System.assertEquals(1, vs.size());
             System.assertNotEquals(null, vs[0].Primary_Driver__c, 'Primary driver should resolve from licenseNumber');
         }
@@ -125,7 +132,7 @@ private class RI_CapPolicyQueueable_TEST {
             System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-ho', true));
             Test.stopTest();
 
-            System.assertEquals(1, [SELECT COUNT() FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-ho-1']);
+            System.assertEquals(1, [SELECT COUNT() FROM VRNA__Policy__c WHERE VRNA__Account__c = :a.Id]);
             System.assertEquals(1, [SELECT COUNT() FROM Property__c WHERE Mortgagee_Full_Name__c = 'Wells Fargo']);
         }
     }
@@ -170,7 +177,7 @@ private class RI_CapPolicyQueueable_TEST {
             System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-bp', true));
             Test.stopTest();
 
-            System.assertEquals(1, [SELECT COUNT() FROM RI_Location__c WHERE Legacy_LocationId__c = 'loc-bp-1']);
+            System.assertEquals(1, [SELECT COUNT() FROM RI_Location__c WHERE Policy__r.VRNA__Account__c = :a.Id]);
         }
     }
 
@@ -308,19 +315,11 @@ private class RI_CapPolicyQueueable_TEST {
             Test.stopTest();
 
             List<RI_Beneficiary__c> benefs = [
-                SELECT
-                    Legacy_BeneficiaryId__c,
-                    First_Name__c,
-                    Last_Name__c,
-                    Relationship__c,
-                    Percentage__c,
-                    Type__c,
-                    Policy__c
+                SELECT First_Name__c, Last_Name__c, Relationship__c, Percentage__c, Type__c, Policy__c
                 FROM RI_Beneficiary__c
-                WHERE Policy__r.Legacy_PolicyId__c = 'pol-lif'
+                WHERE Policy__r.VRNA__Account__c = :a.Id
             ];
             System.assertEquals(1, benefs.size(), 'expected one beneficiary record');
-            System.assertEquals('ben-1', benefs[0].Legacy_BeneficiaryId__c);
             System.assertEquals('Sarah', benefs[0].First_Name__c);
             System.assertEquals(100, benefs[0].Percentage__c);
         }
@@ -366,7 +365,7 @@ private class RI_CapPolicyQueueable_TEST {
             List<RI_Coverage__c> covs = [
                 SELECT Per_Disablement_Limit__c, Coverage_Type__c
                 FROM RI_Coverage__c
-                WHERE Legacy_CoverageId__c = 'cov-roadside'
+                WHERE Policy__r.VRNA__Account__c = :a.Id AND Coverage_Type__c = 'roadside_assistance'
             ];
             System.assertEquals(1, covs.size());
             System.assertEquals(100, covs[0].Per_Disablement_Limit__c);
@@ -406,7 +405,7 @@ private class RI_CapPolicyQueueable_TEST {
             List<VRNA__Policy__c> policies = [
                 SELECT VRNA__Account__c
                 FROM VRNA__Policy__c
-                WHERE Legacy_PolicyId__c = 'pol-lk'
+                WHERE VRNA__Account__c = :a.Id
             ];
             System.assertEquals(1, policies.size());
             System.assertEquals(a.Id, policies[0].VRNA__Account__c, 'policy should link to the account');

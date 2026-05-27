@@ -26,10 +26,16 @@ public without sharing class RI_PolicyPatchService {
     }
 
     /**
-     * @description Builds + upserts RI_Coverage__c rows attached to the policy.
-     *              Shared by POST /policies and PATCH /policies/{id}/coverages.
-     *              No-ops on empty input so create-path callers can invoke
-     *              unconditionally.
+     * @description Builds RI_Coverage__c rows attached to the policy and replaces
+     *              any existing coverages on the policy with the new set
+     *              (delete-then-insert). Shared by POST /policies and
+     *              PATCH /policies/{id}/coverages. Replace semantics keep
+     *              PATCH idempotent without depending on an external-id field
+     *              for upsert. No-ops on empty input so create-path callers
+     *              can invoke unconditionally. The `policyExternalId` argument
+     *              is retained for signature compatibility with callers and
+     *              for future audit hooks; it is no longer used in the upsert
+     *              key now that Legacy_CoverageId__c has been retired.
      */
     public static List<RI_Coverage__c> upsertCoverages(
         VRNA__Policy__c policy,
@@ -47,7 +53,6 @@ public without sharing class RI_PolicyPatchService {
             RI_Coverage__c sf = new RI_Coverage__c();
             sf.Policy__c = policy.Id;
             sf.Coverage_Type__c = c.type;
-            sf.Legacy_CoverageId__c = String.isNotBlank(c.coverageId) ? c.coverageId : policyExternalId + ':' + c.type;
             sf.Coverage_Code__c = c.coverageCode;
             sf.Per_Person_Limit__c = c.perPersonLimit;
             sf.Per_Occurrence_Limit__c = c.perOccurrenceLimit;
@@ -66,7 +71,14 @@ public without sharing class RI_PolicyPatchService {
         if (records.isEmpty()) {
             return records;
         }
-        Database.upsert(records, RI_Coverage__c.Legacy_CoverageId__c, true);
+        // Atomic replace: drop existing coverages on this policy, then insert the
+        // new set. Required for PATCH idempotency in the absence of a unique
+        // external id on RI_Coverage__c.
+        List<RI_Coverage__c> existing = [SELECT Id FROM RI_Coverage__c WHERE Policy__c = :policy.Id];
+        if (!existing.isEmpty()) {
+            delete existing;
+        }
+        Database.insert(records, true);
         return records;
     }
 

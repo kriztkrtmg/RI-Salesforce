@@ -52,9 +52,16 @@ public with sharing class RI_CapWebhookDispatcher implements Queueable, Database
         if (callbackId == null) {
             return;
         }
-        if (Test.isRunningTest() && !canEnqueueInTest()) {
-            // In tests the framework allows only one chained Queueable per
-            // transaction; skip the chain so unit tests stay deterministic.
+        if (Test.isRunningTest()) {
+            // Apex tests cannot chain a Queueable from inside another
+            // Queueable's execute — `System.enqueueJob` throws AsyncException
+            // ("Maximum stack depth has been reached"). The previous
+            // `canEnqueueInTest()` heuristic compared Limits.getLimitQueueableJobs
+            // against Limits.getQueueableJobs and returned true because the
+            // general 50-job limit is well above the active count; the actual
+            // test-mode restriction is stricter. Tests that need to verify
+            // the dispatcher should call `new RI_CapWebhookDispatcher(id).execute(null)`
+            // directly (see RI_CapWebhookDispatcher_TEST).
             return;
         }
         System.enqueueJob(new RI_CapWebhookDispatcher(callbackId));
@@ -193,19 +200,5 @@ public with sharing class RI_CapWebhookDispatcher implements Queueable, Database
             return null;
         }
         return s.length() <= max ? s : s.substring(0, max);
-    }
-
-    /**
-     * @description Apex test framework allows only one chained Queueable per
-     *              transaction. When we're already inside a Queueable's
-     *              test execution, skip enqueueing another. Outside of tests
-     *              this is always true.
-     */
-    private static Boolean canEnqueueInTest() {
-        try {
-            return Limits.getLimitQueueableJobs() - Limits.getQueueableJobs() > 0;
-        } catch (Exception ignored) {
-            return false;
-        }
     }
 }

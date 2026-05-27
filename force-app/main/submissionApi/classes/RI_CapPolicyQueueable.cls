@@ -94,7 +94,8 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
     }
 
     private VRNA__Policy__c upsertPolicy() {
-        // Server owns identity. Plain insert; no Legacy_PolicyId__c written.
+        // Server owns identity. Plain insert; no Legacy_PolicyId__c written —
+        // the public CAP contract surfaces the Salesforce Id only.
         VRNA__Policy__c p = new VRNA__Policy__c();
         p.VRNA__Account__c = accountId;
         // Creation_Source__c is a restricted picklist with RecordType-specific filters;

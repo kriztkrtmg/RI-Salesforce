@@ -30,13 +30,15 @@ Diff captured 2026-05-27 via `sf sobject describe --target-org qastageb` for eve
 |---|---|---|---|---|
 | `Submission__c` | 11 | 1 | `Submission_External_Id__c` | 11 — Account__c, Agent_Code__c, Channel__c, Natural_Key_Hash__c, Policy_Outcomes_JSON__c, Raw_Payload_JSON__c, Remarks__c, Source__c, Status__c, Submitted_At__c, Underwriting__c |
 | `Submission_Callback__c` | 11 | 2 | _none_ | 9 — Attempt_Number__c, Delivered_At__c, Error_Message__c, HTTP_Status_Code__c, Last_Attempted_At__c, Next_Retry_At__c, Request_Payload__c, Response_Body__c, Status__c |
-| `RI_Beneficiary__c` | 9 | 1 | _none_ | 8 — Date_of_Birth__c, First/Middle/Last_Name__c, Legacy_BeneficiaryId__c, Percentage__c, Relationship__c, Type__c |
-| `RI_Coverage__c` | 17 | 2 | _none_ | 15 — Aggregate/Daily/Per_*_Limit, Limit__c, Deductible*, Face_Amount__c, Legacy_CoverageId__c, Applies_To__c, Coverage_Code__c, Max_Days__c, Percent_Of_A__c, Waiting_Period_Days__c |
-| `RI_Location__c` | 18 | 1 | _none_ | 17 — address fields, Building_*__c, BPP_Limit__c, Construction_Type__c, Is_Primary__c, Legacy_LocationId__c, Occupancy_Type__c, Roof_Year__c, Square_Feet__c, Sprinkler/Alarm_System__c, Year_Built__c |
+| `RI_Beneficiary__c` | 8 | 1 | _none_ | 7 — Date_of_Birth__c, First/Middle/Last_Name__c, Percentage__c, Relationship__c, Type__c |
+| `RI_Coverage__c` | 16 | 2 | _none_ | 14 — Aggregate/Daily/Per_*_Limit, Limit__c, Deductible*, Face_Amount__c, Applies_To__c, Coverage_Code__c, Max_Days__c, Percent_Of_A__c, Waiting_Period_Days__c |
+| `RI_Location__c` | 17 | 1 | _none_ | 16 — address fields, Building_*__c, BPP_Limit__c, Construction_Type__c, Is_Primary__c, Occupancy_Type__c, Roof_Year__c, Square_Feet__c, Sprinkler/Alarm_System__c, Year_Built__c |
 | `Underwriting_Attribute__c` | 3 | 2 | _none_ | 1 — Attribute_Value__c |
 | `Underwriting_Disclosure__c` | 1 | 0 | _none_ | 1 — Account__c |
 
-**Net:** 1 stale field to delete, 52 fields to deploy forward.
+**Net:** 1 stale field to delete, 49 fields to deploy forward.
+
+> **Update (2026-05-27):** The three `Legacy_*Id__c` external-id columns on the CAP child objects (`RI_Coverage__c.Legacy_CoverageId__c`, `RI_Location__c.Legacy_LocationId__c`, `RI_Beneficiary__c.Legacy_BeneficiaryId__c`) were also removed from source — they were author-introduced for idempotent upsert but the user opted to keep all caller-supplied IDs out of the persistence layer entirely. The CAP queueable plain-inserts these children; `RI_PolicyPatchService.upsertCoverages` now uses atomic delete-then-insert replace semantics for coverages. The fields are listed in `manifest/destructive-cap-cleanup/destructiveChanges.xml` for any sandbox that already received them via prior deploys.
 
 ### 1b. Reused parent objects (`VRNA__Policy__c`, `Account`, `Contact`)
 

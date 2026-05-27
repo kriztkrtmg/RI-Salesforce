@@ -93,11 +93,12 @@ private class RI_PatchRestApi_TEST {
     @IsTest
     static void policyPatchCoverages() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            String body = '{"coverages":[{"coverageId":"cov-r-1","type":"bodily_injury_liability","perOccurrenceLimit":300000}]}';
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-rest' LIMIT 1];
+            String body = '{"coverages":[{"type":"bodily_injury_liability","perOccurrenceLimit":300000}]}';
             setRest('PATCH', '/api/v2/cap/policies/pol-rest/coverages', body);
             RI_PolicyRestApi.handlePatch();
             System.assertEquals(200, RestContext.response.statusCode);
-            System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Legacy_CoverageId__c = 'cov-r-1']);
+            System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Policy__c = :policy.Id]);
         }
     }
 

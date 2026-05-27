@@ -31,6 +31,9 @@ private class RI_EmailPreviewHelper_TEST {
         accountManagerUser.Email = 'accountmanager@example.com';
         accountManagerUser.Username = 'accountmanager.test@renegadeinsurance.com.test';
         accountManagerUser.Alias = 'accmgr';
+        // Lookup filter on VRNA__Policy__c.VRNA__Account_Manager__c requires the
+        // referenced User to carry the VRNA__Account_Manager__c checkbox.
+        accountManagerUser.VRNA__Account_Manager__c = true;
         insert accountManagerUser;
 
         // Create test policy

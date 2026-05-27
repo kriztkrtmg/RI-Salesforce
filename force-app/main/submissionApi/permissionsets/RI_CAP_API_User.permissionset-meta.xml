@@ -902,11 +902,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>RI_Coverage__c.Legacy_CoverageId__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>RI_Coverage__c.Limit__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -978,11 +973,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>RI_Location__c.Is_Primary__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>RI_Location__c.Legacy_LocationId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -26,12 +26,27 @@
        Per-policy text grouper for the parent submission. Source-removed
        2026-05-27. Policy→Submission linkage is severed; reverse direction
        survives via Submission__c.Policy_Outcomes_JSON__c.
+
+    4. RI_Coverage__c.Legacy_CoverageId__c
+    5. RI_Location__c.Legacy_LocationId__c
+    6. RI_Beneficiary__c.Legacy_BeneficiaryId__c
+       Three external-id columns introduced with the CAP v2 child objects to
+       support idempotent upsert. Source-removed 2026-05-27 along with the
+       upsert code paths that depended on them. RI_PolicyPatchService now
+       uses an atomic delete-then-insert pattern for coverages (replace
+       semantics); the CAP queueable continues to plain-insert these children
+       on POST (it never wrote these legacy ids). All caller-supplied
+       coverageId / locationId / beneficiaryId fields on the wire are
+       silently discarded after validation.
 -->
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
         <members>Submission__c.Submission_External_Id__c</members>
         <members>VRNA__Policy__c.Policy_Details_JSON__c</members>
         <members>VRNA__Policy__c.Submission_Id__c</members>
+        <members>RI_Coverage__c.Legacy_CoverageId__c</members>
+        <members>RI_Location__c.Legacy_LocationId__c</members>
+        <members>RI_Beneficiary__c.Legacy_BeneficiaryId__c</members>
         <name>CustomField</name>
     </types>
     <version>59.0</version>
