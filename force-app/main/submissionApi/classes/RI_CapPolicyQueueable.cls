@@ -28,6 +28,23 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         'trucker' => 'Truckers'
     };
 
+    // CAP ingest creates new submissions at the Prospective stage. LOB family decides
+    // which Prospective_*_LOB RecordType to use. Without an explicit assignment here,
+    // an integration user that has no profile-level default Account/Policy RecordType
+    // gets CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY on insert.
+    private static final Map<String, String> LOB_TO_POLICY_RECORD_TYPE = new Map<String, String>{
+        'personal_auto' => 'Prospective_PL_LOB',
+        'homeowners' => 'Prospective_PL_LOB',
+        'life' => 'Prospective_Basic_Benefits',
+        'commercial_auto' => 'Prospective_P_C_LOB',
+        'bop' => 'Prospective_P_C_LOB',
+        'general_liability' => 'Prospective_P_C_LOB',
+        'commercial_property' => 'Prospective_P_C_LOB',
+        'workers_compensation' => 'Prospective_P_C_LOB',
+        'umbrella' => 'Prospective_P_C_LOB',
+        'trucking' => 'Prospective_P_C_LOB'
+    };
+
     private final RI_CapPolicyDTO.PolicyDTO policy;
     private final Integer policyIndex;
     private final Integer totalPolicies;
@@ -78,20 +95,26 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
     }
 
     private VRNA__Policy__c upsertPolicy() {
+        // Server owns identity. Plain insert; no Legacy_PolicyId__c written.
         VRNA__Policy__c p = new VRNA__Policy__c();
-        if (String.isNotBlank(policy.policyId)) {
-            p.Legacy_PolicyId__c = policy.policyId;
-        }
         p.VRNA__Account__c = accountId;
         p.Submission_Id__c = submissionId;
-        p.Creation_Source__c = RI_CapIngestService.POLICY_CREATION_SOURCE;
+        // Creation_Source__c is a restricted picklist with RecordType-specific filters;
+        // describe doesn't expose those, so leave unset rather than risk a save-time reject.
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
+
+        String lobKey = policy.lineOfBusiness == null ? '' : policy.lineOfBusiness.toLowerCase();
+        if (LOB_TO_POLICY_RECORD_TYPE.containsKey(lobKey)) {
+            Id rtId = UTILS_RecordTypeCache.getRecordTypeId('VRNA__Policy__c', LOB_TO_POLICY_RECORD_TYPE.get(lobKey));
+            if (rtId != null) {
+                p.RecordTypeId = rtId;
+            }
+        }
 
         // Policy_Type__c and Department__c are restricted picklists whose valid values can
         // depend on RecordType (not just the field-level active set). Setting them here is
         // best-effort: we skip the assignment if the describe doesn't show the value active,
         // AND we trap a subsequent DML rejection so the rest of the upsert still succeeds.
-        String lobKey = policy.lineOfBusiness == null ? '' : policy.lineOfBusiness.toLowerCase();
         if (LOB_TO_VRNA_TYPE.containsKey(lobKey)) {
             String candidate = LOB_TO_VRNA_TYPE.get(lobKey);
             if (isActivePicklistValue(VRNA__Policy__c.VRNA__Policy_Type__c, candidate)) {
@@ -325,9 +348,8 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             p.Policy_Details_JSON__c = JSON.serialize(detailJson);
         }
 
-        Schema.SObjectField extIdField = VRNA__Policy__c.Legacy_PolicyId__c;
         try {
-            doPolicyUpsert(p, extIdField);
+            doPolicyUpsert(p);
         } catch (DmlException ex) {
             // Fall back if a restricted picklist rejected our best-guess value (e.g. record-type
             // restrictions invalidate a field-level active value). Clear the offending fields
@@ -366,7 +388,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
                 if (ex.getMessage().contains('Limit_Category__c')) {
                     p.Limit_Category__c = null;
                 }
-                doPolicyUpsert(p, extIdField);
+                doPolicyUpsert(p);
             } else {
                 throw ex;
             }
@@ -374,12 +396,9 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         return p;
     }
 
-    private void doPolicyUpsert(VRNA__Policy__c p, Schema.SObjectField extIdField) {
-        if (String.isNotBlank(p.Legacy_PolicyId__c)) {
-            Database.upsert(p, extIdField, true);
-        } else {
-            Database.insert(p, true);
-        }
+    private void doPolicyUpsert(VRNA__Policy__c p) {
+        // Plain insert — server owns identity, no Legacy_PolicyId__c written.
+        Database.insert(p, true);
     }
 
     private void upsertChildren(VRNA__Policy__c policyRec) {
@@ -408,7 +427,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             RI_Coverage__c sf = new RI_Coverage__c();
             sf.Policy__c = policyId;
             sf.Coverage_Type__c = c.type;
-            sf.Legacy_CoverageId__c = String.isNotBlank(c.coverageId) ? c.coverageId : policy.policyId + ':' + c.type;
             sf.Coverage_Code__c = c.coverageCode;
             sf.Per_Person_Limit__c = c.perPersonLimit;
             sf.Per_Occurrence_Limit__c = c.perOccurrenceLimit;
@@ -426,7 +444,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             records.add(sf);
         }
         if (!records.isEmpty()) {
-            Database.upsert(records, RI_Coverage__c.Legacy_CoverageId__c, false);
+            Database.insert(records, false);
         }
     }
 
@@ -442,9 +460,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             }
             RI_Location__c sf = new RI_Location__c();
             sf.Policy__c = policyId;
-            sf.Legacy_LocationId__c = String.isNotBlank(loc.locationId)
-                ? loc.locationId
-                : policy.policyId + ':loc:' + idx;
             sf.Is_Primary__c = loc.isPrimary == true;
             if (loc.address != null) {
                 sf.Street__c = loc.address.street;
@@ -467,7 +482,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             idx++;
         }
         if (!records.isEmpty()) {
-            Database.upsert(records, RI_Location__c.Legacy_LocationId__c, false);
+            Database.insert(records, false);
         }
     }
 
@@ -484,9 +499,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             Driver__c sf = new Driver__c();
             sf.Policy__c = policyId;
             sf.Account__c = accountId;
-            sf.Legacy_DriverId__c = String.isNotBlank(d.driverId)
-                ? d.driverId
-                : policy.policyId + ':drv:' + d.licenseNumber;
             sf.First_Name__c = d.firstName;
             sf.Middle_Name__c = d.middleName;
             sf.Last_Name__c = d.lastName;
@@ -506,7 +518,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         if (records.isEmpty()) {
             return byLicense;
         }
-        Database.upsert(records, Driver__c.Legacy_DriverId__c, false);
+        Database.insert(records, false);
         for (Driver__c saved : records) {
             if (String.isNotBlank(saved.Driver_License__c) && saved.Id != null) {
                 byLicense.put(saved.Driver_License__c, saved.Id);
@@ -527,7 +539,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             Vehicle__c sf = new Vehicle__c();
             sf.Policy__c = policyId;
             sf.Account__c = accountId;
-            sf.Legacy_VehicleId__c = String.isNotBlank(v.vehicleId) ? v.vehicleId : policy.policyId + ':veh:' + v.vin;
             sf.VIN__c = v.vin;
             sf.Year__c = v.year == null ? null : String.valueOf(v.year);
             sf.Make__c = v.make;
@@ -551,7 +562,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             records.add(sf);
         }
         if (!records.isEmpty()) {
-            Database.upsert(records, Vehicle__c.Legacy_VehicleId__c, false);
+            Database.insert(records, false);
         }
     }
 
@@ -667,13 +678,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             }
             RI_Beneficiary__c sf = new RI_Beneficiary__c();
             sf.Policy__c = policyId;
-            sf.Legacy_BeneficiaryId__c = String.isNotBlank(b.beneficiaryId)
-                ? b.beneficiaryId
-                : policy.policyId +
-                  ':ben:' +
-                  (b.lastName == null ? '' : b.lastName) +
-                  ':' +
-                  (b.firstName == null ? '' : b.firstName);
             sf.First_Name__c = b.firstName;
             sf.Middle_Name__c = b.middleName;
             sf.Last_Name__c = b.lastName;
@@ -689,7 +693,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             records.add(sf);
         }
         if (!records.isEmpty()) {
-            Database.upsert(records, RI_Beneficiary__c.Legacy_BeneficiaryId__c, false);
+            Database.insert(records, false);
         }
     }
 

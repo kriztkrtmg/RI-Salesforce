@@ -24,6 +24,32 @@ public without sharing class RI_CapIngestService {
     @TestVisible
     private static String accountIdMatchSource;
 
+    // When natural-key dedupe finds an existing account, we capture its Salesforce
+    // Id here so upsertAccount can do an update-by-Id (server-owned identity) instead
+    // of an upsert-by-external-id. Reset at the top of every ingest() call.
+    @TestVisible
+    private static Id matchedAccountSfId;
+
+    private static final Map<String, Set<String>> ACTIVE_PICKLIST_CACHE = new Map<String, Set<String>>();
+
+    private static Boolean isActivePicklistValue(Schema.SObjectField field, String value) {
+        if (String.isBlank(value) || field == null) {
+            return false;
+        }
+        String cacheKey = String.valueOf(field);
+        Set<String> values = ACTIVE_PICKLIST_CACHE.get(cacheKey);
+        if (values == null) {
+            values = new Set<String>();
+            for (Schema.PicklistEntry entry : field.getDescribe().getPicklistValues()) {
+                if (entry.isActive()) {
+                    values.add(entry.getValue());
+                }
+            }
+            ACTIVE_PICKLIST_CACHE.put(cacheKey, values);
+        }
+        return values.contains(value);
+    }
+
     /**
      * @description Ingests a submission. Idempotent on (source, agentCode,
      *              account.email, contact emails, policy fingerprints) — same
@@ -34,6 +60,7 @@ public without sharing class RI_CapIngestService {
      */
     public static Map<String, Object> ingest(RI_CapDTO dto, String rawPayload) {
         accountIdMatchSource = null; // reset transaction-scoped flag
+        matchedAccountSfId = null;
         RI_CapApiValidator.validate(dto);
 
         // Compute the natural-key hash up-front. Same hash = same logical submission.
@@ -120,30 +147,34 @@ public without sharing class RI_CapIngestService {
             return;
         }
         if (dto.account != null) {
-            Boolean wasBlank = String.isBlank(dto.account.accountId);
-            // Phase 5 (ADR-009 D1): when accountId is blank, try natural-key
-            // match (email + phone) BEFORE generating a fresh id. Matching after
-            // generation would never reuse — the brand-new id would never collide.
-            if (wasBlank && RI_CapDuplicateDetector.isEnabled()) {
+            // Server owns identity. Any caller-supplied accountId is discarded.
+            // No `Legacy_*Id__c` is written for new records — Salesforce Id is the
+            // sole identifier in the public contract. Replay safety lives on the
+            // Submission__c envelope (submissionId); record matching for replay
+            // uses natural-key dedupe (email + phone + name) on Account.
+            Boolean callerSupplied = String.isNotBlank(dto.account.accountId);
+            dto.account.accountId = null;
+            if (RI_CapDuplicateDetector.isEnabled()) {
                 Account match = RI_CapDuplicateDetector.matchAccountByNaturalKey(dto.account);
-                if (match != null && String.isNotBlank(match.Legacy_AccountId__c)) {
-                    dto.account.accountId = match.Legacy_AccountId__c;
+                if (match != null && match.Id != null) {
+                    matchedAccountSfId = match.Id;
                     accountIdMatchSource = 'email_phone';
                 }
             }
-            if (String.isBlank(dto.account.accountId)) {
-                dto.account.accountId = RI_CapExternalIdGenerator.generate(RI_CapExternalIdGenerator.PREFIX_ACCOUNT);
-                accountIdMatchSource = 'generated';
-            } else if (accountIdMatchSource == null) {
-                accountIdMatchSource = wasBlank ? 'generated' : 'accountId';
+            if (matchedAccountSfId == null) {
+                accountIdMatchSource = callerSupplied ? 'new_caller_id_ignored' : 'new';
             }
         }
+        // Caller-supplied contactId / policyId / driverId / vehicleId / coverageId
+        // / locationId / beneficiaryId are blanked out and never restored. The
+        // server creates fresh records on every ingest; Salesforce Id is what the
+        // GET response surfaces. Plain `insert` is used at the upsert sites.
         if (dto.contacts != null) {
             for (RI_CapDTO.ContactDTO c : dto.contacts) {
                 if (c == null) {
                     continue;
                 }
-                c.contactId = RI_CapExternalIdGenerator.resolve(c.contactId, RI_CapExternalIdGenerator.PREFIX_CONTACT);
+                c.contactId = null;
             }
         }
         if (dto.policies != null) {
@@ -157,13 +188,13 @@ public without sharing class RI_CapIngestService {
         if (p == null) {
             return;
         }
-        p.policyId = RI_CapExternalIdGenerator.resolve(p.policyId, RI_CapExternalIdGenerator.PREFIX_POLICY);
+        p.policyId = null;
         if (p.drivers != null) {
             for (RI_CapPolicyDTO.Driver d : p.drivers) {
                 if (d == null) {
                     continue;
                 }
-                d.driverId = RI_CapExternalIdGenerator.resolve(d.driverId, RI_CapExternalIdGenerator.PREFIX_DRIVER);
+                d.driverId = null;
             }
         }
         if (p.vehicles != null) {
@@ -171,7 +202,7 @@ public without sharing class RI_CapIngestService {
                 if (v == null) {
                     continue;
                 }
-                v.vehicleId = RI_CapExternalIdGenerator.resolve(v.vehicleId, RI_CapExternalIdGenerator.PREFIX_VEHICLE);
+                v.vehicleId = null;
             }
         }
         if (p.coverages != null) {
@@ -179,10 +210,7 @@ public without sharing class RI_CapIngestService {
                 if (c == null) {
                     continue;
                 }
-                c.coverageId = RI_CapExternalIdGenerator.resolve(
-                    c.coverageId,
-                    RI_CapExternalIdGenerator.PREFIX_COVERAGE
-                );
+                c.coverageId = null;
             }
         }
         if (p.locations != null) {
@@ -190,10 +218,7 @@ public without sharing class RI_CapIngestService {
                 if (l == null) {
                     continue;
                 }
-                l.locationId = RI_CapExternalIdGenerator.resolve(
-                    l.locationId,
-                    RI_CapExternalIdGenerator.PREFIX_LOCATION
-                );
+                l.locationId = null;
             }
         }
         if (p.beneficiaries != null) {
@@ -201,10 +226,7 @@ public without sharing class RI_CapIngestService {
                 if (b == null) {
                     continue;
                 }
-                b.beneficiaryId = RI_CapExternalIdGenerator.resolve(
-                    b.beneficiaryId,
-                    RI_CapExternalIdGenerator.PREFIX_BENEFICIARY
-                );
+                b.beneficiaryId = null;
             }
         }
     }
@@ -241,24 +263,38 @@ public without sharing class RI_CapIngestService {
 
     private static Account upsertAccount(RI_CapDTO dto, RI_CapDuplicateDetector.DuplicateSummary dupSummary) {
         RI_CapDTO.AccountDTO a = dto.account;
-        // accountIdMatchSource is set by prepareExternalIds and tells us whether
-        // the id was caller-supplied, natural-key-matched, or server-generated.
-        // Default to 'accountId' if anything is unset (defensive).
-        String matchedBy = String.isBlank(accountIdMatchSource) ? 'accountId' : accountIdMatchSource;
+        // accountIdMatchSource is set by prepareExternalIds and tells us whether the
+        // account already exists (natural-key match) or is brand new.
+        String matchedBy = String.isBlank(accountIdMatchSource) ? 'new' : accountIdMatchSource;
 
         Account acct = new Account();
-        acct.Legacy_AccountId__c = a.accountId;
+        if (matchedAccountSfId != null) {
+            // Natural-key matched an existing account. Update by Salesforce Id.
+            acct.Id = matchedAccountSfId;
+        }
         applyAccountFields(acct, a, dto.business);
-        Schema.SObjectField extIdField = Account.Legacy_AccountId__c;
-        Database.UpsertResult ur = Database.upsert(acct, extIdField, true);
-
-        String outcome = ur.isCreated() ? 'created' : 'reused';
-        dupSummary.account = new RI_CapDuplicateDetector.ObjectMatchOutcome(a.accountId, outcome, matchedBy);
+        String outcome;
+        if (acct.Id == null) {
+            Database.insert(acct, true);
+            outcome = 'created';
+        } else {
+            Database.update(acct, true);
+            outcome = 'reused';
+        }
+        dupSummary.account = new RI_CapDuplicateDetector.ObjectMatchOutcome(acct.Id, outcome, matchedBy);
         return acct;
     }
 
     public static void applyAccountFields(Account acct, RI_CapDTO.AccountDTO a, RI_CapDTO.BusinessDTO biz) {
         Boolean isCommercial = a.type == 'commercial';
+        // Pin Account RecordType explicitly so the upsert works for users that have no
+        // profile-level default (e.g. the least-privilege CAP integration user). Without
+        // this, an insert errors with CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY (record type missing).
+        String acctRtDev = isCommercial ? 'Business_Account_Customer' : 'Individual_Account_Customer';
+        Id acctRtId = UTILS_RecordTypeCache.getRecordTypeId('Account', acctRtDev);
+        if (acctRtId != null) {
+            acct.RecordTypeId = acctRtId;
+        }
         String displayName;
         if (isCommercial && biz != null && String.isNotBlank(biz.legalName)) {
             displayName = biz.legalName;
@@ -273,7 +309,10 @@ public without sharing class RI_CapIngestService {
         if (String.isNotBlank(a.mobilePhone)) {
             acct.VRNA__Cell_Phone__c = a.mobilePhone;
         }
-        acct.Creation_Source__c = POLICY_CREATION_SOURCE;
+        // Creation_Source__c is a restricted picklist with RecordType-specific filters;
+        // "Wholesale" is excluded on the Customer RTs in some orgs. The Apex picklist
+        // describe doesn't expose RT-filtering, so we can't reliably guard here. Leave
+        // unset and let org-side automation (Flow/process) populate if needed.
         if (String.isNotBlank(a.agency)) {
             acct.Agency__c = a.agency;
         }
@@ -357,13 +396,12 @@ public without sharing class RI_CapIngestService {
         Id accountId,
         RI_CapDuplicateDetector.DuplicateSummary dupSummary
     ) {
-        List<Contact> toUpsert = new List<Contact>();
+        // Server owns identity — every contact gets a fresh Salesforce Id via plain insert.
+        // Caller-supplied contactId is already blanked by prepareExternalIds.
+        List<Contact> toInsert = new List<Contact>();
         for (RI_CapDTO.ContactDTO c : dto.contacts) {
-            // Phase 4: generate contactId when blank
-            c.contactId = RI_CapExternalIdGenerator.resolve(c.contactId, RI_CapExternalIdGenerator.PREFIX_CONTACT);
             Contact sf = new Contact();
             sf.AccountId = accountId;
-            sf.Legacy_ContactId__c = c.contactId;
             sf.FirstName = c.firstName;
             sf.LastName = c.lastName;
             sf.Email = c.email;
@@ -378,47 +416,18 @@ public without sharing class RI_CapIngestService {
                 sf.Allow_Email__c = c.consent.allowEmail == true;
                 sf.Allow_Voice__c = c.consent.allowVoice == true;
             }
-            toUpsert.add(sf);
+            toInsert.add(sf);
         }
-        if (toUpsert.isEmpty()) {
-            return toUpsert;
+        if (toInsert.isEmpty()) {
+            return toInsert;
         }
-        // Split upsert: by Legacy_ContactId__c for those with one, plain insert for those without.
-        List<Contact> withExt = new List<Contact>();
-        List<Contact> noExt = new List<Contact>();
-        for (Contact c : toUpsert) {
-            if (String.isNotBlank(c.Legacy_ContactId__c)) {
-                withExt.add(c);
-            } else {
-                noExt.add(c);
+        Database.insert(toInsert, false);
+        for (Contact c : toInsert) {
+            if (c.Id != null) {
+                dupSummary.contacts.add(new RI_CapDuplicateDetector.ObjectMatchOutcome(c.Id, 'created', 'new'));
             }
         }
-        if (!withExt.isEmpty()) {
-            List<Database.UpsertResult> urs = Database.upsert(withExt, Contact.Legacy_ContactId__c, false);
-            for (Integer i = 0; i < urs.size(); i++) {
-                Database.UpsertResult ur = urs[i];
-                if (ur.isSuccess()) {
-                    dupSummary.contacts.add(
-                        new RI_CapDuplicateDetector.ObjectMatchOutcome(
-                            withExt[i].Legacy_ContactId__c,
-                            ur.isCreated() ? 'created' : 'reused',
-                            'contactId'
-                        )
-                    );
-                }
-            }
-        }
-        if (!noExt.isEmpty()) {
-            Database.insert(noExt, false);
-            for (Contact c : noExt) {
-                if (c.Id != null) {
-                    dupSummary.contacts.add(
-                        new RI_CapDuplicateDetector.ObjectMatchOutcome(c.Legacy_ContactId__c, 'created', 'generated')
-                    );
-                }
-            }
-        }
-        return toUpsert;
+        return toInsert;
     }
 
     private static Submission__c insertEnvelope(
