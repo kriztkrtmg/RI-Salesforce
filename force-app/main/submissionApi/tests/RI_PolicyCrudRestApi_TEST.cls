@@ -183,6 +183,37 @@ private class RI_PolicyCrudRestApi_TEST {
     }
 
     @IsTest
+    static void getListRejectsInvalidLineOfBusiness() {
+        // Schema-v2: unknown lineOfBusiness codes return 400 with the allowed
+        // set in the message, instead of silently querying for a non-existent
+        // picklist label and returning []. The classic typo this catches is
+        // "trucking" (a department) when caller means "trucker" (the LOB).
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'lineOfBusiness' => 'trucking' });
+            RI_PolicyRestApi.handleGet();
+            System.assertEquals(400, RestContext.response.statusCode);
+            String body = RestContext.response.responseBody.toString();
+            System.assert(
+                body.contains('Invalid lineOfBusiness') && body.contains('trucking'),
+                'expected 400 to surface the invalid value: ' + body
+            );
+            System.assert(
+                body.contains('trucker') && body.contains('personal_auto'),
+                'expected 400 to list the allowed values: ' + body
+            );
+        }
+    }
+
+    @IsTest
+    static void getListAcceptsValidLineOfBusiness() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'lineOfBusiness' => 'personal_auto' });
+            RI_PolicyRestApi.handleGet();
+            System.assertEquals(200, RestContext.response.statusCode);
+        }
+    }
+
+    @IsTest
     static void getSubResourceRejected() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/pol-list-1/coverages', null, null);

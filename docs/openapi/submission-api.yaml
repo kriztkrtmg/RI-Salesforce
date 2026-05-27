@@ -679,9 +679,12 @@ paths:
                 commercial_property,
                 workers_compensation,
                 umbrella,
-                trucking,
+                trucker,
               ]
-          description: Filter on line of business.
+          description: |
+            Filter on line of business. Schema-v2 rename: the trucking LOB code is now
+            `trucker` (`trucking` is the department, not the LOB). Unknown values return
+            **400** with the allowed set in the message.
       responses:
         '200':
           description: Paginated policy list

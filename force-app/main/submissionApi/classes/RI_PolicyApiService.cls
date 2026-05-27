@@ -237,10 +237,20 @@ public without sharing class RI_PolicyApiService {
             binds.put('status', status);
         }
         if (String.isNotBlank(lineOfBusiness)) {
+            // Reject unknown LOB codes outright with a 400 instead of silently
+            // querying for a non-existent picklist label and returning [] —
+            // callers passing typos (e.g. "trucking" when they mean "trucker")
+            // now learn the allowed set.
             String mapped = LOB_TO_VRNA_TYPE.get(lineOfBusiness.toLowerCase());
-            String lobValue = mapped == null ? lineOfBusiness : mapped;
+            if (mapped == null) {
+                List<String> allowed = new List<String>(LOB_TO_VRNA_TYPE.keySet());
+                allowed.sort();
+                throw new RI_MissingParamException(
+                    'Invalid lineOfBusiness "' + lineOfBusiness + '". Allowed values: ' + String.join(allowed, ', ')
+                );
+            }
             wheres.add('VRNA__Policy_Type__c = :lobValue');
-            binds.put('lobValue', lobValue);
+            binds.put('lobValue', mapped);
         }
         String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
 
