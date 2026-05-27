@@ -2,6 +2,12 @@
  * @description Top-level DTO mirror of the Renegade policy-submission JSON schema v1.
  *              Deserialised with `JSON.deserialize(body, RI_CapDTO.class)`.
  *              Policy sub-types live in RI_CapPolicyDTO.
+ *
+ *              Identity fields (`accountId`, `contactId`, etc.) are present here
+ *              for backwards JSON parse compat only. The server owns identity:
+ *              `RI_CapIngestService.prepareExternalIds` always overwrites these
+ *              with server-generated values. Caller-supplied IDs are silently
+ *              discarded. GET responses surface the Salesforce 18-char Id.
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions')
 public class RI_CapDTO {
@@ -10,14 +16,22 @@ public class RI_CapDTO {
     public BusinessDTO business;
     public List<ContactDTO> contacts;
     public List<RI_CapPolicyDTO.PolicyDTO> policies;
+    public Map<String, Object> underwriting;
 
     public class Submission {
+        // DEPRECATED: submissionId is removed from the public API contract in
+        // schema v2 — server owns Submission__c.Id. Kept here only so legacy
+        // callers/tests still deserialize cleanly. Will be removed in Phase 3
+        // alongside the ingest service rewrite.
         public String submissionId;
         public String source;
         public String agentCode;
         public String channel;
         public String submittedAt;
         public String remarks;
+        // schema v2: callback target moved into the submission block so the
+        // whole webhook config travels with submission metadata.
+        public String callbackUrl;
     }
 
     public class AccountDTO {
@@ -28,6 +42,7 @@ public class RI_CapDTO {
         public String lastName;
         public String email;
         public String phone;
+        public String mobilePhone; // → Account.VRNA__Cell_Phone__c
         public String dateOfBirth;
         public String agency;
         public String branch;
@@ -84,6 +99,7 @@ public class RI_CapDTO {
         public String state;
         public String postalCode;
         public String country;
+        public String county; // optional — only the mailing address county is currently persisted (Account.Mailing_County__c)
         public Boolean sameAsMailing;
         public Boolean sameAsAccount;
         public Boolean sameAsRiskAddress;

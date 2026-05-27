@@ -1,17 +1,18 @@
 /**
  * @description Per-object duplicate detection for the Submission API ingest.
  *              Two passes: external id first, natural key second. Returns a
- *              DuplicateSummary describing what was created vs reused; the
- *              caller is responsible for writing it to
- *              Submission__c.Duplicate_Summary_JSON__c. See ADR-009.
+ *              DuplicateSummary describing what was created vs reused.
+ *              Schema v2 dropped Submission__c.Duplicate_Summary_JSON__c; the
+ *              summary is now consumed in-memory by the ingest pipeline and
+ *              not persisted on the envelope. See ADR-009.
  *
- *              This Phase-5 cut covers the synchronous portion of ingest
- *              (account, contacts) and the in-envelope duplicate scan
- *              (vehicles by VIN, drivers by licenseNumber+state, contacts
- *              by email). Policy-child dedupe (drivers, vehicles, coverages,
- *              locations against existing SF rows) leans on the existing
- *              external-id upsert in RI_CapPolicyQueueable; tightening
- *              it to a natural-key fallback is a follow-up.
+ *              This cut covers the synchronous portion of ingest (account,
+ *              contacts) and the in-envelope duplicate scan (vehicles by VIN,
+ *              drivers by licenseNumber+state, contacts by email). Policy-child
+ *              dedupe (drivers, vehicles, coverages, locations against existing
+ *              SF rows) leans on the existing external-id upsert in
+ *              RI_CapPolicyQueueable; tightening it to a natural-key fallback
+ *              is a follow-up.
  */
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
 public with sharing class RI_CapDuplicateDetector {

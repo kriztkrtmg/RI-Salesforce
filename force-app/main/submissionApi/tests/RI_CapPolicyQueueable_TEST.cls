@@ -18,8 +18,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c envelope = new Submission__c(
-                Submission_External_Id__c = 'sub-pq-1',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-pq-1',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -46,11 +46,11 @@ private class RI_CapPolicyQueueable_TEST {
             System.assertEquals(1, [SELECT COUNT() FROM RI_Coverage__c WHERE Policy__c = :policyId]);
 
             Submission__c finalEnv = [
-                SELECT Ingest_Status__c, Policy_Outcomes_JSON__c
+                SELECT Status__c, Policy_Outcomes_JSON__c
                 FROM Submission__c
                 WHERE Id = :envelope.Id
             ];
-            System.assertEquals('completed', finalEnv.Ingest_Status__c);
+            System.assertEquals('completed', finalEnv.Status__c);
             System.assert(finalEnv.Policy_Outcomes_JSON__c.contains('"status":"ok"'), finalEnv.Policy_Outcomes_JSON__c);
         }
     }
@@ -68,8 +68,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c envelope = new Submission__c(
-                Submission_External_Id__c = 'sub-pq-2',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-pq-2',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -100,8 +100,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-ho',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-ho',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -144,8 +144,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-bp',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-bp',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -188,8 +188,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-lf',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-lf',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -240,8 +240,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-ff',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-ff',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -251,8 +251,8 @@ private class RI_CapPolicyQueueable_TEST {
             System.enqueueJob(new RI_CapPolicyQueueable(null, 0, 1, a.Id, env.Id, 'sub-ff', true));
             Test.stopTest();
 
-            env = [SELECT Ingest_Status__c, Policy_Outcomes_JSON__c FROM Submission__c WHERE Id = :env.Id];
-            System.assertEquals('failed', env.Ingest_Status__c);
+            env = [SELECT Status__c, Policy_Outcomes_JSON__c FROM Submission__c WHERE Id = :env.Id];
+            System.assertEquals('failed', env.Status__c);
             System.assert(env.Policy_Outcomes_JSON__c.contains('"status":"failed"'), env.Policy_Outcomes_JSON__c);
         }
     }
@@ -272,8 +272,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-psub',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-psub',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -333,8 +333,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-lif',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-lif',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -394,8 +394,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-pdl',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-pdl',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );
@@ -442,8 +442,8 @@ private class RI_CapPolicyQueueable_TEST {
             );
             insert a;
             Submission__c env = new Submission__c(
-                Submission_External_Id__c = 'sub-lk',
-                Ingest_Status__c = 'processing',
+                Natural_Key_Hash__c = 'sub-lk',
+                Status__c = 'processing',
                 Policy_Outcomes_JSON__c = '[]',
                 Account__c = a.Id
             );

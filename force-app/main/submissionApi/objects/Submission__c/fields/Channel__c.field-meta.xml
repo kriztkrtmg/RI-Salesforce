@@ -1,36 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Channel__c</fullName>
-    <description>Submission channel per the envelope's `submission.channel` field.</description>
+    <defaultValue>&quot;API&quot;</defaultValue>
+    <description>Submission channel per the envelope's `submission.channel` field. Defaults to API when not provided.</description>
     <externalId>false</externalId>
     <label>Channel</label>
+    <length>40</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
-    <type>Picklist</type>
-    <valueSet>
-        <restricted>true</restricted>
-        <valueSetDefinition>
-            <sorted>false</sorted>
-            <value>
-                <fullName>web</fullName>
-                <default>false</default>
-                <label>Web</label>
-            </value>
-            <value>
-                <fullName>mobile</fullName>
-                <default>false</default>
-                <label>Mobile</label>
-            </value>
-            <value>
-                <fullName>api</fullName>
-                <default>false</default>
-                <label>API</label>
-            </value>
-            <value>
-                <fullName>partner</fullName>
-                <default>false</default>
-                <label>Partner</label>
-            </value>
-        </valueSetDefinition>
-    </valueSet>
+    <type>Text</type>
+    <unique>false</unique>
 </CustomField>

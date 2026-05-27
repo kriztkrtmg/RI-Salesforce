@@ -26,9 +26,11 @@ private class RI_CapIngestService_TEST {
                 [SELECT COUNT() FROM Account WHERE Legacy_AccountId__c = :generatedExternalId],
                 'generated accountId should match exactly one account'
             );
-            // The result map exposes the SF Id under `accountId` (internal use).
+            // schema v2 response shape
             System.assertNotEquals(null, result.get('accountId'));
-            System.assertEquals('processing', result.get('ingestStatus'));
+            System.assertNotEquals(null, result.get('submissionId'), 'submissionId is the Salesforce Id');
+            System.assertEquals('processing', result.get('status'));
+            System.assertEquals(false, result.get('idempotent'));
         }
     }
 
@@ -79,29 +81,27 @@ private class RI_CapIngestService_TEST {
         }
     }
 
-    // ==== Phase 5: duplicate summary persistence ====
+    // ==== Natural-key idempotency ====
 
     @IsTest
-    static void duplicateSummaryWrittenForNewAccountAndContacts() {
+    static void naturalKeyHashStoredOnEnvelope() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-dups', 'acct-dups');
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-hash', 'acct-hash');
 
             Test.startTest();
-            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
+            Id submissionId = (Id) result.get('submissionId');
             Submission__c env = [
-                SELECT Duplicate_Summary_JSON__c
+                SELECT Natural_Key_Hash__c, Status__c, Source__c, Agent_Code__c
                 FROM Submission__c
-                WHERE Submission_External_Id__c = 'sub-dups'
+                WHERE Id = :submissionId
                 LIMIT 1
             ];
-            System.assert(String.isNotBlank(env.Duplicate_Summary_JSON__c), 'duplicate summary should be persisted');
-            System.assert(env.Duplicate_Summary_JSON__c.contains('"account"'), 'should include account outcome');
-            System.assert(
-                env.Duplicate_Summary_JSON__c.contains('"outcome":"created"'),
-                'first ingest should record created outcomes: ' + env.Duplicate_Summary_JSON__c
-            );
+            System.assert(String.isNotBlank(env.Natural_Key_Hash__c), 'natural key hash should be persisted');
+            System.assertEquals(64, env.Natural_Key_Hash__c.length(), 'SHA-256 hex is 64 chars');
+            System.assertEquals('processing', env.Status__c);
         }
     }
 
@@ -125,27 +125,16 @@ private class RI_CapIngestService_TEST {
             dto.account.phone = '5550009999';
 
             Test.startTest();
-            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
             // Existing account should be reused, not a new one created
             Integer accountCount = [SELECT COUNT() FROM Account WHERE VRNA__Email__c = 'natkey@example.com'];
             System.assertEquals(1, accountCount, 'natural-key match should reuse existing account, not create new');
-
-            Submission__c env = [
-                SELECT Duplicate_Summary_JSON__c
-                FROM Submission__c
-                WHERE Submission_External_Id__c = 'sub-natkey'
-                LIMIT 1
-            ];
-            System.assert(
-                env.Duplicate_Summary_JSON__c.contains('"matchedBy":"email_phone"'),
-                'summary should record email_phone match: ' + env.Duplicate_Summary_JSON__c
-            );
         }
     }
 
-    // ==== Phase 5: same-envelope duplicate scan ====
+    // ==== Same-envelope duplicate scan ====
 
     @IsTest
     static void sameEnvelopeVinDupRollsBackEverything() {
@@ -171,66 +160,151 @@ private class RI_CapIngestService_TEST {
                 System.assertEquals(RI_CapErrorCode.DUPLICATE_IN_REQUEST, ve.getValidationErrors()[0].code);
             }
 
-            // No envelope, no account should have landed (rolled back / never started DML)
-            System.assertEquals(0, [SELECT COUNT() FROM Submission__c WHERE Submission_External_Id__c = 'sub-vindup']);
+            // Rollback verified by absence of the account (no envelope was even attempted DML on)
             System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Legacy_AccountId__c = 'acct-vindup']);
         }
     }
 
-    // ==== Phase 6: canonical envelope cache populated at ingest ====
+    // ==== Raw payload persisted ====
 
     @IsTest
-    static void canonicalEnvelopeIsPersistedAtIngest() {
+    static void rawPayloadIsPersistedAtIngest() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-canon', 'acct-canon');
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-raw', 'acct-raw');
 
             Test.startTest();
-            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
+            Id submissionId = (Id) result.get('submissionId');
             Submission__c env = [
-                SELECT
-                    Canonical_Envelope_JSON__c,
-                    Raw_Payload_JSON__c,
-                    Source__c,
-                    Channel__c,
-                    Agent_Code__c,
-                    API_Version__c
+                SELECT Raw_Payload_JSON__c, Source__c, Channel__c, Agent_Code__c
                 FROM Submission__c
-                WHERE Submission_External_Id__c = 'sub-canon'
+                WHERE Id = :submissionId
                 LIMIT 1
             ];
-            System.assert(String.isNotBlank(env.Canonical_Envelope_JSON__c), 'canonical envelope should be cached');
-            System.assert(String.isNotBlank(env.Raw_Payload_JSON__c), 'raw payload should be cached too');
-            // Canonical should be parseable as JSON
-            Object parsed = JSON.deserializeUntyped(env.Canonical_Envelope_JSON__c);
-            System.assert(parsed instanceof Map<String, Object>, 'canonical should be a JSON object');
-            // Should include key submission metadata
+            System.assert(String.isNotBlank(env.Raw_Payload_JSON__c), 'raw payload should be persisted for audit');
+            // Submission metadata copied from envelope's submission block
             System.assertEquals('agency_height', env.Source__c);
             System.assertEquals('AGT-001', env.Agent_Code__c);
-            System.assertEquals('v2.0.0', env.API_Version__c);
         }
     }
 
-    // ==== Idempotent replay still works ====
+    // ==== Idempotent natural-key match ====
 
     @IsTest
-    static void idempotentReplayReturnsCachedResult() {
+    static void idempotentReplayReturnsExistingSubmission() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-replay', 'acct-replay');
 
             Test.startTest();
-            RI_CapIngestService.ingest(dto, JSON.serialize(dto));
-            // Force the envelope to completed status
-            Submission__c env = [SELECT Id FROM Submission__c WHERE Submission_External_Id__c = 'sub-replay' LIMIT 1];
-            env.Ingest_Status__c = 'completed';
-            update env;
+            Map<String, Object> first = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
 
+            // Second POST with identical envelope — natural-key hash should match
+            // the existing Submission__c.
             Map<String, Object> replay = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
             Test.stopTest();
 
-            System.assertEquals(true, replay.get('cached'), 'replay should return cached: true');
-            System.assertEquals('completed', replay.get('ingestStatus'));
+            System.assertEquals(false, first.get('idempotent'), 'first call is fresh');
+            System.assertEquals(true, replay.get('idempotent'), 'second call should match by natural key');
+            System.assertEquals(
+                first.get('submissionId'),
+                replay.get('submissionId'),
+                'idempotent match should return same Submission Id'
+            );
+            // Only ONE Submission__c row should exist for this natural key.
+            System.assertEquals(
+                1,
+                [
+                    SELECT COUNT()
+                    FROM Submission__c
+                    WHERE Account__c IN (SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acct-replay')
+                ]
+            );
+        }
+    }
+
+    // ==== Underwriting block creates disclosure + attribute rows ====
+
+    @IsTest
+    static void underwritingBlockCreatesAttributeRows() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-uw', 'acct-uw');
+            dto.underwriting = new Map<String, Object>{
+                'priorLossOrClaim5yr' => false,
+                'coverageDisruption3yr' => true,
+                'coverageDisruptionNonpayment' => false,
+                'lapseDays' => 30
+            };
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id underwritingId = (Id) result.get('underwritingId');
+            System.assertNotEquals(null, underwritingId, 'underwriting disclosure should be created');
+
+            Integer attrCount = [
+                SELECT COUNT()
+                FROM Underwriting_Attribute__c
+                WHERE Underwriting_Disclosure__c = :underwritingId
+            ];
+            System.assertEquals(4, attrCount, 'one attribute row per key in the underwriting block');
+        }
+    }
+
+    @IsTest
+    static void underwritingBlockAbsentReturnsNullId() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-no-uw', 'acct-no-uw');
+            dto.underwriting = null;
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            System.assertEquals(null, result.get('underwritingId'), 'no underwriting block → no Disclosure record');
+        }
+    }
+
+    // ==== Callback URL creates Submission_Callback__c ====
+
+    @IsTest
+    static void callbackUrlSchedulesPendingDelivery() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-cb', 'acct-cb');
+            dto.submission.callbackUrl = 'https://example.com/webhooks/sub';
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id submissionId = (Id) result.get('submissionId');
+            List<Submission_Callback__c> cbs = [
+                SELECT URL__c, Status__c, Attempt_Number__c
+                FROM Submission_Callback__c
+                WHERE Submission__c = :submissionId
+            ];
+            System.assertEquals(1, cbs.size(), 'one pending callback should be scheduled');
+            System.assertEquals('https://example.com/webhooks/sub', cbs[0].URL__c);
+            System.assertEquals('pending', cbs[0].Status__c);
+            System.assertEquals(1, cbs[0].Attempt_Number__c);
+        }
+    }
+
+    @IsTest
+    static void callbackUrlBlankSchedulesNothing() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-nocb', 'acct-nocb');
+            dto.submission.callbackUrl = null;
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id submissionId = (Id) result.get('submissionId');
+            Integer cbCount = [SELECT COUNT() FROM Submission_Callback__c WHERE Submission__c = :submissionId];
+            System.assertEquals(0, cbCount, 'no callbackUrl → no Submission_Callback__c row');
         }
     }
 }

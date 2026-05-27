@@ -19,14 +19,20 @@ info:
     - **Identity keying**: every resource carries a Salesforce Id on read —
       `accountId`, `contactId`, `policyId`, plus every nested `*Id`
       (`driverId`, `vehicleId`, `coverageId`, `locationId`, `beneficiaryId`)
-      — so consumers can round-trip the value back into Salesforce without
-      a lookup. On write, the path / body field accepts **either** the
-      Salesforce Id (15/18-char internal form) **or** the legacy external
-      key (`Legacy_*Id__c`); the server resolves either form. Producer /
-      Sub-Producer / User Permissions endpoints continue to key on
-      `Username`. On submission ingest, `accountId`, `contactId`, and
-      `policyId` are optional — when omitted, the server generates new
-      ids and returns them in the response.
+      — the **Salesforce 18-char Id** of the record, so consumers can
+      round-trip the value back into Salesforce without a lookup. The CAP
+      API uses a single ID space: server-owned, Salesforce Id everywhere.
+
+      On POST `/api/v2/cap`, any client-supplied `accountId` / `contactId`
+      / `policyId` / nested `*Id` is **silently discarded**. The server
+      resolves the account via natural-key dedupe (email + phone + name)
+      and generates new ids for every other entity. Idempotency is
+      provided by the `submission.submissionId` envelope key, not by
+      caller-supplied record ids.
+
+      On PATCH / GET by id, the path parameter is the Salesforce Id
+      returned in the prior POST or GET response. Producer / Sub-Producer
+      / User Permissions endpoints continue to key on `Username`.
     - **Soft delete**: DELETE flips a status field rather than physically
       removing the row (account status set to Inactive, policy status set to
       Cancelled, agency status set to Closed). Contact has no status field so
@@ -66,20 +72,20 @@ tags:
       full envelope (account + business + contacts + policies + submission
       meta). Account + Contacts are created synchronously; each policy is
       enqueued. GET / list / search round out the surface — all keyed on the
-      account id (SF Id or legacy external key).
+      Salesforce Account Id.
   - name: Accounts
     description: |
-      Full CRUD mirror of Account. Path `accountId` accepts either the
-      Salesforce Id (15/18-char internal form) or the legacy external key.
+      Full CRUD mirror of Account. Path `accountId` is the Salesforce 18-char
+      Account Id returned by the POST or GET response.
   - name: Contacts
     description: |
-      Full CRUD mirror of Contact. Path `contactId` and inbound
-      `accountId` accept either the Salesforce Id or the legacy external key.
+      Full CRUD mirror of Contact. Path `contactId` is the Salesforce 18-char
+      Contact Id returned by the POST or GET response.
   - name: Policies
     description: |
-      Full CRUD mirror of Policy. Path `policyId` and inbound `accountId`
-      accept either the Salesforce Id or the legacy external key.
-      Coverages, drivers, and vehicles are managed via PATCH sub-resources.
+      Full CRUD mirror of Policy. Path `policyId` is the Salesforce 18-char
+      Policy Id returned by the POST or GET response. Coverages, drivers, and
+      vehicles are managed via PATCH sub-resources.
   - name: Agencies
     description: |
       Full CRUD mirror of Agency, keyed on the agency external id.
@@ -110,10 +116,14 @@ paths:
         Ingests a full submission. Account + Contacts are created
         synchronously; each policy is enqueued.
 
-        ## Idempotency
-        Re-POSTing with the same `submission.submissionId` after a completed
-        run returns the cached result with `cached: true`. The envelope is
-        not re-processed.
+        ## Idempotency (schema v2)
+        Server owns the submission identity — `submissionId` in the response is
+        the Salesforce 18-char Id. Idempotency is enforced by a SHA-256 hash
+        of the natural key (`source` + `agentCode` + `account.email` + sorted
+        contact emails + sorted policy fingerprints). Re-POSTing the same
+        logical envelope returns the existing record's Id with `idempotent: true`
+        and does not re-process. To **modify** an existing submission, use
+        `PATCH /api/v2/cap/submissions/{salesforceId}`.
 
         ## Per-object duplicate detection
         Independently of envelope-level idempotency, every object inside the
@@ -260,7 +270,7 @@ paths:
       operationId: getCapEnvelope
       summary: Get the CAP envelope for an account (account + business + contacts + policies)
       description: |
-        Returns the merged CAP envelope keyed by the account id (SF Id or legacy external key).
+        Returns the merged CAP envelope keyed by the Salesforce Account Id.
         Shape mirrors the POST request: `account`, `business`, `contacts`,
         `policies`, `submission` (meta). Live state is overlaid on the most
         recent input replay so callers get a single canonical view. When no
@@ -279,6 +289,58 @@ paths:
                   - properties:
                       data:
                         $ref: '#/components/schemas/SubmissionDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/submissions/{salesforceId}:
+    patch:
+      operationId: patchSubmission
+      summary: Update an existing Submission by Salesforce Id
+      tags: [CAP]
+      description: |
+        Schema-v2 update path. Identity is the Salesforce `Submission__c.Id`
+        returned in the POST response as `submissionId`. Currently mutable
+        fields: `status`, `remarks`. Other fields are ignored.
+
+        Returns 404 if the Id doesn't resolve, 400 if `status` is not one of
+        the allowed picklist values.
+      parameters:
+        - name: salesforceId
+          in: path
+          required: true
+          schema: { type: string }
+          description: Salesforce 18-char Id of the Submission__c record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [processing, partial, completed, failed, cancelled]
+                remarks:
+                  type: string
+                  maxLength: 2000
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          submissionId: { type: string }
+                          status:       { type: string }
+                          remarks:      { type: string, nullable: true }
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -1272,16 +1334,23 @@ components:
       name: accountId
       required: true
       schema: { type: string }
+      description: |
+        The Salesforce 18-char Account Id as returned by the POST/GET responses.
+        The CAP API does not accept caller-supplied external IDs in URL paths.
     ContactIdPath:
       in: path
       name: contactId
       required: true
       schema: { type: string }
+      description: |
+        The Salesforce 18-char Contact Id as returned by the POST/GET responses.
     PolicyIdPath:
       in: path
       name: policyId
       required: true
       schema: { type: string }
+      description: |
+        The Salesforce 18-char Policy Id as returned by the POST/GET responses.
     ExternalAgencyIdPath:
       in: path
       name: externalAgencyId
@@ -1447,6 +1516,7 @@ components:
         state: { type: string, description: 'ISO/USPS code, e.g. "CO"' }
         postalCode: { type: string }
         country: { type: string }
+        county: { type: string, description: 'Optional. Only the mailing-address county is persisted (Account.Mailing_County__c).' }
         sameAsMailing: { type: boolean }
         sameAsAccount: { type: boolean }
         sameAsRiskAddress: { type: boolean }
@@ -1470,19 +1540,36 @@ components:
           type: array
           minItems: 1
           items: { $ref: '#/components/schemas/Policy' }
+        underwriting:
+          type: object
+          additionalProperties: true
+          description: |
+            Schema-v2 underwriting disclosure block. Lenient key/value map —
+            any keys the caller sends become Underwriting_Attribute__c rows.
+            Values are stored as text (booleans serialized as `true`/`false`,
+            numbers/dates as ISO strings).
+          example:
+            priorLossOrClaim5yr: false
+            coverageDisruption3yr: true
+            coverageDisruptionNonpayment: false
 
     SubmissionMeta:
       type: object
       required: [source, agentCode]
       properties:
-        submissionId:
-          type: string
-          description: Caller-supplied idempotency key. Server generates one if absent.
-        source: { type: string }
-        agentCode: { type: string }
-        channel: { type: string }
+        source: { type: string, description: 'Free-form (schema v2). Upstream system that originated the submission.' }
+        agentCode: { type: string, maxLength: 255 }
+        channel: { type: string, description: 'Free-form (schema v2). Defaults to "API" when omitted.' }
         submittedAt: { type: string, format: date-time }
         remarks: { type: string }
+        callbackUrl:
+          type: string
+          format: uri
+          description: |
+            Schema-v2 outbound webhook destination. When provided, a
+            Submission_Callback__c row is created with status `pending`.
+            Actual HTTP delivery is implemented in a follow-up PR.
+          example: https://cap.example.com/webhooks/submission
 
     SubmissionAccountDTO:
       type: object
@@ -1490,11 +1577,12 @@ components:
       properties:
         accountId:
           type: string
+          readOnly: true
           description: |
-            Optional client-supplied id. Accepts the Salesforce Id (15/18-char
-            internal form) or the legacy external key. Omit on first submission
-            to let the server generate one (returned in the response). Supplying
-            an existing `accountId` upserts the matching account.
+            Server-assigned. Any client-supplied value is **silently discarded**.
+            The server resolves the account by natural-key dedupe (email + phone
+            + name) and either matches an existing account or generates a new
+            internal id. The Salesforce 18-char Id is surfaced in the response.
         type:
           type: string
           enum: [individual, commercial]
@@ -1503,6 +1591,7 @@ components:
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
+        mobilePhone: { type: string, description: 'Optional. Mapped to Account.VRNA__Cell_Phone__c.' }
         dateOfBirth: { type: string, format: date }
         agency: { type: string }
         branch: { type: string }
@@ -1548,7 +1637,10 @@ components:
       properties:
         contactId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Id is surfaced in the response.
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
@@ -1587,19 +1679,17 @@ components:
     SubmissionAcceptedResult:
       type: object
       properties:
-        submissionId: { type: string }
-        accountId:    { type: string, description: 'External account id of the upserted account' }
-        envelopeId:   { type: string, description: 'Internal id of the submission envelope record (never exposed in downstream calls)' }
-        contactIds:   { type: array, items: { type: string } }
-        policyJobIds: { type: array, items: { type: string } }
-        ingestStatus: { type: string, enum: [processing, partial, completed, failed] }
-        cached:       { type: boolean, description: 'true on idempotent replay' }
+        submissionId:   { type: string, description: 'Salesforce 18-char Id of the Submission__c record. Use this in PATCH /api/v2/cap/submissions/{salesforceId}.' }
+        accountId:      { type: string, description: 'Salesforce Id of the upserted Account' }
+        underwritingId: { type: string, nullable: true, description: 'Salesforce Id of the Underwriting_Disclosure__c (null when no underwriting block was sent)' }
+        contactIds:     { type: array, items: { type: string } }
+        policyJobIds:   { type: array, items: { type: string } }
+        status:         { type: string, enum: [processing, partial, completed, failed, cancelled] }
+        idempotent:     { type: boolean, description: 'true when this POST matched an existing Submission by natural-key hash and was not re-processed' }
         policies:
           type: array
-          description: Per-policy results (cached replay only)
+          description: Per-policy results (present on idempotent matches when prior outcomes exist)
           items: { type: object }
-        duplicates:
-          $ref: '#/components/schemas/DuplicateSummary'
 
     DuplicateSummary:
       type: object
@@ -1677,7 +1767,7 @@ components:
         criteria are ANDed together. Designed for MCP-style multi-field caller
         lookups (e.g., phone + last name + DOB).
       properties:
-        accountId:    { type: string, description: 'Exact match on the account id (SF Id or legacy external key).' }
+        accountId:    { type: string, description: 'Exact match on the Salesforce Account Id.' }
         phone:        { type: string, description: 'Exact match on Account.Phone.' }
         email:        { type: string, description: 'Exact match on the account email.' }
         firstName:    { type: string, description: 'LIKE %firstName%.' }
@@ -1923,7 +2013,7 @@ components:
         billing company lookups, which are account relationships, not user
         relationships).
       properties:
-        accountId: { type: string, description: 'Salesforce Account.Id on read; accepts either form on write.' }
+        accountId: { type: string, description: 'Salesforce Account.Id. Read-only — assigned by the server.' }
         name:      { type: string }
 
     CarrierRef:
@@ -1943,7 +2033,7 @@ components:
         Compact projection of a related policy reference (used for prior expired
         policy and superseded-by policy lookups).
       properties:
-        policyId:     { type: string, description: 'Salesforce Policy.Id on read; accepts either form on write.' }
+        policyId:     { type: string, description: 'Salesforce Policy.Id. Read-only — assigned by the server.' }
         policyNumber: { type: string, description: 'Policy number.' }
 
     NaicsRef:
@@ -1971,8 +2061,7 @@ components:
         accountId:
           type: string
           description: |
-            Owning account id. Accepts either the Salesforce Account.Id
-            (15/18-char internal form) or the legacy external key.
+            Owning account id — the Salesforce 18-char Account.Id.
         contact: { $ref: '#/components/schemas/SubmissionContactDTO' }
 
     ContactPatchRequest:
@@ -2028,8 +2117,7 @@ components:
         accountId:
           type: string
           description: |
-            Owning account id. Accepts either the Salesforce Account.Id
-            (15/18-char internal form) or the legacy external key.
+            Owning account id — the Salesforce 18-char Account.Id.
         policy: { $ref: '#/components/schemas/Policy' }
 
     PolicyPatchRequest:
@@ -2051,14 +2139,14 @@ components:
       type: object
       description: |
         LOB-specific blocks are conditionally required:
-        - `personal_auto` / `commercial_auto` / `trucking` → `drivers` (≥1) and `vehicles` (≥1)
+        - `personal_auto` / `commercial_auto` / `trucker` → `drivers` (≥1) and `vehicles` (≥1)
         - `homeowners` → `property`
         - `life` → `lifeInsured` and `beneficiaries` (≥1, percentages must total 100)
         - `bop` / `commercial_property` → `locations` (≥1, exactly one with `isPrimary: true`)
         - `workers_compensation` → `workersComp`
         - `umbrella` → `umbrella.underlyingPolicies` (≥1)
         - `general_liability` → `generalLiability`
-        - `trucking` → `truckingOperations`
+        - `trucker` → `truckingOperations`
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
 
@@ -2074,7 +2162,8 @@ components:
         | `department` | Allowed `lineOfBusiness` |
         |---|---|
         | `personal`   | `personal_auto`, `homeowners` |
-        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` |
+        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella` |
+        | `trucking`   | `trucker` |
         | `benefits`   | `life` |
 
         ## Symmetric on read
@@ -2105,17 +2194,16 @@ components:
       properties:
         policyId:
           type: string
+          readOnly: true
           description: |
-            Salesforce Policy.Id on read. On write, accepts either the
-            Salesforce Id (15/18-char internal form) or the legacy external
-            key. Optional on POST — server generates when omitted; returned
-            in response.
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Policy.Id is surfaced in the response.
         accountId:
           type: string
+          readOnly: true
           description: |
-            Salesforce Account.Id on read so callers can round-trip back into
-            Salesforce. Read-only — supplied on the policy create wrapper
-            (not in this block) and ignored if present here.
+            Salesforce Account.Id of the policy's owning account. Surfaced on
+            read so callers can round-trip back into Salesforce. Ignored on input.
         lineOfBusiness:
           type: string
           enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
@@ -2132,6 +2220,16 @@ components:
             the underlying picklist label).
         policyNumber:   { type: string }
         status:         { type: string }
+        recordType:
+          type: string
+          description: |
+            Optional. DeveloperName of the target VRNA__Policy__c RecordType
+            (e.g. `Prospective_PL_LOB`, `Prospective_P_C_LOB`,
+            `Prospective_Basic_Benefits`). When omitted the server picks a
+            default based on `department` and `lineOfBusiness`.
+        isActive:
+          type: boolean
+          description: 'Optional. Mapped to VRNA__Policy__c.Active_Policy__c. Defaults to the org/field default when omitted.'
         effectiveDate:  { type: string, format: date }
         expirationDate: { type: string, format: date }
         boundDate:      { type: string, format: date }
@@ -2624,7 +2722,10 @@ components:
       properties:
         driverId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Driver Id is surfaced in the response.
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
@@ -2659,7 +2760,10 @@ components:
       properties:
         vehicleId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Vehicle Id is surfaced in the response.
         vin: { type: string, description: '17-char VIN excluding I, O, Q' }
         year: { type: integer }
         make: { type: string }
@@ -2811,7 +2915,10 @@ components:
       properties:
         locationId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Location Id is surfaced in the response.
         address: { $ref: '#/components/schemas/Address' }
         isPrimary: { type: boolean }
         buildingOwnership: { type: string, enum: [owned, leased] }
@@ -2955,7 +3062,10 @@ components:
       properties:
         coverageId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Coverage Id is surfaced in the response.
         type: { type: string }
         coverageCode: { type: string }
         perPersonLimit: { type: number }

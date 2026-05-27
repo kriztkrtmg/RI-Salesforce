@@ -1,0 +1,572 @@
+# CAP API Schema ↔ Salesforce Mapping
+
+How every JSON field in the `POST /api/v2/cap` payload lands in Salesforce. Drawn from
+`RI_CapIngestService.applyAccountFields`, `RI_CapPolicyQueueable.upsertPolicy`/`upsertChildren`,
+and the object-meta XMLs.
+
+**Conventions**
+
+- Per memory `feedback_cap_api_no_legacy_ids`: the server owns identity. Caller-supplied
+  `accountId` / `contactId` / `policyId` / nested `*Id` fields in the request body are
+  **silently discarded**. The server uses plain `Database.insert` (no upsert-by-external-id);
+  Salesforce assigns the Id, which is what GET responses surface.
+- `VRNA__` prefix = managed-package field. No prefix = either a standard SObject field or
+  a Renegade custom field added on top of the managed package.
+- "Lookup target" = the SObject that field references. The DTO uses a *key* (Username, code,
+  Legacy id) which the server resolves to a Salesforce Id before write.
+- "Derived" = field is computed from other inputs, not directly mapped.
+
+---
+
+## Top-level envelope
+
+```json
+{
+  "submission":  { ... },
+  "account":     { ... },
+  "business":    { ... },     // required when account.type = "commercial"
+  "contacts":    [ ... ],     // ≥1; exactly one isPrimary=true
+  "policies":    [ ... ]      // ≥1
+}
+```
+
+| JSON | SObject / target | Type | Notes |
+|---|---|---|---|
+| `submission` | `Submission__c` (envelope record) | object | One per ingest. Stores raw payload, ingest status, per-policy outcomes. |
+| `account` | `Account` | object | Resolved via natural-key dedupe (email + phone + name) → update or insert. |
+| `business` | `Account` (additional fields) | object | Required if `account.type = "commercial"`. |
+| `contacts` | `Contact` (N records) | array | At least one; exactly one with `isPrimary = true`. |
+| `policies` | `VRNA__Policy__c` (N records) | array | Each policy enqueued as a separate Queueable for async processing. |
+
+---
+
+## `submission` → `Submission__c`
+
+| JSON field | `Submission__c` field | Type | Notes |
+|---|---|---|---|
+| `submissionId` | `Submission_Id__c` (External Id, Unique) | string | **Caller-supplied, preserved.** Replay key — re-POSTing the same id returns the cached result. Server generates a UUID-like value when omitted. |
+| `source` | `Source__c` | string | Free-form (`agency_height`, `salesforce`, `api`, …). |
+| `agentCode` | `Agent_Code__c` | string | Free-form agent identifier from the calling system. |
+| `channel` | `Channel__c` | string | Free-form (`web`, `mobile`, `default`). |
+| `submittedAt` | `Submitted_At__c` | date-time | If omitted, server uses ingest time. |
+| `remarks` | `Remarks__c` | long text | Free-form notes. |
+
+**Server-managed fields on `Submission__c`:**
+
+| `Submission__c` field | Source |
+|---|---|
+| `Ingest_Status__c` | Picklist: `processing`, `completed`, `partial`, `failed`. Server-managed. |
+| `Raw_Payload_JSON__c` | Full original POST body, serialized. Used for cached replay. |
+| `Policy_Outcomes_JSON__c` | Per-policy success/failure log appended as policies finish. |
+| `Account__c` | Lookup → resolved Account Id. |
+| `API_Version__c` | `v2.0.0` (constant from `RI_CapIngestService.API_VERSION`). |
+
+---
+
+## `account` → `Account`
+
+```json
+"account": {
+  "type": "individual" | "commercial",
+  "firstName": "...", "middleName": "...", "lastName": "...",
+  "email": "...", "phone": "...",
+  "dateOfBirth": "YYYY-MM-DD",
+  "agency": "...", "branch": "...",
+  "referralSource": "...",
+  "mailingAddress": {...},
+  "physicalAddress": {...},
+  "billingAddress": {... | { "sameAsMailing": true }}
+}
+```
+
+| JSON field | `Account` field | Type | Notes |
+|---|---|---|---|
+| `type` | `RecordTypeId` (derived) | enum | `individual` → `Individual_Account_Customer` RT; `commercial` → `Business_Account_Customer` RT. Server resolves via `UTILS_RecordTypeCache`. |
+| `firstName` | `VRNA__First_Name__c` | string | For commercial, repurposed as the business name leading word. |
+| `middleName` | `VRNA__Middle_Name__c` | string | |
+| `lastName` | `VRNA__Last_Name__c` | string | |
+| `email` | `VRNA__Email__c` | string | Used in natural-key dedupe. |
+| `phone` | `Phone` (standard) | string | Used in natural-key dedupe. |
+| `dateOfBirth` | `VRNA__Birthdate__c` | date | Individual accounts only. |
+| `agency` | `Agency__c` | string | Free-form. |
+| `branch` | `Branch__c` | string | Free-form. |
+| `referralSource` | `VRNA__Referral_Source__c` | string | |
+| `mailingAddress.*` | `ShippingStreet`, `ShippingCity`, `ShippingStateCode`, `ShippingPostalCode`, `ShippingCountryCode` | object | Salesforce stores mailing as **Shipping** (standard quirk). State/country use code fields when valid State & Country picklists are enabled. |
+| `billingAddress.*` | `BillingStreet`, `BillingCity`, `BillingStateCode`, `BillingPostalCode`, `BillingCountryCode` | object | If `billingAddress.sameAsMailing = true`, server copies mailing values. |
+| `physicalAddress.*` | (not stored separately) | object | Only `mailing` and `billing` are persisted. `physical` is currently ignored on write. |
+
+**Identity & ownership (server-managed):**
+
+| `Account` field | How set |
+|---|---|
+| `Id` | Salesforce-assigned on insert. Exposed as `accountId` in the response. |
+| `Name` | Derived: `business.legalName` if commercial+present, else `firstName middleName lastName`. |
+| `RecordTypeId` | Derived from `account.type`. |
+| `OwnerId` | Defaults to the integration user (the CAP run-as). Can be reassigned by org Flow. |
+| `Creation_Source__c` | **Intentionally not written** by CAP (restricted picklist with RecordType-specific filtering; describe doesn't expose RT filters, so the assignment was removed). Org-side automation can set this if needed. |
+
+**Read-only enrichment** returned in GET responses (not part of POST input):
+
+`customerTier`, `customerStatus`, `vipAccount`, `houseAccount`, `totalPolicies`,
+`totalInForcePLPolicies`, `totalInForceCLPolicies`, `totalCancelledNonRenewedPolicies`,
+`nextRenewalDate`, `popUpAlert`, `notes`, `cellPhone`, `gender`, `prefix`,
+`languagePreference`, `dotNumber`, `mcNumber`, `businessNaics`, `automatedInsuredCommunication`,
+`agencyMeta` (joined from agency record).
+
+---
+
+## `business` → `Account` (commercial extras)
+
+```json
+"business": {
+  "legalName": "Acme Corp LLC",
+  "dba": "Acme",
+  "entityType": "llc",
+  "fein": "12-3456789",
+  "yearsInBusiness": 8,
+  "annualRevenue": 2500000.0,
+  "fullTimeEmployees": 18,
+  "partTimeEmployees": 4,
+  "industryCode": "541512",
+  "industryDescription": "Computer Systems Design",
+  "website": "https://acmecorp.example",
+  "primaryAddress": {...}
+}
+```
+
+| JSON field | `Account` field | Type | Notes |
+|---|---|---|---|
+| `legalName` | `Name` (derived) | string | Used as the Account `Name` when commercial. Stored verbatim. |
+| `dba` | `VRNA__D_B_A__c` | string | |
+| `entityType` | `VRNA__Organization_Type__c` | picklist | Enum: `llc`, `corporation`, `sole_proprietor`, `partnership`, `non_profit`. Persisted as-is. |
+| `fein` | `VRNA__Federal_TaxID__c` | string | |
+| `yearsInBusiness` | (not stored — gap) | int | Currently ignored at write; needs an `Account.Years_In_Business__c` field if business wants it. |
+| `annualRevenue` | (not stored — gap) | number | Standard `AnnualRevenue` exists but not currently written. |
+| `fullTimeEmployees` / `partTimeEmployees` | (not stored — gap) | int | |
+| `industryCode` | (not stored directly; could map to `Business_NAICS_Code__c` lookup) | string | Gap: no code → NAICS lookup resolution yet. |
+| `industryDescription` | `Industry` (standard) | string | Currently not auto-written; org may have automation. |
+| `website` | `Website` (standard) | url | Not currently written by CAP. |
+| `primaryAddress.*` | (used as risk address fallback for commercial policies; not stored as a separate account address) | object | |
+
+> **Note** — the `business` block is **required** when `account.type = "commercial"`. Specifically `legalName`, `entityType`, and `primaryAddress` are validated; missing any → 400.
+
+---
+
+## `contacts[*]` → `Contact`
+
+```json
+{
+  "firstName": "...", "middleName": "...", "lastName": "...",
+  "email": "...", "phone": "...", "mobilePhone": "...",
+  "dateOfBirth": "YYYY-MM-DD",
+  "isPrimary": true,
+  "role": "primary_insured" | "spouse" | "dependent" | "business_owner"
+        | "officer" | "authorized_representative" | "employee" | "other",
+  "occupation": "...",
+  "consent": { "allowTexting": bool, "allowEmail": bool, "allowVoice": bool }
+}
+```
+
+| JSON field | `Contact` field | Type | Notes |
+|---|---|---|---|
+| (parent) | `AccountId` | lookup → Account | Server-set from the upserted Account. |
+| `firstName` | `FirstName` (standard) | string | |
+| `lastName` | `LastName` (standard) | string | Required. |
+| `email` | `Email` (standard) | string | Required. |
+| `phone` | `Phone` (standard) | string | |
+| `mobilePhone` | `MobilePhone` (standard) | string | |
+| `dateOfBirth` | `Birthdate` (standard) | date | Conditionally required if contact appears as a driver or life-insured. |
+| `isPrimary` | `Is_Primary__c` | checkbox | Exactly one per envelope must be `true`. |
+| `role` | `Contact_Role__c` | picklist | |
+| `occupation` | `Occupation__c` | string | |
+| `consent.allowTexting` | `AllowTexting__c` | checkbox | |
+| `consent.allowEmail` | `Allow_Email__c` | checkbox | |
+| `consent.allowVoice` | `Allow_Voice__c` | checkbox | |
+
+**Identity:** Server-assigned `Id` via plain `insert`; surfaced as `contactId` in response.
+
+---
+
+## `policies[*]` → `VRNA__Policy__c`
+
+### Identity & relationships
+
+| JSON field | `VRNA__Policy__c` field | Type | Notes |
+|---|---|---|---|
+| (parent) | `VRNA__Account__c` | lookup → Account | Server-set from the upserted Account. |
+| (envelope) | `Submission_Id__c` | external id | Set from `submission.submissionId`. |
+| `lineOfBusiness` | `VRNA__Policy_Type__c` (mapped) + drives `RecordTypeId` | enum | Wire codes map to picklist labels: `personal_auto` → `Personal Auto`, `homeowners` → `Homeowners`, `life` → `Life`, `commercial_auto` → `Business Automobile`, `bop` → `BOP Liability`, `general_liability` → `General Liability`, `commercial_property` → `Commercial Property`, `workers_compensation` → `Worker's Compensation`, `umbrella` → `Commercial Umbrella`, `trucking` → `Truckers`. |
+| `department` | `VRNA__Department__c` | picklist | `personal` → `Personal`, `commercial` → `Commercial`, `benefits` → `Benefits`. Cross-validated with `lineOfBusiness` per the matrix; 400 `INCONSISTENT_FIELDS` if mismatched. |
+
+**RecordType resolution** (server-pinned via `LOB_TO_POLICY_RECORD_TYPE`):
+
+| LOB family | Stage (new submission) | Policy RecordType DeveloperName |
+|---|---|---|
+| `personal_auto`, `homeowners` | Prospective | `Prospective_PL_LOB` |
+| `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` | Prospective | `Prospective_P_C_LOB` |
+| `life` | Prospective | `Prospective_Basic_Benefits` |
+
+### Core policy fields
+
+| JSON field | `VRNA__Policy__c` field | Type | Notes |
+|---|---|---|---|
+| `policyNumber` | `VRNA__Policy_Number__c` | string | Carrier-provided number. |
+| `effectiveDate` | `VRNA__Effective_Date__c` | date | Required. |
+| `expirationDate` | `VRNA__Expiration_Date__c` | date | Required (null allowed for whole-life). |
+| `boundDate` | `VRNA__Date_First_Written__c` | date | When the policy was first bound by the carrier. |
+| `status` | `VRNA__Status__c` | picklist | Default `Submission to Underwriters`. Restricted picklist — guarded by `isActivePicklistValue`. |
+| `cancellationDate` | `VRNA__Cancellation_Date__c` | date | |
+| `cancellationReason` | `VRNA__Cancellation_Reason__c` | string | |
+| `policyIssuingState` | `VRNA__Policy_Issuing_State_picklist__c` | picklist | |
+| `agency` | `VRNA__Agency__c` | string | Restricted picklist — guarded. |
+| `branch` | `VRNA__Branch__c` | string | Restricted picklist — guarded. |
+| `agencyCode` | `VRNA__Agency_Code__c` | string | |
+| `oldProducer` | `Old_Producer__c` | string | |
+| `limitCategory` | `Limit_Category__c` | string | Restricted picklist — guarded. |
+| `paymentType` | `Payment_Type__c` | picklist | Restricted picklist — guarded. |
+| `payMode` | `Pay_Mode__c` | picklist | Restricted picklist — guarded. |
+| `house` | `VRNA__House__c` | checkbox | Accepts boolean, `"true"`/`"false"` string, or null. |
+
+### Premium
+
+| JSON field | `VRNA__Policy__c` field | Type | Notes |
+|---|---|---|---|
+| `premium.annual` | `VRNA__Initial_Premium_Amount__c` | currency | |
+| `premium.currency` | (not stored separately; org default USD) | string | |
+| `premium.target` | `VRNA__Target_Premium__c` | currency | |
+
+### Billing
+
+| JSON field | `VRNA__Policy__c` field | Type | Notes |
+|---|---|---|---|
+| `billing.frequency` | `VRNA__Billing_Frequency__c` | picklist | Wire `monthly` / `annual` → capitalized labels. Restricted picklist — guarded. |
+| `billing.type` | `VRNA__Billing_Type__c` | picklist | Wire `direct_bill` → `Direct Bill`. Restricted picklist — guarded. |
+| `billing.paymentMethod` | (folded into `Payment_Type__c` or `Pay_Mode__c` depending on org config) | picklist | |
+
+### Lookup-backed relationships (resolved server-side from caller-supplied keys)
+
+| JSON field (input shape) | `VRNA__Policy__c` lookup field | Lookup target | Resolution key |
+|---|---|---|---|
+| `primaryProducer` (`{username}` or bare string) | `VRNA__Primary_Producer__c` | User | `Username` |
+| `accountManager` (`{username}` or bare string) | `VRNA__Account_Manager__c` | User | `Username` |
+| `customerServiceRep` (`{username}` or bare string) | `Customer_Service_Representative__c` | User | `Username` |
+| `subProducer` (`{accountId}` or bare string) | `VRNA__Sub_Producer__c` | Account | Salesforce Account Id (or `Legacy_AccountId__c` for back-compat) |
+| `billingCompany` (`{accountId}` or bare string) | `VRNA__Billing_Company__c` | Account | Same as above |
+| `priorExpiredPolicy` (`{policyId}` or bare string) | `VRNA__Prior_Expired_Policy__c` | VRNA__Policy__c | Salesforce Policy Id |
+| `supersededBy` (`{policyId}` or bare string) | `VRNA__Superseded_By__c` | VRNA__Policy__c | Salesforce Policy Id |
+| `issuingCarrier` (`{code}` or bare string) | `VRNA__Issuing_Carrier__c` | Account (RecordType: Carrier) | `VRNA__Carrier_Code__c` |
+| `carrier.code` (within `carrier` block) | `VRNA__Issuing_Carrier__c` (same lookup) | Account | Same as above |
+
+GET responses always return the structured form: `{"username": "..."}`, `{"accountId": "0017z..."}`, `{"policyId": "a0W7z..."}`, `{"code": "..."}`.
+
+### Flags
+
+| JSON field | `VRNA__Policy__c` field | Type | Notes |
+|---|---|---|---|
+| `flags.billedViaBroker` | `Billed_Via_Broker__c` | checkbox | |
+| `flags.isCCV` | `CCV_Policy__c` | checkbox | |
+
+### LOB-specific sub-trees (staged as JSON, not separate SObjects)
+
+For LOBs with no dedicated child objects, the sub-tree is serialized into
+`VRNA__Policy__c.Policy_Details_JSON__c`:
+
+- `lifeInsured` (life LOB)
+- `beneficiaries[]` (life LOB — also writes to `RI_Beneficiary__c`, see below)
+- `workersComp` (workers_compensation LOB)
+- `umbrella.underlyingPolicies[]` (umbrella LOB)
+- `truckingOperations` (trucking LOB)
+- `mortgagee` (homeowners LOB)
+
+The server emits these back on GET by deserializing `Policy_Details_JSON__c`.
+
+---
+
+## `policies[*].drivers[*]` → `Driver__c`
+
+```json
+{
+  "firstName": "...", "middleName": "...", "lastName": "...",
+  "dateOfBirth": "YYYY-MM-DD",
+  "licenseNumber": "CO-12345", "licenseState": "CO",
+  "licenseClass": "A" | "B" | "C",   // CDL — required for trucking
+  "isPrimary": true,
+  "relationship": "insured" | "spouse" | "dependent" | "other" | "owner" | "employee" | "subcontractor",
+  "gender": "...", "maritalStatus": "...",
+  "licenseStatus": "...", "firstLicensedDate": "YYYY-MM-DD",
+  "yearsExperience": 10,
+  "occupation": "...", "industry": "...",
+  "mvrStatus": "clean" | "minor_violations" | "major_violations"
+}
+```
+
+| JSON field | `Driver__c` field | Type | Notes |
+|---|---|---|---|
+| (parent policy) | `Policy__c` | master-detail → VRNA__Policy__c | Set from upserted Policy. |
+| (parent account) | `Account__c` | lookup → Account | Set from upserted Account. |
+| `firstName` | `First_Name__c` | string | |
+| `middleName` | `Middle_Name__c` | string | |
+| `lastName` | `Last_Name__c` | string | |
+| `dateOfBirth` | `Date_of_Birth__c` | date | |
+| `licenseNumber` | `Driver_License__c` | string | Used as the resolution key for `vehicles[].primaryDriverRef`. |
+| `licenseState` | `State__c` | string | |
+| `isPrimary` | `Primary_Driver__c` | checkbox | Exactly one per policy must be `true`. |
+| `relationship` | `Relationship_To__c` | picklist | |
+| `gender` | `Gender__c` | picklist | |
+| `maritalStatus` | `Marital_Status__c` | picklist | |
+| `licenseStatus` | `License_Status__c` | picklist | |
+| `firstLicensedDate` | `Date_First_Licensed__c` | date | |
+| `yearsExperience` | `Years_Experience__c` | number | |
+| `occupation` | `Occupation__c` | string | |
+| `industry` | (not stored — gap) | string | |
+| `licenseClass` | (not stored — gap) | enum | CDL class needed for trucking. |
+| `mvrStatus` | (not stored — gap) | enum | |
+
+---
+
+## `policies[*].vehicles[*]` → `Vehicle__c`
+
+```json
+{
+  "vin": "17-char VIN",
+  "year": 2024, "make": "Honda", "model": "Accord",
+  "usage": "pleasure" | "commute" | "business" | "commercial" | "service" | "delivery",
+  "ownershipType": "owned" | "financed" | "leased",
+  "primaryDriverRef": "CO-12345",          // a driver's licenseNumber
+  "vehicleType": "...", "bodyType": "...", "color": "...",
+  "registeredState": "CO",
+  "annualMileage": 12000,
+  "costNew": 35000.0,
+  "insuredValue": 25000.0,
+  "gvwr": 26000, "vehicleClass": "Class 8",   // trucking
+  "features": { "antiLockBrakes": true, "antiTheft": true }
+}
+```
+
+| JSON field | `Vehicle__c` field | Type | Notes |
+|---|---|---|---|
+| (parent policy) | `Policy__c` | master-detail → VRNA__Policy__c | |
+| (parent account) | `Account__c` | lookup → Account | |
+| `vin` | `VIN__c` | string | 17 chars, excludes I/O/Q. |
+| `year` | `Year__c` | string | Stored as string. |
+| `make` | `Make__c` | string | |
+| `model` | `Model__c` | string | |
+| `usage` | (folded — see notes) | picklist | |
+| `ownershipType` | `Ownership_Type__c` | picklist | Wire enum mapped: `owned` → `OWNNOPAYMENT`, `financed` → `OWNMAKINGPAYMENT`, `leased` → `LEASED`. |
+| `primaryDriverRef` | `Primary_Driver__c` | lookup → Driver__c | Resolved from `Driver__c.Driver_License__c` of the same policy. |
+| `registeredState` | `Registered_State__c` | string | |
+| `annualMileage` | `Annual_Mileage__c` | number | |
+| `costNew` | `New_Cost_Amount__c` | currency | |
+| `insuredValue` | `Market_Value__c` | currency | Conditionally required when `ownershipType` is `financed` or `leased`. |
+| `features.antiLockBrakes` | `Anti_Lock_Brakes__c` | checkbox | |
+| `features.antiTheft` | `Anti_Theft_Device__c` (set to `'ALARM'` when true) | picklist | Crude mapping; org may want richer values. |
+| `gvwr`, `vehicleClass` | (not stored — gap) | | Trucking-specific. |
+| `bodyType`, `color`, `vehicleType` | (not stored — gap) | | |
+
+---
+
+## `policies[*].coverages[*]` → `RI_Coverage__c`
+
+```json
+{
+  "type": "bodily_injury_liability" | "property_damage_liability" | "dwelling"
+        | "personal_property" | "personal_liability" | "comprehensive" | "collision"
+        | "uninsured_motorist" | ...,
+  "coverageCode": "A" | "B" | "C" | ...,
+  "perPersonLimit": 100000, "perOccurrenceLimit": 300000, "aggregateLimit": 2000000,
+  "limit": 500000.0,
+  "deductible": 1000, "deductibleType": "...",
+  "faceAmount": 500000.0,   // life
+  "dailyLimit": 200, "perDisablementLimit": 1000, "maxDays": 30,
+  "appliesTo": "...", "waitingPeriodDays": 7,
+  "percentOfA": 50.0
+}
+```
+
+| JSON field | `RI_Coverage__c` field | Type |
+|---|---|---|
+| (parent) | `Policy__c` (master-detail → VRNA__Policy__c) | |
+| `type` | `Coverage_Type__c` | picklist |
+| `coverageCode` | `Coverage_Code__c` | string |
+| `perPersonLimit` | `Per_Person_Limit__c` | currency |
+| `perOccurrenceLimit` | `Per_Occurrence_Limit__c` | currency |
+| `aggregateLimit` | `Aggregate_Limit__c` | currency |
+| `limit` (wire alias for the JS reserved word) | `Limit__c` | currency |
+| `deductible` | `Deductible__c` | currency |
+| `deductibleType` | `Deductible_Type__c` | picklist |
+| `faceAmount` | `Face_Amount__c` | currency |
+| `dailyLimit` | `Daily_Limit__c` | currency |
+| `perDisablementLimit` | `Per_Disablement_Limit__c` | currency |
+| `maxDays` | `Max_Days__c` | number |
+| `appliesTo` | `Applies_To__c` | string |
+| `waitingPeriodDays` | `Waiting_Period_Days__c` | number |
+| `percentOfA` | `Percent_Of_A__c` | percent |
+
+---
+
+## `policies[*].locations[*]` → `RI_Location__c`
+
+```json
+{
+  "isPrimary": true,
+  "address": { "street": "...", "city": "...", "state": "...", "postalCode": "...", "country": "..." },
+  "buildingOwnership": "owned" | "leased",
+  "yearBuilt": 2005, "squareFeet": 5000,
+  "constructionType": "frame" | "masonry" | "mixed" | "fire_resistive",
+  "occupancyType": "office" | "retail" | "warehouse" | "manufacturing" | "restaurant",
+  "buildingLimit": 1500000.0, "businessPersonalPropertyLimit": 250000.0,
+  "roofYear": 2018, "sprinklerSystem": true, "alarmSystem": true
+}
+```
+
+| JSON field | `RI_Location__c` field | Type |
+|---|---|---|
+| (parent) | `Policy__c` (master-detail → VRNA__Policy__c) | |
+| `isPrimary` | `Is_Primary__c` | checkbox |
+| `address.street` | `Street__c` | string |
+| `address.city` | `City__c` | string |
+| `address.state` | `State__c` | string |
+| `address.postalCode` | `Postal_Code__c` | string |
+| `address.country` | `Country__c` | string |
+| `buildingOwnership` | `Building_Ownership__c` | picklist |
+| `yearBuilt` | `Year_Built__c` | number |
+| `squareFeet` | `Square_Feet__c` | number |
+| `constructionType` | `Construction_Type__c` | picklist |
+| `occupancyType` | `Occupancy_Type__c` | picklist |
+| `buildingLimit` | `Building_Limit__c` | currency |
+| `businessPersonalPropertyLimit` | `BPP_Limit__c` | currency |
+| `roofYear` | `Roof_Year__c` | number |
+| `sprinklerSystem` | `Sprinkler_System__c` | checkbox |
+| `alarmSystem` | `Alarm_System__c` | checkbox |
+
+**Required when LOB = bop**: `address`, `isPrimary`.
+**Required when LOB = commercial_property**: above plus `buildingOwnership`, `yearBuilt`, `squareFeet`, `constructionType`, `occupancyType`. `buildingLimit` is conditionally required when `buildingOwnership = owned`.
+
+---
+
+## `policies[*].property` → `Property__c` (homeowners only)
+
+Singleton per policy; the queueable upserts by matching `Property__c.Policy__c = policyId`.
+
+```json
+{
+  "address": {...},
+  "dwellingType": "single_family" | "condo" | "townhouse" | "mobile" | "multi_family",
+  "occupancy": "owner_occupied" | "tenant_occupied" | "vacant",
+  "use": "primary" | "secondary" | "rental",
+  "yearBuilt": 1998, "squareFeet": 2200,
+  "valuation": { "replacementCost": 385000.0, "purchasePrice": 365000.0, "purchaseDate": "2020-07-15" },
+  "constructionType": "frame" | "masonry" | "mixed" | "fire_resistive",
+  "basement": { "present": true, "type": "finished" | "unfinished" },
+  "hvac": { "airConditioning": "central" | "window" | "none" },
+  "security": { "burglarAlarm": true, "doorLocks": "deadbolt" | "standard" },
+  "fireProtection": { "distanceToHydrantFt": 500, "distanceToStationMiles": 2.5 },
+  "exposures": { "businessOnPremises": false, "animals": "dog_non_aggressive" | "none" | ... }
+}
+```
+
+Mapping is mostly 1:1 onto `Property__c` standard columns; `valuation` flattens to `Replacement_Cost__c`, `Purchase_Price__c`, `Purchase_Date__c`. Nested objects flatten using the same path-with-dot → field convention.
+
+---
+
+## `policies[*].beneficiaries[*]` → `RI_Beneficiary__c` (life only)
+
+```json
+{
+  "firstName": "...", "middleName": "...", "lastName": "...",
+  "dateOfBirth": "YYYY-MM-DD",
+  "relationship": "spouse" | "child" | "other",
+  "percentage": 100,
+  "type": "primary" | "contingent"
+}
+```
+
+| JSON field | `RI_Beneficiary__c` field | Type |
+|---|---|---|
+| (parent) | `Policy__c` (master-detail → VRNA__Policy__c) | |
+| `firstName` | `First_Name__c` | string |
+| `middleName` | `Middle_Name__c` | string |
+| `lastName` | `Last_Name__c` | string |
+| `dateOfBirth` | `Date_of_Birth__c` | date |
+| `relationship` | `Relationship__c` | picklist |
+| `percentage` | `Percentage__c` | percent |
+| `type` | `Type__c` | picklist |
+
+Beneficiary `ssn` is **never persisted** (validator rejects non-null per ADR-006 D3).
+
+---
+
+## `policies[*].quotedCarriers[*]` → `Proposed_Carrier__c`
+
+```json
+{
+  "name": "...", "code": "...", "premium": 2450.0,
+  "status": "...", "term": "...", "failureReason": "..."
+}
+```
+
+| JSON field | `Proposed_Carrier__c` field |
+|---|---|
+| (parent) | `Policy__c` (master-detail → VRNA__Policy__c) |
+| `name` | `Carrier_Name__c` |
+| `code` | `Quoting_Carrier_Code__c` |
+| `premium` | `Premium__c` |
+| `status` | `Status__c` |
+| `term` | `Policy_Term__c` |
+| `failureReason` | `Comments__c` |
+
+---
+
+## Lookup resolution flow (summary)
+
+When a request includes a lookup-backed field (e.g. `policies[].primaryProducer`), the server runs a per-key resolver before policy insert:
+
+```
+caller key (username / carrier code / SF Id)
+   ↓
+batch SOQL on lookup target
+   ↓
+{ key → SF Id } map
+   ↓
+populate policy[] writes
+   ↓
+unknown keys → logged warning; field left null
+```
+
+Specifically:
+- `Username` (User) — bulk SELECT by `Username IN :keys`, including the `.qastageb` sandbox suffix.
+- `code` (Issuing Carrier) — bulk SELECT on Account where `VRNA__Carrier_Code__c IN :keys` (no RT filter, all Carrier accounts).
+- `accountId` (sub-producer, billing company) — bulk SELECT on Account where `Id IN :keys` OR `Legacy_AccountId__c IN :keys` (back-compat).
+- `policyId` (prior expired, superseded by) — bulk SELECT on `VRNA__Policy__c` where `Id IN :keys` OR `Legacy_PolicyId__c IN :keys`.
+
+Unknown keys silently leave the lookup null; the policy is still inserted.
+
+---
+
+## What's currently a **gap** (request schema field with no SF write)
+
+These fields are accepted in the request but not yet persisted:
+
+- `business.yearsInBusiness`, `business.annualRevenue`, `business.fullTimeEmployees`,
+  `business.partTimeEmployees`, `business.industryCode`, `business.industryDescription`,
+  `business.website` — no current Account field write.
+- `drivers[].industry`, `drivers[].licenseClass` (CDL), `drivers[].mvrStatus`.
+- `vehicles[].gvwr`, `vehicles[].vehicleClass`, `vehicles[].bodyType`, `vehicles[].color`,
+  `vehicles[].vehicleType`.
+- `account.physicalAddress` — neither stored nor used.
+
+These should either:
+1. Be added as new fields on the corresponding SObject, OR
+2. Be staged into `Policy_Details_JSON__c` (or a parallel JSON column on Account) for retention without persistent column, OR
+3. Be dropped from the request schema if the business doesn't need them.
+
+See `docs/openapi/api-gaps-renewal-scoring.md` for the related gap tracking on read-side derived fields.
+
+---
+
+## Reference
+
+- **Code**: `force-app/main/submissionApi/classes/RI_CapIngestService.cls` (Account / Contact / envelope writes); `RI_CapPolicyQueueable.cls` (Policy + children writes); `RI_PolicyApiService.cls` (lookup resolution helpers).
+- **Object metadata**: `force-app/main/default/objects/Account/`, `Contact/`, `VRNA__Policy__c/`, `Driver__c/`, `Vehicle__c/`, `Property__c/`, `Proposed_Carrier__c/`; `force-app/main/submissionApi/objects/` (CAP-introduced `RI_Coverage__c`, `RI_Location__c`, `RI_Beneficiary__c`, `Submission__c`).
+- **Companion docs**: `docs/openapi/submission-api.yaml`, `docs/openapi/department-lob-matrix.md`, `docs/openapi/line-of-business-glossary.md`, `docs/openapi/api-gaps-renewal-scoring.md`.
+- **Identity policy**: `~/.claude/projects/.../memory/feedback_cap_api_no_legacy_ids.md` — server owns Salesforce Id; no Legacy_*Id__c in the public contract.

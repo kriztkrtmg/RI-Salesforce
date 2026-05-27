@@ -14,7 +14,8 @@ public class RI_CapApiValidator {
         'commercial_property',
         'workers_compensation',
         'umbrella',
-        'trucking'
+        // schema v2: trucking moved to its own department; LOB code is now 'trucker'.
+        'trucker'
     };
 
     /**
@@ -256,10 +257,10 @@ public class RI_CapApiValidator {
             when 'personal_auto', 'commercial_auto' {
                 requireDriversAndVehicles(p, prefix, errors);
             }
-            when 'trucking' {
+            when 'trucker' {
                 requireDriversAndVehicles(p, prefix, errors);
                 if (p.truckingOperations == null) {
-                    errors.add(prefix + '.truckingOperations is required for trucking');
+                    errors.add(prefix + '.truckingOperations is required for trucker');
                 } else if (String.isBlank(p.truckingOperations.dotNumber)) {
                     errors.add(prefix + '.truckingOperations.dotNumber is required');
                 }
