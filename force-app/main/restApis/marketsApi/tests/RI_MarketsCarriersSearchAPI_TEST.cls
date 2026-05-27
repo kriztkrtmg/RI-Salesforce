@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Ranjan Koirala
  * @group             :
- * @last modified on  : 05-25-2026
+ * @last modified on  : 05-26-2026
  * @last modified by  : Ranjan Koirala
  **/
 @IsTest
@@ -92,7 +92,7 @@ private class RI_MarketsCarriersSearchAPI_TEST {
             return;
 
         Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
-        safeco.AH_Appointment_Type__c = 'JustInTime';
+        safeco.AH_Appointment_Type__c = 'Just In Time';
         safeco.AMBest_Rating__c = 'A';
         update safeco;
 
@@ -112,7 +112,7 @@ private class RI_MarketsCarriersSearchAPI_TEST {
                 'state' => 'FL',
                 'lob' => new List<String>{ 'Homeowners' },
                 'regulation' => 'Non-Admitted',
-                'appointmentType' => 'JustInTime',
+                'appointmentType' => 'Just In Time',
                 'amBest' => new List<String>{ 'A', 'A+' }
             }
         );
