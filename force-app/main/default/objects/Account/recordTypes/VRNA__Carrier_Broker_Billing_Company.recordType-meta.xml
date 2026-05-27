@@ -106,6 +106,21 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>AH_Appointment_Type__c</picklist>
+        <values>
+            <fullName>Direct</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Just In Time</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wholesale</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Creation_Source__c</picklist>
         <values>
             <fullName>ILF</fullName>
@@ -1255,25 +1270,6 @@
         </values>
         <values>
             <fullName>Vendor</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>Agency_Height_Appointment_Status__c</picklist>
-        <values>
-            <fullName>Appointed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Paused</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Prospecting</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Terminated</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -705,7 +705,8 @@ public without sharing class RI_QuotingController {
                     Appointed_LOBs__c = :policy.VRNA__Policy_Type__c
                     AND State__c = :quotingStateCode
                     AND Rater_Available__c = TRUE
-                    AND Additional_Qualifier_c__c LIKE :('%' + policy.VRNA__Department__c + '%')
+                    AND Tags__c LIKE :('%' + policy.VRNA__Department__c + '%')
+                    AND Source__c = 'Renegade'
                     AND Quoting_Carrier_Code__c IN :carriersSet
             ];
 

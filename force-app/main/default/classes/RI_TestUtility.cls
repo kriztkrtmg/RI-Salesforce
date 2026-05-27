@@ -1162,7 +1162,7 @@ public class RI_TestUtility {
         carrierAttribute.Appointed_LOBs__c = policyType;
         carrierAttribute.State__c = quotingState;
         carrierAttribute.Rater_Available__c = true;
-        carrierAttribute.Additional_Qualifier_c__c = 'Personal';
+        carrierAttribute.Tags__c = 'Personal';
         return carrierAttribute;
     }
 

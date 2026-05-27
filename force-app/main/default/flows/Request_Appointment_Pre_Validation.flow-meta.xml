@@ -368,7 +368,7 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Gates entry to the carrier-attribute loop body: only continue if Renegade has an Active appointment with this carrier in this state. Other Renegade_Appointment statuses (Prospecting, Approval Pending, Suspended, Terminated) are skipped from match counting but the &quot;carrier not active&quot; error will still fire if not all requested states are matched.</description>
+        <description>Gates entry to the carrier-attribute loop body: only continue if Renegade has an Active appointment with this carrier in this state. The row must have Source__c = Renegade AND Appointment__c = Active. Other appointment statuses (Prospecting, Approval Pending, Suspended, Terminated) and Agency-Height-source rows are skipped from match counting but the &quot;carrier not active&quot; error will still fire if not all requested states are matched.</description>
         <name>Is_Carrier_Active</name>
         <label>Is Carrier Active (this row)?</label>
         <locationX>930</locationX>
@@ -381,7 +381,14 @@
             <name>Yes_Active</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Loop_Carrier_Attributes.Renegade_Appointment__c</leftValueReference>
+                <leftValueReference>Loop_Carrier_Attributes.Source__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renegade</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Carrier_Attributes.Appointment_Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Active</stringValue>
