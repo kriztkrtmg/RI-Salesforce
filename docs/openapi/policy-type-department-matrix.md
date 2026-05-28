@@ -193,7 +193,7 @@ business meaning depending on the parent policy's department.
 | Worker's Compensation |
 | Workplace Violence |
 
-### Trucking (18)
+### Trucking (19)
 
 | Picklist label |
 |---|
