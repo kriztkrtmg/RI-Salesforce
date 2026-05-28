@@ -120,23 +120,20 @@ global with sharing class RI_CapRestApi {
                 sendSuccess(RI_ResponseCode.OK, 'ok', result);
                 return;
             }
-            String trimmed = accountId.trim();
-            Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
             // Resolve to the SF Account Id either by external id or internal id.
-            List<Account> accts = Database.queryWithBinds(
-                'SELECT Id, Legacy_AccountId__c FROM Account ' +
-                    (internalForm
-                        ? 'WHERE (Id = :trimmed OR Legacy_AccountId__c = :trimmed) '
-                        : 'WHERE Legacy_AccountId__c = :trimmed ') +
-                    'LIMIT 1',
-                new Map<String, Object>{ 'trimmed' => trimmed },
-                AccessLevel.SYSTEM_MODE
-            );
-            if (accts.isEmpty()) {
+            // Delegates to RI_AccountService.read() (`without sharing`) so
+            // integration users on tight sharing configs can still resolve
+            // accounts they own policies for. This class is `with sharing`,
+            // so an inline SOQL — even with AccessLevel.SYSTEM_MODE — would
+            // still enforce sharing and 404 on accounts outside the running
+            // user's role hierarchy / sharing set.
+            Id accountSfId;
+            try {
+                accountSfId = RI_AccountService.read(accountId.trim()).Id;
+            } catch (RI_ConflictException notFound) {
                 sendError(RI_ResponseCode.NOT_FOUND, 'No account with id ' + accountId);
                 return;
             }
-            Id accountSfId = accts[0].Id;
 
             // Latest Submission__c snapshot for this account (the ingest audit
             // record). If none, the envelope is built from live state only.
@@ -416,14 +413,13 @@ global with sharing class RI_CapRestApi {
         }
         // ---- Account + Business: merge live snapshot onto the input replay -----
         try {
-            List<Account> accts = [
-                SELECT Legacy_AccountId__c
-                FROM Account
-                WHERE Id = :env.Account__c
-                LIMIT 1
-            ];
-            if (!accts.isEmpty() && String.isNotBlank(accts[0].Legacy_AccountId__c)) {
-                Account live = RI_AccountService.read(accts[0].Legacy_AccountId__c);
+            // Resolve via RI_AccountService.findManyByIds (`without sharing`)
+            // so integration users with tight sharing configs can still read
+            // accounts their policies link to. An inline SOQL inside this
+            // `with sharing` class would silently miss those rows.
+            List<Account> accts = RI_AccountService.findManyByIds(new Set<Id>{ env.Account__c });
+            if (!accts.isEmpty()) {
+                Account live = accts[0];
                 Map<String, Object> liveMap = toMap(RI_AccountReadDTO.fromRecordWithContacts(live));
                 Object existing = result.get('account');
                 Map<String, Object> base = (existing instanceof Map<String, Object>)
@@ -444,30 +440,9 @@ global with sharing class RI_CapRestApi {
         }
         // ---- Contacts: match by contactId, merge live onto input -------------
         try {
-            List<Contact> liveContacts = [
-                SELECT
-                    Id,
-                    Legacy_ContactId__c,
-                    Legacy_AccountId__c,
-                    FirstName,
-                    LastName,
-                    Email,
-                    Phone,
-                    MobilePhone,
-                    Birthdate,
-                    RI_Gender__c,
-                    RI_Marital_Status__c,
-                    Occupation__c,
-                    Contact_Role__c,
-                    Is_Primary__c,
-                    AllowTexting__c,
-                    Allow_Email__c,
-                    Allow_Voice__c,
-                    CreatedDate,
-                    LastModifiedDate
-                FROM Contact
-                WHERE AccountId = :env.Account__c
-            ];
+            // Same rationale as the Account read above — route through the
+            // `without sharing` ContactService so sharing doesn't drop rows.
+            List<Contact> liveContacts = RI_ContactService.findByAccountIds(new Set<Id>{ env.Account__c });
             if (!liveContacts.isEmpty()) {
                 Map<String, Map<String, Object>> liveByContactId = new Map<String, Map<String, Object>>();
                 for (RI_ContactReadDTO dto : RI_ContactReadDTO.fromRecords(liveContacts)) {
