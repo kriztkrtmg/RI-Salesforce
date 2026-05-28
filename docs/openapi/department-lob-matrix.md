@@ -23,7 +23,12 @@ below on every `POST` / `PATCH` that carries both fields** and returns
 
 ## Matrix
 
-| `department` | Allowed `lineOfBusiness` |
+## Storage / POST validation matrix
+
+This is what `RI_CapApiValidator` enforces on every `POST` / `PATCH` that
+carries both fields:
+
+| `department` (inbound) | Allowed `lineOfBusiness` |
 |---|---|
 | `personal`   | `personal_auto`, `homeowners` |
 | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella` |
@@ -33,13 +38,24 @@ below on every `POST` / `PATCH` that carries both fields** and returns
 Any combination outside this matrix is rejected with the error
 `policies[N].lineOfBusiness=<lob> is not allowed under department=<dept> (allowed: …)`.
 
+> ⚠️ **POST `{trucker, commercial}` is rejected** even though GETs emit
+> that pair (see override below). Trucker writes must use
+> `department=trucking`; subsequent reads will project the same record
+> back as `commercial`. The asymmetry is intentional — POST writes the
+> SF picklist value, GET emits the wire shape.
+
 ## Read-side override
 
-GET responses always emit `department: "commercial"` when
-`lineOfBusiness: "trucker"`, regardless of the stored `VRNA__Department__c`
-value. This is a wire-shape convenience for consumers that treat trucking
-as a sub-segment of commercial. The internal storage matrix above still
-drives POST validation.
+GET responses always emit `department: "commercial"` for any policy whose
+`VRNA__Department__c` is `Trucking`, regardless of LOB. The `trucking`
+department exists only as internal Salesforce storage — it never appears
+on the wire. So on the read side, the **effective** wire matrix is:
+
+| `department` (on the wire) | `lineOfBusiness` values you'll see |
+|---|---|
+| `personal`   | `personal_auto`, `homeowners` |
+| `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, **`trucker`** |
+| `benefits`   | `life` |
 
 ## Symmetric on read
 
@@ -60,8 +76,7 @@ picklist labels.
 | Line of business — umbrella | `umbrella` | `VRNA__Policy_Type__c = "Commercial Umbrella"` |
 | Line of business — trucker | `trucker` | `VRNA__Policy_Type__c = "Truckers"` |
 | Department — personal | `personal` | `VRNA__Department__c = "Personal"` |
-| Department — commercial | `commercial` | `VRNA__Department__c = "Commercial"` |
-| Department — trucking | `trucking` | `VRNA__Department__c = "Trucking"` |
+| Department — commercial | `commercial` | `VRNA__Department__c = "Commercial"` _or_ `"Trucking"` (any Trucking-stored record reads as `commercial`) |
 | Department — benefits | `benefits` | `VRNA__Department__c = "Benefits"` |
 
 A `lineOfBusiness` value that has no entry in the inverse map (e.g. a new
@@ -84,7 +99,7 @@ extend the map in `RI_PolicyApiService.LOB_TO_VRNA_TYPE`.
   "code": "VALIDATION_FAILED",
   "errors": [{
     "code": "INCONSISTENT_FIELDS",
-    "message": "policies[0].lineOfBusiness=homeowners is not allowed under department=commercial (allowed: commercial_auto, bop, commercial_property, general_liability, umbrella, workers_compensation)",
+    "message": "policies[0].lineOfBusiness=homeowners is not allowed under department=commercial (allowed: bop, commercial_auto, commercial_property, general_liability, umbrella, workers_compensation)",
     "fields": ["policies[0].lineOfBusiness", "policies[0].department"]
   }]
 }

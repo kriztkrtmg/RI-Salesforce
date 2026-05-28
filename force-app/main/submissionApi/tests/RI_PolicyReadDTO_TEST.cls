@@ -578,11 +578,10 @@ private class RI_PolicyReadDTO_TEST {
     }
 
     @IsTest
-    static void truckerLineOfBusinessForcesDepartmentToCommercial() {
-        // Verify the read-side override regardless of what's stored on
-        // VRNA__Department__c. We don't insert a real Truckers picklist value
-        // (restricted picklists vary across orgs); instead we construct an
-        // in-memory SObject with the picklist label set directly.
+    static void truckingDepartmentForcesCommercialOnRead() {
+        // Read-side override: any policy stored under VRNA__Department__c='Trucking'
+        // is projected as department='commercial', regardless of LOB. Construct
+        // in-memory (no insert) so restricted picklist orgs don't fail the test.
         VRNA__Policy__c p = new VRNA__Policy__c(
             Id = null,
             VRNA__Policy_Type__c = 'Truckers',
@@ -593,7 +592,26 @@ private class RI_PolicyReadDTO_TEST {
         System.assertEquals(
             'commercial',
             dto.department,
-            'trucker LOB should force department=commercial regardless of stored value'
+            'stored Trucking dept should always emit as commercial on the wire'
+        );
+    }
+
+    @IsTest
+    static void truckingDepartmentForcesCommercialEvenForNonTruckerLob() {
+        // Per the broadened override: a policy stored under VRNA__Department__c=
+        // 'Trucking' with a non-trucker LOB (e.g. Business Automobile, which the
+        // CSV maps to both Commercial and Trucking) still emits as commercial.
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            Id = null,
+            VRNA__Policy_Type__c = 'Business Automobile',
+            VRNA__Department__c = 'Trucking'
+        );
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(p, new Map<String, Agency_Meta__c>());
+        System.assertEquals('commercial_auto', dto.lineOfBusiness);
+        System.assertEquals(
+            'commercial',
+            dto.department,
+            'trucking dept storage projects as commercial regardless of LOB'
         );
     }
 

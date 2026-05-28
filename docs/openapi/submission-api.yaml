@@ -2284,6 +2284,8 @@ components:
         for plain-English definitions of each LOB code and its industry
         shortcut(s).
 
+        **POST validation (storage):**
+
         | `department` | Allowed `lineOfBusiness` |
         |---|---|
         | `personal`   | `personal_auto`, `homeowners` |
@@ -2291,10 +2293,12 @@ components:
         | `trucking`   | `trucker` |
         | `benefits`   | `life` |
 
-        **Read-side override:** GET responses always emit
-        `department: commercial` when `lineOfBusiness: trucker`, regardless
-        of the stored `VRNA__Department__c` value. The internal matrix above
-        still drives POST validation.
+        **Read-side override:** GET responses never emit
+        `department: trucking`. Any policy whose `VRNA__Department__c` is
+        `Trucking` is projected as `commercial` on read, regardless of LOB.
+        So in practice consumers only ever see `personal`, `commercial`, or
+        `benefits` on a GET response, and `trucker` is one of the LOBs
+        legally observed under `commercial` on the wire.
 
         ## Symmetric on read
 
@@ -2345,14 +2349,19 @@ components:
           type: string
           enum: [personal, commercial, benefits, trucking]
           description: |
-            Drives which `lineOfBusiness` values are accepted. Symmetric on
-            read: GET emits the same lowercase code POST/PATCH accept (not
-            the underlying picklist label).
+            Drives which `lineOfBusiness` values are accepted on POST/PATCH.
+            On read the value is mostly symmetric with what POST/PATCH
+            accepts (the lowercase wire codes, not the underlying picklist
+            labels).
 
-            **Read-side override:** when `lineOfBusiness=trucker`, GET
-            responses always emit `department=commercial` regardless of the
-            stored department picklist. Internal storage / POST validation
-            still use the matrix in this schema.
+            **Read-side override:** GET responses always emit
+            `department=commercial` for any policy whose
+            `VRNA__Department__c` is `Trucking`, regardless of LOB. The
+            `trucking` department exists only as internal Salesforce
+            storage — it never appears on the wire. So in practice
+            consumers only ever see `personal`, `commercial`, or `benefits`
+            on a GET response. POST/PATCH still accepts `trucking` inbound
+            (and `trucker` LOB must be written under it).
         policyNumber:   { type: string }
         status:         { type: string }
         recordType:

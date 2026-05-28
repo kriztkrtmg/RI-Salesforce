@@ -1,7 +1,14 @@
 # CAP — Line of Business glossary
 
 > Companion reference for [`submission-api.yaml`](./submission-api.yaml) and [`department-lob-matrix.md`](./department-lob-matrix.md).
-> Definitions and storage facts for every `VRNA__Policy_Type__c` picklist value, organised by department.
+> Definitions and storage facts for every `VRNA__Policy_Type__c` picklist value, organised by wire-department.
+>
+> **Trucking note:** the CAP REST API does not surface a `trucking`
+> department on the wire. Any policy stored under
+> `VRNA__Department__c='Trucking'` is projected as `commercial` on read.
+> Trucking-only picklist labels (e.g., `Motor Carrier`, `Contingent Cargo`,
+> `Non-Trucking Liability`) therefore appear in this glossary under
+> **Commercial lines**, each tagged with its SF storage department.
 >
 > **ARIA-as-Brain context:** these LOB codes are the canonical product axis
 > for the W-02 renewal agent's per-LOB scoring rules and the state × LOB
@@ -734,6 +741,17 @@ These `VRNA__Policy_Type__c` values are valid stored states in this department b
 
 > ⚠️ **Personal umbrella** is not yet wired. The current `umbrella` code maps to the `Commercial Umbrella` picklist label and is commercial-department only. If a personal umbrella product is added, mint a distinct code (`personal_umbrella`) rather than overloading.
 
+### `trucker`
+
+| | |
+|---|---|
+| **Wire code** | `trucker` |
+| **Industry shortcut(s)** | Truckers, Motor Carrier, MC |
+| **Full name** | Truckers |
+| **SF picklist label** | `Truckers` |
+| **Department** | `commercial` (SF storage may use `Trucking`; the wire always emits `commercial`) |
+| **Covers** | Long-haul / for-hire motor carrier exposure — auto liability, physical damage, motor truck cargo, non-trucking liability. Requires `drivers` (with CDL `licenseClass`) and `vehicles` (with `gvwr` + `vehicleClass`). Operational data (DOT #, MC #, operation type, radius, mileage, power units, hazmat certification, etc.) lives on `business`. |
+
 ### Additional `commercial` picklist values *(stored only — no wire code yet)*
 
 These `VRNA__Policy_Type__c` values are valid stored states in this department but are not yet exposed as `policy.lineOfBusiness` wire codes. To promote one, follow the procedure in [`department-lob-matrix.md`](./department-lob-matrix.md#adding-a-new-lob-or-department).
@@ -1311,15 +1329,6 @@ These `VRNA__Policy_Type__c` values are valid stored states in this department b
 | **Wire code** | — (not yet exposed) |
 | **Also stored under** | `personal`, `trucking` |
 | **Covers** | _TBD_ |
-#### Truckers
-
-| | |
-|---|---|
-| **SF picklist label** | `Truckers` |
-| **Department** | `commercial` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `trucking` |
-| **Covers** | _TBD_ |
 #### Trustee Fiduciary Liability
 
 | | |
@@ -1372,179 +1381,67 @@ These `VRNA__Policy_Type__c` values are valid stored states in this department b
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
 
----
-
-## Trucking lines
-
-### `trucker`
-
-| | |
-|---|---|
-| **Wire code** | `trucker` |
-| **Industry shortcut(s)** | Truckers, Motor Carrier, MC |
-| **Full name** | Truckers |
-| **SF picklist label** | `Truckers` |
-| **Department** | `trucking` (storage); GET responses emit `commercial` for wire compatibility — see [the matrix](./department-lob-matrix.md#read-side-override). |
-| **Covers** | Long-haul / for-hire motor carrier exposure — auto liability, physical damage, motor truck cargo, non-trucking liability. Requires `drivers` (with CDL `licenseClass`) and `vehicles` (with `gvwr` + `vehicleClass`). Operational data (DOT #, MC #, operation type, radius, mileage, power units, hazmat certification, etc.) lives on `business`. |
-
-### Additional `trucking` picklist values *(stored only — no wire code yet)*
-
-These `VRNA__Policy_Type__c` values are valid stored states in this department but are not yet exposed as `policy.lineOfBusiness` wire codes. To promote one, follow the procedure in [`department-lob-matrix.md`](./department-lob-matrix.md#adding-a-new-lob-or-department).
-
-#### Business Automobile
-
-| | |
-|---|---|
-| **SF picklist label** | `Business Automobile` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
-#### Commercial Package
-
-| | |
-|---|---|
-| **SF picklist label** | `Commercial Package` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
 #### Contingent Cargo
 
 | | |
 |---|---|
 | **SF picklist label** | `Contingent Cargo` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
+
 #### Contingent Liability
 
 | | |
 |---|---|
 | **SF picklist label** | `Contingent Liability` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
-#### Excess Liability
 
-| | |
-|---|---|
-| **SF picklist label** | `Excess Liability` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial`, `personal` |
-| **Covers** | _TBD_ |
-#### Garage And Dealers
-
-| | |
-|---|---|
-| **SF picklist label** | `Garage And Dealers` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
-#### Garage Keepers Legal Liability
-
-| | |
-|---|---|
-| **SF picklist label** | `Garage Keepers Legal Liability` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
-#### General Liability
-
-| | |
-|---|---|
-| **SF picklist label** | `General Liability` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
 #### Motor Carrier
 
 | | |
 |---|---|
 | **SF picklist label** | `Motor Carrier` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
+
 #### Motor Truck Cargo
 
 | | |
 |---|---|
 | **SF picklist label** | `Motor Truck Cargo` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
+
 #### Non-Trucking Liability
 
 | | |
 |---|---|
 | **SF picklist label** | `Non-Trucking Liability` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
-#### Occupational Accident
 
-| | |
-|---|---|
-| **SF picklist label** | `Occupational Accident` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
 #### Physical Damage
 
 | | |
 |---|---|
 | **SF picklist label** | `Physical Damage` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
 | **Covers** | _TBD_ |
-#### Roadside Assistance
 
-| | |
-|---|---|
-| **SF picklist label** | `Roadside Assistance` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial`, `personal` |
-| **Covers** | _TBD_ |
-#### Surety
-
-| | |
-|---|---|
-| **SF picklist label** | `Surety` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial`, `personal` |
-| **Covers** | _TBD_ |
 #### Transportation
 
 | | |
 |---|---|
 | **SF picklist label** | `Transportation` |
-| **Department** | `trucking` |
+| **Department** | `commercial` (SF storage: `Trucking`; wire always emits `commercial`) |
 | **Wire code** | — (not yet exposed) |
-| **Covers** | _TBD_ |
-#### Unladen Liability
-
-| | |
-|---|---|
-| **SF picklist label** | `Unladen Liability` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
-| **Covers** | _TBD_ |
-#### Worker's Compensation
-
-| | |
-|---|---|
-| **SF picklist label** | `Worker's Compensation` |
-| **Department** | `trucking` |
-| **Wire code** | — (not yet exposed) |
-| **Also stored under** | `commercial` |
 | **Covers** | _TBD_ |
 
 ---
@@ -1562,7 +1459,7 @@ These `VRNA__Policy_Type__c` values are valid stored states in this department b
 | `commercial_property` | CP | `commercial` | `locations[]` |
 | `workers_compensation` | WC | `commercial` | (no LOB block; class codes via `classificationCodes[]`) |
 | `umbrella` | UMB / Excess | `commercial` | (no LOB block) |
-| `trucker` | Truckers / MC | `trucking` (stored), `commercial` (on read) | `drivers[]`, `vehicles[]` (trucking ops fields on `business`) |
+| `trucker` | Truckers / MC | `commercial` | `drivers[]`, `vehicles[]` (trucking ops fields on `business`) |
 
 ## See also
 

@@ -240,10 +240,13 @@ public class RI_PolicyReadDTO {
         String lobCode = RI_PolicyApiService.vrnaTypeToLob(p.VRNA__Policy_Type__c);
         dto.lineOfBusiness = lobCode != null ? lobCode : p.VRNA__Policy_Type__c;
         dto.department = String.isBlank(p.VRNA__Department__c) ? null : p.VRNA__Department__c.toLowerCase();
-        // CAP wire override: trucker LOB always emits department=commercial on
-        // read, regardless of what's stored on VRNA__Department__c. The stored
-        // value still drives POST validation via the dept↔LOB matrix.
-        if ('trucker'.equals(dto.lineOfBusiness)) {
+        // CAP wire override: any policy stored under VRNA__Department__c='Trucking'
+        // is projected as department='commercial' on read. The trucking
+        // department is internal SF storage only — it never appears on the
+        // wire. The stored value still drives POST validation via the
+        // dept↔LOB matrix (POST may still send department=trucking inbound
+        // for back-compat).
+        if ('trucking'.equals(dto.department)) {
             dto.department = 'commercial';
         }
         dto.effectiveDate = p.VRNA__Effective_Date__c == null ? null : String.valueOf(p.VRNA__Effective_Date__c);
