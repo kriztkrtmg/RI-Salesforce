@@ -227,6 +227,8 @@ and the object-meta XMLs.
 | `paymentType` | `Payment_Type__c` | picklist | Restricted picklist — guarded. |
 | `payMode` | `Pay_Mode__c` | picklist | Restricted picklist — guarded. |
 | `house` | `VRNA__House__c` | checkbox | Accepts boolean, `"true"`/`"false"` string, or null. |
+| `isActive` | `Active_Policy__c` | checkbox | Surfaced on every policy projection. Also filterable on `GET /api/v2/cap/policies?isActive=...`, `GET /api/v2/cap/list?isActive=...`, and `POST /api/v2/cap/search` body. CAP list/search uses envelope-narrowing semantics: account qualifies if ≥1 policy matches, envelope's `policies[]` stays unfiltered. |
+| `renewalPaymentConfirmed` | `Renewal_Payment_Confirmed__c` | checkbox | Manual flag indicating renewal payment received from the insured. Available across all statuses including `Written (Sold)`. |
 
 ### Premium
 
@@ -251,10 +253,10 @@ and the object-meta XMLs.
 | `primaryProducer` (`{username}` or bare string) | `VRNA__Primary_Producer__c` | User | `Username` |
 | `accountManager` (`{username}` or bare string) | `VRNA__Account_Manager__c` | User | `Username` |
 | `customerServiceRep` (`{username}` or bare string) | `Customer_Service_Representative__c` | User | `Username` |
-| `subProducer` (`{accountId}` or bare string) | `VRNA__Sub_Producer__c` | Account | Salesforce Account Id (or `Legacy_AccountId__c` for back-compat) |
-| `billingCompany` (`{accountId}` or bare string) | `VRNA__Billing_Company__c` | Account | Same as above |
-| `priorExpiredPolicy` (`{policyId}` or bare string) | `VRNA__Prior_Expired_Policy__c` | VRNA__Policy__c | Salesforce Policy Id |
-| `supersededBy` (`{policyId}` or bare string) | `VRNA__Superseded_By__c` | VRNA__Policy__c | Salesforce Policy Id |
+| `subProducer` (`{accountId}` or bare string) | `VRNA__Sub_Producer__c` | Account | Salesforce Account Id |
+| `billingCompany` (`{accountId}` or bare string) | `VRNA__Billing_Company__c` | Account | Salesforce Account Id |
+| `priorExpiredPolicy` (`{policyId}` or bare string) | `VRNA__Prior_Expired_Policy__c` | VRNA__Policy__c | Salesforce Policy Id. Also surfaced on read as the full nested `priorPolicy` object (column-level only). |
+| `supersededBy` (`{policyId}` or bare string) | `VRNA__Superseded_By__c` | VRNA__Policy__c | Salesforce Policy Id. Also surfaced on read as the full nested `supersededPolicy` object (column-level only). |
 | `issuingCarrier` (`{code}` or bare string) | `VRNA__Issuing_Carrier__c` | Account (RecordType: Carrier) | `VRNA__Carrier_Code__c` |
 | `carrier.code` (within `carrier` block) | `VRNA__Issuing_Carrier__c` (same lookup) | Account | Same as above |
 
@@ -551,8 +553,8 @@ unknown keys → logged warning; field left null
 Specifically:
 - `Username` (User) — bulk SELECT by `Username IN :keys`, including the `.qastageb` sandbox suffix.
 - `code` (Issuing Carrier) — bulk SELECT on Account where `VRNA__Carrier_Code__c IN :keys` (no RT filter, all Carrier accounts).
-- `accountId` (sub-producer, billing company) — bulk SELECT on Account where `Id IN :keys` OR `Legacy_AccountId__c IN :keys` (back-compat).
-- `policyId` (prior expired, superseded by) — bulk SELECT on `VRNA__Policy__c` where `Id IN :keys` OR `Legacy_PolicyId__c IN :keys`.
+- `accountId` (sub-producer, billing company) — bulk SELECT on Account where `Id IN :keys`.
+- `policyId` (prior expired, superseded by) — bulk SELECT on `VRNA__Policy__c` where `Id IN :keys`.
 
 Unknown keys silently leave the lookup null; the policy is still inserted.
 

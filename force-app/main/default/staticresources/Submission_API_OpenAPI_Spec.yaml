@@ -19,14 +19,20 @@ info:
     - **Identity keying**: every resource carries a Salesforce Id on read —
       `accountId`, `contactId`, `policyId`, plus every nested `*Id`
       (`driverId`, `vehicleId`, `coverageId`, `locationId`, `beneficiaryId`)
-      — so consumers can round-trip the value back into Salesforce without
-      a lookup. On write, the path / body field accepts **either** the
-      Salesforce Id (15/18-char internal form) **or** the legacy external
-      key (`Legacy_*Id__c`); the server resolves either form. Producer /
-      Sub-Producer / User Permissions endpoints continue to key on
-      `Username`. On submission ingest, `accountId`, `contactId`, and
-      `policyId` are optional — when omitted, the server generates new
-      ids and returns them in the response.
+      — the **Salesforce 18-char Id** of the record, so consumers can
+      round-trip the value back into Salesforce without a lookup. The CAP
+      API uses a single ID space: server-owned, Salesforce Id everywhere.
+
+      On POST `/api/v2/cap`, any client-supplied `accountId` / `contactId`
+      / `policyId` / nested `*Id` is **silently discarded**. The server
+      resolves the account via natural-key dedupe (email + phone + name)
+      and generates new ids for every other entity. Idempotency is
+      provided by the `submission.submissionId` envelope key, not by
+      caller-supplied record ids.
+
+      On PATCH / GET by id, the path parameter is the Salesforce Id
+      returned in the prior POST or GET response. Producer / Sub-Producer
+      / User Permissions endpoints continue to key on `Username`.
     - **Soft delete**: DELETE flips a status field rather than physically
       removing the row (account status set to Inactive, policy status set to
       Cancelled, agency status set to Closed). Contact has no status field so
@@ -66,20 +72,20 @@ tags:
       full envelope (account + business + contacts + policies + submission
       meta). Account + Contacts are created synchronously; each policy is
       enqueued. GET / list / search round out the surface — all keyed on the
-      account id (SF Id or legacy external key).
+      Salesforce Account Id.
   - name: Accounts
     description: |
-      Full CRUD mirror of Account. Path `accountId` accepts either the
-      Salesforce Id (15/18-char internal form) or the legacy external key.
+      Full CRUD mirror of Account. Path `accountId` is the Salesforce 18-char
+      Account Id returned by the POST or GET response.
   - name: Contacts
     description: |
-      Full CRUD mirror of Contact. Path `contactId` and inbound
-      `accountId` accept either the Salesforce Id or the legacy external key.
+      Full CRUD mirror of Contact. Path `contactId` is the Salesforce 18-char
+      Contact Id returned by the POST or GET response.
   - name: Policies
     description: |
-      Full CRUD mirror of Policy. Path `policyId` and inbound `accountId`
-      accept either the Salesforce Id or the legacy external key.
-      Coverages, drivers, and vehicles are managed via PATCH sub-resources.
+      Full CRUD mirror of Policy. Path `policyId` is the Salesforce 18-char
+      Policy Id returned by the POST or GET response. Coverages, drivers, and
+      vehicles are managed via PATCH sub-resources.
   - name: Agencies
     description: |
       Full CRUD mirror of Agency, keyed on the agency external id.
@@ -110,10 +116,14 @@ paths:
         Ingests a full submission. Account + Contacts are created
         synchronously; each policy is enqueued.
 
-        ## Idempotency
-        Re-POSTing with the same `submission.submissionId` after a completed
-        run returns the cached result with `cached: true`. The envelope is
-        not re-processed.
+        ## Idempotency (schema v2)
+        Server owns the submission identity — `submissionId` in the response is
+        the Salesforce 18-char Id. Idempotency is enforced by a SHA-256 hash
+        of the natural key (`source` + `agentCode` + `account.email` + sorted
+        contact emails + sorted policy fingerprints). Re-POSTing the same
+        logical envelope returns the existing record's Id with `idempotent: true`
+        and does not re-process. To **modify** an existing submission, use
+        `PATCH /api/v2/cap/submissions/{salesforceId}`.
 
         ## Per-object duplicate detection
         Independently of envelope-level idempotency, every object inside the
@@ -131,7 +141,6 @@ paths:
         | `vehicles[]` | `vehicleId`             | `vin`                                                 |
         | `coverages[]`| `coverageId`            | `type` + `coverageCode` (within the parent policy)    |
         | `locations[]`| `locationId`            | `address.street + postalCode` (within the parent policy) |
-        | `mortgagee`  | n/a                     | `name` + `address.postalCode`                         |
         | `beneficiaries[]` | n/a                | `firstName + lastName + relationship`                 |
 
         Matched rows are **updated in place** with any non-null fields from
@@ -202,6 +211,15 @@ paths:
           name: limit
           schema: { type: integer, minimum: 1, maximum: 25, default: 25 }
         - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: isActive
+          schema: { type: boolean }
+          description: |
+            Envelope-narrowing filter. When set, only returns envelopes
+            whose account has at least one policy matching
+            `Active_Policy__c=<value>`. The envelope's `policies[]` array
+            is NOT filtered — all of the account's policies still surface
+            once the envelope qualifies.
       responses:
         '200':
           description: Paged envelopes
@@ -260,7 +278,7 @@ paths:
       operationId: getCapEnvelope
       summary: Get the CAP envelope for an account (account + business + contacts + policies)
       description: |
-        Returns the merged CAP envelope keyed by the account id (SF Id or legacy external key).
+        Returns the merged CAP envelope keyed by the Salesforce Account Id.
         Shape mirrors the POST request: `account`, `business`, `contacts`,
         `policies`, `submission` (meta). Live state is overlaid on the most
         recent input replay so callers get a single canonical view. When no
@@ -279,6 +297,58 @@ paths:
                   - properties:
                       data:
                         $ref: '#/components/schemas/SubmissionDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v2/cap/submissions/{salesforceId}:
+    patch:
+      operationId: patchSubmission
+      summary: Update an existing Submission by Salesforce Id
+      tags: [CAP]
+      description: |
+        Schema-v2 update path. Identity is the Salesforce `Submission__c.Id`
+        returned in the POST response as `submissionId`. Currently mutable
+        fields: `status`, `remarks`. Other fields are ignored.
+
+        Returns 404 if the Id doesn't resolve, 400 if `status` is not one of
+        the allowed picklist values.
+      parameters:
+        - name: salesforceId
+          in: path
+          required: true
+          schema: { type: string }
+          description: Salesforce 18-char Id of the Submission__c record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [processing, partial, completed, failed, cancelled]
+                remarks:
+                  type: string
+                  maxLength: 2000
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          submissionId: { type: string }
+                          status:       { type: string }
+                          remarks:      { type: string, nullable: true }
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -617,9 +687,19 @@ paths:
                 commercial_property,
                 workers_compensation,
                 umbrella,
-                trucking,
+                trucker,
               ]
-          description: Filter on line of business.
+          description: |
+            Filter on line of business. Schema-v2 rename: the trucking LOB code is now
+            `trucker` (`trucking` is the department, not the LOB). Unknown values return
+            **400** with the allowed set in the message.
+        - in: query
+          name: isActive
+          schema: { type: boolean }
+          description: |
+            Filter on `VRNA__Policy__c.Active_Policy__c`. When set, only
+            policies with the matching active flag are returned. Omitted
+            means no filter.
       responses:
         '200':
           description: Paginated policy list
@@ -823,9 +903,10 @@ paths:
       summary: List proposed carrier quotes for a Policy
       description: |
         Read-only projection of proposed carrier quote records attached to the
-        policy. Symmetric with the inbound `policy.quotedCarriers[]` write
-        path. Quote creation/update is not part of the Submission API — write
-        paths live on the MCP API.
+        policy. The legacy `policy.quotedCarriers[]` inbound write path on
+        CAP was retired — CAP intake does not carry carrier-quote data.
+        Other code paths (downstream quoting workflow) populate
+        Proposed_Carrier__c; this endpoint surfaces those rows.
       tags: [Policies]
       responses:
         '200':
@@ -1272,16 +1353,23 @@ components:
       name: accountId
       required: true
       schema: { type: string }
+      description: |
+        The Salesforce 18-char Account Id as returned by the POST/GET responses.
+        The CAP API does not accept caller-supplied external IDs in URL paths.
     ContactIdPath:
       in: path
       name: contactId
       required: true
       schema: { type: string }
+      description: |
+        The Salesforce 18-char Contact Id as returned by the POST/GET responses.
     PolicyIdPath:
       in: path
       name: policyId
       required: true
       schema: { type: string }
+      description: |
+        The Salesforce 18-char Policy Id as returned by the POST/GET responses.
     ExternalAgencyIdPath:
       in: path
       name: externalAgencyId
@@ -1447,6 +1535,7 @@ components:
         state: { type: string, description: 'ISO/USPS code, e.g. "CO"' }
         postalCode: { type: string }
         country: { type: string }
+        county: { type: string, nullable: true, description: 'Optional. Only the mailing-address county is persisted (Account.Mailing_County__c); read responses surface it under mailingAddress.county.' }
         sameAsMailing: { type: boolean }
         sameAsAccount: { type: boolean }
         sameAsRiskAddress: { type: boolean }
@@ -1470,19 +1559,36 @@ components:
           type: array
           minItems: 1
           items: { $ref: '#/components/schemas/Policy' }
+        underwriting:
+          type: object
+          additionalProperties: true
+          description: |
+            Schema-v2 underwriting disclosure block. Lenient key/value map —
+            any keys the caller sends become Underwriting_Attribute__c rows.
+            Values are stored as text (booleans serialized as `true`/`false`,
+            numbers/dates as ISO strings).
+          example:
+            priorLossOrClaim5yr: false
+            coverageDisruption3yr: true
+            coverageDisruptionNonpayment: false
 
     SubmissionMeta:
       type: object
       required: [source, agentCode]
       properties:
-        submissionId:
-          type: string
-          description: Caller-supplied idempotency key. Server generates one if absent.
-        source: { type: string }
-        agentCode: { type: string }
-        channel: { type: string }
+        source: { type: string, description: 'Free-form (schema v2). Upstream system that originated the submission.' }
+        agentCode: { type: string, maxLength: 255 }
+        channel: { type: string, description: 'Free-form (schema v2). Defaults to "API" when omitted.' }
         submittedAt: { type: string, format: date-time }
         remarks: { type: string }
+        callbackUrl:
+          type: string
+          format: uri
+          description: |
+            Schema-v2 outbound webhook destination. When provided, a
+            Submission_Callback__c row is created with status `pending`.
+            Actual HTTP delivery is implemented in a follow-up PR.
+          example: https://cap.example.com/webhooks/submission
 
     SubmissionAccountDTO:
       type: object
@@ -1490,11 +1596,12 @@ components:
       properties:
         accountId:
           type: string
+          readOnly: true
           description: |
-            Optional client-supplied id. Accepts the Salesforce Id (15/18-char
-            internal form) or the legacy external key. Omit on first submission
-            to let the server generate one (returned in the response). Supplying
-            an existing `accountId` upserts the matching account.
+            Server-assigned. Any client-supplied value is **silently discarded**.
+            The server resolves the account by natural-key dedupe (email + phone
+            + name) and either matches an existing account or generates a new
+            internal id. The Salesforce 18-char Id is surfaced in the response.
         type:
           type: string
           enum: [individual, commercial]
@@ -1503,6 +1610,7 @@ components:
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
+        mobilePhone: { type: string, description: 'Optional. Mapped to Account.VRNA__Cell_Phone__c.' }
         dateOfBirth: { type: string, format: date }
         agency: { type: string }
         branch: { type: string }
@@ -1535,6 +1643,19 @@ components:
         industryDescription: { type: string }
         website: { type: string }
         primaryAddress: { $ref: '#/components/schemas/Address' }
+        # GL-absorbed (formerly inside policies[].generalLiability)
+        squareFootage:         { type: integer, description: 'Operations footprint, sq ft.' }
+        operationsDescription: { type: string, description: 'Free-form narrative describing the operations underwritten.' }
+        priorLosses5yr:        { type: integer, description: 'Number of losses in past 5 years.' }
+        # Trucking-absorbed (formerly inside policies[].truckingOperations)
+        dotNumber:             { type: string, description: 'USDOT number.' }
+        mcNumber:              { type: string, description: 'Motor Carrier number (interstate).' }
+        operationType:         { type: string, enum: [for_hire, private_carrier, both] }
+        radiusOfOperation:     { type: string, enum: [local, intermediate, long_haul] }
+        annualMileage:         { type: integer, description: 'Total fleet miles.' }
+        hazmtCertified:        { type: boolean, description: 'Hazardous materials certified. CAP-canonical spelling per ADR-006 D4.' }
+        numPowerUnits:         { type: integer, description: 'Number of trucks / tractors.' }
+        numTrailers:           { type: integer }
 
     SubmissionContactDTO:
       type: object
@@ -1548,7 +1669,10 @@ components:
       properties:
         contactId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Id is surfaced in the response.
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
@@ -1585,21 +1709,34 @@ components:
         allowVoice: { type: boolean }
 
     SubmissionAcceptedResult:
-      type: object
-      properties:
-        submissionId: { type: string }
-        accountId:    { type: string, description: 'External account id of the upserted account' }
-        envelopeId:   { type: string, description: 'Internal id of the submission envelope record (never exposed in downstream calls)' }
-        contactIds:   { type: array, items: { type: string } }
-        policyJobIds: { type: array, items: { type: string } }
-        ingestStatus: { type: string, enum: [processing, partial, completed, failed] }
-        cached:       { type: boolean, description: 'true on idempotent replay' }
-        policies:
-          type: array
-          description: Per-policy results (cached replay only)
-          items: { type: object }
-        duplicates:
-          $ref: '#/components/schemas/DuplicateSummary'
+      description: |
+        POST /api/v2/cap response body. Schema-v2: re-uses the full
+        SubmissionDetail shape (the same one GET /api/v2/cap/{accountId}
+        returns) so the response echoes the submitted envelope plus the
+        live-state overlay, plus the per-call signals (contactIds,
+        policyJobIds, idempotent).
+      allOf:
+        - $ref: '#/components/schemas/SubmissionDetail'
+        - type: object
+          properties:
+            contactIds:
+              type: array
+              items: { type: string }
+              description: Salesforce Ids of the synchronously-upserted Contact records.
+            policyJobIds:
+              type: array
+              items: { type: string }
+              description: AsyncApexJob Ids for the per-policy queueables enqueued by this POST.
+            idempotent:
+              type: boolean
+              description: |
+                `true` when this POST matched an existing Submission by
+                natural-key hash and was not re-processed. `false` for fresh
+                ingests. The submission/account/contacts/policies/underwriting
+                blocks reflect the existing prior state when idempotent=true,
+                and the as-submitted state when idempotent=false (policies
+                from the raw payload only; live policies appear once the
+                queueables complete).
 
     DuplicateSummary:
       type: object
@@ -1677,7 +1814,7 @@ components:
         criteria are ANDed together. Designed for MCP-style multi-field caller
         lookups (e.g., phone + last name + DOB).
       properties:
-        accountId:    { type: string, description: 'Exact match on the account id (SF Id or legacy external key).' }
+        accountId:    { type: string, description: 'Exact match on the Salesforce Account Id.' }
         phone:        { type: string, description: 'Exact match on Account.Phone.' }
         email:        { type: string, description: 'Exact match on the account email.' }
         firstName:    { type: string, description: 'LIKE %firstName%.' }
@@ -1690,6 +1827,13 @@ components:
         agency:       { type: string }
         dotNumber:    { type: string, description: 'Exact DOT number match (trucking accounts).' }
         mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
+        isActive:
+          type: boolean
+          description: |
+            Envelope-narrowing filter. When set, only returns envelopes
+            whose account has at least one policy matching
+            `Active_Policy__c=<value>`. The envelope's `policies[]` array
+            is NOT filtered.
         limit:        { type: integer, minimum: 1, maximum: 25 }
         offset:       { type: integer, minimum: 0 }
 
@@ -1711,21 +1855,37 @@ components:
         Any live entity linked to the submission but absent from the input
         replay is appended. `business` comes from the input envelope only —
         the live equivalent is nested inside `account.business`.
-      required: [submission, ingestStatus, account, contacts, policies]
+      required: [submissionId, accountId, status]
       properties:
-        submission:
-          $ref: '#/components/schemas/SubmissionMeta'
-        ingestStatus:
+        submissionId:
           type: string
-          enum: [processing, partial, completed, failed]
-        envelopeId:
-          type: string
-          description: Internal id of the submission envelope record
+          description: Salesforce 18-char Id of the Submission__c record (use in PATCH /api/v2/cap/submissions/{salesforceId}).
         accountId:
           type: string
-          description: External account id (`accountId`) the envelope resolved to
+          description: Salesforce Id of the resolved Account.
+        underwritingId:
+          type: string
+          nullable: true
+          description: Salesforce Id of the linked Underwriting_Disclosure__c (null when no underwriting block was submitted).
+        status:
+          type: string
+          enum: [processing, partial, completed, failed, cancelled]
+        source: { type: string, nullable: true }
+        channel: { type: string, nullable: true }
+        agentCode: { type: string, nullable: true }
+        submittedAt: { type: string, format: date-time, nullable: true }
+        remarks: { type: string, nullable: true }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+        dataSource:
+          type: string
+          enum: [raw_payload, live_state_only]
+          description: |
+            `raw_payload` when Submission__c.Raw_Payload_JSON__c is populated and the
+            response reconstructs the submitted envelope. `live_state_only` when
+            the envelope record exists but has no raw payload cached.
+        submission:
+          $ref: '#/components/schemas/SubmissionMeta'
         account:
           $ref: '#/components/schemas/Account'
         business:
@@ -1743,9 +1903,45 @@ components:
             by `policyId`. Same shape as `GET /policies/{policyId}` plus the
             input's LOB-specific sub-trees.
           items: { $ref: '#/components/schemas/Policy' }
+        underwriting:
+          type: object
+          additionalProperties: { type: string }
+          nullable: true
+          description: |
+            Schema-v2: the linked Underwriting_Disclosure__c expanded into the
+            same key/value map the POST body accepted. Values are surfaced as
+            the persisted text (booleans as `"true"`/`"false"`, numbers/dates
+            as their JSON string form); consumers parse per the known semantics
+            of each key. Null/omitted when no underwriting block was submitted.
+          example:
+            priorLossOrClaim5yr: 'false'
+            coverageDisruption3yr: 'true'
+            coverageDisruptionNonpayment: 'false'
+        callbacks:
+          type: array
+          nullable: true
+          description: |
+            Schema-v2: outbound webhook delivery history for this submission,
+            sorted by Attempt_Number__c desc (latest first). `requestPayload`
+            and `responseBody` are intentionally omitted to keep the response
+            size bounded; a focused per-callback endpoint can expose them later.
+          items:
+            type: object
+            properties:
+              callbackId:      { type: string }
+              url:             { type: string, format: uri }
+              status:          { type: string, enum: [pending, in_flight, delivered, failed] }
+              attemptNumber:   { type: integer }
+              httpStatusCode:  { type: integer, nullable: true }
+              lastAttemptedAt: { type: string, format: date-time, nullable: true }
+              nextRetryAt:     { type: string, format: date-time, nullable: true }
+              deliveredAt:     { type: string, format: date-time, nullable: true }
+              errorMessage:    { type: string, nullable: true }
         policyOutcomes:
           type: array
-          description: Per-policy ingest results, parallel to `policies` by `policyIndex`.
+          description: |
+            Per-policy ingest results. Empty on fresh POSTs (queueables haven't
+            run yet); populated as the per-policy queueables complete.
           items:
             type: object
             properties:
@@ -1754,8 +1950,6 @@ components:
               lineOfBusiness: { type: string }
               status:         { type: string, enum: [ok, failed] }
               error:          { type: string, description: 'Present when status = failed' }
-        duplicates:
-          $ref: '#/components/schemas/DuplicateSummary'
 
     # ----- Account ----------------------------------------------------------
     AccountCreateRequest:
@@ -1801,7 +1995,7 @@ components:
         lastName: { type: string }
         email: { type: string }
         phone: { type: string }
-        cellPhone: { type: string, nullable: true }
+        mobilePhone: { type: string, nullable: true, description: 'Account.VRNA__Cell_Phone__c. Renamed from cellPhone in schema v2 to match the POST request body field.' }
         gender: { type: string, nullable: true }
         dateOfBirth: { type: string, format: date, nullable: true }
         customerTier: { type: string, nullable: true, description: 'Customer tier picklist value' }
@@ -1923,7 +2117,7 @@ components:
         billing company lookups, which are account relationships, not user
         relationships).
       properties:
-        accountId: { type: string, description: 'Salesforce Account.Id on read; accepts either form on write.' }
+        accountId: { type: string, description: 'Salesforce Account.Id. Read-only — assigned by the server.' }
         name:      { type: string }
 
     CarrierRef:
@@ -1943,7 +2137,7 @@ components:
         Compact projection of a related policy reference (used for prior expired
         policy and superseded-by policy lookups).
       properties:
-        policyId:     { type: string, description: 'Salesforce Policy.Id on read; accepts either form on write.' }
+        policyId:     { type: string, description: 'Salesforce Policy.Id. Read-only — assigned by the server.' }
         policyNumber: { type: string, description: 'Policy number.' }
 
     NaicsRef:
@@ -1971,8 +2165,7 @@ components:
         accountId:
           type: string
           description: |
-            Owning account id. Accepts either the Salesforce Account.Id
-            (15/18-char internal form) or the legacy external key.
+            Owning account id — the Salesforce 18-char Account.Id.
         contact: { $ref: '#/components/schemas/SubmissionContactDTO' }
 
     ContactPatchRequest:
@@ -2028,8 +2221,7 @@ components:
         accountId:
           type: string
           description: |
-            Owning account id. Accepts either the Salesforce Account.Id
-            (15/18-char internal form) or the legacy external key.
+            Owning account id — the Salesforce 18-char Account.Id.
         policy: { $ref: '#/components/schemas/Policy' }
 
     PolicyPatchRequest:
@@ -2051,16 +2243,37 @@ components:
       type: object
       description: |
         LOB-specific blocks are conditionally required:
-        - `personal_auto` / `commercial_auto` / `trucking` → `drivers` (≥1) and `vehicles` (≥1)
-        - `homeowners` → `property`
-        - `life` → `lifeInsured` and `beneficiaries` (≥1, percentages must total 100)
+        - `personal_auto` / `commercial_auto` / `trucker` → `drivers` (≥1) and `vehicles` (≥1)
+        - `homeowners` → `property` (mortgagee nests as `property.mortgagee`)
+        - `life` → `beneficiaries` (≥1, percentages must total 100). The
+          insured themselves is carried under `contacts[]` with `role: "primary_insured"`.
         - `bop` / `commercial_property` → `locations` (≥1, exactly one with `isPrimary: true`)
-        - `workers_compensation` → `workersComp`
-        - `umbrella` → `umbrella.underlyingPolicies` (≥1)
-        - `general_liability` → `generalLiability`
-        - `trucking` → `truckingOperations`
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
+
+        **Schema simplification (2026-05-28).** The former dedicated LOB-block
+        sub-trees (`generalLiability`, `workersComp`, `umbrella`,
+        `truckingOperations`, `lifeInsured`, top-level `mortgagee`,
+        `quotedCarriers[]`) were retired in favour of merging their fields
+        onto the existing entities:
+        - GL operational fields → `business.squareFootage`, `.operationsDescription`, `.priorLosses5yr`
+        - GL co-insureds → `policies[].additionalInsureds[]` (policy-level)
+        - WC class codes → `policies[].classificationCodes[]` (policy-level)
+        - Trucking operational fields → `business.dotNumber`, `.mcNumber`,
+          `.operationType`, `.radiusOfOperation`, `.annualMileage`,
+          `.hazmtCertified`, `.numPowerUnits`, `.numTrailers`
+        - Life insured demographics → `contacts[]` with `role: "primary_insured"`
+        - Homeowners mortgagee → `policies[].property.mortgagee`
+        - Inbound `quotedCarriers[]` → removed from POST input; CAP intake
+          does not accept carrier-quote data. The GET response still surfaces
+          `policies[].quotedCarriers[]` as a **read-only** projection of any
+          `Proposed_Carrier__c` rows populated by downstream quoting workflows.
+
+        `policies[].additionalInsureds[]` and `policies[].classificationCodes[]`
+        are accepted on the wire but have no dedicated SObject today; they pass
+        validation and are silently dropped on insert. `drivers`, `vehicles`,
+        `property` (incl. its nested `mortgagee`), `locations`, `beneficiaries`,
+        and `coverages` persist and round-trip normally.
 
         ## Department ↔ Line of Business
 
@@ -2074,8 +2287,14 @@ components:
         | `department` | Allowed `lineOfBusiness` |
         |---|---|
         | `personal`   | `personal_auto`, `homeowners` |
-        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` |
+        | `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella` |
+        | `trucking`   | `trucker` |
         | `benefits`   | `life` |
+
+        **Read-side override:** GET responses always emit
+        `department: commercial` when `lineOfBusiness: trucker`, regardless
+        of the stored `VRNA__Department__c` value. The internal matrix above
+        still drives POST validation.
 
         ## Symmetric on read
 
@@ -2105,33 +2324,47 @@ components:
       properties:
         policyId:
           type: string
+          readOnly: true
           description: |
-            Salesforce Policy.Id on read. On write, accepts either the
-            Salesforce Id (15/18-char internal form) or the legacy external
-            key. Optional on POST — server generates when omitted; returned
-            in response.
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Policy.Id is surfaced in the response.
         accountId:
           type: string
+          readOnly: true
           description: |
-            Salesforce Account.Id on read so callers can round-trip back into
-            Salesforce. Read-only — supplied on the policy create wrapper
-            (not in this block) and ignored if present here.
+            Salesforce Account.Id of the policy's owning account. Surfaced on
+            read so callers can round-trip back into Salesforce. Ignored on input.
         lineOfBusiness:
           type: string
-          enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
+          enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucker]
           description: |
             Constrained by `department` — see the matrix on the `Policy`
             schema. Symmetric on read: GET emits the same snake_case code
             POST/PATCH accept.
         department:
           type: string
-          enum: [personal, commercial, benefits]
+          enum: [personal, commercial, benefits, trucking]
           description: |
             Drives which `lineOfBusiness` values are accepted. Symmetric on
             read: GET emits the same lowercase code POST/PATCH accept (not
             the underlying picklist label).
+
+            **Read-side override:** when `lineOfBusiness=trucker`, GET
+            responses always emit `department=commercial` regardless of the
+            stored department picklist. Internal storage / POST validation
+            still use the matrix in this schema.
         policyNumber:   { type: string }
         status:         { type: string }
+        recordType:
+          type: string
+          description: |
+            Optional. DeveloperName of the target VRNA__Policy__c RecordType
+            (e.g. `Prospective_PL_LOB`, `Prospective_P_C_LOB`,
+            `Prospective_Basic_Benefits`). When omitted the server picks a
+            default based on `department` and `lineOfBusiness`.
+        isActive:
+          type: boolean
+          description: 'Optional. Mapped to VRNA__Policy__c.Active_Policy__c. Defaults to the org/field default when omitted.'
         effectiveDate:  { type: string, format: date }
         expirationDate: { type: string, format: date }
         boundDate:      { type: string, format: date }
@@ -2148,28 +2381,29 @@ components:
         premium:        { $ref: '#/components/schemas/Premium' }
         billing:        { $ref: '#/components/schemas/Billing' }
         flags:          { $ref: '#/components/schemas/PolicyFlags' }
-        # Personal/commercial auto + trucking
+        # Personal/commercial auto + trucker
         drivers:        { type: array, items: { $ref: '#/components/schemas/Driver' } }
         vehicles:       { type: array, items: { $ref: '#/components/schemas/Vehicle' } }
-        # Homeowners
+        # Homeowners — mortgagee nests under property
         property:       { $ref: '#/components/schemas/Property' }
-        mortgagee:      { $ref: '#/components/schemas/Mortgagee' }
         # BOP / commercial property
         locations:      { type: array, items: { $ref: '#/components/schemas/Location' } }
-        # Life
-        lifeInsured:    { $ref: '#/components/schemas/LifeInsured' }
+        # Life — beneficiaries persist via RI_Beneficiary__c. The insured is
+        # carried under contacts[] with role: "primary_insured".
         beneficiaries:  { type: array, items: { $ref: '#/components/schemas/Beneficiary' } }
-        # Workers comp
-        workersComp:    { $ref: '#/components/schemas/WorkersComp' }
-        # Umbrella
-        umbrella:       { $ref: '#/components/schemas/Umbrella' }
-        # GL
-        generalLiability: { $ref: '#/components/schemas/GeneralLiability' }
-        # Trucking
-        truckingOperations: { $ref: '#/components/schemas/TruckingOperations' }
+        # GL — co-insureds at policy level. Accepted on the wire but NOT persisted today.
+        additionalInsureds: { type: array, items: { $ref: '#/components/schemas/AdditionalInsured' } }
+        # WC — class codes at policy level. Accepted on the wire but NOT persisted today.
+        classificationCodes: { type: array, items: { $ref: '#/components/schemas/ClassificationCode' } }
+        # Quoted carriers — read-only on output. CAP intake does NOT accept
+        # quotedCarriers[] in POST; rows are populated by downstream quoting
+        # workflows and surfaced here on GET for consumer convenience.
+        quotedCarriers:
+          type: array
+          readOnly: true
+          items: { $ref: '#/components/schemas/QuotedCarrier' }
         # Shared
         coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
-        quotedCarriers:   { type: array, items: { $ref: '#/components/schemas/QuotedCarrier' } }
         # Risk flags (read-only). Each list is the parsed value of the
         # corresponding semicolon-delimited multiselect picklist on the
         # policy. Omitted from the response when no selections are made.
@@ -2310,6 +2544,34 @@ components:
             - type: string
               description: 'POST: policy external id (bare-string back-compat).'
             - $ref: '#/components/schemas/PolicyRef'
+        # ---- Nested column-level projections of related policies ----
+        # Surfaced on GET so consumers don't need a follow-up call to walk
+        # `VRNA__Prior_Expired_Policy__c` / `VRNA__Superseded_By__c`. Each
+        # carries the same scalar/lookup/agencyMeta/riskFlags shape as the
+        # parent — including `renewalPaymentConfirmed` — but NOT LOB sub-trees
+        # (`drivers`, `vehicles`, `coverages`, `property`, `locations`,
+        # `beneficiaries`, `quotedCarriers`) and NOT their own nested
+        # `priorPolicy` / `supersededPolicy`. Recursion is bounded at one level.
+        priorPolicy:
+          allOf:
+            - $ref: '#/components/schemas/Policy'
+          nullable: true
+          readOnly: true
+          description: |
+            **Read-only.** Column-level projection of the policy referenced
+            by `VRNA__Prior_Expired_Policy__c`. See note above for what is
+            and isn't carried. Lightweight `priorExpiredPolicy` PolicyRef
+            stub remains for back-compat.
+        supersededPolicy:
+          allOf:
+            - $ref: '#/components/schemas/Policy'
+          nullable: true
+          readOnly: true
+          description: |
+            **Read-only.** Column-level projection of the policy referenced
+            by `VRNA__Superseded_By__c`. See note above for what is and
+            isn't carried. Lightweight `supersededBy` PolicyRef stub remains
+            for back-compat.
         # ---- Read-only projections ----
         owner:
           $ref: '#/components/schemas/UserRef'
@@ -2318,7 +2580,9 @@ components:
         agencyMeta:
           $ref: '#/components/schemas/AgencyMetaRef'
         # ---- Free-form submitter identity ----
-        submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup).' }
+        # NOTE: `submittedBy` is accepted on the wire but NOT persisted today (no SF column).
+        #       It is silently dropped after deserialize. GET responses never echo it.
+        submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup). Request-only — not persisted.' }
         # ---- Outbound only ----
         annualPremium:        { type: number, description: 'Read-only on output — initial annual premium amount.' }
         annualizedPremium:    { type: number, nullable: true, description: 'Read-only on output — annualized premium.' }
@@ -2330,7 +2594,14 @@ components:
         billingType:          { type: string, description: 'Read-only on output' }
         payMode:              { type: string, description: 'Read-only on output — pay mode.' }
         billedViaBroker:      { type: boolean, description: 'Read-only on output — indicates broker billing.' }
-        submissionId:         { type: string, description: 'Read-only on output — links policy to its submission envelope.' }
+        renewalPaymentConfirmed:
+          type: boolean
+          description: |
+            Mapped to `VRNA__Policy__c.Renewal_Payment_Confirmed__c`. Manual
+            checkbox indicating renewal payment has been received from the
+            insured. Available across all statuses including `Written (Sold)`.
+            Surfaced on every parent policy and on nested `priorPolicy` /
+            `supersededPolicy`.
         creationSource:       { type: string, description: 'Read-only on output' }
         createdAt:            { type: string, format: date-time }
         updatedAt:            { type: string, format: date-time }
@@ -2353,8 +2624,8 @@ components:
       type: object
       description: |
         Read-only projection of a proposed carrier quote record attached to a
-        policy. Mirrors the shape of inbound `policy.quotedCarriers[]` so
-        round-trips don't lose information.
+        policy. Populated by downstream quoting workflows (CAP intake does
+        not carry carrier-quote data).
       properties:
         name:        { type: string, description: 'Carrier name' }
         code:        { type: string, description: 'Quoting carrier code' }
@@ -2624,7 +2895,10 @@ components:
       properties:
         driverId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Driver Id is surfaced in the response.
         firstName: { type: string }
         middleName: { type: string }
         lastName: { type: string }
@@ -2659,7 +2933,10 @@ components:
       properties:
         vehicleId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Vehicle Id is surfaced in the response.
         vin: { type: string, description: '17-char VIN excluding I, O, Q' }
         year: { type: integer }
         make: { type: string }
@@ -2744,6 +3021,8 @@ components:
         security: { $ref: '#/components/schemas/PropertySecurity' }
         fireProtection: { $ref: '#/components/schemas/PropertyFireProtection' }
         exposures: { $ref: '#/components/schemas/PropertyExposures' }
+        # Mortgagee nests under property (homeowners only).
+        mortgagee: { $ref: '#/components/schemas/Mortgagee' }
 
     PropertyBasement:
       type: object
@@ -2811,7 +3090,10 @@ components:
       properties:
         locationId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Location Id is surfaced in the response.
         address: { $ref: '#/components/schemas/Address' }
         isPrimary: { type: boolean }
         buildingOwnership: { type: string, enum: [owned, leased] }
@@ -2824,27 +3106,6 @@ components:
         roofYear: { type: integer }
         sprinklerSystem: { type: boolean }
         alarmSystem: { type: boolean }
-
-    LifeInsured:
-      type: object
-      description: Required for `life` LOB.
-      required: [firstName, lastName, dateOfBirth, gender, occupation, tobaccoUse]
-      properties:
-        firstName: { type: string }
-        middleName: { type: string }
-        lastName: { type: string }
-        dateOfBirth: { type: string, format: date }
-        gender: { type: string }
-        maritalStatus: { type: string }
-        occupation: { type: string }
-        tobaccoUse: { type: boolean }
-        healthClass:
-          type: string
-          enum: [preferred_plus, preferred, standard_plus, standard, substandard]
-        heightInches: { type: integer }
-        weightLbs: { type: integer }
-        annualIncome: { type: number }
-        existingCoverage: { type: number }
 
     Beneficiary:
       type: object
@@ -2870,80 +3131,44 @@ components:
             Optional. Sensitive — collect offline rather than over the API.
             Server stores only when explicitly required by the carrier.
 
-    WorkersComp:
-      type: object
-      description: Required for `workers_compensation` LOB.
-      required: [totalAnnualPayroll, classificationCodes]
-      properties:
-        totalAnnualPayroll: { type: number }
-        experienceModifier: { type: number }
-        classificationCodes:
-          type: array
-          minItems: 1
-          items:
-            type: object
-            required: [code, payroll]
-            properties:
-              code: { type: string, description: 'NCCI class code' }
-              description: { type: string }
-              payroll: { type: number }
-              rate: { type: number, description: 'Per $100 of payroll' }
-
-    Umbrella:
-      type: object
-      description: Required for `umbrella` LOB.
-      required: [underlyingPolicies]
-      properties:
-        underlyingPolicies:
-          type: array
-          minItems: 1
-          items:
-            type: object
-            required: [policyNumber, lineOfBusiness]
-            properties:
-              policyNumber: { type: string }
-              lineOfBusiness: { type: string }
-
-    GeneralLiability:
-      type: object
-      description: Required for `general_liability` LOB.
-      required: [annualRevenue, operationsDescription]
-      properties:
-        annualRevenue: { type: number }
-        squareFootage: { type: integer }
-        numEmployees: { type: integer }
-        yearsInBusiness: { type: integer }
-        priorLosses: { type: integer, description: 'Number of losses in past 3 years' }
-        operationsDescription: { type: string }
-        additionalInsureds:
-          type: array
-          items:
-            type: object
-            required: [name]
-            properties:
-              name: { type: string }
-              address: { $ref: '#/components/schemas/Address' }
-
-    TruckingOperations:
+    QuotedCarrier:
       type: object
       description: |
-        Required for `trucking` LOB. Server returns **400** with a
-        field-level validation message when the LOB is `trucking` and any
-        required field is missing.
-      required: [dotNumber, operationType, radiusOfOperation, commoditiesHauled, annualMileage, numPowerUnits]
+        Read-only projection of a `Proposed_Carrier__c` row. CAP intake does
+        NOT accept `policies[].quotedCarriers[]` on POST; those rows are
+        populated by downstream quoting workflows and surfaced here on GET.
       properties:
-        dotNumber: { type: string, description: 'USDOT number' }
-        mcNumber: { type: string, description: 'Motor Carrier number (interstate)' }
-        operationType: { type: string, enum: [for_hire, private_carrier, both] }
-        radiusOfOperation: { type: string, enum: [local, intermediate, long_haul] }
-        commoditiesHauled:
-          type: array
-          minItems: 1
-          items: { type: string }
-        annualMileage: { type: integer, description: 'Total fleet miles' }
-        hazmtCertified: { type: boolean, description: 'Hazardous materials certified' }
-        numPowerUnits: { type: integer, description: 'Number of trucks/tractors' }
-        numTrailers: { type: integer }
+        name:        { type: string, description: 'Carrier name' }
+        code:        { type: string, description: 'Quoting carrier code' }
+        quoteNumber: { type: string }
+        premium:     { type: number }
+        status:      { type: string }
+        term:        { type: string }
+        failureReason: { type: string }
+
+    AdditionalInsured:
+      type: object
+      description: |
+        Certificate-holder / co-insured for a GL policy. Carried at
+        `policies[].additionalInsureds[]`. Accepted on the wire but
+        not persisted today.
+      required: [name]
+      properties:
+        name: { type: string }
+        address: { $ref: '#/components/schemas/Address' }
+
+    ClassificationCode:
+      type: object
+      description: |
+        Workers-comp class code. Carried at
+        `policies[].classificationCodes[]`. Accepted on the wire but
+        not persisted today.
+      required: [code, payroll]
+      properties:
+        code: { type: string, description: 'NCCI class code' }
+        description: { type: string }
+        payroll: { type: number }
+        rate: { type: number, description: 'Per $100 of payroll' }
 
     Coverage:
       type: object
@@ -2955,7 +3180,10 @@ components:
       properties:
         coverageId:
           type: string
-          description: Optional on input. Server generates if omitted; returned in response.
+          readOnly: true
+          description: |
+            Server-assigned. Any client-supplied value is silently discarded.
+            The Salesforce 18-char Coverage Id is surfaced in the response.
         type: { type: string }
         coverageCode: { type: string }
         perPersonLimit: { type: number }
@@ -2976,17 +3204,6 @@ components:
         appliesTo: { type: string }
         waitingPeriodDays: { type: integer }
         percentOfA: { type: number }
-
-    QuotedCarrier:
-      type: object
-      properties:
-        name: { type: string }
-        code: { type: string }
-        quoteNumber: { type: string }
-        premium: { type: number }
-        status: { type: string }
-        term: { type: string }
-        failureReason: { type: string }
 
     # ----- Agency -----------------------------------------------------------
     AgencyWriteRequest:
@@ -3157,3 +3374,67 @@ components:
               primaryProducerUsername: { type: string, nullable: true }
               activeStatus:            { type: string }
               vendorType:              { type: string }
+
+    WebhookPayload:
+      type: object
+      description: |
+        Body POSTed by CAP to a receiver registered in `CAP_Webhook_Endpoint__mdt`
+        when a submission reaches a terminal state (`completed`, `partial`, or
+        `failed`). The body is a notification — call back to
+        `GET /api/v2/cap/{accountId}` for the full envelope.
+
+        Receivers MUST verify the `X-CAP-Signature` header before processing.
+        See `docs/openapi/webhook-receiver-guide.md` for verification examples.
+      required: [event, submissionId, accountId, status, attemptNumber, timestamp]
+      properties:
+        event:
+          type: string
+          description: 'Always `submission.<status>` (e.g., `submission.completed`).'
+          example: submission.completed
+        submissionId:
+          type: string
+          description: Salesforce Id of the Submission__c record.
+        accountId:
+          type: string
+          description: Salesforce Id of the related Account.
+        legacyAccountId:
+          type: string
+          nullable: true
+          description: |
+            Deprecated. Echoed for back-compat with receivers that key on the
+            historical external account identifier. New integrations should
+            use `accountId` (the Salesforce Account Id).
+        status:
+          type: string
+          enum: [completed, partial, failed]
+        source:
+          type: string
+          nullable: true
+          description: Echoes Submission.source from the request body.
+        channel:
+          type: string
+          nullable: true
+        agentCode:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+          nullable: true
+        policyOutcomes:
+          type: array
+          nullable: true
+          description: Per-policy ingestion outcome.
+          items:
+            type: object
+            properties:
+              policyIndex: { type: integer }
+              status:      { type: string, enum: [ok, failed] }
+              errorMessage: { type: string, nullable: true }
+        attemptNumber:
+          type: integer
+          description: 1-based delivery attempt that produced this POST.
+        timestamp:
+          type: integer
+          format: int64
+          description: Server time (epoch milliseconds) when the body was built; matches the `t=` value in `X-CAP-Signature`.

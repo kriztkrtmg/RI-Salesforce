@@ -6,6 +6,9 @@
 >
 > For plain-English definitions of each LOB code (plus industry shortcuts
 > like BOP, GL, WC, PAP), see [`line-of-business-glossary.md`](./line-of-business-glossary.md).
+> For the **full** Salesforce picklist matrix (every `VRNA__Policy_Type__c`
+> value, not just the curated wire-API subset), see
+> [`policy-type-department-matrix.md`](./policy-type-department-matrix.md).
 >
 > **ARIA-as-Brain context:** the CAP API is the long-tail / drift-repair
 > surface per ADR-013. ARIA's canonical projector reads `policy.department`
@@ -23,11 +26,20 @@ below on every `POST` / `PATCH` that carries both fields** and returns
 | `department` | Allowed `lineOfBusiness` |
 |---|---|
 | `personal`   | `personal_auto`, `homeowners` |
-| `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella`, `trucking` |
+| `commercial` | `commercial_auto`, `bop`, `general_liability`, `commercial_property`, `workers_compensation`, `umbrella` |
+| `trucking`   | `trucker` |
 | `benefits`   | `life` |
 
 Any combination outside this matrix is rejected with the error
 `policies[N].lineOfBusiness=<lob> is not allowed under department=<dept> (allowed: …)`.
+
+## Read-side override
+
+GET responses always emit `department: "commercial"` when
+`lineOfBusiness: "trucker"`, regardless of the stored `VRNA__Department__c`
+value. This is a wire-shape convenience for consumers that treat trucking
+as a sub-segment of commercial. The internal storage matrix above still
+drives POST validation.
 
 ## Symmetric on read
 
@@ -46,9 +58,10 @@ picklist labels.
 | Line of business — commercial property | `commercial_property` | `VRNA__Policy_Type__c = "Commercial Property"` |
 | Line of business — workers compensation | `workers_compensation` | `VRNA__Policy_Type__c = "Worker's Compensation"` |
 | Line of business — umbrella | `umbrella` | `VRNA__Policy_Type__c = "Commercial Umbrella"` |
-| Line of business — trucking | `trucking` | `VRNA__Policy_Type__c = "Truckers"` |
+| Line of business — trucker | `trucker` | `VRNA__Policy_Type__c = "Truckers"` |
 | Department — personal | `personal` | `VRNA__Department__c = "Personal"` |
 | Department — commercial | `commercial` | `VRNA__Department__c = "Commercial"` |
+| Department — trucking | `trucking` | `VRNA__Department__c = "Trucking"` |
 | Department — benefits | `benefits` | `VRNA__Department__c = "Benefits"` |
 
 A `lineOfBusiness` value that has no entry in the inverse map (e.g. a new
@@ -71,7 +84,7 @@ extend the map in `RI_PolicyApiService.LOB_TO_VRNA_TYPE`.
   "code": "VALIDATION_FAILED",
   "errors": [{
     "code": "INCONSISTENT_FIELDS",
-    "message": "policies[0].lineOfBusiness=homeowners is not allowed under department=commercial (allowed: commercial_auto, bop, commercial_property, general_liability, trucking, umbrella, workers_compensation)",
+    "message": "policies[0].lineOfBusiness=homeowners is not allowed under department=commercial (allowed: commercial_auto, bop, commercial_property, general_liability, umbrella, workers_compensation)",
     "fields": ["policies[0].lineOfBusiness", "policies[0].department"]
   }]
 }
@@ -81,7 +94,7 @@ extend the map in `RI_PolicyApiService.LOB_TO_VRNA_TYPE`.
   "code": "VALIDATION_FAILED",
   "errors": [{
     "code": "INCONSISTENT_FIELDS",
-    "message": "policies[0].department=enterprise is not a recognised department (expected one of: personal, commercial, benefits)",
+    "message": "policies[0].department=enterprise is not a recognised department (expected one of: personal, commercial, trucking, benefits)",
     "fields": ["policies[0].department"]
   }]
 }

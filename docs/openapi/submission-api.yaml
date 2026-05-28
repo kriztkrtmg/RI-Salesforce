@@ -211,6 +211,15 @@ paths:
           name: limit
           schema: { type: integer, minimum: 1, maximum: 25, default: 25 }
         - $ref: '#/components/parameters/Offset'
+        - in: query
+          name: isActive
+          schema: { type: boolean }
+          description: |
+            Envelope-narrowing filter. When set, only returns envelopes
+            whose account has at least one policy matching
+            `Active_Policy__c=<value>`. The envelope's `policies[]` array
+            is NOT filtered — all of the account's policies still surface
+            once the envelope qualifies.
       responses:
         '200':
           description: Paged envelopes
@@ -684,6 +693,13 @@ paths:
             Filter on line of business. Schema-v2 rename: the trucking LOB code is now
             `trucker` (`trucking` is the department, not the LOB). Unknown values return
             **400** with the allowed set in the message.
+        - in: query
+          name: isActive
+          schema: { type: boolean }
+          description: |
+            Filter on `VRNA__Policy__c.Active_Policy__c`. When set, only
+            policies with the matching active flag are returned. Omitted
+            means no filter.
       responses:
         '200':
           description: Paginated policy list
@@ -1811,6 +1827,13 @@ components:
         agency:       { type: string }
         dotNumber:    { type: string, description: 'Exact DOT number match (trucking accounts).' }
         mcNumber:     { type: string, description: 'Exact MC number match (trucking accounts).' }
+        isActive:
+          type: boolean
+          description: |
+            Envelope-narrowing filter. When set, only returns envelopes
+            whose account has at least one policy matching
+            `Active_Policy__c=<value>`. The envelope's `policies[]` array
+            is NOT filtered.
         limit:        { type: integer, minimum: 1, maximum: 25 }
         offset:       { type: integer, minimum: 0 }
 
@@ -2268,6 +2291,11 @@ components:
         | `trucking`   | `trucker` |
         | `benefits`   | `life` |
 
+        **Read-side override:** GET responses always emit
+        `department: commercial` when `lineOfBusiness: trucker`, regardless
+        of the stored `VRNA__Department__c` value. The internal matrix above
+        still drives POST validation.
+
         ## Symmetric on read
 
         GET responses emit `lineOfBusiness` and `department` using the same
@@ -2308,18 +2336,23 @@ components:
             read so callers can round-trip back into Salesforce. Ignored on input.
         lineOfBusiness:
           type: string
-          enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucking]
+          enum: [personal_auto, homeowners, life, commercial_auto, bop, general_liability, commercial_property, workers_compensation, umbrella, trucker]
           description: |
             Constrained by `department` — see the matrix on the `Policy`
             schema. Symmetric on read: GET emits the same snake_case code
             POST/PATCH accept.
         department:
           type: string
-          enum: [personal, commercial, benefits]
+          enum: [personal, commercial, benefits, trucking]
           description: |
             Drives which `lineOfBusiness` values are accepted. Symmetric on
             read: GET emits the same lowercase code POST/PATCH accept (not
             the underlying picklist label).
+
+            **Read-side override:** when `lineOfBusiness=trucker`, GET
+            responses always emit `department=commercial` regardless of the
+            stored department picklist. Internal storage / POST validation
+            still use the matrix in this schema.
         policyNumber:   { type: string }
         status:         { type: string }
         recordType:
@@ -2511,6 +2544,24 @@ components:
             - type: string
               description: 'POST: policy external id (bare-string back-compat).'
             - $ref: '#/components/schemas/PolicyRef'
+        # ---- Nested column-level projections of related policies ----
+        # Surfaced on GET so consumers don't need a follow-up call to walk
+        # `VRNA__Prior_Expired_Policy__c` / `VRNA__Superseded_By__c`. Each
+        # carries the same scalar/lookup/agencyMeta/riskFlags shape as the
+        # parent — including `renewalPaymentConfirmed` — but NOT LOB sub-trees
+        # (`drivers`, `vehicles`, `coverages`, `property`, `locations`,
+        # `beneficiaries`, `quotedCarriers`) and NOT their own nested
+        # `priorPolicy` / `supersededPolicy`. Recursion is bounded at one level.
+        # `priorPolicy` / `supersededPolicy` reuse the `Policy` schema. They
+        # are null/omitted when the parent's lookup is unset — the absence
+        # signal travels by JSON convention rather than an OpenAPI `nullable`
+        # flag (the spec rejects `nullable` next to `$ref` without a sibling
+        # `type`). Descriptions document the read-only nature and recursion
+        # bound; the runtime contract is enforced by `RI_PolicyReadDTO`.
+        priorPolicy:
+          $ref: '#/components/schemas/Policy'
+        supersededPolicy:
+          $ref: '#/components/schemas/Policy'
         # ---- Read-only projections ----
         owner:
           $ref: '#/components/schemas/UserRef'
@@ -2533,6 +2584,14 @@ components:
         billingType:          { type: string, description: 'Read-only on output' }
         payMode:              { type: string, description: 'Read-only on output — pay mode.' }
         billedViaBroker:      { type: boolean, description: 'Read-only on output — indicates broker billing.' }
+        renewalPaymentConfirmed:
+          type: boolean
+          description: |
+            Mapped to `VRNA__Policy__c.Renewal_Payment_Confirmed__c`. Manual
+            checkbox indicating renewal payment has been received from the
+            insured. Available across all statuses including `Written (Sold)`.
+            Surfaced on every parent policy and on nested `priorPolicy` /
+            `supersededPolicy`.
         creationSource:       { type: string, description: 'Read-only on output' }
         createdAt:            { type: string, format: date-time }
         updatedAt:            { type: string, format: date-time }
@@ -3331,7 +3390,10 @@ components:
         legacyAccountId:
           type: string
           nullable: true
-          description: The caller-provided external account identifier (Legacy_AccountId__c).
+          description: |
+            Deprecated. Echoed for back-compat with receivers that key on the
+            historical external account identifier. New integrations should
+            use `accountId` (the Salesforce Account Id).
         status:
           type: string
           enum: [completed, partial, failed]

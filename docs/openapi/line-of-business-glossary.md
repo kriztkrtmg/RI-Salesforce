@@ -130,15 +130,19 @@ Each row lists:
 
 > ⚠️ **Personal umbrella** is not yet wired. The current `umbrella` code maps to the `Commercial Umbrella` picklist label and is commercial-department only. If a personal umbrella product is added, mint a distinct code (`personal_umbrella`) rather than overloading.
 
-### `trucking`
+---
+
+## Trucking lines
+
+### `trucker`
 
 | | |
 |---|---|
-| **Wire code** | `trucking` |
+| **Wire code** | `trucker` |
 | **Industry shortcut(s)** | Truckers, Motor Carrier, MC |
 | **Full name** | Truckers |
 | **SF picklist label** | `Truckers` |
-| **Department** | `commercial` |
+| **Department** | `trucking` (storage); GET responses emit `commercial` for wire compatibility — see [the matrix](./department-lob-matrix.md#read-side-override). |
 | **Covers** | Long-haul / for-hire motor carrier exposure — auto liability, physical damage, motor truck cargo, non-trucking liability. Requires `drivers` (with CDL `licenseClass`) and `vehicles` (with `gvwr` + `vehicleClass`). Operational data (DOT #, MC #, operation type, radius, mileage, power units, hazmat certification, etc.) lives on `business`. |
 
 ---
@@ -156,10 +160,11 @@ Each row lists:
 | `commercial_property` | CP | `commercial` | `locations[]` |
 | `workers_compensation` | WC | `commercial` | (no LOB block; class codes via `classificationCodes[]`) |
 | `umbrella` | UMB / Excess | `commercial` | (no LOB block) |
-| `trucker` | Truckers / MC | `commercial` | `drivers[]`, `vehicles[]` (trucking ops fields on `business`) |
+| `trucker` | Truckers / MC | `trucking` (stored), `commercial` (on read) | `drivers[]`, `vehicles[]` (trucking ops fields on `business`) |
 
 ## See also
 
-- [`department-lob-matrix.md`](./department-lob-matrix.md) — which LOBs are allowed under which `department`.
+- [`department-lob-matrix.md`](./department-lob-matrix.md) — which LOBs are allowed under which `department`, plus the trucker→commercial read-side override.
+- [`policy-type-department-matrix.md`](./policy-type-department-matrix.md) — full Salesforce picklist↔department reference (every `VRNA__Policy_Type__c` value, not just the subset the wire API exposes today).
 - `submission-api.yaml` — full schema, enums, and conditional-required rules per LOB block.
 - `RI_PolicyApiService.LOB_TO_VRNA_TYPE` — code → picklist label (source of truth for the wire/SF mapping).

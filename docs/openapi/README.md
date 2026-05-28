@@ -6,7 +6,8 @@
 > types) flows over CDC / Pub-Sub; bulk backfill, schema reconciliation, and
 > the W-02 renewal-agent scoring inputs read through this API. See:
 >
-> - [`department-lob-matrix.md`](./department-lob-matrix.md) — `department` ↔ `lineOfBusiness` allowed combinations
+> - [`department-lob-matrix.md`](./department-lob-matrix.md) — `department` ↔ `lineOfBusiness` allowed combinations (wire-API subset)
+> - [`policy-type-department-matrix.md`](./policy-type-department-matrix.md) — full Salesforce `VRNA__Policy_Type__c` ↔ department picklist matrix
 > - [`line-of-business-glossary.md`](./line-of-business-glossary.md) — plain-English LOB definitions + industry shortcuts
 > - [`api-gaps-renewal-scoring.md`](./api-gaps-renewal-scoring.md) — BRD-W02 §8.2 / §8.2a scoring inputs (all server-derived) and the one remaining `Open_Service_Requests` gap
 >
