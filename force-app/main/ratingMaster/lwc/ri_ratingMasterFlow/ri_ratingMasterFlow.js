@@ -1,5 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
+import hasAnyRaterCarrierForPolicies from '@salesforce/apex/RI_RatingMasterController.hasAnyRaterCarrierForPolicies';
 
+const PHASE_LOADING = 'loading';
 const PHASE_CONFIRM = 'confirm';
 const PHASE_LANDING = 'landing';
 
@@ -21,15 +23,40 @@ export default class Ri_ratingMasterFlow extends LightningElement {
     set isOpen(value) {
         const next = value === true || value === 'true';
         if (next && !this._isOpen) {
-            this._phase = PHASE_CONFIRM;
+            this._phase = PHASE_LOADING;
             this._selectedAddresses = {};
             this._floodBundles = [];
+            this._decidePhase();
         }
         this._isOpen = next;
     }
 
+    get isLoadingPhase() {
+        return this._phase === PHASE_LOADING;
+    }
+
     get isConfirmPhase() {
         return this._phase === PHASE_CONFIRM;
+    }
+
+    get isLandingPhase() {
+        return this._phase === PHASE_LANDING;
+    }
+
+    async _decidePhase() {
+        // No rater carriers anywhere across the selected policies → skip the address-
+        // verification modal and drop the user straight on the carriers view where the
+        // explore market list is rendered. The modal serves no purpose when nothing is
+        // quotable.
+        try {
+            const hasRater = await hasAnyRaterCarrierForPolicies({ policyIds: this.policyIds || [] });
+            this._phase = hasRater ? PHASE_CONFIRM : PHASE_LANDING;
+        } catch (e) {
+            // Defensive: on any error, fall back to the existing confirm-phase behavior
+            // so the user never loses the address verification step they actually need.
+            console.warn('[RatingMasterFlow] rater availability check failed; defaulting to confirm phase', e);
+            this._phase = PHASE_CONFIRM;
+        }
     }
 
     handleConfirm(event) {

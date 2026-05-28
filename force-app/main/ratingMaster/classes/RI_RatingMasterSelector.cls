@@ -265,6 +265,81 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
+     * Lightweight existence check: is there any Rater_Available__c=TRUE Carrier_Attribute__c
+     * row matching this policy's scope? Used by ri_ratingMasterFlow to decide whether to
+     * show the address-verification modal. If false, the agent can only see the explore
+     * market — no quoting is possible, so the address modal serves no purpose.
+     *
+     * Intentionally does NOT consult Phoenix — pure SOQL keeps this off the critical path.
+     * Worst case: returns true when Phoenix actually can't quote the carrier (the modal
+     * shows for nothing). Never wrongly returns false (the user would lose the address
+     * verification step they need).
+     */
+    public static Boolean hasAnyRaterCarrier(String state, String policyType, String department) {
+        if (String.isBlank(state) || String.isBlank(policyType)) {
+            return false;
+        }
+        String deptFilter = '%' + String.escapeSingleQuotes(department == null ? '' : department) + '%';
+        List<Carrier_Attribute__c> rows = [
+            SELECT Id
+            FROM Carrier_Attribute__c
+            WHERE
+                Rater_Available__c = TRUE
+                AND State__c = :state
+                AND Appointed_LOBs__c = :policyType
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
+                AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Rating__c != 'Not Accepting'
+            LIMIT 1
+        ];
+        return !rows.isEmpty();
+    }
+
+    /**
+     * Rater-flagged carriers whose Quoting_Carrier_Code__c is NOT in the Phoenix-supported
+     * set — i.e. rows that *would* belong in the rater table if Phoenix could quote them.
+     * Service layer appends these to the explore list so the agent still sees the market
+     * instead of having the carrier silently vanish from both tables.
+     *
+     * Empty phoenixCarrierCodes → every rater row falls through to explore (correct: no
+     * Phoenix coverage at all for this state/LOB).
+     */
+    public static List<Carrier_Attribute__c> queryRaterCarriersNotInPhoenix(
+        Set<String> phoenixCarrierCodes,
+        String state,
+        String policyType,
+        String department
+    ) {
+        String deptFilter = '%' + String.escapeSingleQuotes(department) + '%';
+        Set<String> codes = phoenixCarrierCodes == null ? new Set<String>() : phoenixCarrierCodes;
+        return [
+            SELECT
+                Id,
+                Carrier__c,
+                Carrier__r.Name,
+                Carrier__r.Commission_Percentage__c,
+                Carrier__r.Carrier_Portal_URL__c,
+                Carrier__r.VRNA__Company_Logo_URL__c,
+                Quoting_Carrier_Code__c,
+                Commission_Percent__c,
+                Rating__c,
+                Promotions__c
+            FROM Carrier_Attribute__c
+            WHERE
+                Rater_Available__c = TRUE
+                AND Quoting_Carrier_Code__c NOT IN :codes
+                AND State__c = :state
+                AND Appointed_LOBs__c = :policyType
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
+                AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Rating__c != 'Not Accepting'
+            ORDER BY Rating__c DESC
+        ];
+    }
+
+    /**
      * Explore market table: carriers with Rater_Available__c = false.
      * No Phoenix intersection needed.
      */

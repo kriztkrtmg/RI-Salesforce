@@ -56,10 +56,7 @@ public class RI_RMPayloadBuilderHelper {
             // Multi-select questions write the whole array at the path minus its
             // trailing [index] segment. Phoenix uses [0], [$], [] interchangeably
             // across LOBs, so strip any bracketed suffix — not just [0].
-            if (
-                questionWrapper.isMultiSelect &&
-                questionWrapper.acordPath != null
-            ) {
+            if (questionWrapper.isMultiSelect && questionWrapper.acordPath != null) {
                 Integer bracketIdx = questionWrapper.acordPath.lastIndexOf('[');
                 if (bracketIdx >= 0 && questionWrapper.acordPath.endsWith(']')) {
                     questionWrapper.acordPath = questionWrapper.acordPath.substring(0, bracketIdx);
@@ -324,6 +321,62 @@ public class RI_RMPayloadBuilderHelper {
         payload.remove(lobSection);
     }
 
+    private static final Set<String> FLOOD_DWELL_ADDRESS_KEYS = new Set<String>{
+        'line1',
+        'line2',
+        'city',
+        'county',
+        'postalCode',
+        'stateOrProvinceCode',
+        'typeCode'
+    };
+
+    /**
+     * Ensures `policyData.dwell.location.address` exists on the (flat-shape) payload sent
+     * to Phoenix for Flood. Phoenix's Flood question validator rejects calls without it
+     * (e.g. typeCode is required). Copies missing keys from the root `address` block and
+     * falls back to MAILING_ADDRESS for typeCode so the validator is always satisfied.
+     */
+    public static void ensureFloodDwellLocationAddress(Map<String, Object> payload) {
+        if (payload == null) {
+            return;
+        }
+        Object addrObj = payload.get('address');
+        Map<String, Object> rootAddr = (addrObj instanceof Map<String, Object>)
+            ? (Map<String, Object>) addrObj
+            : new Map<String, Object>();
+
+        Map<String, Object> policyData = (Map<String, Object>) payload.get('policyData');
+        if (policyData == null) {
+            policyData = new Map<String, Object>();
+            payload.put('policyData', policyData);
+        }
+        Map<String, Object> dwell = (Map<String, Object>) policyData.get('dwell');
+        if (dwell == null) {
+            dwell = new Map<String, Object>();
+            policyData.put('dwell', dwell);
+        }
+        Map<String, Object> location = (Map<String, Object>) dwell.get('location');
+        if (location == null) {
+            location = new Map<String, Object>();
+            dwell.put('location', location);
+        }
+        Map<String, Object> existingAddr = (Map<String, Object>) location.get('address');
+        Map<String, Object> dwellingAddr = existingAddr != null ? existingAddr : new Map<String, Object>();
+        for (String key : FLOOD_DWELL_ADDRESS_KEYS) {
+            if (!dwellingAddr.containsKey(key)) {
+                Object value = rootAddr.get(key);
+                if (value != null) {
+                    dwellingAddr.put(key, value);
+                }
+            }
+        }
+        if (!dwellingAddr.containsKey('typeCode')) {
+            dwellingAddr.put('typeCode', MAILING_ADDRESS_TYPE_CODE);
+        }
+        location.put('address', dwellingAddr);
+    }
+
     /**
      * Recursively merges two maps. Nested maps are merged; other values are overwritten.
      */
@@ -413,10 +466,7 @@ public class RI_RMPayloadBuilderHelper {
      * survive only in _formEntryData, then get overwritten with blanks when the
      * LWC re-fetches follow-ups on resume.
      */
-    private static void writeSubQuestionToEntry(
-        RI_RMQuestionWrapper subQuestion,
-        Map<String, Object> temp
-    ) {
+    private static void writeSubQuestionToEntry(RI_RMQuestionWrapper subQuestion, Map<String, Object> temp) {
         if (subQuestion == null) {
             return;
         }
