@@ -214,6 +214,67 @@ private class RI_PolicyCrudRestApi_TEST {
     }
 
     @IsTest
+    static void getListFiltersByIsActive() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // Flip pol-list-1 to active so we can verify the filter narrows
+            // the result set. pol-list-2 remains Active_Policy__c=false (default).
+            VRNA__Policy__c active = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-1'];
+            active.Active_Policy__c = true;
+            update active;
+
+            setRest(
+                'GET',
+                BASE_PATH,
+                null,
+                new Map<String, String>{ 'isActive' => 'true', 'accountId' => 'acc-pol-1' }
+            );
+            RI_PolicyRestApi.handleGet();
+            System.assertEquals(200, RestContext.response.statusCode);
+            String body = RestContext.response.responseBody.toString();
+            System.assert(body.contains(active.Id), 'active policy should be in response: ' + body);
+            // pol-list-2 is inactive — its Id should not appear.
+            VRNA__Policy__c inactive = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-2'];
+            System.assert(!body.contains(inactive.Id), 'inactive policy should be filtered out: ' + body);
+        }
+    }
+
+    @IsTest
+    static void getListIsActiveFalseReturnsOnlyInactive() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            VRNA__Policy__c active = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-1'];
+            active.Active_Policy__c = true;
+            update active;
+
+            setRest(
+                'GET',
+                BASE_PATH,
+                null,
+                new Map<String, String>{ 'isActive' => 'false', 'accountId' => 'acc-pol-1' }
+            );
+            RI_PolicyRestApi.handleGet();
+            System.assertEquals(200, RestContext.response.statusCode);
+            String body = RestContext.response.responseBody.toString();
+            VRNA__Policy__c inactive = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-2'];
+            System.assert(body.contains(inactive.Id), 'inactive policy should be in response');
+            System.assert(!body.contains(active.Id), 'active policy should be filtered out');
+        }
+    }
+
+    @IsTest
+    static void getListIsActiveOmittedReturnsAll() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // No isActive param → no filter; both seeded policies should be visible.
+            setRest('GET', BASE_PATH, null, new Map<String, String>{ 'accountId' => 'acc-pol-1' });
+            RI_PolicyRestApi.handleGet();
+            System.assertEquals(200, RestContext.response.statusCode);
+            String body = RestContext.response.responseBody.toString();
+            VRNA__Policy__c p1 = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-1'];
+            VRNA__Policy__c p2 = [SELECT Id FROM VRNA__Policy__c WHERE Legacy_PolicyId__c = 'pol-list-2'];
+            System.assert(body.contains(p1.Id) && body.contains(p2.Id), 'both policies should be visible: ' + body);
+        }
+    }
+
+    @IsTest
     static void getSubResourceRejected() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             setRest('GET', BASE_PATH + '/pol-list-1/coverages', null, null);

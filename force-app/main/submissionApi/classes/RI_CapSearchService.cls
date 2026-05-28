@@ -79,6 +79,20 @@ public without sharing class RI_CapSearchService {
             wheres.add('(Name LIKE :businessName OR VRNA__D_B_A__c LIKE :businessName)');
         }
 
+        // isActive — envelope-narrowing semantics: include only accounts that
+        // have ≥1 policy matching the predicate. The envelope itself still
+        // surfaces ALL of that account's policies so the consumer sees the
+        // full account picture; this filter just decides which accounts qualify.
+        Boolean isActiveFilter = parseBool(criteria, 'isActive');
+        if (isActiveFilter != null) {
+            binds.put('isActiveValue', isActiveFilter);
+            wheres.add(
+                'Id IN (SELECT VRNA__Account__c FROM VRNA__Policy__c ' +
+                    'WHERE Active_Policy__c = :isActiveValue ' +
+                    'AND (CCV_Policy__c = FALSE OR CCV_Policy__c = NULL))'
+            );
+        }
+
         // Default scope: when the caller didn't pass any narrowing criteria
         // the listing favors CAP-ingested accounts so it isn't dominated by
         // legacy data. Any explicit criterion drops this filter so SF-Id
@@ -643,6 +657,41 @@ public without sharing class RI_CapSearchService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * @description Tri-state boolean parser for criteria-map values:
+     *              - missing/null/blank → null (no filter)
+     *              - Boolean true/false → as-is
+     *              - String "true"/"1" → true; "false"/"0" → false
+     *              - anything else → null
+     *
+     *              CAP search criteria arrive both as query params (always
+     *              strings) and as POST body JSON (typed booleans), so the
+     *              helper accepts either form.
+     */
+    private static Boolean parseBool(Map<String, Object> m, String key) {
+        if (m == null) {
+            return null;
+        }
+        Object raw = m.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof Boolean) {
+            return (Boolean) raw;
+        }
+        String v = String.valueOf(raw).trim().toLowerCase();
+        if (String.isBlank(v)) {
+            return null;
+        }
+        if (v == 'true' || v == '1') {
+            return true;
+        }
+        if (v == 'false' || v == '0') {
+            return false;
+        }
+        return null;
     }
 
     private static Integer clamp(Integer requested, Integer defaultV, Integer maxV) {

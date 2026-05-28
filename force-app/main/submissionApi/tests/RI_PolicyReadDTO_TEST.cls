@@ -494,6 +494,122 @@ private class RI_PolicyReadDTO_TEST {
     }
 
     @IsTest
+    static void renewalPaymentConfirmedSurfacesFromPolicyField() {
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-rpc-1',
+            VRNA__Status__c = 'Submission to Underwriters',
+            Renewal_Payment_Confirmed__c = true
+        );
+        insert p;
+        // Use the production SOQL (querySelectPolicies via RI_PolicyApiService)
+        // so the read DTO sees Renewal_Payment_Confirmed__c — the test's local
+        // fetchPolicy() helper deliberately doesn't include every field.
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(RI_PolicyApiService.read('pol-rpc-1'));
+        System.assertEquals(true, dto.renewalPaymentConfirmed, 'should mirror Renewal_Payment_Confirmed__c');
+    }
+
+    @IsTest
+    static void renewalPaymentConfirmedDefaultsToFalse() {
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-rpc-2',
+            VRNA__Status__c = 'Submission to Underwriters'
+        );
+        insert p;
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(RI_PolicyApiService.read('pol-rpc-2'));
+        // Checkbox field defaults to false on the SObject.
+        System.assertEquals(false, dto.renewalPaymentConfirmed);
+    }
+
+    @IsTest
+    static void supersededPolicyAndPriorPolicyProjectNestedDetails() {
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c prior = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-prior-nested',
+            VRNA__Policy_Number__c = 'PN-PRIOR-1',
+            VRNA__Status__c = 'Expired',
+            Renewal_Payment_Confirmed__c = true
+        );
+        insert prior;
+        VRNA__Policy__c successor = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-superseded-by',
+            VRNA__Policy_Number__c = 'PN-SUP-1',
+            VRNA__Status__c = 'Active'
+        );
+        insert successor;
+        VRNA__Policy__c current = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-current-nested',
+            VRNA__Status__c = 'Submission to Underwriters',
+            VRNA__Prior_Expired_Policy__c = prior.Id,
+            VRNA__Superseded_By__c = successor.Id
+        );
+        insert current;
+
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(RI_PolicyApiService.read('pol-current-nested'));
+
+        System.assertNotEquals(null, dto.priorPolicy, 'priorPolicy should be projected when lookup is set');
+        System.assertEquals(prior.Id, dto.priorPolicy.policyId);
+        System.assertEquals('PN-PRIOR-1', dto.priorPolicy.policyNumber);
+        System.assertEquals(
+            true,
+            dto.priorPolicy.renewalPaymentConfirmed,
+            'nested DTO carries renewalPaymentConfirmed'
+        );
+        // Nested DTOs are column-level only — no further-nested supersededPolicy/priorPolicy.
+        System.assertEquals(null, dto.priorPolicy.priorPolicy, 'recursion is bounded at one level');
+        System.assertEquals(null, dto.priorPolicy.supersededPolicy, 'recursion is bounded at one level');
+
+        System.assertNotEquals(null, dto.supersededPolicy, 'supersededPolicy should be projected');
+        System.assertEquals(successor.Id, dto.supersededPolicy.policyId);
+        System.assertEquals('PN-SUP-1', dto.supersededPolicy.policyNumber);
+
+        // Lightweight PolicyRef stubs remain for back-compat with consumers
+        // that only need {policyId, policyNumber}.
+        System.assertNotEquals(null, dto.priorExpiredPolicy);
+        System.assertEquals(prior.Id, dto.priorExpiredPolicy.policyId);
+        System.assertNotEquals(null, dto.supersededBy);
+        System.assertEquals(successor.Id, dto.supersededBy.policyId);
+    }
+
+    @IsTest
+    static void truckerLineOfBusinessForcesDepartmentToCommercial() {
+        // Verify the read-side override regardless of what's stored on
+        // VRNA__Department__c. We don't insert a real Truckers picklist value
+        // (restricted picklists vary across orgs); instead we construct an
+        // in-memory SObject with the picklist label set directly.
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            Id = null,
+            VRNA__Policy_Type__c = 'Truckers',
+            VRNA__Department__c = 'Trucking'
+        );
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(p, new Map<String, Agency_Meta__c>());
+        System.assertEquals('trucker', dto.lineOfBusiness, 'Truckers → trucker code');
+        System.assertEquals(
+            'commercial',
+            dto.department,
+            'trucker LOB should force department=commercial regardless of stored value'
+        );
+    }
+
+    @IsTest
+    static void departmentLowercaseFallbackUnchangedForNonTrucker() {
+        // Sanity check: the trucker override doesn't affect other LOBs.
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Policy_Type__c = 'Personal Auto',
+            VRNA__Department__c = 'Personal'
+        );
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(p, new Map<String, Agency_Meta__c>());
+        System.assertEquals('personal_auto', dto.lineOfBusiness);
+        System.assertEquals('personal', dto.department);
+    }
+
+    @IsTest
     static void isActiveDefaultsToFalseWhenUnset() {
         Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
         VRNA__Policy__c p = new VRNA__Policy__c(

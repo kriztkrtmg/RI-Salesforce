@@ -66,6 +66,9 @@ public class RI_PolicyReadDTO {
     // /cap/{accountId}. Engine consumers should treat null as "not loaded",
     // not "zero opportunities".
     public Integer crossSellOpportunities;
+    // Manual flag indicating renewal payment has been received from the insured.
+    // Projected from VRNA__Policy__c.Renewal_Payment_Confirmed__c.
+    public Boolean renewalPaymentConfirmed;
     public UserRef primaryProducer;
     public UserRef customerServiceRep;
     public UserRef accountManager;
@@ -74,6 +77,16 @@ public class RI_PolicyReadDTO {
     public CarrierRef issuingCarrier;
     public PolicyRef priorExpiredPolicy;
     public PolicyRef supersededBy;
+    // Nested column-level projections of the related policies referenced by
+    // VRNA__Prior_Expired_Policy__c and VRNA__Superseded_By__c. Carry the
+    // same scalar/lookup/agencyMeta/riskFlags shape as the parent policy
+    // (including `renewalPaymentConfirmed`), but DO NOT carry LOB sub-trees
+    // (drivers/vehicles/coverages/property/locations/beneficiaries/quotedCarriers)
+    // and DO NOT carry their own nested supersededPolicy/priorPolicy —
+    // recursion is bounded at one level. Lightweight PolicyRef stubs above
+    // (`priorExpiredPolicy`, `supersededBy`) remain for back-compat.
+    public RI_PolicyReadDTO priorPolicy;
+    public RI_PolicyReadDTO supersededPolicy;
     public UserRef owner;
     public UserRef createdBy;
     public AddressRef riskAddress;
@@ -191,7 +204,8 @@ public class RI_PolicyReadDTO {
      *              lookup. Used by GET /policies/{policyId}.
      */
     public static RI_PolicyReadDTO fromRecord(VRNA__Policy__c p) {
-        RI_PolicyReadDTO dto = fromRecord(p, loadAgencyMeta(new List<VRNA__Policy__c>{ p }));
+        Map<String, Agency_Meta__c> agencyMetaByBranch = loadAgencyMeta(new List<VRNA__Policy__c>{ p });
+        RI_PolicyReadDTO dto = fromRecord(p, agencyMetaByBranch);
         // Single-record entry point also loads the renewal-scoring extras that
         // can't be expressed in the main SOQL (endorsement child query, account
         // policy lineup). These are intentionally NOT loaded on the bulk path
@@ -199,6 +213,8 @@ public class RI_PolicyReadDTO {
         // bulk should call fromRecord(p) per policy or wait for a bulkified
         // loader. See `api-gaps-renewal-scoring.md`.
         applyRenewalScoringExtras(dto, p);
+        // Nested supersededPolicy / priorPolicy: one extra SOQL on this path.
+        attachNestedPolicies(dto, p, loadNestedPolicies(new List<VRNA__Policy__c>{ p }, agencyMetaByBranch));
         return dto;
     }
 
@@ -224,6 +240,12 @@ public class RI_PolicyReadDTO {
         String lobCode = RI_PolicyApiService.vrnaTypeToLob(p.VRNA__Policy_Type__c);
         dto.lineOfBusiness = lobCode != null ? lobCode : p.VRNA__Policy_Type__c;
         dto.department = String.isBlank(p.VRNA__Department__c) ? null : p.VRNA__Department__c.toLowerCase();
+        // CAP wire override: trucker LOB always emits department=commercial on
+        // read, regardless of what's stored on VRNA__Department__c. The stored
+        // value still drives POST validation via the dept↔LOB matrix.
+        if ('trucker'.equals(dto.lineOfBusiness)) {
+            dto.department = 'commercial';
+        }
         dto.effectiveDate = p.VRNA__Effective_Date__c == null ? null : String.valueOf(p.VRNA__Effective_Date__c);
         dto.expirationDate = p.VRNA__Expiration_Date__c == null ? null : String.valueOf(p.VRNA__Expiration_Date__c);
         dto.boundDate = p.VRNA__Date_First_Written__c == null ? null : String.valueOf(p.VRNA__Date_First_Written__c);
@@ -239,6 +261,7 @@ public class RI_PolicyReadDTO {
         dto.paymentType = p.Payment_Type__c;
         dto.payMode = p.Pay_Mode__c;
         dto.billedViaBroker = p.Billed_Via_Broker__c;
+        dto.renewalPaymentConfirmed = (Boolean) safeGet(p, 'Renewal_Payment_Confirmed__c');
         dto.agency = p.VRNA__Agency__c;
         dto.branch = p.VRNA__Branch__c;
         dto.agencyCode = (String) safeGet(p, 'VRNA__Agency_Code__c');
@@ -298,9 +321,12 @@ public class RI_PolicyReadDTO {
 
     public static List<RI_PolicyReadDTO> fromRecords(List<VRNA__Policy__c> policies) {
         Map<String, Agency_Meta__c> agencyMetaByBranch = loadAgencyMeta(policies);
+        Map<Id, RI_PolicyReadDTO> nestedById = loadNestedPolicies(policies, agencyMetaByBranch);
         List<RI_PolicyReadDTO> out = new List<RI_PolicyReadDTO>();
         for (VRNA__Policy__c p : policies) {
-            out.add(fromRecord(p, agencyMetaByBranch));
+            RI_PolicyReadDTO dto = fromRecord(p, agencyMetaByBranch);
+            attachNestedPolicies(dto, p, nestedById);
+            out.add(dto);
         }
         return out;
     }
@@ -333,11 +359,98 @@ public class RI_PolicyReadDTO {
         Map<String, Agency_Meta__c> effective = agencyMetaByBranch == null
             ? new Map<String, Agency_Meta__c>()
             : agencyMetaByBranch;
+        // One additional bulk SOQL: load every nested supersededBy /
+        // priorExpiredPolicy referenced by this batch so each parent can
+        // attach its column-level projection without per-row SOQL.
+        Map<Id, RI_PolicyReadDTO> nestedById = loadNestedPolicies(policies, effective);
         for (VRNA__Policy__c p : policies) {
             LobChildren lob = lobByPolicyId == null ? null : lobByPolicyId.get(p.Id);
-            out.add(fromRecord(p, effective, lob));
+            RI_PolicyReadDTO dto = fromRecord(p, effective, lob);
+            attachNestedPolicies(dto, p, nestedById);
+            out.add(dto);
         }
         return out;
+    }
+
+    /**
+     * @description Bulk-loads the related policies referenced by
+     *              VRNA__Superseded_By__c / VRNA__Prior_Expired_Policy__c on
+     *              `parents`, projects each to a column-level RI_PolicyReadDTO
+     *              (no LOB sub-trees, no further-nested supersededPolicy /
+     *              priorPolicy), and returns a map keyed on the nested policy
+     *              SF Id. Empty when neither lookup is set on any parent.
+     *
+     *              Reuses the parent's pre-loaded `agencyMetaByBranch` so we
+     *              don't issue a duplicate Agency_Meta__c read. The nested
+     *              projection's agency-meta block resolves only when the
+     *              nested policy's branch matches an entry already in that
+     *              map; missing branches surface as a null agencyMeta block.
+     */
+    @TestVisible
+    private static Map<Id, RI_PolicyReadDTO> loadNestedPolicies(
+        List<VRNA__Policy__c> parents,
+        Map<String, Agency_Meta__c> agencyMetaByBranch
+    ) {
+        Map<Id, RI_PolicyReadDTO> out = new Map<Id, RI_PolicyReadDTO>();
+        if (parents == null || parents.isEmpty()) {
+            return out;
+        }
+        Set<Id> ids = new Set<Id>();
+        for (VRNA__Policy__c p : parents) {
+            Id sup = (Id) safeGet(p, 'VRNA__Superseded_By__c');
+            Id pri = (Id) safeGet(p, 'VRNA__Prior_Expired_Policy__c');
+            if (sup != null) {
+                ids.add(sup);
+            }
+            if (pri != null) {
+                ids.add(pri);
+            }
+        }
+        if (ids.isEmpty()) {
+            return out;
+        }
+        List<VRNA__Policy__c> nested;
+        try {
+            nested = RI_PolicyApiService.findByPolicySfIds(ids);
+        } catch (Exception ignored) {
+            // Best-effort: if the nested lookup fails (FLS, missing field,
+            // etc.) the parent still renders without the nested block.
+            return out;
+        }
+        Map<String, Agency_Meta__c> effective = agencyMetaByBranch == null
+            ? new Map<String, Agency_Meta__c>()
+            : agencyMetaByBranch;
+        for (VRNA__Policy__c n : nested) {
+            // Two-arg overload — projects scalars + lookup refs + agencyMeta
+            // + riskFlags. Does NOT set supersededPolicy / priorPolicy or
+            // LOB sub-trees, so recursion is bounded at one level.
+            out.put(n.Id, fromRecord(n, effective));
+        }
+        return out;
+    }
+
+    /**
+     * @description Attaches the nested column-level supersededPolicy /
+     *              priorPolicy projections to `dto` from a pre-loaded map.
+     *              No-op when `nestedById` is null/empty or neither lookup
+     *              is set on the parent.
+     */
+    private static void attachNestedPolicies(
+        RI_PolicyReadDTO dto,
+        VRNA__Policy__c p,
+        Map<Id, RI_PolicyReadDTO> nestedById
+    ) {
+        if (nestedById == null || nestedById.isEmpty()) {
+            return;
+        }
+        Id sup = (Id) safeGet(p, 'VRNA__Superseded_By__c');
+        if (sup != null) {
+            dto.supersededPolicy = nestedById.get(sup);
+        }
+        Id pri = (Id) safeGet(p, 'VRNA__Prior_Expired_Policy__c');
+        if (pri != null) {
+            dto.priorPolicy = nestedById.get(pri);
+        }
     }
 
     /**

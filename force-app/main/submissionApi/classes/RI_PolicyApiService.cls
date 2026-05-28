@@ -208,12 +208,29 @@ public without sharing class RI_PolicyApiService {
         );
     }
 
+    /**
+     * @description Bulk-fetches policies by SF Id using the full read
+     *              field-set. Used by RI_PolicyReadDTO to project the
+     *              nested `supersededPolicy` / `priorPolicy` blocks (column-
+     *              level details surfaced from VRNA__Superseded_By__c and
+     *              VRNA__Prior_Expired_Policy__c). CCV exclusion is NOT
+     *              applied here — nested references should resolve even
+     *              when the related policy is a CCV record.
+     */
+    public static List<VRNA__Policy__c> findByPolicySfIds(Set<Id> policyIds) {
+        if (policyIds == null || policyIds.isEmpty()) {
+            return new List<VRNA__Policy__c>();
+        }
+        return querySelectPolicies('WHERE Id IN :policyIds', new Map<String, Object>{ 'policyIds' => policyIds });
+    }
+
     public static Map<String, Object> findAll(
         Integer queryLimit,
         Integer queryOffset,
         String accountId,
         String status,
-        String lineOfBusiness
+        String lineOfBusiness,
+        Boolean isActive
     ) {
         Integer effectiveLimit = clampLimit(queryLimit);
         Integer effectiveOffset = queryOffset == null || queryOffset < 0 ? 0 : queryOffset;
@@ -251,6 +268,10 @@ public without sharing class RI_PolicyApiService {
             }
             wheres.add('VRNA__Policy_Type__c = :lobValue');
             binds.put('lobValue', mapped);
+        }
+        if (isActive != null) {
+            wheres.add('Active_Policy__c = :isActiveValue');
+            binds.put('isActiveValue', isActive);
         }
         String whereClause = 'WHERE ' + String.join(wheres, ' AND ');
 
@@ -402,6 +423,7 @@ public without sharing class RI_PolicyApiService {
             'VRNA__Initial_Premium_Amount__c, VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
             'VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, ' +
             'Payment_Type__c, Pay_Mode__c, Billed_Via_Broker__c, CCV_Policy__c, ' +
+            'Renewal_Payment_Confirmed__c, ' +
             'VRNA__Agency__c, VRNA__Branch__c, VRNA__Agency_Code__c, VRNA__House__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, ' +
             'Old_Producer__c, Agent_of_Record__c, ' +

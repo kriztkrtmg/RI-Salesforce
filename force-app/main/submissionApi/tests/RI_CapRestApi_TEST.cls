@@ -133,6 +133,65 @@ private class RI_CapRestApi_TEST {
     }
 
     @IsTest
+    static void getListFiltersByIsActive() {
+        // Two accounts: one with an active policy, one with an inactive policy.
+        // Envelope-narrowing semantics — isActive=true returns only the account
+        // that has a matching policy.
+        Account acctActive = new Account(Name = 'Active Acct', Legacy_AccountId__c = 'acc-active-1');
+        Account acctInactive = new Account(Name = 'Inactive Acct', Legacy_AccountId__c = 'acc-inactive-1');
+        insert new List<Account>{ acctActive, acctInactive };
+        insert new List<VRNA__Policy__c>{
+            new VRNA__Policy__c(
+                VRNA__Account__c = acctActive.Id,
+                Legacy_PolicyId__c = 'pol-active-1',
+                VRNA__Status__c = 'Active',
+                Active_Policy__c = true
+            ),
+            new VRNA__Policy__c(
+                VRNA__Account__c = acctInactive.Id,
+                Legacy_PolicyId__c = 'pol-inactive-1',
+                VRNA__Status__c = 'Cancelled',
+                Active_Policy__c = false
+            )
+        };
+        setRestContext('GET', BASE_PATH + '/list', null);
+        RestContext.request.params.put('isActive', 'true');
+        RI_CapRestApi.handleGet();
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains(acctActive.Id), 'envelope for active account should appear: ' + body);
+        System.assert(!body.contains(acctInactive.Id), 'envelope for inactive-only account should not appear');
+    }
+
+    @IsTest
+    static void postSearchFiltersByIsActive() {
+        // POST /api/v2/cap/search accepts isActive as a typed boolean in the body.
+        Account acctActive = new Account(Name = 'Search Active', Legacy_AccountId__c = 'acc-search-active');
+        Account acctInactive = new Account(Name = 'Search Inactive', Legacy_AccountId__c = 'acc-search-inactive');
+        insert new List<Account>{ acctActive, acctInactive };
+        insert new List<VRNA__Policy__c>{
+            new VRNA__Policy__c(
+                VRNA__Account__c = acctActive.Id,
+                Legacy_PolicyId__c = 'pol-search-active-1',
+                VRNA__Status__c = 'Active',
+                Active_Policy__c = true
+            ),
+            new VRNA__Policy__c(
+                VRNA__Account__c = acctInactive.Id,
+                Legacy_PolicyId__c = 'pol-search-inactive-1',
+                VRNA__Status__c = 'Cancelled',
+                Active_Policy__c = false
+            )
+        };
+        setRestContext('POST', BASE_PATH + '/search', '{"isActive":true}');
+        RI_CapRestApi.handlePost();
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains(acctActive.Id), 'active-policy account should appear: ' + body);
+        System.assert(!body.contains(acctInactive.Id), 'inactive-only account should not appear');
+    }
+
+    @IsTest
     static void postSearchByPhoneReturnsMatches() {
         Account acct = new Account(Name = 'Search Acct', Legacy_AccountId__c = 'acc-search', Phone = '5559998888');
         insert acct;

@@ -107,10 +107,16 @@ global with sharing class RI_CapRestApi {
             }
             if ('list'.equalsIgnoreCase(accountId)) {
                 Map<String, String> params = req.params == null ? new Map<String, String>() : req.params;
-                Map<String, Object> result = RI_CapSearchService.listEnvelopes(
-                    parseIntParam(params, 'limit'),
-                    parseIntParam(params, 'offset')
-                );
+                // GET /cap/list forwards a small set of filter params into the
+                // shared search() pipeline so paged listing supports the same
+                // criteria the POST /cap/search body does (envelope-narrowing).
+                Map<String, Object> criteria = new Map<String, Object>();
+                criteria.put('limit', parseIntParam(params, 'limit'));
+                criteria.put('offset', parseIntParam(params, 'offset'));
+                if (params.containsKey('isActive')) {
+                    criteria.put('isActive', params.get('isActive'));
+                }
+                Map<String, Object> result = RI_CapSearchService.search(criteria);
                 sendSuccess(RI_ResponseCode.OK, 'ok', result);
                 return;
             }

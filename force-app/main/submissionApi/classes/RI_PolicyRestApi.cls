@@ -211,7 +211,8 @@ global with sharing class RI_PolicyRestApi {
             queryOffset,
             params.get('accountId'),
             params.get('status'),
-            params.get('lineOfBusiness')
+            params.get('lineOfBusiness'),
+            parseBool(params.get('isActive'))
         );
         List<VRNA__Policy__c> items = (List<VRNA__Policy__c>) result.get('items');
         Map<String, Object> data = new Map<String, Object>();
@@ -257,6 +258,27 @@ global with sharing class RI_PolicyRestApi {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * @description Tri-state boolean parse for query strings:
+     *              - blank/null → null (no filter)
+     *              - "true"/"1" → true
+     *              - "false"/"0" → false
+     *              - anything else → null (forgiving, same as missing)
+     */
+    private static Boolean parseBool(String val) {
+        if (String.isBlank(val)) {
+            return null;
+        }
+        String v = val.trim().toLowerCase();
+        if (v == 'true' || v == '1') {
+            return true;
+        }
+        if (v == 'false' || v == '0') {
+            return false;
+        }
+        return null;
     }
 
     private static Map<String, Object> toMap(Object dto) {
