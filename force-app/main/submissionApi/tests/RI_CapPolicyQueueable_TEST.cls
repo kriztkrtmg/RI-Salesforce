@@ -125,8 +125,9 @@ private class RI_CapPolicyQueueable_TEST {
             p.property.address = RI_CapApi_TestData.buildAddress();
             p.property.valuation = new RI_CapPolicyDTO.PropertyValuation();
             p.property.valuation.replacementCost = 385000;
-            p.mortgagee = new RI_CapPolicyDTO.Mortgagee();
-            p.mortgagee.name = 'Wells Fargo';
+            // mortgagee nests under property now
+            p.property.mortgagee = new RI_CapPolicyDTO.Mortgagee();
+            p.property.mortgagee.name = 'Wells Fargo';
 
             Test.startTest();
             System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, env.Id, 'sub-ho', true));

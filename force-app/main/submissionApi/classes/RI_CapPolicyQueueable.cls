@@ -402,7 +402,8 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         upsertVehicles(policyRec.Id, driverByLicense);
         Id propertyId = upsertProperty(policyRec.Id);
         upsertBeneficiaries(policyRec.Id);
-        upsertQuotedCarriers(policyRec.Id);
+        // policies[].quotedCarriers[] was retired — CAP intake does not carry
+        // carrier-quote data. See ADR-0011 superseded note.
         // After all asset records exist, mirror them onto the underwriting
         // schedule (VRNA__PL_Schedule__c / VRNA__PL_Vehicle__c). Idempotent —
         // see RI_PolicyScheduleService.
@@ -603,8 +604,9 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             prop.Dwelling_Replacement_Cost__c = policy.property.valuation.replacementCost;
             prop.Assessed_Market_Value__c = policy.property.valuation.assessedMarketValue;
         }
-        if (policy.mortgagee != null) {
-            prop.Mortgagee_Full_Name__c = policy.mortgagee.name;
+        // mortgagee nests under property now (was a top-level policy block).
+        if (policy.property.mortgagee != null) {
+            prop.Mortgagee_Full_Name__c = policy.property.mortgagee.name;
         }
         applyPropertySubObjects(prop, policy.property);
         Database.SaveResult sr = prop.Id == null ? Database.insert(prop, false) : Database.update(prop, false);
@@ -684,30 +686,6 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
                 sf.Type__c = b.type;
             }
             // ssn: never persisted (validator rejects non-null values per ADR-006 D3)
-            records.add(sf);
-        }
-        if (!records.isEmpty()) {
-            Database.insert(records, false);
-        }
-    }
-
-    private void upsertQuotedCarriers(Id policyId) {
-        if (policy.quotedCarriers == null || policy.quotedCarriers.isEmpty()) {
-            return;
-        }
-        List<Proposed_Carrier__c> records = new List<Proposed_Carrier__c>();
-        for (RI_CapPolicyDTO.QuotedCarrier q : policy.quotedCarriers) {
-            if (q == null) {
-                continue;
-            }
-            Proposed_Carrier__c sf = new Proposed_Carrier__c();
-            sf.Policy__c = policyId;
-            sf.Carrier_Name__c = q.name;
-            sf.Quoting_Carrier_Code__c = q.code;
-            sf.Premium__c = q.premium;
-            sf.Status__c = q.status;
-            sf.Policy_Term__c = q.term;
-            sf.Comments__c = q.failureReason;
             records.add(sf);
         }
         if (!records.isEmpty()) {

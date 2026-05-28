@@ -219,14 +219,15 @@ public without sharing class RI_CapSearchService {
         Map<String, Object> result = new Map<String, Object>();
 
         // account block (full Account read DTO with rep info + nested
-        // contacts).
+        // contacts). The `business` block lives at the envelope root —
+        // mirrors the POST request shape (where `business` is a top-level
+        // sibling of `account`).
         RI_AccountReadDTO accountDto = RI_AccountReadDTO.fromRecordWithPreloadedContacts(acct, contactsForAccount);
         result.put('account', accountDto);
 
-        // business block — derive from the same Account record if any
-        // commercial fields are populated.
-        if (accountDto.business != null) {
-            result.put('business', accountDto.business);
+        RI_AccountReadDTO.BusinessProjection biz = RI_AccountReadDTO.projectBusiness(acct);
+        if (biz != null) {
+            result.put('business', biz);
         }
 
         // contacts[] — flat list (same as the input replay).
@@ -525,7 +526,10 @@ public without sharing class RI_CapSearchService {
             }
         } catch (Exception ignored) {
         }
-        // Quoted Carriers
+        // Quoted Carriers — read-only on CAP. CAP intake does not write
+        // `Proposed_Carrier__c`; downstream quoting workflows do. Surfaced on
+        // GET so consumers can see what carriers have been proposed against
+        // each policy without a follow-up call.
         try {
             for (Proposed_Carrier__c q : [
                 SELECT

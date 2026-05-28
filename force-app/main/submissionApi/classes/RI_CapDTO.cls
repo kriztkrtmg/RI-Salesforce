@@ -67,6 +67,19 @@ public class RI_CapDTO {
         public String industryDescription;
         public String website;
         public Address primaryAddress;
+        // GL-absorbed (formerly inside policies[].generalLiability)
+        public Integer squareFootage;
+        public String operationsDescription;
+        public Integer priorLosses5yr;
+        // Trucking-absorbed (formerly inside policies[].truckingOperations)
+        public String dotNumber;
+        public String mcNumber;
+        public String operationType; // for_hire / private_carrier / both
+        public String radiusOfOperation; // local / intermediate / long_haul
+        public Integer annualMileage;
+        public Boolean hazmtCertified; // CAP-canonical spelling per ADR-006 D4
+        public Integer numPowerUnits;
+        public Integer numTrailers;
     }
 
     public class ContactDTO {

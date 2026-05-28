@@ -13,7 +13,10 @@
 public without sharing class RI_PolicyRelatedService {
     /**
      * @description Returns Proposed_Carrier__c rows attached to the policy.
-     *              Symmetric with the inbound `policy.quotedCarriers[]` write path.
+     *              Read-only — the legacy `policy.quotedCarriers[]` inbound
+     *              write path was retired from CAP. Other code paths
+     *              (downstream quoting workflow) still populate
+     *              Proposed_Carrier__c; this endpoint surfaces those rows.
      */
     public static List<RI_PolicyRelatedDTO.QuoteRef> readQuotes(String policyId) {
         Id sfId = resolvePolicyId(policyId);

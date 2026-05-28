@@ -56,7 +56,7 @@ Each row lists:
 | **Full name** | Life Insurance |
 | **SF picklist label** | `Life` |
 | **Department** | `benefits` |
-| **Covers** | Death-benefit payout to beneficiaries. Terms vary: `10_years`–`30_years` for term policies; `whole`, `universal`, `variable` for permanent policies. Requires `lifeInsured` + `beneficiaries` (sum to 100%). |
+| **Covers** | Death-benefit payout to beneficiaries. Terms vary: `10_years`–`30_years` for term policies; `whole`, `universal`, `variable` for permanent policies. Requires `beneficiaries` (sum to 100%). The insured is carried under `contacts[]` with `role: "primary_insured"`. |
 
 ---
 
@@ -126,7 +126,7 @@ Each row lists:
 | **Full name** | Commercial Umbrella |
 | **SF picklist label** | `Commercial Umbrella` |
 | **Department** | `commercial` |
-| **Covers** | Excess liability layered over one or more underlying policies (GL, commercial auto, employer's liability). Drops down when underlying limits exhaust. Requires `umbrella.underlyingPolicies[]` (≥1). |
+| **Covers** | Excess liability layered over one or more underlying policies (GL, commercial auto, employer's liability). Drops down when underlying limits exhaust. No CAP intake block — underlying-policy schedule data is provided to the rater downstream, not at intake. |
 
 > ⚠️ **Personal umbrella** is not yet wired. The current `umbrella` code maps to the `Commercial Umbrella` picklist label and is commercial-department only. If a personal umbrella product is added, mint a distinct code (`personal_umbrella`) rather than overloading.
 
@@ -139,7 +139,7 @@ Each row lists:
 | **Full name** | Truckers |
 | **SF picklist label** | `Truckers` |
 | **Department** | `commercial` |
-| **Covers** | Long-haul / for-hire motor carrier exposure — auto liability, physical damage, motor truck cargo, non-trucking liability. Requires `truckingOperations` (DOT #, operation type, radius, commodities, mileage, power units) plus drivers (with CDL `licenseClass`) and vehicles (with `gvwr` + `vehicleClass`). |
+| **Covers** | Long-haul / for-hire motor carrier exposure — auto liability, physical damage, motor truck cargo, non-trucking liability. Requires `drivers` (with CDL `licenseClass`) and `vehicles` (with `gvwr` + `vehicleClass`). Operational data (DOT #, MC #, operation type, radius, mileage, power units, hazmat certification, etc.) lives on `business`. |
 
 ---
 
@@ -148,15 +148,15 @@ Each row lists:
 | Wire code | Industry shortcut | Department | Required LOB block |
 |---|---|---|---|
 | `personal_auto` | PA / PAP / PPA | `personal` | `drivers[]`, `vehicles[]` |
-| `homeowners` | HO | `personal` | `property` |
-| `life` | LI | `benefits` | `lifeInsured`, `beneficiaries[]` |
+| `homeowners` | HO | `personal` | `property` (mortgagee nests as `property.mortgagee`) |
+| `life` | LI | `benefits` | `beneficiaries[]` (primary insured carried via `contacts[]`) |
 | `commercial_auto` | CA / BAP | `commercial` | `drivers[]`, `vehicles[]` |
-| `bop` | BOP | `commercial` | (uses `locations[]` when present) |
-| `general_liability` | GL / CGL | `commercial` | `generalLiability` |
+| `bop` | BOP | `commercial` | `locations[]` |
+| `general_liability` | GL / CGL | `commercial` | (no LOB block; co-insureds via `additionalInsureds[]`) |
 | `commercial_property` | CP | `commercial` | `locations[]` |
-| `workers_compensation` | WC | `commercial` | `workersComp.classificationCodes[]` |
-| `umbrella` | UMB / Excess | `commercial` | `umbrella.underlyingPolicies[]` |
-| `trucking` | Truckers / MC | `commercial` | `truckingOperations`, `drivers[]`, `vehicles[]` |
+| `workers_compensation` | WC | `commercial` | (no LOB block; class codes via `classificationCodes[]`) |
+| `umbrella` | UMB / Excess | `commercial` | (no LOB block) |
+| `trucker` | Truckers / MC | `commercial` | `drivers[]`, `vehicles[]` (trucking ops fields on `business`) |
 
 ## See also
 

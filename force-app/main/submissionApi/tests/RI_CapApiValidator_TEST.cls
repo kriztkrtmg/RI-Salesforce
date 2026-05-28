@@ -60,16 +60,20 @@ private class RI_CapApiValidator_TEST {
     }
 
     @IsTest
-    static void truckerRequiresDot() {
-        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-t', 'acct-t');
+    static void truckerRequiresDriversAndVehicles() {
         // schema v2: LOB code is now 'trucker', department is 'trucking'.
+        // Trucking operational fields (dotNumber, mcNumber, etc.) moved to
+        // `business`; LOB-level requirement is drivers + vehicles (same as auto).
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-t', 'acct-t');
         dto.policies[0].lineOfBusiness = 'trucker';
         dto.policies[0].department = 'trucking';
+        dto.policies[0].drivers = null;
+        dto.policies[0].vehicles = null;
         try {
             RI_CapApiValidator.validate(dto);
             System.assert(false);
         } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('truckingOperations'), e.getMessage());
+            System.assert(e.getMessage().contains('drivers') || e.getMessage().contains('vehicles'), e.getMessage());
         }
     }
 
@@ -89,33 +93,34 @@ private class RI_CapApiValidator_TEST {
     }
 
     @IsTest
-    static void workersCompRequiresClassificationCodes() {
+    static void workersCompHasNoLobSpecificRequirement() {
+        // schema v2: WC class codes moved to policies[].classificationCodes[]
+        // at the policy level (accepted on wire, no SObject today). The
+        // validator no longer requires the block — caller can submit a
+        // workers_compensation policy with no classificationCodes[] and the
+        // validator passes (a 0-coverage policy would still 400 on the shared
+        // coverages[] check).
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-w', 'acct-w');
         dto.policies[0].lineOfBusiness = 'workers_compensation';
         dto.policies[0].department = 'commercial';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
-        try {
-            RI_CapApiValidator.validate(dto);
-            System.assert(false);
-        } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('classificationCodes'), e.getMessage());
-        }
+        // Shouldn't throw — no LOB-specific requirement for WC.
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
-    static void umbrellaRequiresUnderlyingPolicies() {
+    static void umbrellaHasNoLobSpecificRequirement() {
+        // schema v2: umbrella.underlyingPolicies[] retired. The underlying-
+        // policy schedule is for the rater, not for CAP intake. Validator no
+        // longer requires any LOB-specific block for umbrella.
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-u', 'acct-u');
         dto.policies[0].lineOfBusiness = 'umbrella';
         dto.policies[0].department = 'commercial';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
-        try {
-            RI_CapApiValidator.validate(dto);
-            System.assert(false);
-        } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('underlyingPolicies'), e.getMessage());
-        }
+        // Shouldn't throw.
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
@@ -134,7 +139,10 @@ private class RI_CapApiValidator_TEST {
     }
 
     @IsTest
-    static void lifeRequiresLifeInsured() {
+    static void lifeRequiresBeneficiaries() {
+        // schema v2: lifeInsured block retired. The primary insured is carried
+        // under contacts[] with role: "primary_insured"; the only LOB-specific
+        // requirement that survived is beneficiaries[] (with percentage = 100).
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-l', 'acct-l');
         dto.policies[0].lineOfBusiness = 'life';
         dto.policies[0].department = 'benefits';
@@ -144,7 +152,7 @@ private class RI_CapApiValidator_TEST {
             RI_CapApiValidator.validate(dto);
             System.assert(false);
         } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('lifeInsured'), e.getMessage());
+            System.assert(e.getMessage().contains('beneficiaries'), e.getMessage());
         }
     }
 
@@ -395,11 +403,6 @@ private class RI_CapApiValidator_TEST {
         dto.policies[0].department = 'benefits';
         dto.policies[0].drivers = null;
         dto.policies[0].vehicles = null;
-        dto.policies[0].lifeInsured = new RI_CapPolicyDTO.LifeInsured();
-        dto.policies[0].lifeInsured.firstName = 'James';
-        dto.policies[0].lifeInsured.lastName = 'Richardson';
-        dto.policies[0].lifeInsured.dateOfBirth = '1985-06-15';
-        dto.policies[0].lifeInsured.tobaccoUse = false;
 
         RI_CapPolicyDTO.Beneficiary b = new RI_CapPolicyDTO.Beneficiary();
         b.firstName = 'Sarah';

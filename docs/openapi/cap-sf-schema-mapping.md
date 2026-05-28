@@ -267,21 +267,39 @@ GET responses always return the structured form: `{"username": "..."}`, `{"accou
 | `flags.billedViaBroker` | `Billed_Via_Broker__c` | checkbox | |
 | `flags.isCCV` | `CCV_Policy__c` | checkbox | |
 
-### LOB-specific sub-trees — accepted on wire, not persisted
+### Schema simplification (2026-05-28)
 
-The following request blocks are accepted by the deserializer and pass validation, but the queueable has no write path for them and the read DTO has no corresponding fields. They are effectively write-only no-ops today:
+The dedicated LOB-block sub-trees (`generalLiability`, `workersComp`, `umbrella`, `truckingOperations`, `lifeInsured`, top-level `mortgagee`) and `policies[].quotedCarriers[]` were retired. Their fields were merged into the existing entities:
 
-- `lifeInsured` (life LOB)
-- `workersComp` (workers_compensation LOB)
-- `umbrella.underlyingPolicies[]` (umbrella LOB)
-- `truckingOperations` (trucking LOB)
-- `mortgagee` (homeowners LOB)
-- `generalLiability` (general_liability LOB)
-- `submittedBy` (free-form submitter identity)
+| Old location | New location |
+|---|---|
+| `generalLiability.annualRevenue` | `business.annualRevenue` (already existed) |
+| `generalLiability.yearsInBusiness` | `business.yearsInBusiness` (already existed) |
+| `generalLiability.numEmployees` | `business.fullTimeEmployees + business.partTimeEmployees` (already existed) |
+| `generalLiability.squareFootage` | `business.squareFootage` (NEW) |
+| `generalLiability.operationsDescription` | `business.operationsDescription` (NEW) |
+| `generalLiability.priorLosses` | `business.priorLosses5yr` (NEW) |
+| `generalLiability.additionalInsureds[]` | `policies[].additionalInsureds[]` (NEW at policy level) |
+| `workersComp.classificationCodes[]` | `policies[].classificationCodes[]` (NEW at policy level) |
+| `workersComp.totalAnnualPayroll`, `.experienceModifier` | dropped (rating-time concerns) |
+| `umbrella.underlyingPolicies[]` | dropped (umbrella schedule is for the rater) |
+| `truckingOperations.dotNumber`, `.mcNumber` | `business.dotNumber`, `business.mcNumber` (NEW) |
+| `truckingOperations.operationType`, `.radiusOfOperation`, `.annualMileage`, `.hazmtCertified`, `.numPowerUnits`, `.numTrailers` | `business.*` (NEW) |
+| `truckingOperations.commoditiesHauled[]` | dropped (per-commodity data is rating-time) |
+| `lifeInsured.{firstName, lastName, dateOfBirth, …}` | `contacts[]` with `role: "primary_insured"` |
+| top-level `mortgagee` on policy | `policies[].property.mortgagee` (nested where it belongs) |
+| `policies[].quotedCarriers[]` | dropped (CAP intake does not carry carrier-quote data) |
 
-`beneficiaries[]` is the exception — it has its own SObject (`RI_Beneficiary__c`, see below) and round-trips.
+Two new policy-level arrays remain accepted on the wire but **are not persisted** (no SObject target today):
 
-**History.** Until 2026-05-27 these sub-trees were JSON-stashed onto a `VRNA__Policy__c.Policy_Details_JSON__c` long-text column. The column and the stash logic were removed; if a future requirement needs round-trip for any of these blocks, the proper fix is dedicated child SObjects (e.g. `RI_GL_Detail__c` + `RI_Additional_Insured__c` for the GL case), not re-introducing a JSON stash.
+- `policies[].additionalInsureds[]` — GL certificate holders / co-insureds
+- `policies[].classificationCodes[]` — WC class codes
+
+These pass validation and are silently dropped on insert. Future child SObjects (e.g. `RI_Additional_Insured__c`, `RI_Classification_Code__c`) would enable round-trip if business demand emerges.
+
+**History.** Until 2026-05-27 the original LOB sub-trees were JSON-stashed onto a `VRNA__Policy__c.Policy_Details_JSON__c` long-text column. The column and the stash logic were deleted in that round. The current round (2026-05-28) replaced the wire shape itself, merging fields into the existing entities so the API surface is simpler and free of duplication with `business`.
+
+`beneficiaries[]` is the survivor — it has its own SObject (`RI_Beneficiary__c`, see below) and round-trips fully.
 
 ---
 
@@ -499,24 +517,18 @@ Beneficiary `ssn` is **never persisted** (validator rejects non-null per ADR-006
 
 ---
 
-## `policies[*].quotedCarriers[*]` → `Proposed_Carrier__c`
+## `policies[*].quotedCarriers[*]` — read-only on GET
 
-```json
-{
-  "name": "...", "code": "...", "premium": 2450.0,
-  "status": "...", "term": "...", "failureReason": "..."
-}
-```
+The **inbound** write path was retired (2026-05-28); CAP intake does not accept `quotedCarriers[]` on POST. The **outbound** projection on GET (`/cap/{accountId}`, `/cap/list`) still surfaces any `Proposed_Carrier__c` rows attached to the policy — they're populated by downstream quoting workflows, not by CAP itself.
 
-| JSON field | `Proposed_Carrier__c` field |
+| Source field | DTO field on GET |
 |---|---|
-| (parent) | `Policy__c` (master-detail → VRNA__Policy__c) |
-| `name` | `Carrier_Name__c` |
-| `code` | `Quoting_Carrier_Code__c` |
-| `premium` | `Premium__c` |
-| `status` | `Status__c` |
-| `term` | `Policy_Term__c` |
-| `failureReason` | `Comments__c` |
+| `Proposed_Carrier__c.Carrier_Name__c` | `name` |
+| `Proposed_Carrier__c.Quoting_Carrier_Code__c` | `code` |
+| `Proposed_Carrier__c.Premium__c` | `premium` |
+| `Proposed_Carrier__c.Status__c` | `status` |
+| `Proposed_Carrier__c.Policy_Term__c` | `term` |
+| `Proposed_Carrier__c.Comments__c` | `failureReason` |
 
 ---
 

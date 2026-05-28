@@ -90,6 +90,10 @@ public class RI_PolicyReadDTO {
     public RI_CapPolicyDTO.Property property;
     public List<RI_CapPolicyDTO.Location> locations;
     public List<RI_CapPolicyDTO.Beneficiary> beneficiaries;
+    public List<RI_CapPolicyDTO.AdditionalInsured> additionalInsureds;
+    public List<RI_CapPolicyDTO.ClassificationCode> classificationCodes;
+    // Read-only — populated by downstream quoting workflows
+    // (CAP intake does not write Proposed_Carrier__c).
     public List<RI_CapPolicyDTO.QuotedCarrier> quotedCarriers;
     // Multi-select risk flag picklists, projected as keyed arrays. Each
     // SObject column is a semicolon-delimited multiselect; this block
@@ -354,8 +358,11 @@ public class RI_PolicyReadDTO {
             dto.property = projectProperty(lob.property);
             dto.locations = projectLocations(lob.locations);
             dto.beneficiaries = projectBeneficiaries(lob.beneficiaries);
+            // Read-only — populated by downstream quoting workflows, not by CAP intake.
             dto.quotedCarriers = projectQuotedCarriers(lob.quotedCarriers);
         }
+        // additionalInsureds + classificationCodes have no SF storage today
+        // (accepted on the wire, dropped on insert); they stay null on read.
         return dto;
     }
 
@@ -1069,6 +1076,13 @@ public class RI_PolicyReadDTO {
         return out;
     }
 
+    /**
+     * @description Read-only projection of `Proposed_Carrier__c` rows attached
+     *              to the policy. CAP intake does NOT write these rows;
+     *              downstream quoting workflows do. Surfaced on GET so
+     *              consumers see what carriers have been proposed without a
+     *              follow-up call.
+     */
     private static List<RI_CapPolicyDTO.QuotedCarrier> projectQuotedCarriers(List<Proposed_Carrier__c> rows) {
         if (rows == null || rows.isEmpty()) {
             return null;

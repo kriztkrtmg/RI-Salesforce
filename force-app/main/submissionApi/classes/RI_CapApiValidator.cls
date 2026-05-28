@@ -252,18 +252,16 @@ public class RI_CapApiValidator {
     }
 
     private static void validateLobSpecific(RI_CapPolicyDTO.PolicyDTO p, String prefix, List<String> errors) {
+        // LOB-block sub-trees (generalLiability/workersComp/umbrella/truckingOperations/lifeInsured)
+        // were merged into business (operational fields), policies[].additionalInsureds (GL),
+        // policies[].classificationCodes (WC), and contacts[] (life insureds). The only LOB
+        // requirements that survive are the ones with dedicated SObjects already wired up:
+        // drivers + vehicles (auto/trucker), property (homeowners), locations (BOP/CP),
+        // beneficiaries (life).
         String lob = p.lineOfBusiness == null ? '' : p.lineOfBusiness.toLowerCase();
         switch on lob {
-            when 'personal_auto', 'commercial_auto' {
+            when 'personal_auto', 'commercial_auto', 'trucker' {
                 requireDriversAndVehicles(p, prefix, errors);
-            }
-            when 'trucker' {
-                requireDriversAndVehicles(p, prefix, errors);
-                if (p.truckingOperations == null) {
-                    errors.add(prefix + '.truckingOperations is required for trucker');
-                } else if (String.isBlank(p.truckingOperations.dotNumber)) {
-                    errors.add(prefix + '.truckingOperations.dotNumber is required');
-                }
             }
             when 'homeowners' {
                 if (p.property == null) {
@@ -271,28 +269,7 @@ public class RI_CapApiValidator {
                 }
             }
             when 'life' {
-                if (p.lifeInsured == null) {
-                    errors.add(prefix + '.lifeInsured is required for life');
-                }
                 validateBeneficiaries(p.beneficiaries, prefix + '.beneficiaries', errors);
-            }
-            when 'workers_compensation' {
-                if (
-                    p.workersComp == null ||
-                    p.workersComp.classificationCodes == null ||
-                    p.workersComp.classificationCodes.isEmpty()
-                ) {
-                    errors.add(prefix + '.workersComp.classificationCodes[] must have at least one entry');
-                }
-            }
-            when 'umbrella' {
-                if (
-                    p.umbrella == null ||
-                    p.umbrella.underlyingPolicies == null ||
-                    p.umbrella.underlyingPolicies.isEmpty()
-                ) {
-                    errors.add(prefix + '.umbrella.underlyingPolicies[] must have at least one entry');
-                }
             }
             when 'bop', 'commercial_property' {
                 if (p.locations == null || p.locations.isEmpty()) {
@@ -300,7 +277,8 @@ public class RI_CapApiValidator {
                 }
             }
             when else {
-                // general_liability needs no extra check beyond coverages
+                // general_liability, workers_compensation, umbrella: no LOB-specific
+                // requirement beyond shared fields (effectiveDate, premium, coverages[]).
             }
         }
     }

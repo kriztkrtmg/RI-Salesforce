@@ -56,7 +56,10 @@ public class RI_AccountReadDTO {
     public UserRef createdBy;
     public AccountRef subProducer;
     public NaicsRef businessNaics;
-    public BusinessProjection business;
+    // Note: the `business` block lives at the envelope root, NOT nested
+    // here under `account`, to mirror the POST request shape (where
+    // `business` is also a top-level sibling of `account`). Use
+    // `RI_AccountReadDTO.projectBusiness(Account)` to build it.
     public AddressProjection mailingAddress;
     public AddressProjection billingAddress;
     public List<Object> contacts;
@@ -179,17 +182,8 @@ public class RI_AccountReadDTO {
         dto.createdAt = a.CreatedDate;
         dto.updatedAt = a.LastModifiedDate;
 
-        if (
-            String.isNotBlank(a.VRNA__D_B_A__c) ||
-            String.isNotBlank(a.VRNA__Federal_TaxID__c) ||
-            String.isNotBlank(a.VRNA__Organization_Type__c)
-        ) {
-            BusinessProjection biz = new BusinessProjection();
-            biz.dba = a.VRNA__D_B_A__c;
-            biz.fein = a.VRNA__Federal_TaxID__c;
-            biz.entityType = a.VRNA__Organization_Type__c;
-            dto.business = biz;
-        }
+        // Business projection lives at the envelope root (top-level `business`
+        // block, mirroring the POST request). Callers build it via projectBusiness().
 
         dto.mailingAddress = projectAddress(
             a.ShippingStreet,
@@ -225,6 +219,33 @@ public class RI_AccountReadDTO {
      *              Public so other DTOs (e.g. RI_PolicyReadDTO when computing
      *              cross-sell opportunities) share one inference path.
      */
+    /**
+     * @description Builds a BusinessProjection from the account record when
+     *              any of the commercial-marker fields are populated.
+     *              Returns null for non-commercial accounts. The result is
+     *              meant to live at the envelope root (`data.business`),
+     *              symmetric with the top-level `business` block in the POST
+     *              request body. Not nested under `data.account` — see
+     *              comment on the (removed) `business` field above.
+     */
+    public static BusinessProjection projectBusiness(Account a) {
+        if (a == null) {
+            return null;
+        }
+        if (
+            String.isBlank(a.VRNA__D_B_A__c) &&
+            String.isBlank(a.VRNA__Federal_TaxID__c) &&
+            String.isBlank(a.VRNA__Organization_Type__c)
+        ) {
+            return null;
+        }
+        BusinessProjection biz = new BusinessProjection();
+        biz.dba = a.VRNA__D_B_A__c;
+        biz.fein = a.VRNA__Federal_TaxID__c;
+        biz.entityType = a.VRNA__Organization_Type__c;
+        return biz;
+    }
+
     public static String deriveType(Account a) {
         String dev = a.RecordType == null ? null : a.RecordType.DeveloperName;
         if (String.isNotBlank(dev)) {

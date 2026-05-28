@@ -1,10 +1,17 @@
 /**
  * @description Polymorphic Policy DTO shared across all lines of business for the Submission API.
  *              A single flat PolicyDTO holds every possible field; untouched fields stay null
- *              after JSON.deserialize. LOB-specific sub-trees that have no SF object today
- *              (life insured, beneficiaries, WC classification, trucking ops, umbrella
- *              underlying, mortgagee, GL) are accepted on the wire for forward-compat but
- *              are not persisted — they round-trip nowhere.
+ *              after JSON.deserialize. The dedicated LOB-block sub-trees (`generalLiability`,
+ *              `workersComp`, `umbrella`, `truckingOperations`, `lifeInsured`, top-level
+ *              `mortgagee`) were retired in favour of merging their fields onto `business`
+ *              (operational data), `policies[].additionalInsureds[]` (GL co-insureds),
+ *              `policies[].classificationCodes[]` (WC class codes), `policies[].property.mortgagee`
+ *              (homeowners), and `contacts[]` (life insureds with role=`primary_insured`).
+ *              `policies[].quotedCarriers[]` is no longer accepted on POST — CAP intake
+ *              does not carry carrier-quote data. The `QuotedCarrier` inner class is
+ *              retained for the read path: GET surfaces `Proposed_Carrier__c` rows that
+ *              downstream quoting workflows populate (see RI_PolicyReadDTO.quotedCarriers
+ *              and RI_CapSearchService).
  */
 @SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.FieldNamingConventions, PMD.CyclomaticComplexity')
 public class RI_CapPolicyDTO {
@@ -57,36 +64,27 @@ public class RI_CapPolicyDTO {
         // VRNA__House__c is a Checkbox; accept string 'true'/'false' or also derived from flags.isHouse
         public String house;
 
-        // Personal auto / commercial auto / trucking
+        // Personal auto / commercial auto / trucker
         public List<Driver> drivers;
         public List<Vehicle> vehicles;
 
-        // Homeowners
+        // Homeowners — mortgagee is nested inside Property now
         public Property property;
-        public Mortgagee mortgagee;
 
         // BOP / Commercial Property
         public List<Location> locations;
 
         // Life
-        public LifeInsured lifeInsured;
         public List<Beneficiary> beneficiaries;
 
-        // Workers Compensation
-        public WorkersComp workersComp;
+        // GL — certificate-holders / co-insureds carried at policy level
+        public List<AdditionalInsured> additionalInsureds;
 
-        // Umbrella
-        public Umbrella umbrella;
-
-        // General Liability
-        public GeneralLiability generalLiability;
-
-        // Trucking
-        public TruckingOperations truckingOperations;
+        // Workers Compensation — class codes carried at policy level
+        public List<ClassificationCode> classificationCodes;
 
         // Shared
         public List<Coverage> coverages;
-        public List<QuotedCarrier> quotedCarriers;
     }
 
     public class Carrier {
@@ -267,6 +265,8 @@ public class RI_CapPolicyDTO {
         public PropertySecurity security;
         public PropertyFireProtection fireProtection;
         public PropertyExposures exposures;
+        // Homeowners mortgagee (nested where it logically belongs).
+        public Mortgagee mortgagee;
     }
 
     public class PropertyBasement {
@@ -327,22 +327,6 @@ public class RI_CapPolicyDTO {
         public Boolean alarmSystem;
     }
 
-    public class LifeInsured {
-        public String firstName;
-        public String middleName;
-        public String lastName;
-        public String dateOfBirth;
-        public String gender;
-        public String maritalStatus;
-        public String occupation;
-        public Boolean tobaccoUse;
-        public String healthClass;
-        public Integer heightInches;
-        public Integer weightLbs;
-        public Decimal annualIncome;
-        public Decimal existingCoverage;
-    }
-
     public class Beneficiary {
         public String beneficiaryId;
         public String firstName;
@@ -357,12 +341,6 @@ public class RI_CapPolicyDTO {
         public String ssn;
     }
 
-    public class WorkersComp {
-        public Decimal totalAnnualPayroll;
-        public Decimal experienceModifier;
-        public List<ClassificationCode> classificationCodes;
-    }
-
     public class ClassificationCode {
         public String code;
         public String description;
@@ -370,42 +348,9 @@ public class RI_CapPolicyDTO {
         public Decimal rate;
     }
 
-    public class Umbrella {
-        public List<UnderlyingPolicy> underlyingPolicies;
-    }
-
-    public class UnderlyingPolicy {
-        public String policyNumber;
-        public String lineOfBusiness;
-    }
-
-    public class GeneralLiability {
-        public Decimal annualRevenue;
-        public Integer squareFootage;
-        public Integer numEmployees;
-        public Integer yearsInBusiness;
-        public Integer priorLosses;
-        public String operationsDescription;
-        public List<AdditionalInsured> additionalInsureds;
-    }
-
     public class AdditionalInsured {
         public String name;
         public RI_CapDTO.Address address;
-    }
-
-    public class TruckingOperations {
-        public String dotNumber;
-        public String mcNumber;
-        public String operationType;
-        public String radiusOfOperation;
-        public List<String> commoditiesHauled;
-        public Integer annualMileage;
-        // CAP-canonical spelling per ADR-006 D4. Treated as the contract name even though
-        // it looks like a typo; the API surface mirrors CAP exactly.
-        public Boolean hazmtCertified;
-        public Integer numPowerUnits;
-        public Integer numTrailers;
     }
 
     public class Coverage {
@@ -433,6 +378,15 @@ public class RI_CapPolicyDTO {
         public String valuationMethod; // e.g. 'replacement_cost', 'actual_cash_value'
     }
 
+    /**
+     * @description Read-only projection of a `Proposed_Carrier__c` row.
+     *              CAP intake does NOT accept `policies[].quotedCarriers[]` on
+     *              POST (carrier-quote data isn't part of the submission contract).
+     *              But downstream quoting workflows still populate
+     *              `Proposed_Carrier__c`; GET surfaces those rows so consumers
+     *              can see what carriers have been quoted/proposed against a
+     *              policy without a follow-up call.
+     */
     public class QuotedCarrier {
         public String name;
         public String code;

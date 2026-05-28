@@ -109,12 +109,6 @@
 | `constructionType` | `frame`, `masonry`, `mixed`, `fire_resistive` |
 | `occupancyType` | `office`, `retail`, `warehouse`, `manufacturing`, `restaurant` |
 
-## LifeInsured (`policies[].lifeInsured`) — Life
-
-| Field | Allowed values |
-| --- | --- |
-| `healthClass` | `preferred_plus`, `preferred`, `standard_plus`, `standard`, `substandard` |
-
 ## Beneficiary (`policies[].beneficiaries[]`) — Life
 
 | Field | Allowed values |
@@ -122,7 +116,9 @@
 | `relationship` | `spouse`, `child`, `parent`, `sibling`, `trust`, `estate`, `other` |
 | `type` | `primary`, `contingent` |
 
-## TruckingOperations (`policies[].truckingOperations`)
+## Business (`business`) — trucking operational fields
+
+The dedicated `truckingOperations` block was retired (2026-05-28); trucking-specific operational fields live on `business` now.
 
 | Field | Allowed values |
 | --- | --- |

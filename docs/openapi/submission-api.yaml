@@ -887,9 +887,10 @@ paths:
       summary: List proposed carrier quotes for a Policy
       description: |
         Read-only projection of proposed carrier quote records attached to the
-        policy. Symmetric with the inbound `policy.quotedCarriers[]` write
-        path. Quote creation/update is not part of the Submission API — write
-        paths live on the MCP API.
+        policy. The legacy `policy.quotedCarriers[]` inbound write path on
+        CAP was retired — CAP intake does not carry carrier-quote data.
+        Other code paths (downstream quoting workflow) populate
+        Proposed_Carrier__c; this endpoint surfaces those rows.
       tags: [Policies]
       responses:
         '200':
@@ -1626,6 +1627,19 @@ components:
         industryDescription: { type: string }
         website: { type: string }
         primaryAddress: { $ref: '#/components/schemas/Address' }
+        # GL-absorbed (formerly inside policies[].generalLiability)
+        squareFootage:         { type: integer, description: 'Operations footprint, sq ft.' }
+        operationsDescription: { type: string, description: 'Free-form narrative describing the operations underwritten.' }
+        priorLosses5yr:        { type: integer, description: 'Number of losses in past 5 years.' }
+        # Trucking-absorbed (formerly inside policies[].truckingOperations)
+        dotNumber:             { type: string, description: 'USDOT number.' }
+        mcNumber:              { type: string, description: 'Motor Carrier number (interstate).' }
+        operationType:         { type: string, enum: [for_hire, private_carrier, both] }
+        radiusOfOperation:     { type: string, enum: [local, intermediate, long_haul] }
+        annualMileage:         { type: integer, description: 'Total fleet miles.' }
+        hazmtCertified:        { type: boolean, description: 'Hazardous materials certified. CAP-canonical spelling per ADR-006 D4.' }
+        numPowerUnits:         { type: integer, description: 'Number of trucks / tractors.' }
+        numTrailers:           { type: integer }
 
     SubmissionContactDTO:
       type: object
@@ -2207,24 +2221,36 @@ components:
       description: |
         LOB-specific blocks are conditionally required:
         - `personal_auto` / `commercial_auto` / `trucker` → `drivers` (≥1) and `vehicles` (≥1)
-        - `homeowners` → `property`
-        - `life` → `lifeInsured` and `beneficiaries` (≥1, percentages must total 100)
+        - `homeowners` → `property` (mortgagee nests as `property.mortgagee`)
+        - `life` → `beneficiaries` (≥1, percentages must total 100). The
+          insured themselves is carried under `contacts[]` with `role: "primary_insured"`.
         - `bop` / `commercial_property` → `locations` (≥1, exactly one with `isPrimary: true`)
-        - `workers_compensation` → `workersComp`
-        - `umbrella` → `umbrella.underlyingPolicies` (≥1)
-        - `general_liability` → `generalLiability`
-        - `trucker` → `truckingOperations`
         Missing or partial LOB blocks return **400** with a field-level
         validation message identifying the LOB-required field.
 
-        **Persistence note (2026-05-27).** `lifeInsured`, `workersComp`,
-        `umbrella.underlyingPolicies[]`, `truckingOperations`, `mortgagee`, and
-        `generalLiability` (incl. `additionalInsureds[]`) are accepted by the
-        deserializer and validator, but the server has no SF column or child
-        object for any of them today — they are silently dropped after
-        validation and never round-trip. `drivers`, `vehicles`, `property`,
-        `locations`, `beneficiaries`, and `coverages` DO persist and round-trip
-        normally.
+        **Schema simplification (2026-05-28).** The former dedicated LOB-block
+        sub-trees (`generalLiability`, `workersComp`, `umbrella`,
+        `truckingOperations`, `lifeInsured`, top-level `mortgagee`,
+        `quotedCarriers[]`) were retired in favour of merging their fields
+        onto the existing entities:
+        - GL operational fields → `business.squareFootage`, `.operationsDescription`, `.priorLosses5yr`
+        - GL co-insureds → `policies[].additionalInsureds[]` (policy-level)
+        - WC class codes → `policies[].classificationCodes[]` (policy-level)
+        - Trucking operational fields → `business.dotNumber`, `.mcNumber`,
+          `.operationType`, `.radiusOfOperation`, `.annualMileage`,
+          `.hazmtCertified`, `.numPowerUnits`, `.numTrailers`
+        - Life insured demographics → `contacts[]` with `role: "primary_insured"`
+        - Homeowners mortgagee → `policies[].property.mortgagee`
+        - Inbound `quotedCarriers[]` → removed from POST input; CAP intake
+          does not accept carrier-quote data. The GET response still surfaces
+          `policies[].quotedCarriers[]` as a **read-only** projection of any
+          `Proposed_Carrier__c` rows populated by downstream quoting workflows.
+
+        `policies[].additionalInsureds[]` and `policies[].classificationCodes[]`
+        are accepted on the wire but have no dedicated SObject today; they pass
+        validation and are silently dropped on insert. `drivers`, `vehicles`,
+        `property` (incl. its nested `mortgagee`), `locations`, `beneficiaries`,
+        and `coverages` persist and round-trip normally.
 
         ## Department ↔ Line of Business
 
@@ -2322,35 +2348,29 @@ components:
         premium:        { $ref: '#/components/schemas/Premium' }
         billing:        { $ref: '#/components/schemas/Billing' }
         flags:          { $ref: '#/components/schemas/PolicyFlags' }
-        # Personal/commercial auto + trucking
+        # Personal/commercial auto + trucker
         drivers:        { type: array, items: { $ref: '#/components/schemas/Driver' } }
         vehicles:       { type: array, items: { $ref: '#/components/schemas/Vehicle' } }
-        # Homeowners
+        # Homeowners — mortgagee nests under property
         property:       { $ref: '#/components/schemas/Property' }
-        # NOTE: `mortgagee` is accepted on the wire but NOT persisted (no SF column / child object).
-        #       It passes validation and is silently dropped on insert. GET responses never echo it.
-        mortgagee:      { $ref: '#/components/schemas/Mortgagee' }
         # BOP / commercial property
         locations:      { type: array, items: { $ref: '#/components/schemas/Location' } }
-        # Life
-        # NOTE: `lifeInsured` is request-only — no SF persistence. Beneficiaries DO persist (RI_Beneficiary__c).
-        lifeInsured:    { $ref: '#/components/schemas/LifeInsured' }
+        # Life — beneficiaries persist via RI_Beneficiary__c. The insured is
+        # carried under contacts[] with role: "primary_insured".
         beneficiaries:  { type: array, items: { $ref: '#/components/schemas/Beneficiary' } }
-        # Workers comp
-        # NOTE: `workersComp` is accepted on the wire but NOT persisted today.
-        workersComp:    { $ref: '#/components/schemas/WorkersComp' }
-        # Umbrella
-        # NOTE: `umbrella.underlyingPolicies[]` accepted on the wire but NOT persisted.
-        umbrella:       { $ref: '#/components/schemas/Umbrella' }
-        # GL
-        # NOTE: `generalLiability` (incl. `additionalInsureds[]`) accepted on the wire but NOT persisted.
-        generalLiability: { $ref: '#/components/schemas/GeneralLiability' }
-        # Trucking
-        # NOTE: `truckingOperations` accepted on the wire (and validated when LOB = trucker) but NOT persisted today.
-        truckingOperations: { $ref: '#/components/schemas/TruckingOperations' }
+        # GL — co-insureds at policy level. Accepted on the wire but NOT persisted today.
+        additionalInsureds: { type: array, items: { $ref: '#/components/schemas/AdditionalInsured' } }
+        # WC — class codes at policy level. Accepted on the wire but NOT persisted today.
+        classificationCodes: { type: array, items: { $ref: '#/components/schemas/ClassificationCode' } }
+        # Quoted carriers — read-only on output. CAP intake does NOT accept
+        # quotedCarriers[] in POST; rows are populated by downstream quoting
+        # workflows and surfaced here on GET for consumer convenience.
+        quotedCarriers:
+          type: array
+          readOnly: true
+          items: { $ref: '#/components/schemas/QuotedCarrier' }
         # Shared
         coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
-        quotedCarriers:   { type: array, items: { $ref: '#/components/schemas/QuotedCarrier' } }
         # Risk flags (read-only). Each list is the parsed value of the
         # corresponding semicolon-delimited multiselect picklist on the
         # policy. Omitted from the response when no selections are made.
@@ -2535,8 +2555,8 @@ components:
       type: object
       description: |
         Read-only projection of a proposed carrier quote record attached to a
-        policy. Mirrors the shape of inbound `policy.quotedCarriers[]` so
-        round-trips don't lose information.
+        policy. Populated by downstream quoting workflows (CAP intake does
+        not carry carrier-quote data).
       properties:
         name:        { type: string, description: 'Carrier name' }
         code:        { type: string, description: 'Quoting carrier code' }
@@ -2932,6 +2952,8 @@ components:
         security: { $ref: '#/components/schemas/PropertySecurity' }
         fireProtection: { $ref: '#/components/schemas/PropertyFireProtection' }
         exposures: { $ref: '#/components/schemas/PropertyExposures' }
+        # Mortgagee nests under property (homeowners only).
+        mortgagee: { $ref: '#/components/schemas/Mortgagee' }
 
     PropertyBasement:
       type: object
@@ -3016,27 +3038,6 @@ components:
         sprinklerSystem: { type: boolean }
         alarmSystem: { type: boolean }
 
-    LifeInsured:
-      type: object
-      description: Required for `life` LOB.
-      required: [firstName, lastName, dateOfBirth, gender, occupation, tobaccoUse]
-      properties:
-        firstName: { type: string }
-        middleName: { type: string }
-        lastName: { type: string }
-        dateOfBirth: { type: string, format: date }
-        gender: { type: string }
-        maritalStatus: { type: string }
-        occupation: { type: string }
-        tobaccoUse: { type: boolean }
-        healthClass:
-          type: string
-          enum: [preferred_plus, preferred, standard_plus, standard, substandard]
-        heightInches: { type: integer }
-        weightLbs: { type: integer }
-        annualIncome: { type: number }
-        existingCoverage: { type: number }
-
     Beneficiary:
       type: object
       description: |
@@ -3061,80 +3062,44 @@ components:
             Optional. Sensitive — collect offline rather than over the API.
             Server stores only when explicitly required by the carrier.
 
-    WorkersComp:
-      type: object
-      description: Required for `workers_compensation` LOB.
-      required: [totalAnnualPayroll, classificationCodes]
-      properties:
-        totalAnnualPayroll: { type: number }
-        experienceModifier: { type: number }
-        classificationCodes:
-          type: array
-          minItems: 1
-          items:
-            type: object
-            required: [code, payroll]
-            properties:
-              code: { type: string, description: 'NCCI class code' }
-              description: { type: string }
-              payroll: { type: number }
-              rate: { type: number, description: 'Per $100 of payroll' }
-
-    Umbrella:
-      type: object
-      description: Required for `umbrella` LOB.
-      required: [underlyingPolicies]
-      properties:
-        underlyingPolicies:
-          type: array
-          minItems: 1
-          items:
-            type: object
-            required: [policyNumber, lineOfBusiness]
-            properties:
-              policyNumber: { type: string }
-              lineOfBusiness: { type: string }
-
-    GeneralLiability:
-      type: object
-      description: Required for `general_liability` LOB.
-      required: [annualRevenue, operationsDescription]
-      properties:
-        annualRevenue: { type: number }
-        squareFootage: { type: integer }
-        numEmployees: { type: integer }
-        yearsInBusiness: { type: integer }
-        priorLosses: { type: integer, description: 'Number of losses in past 3 years' }
-        operationsDescription: { type: string }
-        additionalInsureds:
-          type: array
-          items:
-            type: object
-            required: [name]
-            properties:
-              name: { type: string }
-              address: { $ref: '#/components/schemas/Address' }
-
-    TruckingOperations:
+    QuotedCarrier:
       type: object
       description: |
-        Required for `trucking` LOB. Server returns **400** with a
-        field-level validation message when the LOB is `trucking` and any
-        required field is missing.
-      required: [dotNumber, operationType, radiusOfOperation, commoditiesHauled, annualMileage, numPowerUnits]
+        Read-only projection of a `Proposed_Carrier__c` row. CAP intake does
+        NOT accept `policies[].quotedCarriers[]` on POST; those rows are
+        populated by downstream quoting workflows and surfaced here on GET.
       properties:
-        dotNumber: { type: string, description: 'USDOT number' }
-        mcNumber: { type: string, description: 'Motor Carrier number (interstate)' }
-        operationType: { type: string, enum: [for_hire, private_carrier, both] }
-        radiusOfOperation: { type: string, enum: [local, intermediate, long_haul] }
-        commoditiesHauled:
-          type: array
-          minItems: 1
-          items: { type: string }
-        annualMileage: { type: integer, description: 'Total fleet miles' }
-        hazmtCertified: { type: boolean, description: 'Hazardous materials certified' }
-        numPowerUnits: { type: integer, description: 'Number of trucks/tractors' }
-        numTrailers: { type: integer }
+        name:        { type: string, description: 'Carrier name' }
+        code:        { type: string, description: 'Quoting carrier code' }
+        quoteNumber: { type: string }
+        premium:     { type: number }
+        status:      { type: string }
+        term:        { type: string }
+        failureReason: { type: string }
+
+    AdditionalInsured:
+      type: object
+      description: |
+        Certificate-holder / co-insured for a GL policy. Carried at
+        `policies[].additionalInsureds[]`. Accepted on the wire but
+        not persisted today.
+      required: [name]
+      properties:
+        name: { type: string }
+        address: { $ref: '#/components/schemas/Address' }
+
+    ClassificationCode:
+      type: object
+      description: |
+        Workers-comp class code. Carried at
+        `policies[].classificationCodes[]`. Accepted on the wire but
+        not persisted today.
+      required: [code, payroll]
+      properties:
+        code: { type: string, description: 'NCCI class code' }
+        description: { type: string }
+        payroll: { type: number }
+        rate: { type: number, description: 'Per $100 of payroll' }
 
     Coverage:
       type: object
@@ -3170,17 +3135,6 @@ components:
         appliesTo: { type: string }
         waitingPeriodDays: { type: integer }
         percentOfA: { type: number }
-
-    QuotedCarrier:
-      type: object
-      properties:
-        name: { type: string }
-        code: { type: string }
-        quoteNumber: { type: string }
-        premium: { type: number }
-        status: { type: string }
-        term: { type: string }
-        failureReason: { type: string }
 
     # ----- Agency -----------------------------------------------------------
     AgencyWriteRequest:

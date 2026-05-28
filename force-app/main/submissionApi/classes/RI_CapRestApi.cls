@@ -324,18 +324,14 @@ global with sharing class RI_CapRestApi {
     @TestVisible
     private static Map<String, Object> buildSubmissionDetail(Submission__c env) {
         Map<String, Object> result = new Map<String, Object>();
-        // schema v2: submissionId IS the Salesforce Id (no separate external id).
+        // Top-level identity + lifecycle. `submissionId` is the Salesforce Id.
+        // Per-entity timestamps live on each entity's own block (account.createdAt,
+        // policies[i].createdAt, etc.); submission timestamps live under
+        // `data.submission` to avoid duplication at the envelope root.
         result.put('submissionId', env.Id);
         result.put('accountId', env.Account__c);
         result.put('underwritingId', env.Underwriting__c);
         result.put('status', env.Status__c);
-        result.put('source', env.Source__c);
-        result.put('channel', env.Channel__c);
-        result.put('agentCode', env.Agent_Code__c);
-        result.put('submittedAt', env.Submitted_At__c);
-        result.put('remarks', env.Remarks__c);
-        result.put('createdAt', env.CreatedDate);
-        result.put('updatedAt', env.LastModifiedDate);
 
         // schema v2: Canonical_Envelope_JSON__c is gone — reconstruct from raw
         // payload only. The DTO replay is no longer cached separately.
@@ -346,6 +342,10 @@ global with sharing class RI_CapRestApi {
             Object replay = parseJsonSafe(env.Raw_Payload_JSON__c);
             if (replay instanceof Map<String, Object>) {
                 Map<String, Object> envelope = (Map<String, Object>) replay;
+                // Replay account / business / contacts / policies / submission
+                // from the inbound body. `business` is a top-level sibling of
+                // `account` to mirror the POST request shape; `overlayLiveState`
+                // refreshes it from the current Account record below.
                 for (String key : new List<String>{ 'account', 'business', 'contacts', 'policies', 'submission' }) {
                     if (envelope.containsKey(key)) {
                         result.put(key, envelope.get(key));
@@ -353,6 +353,24 @@ global with sharing class RI_CapRestApi {
                 }
             }
         }
+
+        // Merge canonical submission fields (server values + server-managed
+        // timestamps) onto whatever the raw-payload replay produced for the
+        // `submission` block. Caller-supplied submissionId / submittedAt are
+        // overwritten with the server-authoritative SF Id and DateTime. Per
+        // memory feedback_cap_api_no_legacy_ids: server owns identity.
+        Map<String, Object> submissionBlock = (result.get('submission') instanceof Map<String, Object>)
+            ? (Map<String, Object>) result.get('submission')
+            : new Map<String, Object>();
+        submissionBlock.put('submissionId', env.Id);
+        submissionBlock.put('source', env.Source__c);
+        submissionBlock.put('channel', env.Channel__c);
+        submissionBlock.put('agentCode', env.Agent_Code__c);
+        submissionBlock.put('submittedAt', env.Submitted_At__c);
+        submissionBlock.put('remarks', env.Remarks__c);
+        submissionBlock.put('createdAt', env.CreatedDate);
+        submissionBlock.put('updatedAt', env.LastModifiedDate);
+        result.put('submission', submissionBlock);
 
         result.put('policyOutcomes', parseJsonSafe(env.Policy_Outcomes_JSON__c));
 
@@ -390,7 +408,7 @@ global with sharing class RI_CapRestApi {
         if (env.Account__c == null) {
             return;
         }
-        // ---- Account: merge live snapshot onto the input replay ----------------
+        // ---- Account + Business: merge live snapshot onto the input replay -----
         try {
             List<Account> accts = [
                 SELECT Legacy_AccountId__c
@@ -406,6 +424,14 @@ global with sharing class RI_CapRestApi {
                     ? (Map<String, Object>) existing
                     : new Map<String, Object>();
                 result.put('account', mergeMap(base, liveMap));
+
+                // Refresh top-level `business` from the live account record
+                // (it's a sibling of `account` at the envelope root, mirroring
+                // the POST request shape).
+                RI_AccountReadDTO.BusinessProjection liveBiz = RI_AccountReadDTO.projectBusiness(live);
+                if (liveBiz != null) {
+                    result.put('business', toMap(liveBiz));
+                }
             }
         } catch (Exception ignored) {
             // Best-effort; the input replay stays if the live read fails.
