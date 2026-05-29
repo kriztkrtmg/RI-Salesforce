@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Template CAP webhook endpoint record. Source-tracks the public fields
+    (Hostname, Description, Max_Attempts) and leaves Signing_Secret__c blank
+    on purpose — secrets don't belong in source. Active__c is false so the
+    record is deliberately inert until an operator sets the secret and
+    flips it on.
+
+    Per-environment setup (no Setup UI required) is at the bottom of
+    docs/openapi/webhook-receiver-guide.md — runs as anonymous Apex via
+    Metadata.Operations.enqueueDeployment().
+-->
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Example Partner</label>
+    <protected>false</protected>
+    <values>
+        <field>Hostname__c</field>
+        <value xsi:type="xsd:string">webhooks.example.com</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Signing_Secret__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Max_Attempts__c</field>
+        <value xsi:type="xsd:double">5</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Template record. Clone per partner: rename the file (DeveloperName), update Hostname, then set Signing_Secret + Active via the post-deploy Apex helper.</value>
+    </values>
+</CustomMetadata>
