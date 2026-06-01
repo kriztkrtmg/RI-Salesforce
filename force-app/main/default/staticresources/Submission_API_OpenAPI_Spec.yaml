@@ -10,9 +10,9 @@ info:
 
     ## Companion docs
 
-    - [Department ↔ Line of Business matrix](./department-lob-matrix.html) — which LOBs are allowed under which `department`.
-    - [Line of Business glossary](./line-of-business-glossary.html) — plain-English definitions and industry shortcuts for each LOB.
-    - [API gaps blocking the W-02 renewal-scoring engine](./api-gaps-renewal-scoring.html) — server-side derivation of every BRD-W02 §8.2 / §8.2a scoring input, plus the one remaining real gap (`Open_Service_Requests`).
+    - [Department ↔ Line of Business matrix](./docs.html#department-lob-matrix.md) — which LOBs are allowed under which `department`.
+    - [Line of Business glossary](./docs.html#line-of-business-glossary.md) — plain-English definitions and industry shortcuts for each LOB.
+    - [API gaps blocking the W-02 renewal-scoring engine](./docs.html#api-gaps-renewal-scoring.md) — server-side derivation of every BRD-W02 §8.2 / §8.2a scoring input, plus the one remaining real gap (`Open_Service_Requests`).
 
     ## Conventions
 
@@ -2279,8 +2279,8 @@ components:
 
         `lineOfBusiness` is constrained by `department`. The validator rejects
         any combination outside the matrix below with **400
-        `INCONSISTENT_FIELDS`**. See [the Department ↔ LOB matrix](./department-lob-matrix.html)
-        for the full reference, and [the LOB glossary](./line-of-business-glossary.html)
+        `INCONSISTENT_FIELDS`**. See [the Department ↔ LOB matrix](./docs.html#department-lob-matrix.md)
+        for the full reference, and [the LOB glossary](./docs.html#line-of-business-glossary.md)
         for plain-English definitions of each LOB code and its industry
         shortcut(s).
 
@@ -2877,7 +2877,7 @@ components:
             `GET /policies/{policyId}` only — bulk list paths return null
             (governor-limit safety). `Open_Service_Requests` is **not yet
             emitted** because `Case` has no `Policy__c` lookup in the
-            current data model; tracked in `api-gaps-renewal-scoring.html`.
+            current data model; tracked in `api-gaps-renewal-scoring.md`.
           items:
             type: string
             enum:
