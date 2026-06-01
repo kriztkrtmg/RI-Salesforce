@@ -141,7 +141,7 @@ Update as each org gets cleaned up.
 | Org | Preflight ran | All-NO? | Deploy needed | Date deployed | Notes |
 |---|---|---|---|---|---|
 | `qastageb` | 2026-05-27 | Yes | No | n/a | All 6 already absent before this commit landed. |
-| `cosmosqa` | — | — | — | — | |
+| `cosmosqa` | 2026-05-28 | No | Yes | 2026-05-29 | Only `Submission_External_Id__c` present; trimmed manifest `destructiveChanges.cosmosqa.xml` deployed via `NoTestRun` (test gate blocked by orthogonal `NO_SINGLE_MAIL_PERMISSION` cluster). Field-drop validate ID `0AfOu00000DzYQHKA3`; real deploy ID `0AfOu00000DzdMjKAJ`. Smoke check confirmed field gone. |
 | `qastagem` | — | — | — | — | |
 | `qastaged` | — | — | — | — | |
 | `pandora` | — | — | — | — | |

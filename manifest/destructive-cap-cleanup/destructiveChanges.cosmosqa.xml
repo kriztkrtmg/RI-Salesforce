@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Per-org trimmed destructive payload for cosmosqa.
+
+    Preflight on cosmosqa (2026-05-28) showed only 1 of the 6 fields exists:
+
+      Submission__c.Submission_External_Id__c          YES
+      VRNA__Policy__c.Policy_Details_JSON__c           NO  (never reached cosmosqa)
+      VRNA__Policy__c.Submission_Id__c                 NO
+      RI_Coverage__c.Legacy_CoverageId__c              NO
+      RI_Location__c.Legacy_LocationId__c              NO
+      RI_Beneficiary__c.Legacy_BeneficiaryId__c        NO
+
+    Data preflight: 0 rows in Submission__c on cosmosqa — no CSV backup needed.
+    Dependency preflight (after forward deploy): 0 components reference the field.
+
+    See manifest/destructive-cap-cleanup/README.md for the full runbook.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Submission__c.Submission_External_Id__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>59.0</version>
+</Package>
