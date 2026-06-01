@@ -338,7 +338,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - $ref: '#/components/schemas/ApiResponse'
                   - type: object
                     properties:
                       data:
