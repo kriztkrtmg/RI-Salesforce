@@ -50,13 +50,8 @@ public with sharing class RI_OutreachFormService {
      */
     public static void updateOutreachStatus(String status, Id outreachId) {
         if (String.isNotBlank(status) && outreachId != null) {
-            try {
-                Outreach__c outreach = new Outreach__c(Id = outreachId, Status__c = status);
-                update outreach;
-            } catch (Exception ex) {
-                Logger.error(ex.getMessage(), ex);
-                Logger.saveLog();
-            }
+            Outreach__c outreach = new Outreach__c(Id = outreachId, Status__c = status);
+            update outreach;
         }
     }
 
