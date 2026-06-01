@@ -17,9 +17,8 @@ public with sharing class RI_RenewalPipelineSpotlightPredicate {
         switch on filterKey {
             when 'expiredStillPending' {
                 return '(VRNA__Expiration_Date__c = LAST_N_DAYS:60 ' +
-                    'AND (VRNA__Superseded_By__c = null ' +
-                    'OR VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
-                    'OR VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\') ' +
+                    'AND VRNA__Superseded_By__r.RecordType.Name NOT IN (\'Written PL\', \'Written CL\', \'Written Benefits\') ' +
+                    'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Not Written (Not Sold)\' ' +
                     'AND VRNA__Superseded_By__r.CCV_Policy__c = false' +
                     ')';
             }
