@@ -491,6 +491,10 @@ public with sharing class RI_RatingMasterSelector {
      * codes. Used by the rater table to flip "Set Login" → "Manage" on rows where the agent
      * already saved credentials.
      *
+     * A default credential (Is_Default__c = TRUE, saved for all states + all LOBs via Carrier
+     * Management) has null State__c / Policy_Type__c, so it must be matched on the flag rather
+     * than the exact (state, policyType) scope — otherwise the row stays on "Set Login".
+     *
      * Source-of-truth match with RI_RMCredentialService.save / getContext, which both work
      * directly against this SObject.
      */
@@ -515,10 +519,11 @@ public with sharing class RI_RatingMasterSelector {
             FROM Agent_Carrier_Credential__c
             WHERE
                 Agent__c = :agentId
-                AND State__c = :state
-                AND Policy_Type__c = :policyType
                 AND Carrier_Code__c IN :carrierCodes
                 AND Is_Deleted__c = FALSE
+                AND (Is_Default__c = TRUE
+                OR (State__c = :state
+                AND Policy_Type__c = :policyType))
         ]) {
             if (String.isNotBlank(row.Carrier_Code__c)) {
                 result.add(row.Carrier_Code__c);
