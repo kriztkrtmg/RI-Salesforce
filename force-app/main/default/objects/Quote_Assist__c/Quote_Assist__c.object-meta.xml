@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Quote_Assist_Lightning_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Quote_Assist_Lightning_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -169,6 +169,7 @@
     </nameField>
     <pluralLabel>Quote Assists</pluralLabel>
     <searchLayouts>
+        <excludedStandardButtons>New</excludedStandardButtons>
         <searchResultsAdditionalFields>Policy__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Quote_Assist_Type__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Turnaround_Date__c</searchResultsAdditionalFields>

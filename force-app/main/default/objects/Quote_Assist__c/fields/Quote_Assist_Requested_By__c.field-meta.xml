@@ -3,7 +3,6 @@
     <fullName>Quote_Assist_Requested_By__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>The user who requested the quote assist.</description>
-    <externalId>false</externalId>
     <label>Quote Assist Requested By</label>
     <referenceTo>User</referenceTo>
     <relationshipName>Quote_Assists_Requested</relationshipName>
