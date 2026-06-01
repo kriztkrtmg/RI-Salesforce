@@ -182,20 +182,117 @@ global with sharing class RI_CapRestApi {
         return buildSubmissionDetail(stub);
     }
 
+    // Last sanitization summary from parseBody — surfaced as a response warning
+    // when the typed deserialize succeeds. Reset at the top of every parseBody call.
+    @TestVisible
+    private static List<String> lastDroppedFields;
+
     @TestVisible
     private static RI_CapDTO parseBody(String rawBody) {
+        lastDroppedFields = null;
         if (String.isBlank(rawBody)) {
             return null;
         }
-        String normalized = normalizeReservedKeys(rawBody);
-        // Accept lookup-backed policy identity fields as either bare strings
-        // (back-compat) or objects (symmetric with response).
-        normalized = RI_CapPolicyDTO.normalizeLookupRefs(normalized);
+
+        // Phase 1: permissive sanitization. Apex `JSON.deserialize` is strict on
+        // unknown fields with no toggle; we pre-parse to an untyped Map, drop
+        // unknown keys per the DTO shape registry, then re-serialize for typed
+        // deserialize. Dropped keys are surfaced as a non-fatal warning.
+        Map<String, Object> untyped;
         try {
-            return (RI_CapDTO) JSON.deserialize(normalized, RI_CapDTO.class);
-        } catch (Exception e) {
-            throw new RI_MissingParamException('Invalid JSON: ' + e.getMessage());
+            Object parsed = JSON.deserializeUntyped(rawBody);
+            if (!(parsed instanceof Map<String, Object>)) {
+                throw new RI_MissingParamException('Invalid JSON: request body must be a JSON object');
+            }
+            untyped = (Map<String, Object>) parsed;
+        } catch (RI_MissingParamException reraise) {
+            throw reraise;
+        } catch (Exception parseEx) {
+            throw new RI_MissingParamException('Invalid JSON: could not parse request body — ' + parseEx.getMessage());
         }
+        RI_CapJsonSanitizer.SanitizationResult clean = RI_CapJsonSanitizer.sanitize(untyped);
+        lastDroppedFields = clean.droppedFields;
+        if (!clean.droppedFields.isEmpty()) {
+            Logger.warn(
+                'CAP request body contained ' +
+                    clean.droppedFields.size() +
+                    ' unknown field(s); dropped silently: ' +
+                    String.join(clean.droppedFields, ', ')
+            );
+        }
+
+        // Phase 2: lift `underwriting` out of the cleaned envelope BEFORE typed
+        // deserialize. Apex JSON.deserialize cannot reliably bind a typed
+        // `Map<String, Object>` field when the JSON values are heterogeneous
+        // (booleans + numbers + strings) — it throws "Apex Type unsupported in
+        // JSON: Object". Stash it here and re-attach after the typed pass.
+        Map<String, Object> underwritingDetour = null;
+        if (
+            clean.cleaned != null &&
+            clean.cleaned.containsKey('underwriting') &&
+            clean.cleaned.get('underwriting') instanceof Map<String, Object>
+        ) {
+            underwritingDetour = (Map<String, Object>) clean.cleaned.get('underwriting');
+            clean.cleaned.remove('underwriting');
+        }
+
+        // Phase 3: reserved-key + lookup-ref normalization (existing behavior).
+        String normalized = normalizeReservedKeys(JSON.serialize(clean.cleaned));
+        normalized = RI_CapPolicyDTO.normalizeLookupRefs(normalized);
+
+        // Phase 4: typed deserialize. With the sanitizer in front and underwriting
+        // detoured, unknown-field errors and the Map<String,Object> binding bug
+        // are both off the table; remaining failures are type-mismatches (e.g.
+        // caller sent a string where a Decimal is expected). Surface those as a
+        // user-friendly 400 naming the parser-reported reason.
+        RI_CapDTO dto;
+        try {
+            dto = (RI_CapDTO) JSON.deserialize(normalized, RI_CapDTO.class);
+        } catch (Exception e) {
+            throw new RI_MissingParamException(buildFriendlyDeserializeError(e, clean.droppedFields));
+        }
+
+        // Phase 5: re-attach the detoured underwriting map directly (no typed
+        // deserialize). The Apex Map<String,Object> field accepts the untyped
+        // Map as-is, so downstream consumers see the same shape callers sent.
+        if (underwritingDetour != null) {
+            dto.underwriting = underwritingDetour;
+        }
+        return dto;
+    }
+
+    /**
+     * @description Builds a caller-friendly error message for a typed-deserialize
+     *              failure. Apex's native messages are terse and frequently fail
+     *              to name the offending field path; this wrapper adds context.
+     */
+    private static String buildFriendlyDeserializeError(Exception e, List<String> droppedFields) {
+        String raw = e.getMessage() == null ? '(no message)' : e.getMessage();
+        String guidance;
+        if (raw.contains('Apex Type unsupported in JSON: Object')) {
+            guidance =
+                'A field value has an unexpected nested-object shape. ' +
+                'Check that every object-valued field matches its schema (e.g. ' +
+                '`vehicles[].garageAddress`, `account.mailingAddress`).';
+        } else if (raw.contains('Illegal value for primitive') || raw.contains('Cannot deserialize instance')) {
+            guidance =
+                'A field value has the wrong primitive type (e.g. a string where a ' +
+                'number or boolean is expected). Check numeric and boolean fields.';
+        } else if (raw.contains('Unexpected character')) {
+            guidance =
+                'The request body is not valid JSON. Check for trailing commas, ' +
+                'unquoted keys, or unclosed braces.';
+        } else {
+            guidance = 'See `parserError` for the raw Apex parser message.';
+        }
+        String suffix = (droppedFields != null && !droppedFields.isEmpty())
+            ? ' Note: ' +
+              droppedFields.size() +
+              ' unknown field(s) were dropped before parsing: ' +
+              String.join(droppedFields, ', ') +
+              '.'
+            : '';
+        return 'Request body does not match the CAP schema. ' + guidance + ' parserError=' + raw + suffix;
     }
 
     /**
@@ -316,7 +413,15 @@ global with sharing class RI_CapRestApi {
             return ingestResult;
         }
         Map<String, Object> detail = buildSubmissionDetail(envs[0]);
-        for (String key : new List<String>{ 'contactIds', 'policyJobIds', 'idempotent' }) {
+        for (
+            String key : new List<String>{
+                'contactIds',
+                'policyJobIds',
+                'idempotent',
+                'contactOutcomes', // per-contact insert outcomes (surfaces silent failures)
+                'retriedPolicyIndices' // populated when idempotent retry re-enqueues failed policies
+            }
+        ) {
             if (ingestResult.containsKey(key)) {
                 detail.put(key, ingestResult.get(key));
             }
