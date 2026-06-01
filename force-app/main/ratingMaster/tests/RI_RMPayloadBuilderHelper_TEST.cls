@@ -3,7 +3,8 @@ private class RI_RMPayloadBuilderHelper_TEST {
     @IsTest
     static void buildFromQuestionsEmptylistReturnsempty() {
         Map<String, Object> result = RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(
-            new List<RI_RMQuestionWrapper>(), null
+            new List<RI_RMQuestionWrapper>(),
+            null
         );
         System.assertNotEquals(null, result);
     }
@@ -12,7 +13,8 @@ private class RI_RMPayloadBuilderHelper_TEST {
     static void buildFromQuestionsExistingdatapreserved() {
         Map<String, Object> existing = new Map<String, Object>{ 'foo' => 'bar' };
         Map<String, Object> result = RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(
-            new List<RI_RMQuestionWrapper>(), existing
+            new List<RI_RMQuestionWrapper>(),
+            existing
         );
         System.assertEquals('bar', result.get('foo'));
     }
@@ -51,9 +53,7 @@ private class RI_RMPayloadBuilderHelper_TEST {
     static void unwrapPrismNextShapeHomenestedMovespolicydatatoroot() {
         String lobSection = RI_RMTestDataFactory.LOB_HOME.toLowerCase();
         Map<String, Object> payload = new Map<String, Object>{
-            lobSection => new Map<String, Object>{
-                'policyData' => new Map<String, Object>{ 'x' => 1 }
-            },
+            lobSection => new Map<String, Object>{ 'policyData' => new Map<String, Object>{ 'x' => 1 } },
             'statusOfTransaction' => new Map<String, Object>{ 'lineOfBusiness' => RI_RMTestDataFactory.LOB_HOME }
         };
         RI_RMPayloadBuilderHelper.unwrapPrismNextShape(payload, RI_RMTestDataFactory.LOB_HOME);
@@ -73,9 +73,7 @@ private class RI_RMPayloadBuilderHelper_TEST {
 
     @IsTest
     static void normalizeKnownMultiSelectPathsRunswithouterror() {
-        Map<String, Object> payload = new Map<String, Object>{
-            'policyData' => new Map<String, Object>{}
-        };
+        Map<String, Object> payload = new Map<String, Object>{ 'policyData' => new Map<String, Object>{} };
         RI_RMPayloadBuilderHelper.normalizeKnownMultiSelectPaths(payload);
         System.assertNotEquals(null, payload);
     }
@@ -164,9 +162,7 @@ private class RI_RMPayloadBuilderHelper_TEST {
     static void normalizeKnownMultiSelectPathsStringvalueCoercestolist() {
         Map<String, Object> payload = new Map<String, Object>{
             'policyData' => new Map<String, Object>{
-                'discount' => new Map<String, Object>{
-                    'discountsThatApply' => 'D1,D2'
-                }
+                'discount' => new Map<String, Object>{ 'discountsThatApply' => 'D1,D2' }
             }
         };
         RI_RMPayloadBuilderHelper.normalizeKnownMultiSelectPaths(payload);
@@ -205,12 +201,17 @@ private class RI_RMPayloadBuilderHelper_TEST {
             'policyData' => new Map<String, Object>(),
             'driverVehicles' => new List<Object>{ 'old-mapping' }
         };
-        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper(RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE, 'TEXT', 'SAGE_DRIVER');
+        RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper(
+            RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE,
+            'TEXT',
+            'SAGE_DRIVER'
+        );
         q.acordPath = 'driverVehicles[0].driverId';
         q.answer = 'driver-1';
         q.relatedSubheaderCode = 'vehicle-1';
         Map<String, Object> result = RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(
-            new List<RI_RMQuestionWrapper>{ q }, existing
+            new List<RI_RMQuestionWrapper>{ q },
+            existing
         );
         System.assertNotEquals(null, result);
     }
@@ -219,7 +220,11 @@ private class RI_RMPayloadBuilderHelper_TEST {
     static void buildFromQuestionsDwellinglimitquestionSetslimit() {
         // Drives lines 52-54 (DWELLING_LIMIT detection) and percentage override branch
         // when subsequent questions reference it.
-        RI_RMQuestionWrapper dwell = RI_RMTestDataFactory.newQuestionWrapper(RI_QIDs.QUESTION_ID_DWELLING_LIMIT, 'CURRENCY', 'SAGE_COVERAGE_HOME');
+        RI_RMQuestionWrapper dwell = RI_RMTestDataFactory.newQuestionWrapper(
+            RI_QIDs.QUESTION_ID_DWELLING_LIMIT,
+            'CURRENCY',
+            'SAGE_COVERAGE_HOME'
+        );
         dwell.acordPath = 'policyData.dwellingLimit';
         dwell.answer = '300000';
 
@@ -229,7 +234,8 @@ private class RI_RMPayloadBuilderHelper_TEST {
         multi.isMultiSelect = true;
 
         Map<String, Object> result = RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(
-            new List<RI_RMQuestionWrapper>{ dwell, multi }, null
+            new List<RI_RMQuestionWrapper>{ dwell, multi },
+            null
         );
         System.assertNotEquals(null, result);
     }
@@ -244,26 +250,105 @@ private class RI_RMPayloadBuilderHelper_TEST {
         RI_RMQuestionWrapper sub = RI_RMTestDataFactory.newQuestionWrapper('VIN', 'TEXT', 'SAGE_VEHICLE');
         sub.acordPath = 'addVehicle.vin';
         sub.answer = '1HGBH41JXMN109186';
-        formQ.formEntries = new List<List<RI_RMQuestionWrapper>>{
-            new List<RI_RMQuestionWrapper>{ sub }
-        };
+        formQ.formEntries = new List<List<RI_RMQuestionWrapper>>{ new List<RI_RMQuestionWrapper>{ sub } };
         Map<String, Object> existing = new Map<String, Object>{
             'vehicles' => new List<Object>{ new Map<String, Object>{ 'extraField' => 'keepMe' } }
         };
         Map<String, Object> result = RI_RMPayloadBuilderHelper.buildQuoteSubmissionFromQuestions(
-            new List<RI_RMQuestionWrapper>{ formQ }, existing
+            new List<RI_RMQuestionWrapper>{ formQ },
+            existing
         );
         System.assertNotEquals(null, result);
         System.assert(result.containsKey('vehicles'));
     }
 
     @IsTest
+    static void ensureFloodDwellLocationAddressCopiesFromRootAddress() {
+        // Phoenix Flood question validator rejects calls without policyData.dwell.location.address.
+        // Root address has typeCode + line1/city/state/postal; helper must propagate them.
+        Map<String, Object> rootAddr = new Map<String, Object>{
+            'typeCode' => 'MAILING_ADDRESS',
+            'line1' => '123 Main St',
+            'city' => 'Atlanta',
+            'stateOrProvinceCode' => 'GA',
+            'postalCode' => '30303'
+        };
+        Map<String, Object> payload = new Map<String, Object>{ 'address' => rootAddr };
+
+        RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(payload);
+
+        Map<String, Object> dwellAddr = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) payload.get(
+                        'policyData'
+                    ))
+                    .get('dwell'))
+                .get('location'))
+            .get('address');
+        System.assertEquals('MAILING_ADDRESS', dwellAddr.get('typeCode'));
+        System.assertEquals('123 Main St', dwellAddr.get('line1'));
+        System.assertEquals('Atlanta', dwellAddr.get('city'));
+        System.assertEquals('GA', dwellAddr.get('stateOrProvinceCode'));
+        System.assertEquals('30303', dwellAddr.get('postalCode'));
+    }
+
+    @IsTest
+    static void ensureFloodDwellLocationAddressDefaultsTypeCodeWhenMissing() {
+        // Root address lacks typeCode → helper must default to MAILING_ADDRESS so the
+        // validator never sees the field missing.
+        Map<String, Object> rootAddr = new Map<String, Object>{
+            'line1' => '1 Way',
+            'city' => 'Tampa',
+            'stateOrProvinceCode' => 'FL',
+            'postalCode' => '33602'
+        };
+        Map<String, Object> payload = new Map<String, Object>{ 'address' => rootAddr };
+
+        RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(payload);
+
+        Map<String, Object> dwellAddr = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) payload.get(
+                        'policyData'
+                    ))
+                    .get('dwell'))
+                .get('location'))
+            .get('address');
+        System.assertEquals('MAILING_ADDRESS', dwellAddr.get('typeCode'));
+    }
+
+    @IsTest
+    static void ensureFloodDwellLocationAddressPreservesExistingValues() {
+        // If the payload already has a dwell.location.address, helper must not clobber
+        // existing values — only fill in keys that are missing.
+        Map<String, Object> existingDwellAddr = new Map<String, Object>{
+            'typeCode' => 'PROPERTY_ADDRESS',
+            'line1' => 'Old line'
+        };
+        Map<String, Object> location = new Map<String, Object>{ 'address' => existingDwellAddr };
+        Map<String, Object> dwell = new Map<String, Object>{ 'location' => location };
+        Map<String, Object> policyData = new Map<String, Object>{ 'dwell' => dwell };
+        Map<String, Object> rootAddr = new Map<String, Object>{
+            'typeCode' => 'MAILING_ADDRESS',
+            'line1' => 'Root line',
+            'city' => 'Tampa'
+        };
+        Map<String, Object> payload = new Map<String, Object>{ 'address' => rootAddr, 'policyData' => policyData };
+
+        RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(payload);
+
+        Map<String, Object> dwellAddr = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) payload.get(
+                        'policyData'
+                    ))
+                    .get('dwell'))
+                .get('location'))
+            .get('address');
+        System.assertEquals('PROPERTY_ADDRESS', dwellAddr.get('typeCode'), 'existing typeCode must be preserved');
+        System.assertEquals('Old line', dwellAddr.get('line1'), 'existing line1 must be preserved');
+        System.assertEquals('Tampa', dwellAddr.get('city'), 'missing keys must be filled from root');
+    }
+
+    @IsTest
     static void unwrapPrismNextShapeLobnestedandexistingflatDeepmerges() {
         String lobSection = RI_RMTestDataFactory.LOB_HOME.toLowerCase();
         Map<String, Object> payload = new Map<String, Object>{
-            lobSection => new Map<String, Object>{
-                'policyData' => new Map<String, Object>{ 'a' => 1, 'b' => 2 }
-            },
+            lobSection => new Map<String, Object>{ 'policyData' => new Map<String, Object>{ 'a' => 1, 'b' => 2 } },
             'policyData' => new Map<String, Object>{ 'b' => 99, 'c' => 3 }
         };
         RI_RMPayloadBuilderHelper.unwrapPrismNextShape(payload, RI_RMTestDataFactory.LOB_HOME);

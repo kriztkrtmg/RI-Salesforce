@@ -59,7 +59,6 @@ export default class CarrierAttributeSearch extends LightningElement {
         { label: 'State', fieldName: 'State__c', sortable: true },
         { label: 'Line of Business/Product', fieldName: 'Appointed_LOBs__c', sortable: true },
         // { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
-        // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
         // { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
         { label: 'New Business', fieldName: 'Rating__c', sortable: true },
         { label: 'Commission', fieldName: 'CommissionPercent', sortable: true },
@@ -73,7 +72,7 @@ export default class CarrierAttributeSearch extends LightningElement {
             }
         },
         // { label: 'Appoint Fee', fieldName: 'Fee', sortable: true },
-        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },        
+        { label: 'Tags', fieldName: 'Tags__c', sortable: true },
         { label: 'SF Rater', fieldName: 'RaterCheck', sortable: true, 
             cellAttributes: { 
                 class: { fieldName: 'raterColorClass' }

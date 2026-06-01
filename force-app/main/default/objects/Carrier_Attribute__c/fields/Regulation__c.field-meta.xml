@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Regulation__c</fullName>
+    <description>Per-(state, LOB, source) regulation for this appetite. Admitted vs Non-Admitted varies by state, so the authoritative regulation lives at this appetite level. Account.Regulation__c is retained as a carrier-level summary; the Markets API search filter evaluates this appetite field via SOQL INCLUDES.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Whether this appetite writes business as Admitted, Non-Admitted, or both in this state.</inlineHelpText>
+    <label>Regulation</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Admitted</fullName>
+                <default>false</default>
+                <label>Admitted</label>
+            </value>
+            <value>
+                <fullName>Non-Admitted</fullName>
+                <default>false</default>
+                <label>Non-Admitted</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

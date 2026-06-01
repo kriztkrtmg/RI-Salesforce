@@ -27,14 +27,21 @@ public with sharing class RI_RatingMasterSelector {
         'Commission_Percent__c',
         'Rating__c',
         'Promotions__c',
-        'Additional_Qualifier_c__c'
+        'Tags__c',
+        'Source__c'
     };
 
     // ── Policies ──
 
     public static List<VRNA__Policy__c> queryPolicies(List<String> policyIds) {
         return [
-            SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c, VRNA__Account__c
+            SELECT
+                Id,
+                Name,
+                VRNA__Policy_Type__c,
+                VRNA__Policy_Issuing_State_picklist__c,
+                VRNA__Department__c,
+                VRNA__Account__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
         ];
@@ -130,9 +137,7 @@ public with sharing class RI_RatingMasterSelector {
             return new List<Quote_Request__c>();
         }
         Set<Id> accountIds = new Set<Id>();
-        for (VRNA__Policy__c home : [
-            SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :homePolicyIds
-        ]) {
+        for (VRNA__Policy__c home : [SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :homePolicyIds]) {
             if (home.VRNA__Account__c != null) {
                 accountIds.add(home.VRNA__Account__c);
             }
@@ -251,7 +256,83 @@ public with sharing class RI_RatingMasterSelector {
                 AND Quoting_Carrier_Code__c IN :phoenixCarrierCodes
                 AND State__c = :state
                 AND Appointed_LOBs__c = :policyType
-                AND Additional_Qualifier_c__c LIKE :deptFilter
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
+                AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Rating__c != 'Not Accepting'
+            ORDER BY Rating__c DESC
+        ];
+    }
+
+    /**
+     * Lightweight existence check: is there any Rater_Available__c=TRUE Carrier_Attribute__c
+     * row matching this policy's scope? Used by ri_ratingMasterFlow to decide whether to
+     * show the address-verification modal. If false, the agent can only see the explore
+     * market — no quoting is possible, so the address modal serves no purpose.
+     *
+     * Intentionally does NOT consult Phoenix — pure SOQL keeps this off the critical path.
+     * Worst case: returns true when Phoenix actually can't quote the carrier (the modal
+     * shows for nothing). Never wrongly returns false (the user would lose the address
+     * verification step they need).
+     */
+    public static Boolean hasAnyRaterCarrier(String state, String policyType, String department) {
+        if (String.isBlank(state) || String.isBlank(policyType)) {
+            return false;
+        }
+        String deptFilter = '%' + String.escapeSingleQuotes(department == null ? '' : department) + '%';
+        List<Carrier_Attribute__c> rows = [
+            SELECT Id
+            FROM Carrier_Attribute__c
+            WHERE
+                Rater_Available__c = TRUE
+                AND State__c = :state
+                AND Appointed_LOBs__c = :policyType
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
+                AND Carrier__r.Agent_Visibility__c = TRUE
+                AND Rating__c != 'Not Accepting'
+            LIMIT 1
+        ];
+        return !rows.isEmpty();
+    }
+
+    /**
+     * Rater-flagged carriers whose Quoting_Carrier_Code__c is NOT in the Phoenix-supported
+     * set — i.e. rows that *would* belong in the rater table if Phoenix could quote them.
+     * Service layer appends these to the explore list so the agent still sees the market
+     * instead of having the carrier silently vanish from both tables.
+     *
+     * Empty phoenixCarrierCodes → every rater row falls through to explore (correct: no
+     * Phoenix coverage at all for this state/LOB).
+     */
+    public static List<Carrier_Attribute__c> queryRaterCarriersNotInPhoenix(
+        Set<String> phoenixCarrierCodes,
+        String state,
+        String policyType,
+        String department
+    ) {
+        String deptFilter = '%' + String.escapeSingleQuotes(department) + '%';
+        Set<String> codes = phoenixCarrierCodes == null ? new Set<String>() : phoenixCarrierCodes;
+        return [
+            SELECT
+                Id,
+                Carrier__c,
+                Carrier__r.Name,
+                Carrier__r.Commission_Percentage__c,
+                Carrier__r.Carrier_Portal_URL__c,
+                Carrier__r.VRNA__Company_Logo_URL__c,
+                Quoting_Carrier_Code__c,
+                Commission_Percent__c,
+                Rating__c,
+                Promotions__c
+            FROM Carrier_Attribute__c
+            WHERE
+                Rater_Available__c = TRUE
+                AND Quoting_Carrier_Code__c NOT IN :codes
+                AND State__c = :state
+                AND Appointed_LOBs__c = :policyType
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
                 AND Carrier__r.Agent_Visibility__c = TRUE
                 AND Rating__c != 'Not Accepting'
             ORDER BY Rating__c DESC
@@ -281,7 +362,8 @@ public with sharing class RI_RatingMasterSelector {
                 Rater_Available__c = FALSE
                 AND State__c = :state
                 AND Appointed_LOBs__c = :policyType
-                AND Additional_Qualifier_c__c LIKE :deptFilter
+                AND Tags__c LIKE :deptFilter
+                AND Source__c = 'Renegade'
                 AND Carrier__r.Agent_Visibility__c = TRUE
                 AND Rating__c != 'Not Accepting'
             ORDER BY Rating__c DESC
@@ -629,15 +711,22 @@ public with sharing class RI_RatingMasterSelector {
     public static List<Proposed_Carrier__c> queryProposedCarriersForPolicy(String policyId) {
         return [
             SELECT
-                Id, Name, Policy__c,
+                Id,
+                Name,
+                Policy__c,
                 Carrier_Name__c,
                 Carrier_Name__r.Name,
                 Carrier_Name__r.VRNA__Company_Logo_URL__c,
                 Carrier_Name__r.Carrier_Short_Name__c,
                 Billing_Company__c,
                 Billing_Company__r.Name,
-                Premium__c, Policy_Term__c, Status__c, Source__c,
-                Comments__c, Competitive_Quote_Flag__c, CreatedDate
+                Premium__c,
+                Policy_Term__c,
+                Status__c,
+                Source__c,
+                Comments__c,
+                Competitive_Quote_Flag__c,
+                CreatedDate
             FROM Proposed_Carrier__c
             WHERE Policy__c = :policyId
             ORDER BY CreatedDate DESC
@@ -653,7 +742,11 @@ public with sharing class RI_RatingMasterSelector {
         List<Carrier_Attribute__c> attrs = [
             SELECT Carrier__c, Quoting_Carrier_Code__c
             FROM Carrier_Attribute__c
-            WHERE Quoting_Carrier_Code__c IN :carrierCodes AND State__c = :state AND Rater_Available__c = TRUE
+            WHERE
+                Quoting_Carrier_Code__c IN :carrierCodes
+                AND State__c = :state
+                AND Rater_Available__c = TRUE
+                AND Source__c = 'Renegade'
         ];
         for (Carrier_Attribute__c attr : attrs) {
             carrierAccountMap.put(attr.Quoting_Carrier_Code__c, attr.Carrier__c);
@@ -671,9 +764,11 @@ public with sharing class RI_RatingMasterSelector {
         if (String.isBlank(carrierCode)) {
             return null;
         }
-        String soql = 'SELECT Quoting_Portal_URL__c FROM Carrier_Attribute__c '
-            + 'WHERE Quoting_Carrier_Code__c = :carrierCode '
-            + 'AND Quoting_Portal_URL__c != null';
+        String soql =
+            'SELECT Quoting_Portal_URL__c FROM Carrier_Attribute__c ' +
+            'WHERE Quoting_Carrier_Code__c = :carrierCode ' +
+            'AND Quoting_Portal_URL__c != null ' +
+            'AND Source__c = \'Renegade\'';
         if (String.isNotBlank(state)) {
             soql += ' AND State__c = :state';
         }

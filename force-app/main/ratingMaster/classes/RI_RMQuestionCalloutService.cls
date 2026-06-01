@@ -14,6 +14,7 @@ public class RI_RMQuestionCalloutService {
             .setQuestions(answeredQuestions)
             .setQuoteRequest(quoteRequest)
             .build();
+        requestPayload = ensureFloodDwellLocationIfNeeded(requestPayload, quoteRequest);
         return new RI_RMQuestionApiResponse(
             RI_RMQuestionCalloutHelper.getFollowUpQuestions(quoteRequest.Line_of_Business_Type__c, requestPayload)
         );
@@ -50,6 +51,9 @@ public class RI_RMQuestionCalloutService {
         payload.remove('_formEntryData');
         payload.remove('_floodCarrierCodes');
         RI_RMPayloadBuilderHelper.stripAgentCredentials(payload);
+        if ('FLOOD'.equalsIgnoreCase(quoteRequest.Line_of_Business_Type__c)) {
+            RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(payload);
+        }
 
         String response = RI_RMQuestionCalloutHelper.validateAnswers(
             quoteRequest.Line_of_Business_Type__c,
@@ -71,7 +75,21 @@ public class RI_RMQuestionCalloutService {
         }
     }
 
+    private static String ensureFloodDwellLocationIfNeeded(String payloadJson, Quote_Request__c quoteRequest) {
+        if (String.isBlank(payloadJson) || !'FLOOD'.equalsIgnoreCase(quoteRequest.Line_of_Business_Type__c)) {
+            return payloadJson;
+        }
+        try {
+            Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(payloadJson);
+            RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(payload);
+            return JSON.serialize(payload);
+        } catch (Exception e) {
+            return payloadJson;
+        }
+    }
+
     private static String buildJsonPayloadFromRequest(Quote_Request__c quoteRequest) {
+        Boolean isFlood = 'FLOOD'.equalsIgnoreCase(quoteRequest.Line_of_Business_Type__c);
         if (String.isNotBlank(quoteRequest.JSON_Payload__c)) {
             // Strip internal metadata keys before sending to Phoenix
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(quoteRequest.JSON_Payload__c);
@@ -88,11 +106,17 @@ public class RI_RMQuestionCalloutService {
             // didn't include `fullQuote` per carrier, which makes Phoenix return a reduced
             // question set on the first visit to each header.
             payload.put('carriers', RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
+            if (isFlood) {
+                RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(payload);
+            }
             return JSON.serialize(payload);
         }
         Map<String, Object> baselineNode = new Map<String, Object>();
         baselineNode.put('carriers', RI_RMCalloutServicesUtil.buildCarrierNode(quoteRequest));
         baselineNode.put('address', RI_RMCalloutServicesUtil.buildAddressNode(quoteRequest));
+        if (isFlood) {
+            RI_RMPayloadBuilderHelper.ensureFloodDwellLocationAddress(baselineNode);
+        }
         return JSON.serialize(baselineNode);
     }
 }

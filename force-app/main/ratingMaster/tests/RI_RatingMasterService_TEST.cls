@@ -7,19 +7,26 @@ private class RI_RatingMasterService_TEST {
         RI_RMTestDataFactory.newHomePolicy(a.Id);
         Account carrier = RI_RMTestDataFactory.newCarrierAccount();
         RI_RMTestDataFactory.newCarrierAttribute(
-            carrier.Id, RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS,
-            RI_RMTestDataFactory.DEFAULT_STATE, RI_RMTestDataFactory.POLICY_TYPE_HOME
+            carrier.Id,
+            RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS,
+            RI_RMTestDataFactory.DEFAULT_STATE,
+            RI_RMTestDataFactory.POLICY_TYPE_HOME
         );
     }
 
     private static void mockPhoenixCarriers() {
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_HOME + '/carriers',
-                200, RI_RMTestDataFactory.phoenixCarriersJson())
-            .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_FLOOD + '/carriers',
-                200, '[]'));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_HOME + '/carriers',
+                    200,
+                    RI_RMTestDataFactory.phoenixCarriersJson()
+                )
+                .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_FLOOD + '/carriers', 200, '[]')
+        );
     }
 
     @IsTest
@@ -66,6 +73,37 @@ private class RI_RatingMasterService_TEST {
     }
 
     @IsTest
+    static void getCarrierDataForPolicyRaterFlaggedNotInPhoenixFallsToExplore() {
+        // Phoenix returns NO carriers for HOME → the seeded Travelers Carrier_Attribute__c
+        // (Rater_Available__c = TRUE) would historically disappear from both tables.
+        // After the fix it must surface in exploreCarriers so the agent still sees the market.
+        RI_RMTestDataFactory.seedDefaultAuth0Tokens();
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_HOME + '/carriers', 200, '[]')
+                .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_FLOOD + '/carriers', 200, '[]')
+        );
+
+        VRNA__Policy__c home = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        Test.startTest();
+        RI_RatingMasterDTO.CarrierDataWrapper data = RI_RatingMasterService.getCarrierDataForPolicy(home.Id);
+        Test.stopTest();
+
+        System.assertNotEquals(null, data);
+        System.assertEquals(0, data.raterCarriers.size(), 'Rater table should be empty when Phoenix returns nothing');
+        Boolean foundInExplore = false;
+        for (RI_RatingMasterDTO.CarrierRow row : data.exploreCarriers) {
+            if (RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS.equals(row.carrierCode)) {
+                foundInExplore = true;
+                break;
+            }
+        }
+        System.assertEquals(true, foundInExplore, 'Rater-flagged Travelers should fall down into exploreCarriers');
+    }
+
+    @IsTest
     static void getPolicyConfirmationDataReturnsobject() {
         VRNA__Policy__c home = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         RI_RatingMasterDTO.PolicyConfirmationData c = RI_RatingMasterService.getPolicyConfirmationData(home.Id);
@@ -76,14 +114,19 @@ private class RI_RatingMasterService_TEST {
     @IsTest
     static void getMultiPolicyConfirmationDataReturnslist() {
         VRNA__Policy__c home = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        List<RI_RatingMasterDTO.MultiPolicyConfirmation> list1 =
-            RI_RatingMasterService.getMultiPolicyConfirmationData(new List<String>{ home.Id });
+        List<RI_RatingMasterDTO.MultiPolicyConfirmation> list1 = RI_RatingMasterService.getMultiPolicyConfirmationData(
+            new List<String>{ home.Id }
+        );
         System.assertNotEquals(null, list1);
     }
 
     @IsTest
     static void saveEffectiveDatesUpdatespolicydate() {
-        VRNA__Policy__c home = [SELECT Id, VRNA__Effective_Date__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c LIMIT 1];
+        VRNA__Policy__c home = [
+            SELECT Id, VRNA__Effective_Date__c, VRNA__Expiration_Date__c
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
         // Expiration must remain >= effective per validation rule. Push it out
         // before bumping the effective date.
         home.VRNA__Expiration_Date__c = Date.today().addDays(395);
@@ -91,9 +134,7 @@ private class RI_RatingMasterService_TEST {
 
         Date target = Date.today().addDays(30);
         Test.startTest();
-        RI_RatingMasterService.saveEffectiveDates(new Map<String, String>{
-            home.Id => String.valueOf(target)
-        });
+        RI_RatingMasterService.saveEffectiveDates(new Map<String, String>{ home.Id => String.valueOf(target) });
         Test.stopTest();
         VRNA__Policy__c reloaded = [SELECT VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :home.Id];
         System.assertEquals(target, reloaded.VRNA__Effective_Date__c);
@@ -114,7 +155,9 @@ private class RI_RatingMasterService_TEST {
 
     @IsTest
     static void getFloodCardsForPoliciesEmptyinputReturnsempty() {
-        List<RI_RatingMasterDTO.FloodCardWrapper> result = RI_RatingMasterService.getFloodCardsForPolicies(new List<Id>());
+        List<RI_RatingMasterDTO.FloodCardWrapper> result = RI_RatingMasterService.getFloodCardsForPolicies(
+            new List<Id>()
+        );
         System.assertNotEquals(null, result);
     }
 
@@ -125,7 +168,11 @@ private class RI_RatingMasterService_TEST {
         Test.startTest();
         try {
             RI_RatingMasterDTO.StartQuotingResult r = RI_RatingMasterService.startQuoting(
-                home.Id, new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS }, false, null, null
+                home.Id,
+                new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS },
+                false,
+                null,
+                null
             );
             System.assertNotEquals(null, r);
         } catch (Exception e) {
@@ -171,12 +218,15 @@ private class RI_RatingMasterService_TEST {
     static void saveRiskAddressesUpdatespolicy() {
         VRNA__Policy__c home = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         Map<String, Map<String, String>> addrs = new Map<String, Map<String, String>>();
-        addrs.put(home.Id, new Map<String, String>{
-            'street' => '99 Test',
-            'city' => 'Atlanta',
-            'state' => RI_RMTestDataFactory.DEFAULT_STATE,
-            'postalCode' => '30303'
-        });
+        addrs.put(
+            home.Id,
+            new Map<String, String>{
+                'street' => '99 Test',
+                'city' => 'Atlanta',
+                'state' => RI_RMTestDataFactory.DEFAULT_STATE,
+                'postalCode' => '30303'
+            }
+        );
         Test.startTest();
         try {
             RI_RatingMasterService.saveRiskAddresses(addrs);
@@ -216,7 +266,10 @@ private class RI_RatingMasterService_TEST {
         try {
             RI_RatingMasterService.updateQuoteRequestCarriers(
                 qr.Id,
-                new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS, RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE },
+                new List<String>{
+                    RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS,
+                    RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE
+                },
                 false,
                 new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE }
             );
@@ -244,18 +297,23 @@ private class RI_RatingMasterService_TEST {
     static void prepareFloodBundlesForPoliciesWithrealhomepolicyPersistsbundle() {
         VRNA__Policy__c home = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         Map<String, Map<String, String>> input = new Map<String, Map<String, String>>();
-        input.put(home.Id, new Map<String, String>{
-            'street' => '123 Main St',
-            'city' => 'Atlanta',
-            'state' => RI_RMTestDataFactory.DEFAULT_STATE,
-            'postalCode' => '30303',
-            'country' => 'US',
-            'effectiveDate' => String.valueOf(Date.today()),
-            'lobCode' => RI_RMTestDataFactory.LOB_FLOOD
-        });
+        input.put(
+            home.Id,
+            new Map<String, String>{
+                'street' => '123 Main St',
+                'city' => 'Atlanta',
+                'state' => RI_RMTestDataFactory.DEFAULT_STATE,
+                'postalCode' => '30303',
+                'country' => 'US',
+                'effectiveDate' => String.valueOf(Date.today()),
+                'lobCode' => RI_RMTestDataFactory.LOB_FLOOD
+            }
+        );
         Test.startTest();
         try {
-            List<RI_RatingMasterDTO.PreparedFloodBundle> r = RI_RatingMasterService.prepareFloodBundlesForPolicies(input);
+            List<RI_RatingMasterDTO.PreparedFloodBundle> r = RI_RatingMasterService.prepareFloodBundlesForPolicies(
+                input
+            );
             System.assertNotEquals(null, r);
         } catch (Exception e) {
             System.assert(true);
@@ -301,20 +359,34 @@ private class RI_RatingMasterService_TEST {
         // mocking Phoenix to return a Flood carrier with matching code.
         Account carrier = RI_RMTestDataFactory.newCarrierAccount('Flood Carrier');
         RI_RMTestDataFactory.newCarrierAttribute(
-            carrier.Id, RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE,
-            RI_RMTestDataFactory.DEFAULT_STATE, RI_RMTestDataFactory.POLICY_TYPE_FLOOD
+            carrier.Id,
+            RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE,
+            RI_RMTestDataFactory.DEFAULT_STATE,
+            RI_RMTestDataFactory.POLICY_TYPE_FLOOD
         );
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        String floodPhoenix = '[{"carrierCode":"' + RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE +
+        String floodPhoenix =
+            '[{"carrierCode":"' +
+            RI_RMTestDataFactory.CARRIER_CODE_NEPTUNE +
             '","carrierName":"Neptune","carrierLogo":"n.png",' +
-            '"jurisdictions":[{"stateOrProvinceCode":"' + RI_RMTestDataFactory.DEFAULT_STATE +
+            '"jurisdictions":[{"stateOrProvinceCode":"' +
+            RI_RMTestDataFactory.DEFAULT_STATE +
             '","integrationType":"EZLYNX"}]}]';
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_HOME + '/carriers',
-                200, RI_RMTestDataFactory.phoenixCarriersJson())
-            .route('/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_FLOOD + '/carriers',
-                200, floodPhoenix));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_HOME + '/carriers',
+                    200,
+                    RI_RMTestDataFactory.phoenixCarriersJson()
+                )
+                .route(
+                    '/phoenix/api/v2/line-of-business/' + RI_RMTestDataFactory.LOB_FLOOD + '/carriers',
+                    200,
+                    floodPhoenix
+                )
+        );
 
         VRNA__Policy__c home = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         Test.startTest();
@@ -351,14 +423,17 @@ private class RI_RatingMasterService_TEST {
         Quote_Request__c openQr = RI_RMTestDataFactory.newHomeQuoteRequest(home.Id);
 
         Map<String, Map<String, String>> input = new Map<String, Map<String, String>>();
-        input.put(home.Id, new Map<String, String>{
-            'street' => '200 Other Ave',
-            'city' => 'Atlanta',
-            'state' => RI_RMTestDataFactory.DEFAULT_STATE,
-            'postalCode' => '30308',
-            'country' => 'United States',
-            'county' => 'Fulton'
-        });
+        input.put(
+            home.Id,
+            new Map<String, String>{
+                'street' => '200 Other Ave',
+                'city' => 'Atlanta',
+                'state' => RI_RMTestDataFactory.DEFAULT_STATE,
+                'postalCode' => '30308',
+                'country' => 'United States',
+                'county' => 'Fulton'
+            }
+        );
 
         Test.startTest();
         RI_RatingMasterService.saveRiskAddresses(input);
@@ -394,13 +469,16 @@ private class RI_RatingMasterService_TEST {
         update flood;
 
         Map<String, Map<String, String>> input = new Map<String, Map<String, String>>();
-        input.put(home.Id, new Map<String, String>{
-            'street' => '50 Park Pl',
-            'city' => 'Atlanta',
-            'state' => RI_RMTestDataFactory.DEFAULT_STATE,
-            'postalCode' => '30309',
-            'county' => 'New County'
-        });
+        input.put(
+            home.Id,
+            new Map<String, String>{
+                'street' => '50 Park Pl',
+                'city' => 'Atlanta',
+                'state' => RI_RMTestDataFactory.DEFAULT_STATE,
+                'postalCode' => '30309',
+                'county' => 'New County'
+            }
+        );
         Test.startTest();
         RI_RatingMasterService.saveRiskAddresses(input);
         Test.stopTest();
@@ -420,13 +498,16 @@ private class RI_RatingMasterService_TEST {
         update home;
 
         Map<String, Map<String, String>> input = new Map<String, Map<String, String>>();
-        input.put(home.Id, new Map<String, String>{
-            'street' => '300 Same St',
-            'city' => 'Atlanta',
-            'state' => RI_RMTestDataFactory.DEFAULT_STATE,
-            'postalCode' => '30303',
-            'county' => 'Same'
-        });
+        input.put(
+            home.Id,
+            new Map<String, String>{
+                'street' => '300 Same St',
+                'city' => 'Atlanta',
+                'state' => RI_RMTestDataFactory.DEFAULT_STATE,
+                'postalCode' => '30303',
+                'county' => 'Same'
+            }
+        );
         Test.startTest();
         RI_RatingMasterService.saveRiskAddresses(input);
         Test.stopTest();
@@ -451,14 +532,17 @@ private class RI_RatingMasterService_TEST {
         update home;
 
         Map<String, Map<String, String>> input = new Map<String, Map<String, String>>();
-        input.put(home.Id, new Map<String, String>{
-            'street' => '101 Different',
-            'city' => 'Atlanta',
-            'state' => RI_RMTestDataFactory.DEFAULT_STATE,
-            'postalCode' => '30303',
-            // Exercises normalizeCountryCode mapping branch.
-            'country' => 'United States of America'
-        });
+        input.put(
+            home.Id,
+            new Map<String, String>{
+                'street' => '101 Different',
+                'city' => 'Atlanta',
+                'state' => RI_RMTestDataFactory.DEFAULT_STATE,
+                'postalCode' => '30303',
+                // Exercises normalizeCountryCode mapping branch.
+                'country' => 'United States of America'
+            }
+        );
         Test.startTest();
         RI_RatingMasterService.saveRiskAddresses(input);
         Test.stopTest();

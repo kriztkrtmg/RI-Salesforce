@@ -233,29 +233,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Appointment_Status__c</picklist>
-        <values>
-            <fullName>Active</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Approval Pending</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Prospecting</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Suspended</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Terminated</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>Branch__c</picklist>
         <values>
             <fullName>A&amp;A Insurance Group LLC</fullName>

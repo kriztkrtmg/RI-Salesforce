@@ -4163,7 +4163,7 @@ components:
           type: string
         Carrier__c:
           type: string
-        Renegade_Appointment__c:
+        Appointment_Status__c:
           type: string
         Rater_Availability__c:
           type: string

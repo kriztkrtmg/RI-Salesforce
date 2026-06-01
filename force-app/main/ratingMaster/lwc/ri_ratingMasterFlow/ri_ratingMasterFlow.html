@@ -1,7 +1,12 @@
 <template>
     <c-popup-modal is-open={isOpen} size="xlarge" onclosemodal={handleCancel} onscrolltotop={handleScrollToTop}>
         <template lwc:if={isOpen}>
-            <template lwc:if={isConfirmPhase}>
+            <template lwc:if={isLoadingPhase}>
+                <div class="rm-flow-loading">
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={isConfirmPhase}>
                 <c-ri_rating-master-multi-confirmation
                     policy-ids={policyIds}
                     source={source}

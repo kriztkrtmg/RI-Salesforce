@@ -190,16 +190,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Renegade_Appointment_Status__c</fieldItem>
-                <identifier>RecordRenegade_Appointment_Status_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Quote_TAT__c</fieldItem>
                 <identifier>RecordQuote_TAT_cField</identifier>
             </fieldInstance>
@@ -216,6 +206,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_Portal_URL__c</fieldItem>
                 <identifier>RecordCarrier_Portal_URL__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Logo_URL__c</fieldItem>
+                <identifier>RecordLogo_URL__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -460,6 +460,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.AMBest_Rating__c</fieldItem>
                 <identifier>RecordAMBest_Rating_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Regulation__c</fieldItem>
+                <identifier>RecordRegulation__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AH_Appointment_Type__c</fieldItem>
+                <identifier>RecordAH_Appointment_Type__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Tags__c</fieldItem>
+                <identifier>RecordTags__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-apvrqrey4xp</name>
@@ -1151,10 +1181,10 @@
                             <value>Rater_Available__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Renegade_Appointment__c</value>
+                            <value>Source__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Agency_Height_Appointment__c</value>
+                            <value>Appointment_Status__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>

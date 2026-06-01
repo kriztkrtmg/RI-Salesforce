@@ -133,19 +133,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_serviceCopilot</componentName>
-                <identifier>c_ri_serviceCopilot</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Beta_User_Visibility}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>ri_Activities</componentName>
                 <identifier>c_ri_Activities</identifier>
             </componentInstance>

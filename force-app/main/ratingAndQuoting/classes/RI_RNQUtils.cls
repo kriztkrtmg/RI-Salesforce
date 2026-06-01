@@ -33,7 +33,7 @@ public with sharing class RI_RNQUtils {
      */
     public static void addClauseForPolicyDepartment(String policyDepartment, List<String> clauses) {
         if (String.isNotBlank(policyDepartment)) {
-            clauses.add('Additional_Qualifier_c__c LIKE \'%' + String.escapeSingleQuotes(policyDepartment) + '%\'');
+            clauses.add('Tags__c LIKE \'%' + String.escapeSingleQuotes(policyDepartment) + '%\'');
         }
     }
 

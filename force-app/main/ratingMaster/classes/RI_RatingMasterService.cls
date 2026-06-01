@@ -107,10 +107,7 @@ public with sharing class RI_RatingMasterService {
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
             List<Map<String, Object>> carriers = new List<Map<String, Object>>();
             for (String code : carrierCodes) {
-                carriers.add(new Map<String, Object>{
-                    'code' => code.trim(),
-                    'fullQuote' => isFullQuote
-                });
+                carriers.add(new Map<String, Object>{ 'code' => code.trim(), 'fullQuote' => isFullQuote });
             }
             payload.put('carriers', carriers);
             putFloodCarrierCodes(payload, floodCarrierCodes);
@@ -121,7 +118,10 @@ public with sharing class RI_RatingMasterService {
 
         // Return refreshed headers based on current isFullQuote flag
         String lobCode = qr.Line_of_Business_Type__c;
-        List<Question_Display_Screen__mdt> headerRecords = RI_RatingMasterSelector.queryQuestionHeaders(lobCode, isFullQuote);
+        List<Question_Display_Screen__mdt> headerRecords = RI_RatingMasterSelector.queryQuestionHeaders(
+            lobCode,
+            isFullQuote
+        );
         List<RI_RatingMasterDTO.QuestionHeaderWrapper> refreshedHeaders = new List<RI_RatingMasterDTO.QuestionHeaderWrapper>();
         for (Question_Display_Screen__mdt h : headerRecords) {
             RI_RatingMasterDTO.QuestionHeaderWrapper hw = new RI_RatingMasterDTO.QuestionHeaderWrapper();
@@ -236,9 +236,7 @@ public with sharing class RI_RatingMasterService {
             item.policyName = p.Name;
             item.policyType = p.VRNA__Policy_Type__c;
             item.lobCode = RI_RatingMasterDTO.toLobCode(p.VRNA__Policy_Type__c);
-            item.effectiveDate = p.VRNA__Effective_Date__c != null
-                ? String.valueOf(p.VRNA__Effective_Date__c)
-                : null;
+            item.effectiveDate = p.VRNA__Effective_Date__c != null ? String.valueOf(p.VRNA__Effective_Date__c) : null;
             if (item.lobCode == 'AUTO') {
                 item.lobWarning = 'Carriers quote up to 1 month ahead for auto policies.';
             } else if (item.lobCode == 'HOME' || item.lobCode == 'FLOOD') {
@@ -841,7 +839,8 @@ public with sharing class RI_RatingMasterService {
         'city',
         'county',
         'postalCode',
-        'stateOrProvinceCode'
+        'stateOrProvinceCode',
+        'typeCode'
     };
 
     /**
@@ -879,6 +878,12 @@ public with sharing class RI_RatingMasterService {
                 dwellingAddr.put(key, value);
             }
         }
+        // prism-next's Flood validator requires typeCode at this path. Fall back to
+        // MAILING_ADDRESS if the root address didn't carry one — matches the value
+        // already set by the Home/root payload builders.
+        if (!dwellingAddr.containsKey('typeCode')) {
+            dwellingAddr.put('typeCode', 'MAILING_ADDRESS');
+        }
         location.put('address', dwellingAddr);
     }
 
@@ -909,10 +914,7 @@ public with sharing class RI_RatingMasterService {
                 continue;
             }
             Date parsed = Date.valueOf(dateStr);
-            toUpdate.add(new VRNA__Policy__c(
-                Id = policyId,
-                VRNA__Effective_Date__c = parsed
-            ));
+            toUpdate.add(new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = parsed));
             newDateByHomeId.put((Id) policyId, parsed);
         }
         if (!toUpdate.isEmpty()) {
@@ -932,15 +934,11 @@ public with sharing class RI_RatingMasterService {
         if (homePolicyId == null) {
             return;
         }
-        List<VRNA__Policy__c> homes = RI_RatingMasterSelector.queryPoliciesForFloodBundle(
-            new List<Id>{ homePolicyId }
-        );
+        List<VRNA__Policy__c> homes = RI_RatingMasterSelector.queryPoliciesForFloodBundle(new List<Id>{ homePolicyId });
         if (homes.isEmpty() || homes[0].VRNA__Effective_Date__c == null) {
             return;
         }
-        syncFloodEffectiveDatesFromHomes(
-            new Map<Id, Date>{ homePolicyId => homes[0].VRNA__Effective_Date__c }
-        );
+        syncFloodEffectiveDatesFromHomes(new Map<Id, Date>{ homePolicyId => homes[0].VRNA__Effective_Date__c });
     }
 
     /**
@@ -1041,12 +1039,15 @@ public with sharing class RI_RatingMasterService {
             }
 
             if (addressChanged) {
-                oldAddressByHomeId.put(pid, new Map<String, String>{
-                    'street' => policy.Risk_Address__Street__s,
-                    'city' => policy.Risk_Address__City__s,
-                    'state' => policy.Risk_Address__StateCode__s,
-                    'postalCode' => policy.Risk_Address__PostalCode__s
-                });
+                oldAddressByHomeId.put(
+                    pid,
+                    new Map<String, String>{
+                        'street' => policy.Risk_Address__Street__s,
+                        'city' => policy.Risk_Address__City__s,
+                        'state' => policy.Risk_Address__StateCode__s,
+                        'postalCode' => policy.Risk_Address__PostalCode__s
+                    }
+                );
 
                 VRNA__Policy__c u = new VRNA__Policy__c(Id = pid);
                 u.Risk_Address__Street__s = newAddr.get('street');
@@ -1079,9 +1080,7 @@ public with sharing class RI_RatingMasterService {
         policyIdsToReset.addAll(oldAddressByHomeId.keySet());
         policyIdsToReset.addAll(countyOnlyByHomeId.keySet());
 
-        Set<Id> migratedFloodIds = syncFloodAddressesFromHomes(
-            oldAddressByHomeId, addressByPolicyId, byId
-        );
+        Set<Id> migratedFloodIds = syncFloodAddressesFromHomes(oldAddressByHomeId, addressByPolicyId, byId);
         policyIdsToReset.addAll(migratedFloodIds);
 
         Set<Id> countyMirroredFloodIds = syncFloodCountyFromHomes(countyOnlyByHomeId, byId);
@@ -1097,10 +1096,7 @@ public with sharing class RI_RatingMasterService {
      * include them in the QR-abandon sweep (county is a contracting input on
      * the carrier payload, so any change invalidates the in-flight QR).
      */
-    private static Set<Id> syncFloodCountyFromHomes(
-        Map<Id, String> countyByHomeId,
-        Map<Id, VRNA__Policy__c> homeById
-    ) {
+    private static Set<Id> syncFloodCountyFromHomes(Map<Id, String> countyByHomeId, Map<Id, VRNA__Policy__c> homeById) {
         Set<Id> mirroredFloodIds = new Set<Id>();
         if (countyByHomeId == null || countyByHomeId.isEmpty()) {
             return mirroredFloodIds;
@@ -1124,10 +1120,7 @@ public with sharing class RI_RatingMasterService {
             if (flood == null) {
                 continue;
             }
-            floodUpdates.add(new VRNA__Policy__c(
-                Id = flood.Id,
-                Risk_Address_County__c = countyByHomeId.get(homeId)
-            ));
+            floodUpdates.add(new VRNA__Policy__c(Id = flood.Id, Risk_Address_County__c = countyByHomeId.get(homeId)));
             mirroredFloodIds.add(flood.Id);
         }
         if (!floodUpdates.isEmpty()) {
@@ -1276,7 +1269,6 @@ public with sharing class RI_RatingMasterService {
         String state = policy.VRNA__Policy_Issuing_State_picklist__c;
         String carrierCodesStr = String.join(carrierCodes, ',');
 
-
         // Build initial JSON payload with address + carriers (Phoenix needs this for first question fetch)
         String initialPayload = buildInitialPayload(carrierCodes, addressData, state, isFullQuote);
 
@@ -1358,10 +1350,7 @@ public with sharing class RI_RatingMasterService {
         List<Map<String, Object>> carriers = new List<Map<String, Object>>();
         Boolean fullQuote = isFullQuote == true;
         for (String code : carrierCodes) {
-            carriers.add(new Map<String, Object>{
-                'code' => code.trim(),
-                'fullQuote' => fullQuote
-            });
+            carriers.add(new Map<String, Object>{ 'code' => code.trim(), 'fullQuote' => fullQuote });
         }
         payload.put('carriers', carriers);
 
@@ -1410,6 +1399,12 @@ public with sharing class RI_RatingMasterService {
             state,
             policyType,
             department
+        );
+
+        // Rater-flagged carriers Phoenix can't quote right now fall down into the explore
+        // table so the agent still sees them as a market option.
+        exploreAttributes.addAll(
+            RI_RatingMasterSelector.queryRaterCarriersNotInPhoenix(phoenixCodes, state, policyType, department)
         );
 
         // Step 5: Collect all carrier account IDs + carrier codes for batch queries
@@ -1568,7 +1563,11 @@ public with sharing class RI_RatingMasterService {
         return rows;
     }
 
-    private static Set<String> buildCredentialedCarrierCodes(String policyType, String state, Set<String> raterCarrierCodes) {
+    private static Set<String> buildCredentialedCarrierCodes(
+        String policyType,
+        String state,
+        Set<String> raterCarrierCodes
+    ) {
         // Source-of-truth = Agent_Carrier_Credential__c (where RI_RMCredentialService.save writes
         // and where RI_RMPayloadGenerator reads at quote time). Reading from Enigma here would
         // disagree with what the modal just persisted and the row would stay on "Set Login".

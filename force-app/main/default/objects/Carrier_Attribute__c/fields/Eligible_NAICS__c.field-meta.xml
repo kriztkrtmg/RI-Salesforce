@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Eligible_NAICS__c</fullName>
+    <description>NAICS codes this appetite writes. Stored as comma-separated values; empty means all industries eligible within the LOB. Long Text used instead of MultiselectPicklist because the NAICS catalog exceeds the 500-value picklist cap.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Comma-separated NAICS codes (3-6 digits) the appetite is eligible for. Leave blank to mean "all industries eligible within this LOB".</inlineHelpText>
+    <label>Eligible NAICS</label>
+    <length>32768</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

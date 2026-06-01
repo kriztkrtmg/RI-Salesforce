@@ -58,6 +58,35 @@ public with sharing class RI_RatingMasterController {
         }
     }
 
+    /**
+     * Returns true when at least one of the supplied policies has rater carriers available
+     * (Rater_Available__c=TRUE rows in its state/LOB/department scope). The Flow LWC uses
+     * this to skip the address-verification modal for policy sets that can only be browsed
+     * as a market list — no quoting means no address needed.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Boolean hasAnyRaterCarrierForPolicies(List<String> policyIds) {
+        try {
+            if (policyIds == null || policyIds.isEmpty()) {
+                return false;
+            }
+            for (VRNA__Policy__c p : RI_RatingMasterSelector.queryPolicies(policyIds)) {
+                if (
+                    RI_RatingMasterSelector.hasAnyRaterCarrier(
+                        p.VRNA__Policy_Issuing_State_picklist__c,
+                        p.VRNA__Policy_Type__c,
+                        p.VRNA__Department__c
+                    )
+                ) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     @AuraEnabled
     public static RI_RatingMasterDTO.StartQuotingResult startQuoting(
         String policyId,
@@ -655,7 +684,10 @@ public with sharing class RI_RatingMasterController {
             : e.getMessage();
         String causeType = e == null ? 'null' : e.getTypeName();
         String diagnostic = '[' + label + '] ' + causeType + ': ' + userMsg;
-        System.debug(LoggingLevel.ERROR, 'RI_RatingMasterController ' + diagnostic + '\n' + (e == null ? '' : e.getStackTraceString()));
+        System.debug(
+            LoggingLevel.ERROR,
+            'RI_RatingMasterController ' + diagnostic + '\n' + (e == null ? '' : e.getStackTraceString())
+        );
         AuraHandledException aex = new AuraHandledException(userMsg);
         aex.setMessage(userMsg);
         return aex;

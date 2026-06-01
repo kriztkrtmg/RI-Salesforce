@@ -212,11 +212,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Agency_Height_Appointment_Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.Agent_Login_Deletion_SOP__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -268,11 +263,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Annual_Commission_Revenue__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
