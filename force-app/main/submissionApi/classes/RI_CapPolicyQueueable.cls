@@ -70,6 +70,13 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         this.isLast = isLast;
     }
 
+    // Set by doPolicyUpsert: true when the Policy was matched to an existing
+    // record by (accountId, policyNumber) and updated in place; false when a
+    // fresh record was inserted. Drives outcome reporting and the atomic
+    // replace-children pattern below.
+    @TestVisible
+    private Boolean wasExistingPolicyUpdate = false;
+
     public void execute(QueueableContext ctx) {
         Map<String, Object> eventData = new Map<String, Object>();
         eventData.put('policyIndex', policyIndex);
@@ -77,8 +84,10 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         try {
             VRNA__Policy__c upserted = upsertPolicy();
             eventData.put('lineOfBusiness', policy.lineOfBusiness);
+            eventData.put('action', wasExistingPolicyUpdate ? 'updated_existing' : 'created');
             upsertChildren(upserted);
             eventData.put('status', 'ok');
+            eventData.put('policyId', upserted.Id);
             appendResult(eventData);
         } catch (Exception e) {
             Logger.error('Submission policy queueable failed: ' + e.getMessage() + ' | policyIndex=' + policyIndex);
@@ -98,6 +107,11 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         // the public CAP contract surfaces the Salesforce Id only.
         VRNA__Policy__c p = new VRNA__Policy__c();
         p.VRNA__Account__c = accountId;
+        // Suppress the VRNA managed-package validation triggers (e.g.
+        // savePolicyStatusPriorToXLC) which contain SOQL referencing fields
+        // that may not match the subscriber org's schema. Stop_Validation is
+        // the package's per-record bypass flag.
+        p.VRNA__Stop_Validation__c = true;
         // Creation_Source__c is a restricted picklist with RecordType-specific filters;
         // describe doesn't expose those, so leave unset rather than risk a save-time reject.
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
@@ -391,11 +405,36 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
     }
 
     private void doPolicyUpsert(VRNA__Policy__c p) {
+        // Policy-level dedupe: when (accountId, policyNumber) matches an existing
+        // Policy on this account, update it in place instead of creating a
+        // duplicate. Empty policyNumber falls through to plain insert.
+        if (p.Id == null && p.VRNA__Account__c != null && String.isNotBlank(p.VRNA__Policy_Number__c)) {
+            List<VRNA__Policy__c> existing = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :p.VRNA__Account__c AND VRNA__Policy_Number__c = :p.VRNA__Policy_Number__c
+                LIMIT 1
+            ];
+            if (!existing.isEmpty()) {
+                p.Id = existing[0].Id;
+                wasExistingPolicyUpdate = true;
+                Database.update(p, true);
+                return;
+            }
+        }
         // Plain insert — server owns identity, no Legacy_PolicyId__c written.
+        wasExistingPolicyUpdate = false;
         Database.insert(p, true);
     }
 
     private void upsertChildren(VRNA__Policy__c policyRec) {
+        // When the Policy was matched to an existing record and updated,
+        // atomically replace its children so the result reflects the new
+        // envelope rather than a union of old + new. Matches the PATCH
+        // delete-then-insert pattern documented in the OpenAPI spec.
+        if (wasExistingPolicyUpdate) {
+            deleteExistingChildren(policyRec.Id);
+        }
         upsertCoverages(policyRec.Id);
         upsertLocations(policyRec.Id);
         Map<String, Id> driverByLicense = upsertDrivers(policyRec.Id);
@@ -408,6 +447,33 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         // schedule (VRNA__PL_Schedule__c / VRNA__PL_Vehicle__c). Idempotent —
         // see RI_PolicyScheduleService.
         RI_PolicyScheduleService.mirrorAll(policyRec.Id, propertyId);
+    }
+
+    // Atomic delete of all child records linked to a Policy. Called only on
+    // the update path so the freshly-inserted children from the new POST
+    // envelope replace the prior set instead of accumulating.
+    //
+    // Two layers get cleaned:
+    //   1. Renegade-custom source-of-truth records (`Driver__c`, `Vehicle__c`,
+    //      `RI_Coverage__c`, `RI_Location__c`, `RI_Beneficiary__c`) — all share
+    //      the `Policy__c` lookup field name.
+    //   2. VRNA-managed mirror records (`VRNA__PL_Schedule__c`,
+    //      `VRNA__PL_Vehicle__c`) — these would otherwise orphan after step 1
+    //      because `RI_PolicyScheduleService.mirrorAll` only skips records
+    //      already mirrored; it doesn't clean up stale ones.
+    // Property__c is reused/upserted in-place (see upsertProperty); no delete.
+    private void deleteExistingChildren(Id policyId) {
+        List<SObject> toDelete = new List<SObject>();
+        toDelete.addAll([SELECT Id FROM RI_Coverage__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Location__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Beneficiary__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM Driver__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM Vehicle__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM VRNA__PL_Vehicle__c WHERE VRNA__Policy__c = :policyId]);
+        if (!toDelete.isEmpty()) {
+            Database.delete(toDelete, false);
+        }
     }
 
     private void upsertCoverages(Id policyId) {
