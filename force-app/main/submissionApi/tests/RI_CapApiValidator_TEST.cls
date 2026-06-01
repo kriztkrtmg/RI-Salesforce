@@ -98,8 +98,7 @@ private class RI_CapApiValidator_TEST {
         // at the policy level (accepted on wire, no SObject today). The
         // validator no longer requires the block — caller can submit a
         // workers_compensation policy with no classificationCodes[] and the
-        // validator passes (a 0-coverage policy would still 400 on the shared
-        // coverages[] check).
+        // validator passes. coverages[] is also optional on POST.
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-w', 'acct-w');
         dto.policies[0].lineOfBusiness = 'workers_compensation';
         dto.policies[0].department = 'commercial';
@@ -236,16 +235,13 @@ private class RI_CapApiValidator_TEST {
         RI_CapApiValidator.validate(dto);
     }
 
+    // coverages is optional on POST — intake may not yet know the desired
+    // coverage shopping list (selected/rated during downstream quoting).
     @IsTest
-    static void missingCoveragesFails() {
+    static void missingCoveragesPasses() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-nc', 'acct-nc');
         dto.policies[0].coverages = null;
-        try {
-            RI_CapApiValidator.validate(dto);
-            System.assert(false);
-        } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('coverages'));
-        }
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
@@ -260,39 +256,42 @@ private class RI_CapApiValidator_TEST {
         }
     }
 
+    // carrier/premium/billing are optional on POST — they are populated downstream
+    // by quoting/binding workflows, not at intake. These tests pin the new contract:
+    // omitting any of the three blocks must NOT raise a validation error.
     @IsTest
-    static void missingCarrierFails() {
+    static void missingCarrierPasses() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mc', 'acct-mc');
         dto.policies[0].carrier = null;
-        try {
-            RI_CapApiValidator.validate(dto);
-            System.assert(false);
-        } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('carrier'));
-        }
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
-    static void missingPremiumFails() {
+    static void missingPremiumPasses() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mp', 'acct-mp');
         dto.policies[0].premium = null;
-        try {
-            RI_CapApiValidator.validate(dto);
-            System.assert(false);
-        } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('premium'));
-        }
+        RI_CapApiValidator.validate(dto);
     }
 
     @IsTest
-    static void missingBillingFails() {
+    static void missingBillingPasses() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-mb', 'acct-mb');
         dto.policies[0].billing = null;
+        RI_CapApiValidator.validate(dto);
+    }
+
+    // When a partial carrier block IS supplied, sub-field validation still fires.
+    @IsTest
+    static void partialCarrierStillValidatesSubFields() {
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-pc', 'acct-pc');
+        dto.policies[0].carrier.name = null;
+        dto.policies[0].carrier.code = null;
         try {
             RI_CapApiValidator.validate(dto);
-            System.assert(false);
+            System.assert(false, 'expected sub-field validation to fire');
         } catch (RI_CapValidationException e) {
-            System.assert(e.getMessage().contains('billing'));
+            System.assert(e.getMessage().contains('carrier.name'));
+            System.assert(e.getMessage().contains('carrier.code'));
         }
     }
 

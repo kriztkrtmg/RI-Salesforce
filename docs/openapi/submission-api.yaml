@@ -2324,7 +2324,7 @@ components:
         On reads, when the policy's `branch` matches an agency metadata record,
         the response includes an `agencyMeta` block with phone, timing,
         assignment type, etc.
-      required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress, carrier, premium, billing, coverages]
+      required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress]
       properties:
         policyId:
           type: string
@@ -2386,9 +2386,33 @@ components:
             `universal`, `variable`).
         remarks:        { type: string }
         riskAddress:    { $ref: '#/components/schemas/Address' }
-        carrier:        { $ref: '#/components/schemas/Carrier' }
-        premium:        { $ref: '#/components/schemas/Premium' }
-        billing:        { $ref: '#/components/schemas/Billing' }
+        carrier:
+          allOf:
+            - $ref: '#/components/schemas/Carrier'
+          description: |
+            **Optional on POST.** At intake the carrier is usually unknown —
+            omit this block (or send it partial) and downstream quoting/binding
+            workflows will populate it. **Always populated on GET** once a
+            carrier is quoted or bound. When supplied on POST the sub-fields
+            `name` and `code` remain required (validated only if the block is
+            present).
+        premium:
+          allOf:
+            - $ref: '#/components/schemas/Premium'
+          description: |
+            **Optional on POST.** Quoted/bound premium is set by downstream
+            quoting workflows, not at submission intake. **GET surfaces the
+            live value** once available. When supplied on POST the sub-fields
+            `annual` and `currency` remain required (validated only if the
+            block is present).
+        billing:
+          allOf:
+            - $ref: '#/components/schemas/Billing'
+          description: |
+            **Optional on POST.** Billing terms are configured during binding,
+            not at intake. **GET surfaces the live billing setup** once
+            configured. When supplied on POST the sub-fields `frequency` and
+            `type` remain required (validated only if the block is present).
         flags:          { $ref: '#/components/schemas/PolicyFlags' }
         # Personal/commercial auto + trucker
         drivers:        { type: array, items: { $ref: '#/components/schemas/Driver' } }
@@ -2412,7 +2436,15 @@ components:
           readOnly: true
           items: { $ref: '#/components/schemas/QuotedCarrier' }
         # Shared
-        coverages:        { type: array, items: { $ref: '#/components/schemas/Coverage' } }
+        coverages:
+          type: array
+          items: { $ref: '#/components/schemas/Coverage' }
+          description: |
+            **Optional on POST.** At intake the desired coverage shopping list
+            may not yet be known — coverages are typically selected and rated
+            during downstream quoting. **GET surfaces the full coverage set**
+            once quoted/bound. When supplied on POST, each entry's per-type
+            required fields are still enforced (see `Coverage`).
         # Risk flags (read-only). Each list is the parsed value of the
         # corresponding semicolon-delimited multiselect picklist on the
         # policy. Omitted from the response when no selections are made.
