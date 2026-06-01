@@ -335,4 +335,81 @@ private class RI_CapIngestService_TEST {
             System.assertEquals(0, cbCount, 'no callbackUrl → no Submission_Callback__c row');
         }
     }
+
+    // ==== Phone normalization (A) and DML→400 mapping (C) ====
+
+    @IsTest
+    static void e164PhoneIsNormalizedToTenDigits() {
+        // E.164 form (+1 prefix) must round-trip past the org's
+        // Account.Check_for_Valid_Phone validation rule.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-e164', 'acct-e164');
+            dto.account.phone = '+13035550199';
+            dto.account.mobilePhone = '+1 (303) 555-0143';
+            dto.contacts[0].phone = '+13035550199';
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id accountId = (Id) result.get('accountId');
+            Account stored = [SELECT Phone, VRNA__Cell_Phone__c FROM Account WHERE Id = :accountId];
+            System.assertEquals('3035550199', stored.Phone, 'E.164 should normalize to 10 digits');
+            System.assertEquals('3035550143', stored.VRNA__Cell_Phone__c, 'mobilePhone normalized too');
+
+            // DTO is mutated in place so dedupe + hash see canonical form.
+            System.assertEquals('3035550199', dto.account.phone);
+            System.assertEquals('3035550199', dto.contacts[0].phone);
+        }
+    }
+
+    @IsTest
+    static void formattedAndBarePhoneFormsAllNormalize() {
+        // (303) 555-0199, 303-555-0199, and 3035550199 must all canonicalize identically.
+        // The normalizer itself runs at compile-time-known input — exercise via TestVisible.
+        Test.startTest();
+        String fromE164 = RI_CapIngestService.normalizePhone('+13035550199');
+        String fromFormatted = RI_CapIngestService.normalizePhone('(303) 555-0199');
+        String fromDashed = RI_CapIngestService.normalizePhone('303-555-0199');
+        String fromBare = RI_CapIngestService.normalizePhone('3035550199');
+        String fromSpaces = RI_CapIngestService.normalizePhone('+1 303 555 0199');
+        Test.stopTest();
+
+        System.assertEquals('3035550199', fromE164);
+        System.assertEquals('3035550199', fromFormatted);
+        System.assertEquals('3035550199', fromDashed);
+        System.assertEquals('3035550199', fromBare);
+        System.assertEquals('3035550199', fromSpaces);
+    }
+
+    @IsTest
+    static void normalizePhoneLeavesBlankUnchanged() {
+        System.assertEquals(null, RI_CapIngestService.normalizePhone(null));
+        System.assertEquals('', RI_CapIngestService.normalizePhone(''));
+        System.assertEquals('   ', RI_CapIngestService.normalizePhone('   '));
+    }
+
+    @IsTest
+    static void dmlExceptionMapsToValidationException() {
+        // Synthesize a DmlException and verify the helper surfaces it as a
+        // structured RI_CapValidationException (which the REST layer turns
+        // into a 400, not a 500).
+        DmlException synth;
+        try {
+            // Insert a Contact with no LastName to force a real REQUIRED_FIELD_MISSING
+            // DML failure — easier than mocking DmlException internals.
+            Contact bad = new Contact();
+            insert bad;
+        } catch (DmlException e) {
+            synth = e;
+        }
+        System.assertNotEquals(null, synth, 'expected a real DmlException');
+
+        RI_CapValidationException ve = RI_CapIngestService.toValidationException(synth);
+        System.assertNotEquals(null, ve);
+        List<RI_CapValidationException.ValidationError> errs = ve.getValidationErrors();
+        System.assert(!errs.isEmpty(), 'should carry ≥1 structured error');
+        System.assertNotEquals(null, errs[0].code, 'code populated from DML StatusCode');
+        System.assertNotEquals(null, errs[0].message, 'message populated from DML message');
+    }
 }
