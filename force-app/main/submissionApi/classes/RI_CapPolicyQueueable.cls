@@ -70,6 +70,13 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         this.isLast = isLast;
     }
 
+    // Set by doPolicyUpsert: true when the Policy was matched to an existing
+    // record by (accountId, policyNumber) and updated in place; false when a
+    // fresh record was inserted. Drives outcome reporting and the atomic
+    // replace-children pattern below.
+    @TestVisible
+    private Boolean wasExistingPolicyUpdate = false;
+
     public void execute(QueueableContext ctx) {
         Map<String, Object> eventData = new Map<String, Object>();
         eventData.put('policyIndex', policyIndex);
@@ -77,8 +84,15 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         try {
             VRNA__Policy__c upserted = upsertPolicy();
             eventData.put('lineOfBusiness', policy.lineOfBusiness);
+            eventData.put('action', wasExistingPolicyUpdate ? 'updated_existing' : 'created');
             upsertChildren(upserted);
             eventData.put('status', 'ok');
+            eventData.put('policyId', upserted.Id);
+            // Surface per-driver outcomes (created/failed with errors[]) so
+            // restricted-picklist or validation-rule rejections don't disappear.
+            if (lastDriverOutcomes != null && !lastDriverOutcomes.isEmpty()) {
+                eventData.put('driverOutcomes', lastDriverOutcomes);
+            }
             appendResult(eventData);
         } catch (Exception e) {
             Logger.error('Submission policy queueable failed: ' + e.getMessage() + ' | policyIndex=' + policyIndex);
@@ -98,6 +112,11 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         // the public CAP contract surfaces the Salesforce Id only.
         VRNA__Policy__c p = new VRNA__Policy__c();
         p.VRNA__Account__c = accountId;
+        // Suppress the VRNA managed-package validation triggers (e.g.
+        // savePolicyStatusPriorToXLC) which contain SOQL referencing fields
+        // that may not match the subscriber org's schema. Stop_Validation is
+        // the package's per-record bypass flag.
+        p.VRNA__Stop_Validation__c = true;
         // Creation_Source__c is a restricted picklist with RecordType-specific filters;
         // describe doesn't expose those, so leave unset rather than risk a save-time reject.
         p.VRNA__Primary_Producer__c = UserInfo.getUserId();
@@ -391,23 +410,79 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
     }
 
     private void doPolicyUpsert(VRNA__Policy__c p) {
+        // Policy-level dedupe: when (accountId, policyNumber) matches an existing
+        // Policy on this account, update it in place instead of creating a
+        // duplicate. Empty policyNumber falls through to plain insert.
+        if (p.Id == null && p.VRNA__Account__c != null && String.isNotBlank(p.VRNA__Policy_Number__c)) {
+            List<VRNA__Policy__c> existing = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :p.VRNA__Account__c AND VRNA__Policy_Number__c = :p.VRNA__Policy_Number__c
+                LIMIT 1
+            ];
+            if (!existing.isEmpty()) {
+                p.Id = existing[0].Id;
+                wasExistingPolicyUpdate = true;
+                Database.update(p, true);
+                return;
+            }
+        }
         // Plain insert — server owns identity, no Legacy_PolicyId__c written.
+        wasExistingPolicyUpdate = false;
         Database.insert(p, true);
     }
 
     private void upsertChildren(VRNA__Policy__c policyRec) {
+        // When the Policy was matched to an existing record and updated,
+        // atomically replace its children so the result reflects the new
+        // envelope rather than a union of old + new. Matches the PATCH
+        // delete-then-insert pattern documented in the OpenAPI spec.
+        if (wasExistingPolicyUpdate) {
+            deleteExistingChildren(policyRec.Id);
+        }
         upsertCoverages(policyRec.Id);
         upsertLocations(policyRec.Id);
         Map<String, Id> driverByLicense = upsertDrivers(policyRec.Id);
         upsertVehicles(policyRec.Id, driverByLicense);
         Id propertyId = upsertProperty(policyRec.Id);
         upsertBeneficiaries(policyRec.Id);
+        upsertAdditionalInsureds(policyRec.Id);
+        upsertClassificationCodes(policyRec.Id);
         // policies[].quotedCarriers[] was retired — CAP intake does not carry
         // carrier-quote data. See ADR-0011 superseded note.
         // After all asset records exist, mirror them onto the underwriting
         // schedule (VRNA__PL_Schedule__c / VRNA__PL_Vehicle__c). Idempotent —
         // see RI_PolicyScheduleService.
         RI_PolicyScheduleService.mirrorAll(policyRec.Id, propertyId);
+    }
+
+    // Atomic delete of all child records linked to a Policy. Called only on
+    // the update path so the freshly-inserted children from the new POST
+    // envelope replace the prior set instead of accumulating.
+    //
+    // Two layers get cleaned:
+    //   1. Renegade-custom source-of-truth records (`Driver__c`, `Vehicle__c`,
+    //      `RI_Coverage__c`, `RI_Location__c`, `RI_Beneficiary__c`) — all share
+    //      the `Policy__c` lookup field name.
+    //   2. VRNA-managed mirror records (`VRNA__PL_Schedule__c`,
+    //      `VRNA__PL_Vehicle__c`) — these would otherwise orphan after step 1
+    //      because `RI_PolicyScheduleService.mirrorAll` only skips records
+    //      already mirrored; it doesn't clean up stale ones.
+    // Property__c is reused/upserted in-place (see upsertProperty); no delete.
+    private void deleteExistingChildren(Id policyId) {
+        List<SObject> toDelete = new List<SObject>();
+        toDelete.addAll([SELECT Id FROM RI_Coverage__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Location__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Beneficiary__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Additional_Insured__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Classification_Code__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM Driver__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM Vehicle__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM VRNA__PL_Vehicle__c WHERE VRNA__Policy__c = :policyId]);
+        if (!toDelete.isEmpty()) {
+            Database.delete(toDelete, false);
+        }
     }
 
     private void upsertCoverages(Id policyId) {
@@ -481,12 +556,62 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         }
     }
 
+    // Wire-format → SF restricted-picklist translation maps. Driver__c picklists
+    // use SOC-style codes / uppercase forms; the CAP DTO accepts human-friendly
+    // wire values. Without translation, `Database.insert(..., false)` silently
+    // drops every driver row on INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST.
+    private static final Map<String, String> DRIVER_GENDER_MAP = new Map<String, String>{
+        'M' => 'MALE',
+        'MALE' => 'MALE',
+        'F' => 'FEMALE',
+        'FEMALE' => 'FEMALE',
+        'TRANSGENDER' => 'Transgender',
+        'NON_BINARY' => 'Non-binary/non-confirming',
+        'NON-BINARY' => 'Non-binary/non-confirming',
+        'NOT_COLLECTED' => 'Not Collected / No Response',
+        'NOT_SPECIFIED' => 'NOT_SPECIFIED',
+        'UNKNOWN' => 'Unknown'
+    };
+    private static final Map<String, String> DRIVER_MARITAL_MAP = new Map<String, String>{
+        'SINGLE' => 'SINGLE',
+        'MARRIED' => 'MARRIED',
+        'WIDOWED' => 'WIDOWED',
+        'DIVORCED' => 'DIVORCED',
+        'SEPARATED' => 'SEPARATED',
+        'DOMESTIC_PARTNER' => 'DOMESTICPARTNER',
+        'DOMESTICPARTNER' => 'DOMESTICPARTNER',
+        'OTHER' => 'OTHER',
+        'UNKNOWN' => 'Unknown'
+    };
+    private static final Map<String, String> DRIVER_RELATIONSHIP_MAP = new Map<String, String>{
+        'SELF' => 'Insured',
+        'INSURED' => 'Insured',
+        'PRIMARY_INSURED' => 'Insured',
+        'SPOUSE' => 'Spouse',
+        'CHILD' => 'Child',
+        'PARENT' => 'Parent',
+        'BROTHER' => 'Brother/Sister',
+        'SISTER' => 'Brother/Sister',
+        'SIBLING' => 'Brother/Sister',
+        'BROTHER_SISTER' => 'Brother/Sister',
+        'RELATIVE' => 'Relative',
+        'SIGNIFICANT_OTHER' => 'Significant Other',
+        'EMPLOYEE' => 'Employee',
+        'OTHER' => 'Other'
+    };
+
+    // Last per-driver insert outcomes; surfaced in the queueable's eventData.
+    @TestVisible
+    private List<Map<String, Object>> lastDriverOutcomes;
+
     private Map<String, Id> upsertDrivers(Id policyId) {
+        lastDriverOutcomes = new List<Map<String, Object>>();
         Map<String, Id> byLicense = new Map<String, Id>();
         if (policy.drivers == null || policy.drivers.isEmpty()) {
             return byLicense;
         }
         List<Driver__c> records = new List<Driver__c>();
+        List<RI_CapPolicyDTO.Driver> inputDrivers = new List<RI_CapPolicyDTO.Driver>();
         for (RI_CapPolicyDTO.Driver d : policy.drivers) {
             if (d == null) {
                 continue;
@@ -499,25 +624,105 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             sf.Last_Name__c = d.lastName;
             sf.Date_of_Birth__c = parseDate(d.dateOfBirth);
             sf.Driver_License__c = d.licenseNumber;
-            sf.State__c = d.licenseState;
+            // State__c is a restricted picklist of state codes — wire 'CO' matches.
+            if (String.isNotBlank(d.licenseState) && isActivePicklistValue(Driver__c.State__c, d.licenseState)) {
+                sf.State__c = d.licenseState;
+            }
             sf.Primary_Driver__c = d.isPrimary == true;
-            sf.Relationship_To__c = d.relationship;
-            sf.Gender__c = d.gender;
-            sf.Marital_Status__c = d.maritalStatus;
-            sf.License_Status__c = d.licenseStatus;
+            // Translate wire value → SF restricted picklist value, gate by active set.
+            if (String.isNotBlank(d.relationship)) {
+                String mapped = DRIVER_RELATIONSHIP_MAP.get(d.relationship.toUpperCase());
+                if (mapped != null && isActivePicklistValue(Driver__c.Relationship_To__c, mapped)) {
+                    sf.Relationship_To__c = mapped;
+                }
+            }
+            if (String.isNotBlank(d.gender)) {
+                String mapped = DRIVER_GENDER_MAP.get(d.gender.toUpperCase());
+                if (mapped != null && isActivePicklistValue(Driver__c.Gender__c, mapped)) {
+                    sf.Gender__c = mapped;
+                }
+            }
+            if (String.isNotBlank(d.maritalStatus)) {
+                String mapped = DRIVER_MARITAL_MAP.get(d.maritalStatus.toUpperCase());
+                if (mapped != null && isActivePicklistValue(Driver__c.Marital_Status__c, mapped)) {
+                    sf.Marital_Status__c = mapped;
+                }
+            }
+            // License_Status__c, Occupation__c are picklists but we don't have a
+            // canonical wire→SF map yet — gate them through isActivePicklistValue
+            // so wire values matching SF values pass through, others silently skip.
+            if (
+                String.isNotBlank(d.licenseStatus) &&
+                isActivePicklistValue(Driver__c.License_Status__c, d.licenseStatus)
+            ) {
+                sf.License_Status__c = d.licenseStatus;
+            }
             sf.Date_First_Licensed__c = parseDate(d.firstLicensedDate);
             sf.Years_Experience__c = d.yearsExperience;
-            sf.Occupation__c = d.occupation;
+            if (String.isNotBlank(d.occupation) && isActivePicklistValue(Driver__c.Occupation__c, d.occupation)) {
+                sf.Occupation__c = d.occupation;
+            }
+            // CDL license class — required by the validator for trucker LOB.
+            // Picklist values A/B/C; gate against active set to absorb future
+            // value-set restrictions without rejecting the whole row.
+            if (
+                String.isNotBlank(d.licenseClass) && isActivePicklistValue(Driver__c.License_Class__c, d.licenseClass)
+            ) {
+                sf.License_Class__c = d.licenseClass;
+            }
             records.add(sf);
+            inputDrivers.add(d);
         }
         if (records.isEmpty()) {
             return byLicense;
         }
-        Database.insert(records, false);
-        for (Driver__c saved : records) {
-            if (String.isNotBlank(saved.Driver_License__c) && saved.Id != null) {
-                byLicense.put(saved.Driver_License__c, saved.Id);
+        // Partial-success insert with per-row outcome capture (no more silent
+        // swallowing of restricted-picklist/validation-rule rejections).
+        Database.SaveResult[] srs = Database.insert(records, false);
+        for (Integer i = 0; i < srs.size(); i++) {
+            Database.SaveResult sr = srs[i];
+            Driver__c rec = records[i];
+            RI_CapPolicyDTO.Driver inp = inputDrivers[i];
+            Map<String, Object> entry = new Map<String, Object>{
+                'driverIndex' => i,
+                'licenseNumber' => inp.licenseNumber,
+                'firstName' => inp.firstName,
+                'lastName' => inp.lastName
+            };
+            if (sr.isSuccess()) {
+                entry.put('driverId', sr.getId());
+                entry.put('status', 'created');
+                if (String.isNotBlank(rec.Driver_License__c)) {
+                    byLicense.put(rec.Driver_License__c, sr.getId());
+                }
+            } else {
+                entry.put('driverId', null);
+                entry.put('status', 'failed');
+                List<Map<String, Object>> errs = new List<Map<String, Object>>();
+                for (Database.Error err : sr.getErrors()) {
+                    errs.add(
+                        new Map<String, Object>{
+                            'code' => String.valueOf(err.getStatusCode()),
+                            'message' => err.getMessage(),
+                            'fields' => err.getFields()
+                        }
+                    );
+                    Logger.error(
+                        'Driver ' +
+                            i +
+                            ' (' +
+                            inp.firstName +
+                            ' ' +
+                            inp.lastName +
+                            ') insert failed: ' +
+                            err.getStatusCode() +
+                            ' ' +
+                            err.getMessage()
+                    );
+                }
+                entry.put('errors', errs);
             }
+            lastDriverOutcomes.add(entry);
         }
         return byLicense;
     }
@@ -553,6 +758,16 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             }
             if (String.isNotBlank(v.primaryDriverRef) && driverByLicense.containsKey(v.primaryDriverRef)) {
                 sf.Primary_Driver__c = driverByLicense.get(v.primaryDriverRef);
+            }
+            // Trucker LOB rating inputs — required on POST by the validator.
+            if (v.gvwr != null) {
+                sf.GVWR__c = v.gvwr;
+            }
+            // Wire values class_1..class_8; gate against active picklist set.
+            if (
+                String.isNotBlank(v.vehicleClass) && isActivePicklistValue(Vehicle__c.Vehicle_Class__c, v.vehicleClass)
+            ) {
+                sf.Vehicle_Class__c = v.vehicleClass;
             }
             records.add(sf);
         }
@@ -686,6 +901,57 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
                 sf.Type__c = b.type;
             }
             // ssn: never persisted (validator rejects non-null values per ADR-006 D3)
+            records.add(sf);
+        }
+        if (!records.isEmpty()) {
+            Database.insert(records, false);
+        }
+    }
+
+    private void upsertAdditionalInsureds(Id policyId) {
+        // GL co-insureds. Validator requires `name` when the block is supplied;
+        // address fields are optional and stored verbatim (no picklist gating).
+        if (policy.additionalInsureds == null || policy.additionalInsureds.isEmpty()) {
+            return;
+        }
+        List<RI_Additional_Insured__c> records = new List<RI_Additional_Insured__c>();
+        for (RI_CapPolicyDTO.AdditionalInsured ai : policy.additionalInsureds) {
+            if (ai == null || String.isBlank(ai.name)) {
+                continue;
+            }
+            RI_Additional_Insured__c sf = new RI_Additional_Insured__c();
+            sf.Policy__c = policyId;
+            sf.Insured_Name__c = ai.name;
+            if (ai.address != null) {
+                sf.Street__c = ai.address.street;
+                sf.City__c = ai.address.city;
+                sf.State__c = ai.address.state;
+                sf.Postal_Code__c = ai.address.postalCode;
+            }
+            records.add(sf);
+        }
+        if (!records.isEmpty()) {
+            Database.insert(records, false);
+        }
+    }
+
+    private void upsertClassificationCodes(Id policyId) {
+        // WC NCCI class codes. Validator requires code + payroll when the block
+        // is supplied; description and rate are optional.
+        if (policy.classificationCodes == null || policy.classificationCodes.isEmpty()) {
+            return;
+        }
+        List<RI_Classification_Code__c> records = new List<RI_Classification_Code__c>();
+        for (RI_CapPolicyDTO.ClassificationCode cc : policy.classificationCodes) {
+            if (cc == null || String.isBlank(cc.code)) {
+                continue;
+            }
+            RI_Classification_Code__c sf = new RI_Classification_Code__c();
+            sf.Policy__c = policyId;
+            sf.Code__c = cc.code;
+            sf.Description__c = cc.description;
+            sf.Payroll__c = cc.payroll;
+            sf.Rate__c = cc.rate;
             records.add(sf);
         }
         if (!records.isEmpty()) {

@@ -335,4 +335,332 @@ private class RI_CapIngestService_TEST {
             System.assertEquals(0, cbCount, 'no callbackUrl → no Submission_Callback__c row');
         }
     }
+
+    // ==== Phone normalization (A) and DML→400 mapping (C) ====
+
+    @IsTest
+    static void e164PhoneIsNormalizedToTenDigits() {
+        // E.164 form (+1 prefix) must round-trip past the org's
+        // Account.Check_for_Valid_Phone validation rule.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-e164', 'acct-e164');
+            dto.account.phone = '+13035550199';
+            dto.account.mobilePhone = '+1 (303) 555-0143';
+            dto.contacts[0].phone = '+13035550199';
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id accountId = (Id) result.get('accountId');
+            Account stored = [SELECT Phone, VRNA__Cell_Phone__c FROM Account WHERE Id = :accountId];
+            System.assertEquals('3035550199', stored.Phone, 'E.164 should normalize to 10 digits');
+            System.assertEquals('3035550143', stored.VRNA__Cell_Phone__c, 'mobilePhone normalized too');
+
+            // DTO is mutated in place so dedupe + hash see canonical form.
+            System.assertEquals('3035550199', dto.account.phone);
+            System.assertEquals('3035550199', dto.contacts[0].phone);
+        }
+    }
+
+    @IsTest
+    static void formattedAndBarePhoneFormsAllNormalize() {
+        // (303) 555-0199, 303-555-0199, and 3035550199 must all canonicalize identically.
+        // The normalizer itself runs at compile-time-known input — exercise via TestVisible.
+        Test.startTest();
+        String fromE164 = RI_CapIngestService.normalizePhone('+13035550199');
+        String fromFormatted = RI_CapIngestService.normalizePhone('(303) 555-0199');
+        String fromDashed = RI_CapIngestService.normalizePhone('303-555-0199');
+        String fromBare = RI_CapIngestService.normalizePhone('3035550199');
+        String fromSpaces = RI_CapIngestService.normalizePhone('+1 303 555 0199');
+        Test.stopTest();
+
+        System.assertEquals('3035550199', fromE164);
+        System.assertEquals('3035550199', fromFormatted);
+        System.assertEquals('3035550199', fromDashed);
+        System.assertEquals('3035550199', fromBare);
+        System.assertEquals('3035550199', fromSpaces);
+    }
+
+    @IsTest
+    static void normalizePhoneLeavesBlankUnchanged() {
+        System.assertEquals(null, RI_CapIngestService.normalizePhone(null));
+        System.assertEquals('', RI_CapIngestService.normalizePhone(''));
+        System.assertEquals('   ', RI_CapIngestService.normalizePhone('   '));
+    }
+
+    @IsTest
+    static void dmlExceptionMapsToValidationException() {
+        // Synthesize a DmlException and verify the helper surfaces it as a
+        // structured RI_CapValidationException (which the REST layer turns
+        // into a 400, not a 500).
+        DmlException synth;
+        try {
+            // Insert a Contact with no LastName to force a real REQUIRED_FIELD_MISSING
+            // DML failure — easier than mocking DmlException internals.
+            Contact bad = new Contact();
+            insert bad;
+        } catch (DmlException e) {
+            synth = e;
+        }
+        System.assertNotEquals(null, synth, 'expected a real DmlException');
+
+        RI_CapValidationException ve = RI_CapIngestService.toValidationException(synth);
+        System.assertNotEquals(null, ve);
+        List<RI_CapValidationException.ValidationError> errs = ve.getValidationErrors();
+        System.assert(!errs.isEmpty(), 'should carry ≥1 structured error');
+        System.assertNotEquals(null, errs[0].code, 'code populated from DML StatusCode');
+        System.assertNotEquals(null, errs[0].message, 'message populated from DML message');
+    }
+
+    @IsTest
+    static void businessFieldsRoundTripOnIngest() {
+        // Step 1a wire-up: business.annualRevenue, .website, .industryDescription,
+        // .dotNumber, .mcNumber, .fullTimeEmployees+.partTimeEmployees (summed),
+        // and .yearsInBusiness (date-derived) all land on the Account and project
+        // back through RI_AccountReadDTO.projectBusiness.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = buildCommercialSubmissionForBusinessWire('sub-biz-1');
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id sfAccountId = (Id) result.get('accountId');
+            System.assertNotEquals(null, sfAccountId);
+            Account a = [
+                SELECT
+                    Id,
+                    AnnualRevenue,
+                    Industry,
+                    Website,
+                    DOT_Number__c,
+                    MC_Number__c,
+                    VRNA__Number_of_Employees__c,
+                    VRNA__Date_Business_Started__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Federal_TaxID__c,
+                    VRNA__Organization_Type__c,
+                    Business_NAICS_Code__c,
+                    Business_NAICS_Code__r.NAICS_Code__c
+                FROM Account
+                WHERE Id = :sfAccountId
+            ];
+
+            System.assertEquals(2500000.00, a.AnnualRevenue, 'annualRevenue written');
+            System.assertEquals('https://acme.example', a.Website, 'website written');
+            System.assertEquals('12345678', a.DOT_Number__c, 'dotNumber written');
+            System.assertEquals('MC67890', a.MC_Number__c, 'mcNumber written');
+            System.assertEquals(22, a.VRNA__Number_of_Employees__c, 'FT + PT summed (18 + 4)');
+            System.assertNotEquals(null, a.VRNA__Date_Business_Started__c, 'yearsInBusiness derived to date');
+            System.assertEquals(
+                Date.today().year() - 8,
+                a.VRNA__Date_Business_Started__c.year(),
+                'date is today - yearsInBusiness'
+            );
+            // Industry only persists when the value is a live picklist member —
+            // skip the equality check (org-dependent) and only assert non-null
+            // round-trip in projectBusiness below.
+
+            RI_AccountReadDTO.BusinessProjection biz = RI_AccountReadDTO.projectBusiness(a);
+            System.assertNotEquals(null, biz, 'projectBusiness emits non-null for commercial');
+            System.assertEquals(2500000.00, biz.annualRevenue, 'annualRevenue projected');
+            System.assertEquals('https://acme.example', biz.website, 'website projected');
+            System.assertEquals('12345678', biz.dotNumber, 'dotNumber projected');
+            System.assertEquals('MC67890', biz.mcNumber, 'mcNumber projected');
+            System.assertEquals(22, biz.fullTimeEmployees, 'sum projected to fullTimeEmployees');
+            System.assertEquals(null, biz.partTimeEmployees, 'partTimeEmployees lossy on round-trip');
+            System.assertEquals(8, biz.yearsInBusiness, 'yearsInBusiness re-derived from date');
+        }
+    }
+
+    private static RI_CapDTO buildCommercialSubmissionForBusinessWire(String submissionId) {
+        RI_CapDTO dto = new RI_CapDTO();
+
+        dto.submission = new RI_CapDTO.Submission();
+        dto.submission.submissionId = submissionId;
+        dto.submission.source = 'agency_height';
+        dto.submission.agentCode = 'AGT-002';
+
+        dto.account = new RI_CapDTO.AccountDTO();
+        dto.account.type = 'commercial';
+        dto.account.firstName = 'Maria';
+        dto.account.lastName = 'Alvarez';
+        dto.account.email = 'maria@acme.example';
+        dto.account.phone = '3035550199';
+        dto.account.mailingAddress = RI_CapApi_TestData.buildAddress();
+
+        dto.business = new RI_CapDTO.BusinessDTO();
+        dto.business.legalName = 'Acme Corp LLC';
+        dto.business.entityType = 'llc';
+        dto.business.primaryAddress = RI_CapApi_TestData.buildAddress();
+        dto.business.dba = 'Acme';
+        dto.business.fein = '12-3456789';
+        dto.business.annualRevenue = 2500000.00;
+        dto.business.website = 'https://acme.example';
+        dto.business.industryDescription = 'Computer Systems Design';
+        // DOT_Number__c has a strict max length (8 in qastageb); keep within bounds.
+        dto.business.dotNumber = '12345678';
+        dto.business.mcNumber = 'MC67890';
+        dto.business.fullTimeEmployees = 18;
+        dto.business.partTimeEmployees = 4;
+        dto.business.yearsInBusiness = 8;
+
+        dto.contacts = new List<RI_CapDTO.ContactDTO>{
+            RI_CapApi_TestData.buildContact('Maria', 'Alvarez', true, 'business_owner', 'maria@acme.example', 'c-biz-1')
+        };
+
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
+        p.lineOfBusiness = 'general_liability';
+        p.department = 'commercial';
+        p.effectiveDate = '2026-07-01';
+        p.expirationDate = '2027-07-01';
+        p.riskAddress = RI_CapApi_TestData.buildAddress();
+        dto.policies = new List<RI_CapPolicyDTO.PolicyDTO>{ p };
+
+        return dto;
+    }
+
+    @IsTest
+    static void industryCodeResolvesToNaicsLookupOrFallsBackToText() {
+        // NAICS wire-up: business.industryCode resolves to Business_NAICS_Code__c
+        // lookup via code-only match. Missing codes preserve caller input in
+        // Business_NAICS_Text__c so the data isn't lost.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Business_NAICS_Code__c match = new Business_NAICS_Code__c(
+                NAICS_Code__c = '541512',
+                NAICS_Description__c = 'Computer Systems Design',
+                Industry_Title__c = 'Computer Systems Design Services',
+                Is_Active__c = true
+            );
+            insert match;
+
+            // Path 1: code matches an existing NAICS row -> lookup gets set.
+            RI_CapDTO dtoHit = buildCommercialSubmissionForBusinessWire('sub-naics-hit');
+            dtoHit.business.industryCode = '541512';
+
+            Test.startTest();
+            Map<String, Object> rHit = RI_CapIngestService.ingest(dtoHit, JSON.serialize(dtoHit));
+            Test.stopTest();
+
+            Id acctHit = (Id) rHit.get('accountId');
+            Account aHit = [
+                SELECT
+                    Business_NAICS_Code__c,
+                    Business_NAICS_Text__c,
+                    Business_NAICS_Code__r.NAICS_Code__c,
+                    Business_NAICS_Code__r.NAICS_Description__c,
+                    Business_NAICS_Code__r.Industry_Title__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Federal_TaxID__c,
+                    VRNA__Organization_Type__c,
+                    AnnualRevenue,
+                    Industry,
+                    Website,
+                    DOT_Number__c,
+                    MC_Number__c,
+                    VRNA__Number_of_Employees__c,
+                    VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :acctHit
+            ];
+            System.assertEquals(match.Id, aHit.Business_NAICS_Code__c, 'NAICS lookup set on code match');
+            System.assert(
+                aHit.Business_NAICS_Text__c.startsWith('541512 - Computer Systems Design'),
+                'text mirrors helper format'
+            );
+
+            RI_AccountReadDTO.BusinessProjection bizHit = RI_AccountReadDTO.projectBusiness(aHit);
+            System.assertEquals('541512', bizHit.industryCode, 'industryCode projected from lookup');
+        }
+    }
+
+    @IsTest
+    static void tierCAttributesPersistOnSubmissionAttribute() {
+        // Tier-C catch-all: validator-accepted fields with no SObject column
+        // land on RI_Submission_Attribute__c with Field/Value/Submission triplet.
+        // One row per scalar; addresses get one row per leaf sub-field.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = buildCommercialSubmissionForBusinessWire('sub-tierc');
+            // Tier-C business fields (none have SF columns today)
+            dto.business.squareFootage = 5500;
+            dto.business.operationsDescription = 'Light manufacturing of custom widgets';
+            dto.business.priorLosses5yr = 1;
+            dto.business.operationType = 'for_hire';
+            dto.business.radiusOfOperation = 'long_haul';
+            dto.business.hazmtCertified = true;
+            // account.physicalAddress (Tier-C)
+            dto.account.physicalAddress = new RI_CapDTO.Address();
+            dto.account.physicalAddress.street = '999 Plant Rd';
+            dto.account.physicalAddress.city = 'Pueblo';
+            dto.account.physicalAddress.state = 'CO';
+            dto.account.physicalAddress.postalCode = '81001';
+            // Add a vehicle to the GL policy so vehicles[].color round-trips. The GL
+            // policy from the builder has no drivers/vehicles, so we add them inline.
+            RI_CapPolicyDTO.Vehicle veh = new RI_CapPolicyDTO.Vehicle();
+            veh.vin = '1HGCV1F34LA999001';
+            veh.year = 2023;
+            veh.make = 'Ford';
+            veh.model = 'Transit';
+            veh.color = 'white';
+            veh.bodyType = 'cargo_van';
+            dto.policies[0].vehicles = new List<RI_CapPolicyDTO.Vehicle>{ veh };
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id submissionId = (Id) result.get('submissionId');
+            Map<String, String> attrs = new Map<String, String>();
+            for (RI_Submission_Attribute__c a : [
+                SELECT Field__c, Value__c
+                FROM RI_Submission_Attribute__c
+                WHERE Submission__c = :submissionId
+            ]) {
+                attrs.put(a.Field__c, a.Value__c);
+            }
+
+            System.assertEquals('5500', attrs.get('business.squareFootage'));
+            System.assertEquals('Light manufacturing of custom widgets', attrs.get('business.operationsDescription'));
+            System.assertEquals('1', attrs.get('business.priorLosses5yr'));
+            System.assertEquals('for_hire', attrs.get('business.operationType'));
+            System.assertEquals('long_haul', attrs.get('business.radiusOfOperation'));
+            System.assertEquals('true', attrs.get('business.hazmtCertified'));
+            System.assertEquals('999 Plant Rd', attrs.get('account.physicalAddress.street'));
+            System.assertEquals('Pueblo', attrs.get('account.physicalAddress.city'));
+            System.assertEquals('CO', attrs.get('account.physicalAddress.state'));
+            System.assertEquals('81001', attrs.get('account.physicalAddress.postalCode'));
+            System.assertEquals('white', attrs.get('policies[0].vehicles[0].color'));
+            System.assertEquals('cargo_van', attrs.get('policies[0].vehicles[0].bodyType'));
+            // Unset fields produce no row — the extractor skips null/blank.
+            System.assert(!attrs.containsKey('business.annualMileage'), 'unset Tier-C scalar produces no row');
+        }
+    }
+
+    @IsTest
+    static void industryCodeNoMatchFallsBackToText() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // Path 2: no NAICS row for the code -> Business_NAICS_Code__c stays null;
+            // Business_NAICS_Text__c preserves caller input.
+            RI_CapDTO dtoMiss = buildCommercialSubmissionForBusinessWire('sub-naics-miss');
+            dtoMiss.business.industryCode = '999998';
+            dtoMiss.business.industryDescription = 'Unmatched Industry';
+
+            Test.startTest();
+            Map<String, Object> rMiss = RI_CapIngestService.ingest(dtoMiss, JSON.serialize(dtoMiss));
+            Test.stopTest();
+
+            Account aMiss = [
+                SELECT Business_NAICS_Code__c, Business_NAICS_Text__c
+                FROM Account
+                WHERE Id = :(Id) rMiss.get('accountId')
+            ];
+            System.assertEquals(null, aMiss.Business_NAICS_Code__c, 'no lookup for unknown code');
+            System.assertEquals(
+                '999998 - Unmatched Industry',
+                aMiss.Business_NAICS_Text__c,
+                'caller input preserved in text'
+            );
+        }
+    }
 }

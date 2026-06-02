@@ -131,6 +131,8 @@ public class RI_PolicyReadDTO {
         public List<RI_Location__c> locations;
         public List<RI_Beneficiary__c> beneficiaries;
         public List<Proposed_Carrier__c> quotedCarriers;
+        public List<RI_Additional_Insured__c> additionalInsureds;
+        public List<RI_Classification_Code__c> classificationCodes;
     }
 
     public class UserRef {
@@ -476,9 +478,9 @@ public class RI_PolicyReadDTO {
             dto.beneficiaries = projectBeneficiaries(lob.beneficiaries);
             // Read-only — populated by downstream quoting workflows, not by CAP intake.
             dto.quotedCarriers = projectQuotedCarriers(lob.quotedCarriers);
+            dto.additionalInsureds = projectAdditionalInsureds(lob.additionalInsureds);
+            dto.classificationCodes = projectClassificationCodes(lob.classificationCodes);
         }
-        // additionalInsureds + classificationCodes have no SF storage today
-        // (accepted on the wire, dropped on insert); they stay null on read.
         return dto;
     }
 
@@ -932,6 +934,7 @@ public class RI_PolicyReadDTO {
             dto.firstLicensedDate = d.Date_First_Licensed__c == null ? null : String.valueOf(d.Date_First_Licensed__c);
             dto.yearsExperience = d.Years_Experience__c == null ? null : Integer.valueOf(d.Years_Experience__c);
             dto.occupation = d.Occupation__c;
+            dto.licenseClass = (String) safeGet(d, 'License_Class__c');
             out.add(dto);
         }
         return out;
@@ -985,6 +988,9 @@ public class RI_PolicyReadDTO {
             Object antiTheft = safeGet(v, 'Anti_Theft_Device__c');
             features.antiTheft = antiTheft != null && String.isNotBlank(String.valueOf(antiTheft));
             dto.features = features;
+            Object gvwr = safeGet(v, 'GVWR__c');
+            dto.gvwr = gvwr == null ? null : Integer.valueOf((Decimal) gvwr);
+            dto.vehicleClass = (String) safeGet(v, 'Vehicle_Class__c');
             out.add(dto);
         }
         return out;
@@ -1213,6 +1219,52 @@ public class RI_PolicyReadDTO {
             dto.term = q.Policy_Term__c;
             dto.failureReason = q.Comments__c;
             out.add(dto);
+        }
+        return out;
+    }
+
+    private static List<RI_CapPolicyDTO.AdditionalInsured> projectAdditionalInsureds(
+        List<RI_Additional_Insured__c> rows
+    ) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.AdditionalInsured> out = new List<RI_CapPolicyDTO.AdditionalInsured>();
+        for (RI_Additional_Insured__c r : rows) {
+            RI_CapPolicyDTO.AdditionalInsured ai = new RI_CapPolicyDTO.AdditionalInsured();
+            ai.name = r.Insured_Name__c;
+            if (
+                String.isNotBlank(r.Street__c) ||
+                String.isNotBlank(r.City__c) ||
+                String.isNotBlank(r.State__c) ||
+                String.isNotBlank(r.Postal_Code__c)
+            ) {
+                RI_CapDTO.Address addr = new RI_CapDTO.Address();
+                addr.street = r.Street__c;
+                addr.city = r.City__c;
+                addr.state = r.State__c;
+                addr.postalCode = r.Postal_Code__c;
+                ai.address = addr;
+            }
+            out.add(ai);
+        }
+        return out;
+    }
+
+    private static List<RI_CapPolicyDTO.ClassificationCode> projectClassificationCodes(
+        List<RI_Classification_Code__c> rows
+    ) {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        List<RI_CapPolicyDTO.ClassificationCode> out = new List<RI_CapPolicyDTO.ClassificationCode>();
+        for (RI_Classification_Code__c r : rows) {
+            RI_CapPolicyDTO.ClassificationCode cc = new RI_CapPolicyDTO.ClassificationCode();
+            cc.code = r.Code__c;
+            cc.description = r.Description__c;
+            cc.payroll = r.Payroll__c;
+            cc.rate = r.Rate__c;
+            out.add(cc);
         }
         return out;
     }

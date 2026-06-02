@@ -366,6 +366,7 @@ public without sharing class RI_CapSearchService {
                     Relationship_To__c,
                     Gender__c,
                     Marital_Status__c,
+                    License_Class__c,
                     License_Status__c,
                     Date_First_Licensed__c,
                     Years_Experience__c,
@@ -400,7 +401,9 @@ public without sharing class RI_CapSearchService {
                     Registered_State__c,
                     Primary_Driver__c,
                     Anti_Lock_Brakes__c,
-                    Anti_Theft_Device__c
+                    Anti_Theft_Device__c,
+                    GVWR__c,
+                    Vehicle_Class__c
                 FROM Vehicle__c
                 WHERE Policy__c IN :policyIds
             ]) {
@@ -563,6 +566,36 @@ public without sharing class RI_CapSearchService {
                     bucket.quotedCarriers = new List<Proposed_Carrier__c>();
                 }
                 bucket.quotedCarriers.add(q);
+            }
+        } catch (Exception ignored) {
+        }
+        // Additional Insureds (GL co-insureds)
+        try {
+            for (RI_Additional_Insured__c ai : [
+                SELECT Id, Policy__c, Insured_Name__c, Street__c, City__c, State__c, Postal_Code__c
+                FROM RI_Additional_Insured__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(ai.Policy__c);
+                if (bucket.additionalInsureds == null) {
+                    bucket.additionalInsureds = new List<RI_Additional_Insured__c>();
+                }
+                bucket.additionalInsureds.add(ai);
+            }
+        } catch (Exception ignored) {
+        }
+        // Classification Codes (WC NCCI codes)
+        try {
+            for (RI_Classification_Code__c cc : [
+                SELECT Id, Policy__c, Code__c, Description__c, Payroll__c, Rate__c
+                FROM RI_Classification_Code__c
+                WHERE Policy__c IN :policyIds
+            ]) {
+                RI_PolicyReadDTO.LobChildren bucket = out.get(cc.Policy__c);
+                if (bucket.classificationCodes == null) {
+                    bucket.classificationCodes = new List<RI_Classification_Code__c>();
+                }
+                bucket.classificationCodes.add(cc);
             }
         } catch (Exception ignored) {
         }

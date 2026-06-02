@@ -244,9 +244,10 @@ public class RI_CapApiValidator {
         validateCarrier(p.carrier, prefix + '.carrier', errors);
         validatePremium(p.premium, prefix + '.premium', errors);
         validateBilling(p.billing, prefix + '.billing', errors);
-        if (p.coverages == null || p.coverages.isEmpty()) {
-            errors.add(prefix + '.coverages[] must have at least one entry');
-        }
+        // coverages is optional on POST — intake may not yet know the desired
+        // coverage shopping list; coverages are typically selected during
+        // downstream quoting. When supplied, per-entry sub-field rules still
+        // fire inside validateLobSpecific via the LOB-specific helpers.
 
         validateLobSpecific(p, prefix, errors);
     }
@@ -369,9 +370,11 @@ public class RI_CapApiValidator {
         }
     }
 
+    // Optional on POST — carrier is typically unknown at intake and is populated
+    // downstream by quoting/binding workflows. When the block IS supplied, its
+    // sub-fields (name, code) are required.
     private static void validateCarrier(RI_CapPolicyDTO.Carrier c, String prefix, List<String> errors) {
         if (c == null) {
-            errors.add(prefix + ' is required');
             return;
         }
         if (String.isBlank(c.name)) {
@@ -382,23 +385,24 @@ public class RI_CapApiValidator {
         }
     }
 
+    // Optional on POST — premium is quoted/bound downstream, not at intake.
+    // When the block IS supplied, its sub-fields (annual, currency) are required.
     private static void validatePremium(RI_CapPolicyDTO.Premium p, String prefix, List<String> errors) {
         if (p == null) {
-            errors.add(prefix + ' is required');
             return;
         }
         if (p.annual == null) {
             errors.add(prefix + '.annual is required');
         }
-        // Phase 2: Premium.currency is now required (Phase 3 will enrich with code/fields[]).
         if (String.isBlank(p.currencyIso)) {
             errors.add(prefix + '.currency is required');
         }
     }
 
+    // Optional on POST — billing terms are configured during binding, not at intake.
+    // When the block IS supplied, its sub-fields (frequency, type) are required.
     private static void validateBilling(RI_CapPolicyDTO.Billing b, String prefix, List<String> errors) {
         if (b == null) {
-            errors.add(prefix + ' is required');
             return;
         }
         if (String.isBlank(b.frequency)) {
