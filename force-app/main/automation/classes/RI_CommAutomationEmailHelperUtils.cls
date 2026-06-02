@@ -366,6 +366,8 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Boolean True if this is a House policy
      */
     private static Boolean isHousePolicy(sObject targetRecord, String targetObject) {
+        // Only Policy / Change Request Endorsement targets have the House concept; Account
+        // targets intentionally have no House → Account Manager fallback.
         if (targetObject != 'VRNA__Policy__c' && targetObject != 'VRNA__Change_Request_Endorsement__c') {
             return false;
         }
