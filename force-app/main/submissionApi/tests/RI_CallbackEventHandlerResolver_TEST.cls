@@ -78,6 +78,17 @@ private class RI_CallbackEventHandlerResolver_TEST {
     }
 
     @IsTest
+    static void primeCacheLoadsFromDeployedMetadata() {
+        // No overrideCache — exercises the SOQL primeCache() branch against
+        // the RI_Callback_Event_Handler__mdt rows deployed alongside this
+        // test (Submission_Create / Update / Delete). Coverage for the
+        // SOQL path that production code actually runs.
+        RI_CallbackEventHandler h = RI_CallbackEventHandlerResolver.resolve('SUBMISSION.CREATE');
+        System.assertNotEquals(null, h, 'seeded CMT row should resolve via primeCache');
+        System.assert(h instanceof RI_SubmissionCreateCallbackHandler);
+    }
+
+    @IsTest
     static void classNotImplementingInterfaceReturnsNull() {
         // The cast to RI_CallbackEventHandler fails — resolver catches and
         // returns null rather than propagating a ClassCastException.

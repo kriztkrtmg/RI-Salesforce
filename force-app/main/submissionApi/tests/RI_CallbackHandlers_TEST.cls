@@ -183,4 +183,18 @@ private class RI_CallbackHandlers_TEST {
             System.assertEquals(null, new RI_SubmissionDeleteCallbackHandler().buildPayload(null, 1));
         }
     }
+
+    // ==== RI_CallbackEventHandlerBase no-op hooks ====
+
+    @IsTest
+    static void baseClassNoOpHooksDoNotThrow() {
+        // The base class supplies no-op defaults for onDelivered and
+        // onAbandoned; covering them via a concrete subclass that doesn't
+        // override them. Each test method gets a fresh static context so
+        // the base-class branches are exercised here.
+        RI_SubmissionCreateCallbackHandler handler = new RI_SubmissionCreateCallbackHandler();
+        RI_Callback__c stub = new RI_Callback__c();
+        handler.onDelivered(stub, null);
+        handler.onAbandoned(stub);
+    }
 }

@@ -64,6 +64,15 @@ private class RI_CallbackRouter_TEST {
     }
 
     @IsTest
+    static void primeCacheLoadsFromOrgMetadata() {
+        // No overrideCache — exercises the SOQL primeCache() branch. There
+        // are no seed rows for RI_Callback_Source_Routing__mdt (admin populates
+        // per partner), so the lookup should return null but the primeCache
+        // SOQL path still executes for coverage.
+        System.assertEquals(null, RI_CallbackRouter.resolveByPartnerSource('agency_height'));
+    }
+
+    @IsTest
     static void rowWithBlankNamedCredentialReturnsNull() {
         // Misconfigured CMT (active but no NC value) is treated the same as
         // "no mapping" — caller falls back to a no-auth callout.
