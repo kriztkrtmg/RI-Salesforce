@@ -22,6 +22,11 @@
                 <default>false</default>
                 <label>Request Tab</label>
             </value>
+            <value>
+                <fullName>External API</fullName>
+                <default>false</default>
+                <label>External API</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

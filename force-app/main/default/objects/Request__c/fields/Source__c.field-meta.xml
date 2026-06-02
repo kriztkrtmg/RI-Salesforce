@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Source__c</fullName>
+    <description>Originating system / catalog for this request. Mirrors the Source__c model used on Carrier_Attribute__c (AHP-55). Set by the Appointment Request API from the request body; drives scoping, reporting, and the per-source idempotency key.</description>
+    <externalId>false</externalId>
+    <label>Source</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Agency Height</fullName>
+                <default>false</default>
+                <label>Agency Height</label>
+            </value>
+            <value>
+                <fullName>Renegade</fullName>
+                <default>false</default>
+                <label>Renegade</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
