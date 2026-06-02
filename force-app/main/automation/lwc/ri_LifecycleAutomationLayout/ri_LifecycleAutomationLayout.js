@@ -18,6 +18,8 @@ import getAutomationRunCounts from '@salesforce/apex/RI_CommAutomationLogControl
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 
+import getUserRolePermissions from '@salesforce/apex/RI_CommAutomationUserPermissions.getUserRolePermissions';
+
 // Lifecycle anchor-date / auto-filter mapping (admin-configurable in Lifecycle_Stage_Mapping__c)
 import { hydrateLifecycleFilters, getLifecycleAutoFilter } from 'c/lifecycleAutoFilter';
 
@@ -43,13 +45,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track isLoadingCounts = false;
     @track showNewAutomationDropdown = false;
 
-    // Modal state
-    @track showAddAutomationModal = false;
-    @track isEditing = false;
-    @track isViewMode = false;
-    @track editingAutomationId = null;
-    @track defaultCommunicationType = '';
-    
     // Records modal state
     @track showRecordsModal = false;
     @track recordsModalAutomationId = null;
@@ -116,6 +111,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     isAdmin = false;
     isAgencyManager = false;
+    // Reliable create permission, sourced from RI_CommAutomationUserPermissions
+    // (admin or agency manager). Independent of the loaded automation list so the
+    // gate is correct even in an empty state (and excludes producers). Defaults false
+    // so the New Automation control is hidden until permission is confirmed.
+    canCreateAutomation = false;
 
     _lifecycleHierarchy = {
         Sales: {
@@ -554,6 +554,17 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             // Non-fatal — getters will fall back to "Added Date" / empty.
             // eslint-disable-next-line no-console
             console.error('[ri_LifecycleAutomationLayout] Failed to hydrate lifecycle filters', error);
+        }
+        // Resolve create permission up front. getUserRolePermissions defaults to
+        // Producer-only on the server side, so on any error the gate fails closed.
+        try {
+            const perms = await getUserRolePermissions();
+            this.canCreateAutomation =
+                perms && (perms.canSelectAllRoles === true || perms.canSelectAgencyRoles === true);
+        } catch (error) {
+            this.canCreateAutomation = false;
+            // eslint-disable-next-line no-console
+            console.error('[ri_LifecycleAutomationLayout] Failed to resolve role permissions', error);
         }
         await this.loadAllAutomations();
         // After initial load, populate counts for the default lifecycle category
@@ -1087,13 +1098,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     /**
      * @description Whether the current user can add new automations.
-     *              Only admins and agency managers can add automations.
+     *              Resolved from RI_CommAutomationUserPermissions so producers are
+     *              excluded regardless of the loaded automation list size.
      */
     get canAddAutomation() {
         if (!this.selectedSubMenu) {
             return false;
         }
-        return this.isAdmin || this.isAgencyManager || this.allAutomations.length <= 0;
+        return this.canCreateAutomation;
     }
 
     handleAutomationMenuSelect(event) {
@@ -1344,22 +1356,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     handleAddAutomation() {
-        // QA #24 deferred: keep legacy Add Automation modal as the primary entry point
-        // for the header "New Automation" button + the empty-state CTA until the new
-        // drawer is fully verified. The QA team will flip this back when ready.
-        // QA #15 (+Add Step) routes through handleAddStepNewAutomation below.
-        this.isEditing = false;
-        this.editingAutomationId = null;
-        this.defaultCommunicationType = 'SMS';
-        this.showAddAutomationModal = true;
-        this.showNewAutomationDropdown = false;
+        // New Automation now opens the Email/SMS/Task chooser dropdown (which routes
+        // to the modern drawer). The legacy ri_AddAutomationModal has been retired
+        // from this tab; the split-button caret uses handleToggleNewAutomationDropdown.
+        this.showNewAutomationDropdown = true;
     }
 
     handleAddStepNewAutomation() {
         // QA #15: +Add Step (inside a workflow card) opens the new drawer's
         // Email/SMS/Task type-picker dropdown. Kept separate from handleAddAutomation
         // so the QA #24 legacy-modal revert doesn't drag this path back too.
-        this.showAddAutomationModal = false;
         this.showNewAutomationDropdown = true;
     }
 
@@ -1482,29 +1488,6 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleDropdownBackdropClick() {
         this.showNewAutomationDropdown = false;
-    }
-
-    handleCloseAddAutomationModal() {
-        this.showAddAutomationModal = false;
-        this.isEditing = false;
-        this.isViewMode = false;
-        this.editingAutomationId = null;
-        this.defaultCommunicationType = '';
-    }
-
-    async handleAutomationCreated(event) {
-        const automationId = event?.detail?.automationId;
-        
-        if (automationId) {
-            await this.loadSingleAutomation(automationId);
-        } else {
-            await this.loadAllAutomations();
-        }
-        // After creating or updating an automation, reload counts for the
-        // currently selected lifecycle/target slice so pills stop spinning.
-        await this.loadCountsForCurrentLifecycle();
-
-        this.isEditing = false;
     }
 
     async loadSingleAutomation(automationId) {
