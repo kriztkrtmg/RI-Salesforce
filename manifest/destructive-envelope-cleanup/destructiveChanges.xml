@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Envelope-cleanup destructive payload. Drops six Submission__c columns
+    that were used by earlier ingest phases but were source-removed during
+    the schema-v2 envelope simplification and are not referenced anywhere
+    in current Apex / triggers / flows.
+
+    Discovery: surfaced during the forward deploy of the CAP gap-closure
+    commits (3fc58d31e..452685db5) on `release/qa-bijaya/1.0.0` —
+    `sf project deploy preview` listed them as "Will Delete" because they
+    no longer exist locally. Rather than let the forward deploy drop them
+    as a side effect, this manifest makes the intent explicit and auditable.
+
+    Run AFTER (or independently of) the forward CAP deploy. The two are
+    orthogonal: no current Apex references any of these columns, so
+    sequence doesn't matter.
+
+    Members:
+
+    1. Submission__c.API_Version__c
+       Per-envelope schema version tag. Schema v2 removed inline versioning
+       in favor of the URL path (`/api/v2/cap/*`). No code reads it; the
+       SOQL searches in RI_CapSearchService and the projections in
+       RI_AccountReadDTO / RI_PolicyReadDTO never reference it.
+
+    2. Submission__c.Cached_Replay_At__c
+       Timestamp from an abandoned response-caching experiment. The
+       idempotency path now keys on Natural_Key_Hash__c (External Id,
+       unique) and returns the existing envelope unmodified — no
+       replay-at timestamp needed.
+
+    3. Submission__c.Canonical_Envelope_JSON__c
+       Predecessor to Raw_Payload_JSON__c. The "canonicalized" form was
+       a normalized JSON re-emission used by an earlier dedupe pass.
+       Schema v2 captures the raw inbound body verbatim in
+       Raw_Payload_JSON__c instead, and dedupes via the natural-key hash.
+
+    4. Submission__c.Duplicate_Summary_JSON__c
+       Per-envelope dedupe-detector output stash. Replaced by the
+       contactOutcomes / driverOutcomes structured result on the
+       ingest response. The only surviving reference is a comment in
+       RI_CapDuplicateDetector.cls:5 explicitly noting schema v2 dropped it.
+
+    5. Submission__c.Ingest_Status__c
+       Parallel status column from an earlier dual-status experiment.
+       Status__c is the single canonical status field (62 code references);
+       Ingest_Status__c has zero current references.
+
+    6. Submission__c.Primary_Contact__c
+       Direct contact lookup that predated the contacts-from-Account
+       resolution. The contact relationship lives on Contact.AccountId
+       and the envelope's Account__c lookup. The 4 grep hits referencing
+       "Primary_Contact__c" in the codebase all target
+       VRNA__Policy__c.Primary_Contact__c (different SObject).
+
+    Per-org trim: copy this file to destructiveChanges.<alias>.xml and
+    delete any members that don't exist on the target. See README.md.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Submission__c.API_Version__c</members>
+        <members>Submission__c.Cached_Replay_At__c</members>
+        <members>Submission__c.Canonical_Envelope_JSON__c</members>
+        <members>Submission__c.Duplicate_Summary_JSON__c</members>
+        <members>Submission__c.Ingest_Status__c</members>
+        <members>Submission__c.Primary_Contact__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>59.0</version>
+</Package>
