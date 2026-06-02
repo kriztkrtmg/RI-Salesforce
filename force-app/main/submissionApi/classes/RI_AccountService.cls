@@ -161,6 +161,7 @@ public without sharing class RI_AccountService {
             'VRNA__Referral_Source__c, ' +
             'Customer_Tier__c, Customer_Status__c, Automated_Insured_Communication__c, VIP_Account__c, ' +
             'DOT_Number__c, MC_Number__c, ' +
+            'AnnualRevenue, Industry, Website, ' +
             'Agency__c, Branch__c, Creation_Source__c, ' +
             'RecordTypeId, RecordType.DeveloperName, ' +
             'OwnerId, Owner.Username, Owner.Name, Owner.Email, Owner.Phone, Owner.Eightx8_Agent_ID__c, Owner.IsActive, ' +
@@ -201,7 +202,13 @@ public without sharing class RI_AccountService {
         // Schema v2: surfaces the mailing-address county under
         // mailingAddress.county in the read DTO. Optional so legacy orgs
         // without the field continue to work.
-        'Mailing_County__c'
+        'Mailing_County__c',
+        // business.fullTimeEmployees + partTimeEmployees → sum into this single
+        // managed-package field. Optional in case some orgs lack the column.
+        'VRNA__Number_of_Employees__c',
+        // business.yearsInBusiness → back-computed start date on the same column
+        // Briza prefill reads. Optional for the same reason.
+        'VRNA__Date_Business_Started__c'
     };
 
     private static Map<String, Schema.SObjectField> accountFieldMap;

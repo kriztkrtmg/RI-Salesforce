@@ -506,6 +506,44 @@ public without sharing class RI_CapIngestService {
         if (String.isNotBlank(biz.entityType)) {
             acct.VRNA__Organization_Type__c = biz.entityType;
         }
+        if (biz.annualRevenue != null) {
+            acct.AnnualRevenue = biz.annualRevenue;
+        }
+        if (String.isNotBlank(biz.website)) {
+            acct.Website = biz.website;
+        }
+        if (
+            String.isNotBlank(biz.industryDescription) &&
+            isActivePicklistValue(Account.Industry, biz.industryDescription)
+        ) {
+            acct.Industry = biz.industryDescription;
+        }
+        if (String.isNotBlank(biz.dotNumber)) {
+            acct.DOT_Number__c = biz.dotNumber;
+        }
+        if (String.isNotBlank(biz.mcNumber)) {
+            acct.MC_Number__c = biz.mcNumber;
+        }
+        // Wire schema splits employees into fullTime + partTime, but the managed
+        // Account.VRNA__Number_of_Employees__c is a single total. Sum on write —
+        // GET re-projects the sum into fullTimeEmployees with partTimeEmployees=null,
+        // so the split is lossy on round-trip. Adding dedicated split columns is a
+        // follow-up; see cap-schema-gap-resolution-plan.md.
+        if (biz.fullTimeEmployees != null || biz.partTimeEmployees != null) {
+            Integer ft = biz.fullTimeEmployees == null ? 0 : biz.fullTimeEmployees;
+            Integer pt = biz.partTimeEmployees == null ? 0 : biz.partTimeEmployees;
+            acct.VRNA__Number_of_Employees__c = ft + pt;
+        }
+        if (biz.yearsInBusiness != null && biz.yearsInBusiness >= 0) {
+            // Caller supplies an integer year count; back-compute the start date so
+            // existing consumers (Briza prefill, etc.) that read the date continue to
+            // work. GET re-derives years from the date — round-trip is year-precision.
+            acct.VRNA__Date_Business_Started__c = Date.today().addYears(-biz.yearsInBusiness);
+        }
+        // biz.industryCode (NAICS) is intentionally NOT wired here. RI_NaicsLookupHelper
+        // requires code + description + sicCode + industryTitle for get-or-create, but
+        // CAP supplies the code only. NAICS resolution belongs in a follow-up PR; see
+        // step 5 of cap-schema-gap-resolution-plan.md.
     }
 
     private static String buildPersonName(String first, String middle, String last) {

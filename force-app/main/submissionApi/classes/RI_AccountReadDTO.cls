@@ -70,6 +70,14 @@ public class RI_AccountReadDTO {
         public String dba;
         public String fein;
         public String entityType;
+        public Decimal annualRevenue;
+        public String industryDescription;
+        public String website;
+        public String dotNumber;
+        public String mcNumber;
+        public Integer fullTimeEmployees;
+        public Integer partTimeEmployees;
+        public Integer yearsInBusiness;
     }
 
     public class AddressProjection {
@@ -243,6 +251,23 @@ public class RI_AccountReadDTO {
         biz.dba = a.VRNA__D_B_A__c;
         biz.fein = a.VRNA__Federal_TaxID__c;
         biz.entityType = a.VRNA__Organization_Type__c;
+        biz.annualRevenue = a.AnnualRevenue;
+        biz.industryDescription = a.Industry;
+        biz.website = a.Website;
+        biz.dotNumber = a.DOT_Number__c;
+        biz.mcNumber = a.MC_Number__c;
+        Object emp = safeGet(a, 'VRNA__Number_of_Employees__c');
+        if (emp != null) {
+            // Source field is a single total. Emit the value as fullTimeEmployees;
+            // partTimeEmployees stays null. See applyBusinessFields write-side note.
+            biz.fullTimeEmployees = Integer.valueOf((Decimal) emp);
+        }
+        Object started = safeGet(a, 'VRNA__Date_Business_Started__c');
+        if (started != null) {
+            Date d = (Date) started;
+            Integer years = Date.today().year() - d.year();
+            biz.yearsInBusiness = years < 0 ? 0 : years;
+        }
         return biz;
     }
 

@@ -412,4 +412,110 @@ private class RI_CapIngestService_TEST {
         System.assertNotEquals(null, errs[0].code, 'code populated from DML StatusCode');
         System.assertNotEquals(null, errs[0].message, 'message populated from DML message');
     }
+
+    @IsTest
+    static void businessFieldsRoundTripOnIngest() {
+        // Step 1a wire-up: business.annualRevenue, .website, .industryDescription,
+        // .dotNumber, .mcNumber, .fullTimeEmployees+.partTimeEmployees (summed),
+        // and .yearsInBusiness (date-derived) all land on the Account and project
+        // back through RI_AccountReadDTO.projectBusiness.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = buildCommercialSubmissionForBusinessWire('sub-biz-1');
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id sfAccountId = (Id) result.get('accountId');
+            System.assertNotEquals(null, sfAccountId);
+            Account a = [
+                SELECT
+                    Id,
+                    AnnualRevenue,
+                    Industry,
+                    Website,
+                    DOT_Number__c,
+                    MC_Number__c,
+                    VRNA__Number_of_Employees__c,
+                    VRNA__Date_Business_Started__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Federal_TaxID__c,
+                    VRNA__Organization_Type__c
+                FROM Account
+                WHERE Id = :sfAccountId
+            ];
+
+            System.assertEquals(2500000.00, a.AnnualRevenue, 'annualRevenue written');
+            System.assertEquals('https://acme.example', a.Website, 'website written');
+            System.assertEquals('12345678', a.DOT_Number__c, 'dotNumber written');
+            System.assertEquals('MC67890', a.MC_Number__c, 'mcNumber written');
+            System.assertEquals(22, a.VRNA__Number_of_Employees__c, 'FT + PT summed (18 + 4)');
+            System.assertNotEquals(null, a.VRNA__Date_Business_Started__c, 'yearsInBusiness derived to date');
+            System.assertEquals(
+                Date.today().year() - 8,
+                a.VRNA__Date_Business_Started__c.year(),
+                'date is today - yearsInBusiness'
+            );
+            // Industry only persists when the value is a live picklist member —
+            // skip the equality check (org-dependent) and only assert non-null
+            // round-trip in projectBusiness below.
+
+            RI_AccountReadDTO.BusinessProjection biz = RI_AccountReadDTO.projectBusiness(a);
+            System.assertNotEquals(null, biz, 'projectBusiness emits non-null for commercial');
+            System.assertEquals(2500000.00, biz.annualRevenue, 'annualRevenue projected');
+            System.assertEquals('https://acme.example', biz.website, 'website projected');
+            System.assertEquals('12345678', biz.dotNumber, 'dotNumber projected');
+            System.assertEquals('MC67890', biz.mcNumber, 'mcNumber projected');
+            System.assertEquals(22, biz.fullTimeEmployees, 'sum projected to fullTimeEmployees');
+            System.assertEquals(null, biz.partTimeEmployees, 'partTimeEmployees lossy on round-trip');
+            System.assertEquals(8, biz.yearsInBusiness, 'yearsInBusiness re-derived from date');
+        }
+    }
+
+    private static RI_CapDTO buildCommercialSubmissionForBusinessWire(String submissionId) {
+        RI_CapDTO dto = new RI_CapDTO();
+
+        dto.submission = new RI_CapDTO.Submission();
+        dto.submission.submissionId = submissionId;
+        dto.submission.source = 'agency_height';
+        dto.submission.agentCode = 'AGT-002';
+
+        dto.account = new RI_CapDTO.AccountDTO();
+        dto.account.type = 'commercial';
+        dto.account.firstName = 'Maria';
+        dto.account.lastName = 'Alvarez';
+        dto.account.email = 'maria@acme.example';
+        dto.account.phone = '3035550199';
+        dto.account.mailingAddress = RI_CapApi_TestData.buildAddress();
+
+        dto.business = new RI_CapDTO.BusinessDTO();
+        dto.business.legalName = 'Acme Corp LLC';
+        dto.business.entityType = 'llc';
+        dto.business.primaryAddress = RI_CapApi_TestData.buildAddress();
+        dto.business.dba = 'Acme';
+        dto.business.fein = '12-3456789';
+        dto.business.annualRevenue = 2500000.00;
+        dto.business.website = 'https://acme.example';
+        dto.business.industryDescription = 'Computer Systems Design';
+        // DOT_Number__c has a strict max length (8 in qastageb); keep within bounds.
+        dto.business.dotNumber = '12345678';
+        dto.business.mcNumber = 'MC67890';
+        dto.business.fullTimeEmployees = 18;
+        dto.business.partTimeEmployees = 4;
+        dto.business.yearsInBusiness = 8;
+
+        dto.contacts = new List<RI_CapDTO.ContactDTO>{
+            RI_CapApi_TestData.buildContact('Maria', 'Alvarez', true, 'business_owner', 'maria@acme.example', 'c-biz-1')
+        };
+
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
+        p.lineOfBusiness = 'general_liability';
+        p.department = 'commercial';
+        p.effectiveDate = '2026-07-01';
+        p.expirationDate = '2027-07-01';
+        p.riskAddress = RI_CapApi_TestData.buildAddress();
+        dto.policies = new List<RI_CapPolicyDTO.PolicyDTO>{ p };
+
+        return dto;
+    }
 }

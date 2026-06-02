@@ -140,12 +140,14 @@ and the object-meta XMLs.
 | `dba` | `VRNA__D_B_A__c` | string | |
 | `entityType` | `VRNA__Organization_Type__c` | picklist | Enum: `llc`, `corporation`, `sole_proprietor`, `partnership`, `non_profit`. Persisted as-is. |
 | `fein` | `VRNA__Federal_TaxID__c` | string | |
-| `yearsInBusiness` | (not stored — gap) | int | Currently ignored at write; needs an `Account.Years_In_Business__c` field if business wants it. |
-| `annualRevenue` | (not stored — gap) | number | Standard `AnnualRevenue` exists but not currently written. |
-| `fullTimeEmployees` / `partTimeEmployees` | (not stored — gap) | int | |
-| `industryCode` | (not stored directly; could map to `Business_NAICS_Code__c` lookup) | string | Gap: no code → NAICS lookup resolution yet. |
-| `industryDescription` | `Industry` (standard) | string | Currently not auto-written; org may have automation. |
-| `website` | `Website` (standard) | url | Not currently written by CAP. |
+| `yearsInBusiness` | `VRNA__Date_Business_Started__c` (derived) | int | Back-computed at write (`today - years`); re-derived at read. Year-precision only. |
+| `annualRevenue` | `AnnualRevenue` (standard) | number | Written when supplied. |
+| `fullTimeEmployees` / `partTimeEmployees` | `VRNA__Number_of_Employees__c` (summed) | int | FT + PT summed on write into the single managed-package field. GET projects the sum to `fullTimeEmployees`; `partTimeEmployees` returns `null` (lossy split — dedicated columns are a follow-up). |
+| `industryCode` | (not stored directly; maps to `Business_NAICS_Code__c` lookup) | string | Gap: NAICS get-or-create via `RI_NaicsLookupHelper` deferred — caller supplies code only; helper needs code + description + sicCode + industryTitle. |
+| `industryDescription` | `Industry` (standard picklist) | string | Written when the supplied value is an active picklist member; otherwise skipped. |
+| `website` | `Website` (standard) | url | Written when supplied. |
+| `dotNumber` | `DOT_Number__c` | string | Written when supplied. |
+| `mcNumber` | `MC_Number__c` | string | Written when supplied. |
 | `primaryAddress.*` | (used as risk address fallback for commercial policies; not stored as a separate account address) | object | |
 
 > **Note** — the `business` block is **required** when `account.type = "commercial"`. Specifically `legalName`, `entityType`, and `primaryAddress` are validated; missing any → 400.
@@ -564,12 +566,15 @@ Unknown keys silently leave the lookup null; the policy is still inserted.
 
 These fields are accepted in the request but not yet persisted:
 
-- `business.yearsInBusiness`, `business.annualRevenue`, `business.fullTimeEmployees`,
-  `business.partTimeEmployees`, `business.industryCode`, `business.industryDescription`,
-  `business.website` — no current Account field write.
+- `business.industryCode` — NAICS get-or-create via `RI_NaicsLookupHelper` deferred (helper needs code + description + sicCode + industryTitle; CAP supplies code only).
+- `business.partTimeEmployees` round-trip — written value is summed into `VRNA__Number_of_Employees__c`; GET returns the total in `fullTimeEmployees` and `partTimeEmployees` as `null`. Dedicated FT/PT columns are a follow-up.
+- `business.squareFootage`, `business.operationsDescription`, `business.priorLosses5yr`, `business.operationType`, `business.radiusOfOperation`, `business.annualMileage`, `business.hazmtCertified`, `business.numPowerUnits`, `business.numTrailers` — accepted on wire, no SF column today.
 - `drivers[].industry`, `drivers[].licenseClass` (CDL), `drivers[].mvrStatus`.
 - `vehicles[].gvwr`, `vehicles[].vehicleClass`, `vehicles[].bodyType`, `vehicles[].color`,
   `vehicles[].vehicleType`.
+- `policies[].additionalInsureds[]`, `policies[].classificationCodes[]` — required sub-fields validated when block supplied, but no persistence target.
+- `property.mortgagee.loanNumber` and `property.mortgagee.address.*` — accepted, not persisted.
+- `coverages[].perAccidentLimit`, `coverages[].perEmployeeLimit`, `coverages[].policyLimit`, `coverages[].valuationMethod` — accepted, not persisted.
 - `account.physicalAddress` — neither stored nor used.
 
 These should either:
