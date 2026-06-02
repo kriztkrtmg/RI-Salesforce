@@ -1363,9 +1363,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     handleAddStepNewAutomation() {
-        // QA #15: +Add Step (inside a workflow card) opens the new drawer's
-        // Email/SMS/Task type-picker dropdown. Kept separate from handleAddAutomation
-        // so the QA #24 legacy-modal revert doesn't drag this path back too.
+        // +Add Step (inside a workflow card) opens the Email/SMS/Task chooser dropdown.
+        // Guarded by canAddAutomation so it can never be an ungated create path.
+        if (!this.canAddAutomation) {
+            return;
+        }
         this.showNewAutomationDropdown = true;
     }
 
