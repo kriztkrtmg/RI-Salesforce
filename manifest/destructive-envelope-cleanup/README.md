@@ -142,7 +142,7 @@ destructive deploy completes.
 
 | Org | Preflight ran | All-NO? | Deploy needed | Date deployed | Notes |
 |---|---|---|---|---|---|
-| `qastageb` | 2026-06-02 | No | Yes | — | All 6 still present per `sf project deploy preview`. |
+| `qastageb` | 2026-06-02 | Yes | No | n/a | Forward deploy of `48baad63a`'s parent commits (gap-closure) on 2026-06-02 also dropped these 6 fields as a side effect of source-tracking (the columns had no local equivalents). `sf sobject describe Submission__c --target-org qastageb` confirms all 6 absent. |
 | `cosmosqa` | — | — | — | — | |
 | `qastagem` | — | — | — | — | |
 | `qastaged` | — | — | — | — | |
