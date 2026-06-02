@@ -658,6 +658,14 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             if (String.isNotBlank(d.occupation) && isActivePicklistValue(Driver__c.Occupation__c, d.occupation)) {
                 sf.Occupation__c = d.occupation;
             }
+            // CDL license class — required by the validator for trucker LOB.
+            // Picklist values A/B/C; gate against active set to absorb future
+            // value-set restrictions without rejecting the whole row.
+            if (
+                String.isNotBlank(d.licenseClass) && isActivePicklistValue(Driver__c.License_Class__c, d.licenseClass)
+            ) {
+                sf.License_Class__c = d.licenseClass;
+            }
             records.add(sf);
             inputDrivers.add(d);
         }
@@ -746,6 +754,16 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             }
             if (String.isNotBlank(v.primaryDriverRef) && driverByLicense.containsKey(v.primaryDriverRef)) {
                 sf.Primary_Driver__c = driverByLicense.get(v.primaryDriverRef);
+            }
+            // Trucker LOB rating inputs — required on POST by the validator.
+            if (v.gvwr != null) {
+                sf.GVWR__c = v.gvwr;
+            }
+            // Wire values class_1..class_8; gate against active picklist set.
+            if (
+                String.isNotBlank(v.vehicleClass) && isActivePicklistValue(Vehicle__c.Vehicle_Class__c, v.vehicleClass)
+            ) {
+                sf.Vehicle_Class__c = v.vehicleClass;
             }
             records.add(sf);
         }

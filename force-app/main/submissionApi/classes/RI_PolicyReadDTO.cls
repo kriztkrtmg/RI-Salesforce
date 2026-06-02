@@ -932,6 +932,7 @@ public class RI_PolicyReadDTO {
             dto.firstLicensedDate = d.Date_First_Licensed__c == null ? null : String.valueOf(d.Date_First_Licensed__c);
             dto.yearsExperience = d.Years_Experience__c == null ? null : Integer.valueOf(d.Years_Experience__c);
             dto.occupation = d.Occupation__c;
+            dto.licenseClass = (String) safeGet(d, 'License_Class__c');
             out.add(dto);
         }
         return out;
@@ -985,6 +986,9 @@ public class RI_PolicyReadDTO {
             Object antiTheft = safeGet(v, 'Anti_Theft_Device__c');
             features.antiTheft = antiTheft != null && String.isNotBlank(String.valueOf(antiTheft));
             dto.features = features;
+            Object gvwr = safeGet(v, 'GVWR__c');
+            dto.gvwr = gvwr == null ? null : Integer.valueOf((Decimal) gvwr);
+            dto.vehicleClass = (String) safeGet(v, 'Vehicle_Class__c');
             out.add(dto);
         }
         return out;

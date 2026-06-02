@@ -412,4 +412,78 @@ private class RI_CapPolicyQueueable_TEST {
             System.assertEquals(a.Id, policies[0].VRNA__Account__c, 'policy should link to the account');
         }
     }
+
+    @IsTest
+    static void truckerDriverAndVehicleColumnsRoundTrip() {
+        // Step 1b wire-up: drivers[].licenseClass -> Driver__c.License_Class__c;
+        // vehicles[].gvwr -> Vehicle__c.GVWR__c; vehicles[].vehicleClass ->
+        // Vehicle__c.Vehicle_Class__c. Validator already requires these on POST
+        // for trucker LOB; this test confirms they actually persist.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account a = new Account(
+                Name = 'Trucker Test',
+                Legacy_AccountId__c = 'acc-trk-1',
+                VRNA__First_Name__c = 'Trucker',
+                VRNA__Last_Name__c = 'Test',
+                VRNA__Email__c = 'trucker@example.com',
+                Phone = '5555550100'
+            );
+            insert a;
+            Submission__c envelope = new Submission__c(
+                Natural_Key_Hash__c = 'sub-trk-1',
+                Status__c = 'processing',
+                Policy_Outcomes_JSON__c = '[]',
+                Account__c = a.Id
+            );
+            insert envelope;
+
+            RI_CapPolicyDTO.PolicyDTO policy = buildTruckerPolicy();
+
+            Test.startTest();
+            System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-trk-1', true));
+            Test.stopTest();
+
+            Id policyId = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :a.Id LIMIT 1].Id;
+
+            Driver__c d = [SELECT License_Class__c FROM Driver__c WHERE Policy__c = :policyId LIMIT 1];
+            System.assertEquals('A', d.License_Class__c, 'licenseClass wired to Driver__c.License_Class__c');
+
+            Vehicle__c v = [SELECT GVWR__c, Vehicle_Class__c FROM Vehicle__c WHERE Policy__c = :policyId LIMIT 1];
+            System.assertEquals(80000, v.GVWR__c, 'gvwr wired to Vehicle__c.GVWR__c');
+            System.assertEquals('class_8', v.Vehicle_Class__c, 'vehicleClass wired to Vehicle__c.Vehicle_Class__c');
+        }
+    }
+
+    private static RI_CapPolicyDTO.PolicyDTO buildTruckerPolicy() {
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
+        p.lineOfBusiness = 'trucker';
+        p.department = 'trucking';
+        p.effectiveDate = '2026-04-15';
+        p.expirationDate = '2027-04-15';
+        p.riskAddress = RI_CapApi_TestData.buildAddress();
+
+        RI_CapPolicyDTO.Driver d = new RI_CapPolicyDTO.Driver();
+        d.firstName = 'Sam';
+        d.lastName = 'Hauler';
+        d.dateOfBirth = '1980-01-01';
+        d.licenseNumber = 'CO-CDL-001';
+        d.licenseState = 'CO';
+        d.isPrimary = true;
+        d.licenseClass = 'A';
+        p.drivers = new List<RI_CapPolicyDTO.Driver>{ d };
+
+        RI_CapPolicyDTO.Vehicle v = new RI_CapPolicyDTO.Vehicle();
+        v.vin = '1FUJA6CV37LX12345';
+        v.year = 2022;
+        v.make = 'Freightliner';
+        v.model = 'Cascadia';
+        v.usage = 'commercial';
+        v.ownershipType = 'owned';
+        v.primaryDriverRef = 'CO-CDL-001';
+        v.gvwr = 80000;
+        v.vehicleClass = 'class_8';
+        p.vehicles = new List<RI_CapPolicyDTO.Vehicle>{ v };
+
+        return p;
+    }
 }

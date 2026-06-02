@@ -366,6 +366,7 @@ public without sharing class RI_CapSearchService {
                     Relationship_To__c,
                     Gender__c,
                     Marital_Status__c,
+                    License_Class__c,
                     License_Status__c,
                     Date_First_Licensed__c,
                     Years_Experience__c,
@@ -400,7 +401,9 @@ public without sharing class RI_CapSearchService {
                     Registered_State__c,
                     Primary_Driver__c,
                     Anti_Lock_Brakes__c,
-                    Anti_Theft_Device__c
+                    Anti_Theft_Device__c,
+                    GVWR__c,
+                    Vehicle_Class__c
                 FROM Vehicle__c
                 WHERE Policy__c IN :policyIds
             ]) {

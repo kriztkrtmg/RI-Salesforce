@@ -344,7 +344,7 @@ These pass validation and are silently dropped on insert. Future child SObjects 
 | `yearsExperience` | `Years_Experience__c` | number | |
 | `occupation` | `Occupation__c` | string | |
 | `industry` | (not stored — gap) | string | |
-| `licenseClass` | (not stored — gap) | enum | CDL class needed for trucking. |
+| `licenseClass` | `License_Class__c` | picklist | CDL class (A/B/C). Required for trucker LOB; gated through the active-picklist guard. |
 | `mvrStatus` | (not stored — gap) | enum | |
 
 ---
@@ -385,7 +385,8 @@ These pass validation and are silently dropped on insert. Future child SObjects 
 | `insuredValue` | `Market_Value__c` | currency | Conditionally required when `ownershipType` is `financed` or `leased`. |
 | `features.antiLockBrakes` | `Anti_Lock_Brakes__c` | checkbox | |
 | `features.antiTheft` | `Anti_Theft_Device__c` (set to `'ALARM'` when true) | picklist | Crude mapping; org may want richer values. |
-| `gvwr`, `vehicleClass` | (not stored — gap) | | Trucking-specific. |
+| `gvwr` | `GVWR__c` | number | Pounds. Required for trucker LOB. |
+| `vehicleClass` | `Vehicle_Class__c` | picklist | `class_1`…`class_8`. Required for trucker LOB; gated through the active-picklist guard. |
 | `bodyType`, `color`, `vehicleType` | (not stored — gap) | | |
 
 ---
@@ -569,9 +570,8 @@ These fields are accepted in the request but not yet persisted:
 - `business.industryCode` — NAICS get-or-create via `RI_NaicsLookupHelper` deferred (helper needs code + description + sicCode + industryTitle; CAP supplies code only).
 - `business.partTimeEmployees` round-trip — written value is summed into `VRNA__Number_of_Employees__c`; GET returns the total in `fullTimeEmployees` and `partTimeEmployees` as `null`. Dedicated FT/PT columns are a follow-up.
 - `business.squareFootage`, `business.operationsDescription`, `business.priorLosses5yr`, `business.operationType`, `business.radiusOfOperation`, `business.annualMileage`, `business.hazmtCertified`, `business.numPowerUnits`, `business.numTrailers` — accepted on wire, no SF column today.
-- `drivers[].industry`, `drivers[].licenseClass` (CDL), `drivers[].mvrStatus`.
-- `vehicles[].gvwr`, `vehicles[].vehicleClass`, `vehicles[].bodyType`, `vehicles[].color`,
-  `vehicles[].vehicleType`.
+- `drivers[].industry`, `drivers[].mvrStatus`. (`drivers[].licenseClass` is wired to `Driver__c.License_Class__c`.)
+- `vehicles[].bodyType`, `vehicles[].color`, `vehicles[].vehicleType`. (`vehicles[].gvwr` and `vehicles[].vehicleClass` are wired to `Vehicle__c.GVWR__c` and `Vehicle__c.Vehicle_Class__c` respectively.)
 - `policies[].additionalInsureds[]`, `policies[].classificationCodes[]` — required sub-fields validated when block supplied, but no persistence target.
 - `property.mortgagee.loanNumber` and `property.mortgagee.address.*` — accepted, not persisted.
 - `coverages[].perAccidentLimit`, `coverages[].perEmployeeLimit`, `coverages[].policyLimit`, `coverages[].valuationMethod` — accepted, not persisted.
