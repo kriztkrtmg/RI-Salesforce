@@ -137,19 +137,29 @@ public with sharing class RI_CommAutomationUserFilterHelper {
     ) {
         List<Id> filteredRecordIds = new List<Id>();
 
-        // Query policies with producer/agency/branch information
+        // Query policies with producer/agency/branch information.
+        // House and Account Manager are needed because House policies are owned by the
+        // Account Manager, not the Primary Producer.
         List<VRNA__Policy__c> policies = [
-            SELECT Id, VRNA__Primary_Producer__c, VRNA__Agency__c, VRNA__Branch__c
+            SELECT
+                Id,
+                VRNA__House__c,
+                VRNA__Account_Manager__c,
+                VRNA__Primary_Producer__c,
+                VRNA__Agency__c,
+                VRNA__Branch__c
             FROM VRNA__Policy__c
             WHERE Id IN :recordIds
         ];
 
         for (VRNA__Policy__c policy : policies) {
-            // Check if policy's producer has activated the automation
-            if (activatedUserIds.contains(policy.VRNA__Primary_Producer__c)) {
-                Communication_Automation_User_Activation__c activation = userActivationMap.get(
-                    policy.VRNA__Primary_Producer__c
-                );
+            // Resolve the responsible user the same way producer-eligibility does:
+            // House -> Account Manager, otherwise -> Primary Producer.
+            Id responsibleProducerId = getResponsibleProducerId(policy);
+
+            // Check if the policy's responsible user has activated the automation
+            if (activatedUserIds.contains(responsibleProducerId)) {
+                Communication_Automation_User_Activation__c activation = userActivationMap.get(responsibleProducerId);
 
                 // Additional filtering based on Filter_Type__c
                 // Use policy's direct agency/branch fields instead of relationship fields
@@ -212,6 +222,18 @@ public with sharing class RI_CommAutomationUserFilterHelper {
                 ' based on user activations'
         );
         return filteredRecordIds;
+    }
+
+    /**
+     * @description Resolves the user responsible for a policy for activation matching.
+     *              House policies are owned by the Account Manager; all others by the
+     *              Primary Producer. Mirrors RI_CommAutomationEligibilityHelper.getProducerIdForPolicy
+     *              and RI_DetermineSenderReceiver.getEmployeeVsUserId.
+     * @param policy The policy record (must have House, Account Manager, Primary Producer queried)
+     * @return Id The responsible producer/account-manager user Id
+     */
+    private static Id getResponsibleProducerId(VRNA__Policy__c policy) {
+        return policy.VRNA__House__c == true ? policy.VRNA__Account_Manager__c : policy.VRNA__Primary_Producer__c;
     }
 
     /**
