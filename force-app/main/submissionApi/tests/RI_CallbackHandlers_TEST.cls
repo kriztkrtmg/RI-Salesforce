@@ -1,0 +1,186 @@
+@IsTest
+private class RI_CallbackHandlers_TEST {
+    @TestSetup
+    static void setup() {
+        RI_CapApi_TestData.adminUser();
+    }
+
+    /**
+     * Inserts Account + Submission__c + RI_Callback__c and wires the parent's
+     * Callback_Name__c to the callback's auto-number Name. Returns the
+     * (reloaded) callback so tests can hand it straight to a handler.
+     */
+    private static RI_Callback__c provisionFixture(String eventType, String submissionStatus) {
+        Account a = new Account(
+            Name = 'Callback Test',
+            Legacy_AccountId__c = 'acc-cb-' + eventType.toLowerCase().replace('.', '-'),
+            VRNA__First_Name__c = 'Callback',
+            VRNA__Last_Name__c = 'Test',
+            VRNA__Email__c = 'cb-test+' + eventType + '@example.com',
+            Phone = '5555550100'
+        );
+        insert a;
+
+        Submission__c env = new Submission__c(
+            Natural_Key_Hash__c = 'hash-' + eventType,
+            Status__c = submissionStatus,
+            Source__c = 'agency_height',
+            Channel__c = 'API',
+            Agent_Code__c = 'AGT-CB',
+            Submitted_At__c = Datetime.now(),
+            Account__c = a.Id,
+            Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
+        );
+        insert env;
+
+        RI_Callback__c cb = new RI_Callback__c(
+            Event_Type__c = eventType,
+            URL__c = 'https://example.com/webhook',
+            Status__c = 'pending',
+            Attempt_Number__c = 1
+        );
+        insert cb;
+
+        // Re-query to populate the auto-numbered Name, then back-link the parent.
+        cb = [SELECT Id, Name, Event_Type__c FROM RI_Callback__c WHERE Id = :cb.Id];
+        env.Callback_Name__c = cb.Name;
+        update env;
+        return cb;
+    }
+
+    // ==== RI_SubmissionCreateCallbackHandler ====
+
+    @IsTest
+    static void createHandlerBuildsLegacyParityPayload() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_Callback__c cb = provisionFixture('SUBMISSION.CREATE', 'completed');
+
+            String body = new RI_SubmissionCreateCallbackHandler().buildPayload(cb, 1);
+            System.assertNotEquals(null, body, 'payload should serialize');
+
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            // Legacy-parity wire shape — receivers see the same `event` field
+            // the old RI_CapWebhookPayloadBuilder emitted.
+            System.assertEquals('submission.completed', parsed.get('event'));
+            System.assertEquals('completed', parsed.get('status'));
+            System.assertEquals('agency_height', parsed.get('source'));
+            System.assertEquals('API', parsed.get('channel'));
+            System.assertEquals('AGT-CB', parsed.get('agentCode'));
+            System.assertEquals(1, parsed.get('attemptNumber'));
+            System.assertNotEquals(null, parsed.get('submissionId'));
+            System.assertNotEquals(null, parsed.get('accountId'));
+            System.assertNotEquals(null, parsed.get('timestamp'));
+            // CREATE intentionally omits `eventType` for legacy parity.
+            System.assertEquals(null, parsed.get('eventType'));
+            // policyOutcomes is the parsed JSON list, not the raw string.
+            System.assert(parsed.get('policyOutcomes') instanceof List<Object>, 'policyOutcomes should be parsed list');
+        }
+    }
+
+    @IsTest
+    static void createHandlerReturnsNullForBlankCallback() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            System.assertEquals(null, new RI_SubmissionCreateCallbackHandler().buildPayload(null, 1));
+            // Empty Name → return null (auto-number missing means we can't reverse-lookup).
+            System.assertEquals(null, new RI_SubmissionCreateCallbackHandler().buildPayload(new RI_Callback__c(), 1));
+        }
+    }
+
+    @IsTest
+    static void createHandlerReturnsNullWhenParentMissing() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = 'SUBMISSION.CREATE',
+                URL__c = 'https://example.com/webhook',
+                Status__c = 'pending',
+                Attempt_Number__c = 1
+            );
+            insert cb;
+            cb = [SELECT Id, Name, Event_Type__c FROM RI_Callback__c WHERE Id = :cb.Id];
+            // No Submission has Callback_Name__c = cb.Name → handler returns null
+            // so the dispatcher can mark the row abandoned with a clear reason.
+            System.assertEquals(null, new RI_SubmissionCreateCallbackHandler().buildPayload(cb, 1));
+        }
+    }
+
+    // ==== RI_SubmissionUpdateCallbackHandler ====
+
+    @IsTest
+    static void updateHandlerEmitsEventTypeField() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_Callback__c cb = provisionFixture('SUBMISSION.UPDATE', 'completed');
+
+            String body = new RI_SubmissionUpdateCallbackHandler().buildPayload(cb, 2);
+            System.assertNotEquals(null, body);
+
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            System.assertEquals('submission.updated', parsed.get('event'));
+            // UPDATE carries the explicit eventType for receivers that distinguish.
+            System.assertEquals('SUBMISSION.UPDATE', parsed.get('eventType'));
+            System.assertEquals(2, parsed.get('attemptNumber'));
+            System.assertNotEquals(null, parsed.get('submissionId'));
+        }
+    }
+
+    @IsTest
+    static void updateHandlerReturnsNullForBlankCallback() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            System.assertEquals(null, new RI_SubmissionUpdateCallbackHandler().buildPayload(null, 1));
+        }
+    }
+
+    // ==== RI_SubmissionDeleteCallbackHandler ====
+
+    @IsTest
+    static void deleteHandlerEmitsFullPayloadWhenParentExists() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_Callback__c cb = provisionFixture('SUBMISSION.DELETE', 'completed');
+
+            String body = new RI_SubmissionDeleteCallbackHandler().buildPayload(cb, 1);
+            System.assertNotEquals(null, body);
+
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            System.assertEquals('submission.deleted', parsed.get('event'));
+            System.assertEquals('SUBMISSION.DELETE', parsed.get('eventType'));
+            System.assertNotEquals(null, parsed.get('submissionId'));
+            System.assertNotEquals(null, parsed.get('accountId'));
+            // Full-payload branch doesn't surface callbackName (parent identity
+            // is enough). callbackName is the minimal-payload escape hatch.
+            System.assertEquals(null, parsed.get('callbackName'));
+        }
+    }
+
+    @IsTest
+    static void deleteHandlerFallsBackToMinimalPayloadWhenParentMissing() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // Simulate the natural DELETE flow: parent already gone by dispatch time.
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = 'SUBMISSION.DELETE',
+                URL__c = 'https://example.com/webhook',
+                Status__c = 'pending',
+                Attempt_Number__c = 1
+            );
+            insert cb;
+            cb = [SELECT Id, Name, Event_Type__c FROM RI_Callback__c WHERE Id = :cb.Id];
+
+            String body = new RI_SubmissionDeleteCallbackHandler().buildPayload(cb, 1);
+            System.assertNotEquals(null, body);
+
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            System.assertEquals('submission.deleted', parsed.get('event'));
+            System.assertEquals('SUBMISSION.DELETE', parsed.get('eventType'));
+            // Minimal-payload branch: parent identity is gone, callbackName is
+            // the receiver's only correlation key.
+            System.assertEquals(cb.Name, parsed.get('callbackName'));
+            System.assertEquals(null, parsed.get('submissionId'));
+            System.assertEquals(null, parsed.get('accountId'));
+        }
+    }
+
+    @IsTest
+    static void deleteHandlerReturnsNullForBlankCallback() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            System.assertEquals(null, new RI_SubmissionDeleteCallbackHandler().buildPayload(null, 1));
+        }
+    }
+}
