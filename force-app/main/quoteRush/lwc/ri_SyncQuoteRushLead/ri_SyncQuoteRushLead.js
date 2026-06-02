@@ -1,6 +1,7 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { NavigationMixin } from 'lightning/navigation';
 import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 
 
@@ -11,8 +12,11 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c'
 ]
 
-export default class Ri_SyncQuoteRushLead extends LightningElement {
+export default class Ri_SyncQuoteRushLead extends NavigationMixin(LightningElement) {
     @api recordId;
+    // When true, navigate to the policy record on success instead of reloading the current
+    // page. Defaults false so existing consumers (e.g. ri_PolicyHeader) keep reloading.
+    @api navigateToRecordOnSuccess = false;
 
     accountId;
     quoteRushLeadId;
@@ -71,12 +75,24 @@ export default class Ri_SyncQuoteRushLead extends LightningElement {
         }
         syncQuoteRushLeadInfo({params: payload}).then(result => {
             if (result === true) {
-                // Show success toast message
-                this.showToast('Success', 'Synced successfully. Reloading page...', 'success');
-                // Reload the entire page after a short delay
-                setTimeout(() => {
-                    window.location.reload();
-                }, 3000);
+                if (this.navigateToRecordOnSuccess && this.recordId) {
+                    // Take the user to the policy record to review the synced quotes
+                    this.showToast('Success', 'Synced successfully. Opening policy record...', 'success');
+                    this[NavigationMixin.Navigate]({
+                        type: 'standard__recordPage',
+                        attributes: {
+                            recordId: this.recordId,
+                            objectApiName: 'VRNA__Policy__c',
+                            actionName: 'view'
+                        }
+                    });
+                } else {
+                    // Default (e.g. policy header): refresh the current page after a short delay
+                    this.showToast('Success', 'Synced successfully. Reloading page...', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 3000);
+                }
             } else {
                 this.showToast('Error', 'Failed to sync Quote Rush lead. Please contact support.', 'error');
             }

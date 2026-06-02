@@ -41,6 +41,7 @@ public with sharing class RI_RatingMasterSelector {
                 VRNA__Policy_Type__c,
                 VRNA__Policy_Issuing_State_picklist__c,
                 VRNA__Department__c,
+                Risk_Address__StateCode__s,
                 VRNA__Account__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds

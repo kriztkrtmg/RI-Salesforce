@@ -15,6 +15,9 @@ const QUOTE_RUSH_BASE_URL = 'https://web.quoterush.com/qr-lead.php?Lead=';
 
 export default class CreateQuoteRushLead extends LightningElement {
     @api recordId;
+    // When true, failures are surfaced only via the `error` event (for inline display
+    // by the host) and no toast is shown. Defaults false so existing consumers keep toasts.
+    @api suppressToast = false;
     accountId;
     
     @track accountHasQRLeadId = false;
@@ -47,7 +50,7 @@ export default class CreateQuoteRushLead extends LightningElement {
 
     handleClick() {
         if(!this.accountId) {
-            this.showToast('Error', 'No Account found for this policy', 'error');
+            this.notifyError('Error', 'No Account found for this policy');
             return;
         }
         
@@ -86,12 +89,12 @@ export default class CreateQuoteRushLead extends LightningElement {
                 this.quoteRushLeadId = result;
                 return this.updateRecords();
             } else {
-                this.showToast('Error', 'Failed to create QuoteRush Lead', 'error');
+                this.notifyError('Error', 'Failed to create QuoteRush Lead');
                 return Promise.reject('No result from getQuoteRushLeadId');
             }
         })
         .then(() => {
-            this.openQuoteRushUrl();
+            this.openQuoteRushUrl(true);
         })
         .catch(error => {
             console.error('Error creating QuoteRush Lead.', error);
@@ -102,19 +105,24 @@ export default class CreateQuoteRushLead extends LightningElement {
         });
     }
 
-    openQuoteRushUrl() {
+    openQuoteRushUrl(isNewLead = false) {
         const url = `${QUOTE_RUSH_BASE_URL}${this.quoteRushLeadId}`;
         try {
             window.open(url, "_blank");
+            this.notifySuccess(
+                isNewLead
+                    ? `QuoteRush lead created (#${this.quoteRushLeadId}). Opening QuoteRush in a new tab.`
+                    : `Opening QuoteRush lead #${this.quoteRushLeadId} in a new tab.`
+            );
         } catch (error) {
-            this.showToast('Failed to open QuoteRush Lead', 'Failed to redirect to QuoteRush url.', 'error');
+            this.notifyError('Failed to open QuoteRush Lead', 'Failed to redirect to QuoteRush url.');
         }
     }
 
     // Update the policy and account records with the new QuoteRush Lead ID
     updateRecords() {
         if (!this.quoteRushLeadId) {
-            this.showToast('Error', 'No QuoteRush Lead ID available', 'error');
+            this.notifyError('Error', 'No QuoteRush Lead ID available');
             return Promise.reject('No QuoteRush Lead ID available for update');
         }
         
@@ -162,6 +170,30 @@ export default class CreateQuoteRushLead extends LightningElement {
         
         // Return a promise that resolves when all updates are complete
         return Promise.all(promises);
+    }
+
+    // Surface a failure to the host. Always dispatches an `error` event (detail carries
+    // title/message) so a parent can render it inline; also shows a toast unless the host
+    // opted into inline-only handling via the suppress-toast attribute.
+    notifyError(title, message) {
+        this.dispatchEvent(
+            new CustomEvent('error', {
+                detail: { title, message }
+            })
+        );
+        if (!this.suppressToast) {
+            this.showToast(title, message, 'error');
+        }
+    }
+
+    // Emit a success signal for hosts that render inline feedback. Event-only (no toast),
+    // so existing consumers that don't listen are unaffected.
+    notifySuccess(message) {
+        this.dispatchEvent(
+            new CustomEvent('success', {
+                detail: { message }
+            })
+        );
     }
 
     // Show a toast message

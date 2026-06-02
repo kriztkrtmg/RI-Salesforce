@@ -18,6 +18,7 @@ public with sharing class RI_RatingMasterService {
             pw.name = policy.Name;
             pw.policyType = policy.VRNA__Policy_Type__c;
             pw.state = policy.VRNA__Policy_Issuing_State_picklist__c;
+            pw.riskState = policy.Risk_Address__StateCode__s;
             pw.department = policy.VRNA__Department__c;
             pw.accountId = policy.VRNA__Account__c;
             pw.lob = RI_RatingMasterDTO.toLobCode(policy.VRNA__Policy_Type__c);

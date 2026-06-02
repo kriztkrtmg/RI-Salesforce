@@ -11,6 +11,8 @@ import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugToPolicyTypeMap';
 import quoteRushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import POLICY_QR_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 
 const LOB_MAP = {
     'Homeowners': 'HOME',
@@ -124,6 +126,34 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // A Commercial policy whose Policy_Type__c is one of these values is quotable via Briza,
     // mirroring ri_PolicyPipelineMarketAccess.isBrizaAvailable from the legacy flow.
     @track _brizaPolicyTypeMap = {};
+
+    // Inline error shown in the QuoteRush card when lead creation/redirect fails
+    // (replaces the toast that createQuoteRushLead would otherwise raise).
+    @track quoteRushError = '';
+
+    // Inline success shown in the QuoteRush card when a lead is created/opened.
+    @track quoteRushSuccess = '';
+
+    // Tell the headless createQuoteRushLead invoker to report failures via the `error`
+    // event (rendered inline above) instead of a toast. Bound field because LWC templates
+    // don't accept literal `={true}` and a bare attribute would resolve to '' (falsy).
+    quoteRushSuppressToast = true;
+
+    // After a successful sync from the rating-master card, land the user on the policy
+    // record (not a reload of this page). Bound field — see the LWC-boolean note above.
+    syncNavigateToRecord = true;
+
+    // Selected policy's QuoteRush_LeadId__c, read reactively via LDS so the card flips
+    // between "Go to QuoteRush" (create) and "Sync from QuoteRush" (sync) automatically —
+    // including right after createQuoteRushLead writes the id (no page reload needed).
+    _selectedPolicyQrLeadId;
+
+    @wire(getRecord, { recordId: '$selectedPolicyId', fields: [POLICY_QR_LEADID_FIELD] })
+    wiredSelectedPolicyQrLead({ data }) {
+        if (data) {
+            this._selectedPolicyQrLeadId = getFieldValue(data, POLICY_QR_LEADID_FIELD);
+        }
+    }
 
     // Appointment request modal state
     @track openSetRequest = false;
@@ -625,7 +655,27 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         if (!p) {
             return false;
         }
-        return p.state === 'FL' && p.department === 'Personal' && quoteRushVisibility;
+        // QuoteRush is FL personal-lines property quoting, so gate on the property's FL-ness,
+        // most-authoritative first: the user-confirmed address from the confirmation step
+        // (also what lands in the QR payload's stateOrProvinceCode) → policy risk-address
+        // state → issuing-state picklist. Flood policies often have blank risk/issuing state,
+        // so the confirmed address is what surfaces the card; the issuing picklist is also
+        // stale/wrong on many policies (e.g. a GA property showing issuing=FL).
+        const confirmedState = this.selectedAddresses?.[this.selectedPolicyId]?.state;
+        const quoteRushState = confirmedState || p.riskState || p.state;
+        return quoteRushState === 'FL' && p.department === 'Personal' && quoteRushVisibility;
+    }
+
+    // When the selected policy already has a QuoteRush lead, the card offers "Sync from
+    // QuoteRush" (pull quotes back) instead of "Go to QuoteRush" (create + open portal).
+    get policyHasQuoteRushLead() {
+        return !!this._selectedPolicyQrLeadId;
+    }
+
+    // Card title tracks the action: "Sync via QuoteRush" once a lead exists, else the
+    // default "Quote via QuoteRush".
+    get quoteRushCardTitle() {
+        return this.policyHasQuoteRushLead ? 'Sync via QuoteRush' : 'Quote via QuoteRush';
     }
 
     get hasExploreCarriers() {
@@ -1002,9 +1052,34 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // QuoteRush card → delegate to the headless createQuoteRushLead invoker, which
     // creates/reuses the QR lead and opens the QuoteRush portal for the selected policy.
     handleQuoteViaQuoteRush() {
+        this.quoteRushError = ''; // clear prior outcome before retrying
+        this.quoteRushSuccess = '';
         const createQuoteRushLead = this.template.querySelector('c-create-quote-rush-lead');
         if (createQuoteRushLead) {
             createQuoteRushLead.invoke();
+        }
+    }
+
+    // Inline error from the headless createQuoteRushLead invoker (suppress-toast mode).
+    handleQuoteRushError(event) {
+        this.quoteRushSuccess = '';
+        this.quoteRushError = event.detail?.message || 'Failed to create QuoteRush Lead';
+    }
+
+    // Inline success from the headless createQuoteRushLead invoker.
+    handleQuoteRushSuccess(event) {
+        this.quoteRushError = '';
+        this.quoteRushSuccess = event.detail?.message || 'QuoteRush lead ready.';
+    }
+
+    // "Sync from QuoteRush" → delegate to the embedded ri_SyncQuoteRushLead invoker, which
+    // pulls the lead's quotes back into Salesforce and reloads on success (legacy behavior).
+    handleSyncFromQuoteRush() {
+        this.quoteRushError = '';
+        this.quoteRushSuccess = '';
+        const sync = this.template.querySelector('c-ri_-sync-quote-rush-lead');
+        if (sync) {
+            sync.invoke();
         }
     }
 

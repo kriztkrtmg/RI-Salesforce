@@ -15,7 +15,9 @@ public with sharing class RI_RatingMasterDTO {
         @AuraEnabled
         public String policyType; // SF picklist: Homeowners, Personal Auto, etc.
         @AuraEnabled
-        public String state; // ISO state code: GA, FL, TX
+        public String state; // ISO state code from the issuing-state picklist (can be stale/blank)
+        @AuraEnabled
+        public String riskState; // ISO state from the risk address — the property's actual location
         @AuraEnabled
         public String department; // Personal, Commercial
         @AuraEnabled

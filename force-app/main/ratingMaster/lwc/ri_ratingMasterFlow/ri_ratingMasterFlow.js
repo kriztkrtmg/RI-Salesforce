@@ -6,7 +6,23 @@ const PHASE_CONFIRM = 'confirm';
 const PHASE_LANDING = 'landing';
 
 export default class Ri_ratingMasterFlow extends LightningElement {
-    @api policyIds = [];
+    _policyIds = [];
+
+    @api
+    get policyIds() {
+        return this._policyIds;
+    }
+    set policyIds(value) {
+        this._policyIds = value || [];
+        // Callers may bind is-open before policy-ids (template attribute order), so the
+        // isOpen setter can run _decidePhase with an empty list — which makes the rater
+        // check return false and wrongly skips the address-confirmation modal. If we're
+        // open and still on the loading phase, re-decide now that the ids have arrived.
+        if (this._isOpen && this._phase === PHASE_LOADING) {
+            this._decidePhase();
+        }
+    }
+
     // Set by callers to identify their entry point (e.g. 'policyHeader' from the Policy
     // flexipage Start Quoting action). Undefined when opened from QuickCreate.
     @api source;
@@ -26,7 +42,12 @@ export default class Ri_ratingMasterFlow extends LightningElement {
             this._phase = PHASE_LOADING;
             this._selectedAddresses = {};
             this._floodBundles = [];
-            this._decidePhase();
+            // Only decide once policy ids are present; otherwise stay on the loading phase
+            // and let the policyIds setter trigger the decision (handles the case where
+            // is-open is bound before policy-ids).
+            if (this._policyIds && this._policyIds.length > 0) {
+                this._decidePhase();
+            }
         }
         this._isOpen = next;
     }
