@@ -88,6 +88,11 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             upsertChildren(upserted);
             eventData.put('status', 'ok');
             eventData.put('policyId', upserted.Id);
+            // Surface per-driver outcomes (created/failed with errors[]) so
+            // restricted-picklist or validation-rule rejections don't disappear.
+            if (lastDriverOutcomes != null && !lastDriverOutcomes.isEmpty()) {
+                eventData.put('driverOutcomes', lastDriverOutcomes);
+            }
             appendResult(eventData);
         } catch (Exception e) {
             Logger.error('Submission policy queueable failed: ' + e.getMessage() + ' | policyIndex=' + policyIndex);
@@ -547,12 +552,62 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         }
     }
 
+    // Wire-format → SF restricted-picklist translation maps. Driver__c picklists
+    // use SOC-style codes / uppercase forms; the CAP DTO accepts human-friendly
+    // wire values. Without translation, `Database.insert(..., false)` silently
+    // drops every driver row on INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST.
+    private static final Map<String, String> DRIVER_GENDER_MAP = new Map<String, String>{
+        'M' => 'MALE',
+        'MALE' => 'MALE',
+        'F' => 'FEMALE',
+        'FEMALE' => 'FEMALE',
+        'TRANSGENDER' => 'Transgender',
+        'NON_BINARY' => 'Non-binary/non-confirming',
+        'NON-BINARY' => 'Non-binary/non-confirming',
+        'NOT_COLLECTED' => 'Not Collected / No Response',
+        'NOT_SPECIFIED' => 'NOT_SPECIFIED',
+        'UNKNOWN' => 'Unknown'
+    };
+    private static final Map<String, String> DRIVER_MARITAL_MAP = new Map<String, String>{
+        'SINGLE' => 'SINGLE',
+        'MARRIED' => 'MARRIED',
+        'WIDOWED' => 'WIDOWED',
+        'DIVORCED' => 'DIVORCED',
+        'SEPARATED' => 'SEPARATED',
+        'DOMESTIC_PARTNER' => 'DOMESTICPARTNER',
+        'DOMESTICPARTNER' => 'DOMESTICPARTNER',
+        'OTHER' => 'OTHER',
+        'UNKNOWN' => 'Unknown'
+    };
+    private static final Map<String, String> DRIVER_RELATIONSHIP_MAP = new Map<String, String>{
+        'SELF' => 'Insured',
+        'INSURED' => 'Insured',
+        'PRIMARY_INSURED' => 'Insured',
+        'SPOUSE' => 'Spouse',
+        'CHILD' => 'Child',
+        'PARENT' => 'Parent',
+        'BROTHER' => 'Brother/Sister',
+        'SISTER' => 'Brother/Sister',
+        'SIBLING' => 'Brother/Sister',
+        'BROTHER_SISTER' => 'Brother/Sister',
+        'RELATIVE' => 'Relative',
+        'SIGNIFICANT_OTHER' => 'Significant Other',
+        'EMPLOYEE' => 'Employee',
+        'OTHER' => 'Other'
+    };
+
+    // Last per-driver insert outcomes; surfaced in the queueable's eventData.
+    @TestVisible
+    private List<Map<String, Object>> lastDriverOutcomes;
+
     private Map<String, Id> upsertDrivers(Id policyId) {
+        lastDriverOutcomes = new List<Map<String, Object>>();
         Map<String, Id> byLicense = new Map<String, Id>();
         if (policy.drivers == null || policy.drivers.isEmpty()) {
             return byLicense;
         }
         List<Driver__c> records = new List<Driver__c>();
+        List<RI_CapPolicyDTO.Driver> inputDrivers = new List<RI_CapPolicyDTO.Driver>();
         for (RI_CapPolicyDTO.Driver d : policy.drivers) {
             if (d == null) {
                 continue;
@@ -565,25 +620,97 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             sf.Last_Name__c = d.lastName;
             sf.Date_of_Birth__c = parseDate(d.dateOfBirth);
             sf.Driver_License__c = d.licenseNumber;
-            sf.State__c = d.licenseState;
+            // State__c is a restricted picklist of state codes — wire 'CO' matches.
+            if (String.isNotBlank(d.licenseState) && isActivePicklistValue(Driver__c.State__c, d.licenseState)) {
+                sf.State__c = d.licenseState;
+            }
             sf.Primary_Driver__c = d.isPrimary == true;
-            sf.Relationship_To__c = d.relationship;
-            sf.Gender__c = d.gender;
-            sf.Marital_Status__c = d.maritalStatus;
-            sf.License_Status__c = d.licenseStatus;
+            // Translate wire value → SF restricted picklist value, gate by active set.
+            if (String.isNotBlank(d.relationship)) {
+                String mapped = DRIVER_RELATIONSHIP_MAP.get(d.relationship.toUpperCase());
+                if (mapped != null && isActivePicklistValue(Driver__c.Relationship_To__c, mapped)) {
+                    sf.Relationship_To__c = mapped;
+                }
+            }
+            if (String.isNotBlank(d.gender)) {
+                String mapped = DRIVER_GENDER_MAP.get(d.gender.toUpperCase());
+                if (mapped != null && isActivePicklistValue(Driver__c.Gender__c, mapped)) {
+                    sf.Gender__c = mapped;
+                }
+            }
+            if (String.isNotBlank(d.maritalStatus)) {
+                String mapped = DRIVER_MARITAL_MAP.get(d.maritalStatus.toUpperCase());
+                if (mapped != null && isActivePicklistValue(Driver__c.Marital_Status__c, mapped)) {
+                    sf.Marital_Status__c = mapped;
+                }
+            }
+            // License_Status__c, Occupation__c are picklists but we don't have a
+            // canonical wire→SF map yet — gate them through isActivePicklistValue
+            // so wire values matching SF values pass through, others silently skip.
+            if (
+                String.isNotBlank(d.licenseStatus) &&
+                isActivePicklistValue(Driver__c.License_Status__c, d.licenseStatus)
+            ) {
+                sf.License_Status__c = d.licenseStatus;
+            }
             sf.Date_First_Licensed__c = parseDate(d.firstLicensedDate);
             sf.Years_Experience__c = d.yearsExperience;
-            sf.Occupation__c = d.occupation;
+            if (String.isNotBlank(d.occupation) && isActivePicklistValue(Driver__c.Occupation__c, d.occupation)) {
+                sf.Occupation__c = d.occupation;
+            }
             records.add(sf);
+            inputDrivers.add(d);
         }
         if (records.isEmpty()) {
             return byLicense;
         }
-        Database.insert(records, false);
-        for (Driver__c saved : records) {
-            if (String.isNotBlank(saved.Driver_License__c) && saved.Id != null) {
-                byLicense.put(saved.Driver_License__c, saved.Id);
+        // Partial-success insert with per-row outcome capture (no more silent
+        // swallowing of restricted-picklist/validation-rule rejections).
+        Database.SaveResult[] srs = Database.insert(records, false);
+        for (Integer i = 0; i < srs.size(); i++) {
+            Database.SaveResult sr = srs[i];
+            Driver__c rec = records[i];
+            RI_CapPolicyDTO.Driver inp = inputDrivers[i];
+            Map<String, Object> entry = new Map<String, Object>{
+                'driverIndex' => i,
+                'licenseNumber' => inp.licenseNumber,
+                'firstName' => inp.firstName,
+                'lastName' => inp.lastName
+            };
+            if (sr.isSuccess()) {
+                entry.put('driverId', sr.getId());
+                entry.put('status', 'created');
+                if (String.isNotBlank(rec.Driver_License__c)) {
+                    byLicense.put(rec.Driver_License__c, sr.getId());
+                }
+            } else {
+                entry.put('driverId', null);
+                entry.put('status', 'failed');
+                List<Map<String, Object>> errs = new List<Map<String, Object>>();
+                for (Database.Error err : sr.getErrors()) {
+                    errs.add(
+                        new Map<String, Object>{
+                            'code' => String.valueOf(err.getStatusCode()),
+                            'message' => err.getMessage(),
+                            'fields' => err.getFields()
+                        }
+                    );
+                    Logger.error(
+                        'Driver ' +
+                            i +
+                            ' (' +
+                            inp.firstName +
+                            ' ' +
+                            inp.lastName +
+                            ') insert failed: ' +
+                            err.getStatusCode() +
+                            ' ' +
+                            err.getMessage()
+                    );
+                }
+                entry.put('errors', errs);
             }
+            lastDriverOutcomes.add(entry);
         }
         return byLicense;
     }
