@@ -203,6 +203,39 @@ private class RI_RatingMasterSelector_TEST {
     }
 
     @IsTest
+    static void queryCredentialedCarrierCodesMatchesDefaultCredential() {
+        // A default credential (saved for all states + all LOBs via Carrier Management) has
+        // Is_Default__c = TRUE and null State__c / Policy_Type__c. The rater table must still
+        // recognize it as credentialed (show "Manage", not "Set Login") under any scope.
+        Agent_Carrier_Credential__c defaultCred = new Agent_Carrier_Credential__c(
+            Agent__c = UserInfo.getUserId(),
+            Carrier_Code__c = 'PROGRESSIVE',
+            Name_Of_Carrier__c = 'Progressive',
+            Username__c = 'testuser',
+            Password__c = 'testpass',
+            State__c = null,
+            Policy_Type__c = null,
+            Is_Default__c = true,
+            Is_Deleted__c = false
+        );
+        insert defaultCred;
+
+        Test.startTest();
+        Set<String> codes = RI_RatingMasterSelector.queryCredentialedCarrierCodes(
+            UserInfo.getUserId(),
+            RI_RMTestDataFactory.DEFAULT_STATE,
+            RI_RMTestDataFactory.POLICY_TYPE_AUTO,
+            new Set<String>{ 'PROGRESSIVE' }
+        );
+        Test.stopTest();
+
+        System.assert(
+            codes.contains('PROGRESSIVE'),
+            'Default (all-state/all-LOB) credential should match any scope and flip the row to "Manage"'
+        );
+    }
+
+    @IsTest
     static void queryCredentialLabelsBlankReturnsempty() {
         System.assertEquals(0, RI_RatingMasterSelector.queryCredentialLabels(null).size());
         System.assertEquals(0, RI_RatingMasterSelector.queryCredentialLabels('').size());
