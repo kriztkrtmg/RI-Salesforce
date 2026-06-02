@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Signature_Scheme__c</fullName>
+    <description>How outbound callbacks are authenticated to the partner. HMAC-SHA256 (default) signs the body with the per-partner shared secret resolved by Source__c and sends it in X-Renegade-Signature. Bearer / None reserved for future schemes.</description>
+    <externalId>false</externalId>
+    <label>Signature Scheme</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>HMAC-SHA256</fullName>
+                <default>true</default>
+                <label>HMAC-SHA256</label>
+            </value>
+            <value>
+                <fullName>Bearer</fullName>
+                <default>false</default>
+                <label>Bearer</label>
+            </value>
+            <value>
+                <fullName>None</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

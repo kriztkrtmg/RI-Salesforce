@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trigger_Field__c</fullName>
+    <description>API name of the field whose change fires this callback (e.g. Carrier_Appointment_Status__c). Multiple fields may be listed semicolon-delimited. Informational at the Callback__c level; the dispatcher filters on the watched-field set declared in RI_CallbackTriggerConfig__mdt for the SObject.</description>
+    <externalId>false</externalId>
+    <label>Trigger Field</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

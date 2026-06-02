@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Callback_URL__c</fullName>
+    <description>Partner HTTPS endpoint that receives the signed callback POST. HTTPS only; the host is validated against the partner&apos;s allowlist (RNG_Partner_Secret__mdt.Host_Allowlist) on insert to prevent SSRF. The host must also be a registered Remote Site / Named Credential for the callout to succeed.</description>
+    <externalId>false</externalId>
+    <label>Callback URL</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Url</type>
+</CustomField>
