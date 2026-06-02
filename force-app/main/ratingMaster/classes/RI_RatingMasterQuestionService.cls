@@ -354,9 +354,12 @@ public with sharing class RI_RatingMasterQuestionService {
                     if (fetched != null && !fetched.isEmpty()) {
                         q.choices = fetched;
                     }
+                    // Empty result / 5xx-exhausted / socket failure: leave choices blank
+                    // and let the LWC cascade detect it. The LWC owns the inline-error UX
+                    // and debounces it so transient failures rescued by the cascade
+                    // don't flash a misleading error.
                 } catch (Exception e) {
-                    // Best-effort: the LWC's autoFetchMissingChoices remains as a backstop
-                    // if a single Phoenix call fails. Don't abort the whole load.
+                    // Same — LWC handles surfacing.
                 }
             }
             if (q.followUps != null) {

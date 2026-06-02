@@ -220,6 +220,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
         }
     }
 
+    handleRetryLoad() {
+        if (this.isLoading) return;
+        this.loadQuestions();
+    }
+
     _setTypeaheadDisplayValues() {
         // Run after DOM renders to set initial typeahead input values imperatively
         // eslint-disable-next-line @lwc/lwc/no-async-operation
@@ -520,21 +525,35 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
             }
         }
 
+        console.log(
+            '[QuestionStep] Fetching journey choices for',
+            question.childQuestionId,
+            'with parents:',
+            answeredDependents.map((p) => ({ id: p.questionId, answer: p.answer }))
+        );
         try {
             const choices = await getChoicesForDependentQuestion({
                 quoteRequestId: this.quoteRequestId,
                 questionToGetChoicesFor: question.childQuestionId,
                 answeredQuestions: answeredDependents,
             });
+            const mappedChoices = (choices || []).map((c) => ({
+                code: c.code,
+                name: c.name,
+            }));
+            console.log(
+                '[QuestionStep] Journey choices returned for',
+                question.childQuestionId,
+                '— count:',
+                mappedChoices.length,
+                mappedChoices.length === 0 ? '(empty — Phoenix/EZLynx had no data; see Apex debug log)' : ''
+            );
             // Update child question's choices
             this.questions = this.questions.map((q) => {
                 if (q.questionId === question.childQuestionId) {
                     return {
                         ...q,
-                        choices: (choices || []).map((c) => ({
-                            code: c.code,
-                            name: c.name,
-                        })),
+                        choices: mappedChoices,
                         answer: null, // Clear stale answer
                     };
                 }

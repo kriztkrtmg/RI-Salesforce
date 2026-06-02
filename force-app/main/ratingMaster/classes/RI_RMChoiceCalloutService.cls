@@ -2,9 +2,16 @@
  * Cloned from RI_ChoiceCalloutService + RI_ChoiceCalloutServiceHelper for ratingMaster independence.
  * Handles typeahead search and dependent/journey choice API calls.
  *
- * Auth: attaches Bearer token from RI_Auth0TokenService. On a 401 response,
- * forces a token refresh and retries the request once before surfacing the
- * failure.
+ * Auth: attaches Bearer token from RI_Auth0TokenService. On a 401, forces a
+ * single token refresh and retries once. On a 5xx or socket-level
+ * CalloutException, retries up to MAX_RETRY_ATTEMPTS more times — Phoenix's
+ * VIN-driven choices go through EZLynx which sometimes returns connection resets.
+ *
+ * Non-2xx responses do NOT throw. The choices endpoint legitimately returns 400
+ * when dependent question values are missing/invalid (e.g. a random VIN that
+ * EZLynx can't decode); surfacing that as an AuraHandledException explodes the
+ * LWC. Instead, log a warning and return null so callers degrade to empty
+ * choice lists.
  */
 public class RI_RMChoiceCalloutService {
     static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
@@ -13,6 +20,8 @@ public class RI_RMChoiceCalloutService {
     static final String SERVICE_KEY = 'Phoenix';
     static final Integer HTTP_UNAUTHORIZED = 401;
     static final Integer HTTP_TIMEOUT_MS = 120000;
+    static final Integer MAX_RETRY_ATTEMPTS = 2;
+    static final Integer MIN_RETRY_STATUS = 500;
 
     /**
      * Gets choices for a dependent/journey question based on parent answers.
@@ -105,19 +114,118 @@ public class RI_RMChoiceCalloutService {
             settings.Renegade_Base_URL__c + String.format(CHOICES_URL, new List<Object>{ lobType, questionId });
 
         String token = RI_Auth0TokenService.getToken(SERVICE_KEY);
-        HttpResponse res = sendOnce(endpoint, requestPayload, token);
+        Boolean tokenRefreshed = false;
+        HttpResponse res = null;
+        Exception lastEx = null;
 
-        if (res.getStatusCode() == HTTP_UNAUTHORIZED) {
-            String freshToken = RI_Auth0TokenService.getTokenForceRefresh(SERVICE_KEY);
-            res = sendOnce(endpoint, requestPayload, freshToken);
+        Integer totalAttempts = MAX_RETRY_ATTEMPTS + 1;
+        for (Integer attempt = 0; attempt <= MAX_RETRY_ATTEMPTS; attempt++) {
+            String attemptTag = '[attempt ' + (attempt + 1) + '/' + totalAttempts + ']';
+            Boolean canRetry = attempt < MAX_RETRY_ATTEMPTS && hasCalloutBudget();
+            String retryNote = canRetry ? ' — RETRYING' : ' — exhausted, will return empty';
+
+            try {
+                res = sendOnce(endpoint, requestPayload, token);
+                lastEx = null;
+            } catch (CalloutException ce) {
+                res = null;
+                lastEx = ce;
+                Logger.warn(
+                    'Phoenix choices ' + attemptTag +
+                    ' FAILED (socket error): ' + ce.getMessage() +
+                    retryNote +
+                    ' endpoint=' + endpoint
+                );
+                if (canRetry) {
+                    continue;
+                }
+                break;
+            }
+
+            Integer status = res.getStatusCode();
+
+            // 401 on first attempt only → refresh token and retry once, no attempt cost.
+            if (status == HTTP_UNAUTHORIZED && !tokenRefreshed) {
+                tokenRefreshed = true;
+                Logger.warn('Phoenix choices ' + attemptTag + ' returned 401 — refreshing token and retrying (free)');
+                try {
+                    token = RI_Auth0TokenService.getTokenForceRefresh(SERVICE_KEY);
+                    res = sendOnce(endpoint, requestPayload, token);
+                    lastEx = null;
+                    status = res.getStatusCode();
+                } catch (CalloutException ce) {
+                    res = null;
+                    lastEx = ce;
+                    Logger.warn(
+                        'Phoenix choices ' + attemptTag +
+                        ' FAILED after token refresh (socket error): ' + ce.getMessage() +
+                        retryNote
+                    );
+                    if (canRetry) {
+                        continue;
+                    }
+                    break;
+                }
+            }
+
+            if (status >= 200 && status < 300) {
+                if (attempt > 0) {
+                    Logger.warn('Phoenix choices ' + attemptTag + ' SUCCEEDED after ' + attempt + ' retry(ies)');
+                }
+                return res.getBody();
+            }
+
+            // 4xx from Phoenix on the choices endpoint = "no choices available for this
+            // dependent state" (random/invalid VIN that EZLynx can't decode, missing
+            // parent answer, stale dependents). Client error — retrying with the same
+            // payload won't help, so don't retry and don't throw.
+            if (status < MIN_RETRY_STATUS) {
+                Logger.warn(
+                    'Phoenix choices ' + attemptTag +
+                    ' returned ' + status + ' (4xx client error) — NOT RETRYING, returning empty.' +
+                    ' body=' + res.getBody() +
+                    ' endpoint=' + endpoint
+                );
+                Logger.saveLog();
+                return null;
+            }
+
+            // 5xx → log and fall through to retry decision.
+            Logger.warn(
+                'Phoenix choices ' + attemptTag +
+                ' returned ' + status + ' (5xx server error)' +
+                retryNote +
+                ' endpoint=' + endpoint
+            );
+            if (!canRetry) {
+                break;
+            }
         }
 
-        if (res.getStatusCode() < 200 || res.getStatusCode() >= 300) {
+        // Exhausted retries or final socket failure — surface to the LWC so it can
+        // render an inline "couldn't load options, please retry" hint on the field.
+        // 4xx returns null silently above (Phoenix legitimately said "no data for
+        // this dependent state"); only true server/socket failures reach here.
+        Logger.error(
+            'Phoenix choices EXHAUSTED all ' + totalAttempts + ' attempts. endpoint=' +
+            endpoint +
+            ' lastStatus=' + (res == null ? 'n/a' : String.valueOf(res.getStatusCode())) +
+            (lastEx == null ? '' : ' lastEx=' + lastEx.getMessage())
+        );
+        Logger.saveLog();
+        if (res == null) {
             throw new CalloutException(
-                'Phoenix choices API error: ' + res.getStatusCode() + ' - ' + res.getBody()
+                'Phoenix choices unreachable after ' + totalAttempts + ' attempts: ' +
+                (lastEx == null ? 'unknown error' : lastEx.getMessage())
             );
         }
-        return res.getBody();
+        throw new CalloutException(
+            'Phoenix choices API error: ' + res.getStatusCode() + ' - ' + res.getBody()
+        );
+    }
+
+    private static Boolean hasCalloutBudget() {
+        return Limits.getCallouts() < Limits.getLimitCallouts() - 2;
     }
 
     private static HttpResponse sendOnce(String endpoint, String body, String token) {

@@ -75,6 +75,34 @@
     border-radius: var(--radius-sm);
     font-size: 14px;
     margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.qs-error-message {
+    flex: 1;
+}
+
+.qs-error-retry {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    background: var(--color-red);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.qs-error-retry:hover:not(:disabled) {
+    filter: brightness(0.92);
+}
+
+.qs-error-retry:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Header Steps Indicator */
