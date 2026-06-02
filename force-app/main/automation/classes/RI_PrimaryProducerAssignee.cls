@@ -20,13 +20,15 @@ public with sharing class RI_PrimaryProducerAssignee {
             String bulkMapKey = 'producerUserMap';
 
             if (RI_RecordTypeHelper.isPolicyRecord(targetRecord)) {
-                VRNA__Policy__c policy = (VRNA__Policy__c) targetRecord;
+                // Use getPopulatedFieldsAsMap so a caller that did not query VRNA__House__c yields
+                // false instead of throwing SObjectException (the scheduler query always selects it).
+                Map<String, Object> policyFields = targetRecord.getPopulatedFieldsAsMap();
                 // House policies have no Primary Producer; assign to the Account Manager instead.
-                if (policy.VRNA__House__c == true) {
-                    assigneeId = policy.VRNA__Account_Manager__c;
+                if (policyFields.get('VRNA__House__c') == true) {
+                    assigneeId = (Id) policyFields.get('VRNA__Account_Manager__c');
                     bulkMapKey = 'accountManagerUserMap';
                 } else {
-                    assigneeId = policy.VRNA__Primary_Producer__c;
+                    assigneeId = (Id) policyFields.get('VRNA__Primary_Producer__c');
                 }
             } else if (RI_RecordTypeHelper.isAccountRecord(targetRecord)) {
                 Account account = (Account) targetRecord;

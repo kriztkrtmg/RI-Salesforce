@@ -371,7 +371,12 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
         if (targetObject != 'VRNA__Policy__c' && targetObject != 'VRNA__Change_Request_Endorsement__c') {
             return false;
         }
-        return targetRecord != null && targetRecord.get('VRNA__House__c') == true;
+        if (targetRecord == null) {
+            return false;
+        }
+        // Use getPopulatedFieldsAsMap so a caller that did not query VRNA__House__c yields
+        // false instead of throwing SObjectException (the scheduler query always selects it).
+        return targetRecord.getPopulatedFieldsAsMap().get('VRNA__House__c') == true;
     }
 
     /**
