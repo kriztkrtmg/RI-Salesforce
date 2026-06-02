@@ -549,12 +549,21 @@ global with sharing class RI_CapRestApi {
             // `without sharing` ContactService so sharing doesn't drop rows.
             List<Contact> liveContacts = RI_ContactService.findByAccountIds(new Set<Id>{ env.Account__c });
             if (!liveContacts.isEmpty()) {
+                // Index live records by both contactId AND email (lowercased).
+                // Raw-payload echoes never carry contactId, so matching only on
+                // Id appends raw + live as separate entries — duplicates on the
+                // wire. Email gives us a natural-key fallback for that case.
                 Map<String, Map<String, Object>> liveByContactId = new Map<String, Map<String, Object>>();
+                Map<String, Map<String, Object>> liveByEmailLower = new Map<String, Map<String, Object>>();
                 for (RI_ContactReadDTO dto : RI_ContactReadDTO.fromRecords(liveContacts)) {
                     Map<String, Object> liveMap = toMap(dto);
                     String cid = (String) liveMap.get('contactId');
                     if (String.isNotBlank(cid)) {
                         liveByContactId.put(cid, liveMap);
+                    }
+                    String email = (String) liveMap.get('email');
+                    if (String.isNotBlank(email)) {
+                        liveByEmailLower.put(email.toLowerCase(), liveMap);
                     }
                 }
                 List<Map<String, Object>> mergedContacts = new List<Map<String, Object>>();
@@ -567,12 +576,22 @@ global with sharing class RI_CapRestApi {
                         }
                         Map<String, Object> inputContact = (Map<String, Object>) item;
                         String cid = (String) inputContact.get('contactId');
-                        Map<String, Object> liveMap = String.isBlank(cid) ? null : liveByContactId.get(cid);
+                        String email = (String) inputContact.get('email');
+                        Map<String, Object> liveMap = null;
+                        if (String.isNotBlank(cid)) {
+                            liveMap = liveByContactId.get(cid);
+                        }
+                        if (liveMap == null && String.isNotBlank(email)) {
+                            liveMap = liveByEmailLower.get(email.toLowerCase());
+                        }
                         if (liveMap == null) {
                             mergedContacts.add(inputContact);
                         } else {
                             mergedContacts.add(mergeMap(inputContact, liveMap));
-                            mergedCids.add(cid);
+                            String liveCid = (String) liveMap.get('contactId');
+                            if (String.isNotBlank(liveCid)) {
+                                mergedCids.add(liveCid);
+                            }
                         }
                     }
                 }
@@ -631,13 +650,20 @@ global with sharing class RI_CapRestApi {
                     // Best-effort; policy block still renders without agencyMeta.
                 }
             }
-            // Index live snapshots by policyId so the merge can match per-policy.
+            // Index live snapshots by both policyId AND policyNumber. Raw-payload
+            // echoes don't carry policyId, so matching only on Id appends raw +
+            // live as separate entries. policyNumber gives a natural-key fallback.
             Map<String, Map<String, Object>> liveByPolicyId = new Map<String, Map<String, Object>>();
+            Map<String, Map<String, Object>> liveByPolicyNumber = new Map<String, Map<String, Object>>();
             for (RI_PolicyReadDTO dto : RI_PolicyReadDTO.fromRecords(linked, agencyMetaByBranch, lobByPolicyId)) {
                 Map<String, Object> liveMap = toMap(dto);
                 String pid = (String) liveMap.get('policyId');
                 if (String.isNotBlank(pid)) {
                     liveByPolicyId.put(pid, liveMap);
+                }
+                String pnum = (String) liveMap.get('policyNumber');
+                if (String.isNotBlank(pnum)) {
+                    liveByPolicyNumber.put(pnum, liveMap);
                 }
             }
             List<Map<String, Object>> mergedPolicies = new List<Map<String, Object>>();
@@ -651,12 +677,22 @@ global with sharing class RI_CapRestApi {
                     }
                     Map<String, Object> inputPolicy = (Map<String, Object>) item;
                     String pid = (String) inputPolicy.get('policyId');
-                    Map<String, Object> liveMap = String.isBlank(pid) ? null : liveByPolicyId.get(pid);
+                    String pnum = (String) inputPolicy.get('policyNumber');
+                    Map<String, Object> liveMap = null;
+                    if (String.isNotBlank(pid)) {
+                        liveMap = liveByPolicyId.get(pid);
+                    }
+                    if (liveMap == null && String.isNotBlank(pnum)) {
+                        liveMap = liveByPolicyNumber.get(pnum);
+                    }
                     if (liveMap == null) {
                         mergedPolicies.add(inputPolicy);
                     } else {
                         mergedPolicies.add(mergeMap(inputPolicy, liveMap));
-                        mergedPids.add(pid);
+                        String livePid = (String) liveMap.get('policyId');
+                        if (String.isNotBlank(livePid)) {
+                            mergedPids.add(livePid);
+                        }
                     }
                 }
             }
