@@ -19,7 +19,7 @@
             </value>
             <value>
                 <fullName>Renegade</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Renegade</label>
             </value>
         </valueSetDefinition>
