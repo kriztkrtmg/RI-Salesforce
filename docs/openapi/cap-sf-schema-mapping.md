@@ -143,7 +143,7 @@ and the object-meta XMLs.
 | `yearsInBusiness` | `VRNA__Date_Business_Started__c` (derived) | int | Back-computed at write (`today - years`); re-derived at read. Year-precision only. |
 | `annualRevenue` | `AnnualRevenue` (standard) | number | Written when supplied. |
 | `fullTimeEmployees` / `partTimeEmployees` | `VRNA__Number_of_Employees__c` (summed) | int | FT + PT summed on write into the single managed-package field. GET projects the sum to `fullTimeEmployees`; `partTimeEmployees` returns `null` (lossy split — dedicated columns are a follow-up). |
-| `industryCode` | (not stored directly; maps to `Business_NAICS_Code__c` lookup) | string | Gap: NAICS get-or-create via `RI_NaicsLookupHelper` deferred — caller supplies code only; helper needs code + description + sicCode + industryTitle. |
+| `industryCode` | `Business_NAICS_Code__c` lookup (code-only match) + `Business_NAICS_Text__c` (formatted text) | string | Code-only SOQL against the NAICS code table; on match, sets the lookup and mirrors the helper's `code - description - title` text format. On miss, the lookup stays null and the caller's `industryCode` (+ optional `industryDescription`) is preserved in `Business_NAICS_Text__c` for downstream resolution. |
 | `industryDescription` | `Industry` (standard picklist) | string | Written when the supplied value is an active picklist member; otherwise skipped. |
 | `website` | `Website` (standard) | url | Written when supplied. |
 | `dotNumber` | `DOT_Number__c` | string | Written when supplied. |
@@ -567,7 +567,6 @@ Unknown keys silently leave the lookup null; the policy is still inserted.
 
 These fields are accepted in the request but not yet persisted:
 
-- `business.industryCode` — NAICS get-or-create via `RI_NaicsLookupHelper` deferred (helper needs code + description + sicCode + industryTitle; CAP supplies code only).
 - `business.partTimeEmployees` round-trip — written value is summed into `VRNA__Number_of_Employees__c`; GET returns the total in `fullTimeEmployees` and `partTimeEmployees` as `null`. Dedicated FT/PT columns are a follow-up.
 - `business.squareFootage`, `business.operationsDescription`, `business.priorLosses5yr`, `business.operationType`, `business.radiusOfOperation`, `business.annualMileage`, `business.hazmtCertified`, `business.numPowerUnits`, `business.numTrailers` — accepted on wire, no SF column today.
 - `drivers[].industry`, `drivers[].mvrStatus`. (`drivers[].licenseClass` is wired to `Driver__c.License_Class__c`.)

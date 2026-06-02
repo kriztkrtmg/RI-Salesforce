@@ -440,7 +440,9 @@ private class RI_CapIngestService_TEST {
                     VRNA__Date_Business_Started__c,
                     VRNA__D_B_A__c,
                     VRNA__Federal_TaxID__c,
-                    VRNA__Organization_Type__c
+                    VRNA__Organization_Type__c,
+                    Business_NAICS_Code__c,
+                    Business_NAICS_Code__r.NAICS_Code__c
                 FROM Account
                 WHERE Id = :sfAccountId
             ];
@@ -517,5 +519,86 @@ private class RI_CapIngestService_TEST {
         dto.policies = new List<RI_CapPolicyDTO.PolicyDTO>{ p };
 
         return dto;
+    }
+
+    @IsTest
+    static void industryCodeResolvesToNaicsLookupOrFallsBackToText() {
+        // NAICS wire-up: business.industryCode resolves to Business_NAICS_Code__c
+        // lookup via code-only match. Missing codes preserve caller input in
+        // Business_NAICS_Text__c so the data isn't lost.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Business_NAICS_Code__c match = new Business_NAICS_Code__c(
+                NAICS_Code__c = '541512',
+                NAICS_Description__c = 'Computer Systems Design',
+                Industry_Title__c = 'Computer Systems Design Services',
+                Is_Active__c = true
+            );
+            insert match;
+
+            // Path 1: code matches an existing NAICS row -> lookup gets set.
+            RI_CapDTO dtoHit = buildCommercialSubmissionForBusinessWire('sub-naics-hit');
+            dtoHit.business.industryCode = '541512';
+
+            Test.startTest();
+            Map<String, Object> rHit = RI_CapIngestService.ingest(dtoHit, JSON.serialize(dtoHit));
+            Test.stopTest();
+
+            Id acctHit = (Id) rHit.get('accountId');
+            Account aHit = [
+                SELECT
+                    Business_NAICS_Code__c,
+                    Business_NAICS_Text__c,
+                    Business_NAICS_Code__r.NAICS_Code__c,
+                    Business_NAICS_Code__r.NAICS_Description__c,
+                    Business_NAICS_Code__r.Industry_Title__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Federal_TaxID__c,
+                    VRNA__Organization_Type__c,
+                    AnnualRevenue,
+                    Industry,
+                    Website,
+                    DOT_Number__c,
+                    MC_Number__c,
+                    VRNA__Number_of_Employees__c,
+                    VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :acctHit
+            ];
+            System.assertEquals(match.Id, aHit.Business_NAICS_Code__c, 'NAICS lookup set on code match');
+            System.assert(
+                aHit.Business_NAICS_Text__c.startsWith('541512 - Computer Systems Design'),
+                'text mirrors helper format'
+            );
+
+            RI_AccountReadDTO.BusinessProjection bizHit = RI_AccountReadDTO.projectBusiness(aHit);
+            System.assertEquals('541512', bizHit.industryCode, 'industryCode projected from lookup');
+        }
+    }
+
+    @IsTest
+    static void industryCodeNoMatchFallsBackToText() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            // Path 2: no NAICS row for the code -> Business_NAICS_Code__c stays null;
+            // Business_NAICS_Text__c preserves caller input.
+            RI_CapDTO dtoMiss = buildCommercialSubmissionForBusinessWire('sub-naics-miss');
+            dtoMiss.business.industryCode = '999998';
+            dtoMiss.business.industryDescription = 'Unmatched Industry';
+
+            Test.startTest();
+            Map<String, Object> rMiss = RI_CapIngestService.ingest(dtoMiss, JSON.serialize(dtoMiss));
+            Test.stopTest();
+
+            Account aMiss = [
+                SELECT Business_NAICS_Code__c, Business_NAICS_Text__c
+                FROM Account
+                WHERE Id = :(Id) rMiss.get('accountId')
+            ];
+            System.assertEquals(null, aMiss.Business_NAICS_Code__c, 'no lookup for unknown code');
+            System.assertEquals(
+                '999998 - Unmatched Industry',
+                aMiss.Business_NAICS_Text__c,
+                'caller input preserved in text'
+            );
+        }
     }
 }

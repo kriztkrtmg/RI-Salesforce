@@ -71,6 +71,7 @@ public class RI_AccountReadDTO {
         public String fein;
         public String entityType;
         public Decimal annualRevenue;
+        public String industryCode;
         public String industryDescription;
         public String website;
         public String dotNumber;
@@ -254,6 +255,10 @@ public class RI_AccountReadDTO {
         biz.annualRevenue = a.AnnualRevenue;
         biz.industryDescription = a.Industry;
         biz.website = a.Website;
+        SObject naicsRel = a.getSObject('Business_NAICS_Code__r');
+        if (naicsRel != null) {
+            biz.industryCode = (String) naicsRel.get('NAICS_Code__c');
+        }
         biz.dotNumber = a.DOT_Number__c;
         biz.mcNumber = a.MC_Number__c;
         Object emp = safeGet(a, 'VRNA__Number_of_Employees__c');

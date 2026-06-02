@@ -540,10 +540,53 @@ public without sharing class RI_CapIngestService {
             // work. GET re-derives years from the date — round-trip is year-precision.
             acct.VRNA__Date_Business_Started__c = Date.today().addYears(-biz.yearsInBusiness);
         }
-        // biz.industryCode (NAICS) is intentionally NOT wired here. RI_NaicsLookupHelper
-        // requires code + description + sicCode + industryTitle for get-or-create, but
-        // CAP supplies the code only. NAICS resolution belongs in a follow-up PR; see
-        // step 5 of cap-schema-gap-resolution-plan.md.
+        // NAICS: caller supplies only `industryCode` (e.g. "541512"), so we can't
+        // reuse RI_NaicsLookupHelper.getOrCreateNaicsCode (its 4-field WHERE
+        // would never match an existing row when sicCode/industryTitle are blank).
+        // Do a code-only lookup instead. If the org has a Business_NAICS_Code__c
+        // row for that code, set the lookup and mirror Helper's text format.
+        // Otherwise preserve the caller's input in Business_NAICS_Text__c so the
+        // data isn't lost — the lookup stays null and a downstream NAICS lookup
+        // workflow can resolve it later.
+        if (String.isNotBlank(biz.industryCode)) {
+            applyNaicsLookup(acct, biz);
+        }
+    }
+
+    private static void applyNaicsLookup(Account acct, RI_CapDTO.BusinessDTO biz) {
+        List<Business_NAICS_Code__c> matches;
+        try {
+            matches = [
+                SELECT Id, NAICS_Code__c, NAICS_Description__c, Industry_Title__c
+                FROM Business_NAICS_Code__c
+                WHERE NAICS_Code__c = :biz.industryCode AND Is_Active__c = TRUE
+                LIMIT 1
+            ];
+        } catch (Exception ignored) {
+            // Org may not expose Business_NAICS_Code__c to this user. Fall through
+            // to text-only preservation below.
+            matches = new List<Business_NAICS_Code__c>();
+        }
+        if (!matches.isEmpty()) {
+            Business_NAICS_Code__c naics = matches[0];
+            acct.Business_NAICS_Code__c = naics.Id;
+            String text = naics.NAICS_Code__c;
+            if (String.isNotBlank(naics.NAICS_Description__c)) {
+                text += ' - ' + naics.NAICS_Description__c;
+            }
+            if (String.isNotBlank(naics.Industry_Title__c)) {
+                text += ' - ' + naics.Industry_Title__c;
+            }
+            acct.Business_NAICS_Text__c = text.left(255);
+        } else {
+            // No NAICS row for that code in this org — preserve caller input as
+            // text so downstream automation can resolve it later.
+            String text = biz.industryCode;
+            if (String.isNotBlank(biz.industryDescription)) {
+                text += ' - ' + biz.industryDescription;
+            }
+            acct.Business_NAICS_Text__c = text.left(255);
+        }
     }
 
     private static String buildPersonName(String first, String middle, String last) {
