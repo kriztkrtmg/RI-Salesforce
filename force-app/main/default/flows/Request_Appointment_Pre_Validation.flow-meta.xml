@@ -491,7 +491,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>Pre-validates new Request__c records of type &quot;Carrier Appointment&quot; before they are saved. Blocks creation when (1) the carrier has no appetite configuration, (2) the carrier is not accepting appointments in any of the requested states, or (3) the selected agent does not hold an active, non-expired NIPR license in any of the requested states. Surfaces field-level errors that name the offending field and list the states the carrier/agent is currently configured for. Does not run for non-appointment request types (Compliance, Salesforce, Commissions, etc.).</description>
+    <description>Pre-validates new Request__c records of type &quot;Carrier Appointment&quot; before they are saved. Blocks creation when (1) the carrier has no appetite configuration, (2) the carrier is not accepting appointments in any of the requested states, or (3) the selected agent does not hold an active, non-expired NIPR license in any of the requested states. Surfaces field-level errors that name the offending field and list the states the carrier/agent is currently configured for. Does not run for non-appointment request types (Compliance, Salesforce, Commissions, etc.). Bypassed entirely when the selected agent has an AH_User_Id__c (external Agency Height agents created via the Appointment Request API), who are not expected to have Renegade carrier appetite or NIPR licenses configured.</description>
     <environments>Default</environments>
     <formulas>
         <description>True when the carrier-attribute LOB is one of the multi-select LOBs on the request. Used together with fxIsCarrierStateRequested to gate matching on both dimensions.</description>
@@ -674,6 +674,7 @@
   ISPICKVAL(Request_Subtype__c, "Appointment"),
   NOT(ISBLANK(Carrier_Name__c)),
   NOT(ISBLANK(Agent__c)),
+  ISBLANK(Agent__r.AH_User_Id__c),
   NOT(ISBLANK(State_Applied_For__c)),
   NOT(ISBLANK(Target_LOB__c)),
   OR(

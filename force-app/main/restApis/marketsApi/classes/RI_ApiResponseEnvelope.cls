@@ -32,6 +32,17 @@ public with sharing class RI_ApiResponseEnvelope {
     }
 
     /**
+     * @description Build a 201 envelope wrapping a newly created resource. Used by write
+     *              endpoints (e.g. the Appointment Request API) to distinguish a fresh
+     *              create from an idempotent replay (which uses `success(...)` → 200).
+     * @param data  Response payload (typed DTO) representing the created resource.
+     * @return      Envelope with code=201, message='Created', data=payload.
+     */
+    public static RI_ApiResponseEnvelope created(Object data) {
+        return new RI_ApiResponseEnvelope(RI_ApiErrorCode.CREATED, RI_ApiErrorCode.MSG_CREATED, data);
+    }
+
+    /**
      * @description Build an error envelope with no payload. The null `data` is stripped at serialization.
      * @param code     HTTP status code from `RI_ApiErrorCode`.
      * @param message  Caller-supplied error description.

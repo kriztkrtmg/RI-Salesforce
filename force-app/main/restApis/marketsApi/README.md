@@ -183,6 +183,92 @@ deploy ahead of the AHP-55 schema migration in fresh environments.
 - The list class uses `/api/v1/markets/carriers` (no wildcard) — matches only
   the bare path.
 
+## Appointment Requests (write) + Callback framework
+
+Specs: `docs/openapi/appointment-request-api.md` (contract) and
+`docs/openapi/appointment-request-api-flow.md` (object model + flows).
+
+### Endpoint
+
+| Method | Path | Class | Returns |
+| ------ | ---- | ----- | ------- |
+| POST | `/api/v1/markets/appointment-requests` | `RI_AppointmentRequestAPI` | `201 Created` with the new `Request__c`, its companion `Appointment__c`, and links. `200 OK` on idempotent replay. |
+
+Flow: `RI_AppointmentRequestAPI` → `RI_AppointmentRequestValidator` (shape/business
+rules) → `RI_AppointmentRequestService` (resolve agent + carrier, idempotency,
+insert `Request__c`). The existing `RI_Request.AfterInsert` trigger spawns the
+companion `Appointment__c`; the service re-queries it and registers one
+`Callback__c` subscription. Reuses `RI_ApiResponseEnvelope` / `RI_ApiErrorCode`
+/ `RI_ApiRequestValidator` from this module.
+
+### Request body (all required except `externalRequestId`)
+
+`source`, `agentId` (→ `Account.AH_User_Id__c`), `carrierId` (visible Carrier
+Account), `statesAppliedFor[]`, `targetLOBs[]`, `whyDoYouNeedThisCarrier`,
+`typeOfTargetClient`, `targetingSpecificAreas`, `expectedPoliciesBoundPerMonth`,
+`statusCallbackUrl` (HTTPS), `externalRequestId` (optional).
+
+Server-set on `Request__c`: `Request_Type__c='Carrier Appointment'`,
+`Request_Subtype__c='Appointment'`, `Priority__c='Medium'`,
+`Carrier_Appointment_Status__c='Not Started'`, `Creation_Source__c='External API'`,
+`Agent_Name__c=` running (integration) user.
+
+### Idempotency
+
+- `External_Request_Id__c` (Text 64, External Id + Unique) stores the COMPOSITE
+  key `source + '::' + externalRequestId`, so uniqueness is scoped per source.
+- `Idempotency_Body_Hash__c` (Text 64) holds the SHA-256 hex of the
+  **key-sorted, normalized** body, so logically identical payloads match
+  regardless of key order/whitespace.
+- Same key + same body → `200` replay (returns the original record). Same key +
+  different body → `409 CONFLICT`. Blank `externalRequestId` → mechanism skipped.
+
+### Callback framework (generic, `RI_Callback*`)
+
+A reusable `Callback__c` object + metadata-driven dispatcher, **not** fields on
+`Request__c`. Any SObject record can register a callback via the soft pointer
+`(Target_Object__c, Target_Record_Id__c)`.
+
+| Piece | Role |
+| ----- | ---- |
+| `Callback__c` | Subscription: target pointer, URL, source, event type, watched field, signature scheme, delivery state. |
+| `RI_CallbackTriggerConfig__mdt` | One row per watched SObject → watched fields, event type, payload-builder class. Seed row: `Appointment_Status`. |
+| `RI_CallbackDispatcher` | Called from the watched object's `after update` trigger. Filters changed records, queries matching active subscriptions, enqueues delivery. |
+| `RI_CallbackDeliveryJob` | `Queueable, Database.AllowsCallouts`. Builds payload, HMAC-SHA256 signs, POSTs via `RI_HttpCalloutUtility`; records Delivered/Failed + retries. |
+| `RI_CallbackPayloadBuilder` (interface) / `RI_ApptCallbackPayloadBuilder` | Pluggable payload shape per event. |
+| `RI_CallbackSignature` | `X-Renegade-Signature: sha256=<hmac>` helper. |
+| `RNG_Partner_Secret__mdt` | Per-source HMAC secret + host allowlist. |
+
+Adding a new event = one `RI_CallbackTriggerConfig__mdt` row + one payload
+builder + one `after update` trigger line. The trigger wiring for appointments
+lives in `RI_AppointmentTrigger` (`after update` → `RI_CallbackDispatcher.run`).
+The framework classes live here for now but are named to be extractable to a
+dedicated module.
+
+### New schema
+
+- `Request__c`: `Source__c` (Picklist), `External_Request_Id__c`,
+  `Idempotency_Body_Hash__c`; `Creation_Source__c` gains `External API`.
+- `Callback__c` object (+ 14 fields).
+- `RI_CallbackTriggerConfig__mdt`, `RNG_Partner_Secret__mdt` CMDTs.
+
+### Tests
+
+```bash
+sf apex run test \
+  --tests RI_AppointmentRequestValidator_TEST \
+  --tests RI_ApptRequestIdempotencyService_TEST \
+  --tests RI_AppointmentRequestService_TEST \
+  --tests RI_AppointmentRequestAPI_TEST \
+  --tests RI_CallbackDispatcher_TEST \
+  --tests RI_CallbackDeliveryJob_TEST \
+  --tests RI_ApptCallbackPayloadBuilder_TEST \
+  --wait 15
+```
+
+Like the read-side suite, these skip cleanly when the required schema/record
+types are absent (`RI_MarketsApiTestDataFactory.isAppointmentSchemaPresent()`).
+
 ## Known follow-ups
 
 1. Wire `RI_ApiRequestValidator.assertAuthorizedForSource` to a custom
@@ -193,3 +279,18 @@ deploy ahead of the AHP-55 schema migration in fresh environments.
 3. `Appetite.appointmentStatus` will always read `'Active'` in practice
    because of the server-side floor filter. The field is exposed for fidelity
    and to make any future relaxation of the floor observable.
+4. **Protect the HMAC secret.** `RNG_Partner_Secret__mdt.HMAC_Secret__c` is a
+   plain Text field today. Move to Protected Custom Metadata or a Named
+   Credential before real secrets are stored.
+5. **Callback host allowlist is fail-open.** `RI_AppointmentRequestService.enforceCallbackHostAllowlist`
+   skips the check when no `RNG_Partner_Secret__mdt` row / blank allowlist
+   exists for the source. Tighten to fail-closed once partner configs are
+   seeded.
+6. **Delivery retry/backoff.** `RI_CallbackDeliveryJob` re-enqueues
+   immediately (no timed backoff — unavailable on API 59) and gives up after
+   3 attempts. Add a scheduled reaper to re-drive `Pending`/`Failed`
+   subscriptions with real backoff.
+7. **Dispatcher enqueue ceiling.** `RI_CallbackDispatcher` enqueues one job per
+   matching subscription; a bulk update touching >50 watched records in one
+   transaction would hit the 50-`enqueueJob` limit. Batch deliveries into a
+   single job (or chunk) before high-volume status updates land.
