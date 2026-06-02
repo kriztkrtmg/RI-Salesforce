@@ -142,7 +142,7 @@ destructive deploy completes.
 
 | Org | Preflight ran | All-NO? | Deploy needed | Date deployed | Notes |
 |---|---|---|---|---|---|
-| `qastageb` | 2026-06-02 | Yes | No | n/a | Forward deploy of `48baad63a`'s parent commits (gap-closure) on 2026-06-02 also dropped these 6 fields as a side effect of source-tracking (the columns had no local equivalents). `sf sobject describe Submission__c --target-org qastageb` confirms all 6 absent. |
+| `qastageb` | 2026-06-02 | No | Yes | 2026-06-02 | Earlier `sf sobject describe` reported all 6 absent — that was a stale/incomplete view; direct SOQL confirmed they were still present. Validated `0Af7z00000uLPRNCA4` (20/20 tests pass via `--test-level RunSpecifiedTests --tests RI_CapIngestService_TEST`, ~2m20s); `sf project deploy quick` ran the destructive payload (`0Af7z00000uLPb3CAG`). Data preflight beforehand: 0 populated rows in any of the 6 columns. Smoke check confirms all 6 fields reject with `No such column` post-deploy. Submission__c now has 20 fields total, matching source. |
 | `cosmosqa` | — | — | — | — | |
 | `qastagem` | — | — | — | — | |
 | `qastaged` | — | — | — | — | |
