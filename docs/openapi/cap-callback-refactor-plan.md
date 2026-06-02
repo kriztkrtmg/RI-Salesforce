@@ -50,7 +50,6 @@ Replaces `Submission_Callback__c`. Generic — **no FK to any parent**. Each par
 | `Name` | AutoNumber `CBK-{00000000}` | Identifier. Stored in the parent record's `Callback_Name__c` field. |
 | `Event_Type__c` | Text(80) | `SUBMISSION.CREATE`, `SUBMISSION.UPDATE`, `SUBMISSION.DELETE`, future `CARRIER_APPOINTMENT.*`. Drives handler resolution. |
 | `URL__c` | URL(255) | Destination — preserved from current model. |
-| `Named_Credential__c` | Text(80) | Optional NC API name. Blank or NC missing → callout fires without auth header. |
 | `Status__c` | Picklist | `pending`, `delivered`, `failed`, `abandoned`, `in_flight` — same state machine as today. |
 | `Attempt_Number__c` | Number(2,0) | Same — increments after each failed attempt. |
 | `HTTP_Status_Code__c` | Number(3,0) | Last response code. |
@@ -144,18 +143,22 @@ If no row matches `Event_Type__c`, the callback is marked `abandoned` with an ex
 `CAP_Webhook_Endpoint__mdt` and `RI_CapWebhookSignature` get deprecated and then deleted. Replaced by:
 
 - **One Named Credential per partner** (`Agency_Height_Webhook`, `Carrier_X_Webhook`, etc.) configured with OAuth client_credentials, base URL, token endpoint — all admin-managed in Setup.
-- `RI_Callback__c.Named_Credential__c` carries the NC's API name when scheduling.
+- **Single source of truth: `RI_Callback_Source_Routing__mdt`** maps partner identifier (`Submission__c.Source__c`) → NC API name.
+- **Late binding at dispatch.** The callback row carries **no** NC reference. The handler queries its parent record, reads the partner identifier, and resolves the NC via `RI_CallbackRouter.resolveByPartnerSource(source)` at dispatch time. Admin updates to the routing CMT apply to in-flight retries.
 - Dispatcher resolution:
 
 ```apex
-if (String.isNotBlank(callback.Named_Credential__c)) {
-    req.setEndpoint('callout:' + callback.Named_Credential__c + path);  // SF injects auth header
+String nc = handler.resolveNamedCredential(callback);  // delegates to RI_CallbackRouter
+if (String.isNotBlank(nc)) {
+    req.setEndpoint('callout:' + nc + path);  // SF injects auth header
 } else {
-    req.setEndpoint(callback.URL__c);                                    // no auth
+    req.setEndpoint(callback.URL__c);          // no auth header (per spec)
 }
 ```
 
 If a NC was specified but doesn't exist at callout time, Salesforce raises a `CalloutException` — captured by the existing failure path and retried per the backoff schedule (so a temporarily-misnamed NC self-heals if added later).
+
+The callback row deliberately does NOT carry a `Named_Credential__c` field — that would create two stores of the same routing info and drift between the CMT and the row when admin updates the mapping. The handler resolves fresh on every attempt.
 
 ### Allowlist disposition
 

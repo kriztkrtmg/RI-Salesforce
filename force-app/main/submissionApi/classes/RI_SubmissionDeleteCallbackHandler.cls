@@ -71,9 +71,23 @@ public with sharing class RI_SubmissionDeleteCallbackHandler extends RI_Callback
         return JSON.serialize(body, true);
     }
 
+    public override String resolveNamedCredential(RI_Callback__c callback) {
+        if (callback == null || String.isBlank(callback.Name)) {
+            return null;
+        }
+        Submission__c env = lookupParent(callback.Name);
+        if (env == null || String.isBlank(env.Source__c)) {
+            // Parent already deleted (the natural ordering for DELETE) or
+            // source missing — no NC available. Dispatcher fires without
+            // an auth header. Acceptable per spec.
+            return null;
+        }
+        return RI_CallbackRouter.resolveByPartnerSource(env.Source__c);
+    }
+
     private static Submission__c lookupParent(String callbackName) {
         List<Submission__c> rows = [
-            SELECT Id, Account__c, Account__r.Legacy_AccountId__c
+            SELECT Id, Account__c, Account__r.Legacy_AccountId__c, Source__c
             FROM Submission__c
             WHERE Callback_Name__c = :callbackName
             LIMIT 1

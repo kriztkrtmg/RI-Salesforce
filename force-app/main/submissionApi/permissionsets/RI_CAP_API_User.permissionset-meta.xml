@@ -955,11 +955,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>RI_Callback__c.Named_Credential__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>RI_Callback__c.Next_Retry_At__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Drops RI_Callback__c.Named_Credential__c.
+
+    The Phase 1 design briefly carried this column as the dispatcher's lookup
+    for "which NC authenticates this callout." A design review during the
+    same cycle moved NC resolution to the handler (which queries the parent
+    record's partner identifier and delegates to RI_CallbackRouter against
+    RI_Callback_Source_Routing__mdt). Single source of truth — the CMT —
+    and late binding so admin routing updates apply to in-flight retries.
+
+    The column was deployed to qastageb on 2026-06-02 in deploy
+    0Af7z00000uLUakCAG. No callback rows existed there yet (Phase 1 doesn't
+    wire any schedule path; the production stack still uses
+    Submission_Callback__c). So this destructive deploy doesn't lose data.
+
+    Per-org preflight: same SOQL-vs-describe gotcha from
+    feedback_sf_describe_stale_use_soql — confirm the field exists with
+    `SELECT Named_Credential__c FROM RI_Callback__c LIMIT 1` before
+    deploying. Skip the deploy if SOQL errors with "No such column".
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>RI_Callback__c.Named_Credential__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>59.0</version>
+</Package>
