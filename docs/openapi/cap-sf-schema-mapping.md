@@ -572,7 +572,8 @@ These fields are accepted in the request but not yet persisted:
 - `business.squareFootage`, `business.operationsDescription`, `business.priorLosses5yr`, `business.operationType`, `business.radiusOfOperation`, `business.annualMileage`, `business.hazmtCertified`, `business.numPowerUnits`, `business.numTrailers` — accepted on wire, no SF column today.
 - `drivers[].industry`, `drivers[].mvrStatus`. (`drivers[].licenseClass` is wired to `Driver__c.License_Class__c`.)
 - `vehicles[].bodyType`, `vehicles[].color`, `vehicles[].vehicleType`. (`vehicles[].gvwr` and `vehicles[].vehicleClass` are wired to `Vehicle__c.GVWR__c` and `Vehicle__c.Vehicle_Class__c` respectively.)
-- `policies[].additionalInsureds[]`, `policies[].classificationCodes[]` — required sub-fields validated when block supplied, but no persistence target.
+- `policies[].additionalInsureds[]` → `RI_Additional_Insured__c` (master-detail to `VRNA__Policy__c`). Wired: `name` → `Insured_Name__c`; `address.street/city/state/postalCode` → `Street__c/City__c/State__c/Postal_Code__c`.
+- `policies[].classificationCodes[]` → `RI_Classification_Code__c` (master-detail to `VRNA__Policy__c`). Wired: `code` → `Code__c`; `description` → `Description__c`; `payroll` → `Payroll__c` (currency); `rate` → `Rate__c` (number).
 - `property.mortgagee.loanNumber` and `property.mortgagee.address.*` — accepted, not persisted.
 - `coverages[].perAccidentLimit`, `coverages[].perEmployeeLimit`, `coverages[].policyLimit`, `coverages[].valuationMethod` — accepted, not persisted.
 - `account.physicalAddress` — neither stored nor used.

@@ -446,6 +446,8 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         upsertVehicles(policyRec.Id, driverByLicense);
         Id propertyId = upsertProperty(policyRec.Id);
         upsertBeneficiaries(policyRec.Id);
+        upsertAdditionalInsureds(policyRec.Id);
+        upsertClassificationCodes(policyRec.Id);
         // policies[].quotedCarriers[] was retired — CAP intake does not carry
         // carrier-quote data. See ADR-0011 superseded note.
         // After all asset records exist, mirror them onto the underwriting
@@ -472,6 +474,8 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         toDelete.addAll([SELECT Id FROM RI_Coverage__c WHERE Policy__c = :policyId]);
         toDelete.addAll([SELECT Id FROM RI_Location__c WHERE Policy__c = :policyId]);
         toDelete.addAll([SELECT Id FROM RI_Beneficiary__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Additional_Insured__c WHERE Policy__c = :policyId]);
+        toDelete.addAll([SELECT Id FROM RI_Classification_Code__c WHERE Policy__c = :policyId]);
         toDelete.addAll([SELECT Id FROM Driver__c WHERE Policy__c = :policyId]);
         toDelete.addAll([SELECT Id FROM Vehicle__c WHERE Policy__c = :policyId]);
         toDelete.addAll([SELECT Id FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = :policyId]);
@@ -897,6 +901,57 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
                 sf.Type__c = b.type;
             }
             // ssn: never persisted (validator rejects non-null values per ADR-006 D3)
+            records.add(sf);
+        }
+        if (!records.isEmpty()) {
+            Database.insert(records, false);
+        }
+    }
+
+    private void upsertAdditionalInsureds(Id policyId) {
+        // GL co-insureds. Validator requires `name` when the block is supplied;
+        // address fields are optional and stored verbatim (no picklist gating).
+        if (policy.additionalInsureds == null || policy.additionalInsureds.isEmpty()) {
+            return;
+        }
+        List<RI_Additional_Insured__c> records = new List<RI_Additional_Insured__c>();
+        for (RI_CapPolicyDTO.AdditionalInsured ai : policy.additionalInsureds) {
+            if (ai == null || String.isBlank(ai.name)) {
+                continue;
+            }
+            RI_Additional_Insured__c sf = new RI_Additional_Insured__c();
+            sf.Policy__c = policyId;
+            sf.Insured_Name__c = ai.name;
+            if (ai.address != null) {
+                sf.Street__c = ai.address.street;
+                sf.City__c = ai.address.city;
+                sf.State__c = ai.address.state;
+                sf.Postal_Code__c = ai.address.postalCode;
+            }
+            records.add(sf);
+        }
+        if (!records.isEmpty()) {
+            Database.insert(records, false);
+        }
+    }
+
+    private void upsertClassificationCodes(Id policyId) {
+        // WC NCCI class codes. Validator requires code + payroll when the block
+        // is supplied; description and rate are optional.
+        if (policy.classificationCodes == null || policy.classificationCodes.isEmpty()) {
+            return;
+        }
+        List<RI_Classification_Code__c> records = new List<RI_Classification_Code__c>();
+        for (RI_CapPolicyDTO.ClassificationCode cc : policy.classificationCodes) {
+            if (cc == null || String.isBlank(cc.code)) {
+                continue;
+            }
+            RI_Classification_Code__c sf = new RI_Classification_Code__c();
+            sf.Policy__c = policyId;
+            sf.Code__c = cc.code;
+            sf.Description__c = cc.description;
+            sf.Payroll__c = cc.payroll;
+            sf.Rate__c = cc.rate;
             records.add(sf);
         }
         if (!records.isEmpty()) {

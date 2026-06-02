@@ -454,6 +454,107 @@ private class RI_CapPolicyQueueable_TEST {
         }
     }
 
+    @IsTest
+    static void additionalInsuredsAndClassificationCodesPersist() {
+        // Step 1c wire-up: policies[].additionalInsureds[] -> RI_Additional_Insured__c;
+        // policies[].classificationCodes[] -> RI_Classification_Code__c. Both
+        // were validator-enforced sub-required when supplied, but the ingest
+        // layer was dropping all of it. This confirms they actually persist.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account a = new Account(
+                Name = 'Co-Insured Test',
+                Legacy_AccountId__c = 'acc-ai-1',
+                VRNA__First_Name__c = 'Co',
+                VRNA__Last_Name__c = 'Insured',
+                VRNA__Email__c = 'coinsured@example.com',
+                Phone = '5555550200'
+            );
+            insert a;
+            Submission__c envelope = new Submission__c(
+                Natural_Key_Hash__c = 'sub-ai-1',
+                Status__c = 'processing',
+                Policy_Outcomes_JSON__c = '[]',
+                Account__c = a.Id
+            );
+            insert envelope;
+
+            RI_CapPolicyDTO.PolicyDTO policy = buildGlWithAddInsuredAndClassCodes();
+
+            Test.startTest();
+            System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-ai-1', true));
+            Test.stopTest();
+
+            Id policyId = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :a.Id LIMIT 1].Id;
+
+            List<RI_Additional_Insured__c> ais = [
+                SELECT Insured_Name__c, Street__c, City__c, State__c, Postal_Code__c
+                FROM RI_Additional_Insured__c
+                WHERE Policy__c = :policyId
+                ORDER BY Insured_Name__c
+            ];
+            System.assertEquals(2, ais.size(), 'both additional insureds persist');
+            System.assertEquals('ACME Holdings LLC', ais[0].Insured_Name__c);
+            System.assertEquals('100 Lender Way', ais[0].Street__c, 'address sub-fields persist');
+            System.assertEquals('Denver', ais[0].City__c);
+            System.assertEquals('CO', ais[0].State__c);
+            System.assertEquals('80202', ais[0].Postal_Code__c);
+            System.assertEquals('Bank of Example', ais[1].Insured_Name__c, 'name-only entry persists too');
+            System.assertEquals(null, ais[1].Street__c, 'no address sub-fields when omitted');
+
+            List<RI_Classification_Code__c> ccs = [
+                SELECT Code__c, Description__c, Payroll__c, Rate__c
+                FROM RI_Classification_Code__c
+                WHERE Policy__c = :policyId
+                ORDER BY Code__c
+            ];
+            System.assertEquals(2, ccs.size(), 'both classification codes persist');
+            System.assertEquals('8810', ccs[0].Code__c);
+            System.assertEquals('Clerical Office Employees NOC', ccs[0].Description__c);
+            System.assertEquals(500000.00, ccs[0].Payroll__c);
+            System.assertEquals(0.5500, ccs[0].Rate__c);
+            System.assertEquals('9015', ccs[1].Code__c);
+            System.assertEquals(1500000.00, ccs[1].Payroll__c);
+        }
+    }
+
+    private static RI_CapPolicyDTO.PolicyDTO buildGlWithAddInsuredAndClassCodes() {
+        RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
+        p.lineOfBusiness = 'general_liability';
+        p.department = 'commercial';
+        p.effectiveDate = '2026-07-01';
+        p.expirationDate = '2027-07-01';
+        p.riskAddress = RI_CapApi_TestData.buildAddress();
+
+        RI_CapPolicyDTO.AdditionalInsured ai1 = new RI_CapPolicyDTO.AdditionalInsured();
+        ai1.name = 'ACME Holdings LLC';
+        ai1.address = new RI_CapDTO.Address();
+        ai1.address.street = '100 Lender Way';
+        ai1.address.city = 'Denver';
+        ai1.address.state = 'CO';
+        ai1.address.postalCode = '80202';
+
+        RI_CapPolicyDTO.AdditionalInsured ai2 = new RI_CapPolicyDTO.AdditionalInsured();
+        ai2.name = 'Bank of Example';
+        // Name-only — no address block.
+
+        p.additionalInsureds = new List<RI_CapPolicyDTO.AdditionalInsured>{ ai1, ai2 };
+
+        RI_CapPolicyDTO.ClassificationCode cc1 = new RI_CapPolicyDTO.ClassificationCode();
+        cc1.code = '8810';
+        cc1.description = 'Clerical Office Employees NOC';
+        cc1.payroll = 500000.00;
+        cc1.rate = 0.5500;
+
+        RI_CapPolicyDTO.ClassificationCode cc2 = new RI_CapPolicyDTO.ClassificationCode();
+        cc2.code = '9015';
+        cc2.payroll = 1500000.00;
+        // description + rate omitted; only code + payroll are required when block supplied.
+
+        p.classificationCodes = new List<RI_CapPolicyDTO.ClassificationCode>{ cc1, cc2 };
+
+        return p;
+    }
+
     private static RI_CapPolicyDTO.PolicyDTO buildTruckerPolicy() {
         RI_CapPolicyDTO.PolicyDTO p = new RI_CapPolicyDTO.PolicyDTO();
         p.lineOfBusiness = 'trucker';
