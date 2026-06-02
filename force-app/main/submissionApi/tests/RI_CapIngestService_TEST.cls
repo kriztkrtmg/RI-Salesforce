@@ -576,6 +576,68 @@ private class RI_CapIngestService_TEST {
     }
 
     @IsTest
+    static void tierCAttributesPersistOnSubmissionAttribute() {
+        // Tier-C catch-all: validator-accepted fields with no SObject column
+        // land on RI_Submission_Attribute__c with Field/Value/Submission triplet.
+        // One row per scalar; addresses get one row per leaf sub-field.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CapDTO dto = buildCommercialSubmissionForBusinessWire('sub-tierc');
+            // Tier-C business fields (none have SF columns today)
+            dto.business.squareFootage = 5500;
+            dto.business.operationsDescription = 'Light manufacturing of custom widgets';
+            dto.business.priorLosses5yr = 1;
+            dto.business.operationType = 'for_hire';
+            dto.business.radiusOfOperation = 'long_haul';
+            dto.business.hazmtCertified = true;
+            // account.physicalAddress (Tier-C)
+            dto.account.physicalAddress = new RI_CapDTO.Address();
+            dto.account.physicalAddress.street = '999 Plant Rd';
+            dto.account.physicalAddress.city = 'Pueblo';
+            dto.account.physicalAddress.state = 'CO';
+            dto.account.physicalAddress.postalCode = '81001';
+            // Add a vehicle to the GL policy so vehicles[].color round-trips. The GL
+            // policy from the builder has no drivers/vehicles, so we add them inline.
+            RI_CapPolicyDTO.Vehicle veh = new RI_CapPolicyDTO.Vehicle();
+            veh.vin = '1HGCV1F34LA999001';
+            veh.year = 2023;
+            veh.make = 'Ford';
+            veh.model = 'Transit';
+            veh.color = 'white';
+            veh.bodyType = 'cargo_van';
+            dto.policies[0].vehicles = new List<RI_CapPolicyDTO.Vehicle>{ veh };
+
+            Test.startTest();
+            Map<String, Object> result = RI_CapIngestService.ingest(dto, JSON.serialize(dto));
+            Test.stopTest();
+
+            Id submissionId = (Id) result.get('submissionId');
+            Map<String, String> attrs = new Map<String, String>();
+            for (RI_Submission_Attribute__c a : [
+                SELECT Field__c, Value__c
+                FROM RI_Submission_Attribute__c
+                WHERE Submission__c = :submissionId
+            ]) {
+                attrs.put(a.Field__c, a.Value__c);
+            }
+
+            System.assertEquals('5500', attrs.get('business.squareFootage'));
+            System.assertEquals('Light manufacturing of custom widgets', attrs.get('business.operationsDescription'));
+            System.assertEquals('1', attrs.get('business.priorLosses5yr'));
+            System.assertEquals('for_hire', attrs.get('business.operationType'));
+            System.assertEquals('long_haul', attrs.get('business.radiusOfOperation'));
+            System.assertEquals('true', attrs.get('business.hazmtCertified'));
+            System.assertEquals('999 Plant Rd', attrs.get('account.physicalAddress.street'));
+            System.assertEquals('Pueblo', attrs.get('account.physicalAddress.city'));
+            System.assertEquals('CO', attrs.get('account.physicalAddress.state'));
+            System.assertEquals('81001', attrs.get('account.physicalAddress.postalCode'));
+            System.assertEquals('white', attrs.get('policies[0].vehicles[0].color'));
+            System.assertEquals('cargo_van', attrs.get('policies[0].vehicles[0].bodyType'));
+            // Unset fields produce no row — the extractor skips null/blank.
+            System.assert(!attrs.containsKey('business.annualMileage'), 'unset Tier-C scalar produces no row');
+        }
+    }
+
+    @IsTest
     static void industryCodeNoMatchFallsBackToText() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             // Path 2: no NAICS row for the code -> Business_NAICS_Code__c stays null;

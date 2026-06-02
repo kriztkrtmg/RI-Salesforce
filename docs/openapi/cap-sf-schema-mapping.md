@@ -568,14 +568,24 @@ Unknown keys silently leave the lookup null; the policy is still inserted.
 These fields are accepted in the request but not yet persisted:
 
 - `business.partTimeEmployees` round-trip — written value is summed into `VRNA__Number_of_Employees__c`; GET returns the total in `fullTimeEmployees` and `partTimeEmployees` as `null`. Dedicated FT/PT columns are a follow-up.
-- `business.squareFootage`, `business.operationsDescription`, `business.priorLosses5yr`, `business.operationType`, `business.radiusOfOperation`, `business.annualMileage`, `business.hazmtCertified`, `business.numPowerUnits`, `business.numTrailers` — accepted on wire, no SF column today.
-- `drivers[].industry`, `drivers[].mvrStatus`. (`drivers[].licenseClass` is wired to `Driver__c.License_Class__c`.)
-- `vehicles[].bodyType`, `vehicles[].color`, `vehicles[].vehicleType`. (`vehicles[].gvwr` and `vehicles[].vehicleClass` are wired to `Vehicle__c.GVWR__c` and `Vehicle__c.Vehicle_Class__c` respectively.)
 - `policies[].additionalInsureds[]` → `RI_Additional_Insured__c` (master-detail to `VRNA__Policy__c`). Wired: `name` → `Insured_Name__c`; `address.street/city/state/postalCode` → `Street__c/City__c/State__c/Postal_Code__c`.
 - `policies[].classificationCodes[]` → `RI_Classification_Code__c` (master-detail to `VRNA__Policy__c`). Wired: `code` → `Code__c`; `description` → `Description__c`; `payroll` → `Payroll__c` (currency); `rate` → `Rate__c` (number).
-- `property.mortgagee.loanNumber` and `property.mortgagee.address.*` — accepted, not persisted.
-- `coverages[].perAccidentLimit`, `coverages[].perEmployeeLimit`, `coverages[].policyLimit`, `coverages[].valuationMethod` — accepted, not persisted.
-- `account.physicalAddress` — neither stored nor used.
+
+### Tier-C catch-all → `RI_Submission_Attribute__c`
+
+Wire-accepted scalars with no dedicated SObject column are persisted as
+`(Field__c, Value__c, Submission__c)` rows on `RI_Submission_Attribute__c`,
+keyed by JSON-pointer-style paths (e.g. `policies[0].vehicles[1].color`).
+Lossless capture; promotion to a dedicated column is per-field follow-up.
+Walked by `RI_CapTierCExtractor.extract` and inserted alongside the
+`Submission__c` envelope. Currently covered:
+
+- `business.squareFootage`, `business.operationsDescription`, `business.priorLosses5yr`, `business.operationType`, `business.radiusOfOperation`, `business.annualMileage`, `business.hazmtCertified`, `business.numPowerUnits`, `business.numTrailers`
+- `account.physicalAddress.{street,city,state,postalCode}`
+- `drivers[].industry`, `drivers[].mvrStatus` (note: `drivers[].licenseClass` is wired to `Driver__c.License_Class__c`)
+- `vehicles[].bodyType`, `vehicles[].color`, `vehicles[].vehicleType` (note: `gvwr` and `vehicleClass` are wired)
+- `coverages[].perAccidentLimit`, `coverages[].perEmployeeLimit`, `coverages[].policyLimit`, `coverages[].valuationMethod`
+- `policies[].property.mortgagee.loanNumber` + `address.{street,city,state,postalCode}`
 
 These should either:
 1. Be added as new fields on the corresponding SObject, OR

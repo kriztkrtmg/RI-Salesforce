@@ -780,6 +780,14 @@ public without sharing class RI_CapIngestService {
         envelope.Underwriting__c = underwritingId;
         applySubmissionMetadata(envelope, dto.submission);
         Database.insert(envelope, true);
+        // Tier-C catch-all: persist every wire-accepted scalar that has no
+        // dedicated SObject column today as a (Field, Value) row on
+        // RI_Submission_Attribute__c. Lossless capture for fields the
+        // validator passes through but the ingest layer would otherwise drop.
+        List<RI_Submission_Attribute__c> attrs = RI_CapTierCExtractor.extract(dto, envelope.Id);
+        if (!attrs.isEmpty()) {
+            Database.insert(attrs, false);
+        }
         return envelope;
     }
 
