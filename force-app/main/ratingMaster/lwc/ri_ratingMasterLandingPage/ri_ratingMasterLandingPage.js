@@ -9,6 +9,8 @@ import updateQuoteRequestCarriers from '@salesforce/apex/RI_RatingMasterControll
 import getFloodCardsForPolicies from '@salesforce/apex/RI_RatingMasterController.getFloodCardsForPolicies';
 import saveQuotes from '@salesforce/apex/RI_RatingMasterController.saveQuotes';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
+import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugToPolicyTypeMap';
+import quoteRushVisibility from '@salesforce/customPermission/RNG_Quoterush_Visibility';
 
 const LOB_MAP = {
     'Homeowners': 'HOME',
@@ -118,6 +120,11 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // Back-office permission set bypasses appointment requirement and hides the column.
     @track hideAppointment = false;
 
+    // Briza slug→policyType map (e.g. {'bop':'Business Owners', ...}). Loaded once on connect.
+    // A Commercial policy whose Policy_Type__c is one of these values is quotable via Briza,
+    // mirroring ri_PolicyPipelineMarketAccess.isBrizaAvailable from the legacy flow.
+    @track _brizaPolicyTypeMap = {};
+
     // Appointment request modal state
     @track openSetRequest = false;
     @track activeCarrierAccountId;
@@ -144,7 +151,17 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     connectedCallback() {
         this._initialized = true;
+        this._loadBrizaPolicyTypeMap();
         this.loadPolicies();
+    }
+
+    async _loadBrizaPolicyTypeMap() {
+        try {
+            this._brizaPolicyTypeMap = await getSlugToPolicyTypeMap();
+        } catch (e) {
+            console.error('[RatingMaster] Failed to load Briza policy-type map:', e);
+            this._brizaPolicyTypeMap = {};
+        }
     }
 
     // ── Data Loading ──
@@ -584,6 +601,33 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.quotingCarriers.length > 0;
     }
 
+    // Briza replaces the Salesforce-rater section for Commercial policies, mirroring the
+    // legacy `isQuoteOnSalesforceAvailable = !isBrizaAvailable` rule. Hide the rater table
+    // whenever Briza is the quoting path for the selected policy.
+    get showRaterSection() {
+        return this.hasQuotingCarriers && !this.isBrizaAvailable;
+    }
+
+    // Commercial policy whose type is one of Briza's supported products → quote via Briza.
+    get isBrizaAvailable() {
+        const p = this._selectedPolicy;
+        if (!p) {
+            return false;
+        }
+        return p.department === 'Commercial'
+            && !!this._brizaPolicyTypeMap
+            && Object.values(this._brizaPolicyTypeMap).includes(p.policyType);
+    }
+
+    // FL Personal-lines policy + QuoteRush custom permission → expose the QuoteRush card.
+    get isQuoteViaQuoteRushAvailable() {
+        const p = this._selectedPolicy;
+        if (!p) {
+            return false;
+        }
+        return p.state === 'FL' && p.department === 'Personal' && quoteRushVisibility;
+    }
+
     get hasExploreCarriers() {
         return this.exploreCarriers.length > 0;
     }
@@ -953,6 +997,15 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     handleToggleExplore() {
         this.isExploreExpanded = !this.isExploreExpanded;
+    }
+
+    // QuoteRush card → delegate to the headless createQuoteRushLead invoker, which
+    // creates/reuses the QR lead and opens the QuoteRush portal for the selected policy.
+    handleQuoteViaQuoteRush() {
+        const createQuoteRushLead = this.template.querySelector('c-create-quote-rush-lead');
+        if (createQuoteRushLead) {
+            createQuoteRushLead.invoke();
+        }
     }
 
     handleRequestAppointment(event) {

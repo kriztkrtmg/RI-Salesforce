@@ -96,7 +96,11 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
 
     _injectAddressDisplay(q, addressText) {
         if (q.isAddress) {
-            q.addressDisplayText = addressText || q.answer || '';
+            // Prefer the confirmed address from the multi-confirmation step. On resume
+            // (e.g. Flood) confirmedAddress is absent, so format the stored JSON answer
+            // instead of dumping the raw object string into the UI (VRNA-12416).
+            q.addressDisplayText =
+                addressText || this._formatAnswerAddress(q.answer) || q.answer || '';
         }
         if (q.displayFollowUps) {
             q.displayFollowUps.forEach((fq) => this._injectAddressDisplay(fq, addressText));
@@ -104,14 +108,42 @@ export default class Ri_ratingMasterQuestionStep extends LightningElement {
     }
 
     _formatConfirmedAddress() {
-        const a = this.confirmedAddress;
+        return this._formatAddressParts(this.confirmedAddress);
+    }
+
+    // Formats an address answer persisted as a JSON string. Accepts both the answer-shape
+    // (street/stateCode) and ACORD payload-shape (line1/stateOrProvinceCode) keys.
+    _formatAnswerAddress(answer) {
+        if (!answer || typeof answer !== 'string') {
+            return '';
+        }
+        let parsed;
+        try {
+            parsed = JSON.parse(answer);
+        } catch (e) {
+            return '';
+        }
+        if (!parsed || typeof parsed !== 'object') {
+            return '';
+        }
+        return this._formatAddressParts({
+            street: parsed.street || parsed.line1,
+            city: parsed.city,
+            state: parsed.state || parsed.stateCode || parsed.stateOrProvinceCode,
+            postalCode: parsed.postalCode,
+            county: parsed.county
+        });
+    }
+
+    _formatAddressParts(a) {
         if (!a) {
             return '';
         }
         const cityStateZip = [a.city, [a.state, a.postalCode].filter(Boolean).join(' ').trim()]
             .filter(Boolean)
             .join(', ');
-        const countySuffix = a.county ? `${a.county} County` : '';
+        const county = a.county ? a.county.replace(/county/i, '').trim() : '';
+        const countySuffix = county ? `${county} County` : '';
         return [a.street, cityStateZip, countySuffix].filter(Boolean).join(', ');
     }
 

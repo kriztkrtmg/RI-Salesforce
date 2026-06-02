@@ -45,7 +45,6 @@ public with sharing class RI_RatingMasterQuestionService {
 
             // Store form entry metadata for resume (lightweight: nickname → questions with answers)
             storeFormEntryMetadata(answeredQuestions, payload);
-
         }
 
         qr.JSON_Payload__c = JSON.serialize(payload);
@@ -348,7 +347,9 @@ public with sharing class RI_RatingMasterQuestionService {
             if (shouldBackfillChoices(q) && hasCalloutBudget()) {
                 try {
                     List<RI_RMChoiceWrapper> fetched = RI_RMChoiceCalloutService.getChoicesForQuestion(
-                        qr, q.questionId, contextAnswers
+                        qr,
+                        q.questionId,
+                        contextAnswers
                     );
                     if (fetched != null && !fetched.isEmpty()) {
                         q.choices = fetched;
@@ -459,9 +460,8 @@ public with sharing class RI_RatingMasterQuestionService {
                     if (storedValue == null) {
                         try {
                             Decimal dollarValue = Decimal.valueOf(q.answer);
-                            Decimal percentage = (dollarValue * 100).divide(
-                                Decimal.valueOf(dwellingLimit), 2, RoundingMode.HALF_UP
-                            );
+                            Decimal percentage = (dollarValue * 100)
+                                .divide(Decimal.valueOf(dwellingLimit), 2, RoundingMode.HALF_UP);
                             q.answer = percentage.stripTrailingZeros().toPlainString();
                         } catch (Exception e) {
                             // Keep original answer if conversion fails
@@ -616,6 +616,18 @@ public with sharing class RI_RatingMasterQuestionService {
                 }
             }
             q.answer = String.join(parts, ',');
+        } else if (
+            q.inputType != null &&
+            q.inputType.equalsIgnoreCase('address') &&
+            storedValue instanceof Map<String, Object>
+        ) {
+            // Address acordPaths resolve to the ACORD address object
+            // (line1/stateOrProvinceCode/...). Serialize it as JSON using the answer-shape
+            // keys (street/stateCode/...) the LWC and convertAnswerForType expect, so the
+            // value renders and round-trips instead of being String.valueOf'd into a
+            // non-JSON dump like {line1=...} — which both displayed raw and corrupted the
+            // payload into a String that later failed a Map<String,Object> cast (VRNA-12416).
+            q.answer = JSON.serialize(RI_AddressHelpers.translateFromPayload((Map<String, Object>) storedValue));
         } else {
             q.answer = String.valueOf(storedValue);
         }
@@ -878,10 +890,7 @@ public with sharing class RI_RatingMasterQuestionService {
         'addAccidentViolation' => 'accidentViolations'
     };
 
-    private static void reconstructFormEntryMapFromPolicyData(
-        RI_RMQuestionWrapper q,
-        Map<String, Object> policyData
-    ) {
+    private static void reconstructFormEntryMapFromPolicyData(RI_RMQuestionWrapper q, Map<String, Object> policyData) {
         String nodeName = FORM_ACORD_TO_NODE.get(q.acordPath);
         if (String.isBlank(nodeName) || !policyData.containsKey(nodeName)) {
             return;
@@ -985,5 +994,4 @@ public with sharing class RI_RatingMasterQuestionService {
         }
         return current;
     }
-
 }

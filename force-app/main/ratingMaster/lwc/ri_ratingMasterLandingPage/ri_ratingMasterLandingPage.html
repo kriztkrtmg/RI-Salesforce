@@ -171,8 +171,9 @@
                     <button class="upload-browse-btn">Browse Files</button>
                 </div> -->
 
-                <!-- Quote via QuoteRush Card -->
-                <!-- <section class="section-card quoterush-card">
+                <!-- Quote via QuoteRush Card — FL Personal lines with QuoteRush permission -->
+                <template lwc:if={isQuoteViaQuoteRushAvailable}>
+                <section class="section-card quoterush-card">
                     <div class="quoterush-content">
                         <svg class="section-svg-icon" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect width="48" height="48" rx="24" fill="#3BA755"/>
@@ -182,12 +183,30 @@
                             <h2 class="quoterush-title">Quote via QuoteRush</h2>
                             <p class="quoterush-subtitle">Get quotes externally and sync the quotes from QuoteRush</p>
                         </div>
-                        <button class="quoterush-btn">Go to QuoteRush &#x2197;</button>
+                        <button class="quoterush-btn" onclick={handleQuoteViaQuoteRush}>Go to QuoteRush &#x2197;</button>
                     </div>
-                </section> -->
+                    <c-create-quote-rush-lead record-id={selectedPolicyId}></c-create-quote-rush-lead>
+                </section>
+                </template>
+
+                <!-- Briza Card — Commercial policies quote through Briza (replaces the rater section) -->
+                <template lwc:if={isBrizaAvailable}>
+                <section class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <c-ri_icon-library class="section-svg-icon" name="globe" size="48"></c-ri_icon-library>
+                            <div>
+                                <h2 class="section-title">Get quotes from Briza</h2>
+                                <p class="section-subtitle">Quote your commercial policy through Briza</p>
+                            </div>
+                        </div>
+                    </div>
+                    <c-ri-_-briza-action-button record-id={selectedPolicyId} source="pipeline"></c-ri-_-briza-action-button>
+                </section>
+                </template>
 
                 <!-- Table 1: Get Quotes from Salesforce Rater -->
-                <template lwc:if={hasQuotingCarriers}>
+                <template lwc:if={showRaterSection}>
                 <section class="section-card">
                     <div class="section-header">
                         <div class="section-header-left">
