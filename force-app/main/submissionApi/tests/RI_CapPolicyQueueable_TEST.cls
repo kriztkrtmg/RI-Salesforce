@@ -587,4 +587,137 @@ private class RI_CapPolicyQueueable_TEST {
 
         return p;
     }
+
+    @IsTest
+    static void finalizeEnvelopeInvokesCallbackEnqueueWithRegisteredCallback() {
+        // Exercises RI_CapPolicyQueueable.finalizeEnvelope's new call to
+        // RI_CallbackService.enqueueForParent when the parent has a callback
+        // linked. Previously-uncovered branch: the parent record carries a
+        // non-null Callback_Name__c so enqueueForParent finds the row and
+        // delegates to the dispatcher (which is a no-op in test context).
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account a = new Account(
+                Name = 'Coverage',
+                Legacy_AccountId__c = 'acc-cov',
+                VRNA__First_Name__c = 'C',
+                VRNA__Last_Name__c = 'O',
+                VRNA__Email__c = 'cov@example.com',
+                Phone = '5555550999'
+            );
+            insert a;
+
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
+                URL__c = 'https://example.com/webhook',
+                Status__c = 'pending',
+                Attempt_Number__c = 1
+            );
+            insert cb;
+            cb = [SELECT Id, Name FROM RI_Callback__c WHERE Id = :cb.Id];
+
+            Submission__c envelope = new Submission__c(
+                Natural_Key_Hash__c = 'sub-cov',
+                Status__c = 'processing',
+                Policy_Outcomes_JSON__c = '[]',
+                Account__c = a.Id,
+                Callback_Name__c = cb.Name
+            );
+            insert envelope;
+
+            RI_CapPolicyDTO.PolicyDTO policy = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-cov');
+
+            Test.startTest();
+            System.enqueueJob(new RI_CapPolicyQueueable(policy, 0, 1, a.Id, envelope.Id, 'sub-cov', true));
+            Test.stopTest();
+
+            // Queueable + finalize ran. Callback row is still pending —
+            // RI_CallbackDispatcher.enqueue is a no-op in test mode (matches
+            // legacy behavior).
+            Submission__c reloaded = [SELECT Status__c FROM Submission__c WHERE Id = :envelope.Id];
+            System.assertNotEquals('processing', reloaded.Status__c, 'finalizeEnvelope should advance status');
+            RI_Callback__c reloadedCb = [SELECT Status__c FROM RI_Callback__c WHERE Id = :cb.Id];
+            System.assertEquals('pending', reloadedCb.Status__c);
+        }
+    }
+
+    @IsTest
+    static void optionalSchemaV2PolicyFieldsAreExercised() {
+        // Coverage-focused test: existing tests build a minimal PolicyDTO and
+        // never populate the optional schema-v2 fields (policyNumber, isActive,
+        // boundDate, cancellationDate, oldProducer, billing.payMode, flags.*,
+        // lookup-key refs). This test populates every optional branch so the
+        // mapping code at lines ~151-271 of RI_CapPolicyQueueable executes.
+        // Picklist-guarded assignments may not stick if the supplied value
+        // isn't an active picklist member — that's fine; we still cover the
+        // String.isNotBlank gate and isActivePicklistValue call.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            Account a = new Account(
+                Name = 'Optional Fields',
+                Legacy_AccountId__c = 'acc-opt-1',
+                VRNA__First_Name__c = 'O',
+                VRNA__Last_Name__c = 'F',
+                VRNA__Email__c = 'opt@example.com',
+                Phone = '5555550010'
+            );
+            insert a;
+            Submission__c envelope = new Submission__c(
+                Natural_Key_Hash__c = 'sub-opt-1',
+                Status__c = 'processing',
+                Policy_Outcomes_JSON__c = '[]',
+                Account__c = a.Id
+            );
+            insert envelope;
+
+            RI_CapPolicyDTO.PolicyDTO p = RI_CapApi_TestData.buildPersonalAutoPolicy('acc-opt-1');
+            // Optional schema-v2 fields the base builder leaves null.
+            p.policyNumber = 'POL-OPT-001';
+            p.recordType = 'Prospective_PL_LOB';
+            p.isActive = true;
+            p.boundDate = '2026-03-15';
+            p.cancellationDate = '2026-09-15';
+            p.agency = 'Agency-X';
+            p.branch = 'Branch-X';
+            p.paymentType = 'Credit Card';
+            p.policyIssuingState = 'CO';
+            p.limitCategory = 'Standard';
+            p.oldProducer = 'old-producer-handle';
+            p.billing.payMode = 'monthly';
+            p.flags = new RI_CapPolicyDTO.Flags();
+            p.flags.billedViaBroker = true;
+            p.flags.isCCV = false;
+
+            // Lookup-key refs — the resolution SOQL returns empty, but the
+            // not-blank guards still execute and add the keys to the lookup
+            // sets at lines 252-271.
+            p.primaryProducer = new RI_PolicyReadDTO.UserRef();
+            p.primaryProducer.username = 'pp@example.com';
+            p.customerServiceRep = new RI_PolicyReadDTO.UserRef();
+            p.customerServiceRep.username = 'csr@example.com';
+            p.accountManager = new RI_PolicyReadDTO.UserRef();
+            p.accountManager.username = 'am@example.com';
+            p.subProducer = new RI_PolicyReadDTO.AccountRef();
+            p.subProducer.accountId = 'sub-acc-1';
+            p.billingCompany = new RI_PolicyReadDTO.AccountRef();
+            p.billingCompany.accountId = 'bill-co-1';
+            p.priorExpiredPolicy = new RI_PolicyReadDTO.PolicyRef();
+            p.priorExpiredPolicy.policyId = 'prior-pol-1';
+            p.supersededBy = new RI_PolicyReadDTO.PolicyRef();
+            p.supersededBy.policyId = 'super-pol-1';
+            p.issuingCarrier = new RI_PolicyReadDTO.CarrierRef();
+            p.issuingCarrier.code = 'PROG';
+
+            Test.startTest();
+            System.enqueueJob(new RI_CapPolicyQueueable(p, 0, 1, a.Id, envelope.Id, 'sub-opt-1', true));
+            Test.stopTest();
+
+            // Just confirm the queueable wrote a policy — coverage is the goal.
+            List<VRNA__Policy__c> policies = [
+                SELECT Id, VRNA__Policy_Number__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :a.Id
+            ];
+            System.assertEquals(1, policies.size(), 'policy should be upserted');
+            System.assertEquals('POL-OPT-001', policies[0].VRNA__Policy_Number__c);
+        }
+    }
 }

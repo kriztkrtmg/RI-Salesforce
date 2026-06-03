@@ -15,7 +15,7 @@
 Convert the Submission-bound webhook stack into a generic callback layer that:
 
 1. Has **no foreign key from the callback back to the Submission**. The parent owns the reference instead.
-2. Is driven by **explicit event types** (`SUBMISSION.CREATE`, `SUBMISSION.UPDATE`, `SUBMISSION.DELETE`, future `CARRIER_APPOINTMENT.*`, etc.).
+2. Is driven by **explicit event types** (`SUBMISSION.CREATED`, `SUBMISSION.UPDATED`, `SUBMISSION.DELETED`, future `CARRIER_APPOINTMENT.*`, etc.).
 3. Dispatches via an **Event Handler interface** with one implementation per event type. New events are added by writing a new handler class and a CMT row — no dispatcher edits.
 4. Uses **Named Credentials** for outbound authentication (M2M, typically OAuth client_credentials) instead of CMT-stored signing secrets. If no Named Credential applies, the callout fires without an auth header.
 5. Preserves the existing **queue + retry semantics** — backoff schedule (1m → 5m → 30m → 2h → 12h), max attempts, state machine — unchanged.
@@ -48,7 +48,7 @@ Replaces `Submission_Callback__c`. Generic — **no FK to any parent**. Each par
 | Field | Type | Purpose |
 |---|---|---|
 | `Name` | AutoNumber `CBK-{00000000}` | Identifier. Stored in the parent record's `Callback_Name__c` field. |
-| `Event_Type__c` | Text(80) | `SUBMISSION.CREATE`, `SUBMISSION.UPDATE`, `SUBMISSION.DELETE`, future `CARRIER_APPOINTMENT.*`. Drives handler resolution. |
+| `Event_Type__c` | Text(80) | `SUBMISSION.CREATED`, `SUBMISSION.UPDATED`, `SUBMISSION.DELETED`, future `CARRIER_APPOINTMENT.*`. Drives handler resolution. |
 | `URL__c` | URL(255) | Destination — preserved from current model. |
 | `Status__c` | Picklist | `pending`, `delivered`, `failed`, `abandoned`, `in_flight` — same state machine as today. |
 | `Attempt_Number__c` | Number(2,0) | Same — increments after each failed attempt. |
@@ -92,10 +92,10 @@ Event types are uppercase, dotted, `OBJECT.VERB` shaped. Initial set:
 
 | Event Type | Triggered by | Handler |
 |---|---|---|
-| `SUBMISSION.CREATE` | `POST /api/v2/cap` ingest finalize | `RI_SubmissionCreateCallbackHandler` |
-| `SUBMISSION.UPDATE` | `PATCH /api/v2/cap/submissions/{id}` (Phase 4) | `RI_SubmissionUpdateCallbackHandler` |
-| `SUBMISSION.DELETE` | `DELETE /api/v2/cap/submissions/{id}` (Phase 4) | `RI_SubmissionDeleteCallbackHandler` |
-| `CARRIER_APPOINTMENT.CREATE` | future | `RI_CarrierAppointmentCreateCallbackHandler` |
+| `SUBMISSION.CREATED` | `POST /api/v2/cap` ingest finalize | `RI_SubmissionCreateCallbackHandler` |
+| `SUBMISSION.UPDATED` | `PATCH /api/v2/cap/submissions/{id}` (Phase 4) | `RI_SubmissionUpdateCallbackHandler` |
+| `SUBMISSION.DELETED` | `DELETE /api/v2/cap/submissions/{id}` (Phase 4) | `RI_SubmissionDeleteCallbackHandler` |
+| `CARRIER_APPOINTMENT.CREATED` | future | `RI_CarrierAppointmentCreateCallbackHandler` |
 
 Interface:
 
@@ -121,7 +121,7 @@ New custom metadata mapping event type → handler class:
 | Field | Example |
 |---|---|
 | `DeveloperName` | `Submission_Create` |
-| `Event_Type__c` | `SUBMISSION.CREATE` |
+| `Event_Type__c` | `SUBMISSION.CREATED` |
 | `Handler_Class__c` | `RI_SubmissionCreateCallbackHandler` |
 | `Active__c` | `true` |
 
@@ -232,7 +232,7 @@ Implemented in independently-deployable phases so production is never broken in 
 ### Phase 1 — Schema + handler skeleton (safe, additive)
 
 - Create `RI_Callback__c` SObject + 12 fields listed above.
-- Create `RI_Callback_Event_Handler__mdt` CMT + 1 row for `SUBMISSION.CREATE`.
+- Create `RI_Callback_Event_Handler__mdt` CMT + 1 row for `SUBMISSION.CREATED`.
 - Create `RI_CallbackEventHandler` interface + optional `RI_CallbackEventHandlerBase` abstract class.
 - Create `RI_SubmissionCreateCallbackHandler` (initially returns the same payload shape as today's `RI_CapWebhookPayloadBuilder` so receivers don't notice a change at cutover).
 - Add `Submission__c.Callback_Name__c` Text(12).
@@ -249,7 +249,7 @@ Implemented in independently-deployable phases so production is never broken in 
   - `loadForParent(parentRecordId)` — for GET response embedding.
 - `RI_CallbackDispatcher` (new) — Queueable mirroring the current dispatcher's state machine + backoff, but with handler-driven payload and NC-driven auth.
 - `RI_CallbackRetryScheduler` (new) — same logic on the new SObject.
-- Update `RI_CapIngestService.insertEnvelope` to call `RI_CallbackService.schedule` (with `Event_Type__c = 'SUBMISSION.CREATE'`).
+- Update `RI_CapIngestService.insertEnvelope` to call `RI_CallbackService.schedule` (with `Event_Type__c = 'SUBMISSION.CREATED'`).
 - Update `RI_CapPolicyQueueable.finalizeEnvelope` to call `RI_CallbackService.enqueueForParent(envelope.Id)`.
 - Update GET projection to use `RI_CallbackService.loadForParent`.
 - **Feature flag:** Custom Setting `CAP_Settings__c.Use_Generic_Callbacks__c` (Boolean). New code paths gated on the flag; default false on deploy, flip to true after smoke verifies the new flow.
@@ -295,7 +295,7 @@ Whenever PATCH and DELETE on `/api/v2/cap/submissions/{id}` start emitting callb
 | What | When | How |
 |---|---|---|
 | Existing partners' receiver code | Before Phase 3 | Communicate NC-based auth migration. Partners that today verify HMAC need to either switch to OAuth verification or be granted a single-tenant NC. |
-| Old callback rows in `Submission_Callback__c` | Phase 3 destructive | Decide per the team's audit needs: discard (acceptable), or one-shot copy into `RI_Callback__c` with derived `Event_Type__c = 'SUBMISSION.CREATE'`. |
+| Old callback rows in `Submission_Callback__c` | Phase 3 destructive | Decide per the team's audit needs: discard (acceptable), or one-shot copy into `RI_Callback__c` with derived `Event_Type__c = 'SUBMISSION.CREATED'`. |
 | `Submission__c` rows already in flight | Phase 2 cutover | The feature flag gates new behavior. Pre-flag submissions keep their old callbacks running through the old stack. Post-flag submissions use the new stack. No mid-flight conversion. |
 | `CAP_Webhook_Endpoint__mdt` rows | Phase 3 | Drop via destructive manifest after partner migration confirmed. |
 

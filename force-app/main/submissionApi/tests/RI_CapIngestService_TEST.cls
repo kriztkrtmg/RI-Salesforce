@@ -282,24 +282,11 @@ private class RI_CapIngestService_TEST {
         }
     }
 
-    // ==== Callback URL creates Submission_Callback__c ====
+    // ==== Callback URL creates an RI_Callback__c row ====
 
     @IsTest
     static void callbackUrlSchedulesPendingDelivery() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            // Webhook callbacks require the destination hostname to be allowlisted
-            // via CAP_Webhook_Endpoint__mdt. Custom Metadata can't be inserted in
-            // tests, so we seed the allowlist's in-memory cache via the test seam.
-            RI_CapWebhookAllowlist.overrideCache(
-                new Map<String, CAP_Webhook_Endpoint__mdt>{
-                    'example.com' => new CAP_Webhook_Endpoint__mdt(
-                        Hostname__c = 'example.com',
-                        Active__c = true,
-                        Max_Attempts__c = 5
-                    )
-                }
-            );
-
             RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-cb', 'acct-cb');
             dto.submission.callbackUrl = 'https://example.com/webhooks/sub';
 
@@ -308,12 +295,16 @@ private class RI_CapIngestService_TEST {
             Test.stopTest();
 
             Id submissionId = (Id) result.get('submissionId');
-            List<Submission_Callback__c> cbs = [
-                SELECT URL__c, Status__c, Attempt_Number__c
-                FROM Submission_Callback__c
-                WHERE Submission__c = :submissionId
+            Submission__c env = [SELECT Callback_Name__c FROM Submission__c WHERE Id = :submissionId];
+            System.assert(String.isNotBlank(env.Callback_Name__c), 'parent should be back-linked to the callback');
+
+            List<RI_Callback__c> cbs = [
+                SELECT Event_Type__c, URL__c, Status__c, Attempt_Number__c
+                FROM RI_Callback__c
+                WHERE Name = :env.Callback_Name__c
             ];
             System.assertEquals(1, cbs.size(), 'one pending callback should be scheduled');
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_CREATED, cbs[0].Event_Type__c);
             System.assertEquals('https://example.com/webhooks/sub', cbs[0].URL__c);
             System.assertEquals('pending', cbs[0].Status__c);
             System.assertEquals(1, cbs[0].Attempt_Number__c);
@@ -331,8 +322,8 @@ private class RI_CapIngestService_TEST {
             Test.stopTest();
 
             Id submissionId = (Id) result.get('submissionId');
-            Integer cbCount = [SELECT COUNT() FROM Submission_Callback__c WHERE Submission__c = :submissionId];
-            System.assertEquals(0, cbCount, 'no callbackUrl → no Submission_Callback__c row');
+            Submission__c env = [SELECT Callback_Name__c FROM Submission__c WHERE Id = :submissionId];
+            System.assertEquals(null, env.Callback_Name__c, 'no callbackUrl → parent stays unlinked');
         }
     }
 

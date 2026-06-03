@@ -53,7 +53,7 @@ private class RI_CallbackHandlers_TEST {
     @IsTest
     static void createHandlerBuildsLegacyParityPayload() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture('SUBMISSION.CREATE', 'completed');
+            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_CREATED, 'completed');
 
             String body = new RI_SubmissionCreateCallbackHandler().buildPayload(cb, 1);
             System.assertNotEquals(null, body, 'payload should serialize');
@@ -90,7 +90,7 @@ private class RI_CallbackHandlers_TEST {
     static void createHandlerReturnsNullWhenParentMissing() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = 'SUBMISSION.CREATE',
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
                 URL__c = 'https://example.com/webhook',
                 Status__c = 'pending',
                 Attempt_Number__c = 1
@@ -108,7 +108,7 @@ private class RI_CallbackHandlers_TEST {
     @IsTest
     static void updateHandlerEmitsEventTypeField() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture('SUBMISSION.UPDATE', 'completed');
+            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_UPDATED, 'completed');
 
             String body = new RI_SubmissionUpdateCallbackHandler().buildPayload(cb, 2);
             System.assertNotEquals(null, body);
@@ -116,7 +116,7 @@ private class RI_CallbackHandlers_TEST {
             Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
             System.assertEquals('submission.updated', parsed.get('event'));
             // UPDATE carries the explicit eventType for receivers that distinguish.
-            System.assertEquals('SUBMISSION.UPDATE', parsed.get('eventType'));
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_UPDATED, parsed.get('eventType'));
             System.assertEquals(2, parsed.get('attemptNumber'));
             System.assertNotEquals(null, parsed.get('submissionId'));
         }
@@ -134,14 +134,14 @@ private class RI_CallbackHandlers_TEST {
     @IsTest
     static void deleteHandlerEmitsFullPayloadWhenParentExists() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture('SUBMISSION.DELETE', 'completed');
+            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_DELETED, 'completed');
 
             String body = new RI_SubmissionDeleteCallbackHandler().buildPayload(cb, 1);
             System.assertNotEquals(null, body);
 
             Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
             System.assertEquals('submission.deleted', parsed.get('event'));
-            System.assertEquals('SUBMISSION.DELETE', parsed.get('eventType'));
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_DELETED, parsed.get('eventType'));
             System.assertNotEquals(null, parsed.get('submissionId'));
             System.assertNotEquals(null, parsed.get('accountId'));
             // Full-payload branch doesn't surface callbackName (parent identity
@@ -155,7 +155,7 @@ private class RI_CallbackHandlers_TEST {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             // Simulate the natural DELETE flow: parent already gone by dispatch time.
             RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = 'SUBMISSION.DELETE',
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_DELETED,
                 URL__c = 'https://example.com/webhook',
                 Status__c = 'pending',
                 Attempt_Number__c = 1
@@ -168,7 +168,7 @@ private class RI_CallbackHandlers_TEST {
 
             Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
             System.assertEquals('submission.deleted', parsed.get('event'));
-            System.assertEquals('SUBMISSION.DELETE', parsed.get('eventType'));
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_DELETED, parsed.get('eventType'));
             // Minimal-payload branch: parent identity is gone, callbackName is
             // the receiver's only correlation key.
             System.assertEquals(cb.Name, parsed.get('callbackName'));
@@ -189,7 +189,7 @@ private class RI_CallbackHandlers_TEST {
     @IsTest
     static void resolveNamedCredentialReturnsRoutedValue() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture('SUBMISSION.CREATE', 'completed');
+            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_CREATED, 'completed');
             // Stub the router so we don't need a real CMT row.
             RI_CallbackRouter.overrideCache(
                 new Map<String, RI_Callback_Source_Routing__mdt>{
@@ -210,7 +210,7 @@ private class RI_CallbackHandlers_TEST {
     @IsTest
     static void resolveNamedCredentialReturnsNullWhenNoRouting() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture('SUBMISSION.UPDATE', 'completed');
+            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_UPDATED, 'completed');
             // No CMT mapping for this source.
             RI_CallbackRouter.overrideCache(new Map<String, RI_Callback_Source_Routing__mdt>());
             System.assertEquals(
@@ -226,7 +226,7 @@ private class RI_CallbackHandlers_TEST {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             // Parent already gone (the natural DELETE flow).
             RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = 'SUBMISSION.DELETE',
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_DELETED,
                 URL__c = 'https://example.com/webhook',
                 Status__c = 'pending',
                 Attempt_Number__c = 1

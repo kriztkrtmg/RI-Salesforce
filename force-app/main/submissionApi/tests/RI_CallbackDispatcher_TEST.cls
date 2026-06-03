@@ -162,7 +162,7 @@ private class RI_CallbackDispatcher_TEST {
             insert env;
 
             RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = 'SUBMISSION.CREATE',
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
                 URL__c = 'https://example.com/webhook',
                 Status__c = 'pending',
                 Attempt_Number__c = 1
@@ -174,7 +174,7 @@ private class RI_CallbackDispatcher_TEST {
 
             // Seed resolver to ensure the test runs deterministically even
             // before the CMT seed row exists in the test's view.
-            seedResolver('SUBMISSION.CREATE', 'RI_SubmissionCreateCallbackHandler');
+            seedResolver(RI_CallbackEvents.SUBMISSION_CREATED, 'RI_SubmissionCreateCallbackHandler');
 
             Test.setMock(HttpCalloutMock.class, new ProgrammableMock(200, '{"ok":true}'));
             Test.startTest();
@@ -197,7 +197,7 @@ private class RI_CallbackDispatcher_TEST {
     @IsTest
     static void failureSchedulesRetry() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            seedResolver('SUBMISSION.CREATE', 'RI_SubmissionCreateCallbackHandler');
+            seedResolver(RI_CallbackEvents.SUBMISSION_CREATED, 'RI_SubmissionCreateCallbackHandler');
             // Without a parent record, the real handler returns null payload → abandon.
             // Use a stub handler invoked directly so we can test the failure path.
             // The simplest route: schedule a callback whose handler returns
@@ -220,7 +220,7 @@ private class RI_CallbackDispatcher_TEST {
             );
             insert env;
             RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = 'SUBMISSION.CREATE',
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
                 URL__c = 'https://example.com/webhook',
                 Status__c = 'pending',
                 Attempt_Number__c = 1
@@ -251,7 +251,7 @@ private class RI_CallbackDispatcher_TEST {
     @IsTest
     static void maxAttemptsReachedMarksAbandoned() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
-            seedResolver('SUBMISSION.CREATE', 'RI_SubmissionCreateCallbackHandler');
+            seedResolver(RI_CallbackEvents.SUBMISSION_CREATED, 'RI_SubmissionCreateCallbackHandler');
             Account a = new Account(
                 Name = 'Abandon Test',
                 Legacy_AccountId__c = 'acc-abandon',
@@ -269,7 +269,7 @@ private class RI_CallbackDispatcher_TEST {
             );
             insert env;
             RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = 'SUBMISSION.CREATE',
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
                 URL__c = 'https://example.com/webhook',
                 Status__c = 'failed',
                 Attempt_Number__c = 5 // already at cap

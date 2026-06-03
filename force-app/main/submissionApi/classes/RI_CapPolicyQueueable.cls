@@ -1019,9 +1019,9 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         }
         Database.update(env, false);
         // Submission has reached a terminal state — fire any pending webhook
-        // deliveries. enqueueForSubmission is a no-op when no callbacks
-        // were scheduled at POST time (callbackUrl was blank or off-allowlist).
-        RI_CapCallbackService.enqueueForSubmission(envelopeId);
+        // deliveries. enqueueForParent is a no-op when no callback was
+        // registered at POST time (callbackUrl was blank).
+        RI_CallbackService.enqueueForParent(envelopeId);
     }
 
     private static Date parseDate(String iso) {

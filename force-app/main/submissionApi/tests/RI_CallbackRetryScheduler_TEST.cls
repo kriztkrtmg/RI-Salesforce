@@ -7,7 +7,7 @@ private class RI_CallbackRetryScheduler_TEST {
 
     private static RI_Callback__c insertCallback(String status, Datetime nextRetry, Integer attempt) {
         RI_Callback__c cb = new RI_Callback__c(
-            Event_Type__c = 'SUBMISSION.CREATE',
+            Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
             URL__c = 'https://example.com/webhook',
             Status__c = status,
             Attempt_Number__c = attempt,

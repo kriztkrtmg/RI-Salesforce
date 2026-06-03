@@ -32,9 +32,13 @@ private class RI_CallbackService_TEST {
     static void scheduleInsertsCallbackAndBackLinksParent() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             Submission__c env = insertSubmission();
-            RI_Callback__c cb = RI_CallbackService.schedule('SUBMISSION.CREATE', env.Id, 'https://example.com/webhook');
+            RI_Callback__c cb = RI_CallbackService.schedule(
+                RI_CallbackEvents.SUBMISSION_CREATED,
+                env.Id,
+                'https://example.com/webhook'
+            );
             System.assertNotEquals(null, cb, 'callback row should be inserted');
-            System.assertEquals('SUBMISSION.CREATE', cb.Event_Type__c);
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_CREATED, cb.Event_Type__c);
             System.assertEquals('pending', cb.Status__c);
             System.assert(String.isNotBlank(cb.Name), 'auto-number Name should be populated');
 
@@ -48,8 +52,11 @@ private class RI_CallbackService_TEST {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             Submission__c env = insertSubmission();
             System.assertEquals(null, RI_CallbackService.schedule('', env.Id, 'https://x'));
-            System.assertEquals(null, RI_CallbackService.schedule('SUBMISSION.CREATE', null, 'https://x'));
-            System.assertEquals(null, RI_CallbackService.schedule('SUBMISSION.CREATE', env.Id, ''));
+            System.assertEquals(
+                null,
+                RI_CallbackService.schedule(RI_CallbackEvents.SUBMISSION_CREATED, null, 'https://x')
+            );
+            System.assertEquals(null, RI_CallbackService.schedule(RI_CallbackEvents.SUBMISSION_CREATED, env.Id, ''));
         }
     }
 
@@ -93,7 +100,11 @@ private class RI_CallbackService_TEST {
     static void loadForParentReturnsLightweightProjection() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             Submission__c env = insertSubmission();
-            RI_Callback__c cb = RI_CallbackService.schedule('SUBMISSION.CREATE', env.Id, 'https://example.com/webhook');
+            RI_Callback__c cb = RI_CallbackService.schedule(
+                RI_CallbackEvents.SUBMISSION_CREATED,
+                env.Id,
+                'https://example.com/webhook'
+            );
 
             List<Map<String, Object>> rows = RI_CallbackService.loadForParent(env.Id);
             System.assertNotEquals(null, rows);
@@ -101,7 +112,7 @@ private class RI_CallbackService_TEST {
             Map<String, Object> entry = rows[0];
             System.assertEquals(cb.Id, entry.get('callbackId'));
             System.assertEquals(cb.Name, entry.get('callbackName'));
-            System.assertEquals('SUBMISSION.CREATE', entry.get('eventType'));
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_CREATED, entry.get('eventType'));
             System.assertEquals('https://example.com/webhook', entry.get('url'));
             System.assertEquals('pending', entry.get('status'));
         }
