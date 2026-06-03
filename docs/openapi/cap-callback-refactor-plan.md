@@ -1,12 +1,26 @@
 # Callback Refactor — Generic Event-Driven Model
 
-**Status:** Plan — pending implementation.
+**Status:** ✅ Complete on `release/qa-bijaya/1.0.0` (qastageb). All phases (1, 2.1, 2.2) plus legacy class deletion (Step 9) and schema drop (Step 12) shipped 2026-06-03. Sibling sandboxes and prod pending.
 **Author:** Aman Maharjan
-**Last reviewed:** 2026-06-02
+**Last reviewed:** 2026-06-03
 **Companion docs:**
 
-- `webhook-receiver-guide.md` — current receiver contract (HMAC verification, retry semantics).
+- `webhook-receiver-guide.md` — current receiver contract (URL on submission, NC-based auth, retry semantics).
 - `cap-schema-gap-resolution-plan.md` — sibling refactor planning doc; same tone/structure.
+
+## Landed commits
+
+| Commit | Scope |
+|---|---|
+| `3f0f3e7f8` | Phase 1 — schema (`RI_Callback__c`, `RI_Callback_Event_Handler__mdt`, `RI_Callback_Source_Routing__mdt`) + handler skeleton |
+| `c464e4b36` | Phase 1 follow-up — coverage for `primeCache` and base-class no-op hooks |
+| `0329cbfe2` | Drop `Named_Credential__c` from `RI_Callback__c`; NC resolved at dispatch via parent source + routing CMT |
+| `e39657168` | Phase 2.1 — generic `RI_CallbackService` + `RI_CallbackDispatcher` + `RI_CallbackRetryScheduler` |
+| `cb2dc9cf8` | Phase 2.2 — past-tense events (`RI_CallbackEvents.SUBMISSION_CREATED/UPDATED/DELETED`) + call-site cutover in `RI_CapIngestService` / `RI_CapPolicyQueueable` / `RI_CapRestApi` |
+| `bd95c516c` | Step 9 cleanup — delete 6 legacy webhook classes + their `_TEST` siblings (`0Af7z00000uLlWjCAK`) |
+| `3bce40c94` | Step 12 cleanup — drop `Submission_Callback__c` SObject + `CAP_Webhook_Endpoint__mdt` CMT + 1 CMT row (`0Af7z00000uLlrhCAC`) |
+
+The rest of this document remains as the historical plan — useful when applying the same refactor to other parent types (e.g. `Carrier_Appointment__c`).
 
 ---
 

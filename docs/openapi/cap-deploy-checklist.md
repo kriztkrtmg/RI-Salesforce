@@ -95,9 +95,10 @@ CAP test classes (as of 2026-05-29): `RI_AccountCrudRestApi_TEST`,
 `RI_PolicyReadDTO_TEST`, `RI_PolicyRelatedService_TEST`,
 `RI_ProducerRestApi_TEST`, `RI_SubProducerRestApi_TEST`,
 `RI_UserPermissionsRestApi_TEST`, `RI_CapUnderwritingService_TEST`,
-`RI_CapCallbackService_TEST`, `RI_CapWebhookAllowlist_TEST`,
-`RI_CapWebhookSignature_TEST`, `RI_CapWebhookPayloadBuilder_TEST`,
-`RI_CapWebhookDispatcher_TEST`, `RI_CapWebhookRetryScheduler_TEST`.
+`RI_CallbackService_TEST`, `RI_CallbackDispatcher_TEST`,
+`RI_CallbackEventHandlerResolver_TEST`, `RI_CallbackHandlers_TEST`,
+`RI_CallbackParentRegistry_TEST`, `RI_CallbackRetryScheduler_TEST`,
+`RI_CallbackRouter_TEST`, `RI_SubmissionCallbackAdapter_TEST`.
 
 ### 4. Destructive payload
 
@@ -190,39 +191,48 @@ Expected v2 fields: `Account__c`, `Agent_Code__c`, `Channel__c`,
 `Submitted_At__c`, `Underwriting__c`.
 
 ```bash
-# Webhook classes present (5 prod + 5 test = 10)
+# New callback stack present (generic dispatcher + scheduler + service)
 sf data query --target-org <org> --use-tooling-api -q \
-  "SELECT COUNT() FROM ApexClass WHERE Name LIKE 'RI_CapWebhook%'"
+  "SELECT Name FROM ApexClass WHERE Name IN ('RI_CallbackService','RI_CallbackDispatcher','RI_CallbackRetryScheduler','RI_CallbackEventHandlerResolver') ORDER BY Name"
+# Expected: 4 rows
 
-# CMT object present
+# RI_Callback__c SObject present
 sf data query --target-org <org> --use-tooling-api -q \
-  "SELECT QualifiedApiName FROM EntityDefinition WHERE QualifiedApiName='CAP_Webhook_Endpoint__mdt'"
+  "SELECT QualifiedApiName FROM EntityDefinition WHERE QualifiedApiName='RI_Callback__c'"
 
-# Legacy field gone (if destructive was applied)
+# Event-handler CMT rows seeded (past-tense)
+sf data query --target-org <org> -q \
+  "SELECT DeveloperName, Event_Type__c, Handler_Class__c, Active__c FROM RI_Callback_Event_Handler__mdt ORDER BY DeveloperName"
+# Expected: Submission_Create / Update / Delete with Event_Type__c='SUBMISSION.CREATED' etc.
+
+# Legacy stack gone (post-cleanup)
 sf data query --target-org <org> --use-tooling-api -q \
-  "SELECT QualifiedApiName FROM FieldDefinition WHERE EntityDefinition.QualifiedApiName='Submission__c' AND QualifiedApiName='Submission_External_Id__c'"
+  "SELECT Name FROM ApexClass WHERE Name LIKE 'RI_CapWebhook%' OR Name = 'RI_CapCallbackService'"
 # Expected: 0 rows
+sf data query --target-org <org> -q "SELECT COUNT(Id) FROM Submission_Callback__c LIMIT 1"
+# Expected: ERROR "sObject type 'Submission_Callback__c' is not supported" (i.e. object deleted)
 ```
 
 ### 2. Schedule the retry sweeper (one-time per org)
 
 Salesforce's `System.schedule` rejects ranges/lists in the seconds and
-minutes fields, so 5-minute coverage requires 12 separate jobs.
+minutes fields, so 15-minute coverage requires 4 separate jobs. See
+`feedback_sf_schedule_minutes_no_lists` memory for the underlying constraint.
 
 ```apex
-// /tmp/schedule-cap-webhook-retry.apex — run with `sf apex run --file`
+// /tmp/schedule-cap-callback-retry.apex — run with `sf apex run --file`
 for (CronTrigger ct : [
-    SELECT Id FROM CronTrigger WHERE CronJobDetail.Name LIKE 'CAP Webhook Retry%'
+    SELECT Id FROM CronTrigger WHERE CronJobDetail.Name LIKE 'CAP Callback Retry%'
 ]) {
     System.abortJob(ct.Id);
 }
 
-for (Integer m : new List<Integer>{ 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55 }) {
+for (Integer m : new List<Integer>{ 0, 15, 30, 45 }) {
     String label = m < 10 ? '0' + m : String.valueOf(m);
     System.schedule(
-        'CAP Webhook Retry ' + label,
+        'CAP Callback Retry ' + label,
         '0 ' + m + ' * * * ?',
-        new RI_CapWebhookRetryScheduler()
+        new RI_CallbackRetryScheduler()
     );
 }
 ```
@@ -231,32 +241,40 @@ Verify:
 
 ```bash
 sf data query --target-org <org> -q \
-  "SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name LIKE 'CAP Webhook Retry%' AND State='WAITING'"
-# Expected: 12
+  "SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name LIKE 'CAP Callback Retry%' AND State='WAITING'"
+# Expected: 4
 ```
 
-### 3. Onboard webhook receivers (per partner)
+### 3. Onboard a callback receiver (per partner)
 
-For each partner:
+Receivers no longer require a per-partner allowlist row — the partner just
+sends their URL on the submission (`submission.callbackUrl`). What an admin
+configures is the **authentication path**:
 
-1. Copy `force-app/main/submissionApi/customMetadata/CAP_Webhook_Endpoint.Example_Partner.md-meta.xml`,
-   rename to `CAP_Webhook_Endpoint.<PartnerName>.md-meta.xml`, update
-   `Hostname__c` and label. Leave `Active__c=false` and `Signing_Secret__c`
-   blank in source.
-2. Deploy:
+1. Create a Named Credential in Setup that contains the partner's auth
+   config (OAuth client-credentials, Bearer, Basic, etc.) and base URL.
+2. Add an `RI_Callback_Source_Routing__mdt` row mapping the partner's
+   source identifier to that NC:
+   ```xml
+   <Source__c>partner_xyz</Source__c>
+   <Named_Credential__c>Partner_XYZ_Callback</Named_Credential__c>
+   <Active__c>true</Active__c>
+   ```
+3. Deploy the CMT row:
    ```bash
    sf project deploy start \
-       --source-dir force-app/main/submissionApi/customMetadata/CAP_Webhook_Endpoint.<PartnerName>.md-meta.xml \
+       --source-dir force-app/main/submissionApi/customMetadata/RI_Callback_Source_Routing.<PartnerName>.md-meta.xml \
        --target-org <org>
    ```
-3. Inject the signing secret and activate (see
-   `docs/openapi/webhook-receiver-guide.md` for the activation Apex
-   template).
 4. Verify:
    ```bash
    sf data query --target-org <org> -q \
-     "SELECT DeveloperName, Hostname__c, Active__c FROM CAP_Webhook_Endpoint__mdt"
+     "SELECT Source__c, Named_Credential__c, Active__c FROM RI_Callback_Source_Routing__mdt"
    ```
+
+If a partner doesn't need outbound auth (e.g. they sign their own incoming
+requests on the receiver side), skip steps 1-2 entirely — the dispatcher
+falls through to a direct URL POST when no NC matches.
 
 ### 4. Smoke test the full chain
 
@@ -305,23 +323,24 @@ After response, give it ~30 seconds, then:
 
 ```bash
 sf data query --target-org <org> -q \
-  "SELECT Status__c, HTTP_Status_Code__c, Attempt_Number__c, Error_Message__c FROM Submission_Callback__c ORDER BY CreatedDate DESC LIMIT 5"
+  "SELECT Name, Event_Type__c, Status__c, HTTP_Status_Code__c, Attempt_Number__c, Error_Message__c FROM RI_Callback__c ORDER BY CreatedDate DESC LIMIT 5"
 ```
 
-Expected: at least one row, `Status__c='delivered'` if the receiver
-returned 2xx, or `Status__c='failed'` with `Next_Retry_At__c` set if it
-didn't.
+Expected: at least one row with `Event_Type__c='SUBMISSION.CREATED'`,
+`Status__c='delivered'` if the receiver returned 2xx, or `Status__c='failed'`
+with `Next_Retry_At__c` set if it didn't.
 
 ### 5. First-24-hour monitoring
 
-- [ ] The 12 CronTrigger rows for `CAP Webhook Retry %` stay
-      in healthy `WAITING`/`COMPLETE` cycles, never `ERROR`.
-- [ ] No `Submission_Callback__c` rows stuck at `Status__c='in_flight'`
-      (legacy state — the dispatcher transitions straight to terminal).
-- [ ] No spike in `Status__c='abandoned'` rows. Spikes signal either a
-      receiver outage or a signing-secret mismatch.
+- [ ] The 4 CronTrigger rows for `CAP Callback Retry %` stay in healthy
+      `WAITING`/`COMPLETE` cycles, never `ERROR`.
+- [ ] No `RI_Callback__c` rows stuck at `Status__c='pending'` for longer
+      than a single dispatcher pass — the Queueable transitions straight
+      to a terminal state on each attempt.
+- [ ] No spike in `Status__c='abandoned'` rows. Spikes usually signal a
+      receiver outage or an expired Named Credential.
 - [ ] Apex Jobs page (Setup → Apex Jobs): no failures of
-      `RI_CapWebhookDispatcher` or `RI_CapPolicyQueueable`.
+      `RI_CallbackDispatcher` or `RI_CapPolicyQueueable`.
 
 ---
 

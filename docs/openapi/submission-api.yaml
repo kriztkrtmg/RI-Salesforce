@@ -1585,9 +1585,12 @@ components:
           type: string
           format: uri
           description: |
-            Schema-v2 outbound webhook destination. When provided, a
-            Submission_Callback__c row is created with status `pending`.
-            Actual HTTP delivery is implemented in a follow-up PR.
+            Schema-v2 outbound webhook destination. When provided, an
+            `RI_Callback__c` row is created with status `pending` and the
+            generic callback dispatcher delivers the body documented in
+            `WebhookPayload` once the submission reaches a terminal state.
+            Receivers must whitelist the hostname; see the receiver guide
+            for signature verification and retry semantics.
           example: https://cap.example.com/webhooks/submission
 
     SubmissionAccountDTO:
@@ -3409,8 +3412,8 @@ components:
     WebhookPayload:
       type: object
       description: |
-        Body POSTed by CAP to a receiver registered in `CAP_Webhook_Endpoint__mdt`
-        when a submission reaches a terminal state (`completed`, `partial`, or
+        Body POSTed by CAP to the `callbackUrl` supplied on the submission
+        when it reaches a terminal state (`completed`, `partial`, or
         `failed`). The body is a notification — call back to
         `GET /api/v2/cap/{accountId}` for the full envelope.
 

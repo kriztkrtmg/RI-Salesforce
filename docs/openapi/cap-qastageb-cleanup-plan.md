@@ -5,6 +5,8 @@
 **Generated:** 2026-05-27
 **Supersedes:** Item #4 in `cap-schema-v2-followups.md` (which assumed 7 fields would need deletion; org describe shows only 1 remains).
 
+> **Post-cleanup note (2026-06-03):** This plan covers the *gap-closure* deploy only — the schema-v2 forward fields and one stale `Submission__c` column. References below to `Submission_Callback__c` reflect its state at the time of writing (still alive). It was subsequently dropped on 2026-06-03 as part of the callback refactor (`0Af7z00000uLlrhCAC`); see `cap-callback-refactor-plan.md`. When applying this plan to a sibling sandbox, treat the `Submission_Callback__c` field-add rows below as no-ops — the object no longer exists.
+
 ---
 
 ## TL;DR

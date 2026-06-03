@@ -4,27 +4,20 @@ Tracking the work left after PR #234 (`feature/cap-submission-schema-v2`) merged
 
 ---
 
-## Item 2 — Webhook HTTP Delivery for `Submission_Callback__c`
+## Item 2 — Webhook HTTP Delivery — ✅ DONE (callback refactor, 2026-06-03)
 
-**Current state:** `RI_CapCallbackService.schedulePending()` writes a row with `Status__c = 'pending'`. Nothing fires the HTTP POST.
+Originally tracked as "no HTTP delivery yet for `Submission_Callback__c`". Resolved by the full callback refactor on `release/qa-bijaya/1.0.0` (commits `3f0f3e7f8` → `3bce40c94`). The legacy `Submission_Callback__c` table and the per-endpoint `CAP_Webhook_Endpoint__mdt` allowlist are gone; the new stack is generic and pluggable.
 
-**Goal:** Deliver the callback to `URL__c` when the submission completes processing, with retry semantics.
+**Delivered:**
+- `RI_Callback__c` SObject replaces `Submission_Callback__c`. Generic over parent type — the adapter (`RI_CallbackParentAdapter` impls registered in `RI_CallbackParentRegistry`) knows which lookup field to populate.
+- `RI_CallbackService` orchestrates: `schedule(eventType, parentId, url)`, `enqueueForParent(parentId)`, `loadForParent(parentId)`. Stateless facade — no Submission-specific methods.
+- `RI_CallbackEventHandler` interface + `RI_CallbackEventHandlerResolver` (CMT-backed lookup against `RI_Callback_Event_Handler__mdt`) dispatch to the per-event payload builder. Three handlers shipped: `RI_SubmissionCreateCallbackHandler`, `…Update…`, `…Delete…`.
+- `RI_CallbackDispatcher` (Queueable + Callouts) delivers one row with the original retry semantics (1m → 5m → 30m → 2h → 12h, cap 5 attempts). Auth via Named Credentials resolved per source through `RI_Callback_Source_Routing__mdt` — partners with M2M OAuth or Bearer just point a CMT row at their NC.
+- `RI_CallbackRetryScheduler` (Schedulable) sweeps `failed` rows whose `Next_Retry_At__c` is due. Scheduled as 4 jobs at :00/:15/:30/:45 for 15-min cadence (see `feedback_sf_schedule_minutes_no_lists`).
+- Past-tense event types: `SUBMISSION.CREATED/UPDATED/DELETED` constants on `RI_CallbackEvents`. Both code and CMT rows are aligned.
+- Call sites swapped: `RI_CapIngestService` (POST), `RI_CapPolicyQueueable.finalizeEnvelope` (terminal state), `RI_CapRestApi` (GET projection) all call `RI_CallbackService` now.
 
-### Design
-- **Trigger point:** when `Submission__c.Status__c` flips to `completed`/`partial`/`failed` (from `processing`). Most natural insertion point: end of `RI_CapPolicyQueueable.finalizeEnvelope()`.
-- **Async pattern:** `Queueable` (with `Database.AllowsCallouts`) — one Queueable per `Submission_Callback__c` row.
-- **Retry strategy:** failures schedule a future retry via `System.scheduleBatch` or `Schedulable` setting `Next_Retry_At__c`. Cap at N attempts with exponential backoff (1m → 5m → 30m → 2h → 12h).
-
-### Subtasks
-1. `RI_CapCallbackDispatcher` (new Queueable + Callout) — reads one Submission_Callback__c, POSTs to URL__c, updates Status/HTTP_Status_Code/Response_Body/Delivered_At/Error_Message
-2. `RI_CapCallbackPayloadBuilder` (new) — assembles the JSON payload (submissionId, status, accountId, contactIds, policyOutcomes, etc.)
-3. Fire from `finalizeEnvelope()` — enqueue dispatcher when status transitions away from `processing`
-4. `RI_CapCallbackRetryScheduler` (new Schedulable) — scans rows with `Next_Retry_At__c <= NOW() AND Status__c = 'failed'`, re-enqueues
-5. Remote Site Setting or Named Credential — discuss with security first
-6. Tests — happy path, 4xx response, 5xx response, timeout, retry-cap reached
-7. OpenAPI/docs — document expected payload shape callers will receive
-
-**Estimate:** 1–2 days. Biggest risk: dynamic outbound URL needs Remote Site Setting or Named Credential trust.
+**Receiver-facing docs:** `webhook-receiver-guide.md` (rewritten for the new stack — URL-on-submission, no allowlist, NC-based auth, no HMAC header).
 
 ---
 

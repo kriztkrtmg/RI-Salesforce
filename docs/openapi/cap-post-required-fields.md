@@ -41,7 +41,7 @@ as the "create-the-prospect" gate, not the "I have everything" gate.
 | `channel` |  | Defaults to `"API"` |
 | `submittedAt` |  | ISO 8601 datetime |
 | `remarks` |  | Free-form |
-| `callbackUrl` |  | Outbound webhook destination — creates `Submission_Callback__c` with status `pending` |
+| `callbackUrl` |  | Outbound webhook destination — creates `RI_Callback__c` with status `pending`; dispatched on terminal state with NC-based auth and exponential-backoff retries (see `webhook-receiver-guide.md`) |
 
 ---
 
