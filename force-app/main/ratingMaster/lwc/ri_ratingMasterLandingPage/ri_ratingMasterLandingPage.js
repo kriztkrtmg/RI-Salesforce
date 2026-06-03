@@ -93,6 +93,9 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // Flood carriers (only populated when the policy is Homeowners). Mirrors the
     // quotingCarriers shape so the Flood table can reuse the same row template.
     @track floodCarriers = [];
+    // Persisted Flood carrier selection from the resumed session — restores Flood checkboxes
+    // on revisit instead of auto-selecting all (which would re-rate Flood the user deselected).
+    _resumedFloodCarrierCodes = [];
     @track allFloodCarriersSelected = false;
     @track isExploreExpanded = false;
     @track isFullQuote = false;
@@ -296,9 +299,15 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 ...c,
                 commission: c.commission || c.commissionStatement || ''
             }));
+            // Flood is optional with Home. On resume, restore the saved selection (deselected
+            // Flood stays unchecked) instead of auto-selecting all — otherwise revisiting
+            // re-checks Flood and a Flood rate goes out. Fresh start (no session) defaults on.
+            const resumedFloodCodes = this.hasExistingSession
+                ? new Set(this._resumedFloodCarrierCodes || [])
+                : null;
             this.floodCarriers = (result.floodCarriers || []).map(c => ({
                 ...c,
-                selected: true,
+                selected: resumedFloodCodes ? resumedFloodCodes.has(c.carrierCode) : true,
                 commission: c.commission || c.commissionStatement || ''
             }));
             this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);
@@ -313,16 +322,15 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             this.floodCarriers = [];
         } finally {
             this.isLoading = false;
-            // If no carriers available, skip carrier view entirely
-            if (
+            // Reflect the loaded carrier data: mark the truly-empty state, and ALWAYS rebuild
+            // the sidebar nav so "Select Carriers" appears exactly when the rater table does,
+            // regardless of load order vs checkExistingSession.
+            this._carrierDataUnavailable =
+                this.currentView === 'carriers' &&
                 this.quotingCarriers.length === 0 &&
                 this.exploreCarriers.length === 0 &&
-                this.floodCarriers.length === 0 &&
-                this.currentView === 'carriers'
-            ) {
-                this._carrierDataUnavailable = true;
-                this.updateSelectedPolicyNavItems();
-            }
+                this.floodCarriers.length === 0;
+            this.updateSelectedPolicyNavItems();
         }
     }
 
@@ -336,6 +344,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 this._policyQuoteRequestIds[this.selectedPolicyId] = session.quoteRequestId;
                 this.questionHeaders = session.headers || [];
                 this.hasExistingSession = true;
+                this._resumedFloodCarrierCodes = session.floodCarrierCodes || [];
                 // Full-quote feature not yet shipped — force quick-quote regardless of saved session value.
                 this.isFullQuote = false;
                 this.updateSelectedPolicyNavItems();
@@ -352,6 +361,7 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                 }
             } else {
                 this.hasExistingSession = false;
+                this._resumedFloodCarrierCodes = [];
                 this.quoteRequestId = null;
                 this.questionHeaders = [];
                 this.resumeHeaderIndex = 0;
@@ -369,7 +379,12 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         const idx = this.policies.findIndex(p => p.id === this.selectedPolicyId);
         if (idx < 0) return;
         const navItems = [];
-        if (!this._carrierDataUnavailable) {
+        // "Select Carriers" is the quoting-carrier selection step. Show it when the rater
+        // table is present (carriers view), the Home flood sub-section exists, OR we're
+        // already in the rater quoting flow (question headers loaded — e.g. resumed straight
+        // into questions before carrier data reloads, where quotingCarriers is still empty).
+        // Only explore-only / Briza / no-rater policies (no headers, no rater table) hide it.
+        if (this.showRaterSection || this.hasFloodSection || this.questionHeaders.length > 0) {
             navItems.push({
                 id: 'nav-carriers',
                 label: 'Select Carriers',
@@ -524,15 +539,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     // ── Computed: Start Quoting button ──
 
     get startQuotingDisabled() {
-        if (this.selectedCarrierCount === 0) {
-            return true;
-        }
-        // Homeowners must also have at least one Flood carrier selected — Flood is
-        // auto-bundled with Home and required by business rule.
-        if (this.hasFloodSection && this.selectedFloodCarrierCount === 0) {
-            return true;
-        }
-        return false;
+        // Require at least one Home (rater) carrier. Flood is optional — Home can be quoted
+        // independently; Flood is only rated when its carriers are selected. Selecting only
+        // Flood (zero Home carriers) still blocks, since this flow is anchored on Home.
+        return this.selectedCarrierCount === 0;
     }
 
     get startQuotingButtonClass() {
@@ -747,13 +757,23 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
     }
 
     get quotesViewPolicies() {
+        // Pair the Flood QR by Home only when it survived the live Flood-selection gate
+        // (floodCards = getFloodCardsForPolicies, filtered by the Home QR's _floodCarrierCodes).
+        // Using the confirm-time _floodQrByHomeId would stamp a Flood QR even after the user
+        // deselected Flood, making the Quotes view briefly poll/show Flood before it clears.
+        const floodQrByHome = {};
+        for (const f of (this.floodCards || [])) {
+            if (f.pairedHomePolicyId) {
+                floodQrByHome[f.pairedHomePolicyId] = f.floodQuoteRequestId || null;
+            }
+        }
         return this.policies.map(p => ({
             id: p.id,
             label: p.label,
             quoteRequestId: this._policyQuoteRequestIds[p.id] || null,
-            // Pre-computed at multi-confirm time. When present, submitQuote takes the
-            // Flood fast path — no server-side find-or-create.
-            pairedFloodQuoteRequestId: this._floodQrByHomeId[p.id] || null,
+            // Present only while Flood is still selected for this Home (gated above). When
+            // present, submitQuote takes the Flood fast path — no server-side find-or-create.
+            pairedFloodQuoteRequestId: floodQrByHome[p.id] || null,
             // Quotes view gates its auto-submit on this so a policy still in
             // 'Answering Questions' can never be sent to Prism with partial data.
             qrStatus: this._policyQrStatusById[p.id] || null
@@ -986,16 +1006,8 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             return false;
         }
 
-        // Homeowners requires at least one Flood carrier — Flood is auto-bundled with
-        // Home and the business rule requires we always submit one.
-        if (this.hasFloodSection && (!selectedFloodCarriers || selectedFloodCarriers.length === 0)) {
-            this._showValidationError(
-                'Flood Carrier Required',
-                'Please select at least one Flood carrier to continue.'
-            );
-            return false;
-        }
-
+        // Flood is optional with Home — no longer required to proceed. When no Flood carrier
+        // is selected, only Home is rated (submitQuote skips the Flood bundle).
         const allSelected = selectedFloodCarriers
             ? [...selectedCarriers, ...selectedFloodCarriers]
             : selectedCarriers;
@@ -1315,7 +1327,10 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
             }));
             this.floodCarriers = (result.floodCarriers || []).map(c => ({
                 ...c,
-                selected: savedFloodCodes.size > 0 ? savedFloodCodes.has(c.carrierCode) : true,
+                // Restore exactly what's saved on the QR: an empty saved set means the user
+                // deselected Flood, so it stays unchecked (don't fall back to selecting all).
+                // Only a fresh start (no session) defaults Flood checked.
+                selected: this.hasExistingSession ? savedFloodCodes.has(c.carrierCode) : true,
                 commission: c.commission || c.commissionStatement || ''
             }));
             this.allCarriersSelected = this.quotingCarriers.every(c => c.selected);

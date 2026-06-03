@@ -348,6 +348,12 @@ public with sharing class RI_RatingMasterController {
                 ? (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c)
                 : new Map<String, Object>();
 
+            // Flood is optional with Home: only rate Flood when the user actually selected
+            // Flood carriers. Read the stashed selection from the current payload BEFORE the
+            // rebuild below strips _floodCarrierCodes. Empty → Home-only submission.
+            List<String> selectedFloodCodes = RI_RatingMasterService.readFloodCarrierCodes(qr.JSON_Payload__c);
+            Boolean hasFloodSelection = selectedFloodCodes != null && !selectedFloodCodes.isEmpty();
+
             // Build final submission payload with statusOfTransaction node
             String submissionPayload = new RI_RMPayloadGenerator()
                 .setQuestions(new List<RI_RMQuestionWrapper>())
@@ -356,34 +362,47 @@ public with sharing class RI_RatingMasterController {
                 .setBuildForQuoteSubmission(true)
                 .build();
 
-            // Carry over _formEntryData so form entries survive submission
-            if (oldPayload.containsKey('_formEntryData')) {
+            // Carry over stashed keys the payload rebuild drops, so they survive submission:
+            //  - _formEntryData: form entries
+            //  - _floodCarrierCodes: the user's Flood selection. Without this it's lost on
+            //    submit, so resume shows Flood unchecked and a re-submit can't re-rate it.
+            Boolean carryFormEntry = oldPayload.containsKey('_formEntryData');
+            Boolean carryFloodCodes = oldPayload.containsKey('_floodCarrierCodes');
+            if (carryFormEntry || carryFloodCodes) {
                 Map<String, Object> newPayload = (Map<String, Object>) JSON.deserializeUntyped(submissionPayload);
-                newPayload.put('_formEntryData', oldPayload.get('_formEntryData'));
+                if (carryFormEntry) {
+                    newPayload.put('_formEntryData', oldPayload.get('_formEntryData'));
+                }
+                if (carryFloodCodes) {
+                    newPayload.put('_floodCarrierCodes', oldPayload.get('_floodCarrierCodes'));
+                }
                 submissionPayload = JSON.serialize(newPayload);
             }
 
             qr.JSON_Payload__c = submissionPayload;
 
-            // Flood bundle resolution:
+            // Flood bundle resolution — only when the user selected Flood carriers (Flood is
+            // optional with Home). No selection → floodBundle stays null → Home-only, no Flood rate.
             //  - Fast path: a pre-computed Flood QR ID was prepared at confirm time.
             //  - Fallback: find-or-create on the fly (e.g. resume after page refresh).
             RI_RatingMasterDTO.FloodBundle floodBundle = null;
-            try {
-                if (String.isNotBlank(floodQuoteRequestId)) {
-                    String stateHint = qr.Policy__r != null
-                        ? qr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
-                        : null;
-                    floodBundle = RI_RatingMasterService.buildFloodSubmissionForQR(
-                        floodQuoteRequestId,
-                        submissionPayload,
-                        stateHint,
-                        qr.Quick_Quote__c
-                    );
-                } else {
-                    floodBundle = RI_RatingMasterService.ensureFloodBundleForHome(qr, submissionPayload);
+            if (hasFloodSelection) {
+                try {
+                    if (String.isNotBlank(floodQuoteRequestId)) {
+                        String stateHint = qr.Policy__r != null
+                            ? qr.Policy__r.VRNA__Policy_Issuing_State_picklist__c
+                            : null;
+                        floodBundle = RI_RatingMasterService.buildFloodSubmissionForQR(
+                            floodQuoteRequestId,
+                            submissionPayload,
+                            stateHint,
+                            qr.Quick_Quote__c
+                        );
+                    } else {
+                        floodBundle = RI_RatingMasterService.ensureFloodBundleForHome(qr, submissionPayload);
+                    }
+                } catch (Exception floodSetupEx) {
                 }
-            } catch (Exception floodSetupEx) {
             }
 
             // Submit to Prism for Home

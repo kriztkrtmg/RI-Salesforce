@@ -179,6 +179,23 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
+     * Home Quote_Requests for the given policies (Policy + payload, newest first). Used to
+     * read the stashed Flood selection (_floodCarrierCodes) when deciding whether to surface
+     * a paired Flood card in the Quotes view — Flood is optional with Home.
+     */
+    public static List<Quote_Request__c> queryHomeQuoteRequestsForPolicies(List<Id> homePolicyIds) {
+        if (homePolicyIds == null || homePolicyIds.isEmpty()) {
+            return new List<Quote_Request__c>();
+        }
+        return [
+            SELECT Policy__c, JSON_Payload__c
+            FROM Quote_Request__c
+            WHERE Policy__c IN :homePolicyIds AND Line_of_Business_Type__c = 'HOME'
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    /**
      * Hydrates Home policies with the address + effective-date fields needed to either
      * match or create a paired Flood policy.
      */
