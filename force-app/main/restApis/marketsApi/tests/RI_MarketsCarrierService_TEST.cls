@@ -525,4 +525,46 @@ private class RI_MarketsCarrierService_TEST {
         System.assertEquals(1, result.carriers.size());
         System.assertEquals(2, result.carriers[0].appointments.size());
     }
+
+    @IsTest
+    static void searchCarriers_mineScope_filtersToAppointedCarriers() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account appointed = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        RI_MarketsApiTestDataFactory.insertAppetite(appointed.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        Account unappointed = RI_MarketsApiTestDataFactory.insertCarrier('Hartford');
+        RI_MarketsApiTestDataFactory.insertAppetite(unappointed.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        Account agent = RI_MarketsApiTestDataFactory.insertAgent('Agent One', AH_USER_ID);
+        RI_MarketsApiTestDataFactory.insertAppointment(agent.Id, appointed.Id, 'GA', 'Appointed');
+
+        RI_MarketsSearchRequestDTO req = new RI_MarketsSearchRequestDTO();
+        req.source = 'Agency Height';
+        req.scope = 'mine';
+        req.agentId = AH_USER_ID;
+
+        Test.startTest();
+        RI_MarketsCarrierDTO.CarrierSearchResult result = RI_MarketsCarrierService.searchCarriers(req);
+        Test.stopTest();
+
+        System.assertEquals(1, result.carriers.size(), 'scope=mine excludes the unappointed carrier');
+        System.assertEquals(appointed.Id, result.carriers[0].id);
+    }
+
+    @IsTest
+    static void searchCarriers_mineScope_unresolvedAgent_throws400() {
+        RI_MarketsSearchRequestDTO req = new RI_MarketsSearchRequestDTO();
+        req.source = 'Agency Height';
+        req.scope = 'mine';
+        req.agentId = 'no-such-agent';
+
+        Test.startTest();
+        try {
+            RI_MarketsCarrierService.searchCarriers(req);
+            System.assert(false, 'Expected a ValidationException for unresolved agent under scope=mine');
+        } catch (RI_ApiRequestValidator.ValidationException ve) {
+            System.assertEquals(RI_ApiErrorCode.BAD_REQUEST, ve.httpCode);
+        }
+        Test.stopTest();
+    }
 }

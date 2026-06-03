@@ -9,7 +9,11 @@
  *                    agent has ≥1 `Appointment__c` row against.
  *   getCarrier     — single `Carrier` with full source-scoped appetite footprint.
  *                    Returns null when no carrier is visible (endpoint maps to 404).
- *   searchCarriers — filtered `CarrierSummary` list, no pagination.
+ *   searchCarriers — filtered `CarrierSummary` list, no pagination. With
+ *                    scope='mine', the match set is intersected with carriers
+ *                    the resolved agent has an `Appointment__c` against; a
+ *                    blank/unresolved agent under scope='mine' is a 400 (search
+ *                    diverges from list here, where it would be an empty page).
  *
  * Source / status floor: every appetite query adds
  *   `Source__c = :source AND Appointment_Status__c = 'Active'`.
@@ -239,13 +243,27 @@ public with sharing class RI_MarketsCarrierService {
      * @description Filtered carrier search. Returns all matching carriers in a single response
      *              (no pagination, per AHP-55 v5.0.0). SOQL filters: source, state, lob,
      *              regulation, appointmentType, amBest. Apex filter (post-query): naics
-     *              (exact match via `RI_NaicsMatcher`).
-     * @param req  Parsed search request DTO. `source` is required; all other fields are
-     *             optional filters and have already been validated by the endpoint.
+     *              (exact match via `RI_NaicsMatcher`). When `scope='mine'`, the candidate set
+     *              is additionally restricted to carriers the resolved agent holds an
+     *              `Appointment__c` against.
+     * @param req  Parsed search request DTO. `source` is required; `scope` has been normalized
+     *             ('available'|'mine'); all other fields are optional filters already validated
+     *             by the endpoint.
      * @return     Search result wrapper. Empty `carriers` list when no candidate matches.
+     * @throws RI_ApiRequestValidator.ValidationException  HTTP 400 when `scope='mine'` but
+     *              `agentId` is blank or resolves to no Account.
      */
     public static RI_MarketsCarrierDTO.CarrierSearchResult searchCarriers(RI_MarketsSearchRequestDTO req) {
-        List<Carrier_Attribute__c> candidates = querySearchCandidates(req);
+        Boolean mineScope = (req.scope == SCOPE_MINE);
+        Id agentAccountId = resolveAgentAccountId(req.agentId);
+        if (mineScope && agentAccountId == null) {
+            throw new RI_ApiRequestValidator.ValidationException(
+                RI_ApiErrorCode.BAD_REQUEST,
+                'A resolvable agentId is required when scope=mine'
+            );
+        }
+
+        List<Carrier_Attribute__c> candidates = querySearchCandidates(req, mineScope ? agentAccountId : null);
 
         Set<Id> matchedCarrierIds = new Set<Id>();
         Boolean hasNaicsFilter = String.isNotBlank(req.naics);
@@ -278,7 +296,7 @@ public with sharing class RI_MarketsCarrierService {
         ];
 
         Map<Id, List<Appointment__c>> appointmentsByCarrier = fetchCarrierAppointments(
-            resolveAgentAccountId(req.agentId),
+            agentAccountId,
             matchedCarrierIds
         );
 
@@ -293,10 +311,13 @@ public with sharing class RI_MarketsCarrierService {
     /**
      * @description Dynamic SOQL builder for the search endpoint. Every clause uses bind
      *              variables (no string interpolation of caller input).
-     * @param req  Search request carrying the source, state, lob, regulation, appointmentType, and amBest filters.
+     * @param req             Search request carrying the source, state, lob, regulation,
+     *                        appointmentType, and amBest filters.
+     * @param agentAccountId  When non-null (scope='mine'), restrict candidates to carriers
+     *                        the agent holds an `Appointment__c` against. null = no restriction.
      * @return     Matching `Carrier_Attribute__c` rows (active appetites only) to feed into post-query filtering.
      */
-    private static List<Carrier_Attribute__c> querySearchCandidates(RI_MarketsSearchRequestDTO req) {
+    private static List<Carrier_Attribute__c> querySearchCandidates(RI_MarketsSearchRequestDTO req, Id agentAccountId) {
         String source = req.source;
         String stateCode = req.state;
         List<String> lobs = req.lob;
@@ -321,6 +342,9 @@ public with sharing class RI_MarketsCarrierService {
         }
         if (amBest != null && !amBest.isEmpty()) {
             whereClauses.add('Carrier__r.AMBest_Rating__c IN :amBest');
+        }
+        if (agentAccountId != null) {
+            whereClauses.add('Carrier__c IN (SELECT Carrier__c FROM Appointment__c WHERE Agent__c = :agentAccountId)');
         }
 
         String soql =

@@ -23,8 +23,8 @@ when unpopulated.
 | Param | Required? | Notes |
 | ----- | --------- | ----- |
 | `source` | **Yes** | `Renegade` \| `Agency Height`. Maps to `Carrier_Attribute__c.Source__c`. |
-| `scope` | No | List endpoint only. `available` (default) \| `mine`. Case-insensitive. With `mine`, the page is restricted to carriers where the resolved agent has ≥1 `Appointment__c` row (still intersected with the active appetite set under `source`). Unresolved/blank `agentId` under `mine` → empty page, 200. |
-| `agentId` | No | **External Id** matching `Account.AH_User_Id__c` (Text 50, External Id, Unique). Drives the carrier-level `appointments[]` annotation in every scope; additionally drives the page-set filter when `scope=mine`. When absent OR unresolved under `scope=available` → `appointments` is silently omitted. |
+| `scope` | No | List **and** search endpoints. `available` (default) \| `mine`. Case-insensitive. With `mine`, the result is restricted to carriers where the resolved agent has ≥1 `Appointment__c` row (still intersected with the active appetite set under `source`). **Empty-agent contract differs by endpoint**: on the list endpoint an unresolved/blank `agentId` under `mine` → empty page, 200; on the search endpoint it → **400** (agentId is otherwise pure enrichment there). |
+| `agentId` | No | **External Id** matching `Account.AH_User_Id__c` (Text 50, External Id, Unique). Drives the carrier-level `appointments[]` annotation in every scope; additionally drives the result-set filter when `scope=mine`. When absent OR unresolved under `scope=available` → `appointments` is silently omitted. |
 | `offset` / `size` | No | Pagination, list endpoint only. Default 0 / 25, max 100. Search has no pagination. Both `available` and `mine` paginate the *filtered* set, so `pageInfo.total` and `hasMore` reflect the requested scope. |
 
 ## Source / auth model

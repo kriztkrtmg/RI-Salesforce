@@ -5,12 +5,16 @@
  * response, no pagination. Body is a JSON `RI_MarketsSearchRequestDTO`.
  *
  * Required: source.
- * Optional filters: agentId, state, lob[], naics, regulation, appointmentType, amBest[].
+ * Optional filters: agentId, scope, state, lob[], naics, regulation, appointmentType, amBest[].
  *
  * Match semantics: a carrier matches when ≥1 active appetite (filtered by
  * `Source__c`) satisfies ALL supplied filters together. NAICS is the only
  * appetite-level filter evaluated in Apex — it decides carrier membership via
  * exact-match against `Carrier_Attribute__c.Eligible_NAICS__c`.
+ *
+ * Scope: 'available' (default) returns the full match set; 'mine' intersects it
+ * with carriers the resolved agent holds an `Appointment__c` against. Under
+ * 'mine', a blank or unresolved `agentId` is a 400 (not an empty result).
  */
 @RestResource(urlMapping='/api/v1/markets/carriers/search')
 global with sharing class RI_MarketsCarriersSearchAPI {
@@ -30,6 +34,7 @@ global with sharing class RI_MarketsCarriersSearchAPI {
 
             RI_ApiRequestValidator.validateSource(body.source);
             RI_ApiRequestValidator.assertAuthorizedForSource(body.source);
+            body.scope = RI_ApiRequestValidator.validateScope(body.scope);
             RI_ApiRequestValidator.validateStateCode(body.state);
             RI_ApiRequestValidator.validateNaics(body.naics);
             RI_ApiRequestValidator.validateRegulation(body.regulation);
