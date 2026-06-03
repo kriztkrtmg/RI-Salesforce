@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Paired payload for destructive-callback-schema. Strips
+    Submission_Callback__c object + field grants from RI_CAP_API_User so
+    the object can be deleted, and ships a doc-comment edit in
+    RI_CallbackDispatcher that referenced CAP_Webhook_Endpoint__mdt. The
+    destructive run executes after this payload
+    (--post-destructive-changes), so the permset edit lands before the
+    object delete.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>RI_CallbackDispatcher</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>RI_CAP_API_User</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>66.0</version>
+</Package>

@@ -27,10 +27,8 @@
 public with sharing class RI_CallbackDispatcher implements Queueable, Database.AllowsCallouts {
     /**
      * @description Hard cap on attempts before a `failed` row transitions to
-     *              `abandoned`. Legacy was per-endpoint via
-     *              CAP_Webhook_Endpoint__mdt.Max_Attempts__c; the new model
-     *              uses a single org-wide cap. If a partner ever needs a
-     *              different value, surface it via a CMT lookup keyed off
+     *              `abandoned`. Single org-wide cap. If a partner ever needs
+     *              a different value, surface it via a CMT lookup keyed off
      *              callback.Event_Type__c or the parent's source.
      */
     @TestVisible

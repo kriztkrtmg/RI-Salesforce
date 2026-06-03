@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Phase 2 Step 12 — drop the legacy callback schema now that the new
+    RI_Callback__c table fully owns the callback queue.
+
+    Removes:
+      • Submission_Callback__c — legacy webhook queue table (0 rows on
+        qastageb at deploy time; the table stopped getting writes when
+        Phase 2.2 cut RI_CapIngestService over to RI_CallbackService).
+      • CAP_Webhook_Endpoint__mdt — partner-routing CMT used only by the
+        legacy RI_CapWebhookDispatcher/Allowlist/Signature stack (deleted
+        in Step 9). NC routing now lives on RI_Callback_Source_Routing__mdt
+        and is resolved at dispatch time per parent.source identifier.
+      • CAP_Webhook_Endpoint.Example_Partner — the one CMT data row.
+        Explicitly listed (CMT rows usually auto-delete with the parent
+        type, but listing avoids surprises if the deploy stalls partway).
+
+    Order of operations: the paired package.xml strips the
+    Submission_Callback__c object + field permset grants (one
+    <objectPermissions> + nine <fieldPermissions>) before
+    --post-destructive-changes deletes the object. Without that the
+    delete fails with "Cannot remove object referenced by PermissionSet".
+
+    Per-org preflight (per feedback_sf_describe_stale_use_soql):
+        SELECT COUNT(Id) FROM Submission_Callback__c     -- must be 0
+        SELECT DeveloperName FROM CAP_Webhook_Endpoint__mdt
+    Skip the deploy if Submission_Callback__c has live rows or either
+    object is already gone (SOQL errors with "sObject type ... is not
+    supported").
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>CAP_Webhook_Endpoint.Example_Partner</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>CAP_Webhook_Endpoint__mdt</members>
+        <members>Submission_Callback__c</members>
+        <name>CustomObject</name>
+    </types>
+    <version>66.0</version>
+</Package>

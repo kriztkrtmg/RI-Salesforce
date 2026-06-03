@@ -1233,53 +1233,6 @@
         <field>Submission__c.Underwriting__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <!-- Submission_Callback__c -->
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Attempt_Number__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Delivered_At__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Error_Message__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.HTTP_Status_Code__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Last_Attempted_At__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Next_Retry_At__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Request_Payload__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Response_Body__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Submission_Callback__c.Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <!-- URL__c is required at the field level; FLS grants are implicit and a permset entry is rejected at deploy time. -->
     <!-- Underwriting_Disclosure__c -->
     <fieldPermissions>
         <editable>true</editable>
@@ -3848,15 +3801,6 @@
         <modifyAllRecords>false</modifyAllRecords>
         <object>Submission__c</object>
         <viewAllFields>false</viewAllFields>
-        <viewAllRecords>false</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>false</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
-        <object>Submission_Callback__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
