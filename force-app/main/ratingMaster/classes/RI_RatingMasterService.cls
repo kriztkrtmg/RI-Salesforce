@@ -814,7 +814,8 @@ public with sharing class RI_RatingMasterService {
         // carrier when one exists. Carriers without a saved credential get just `{code}`.
         Map<String, Agent_Carrier_Credential__c> floodCreds = RI_RatingMasterSelector.queryAgentCredentialsByCarrier(
             UserInfo.getUserId(),
-            'FLOOD',
+            state,
+            'Flood',
             new Set<String>(carrierCodes)
         );
         List<Map<String, Object>> carrierEntries = new List<Map<String, Object>>();

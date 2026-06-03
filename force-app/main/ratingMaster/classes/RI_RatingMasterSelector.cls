@@ -437,31 +437,42 @@ public with sharing class RI_RatingMasterSelector {
     }
 
     /**
-     * Returns active Agent_Carrier_Credential__c rows for the given (agent, LOB, carriers) tuple,
-     * keyed by Carrier_Code__c. Used by RI_RMPayloadGenerator to inject per-carrier credentials
-     * into the prism-next quote submission payload.
+     * Returns active Agent_Carrier_Credential__c rows for the given (agent, state, policyType,
+     * carriers) tuple, keyed by Carrier_Code__c. Used by RI_RMPayloadGenerator (and the Flood
+     * submission build) to inject per-carrier credentials into the prism-next quote payload.
      *
-     * If multiple rows exist for the same carrier (e.g., per-state variants), the most recently
-     * modified row wins.
+     * Scopes identically to queryCredentialedCarrierCodes (the rater table's "Manage" button)
+     * so the payload includes a credential exactly when the button says one exists:
+     *   • a state-level record (State__c + Policy_Type__c match), OR
+     *   • a default record (Is_Default__c = TRUE, saved for all states + all LOBs). A default
+     *     record has null State__c / Policy_Type__c, so it must be matched on the flag —
+     *     otherwise carriers covered only by a default credential (e.g. FOREMOST, CLEARCOVER,
+     *     BRANCH, NATIONALGENERAL) get no agentCredential despite showing "Manage".
+     *
+     * ORDER BY Is_Default__c ASC so a state-level record wins over the default when both exist
+     * for the same carrier (state-level takes priority); LastModifiedDate DESC breaks ties.
      */
     public static Map<String, Agent_Carrier_Credential__c> queryAgentCredentialsByCarrier(
         Id agentId,
-        String lob,
+        String state,
+        String policyType,
         Set<String> carrierCodes
     ) {
         Map<String, Agent_Carrier_Credential__c> result = new Map<String, Agent_Carrier_Credential__c>();
-        if (agentId == null || String.isBlank(lob) || carrierCodes == null || carrierCodes.isEmpty()) {
+        if (agentId == null || carrierCodes == null || carrierCodes.isEmpty()) {
             return result;
         }
         for (Agent_Carrier_Credential__c row : [
-            SELECT Id, Carrier_Code__c, Username__c, Password__c, Sub_Code__c, LastModifiedDate
+            SELECT Id, Carrier_Code__c, Username__c, Password__c, Sub_Code__c, Is_Default__c, LastModifiedDate
             FROM Agent_Carrier_Credential__c
             WHERE
                 Agent__c = :agentId
-                AND Line_of_Business__c = :lob
                 AND Carrier_Code__c IN :carrierCodes
                 AND Is_Deleted__c = FALSE
-            ORDER BY LastModifiedDate DESC
+                AND (Is_Default__c = TRUE
+                OR (State__c = :state
+                AND Policy_Type__c = :policyType))
+            ORDER BY Is_Default__c ASC, LastModifiedDate DESC
         ]) {
             if (!result.containsKey(row.Carrier_Code__c)) {
                 result.put(row.Carrier_Code__c, row);

@@ -243,12 +243,13 @@ private class RI_RatingMasterSelector_TEST {
 
     @IsTest
     static void queryAgentCredentialsByCarrierEmptyargsReturnsempty() {
-        System.assertEquals(0, RI_RatingMasterSelector.queryAgentCredentialsByCarrier(null, null, null).size());
+        System.assertEquals(0, RI_RatingMasterSelector.queryAgentCredentialsByCarrier(null, null, null, null).size());
         System.assertEquals(
             0,
             RI_RatingMasterSelector.queryAgentCredentialsByCarrier(
                     UserInfo.getUserId(),
-                    RI_RMTestDataFactory.LOB_HOME,
+                    null,
+                    null,
                     new Set<String>()
                 )
                 .size()
