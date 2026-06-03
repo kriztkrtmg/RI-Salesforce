@@ -10,6 +10,10 @@
  * is the appetite-level exception — it decides carrier inclusion via exact
  * match on `Carrier_Attribute__c.Eligible_NAICS__c` in Apex (`RI_NaicsMatcher`).
  *
+ * `searchText` is a free-text filter on carrier Name OR Tags (case-insensitive
+ * contains). When supplied, only carriers whose name or tags contain the term
+ * are returned. Applied on top of all other filters.
+ *
  * `scope` mirrors the list endpoint: 'available' (default) returns every
  * matching carrier; 'mine' additionally intersects the match set with carriers
  * the resolved agent holds an `Appointment__c` against. Unlike the list
@@ -20,6 +24,7 @@ public with sharing class RI_MarketsSearchRequestDTO {
     public String source;
     public String agentId;
     public String scope;
+    public String searchText;
     public String state;
     public List<String> lob;
     public String naics;

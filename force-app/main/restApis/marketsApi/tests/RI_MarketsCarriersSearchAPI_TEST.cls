@@ -128,6 +128,64 @@ private class RI_MarketsCarriersSearchAPI_TEST {
     }
 
     @IsTest
+    static void doPost_searchText_filtersByName() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        Map<String, Object> body = invoke('{"source":"Agency Height","state":"GA","searchText":"Safe"}');
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        Map<String, Object> data = (Map<String, Object>) body.get('data');
+        List<Object> carriers = (List<Object>) data.get('carriers');
+        System.assertEquals(1, carriers.size());
+        System.assertEquals('Safeco', ((Map<String, Object>) carriers[0]).get('name'));
+    }
+
+    @IsTest
+    static void doPost_searchText_filtersByTags() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        progressive.Tags__c = 'regional';
+        update progressive;
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        Map<String, Object> body = invoke('{"source":"Agency Height","state":"GA","searchText":"regional"}');
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        Map<String, Object> data = (Map<String, Object>) body.get('data');
+        List<Object> carriers = (List<Object>) data.get('carriers');
+        System.assertEquals(1, carriers.size(), 'Only the tag-matching carrier is returned');
+        System.assertEquals('Progressive', ((Map<String, Object>) carriers[0]).get('name'));
+    }
+
+    @IsTest
+    static void doPost_searchText_tooLong_returns400() {
+        String tooLong = 'a'.repeat(RI_ApiRequestValidator.SEARCH_TEXT_MAX_LENGTH + 1);
+        String bodyJson = JSON.serialize(
+            new Map<String, Object>{ 'source' => 'Agency Height', 'searchText' => tooLong }
+        );
+
+        Test.startTest();
+        Map<String, Object> body = invoke(bodyJson);
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode);
+    }
+
+    @IsTest
     static void doPost_invalidScope_returns400() {
         Test.startTest();
         Map<String, Object> body = invoke('{"source":"Agency Height","scope":"theirs"}');

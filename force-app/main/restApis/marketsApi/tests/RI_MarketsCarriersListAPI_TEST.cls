@@ -12,6 +12,17 @@ private class RI_MarketsCarriersListAPI_TEST {
     }
 
     private static Map<String, Object> invoke(String source, String scope, String agentId, String offset, String size) {
+        return invoke(source, scope, agentId, null, offset, size);
+    }
+
+    private static Map<String, Object> invoke(
+        String source,
+        String scope,
+        String agentId,
+        String searchText,
+        String offset,
+        String size
+    ) {
         RestRequest req = new RestRequest();
         req.httpMethod = 'GET';
         req.requestURI = '/api/v1/markets/carriers';
@@ -21,6 +32,8 @@ private class RI_MarketsCarriersListAPI_TEST {
             req.params.put('scope', scope);
         if (agentId != null)
             req.params.put('agentId', agentId);
+        if (searchText != null)
+            req.params.put('searchText', searchText);
         if (offset != null)
             req.params.put('offset', offset);
         if (size != null)
@@ -201,6 +214,71 @@ private class RI_MarketsCarriersListAPI_TEST {
         Map<String, Object> data = (Map<String, Object>) body.get('data');
         Map<String, Object> pageInfo = (Map<String, Object>) data.get('pageInfo');
         System.assertEquals(1, pageInfo.get('total'));
+    }
+
+    @IsTest
+    static void doGet_searchText_filtersByName() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        Map<String, Object> body = invoke('Agency Height', null, null, 'Safe', null, null);
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        Map<String, Object> data = (Map<String, Object>) body.get('data');
+        Map<String, Object> pageInfo = (Map<String, Object>) data.get('pageInfo');
+        System.assertEquals(1, pageInfo.get('total'), 'Only the name-matching carrier counts toward total');
+        List<Object> carriers = (List<Object>) data.get('carriers');
+        System.assertEquals(1, carriers.size());
+        System.assertEquals('Safeco', ((Map<String, Object>) carriers[0]).get('name'));
+    }
+
+    @IsTest
+    static void doGet_searchText_filtersByTags() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        // Distinct tag on Progressive so the match is by tag, not by name.
+        progressive.Tags__c = 'regional';
+        update progressive;
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        Map<String, Object> body = invoke('Agency Height', null, null, 'regional', null, null);
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        Map<String, Object> data = (Map<String, Object>) body.get('data');
+        List<Object> carriers = (List<Object>) data.get('carriers');
+        System.assertEquals(1, carriers.size(), 'Only the tag-matching carrier is returned');
+        System.assertEquals('Progressive', ((Map<String, Object>) carriers[0]).get('name'));
+    }
+
+    @IsTest
+    static void doGet_searchText_noMatch_returnsEmpty() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        Map<String, Object> body = invoke('Agency Height', null, null, 'NoSuchCarrierXYZ', null, null);
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        Map<String, Object> data = (Map<String, Object>) body.get('data');
+        Map<String, Object> pageInfo = (Map<String, Object>) data.get('pageInfo');
+        System.assertEquals(0, pageInfo.get('total'));
     }
 
     @IsTest

@@ -567,4 +567,87 @@ private class RI_MarketsCarrierService_TEST {
         }
         Test.stopTest();
     }
+
+    @IsTest
+    static void listCarriers_searchText_filtersByNameOrTags() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        progressive.Tags__c = 'regional';
+        update progressive;
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        // Name match
+        RI_MarketsCarrierDTO.CarrierListPage byName = RI_MarketsCarrierService.listCarriers(
+            'Agency Height',
+            null,
+            'available',
+            'Safe',
+            new RI_PageRequest(0, 25)
+        );
+        // Tag match (Progressive's distinct 'regional' tag; name does not contain it)
+        RI_MarketsCarrierDTO.CarrierListPage byTag = RI_MarketsCarrierService.listCarriers(
+            'Agency Height',
+            null,
+            'available',
+            'regional',
+            new RI_PageRequest(0, 25)
+        );
+        Test.stopTest();
+
+        System.assertEquals(1, byName.pageInfo.total, 'name filter narrows total');
+        System.assertEquals('Safeco', byName.carriers[0].name);
+        System.assertEquals(1, byTag.pageInfo.total, 'tag filter narrows total');
+        System.assertEquals('Progressive', byTag.carriers[0].name);
+    }
+
+    @IsTest
+    static void listCarriers_blankSearchText_noFilter() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        Test.startTest();
+        RI_MarketsCarrierDTO.CarrierListPage page = RI_MarketsCarrierService.listCarriers(
+            'Agency Height',
+            null,
+            'available',
+            '   ',
+            new RI_PageRequest(0, 25)
+        );
+        Test.stopTest();
+
+        System.assertEquals(2, page.pageInfo.total, 'blank/whitespace searchText applies no filter');
+    }
+
+    @IsTest
+    static void searchCarriers_searchText_filtersByName() {
+        if (!RI_MarketsApiTestDataFactory.isSchemaPresent())
+            return;
+
+        Account safeco = RI_MarketsApiTestDataFactory.insertCarrier('Safeco');
+        Account progressive = RI_MarketsApiTestDataFactory.insertCarrier('Progressive');
+        RI_MarketsApiTestDataFactory.insertAppetite(safeco.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+        RI_MarketsApiTestDataFactory.insertAppetite(progressive.Id, 'GA', 'Homeowners', 'Agency Height', 'Active');
+
+        RI_MarketsSearchRequestDTO req = new RI_MarketsSearchRequestDTO();
+        req.source = 'Agency Height';
+        req.state = 'GA';
+        req.searchText = 'Safe';
+
+        Test.startTest();
+        RI_MarketsCarrierDTO.CarrierSearchResult result = RI_MarketsCarrierService.searchCarriers(req);
+        Test.stopTest();
+
+        System.assertEquals(1, result.carriers.size());
+        System.assertEquals('Safeco', result.carriers[0].name);
+    }
 }

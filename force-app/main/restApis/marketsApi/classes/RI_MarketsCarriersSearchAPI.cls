@@ -5,7 +5,7 @@
  * response, no pagination. Body is a JSON `RI_MarketsSearchRequestDTO`.
  *
  * Required: source.
- * Optional filters: agentId, scope, state, lob[], naics, regulation, appointmentType, amBest[].
+ * Optional filters: agentId, scope, searchText, state, lob[], naics, regulation, appointmentType, amBest[].
  *
  * Match semantics: a carrier matches when ≥1 active appetite (filtered by
  * `Source__c`) satisfies ALL supplied filters together. NAICS is the only
@@ -35,6 +35,7 @@ global with sharing class RI_MarketsCarriersSearchAPI {
             RI_ApiRequestValidator.validateSource(body.source);
             RI_ApiRequestValidator.assertAuthorizedForSource(body.source);
             body.scope = RI_ApiRequestValidator.validateScope(body.scope);
+            body.searchText = RI_ApiRequestValidator.normalizeSearchText(body.searchText);
             RI_ApiRequestValidator.validateStateCode(body.state);
             RI_ApiRequestValidator.validateNaics(body.naics);
             RI_ApiRequestValidator.validateRegulation(body.regulation);

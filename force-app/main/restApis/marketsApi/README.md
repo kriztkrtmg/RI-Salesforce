@@ -25,6 +25,7 @@ when unpopulated.
 | `source` | **Yes** | `Renegade` \| `Agency Height`. Maps to `Carrier_Attribute__c.Source__c`. |
 | `scope` | No | List **and** search endpoints. `available` (default) \| `mine`. Case-insensitive. With `mine`, the result is restricted to carriers where the resolved agent has ≥1 `Appointment__c` row (still intersected with the active appetite set under `source`). **Empty-agent contract differs by endpoint**: on the list endpoint an unresolved/blank `agentId` under `mine` → empty page, 200; on the search endpoint it → **400** (agentId is otherwise pure enrichment there). |
 | `agentId` | No | **External Id** matching `Account.AH_User_Id__c` (Text 50, External Id, Unique). Drives the carrier-level `appointments[]` annotation in every scope; additionally drives the result-set filter when `scope=mine`. When absent OR unresolved under `scope=available` → `appointments` is silently omitted. |
+| `searchText` | No | List **and** search endpoints (GET query param / POST body field). Free-text filter — returns only carriers whose **Name** OR carrier-level **Tags** contain the term (case-insensitive, SOQL `LIKE '%term%'`). Trimmed; blank → no filter; capped at 255 chars (→ 400). Applied on top of every other filter, so list `pageInfo.total`/`hasMore` reflect the filtered set. Not available on the detail endpoint. |
 | `offset` / `size` | No | Pagination, list endpoint only. Default 0 / 25, max 100. Search has no pagination. Both `available` and `mine` paginate the *filtered* set, so `pageInfo.total` and `hasMore` reflect the requested scope. |
 
 ## Source / auth model
@@ -52,10 +53,13 @@ when unpopulated.
 | `appointmentType` | enum | SOQL `=` | `Account.AH_Appointment_Type__c` |
 | `amBest[]` | array | SOQL `IN` | `Account.AMBest_Rating__c` (exact membership, not ordinal) |
 | `naics` | single 3–6 digit | **Apex (exact)** | `Carrier_Attribute__c.Eligible_NAICS__c` |
+| `searchText` | single free-text | SOQL `LIKE` (carrier-level) | `Account.Name` OR `Account.Tags__c` (contains) |
 
 **Match semantics**: a carrier matches when ≥1 of its appetite rows satisfies
 ALL supplied filters together. NAICS is the only filter that decides
-membership via in-Apex evaluation; the rest are SOQL.
+membership via in-Apex evaluation; the rest are SOQL. `searchText` is a
+carrier-level (not appetite-level) post-filter on the matched carriers: a
+carrier survives only if its Name or Tags contain the term.
 
 **Empty `Eligible_NAICS__c`** is treated as "code not present" when a `naics`
 filter is active — the legacy "empty = all industries" semantic does NOT
