@@ -807,6 +807,12 @@ public without sharing class RI_CapIngestService {
         }
         envelope.Agent_Code__c = meta.agentCode;
         envelope.Remarks__c = meta.remarks;
+        // Caller-supplied submission correlation id. Persisted so the
+        // per-policy Queueables can stamp it onto every link row, and so
+        // the GET projection / callback handler can echo it back to AH.
+        if (String.isNotBlank(meta.xSubmissionId)) {
+            envelope.External_Submission_Id__c = meta.xSubmissionId;
+        }
         if (String.isNotBlank(meta.submittedAt)) {
             try {
                 envelope.Submitted_At__c = (DateTime) JSON.deserialize('"' + meta.submittedAt + '"', DateTime.class);

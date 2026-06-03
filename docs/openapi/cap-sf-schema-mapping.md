@@ -45,6 +45,7 @@ and the object-meta XMLs.
 | JSON field | `Submission__c` field | Type | Notes |
 |---|---|---|---|
 | `submissionId` | `Submission_Id__c` (External Id, Unique) | string | **Caller-supplied, preserved.** Replay key — re-POSTing the same id returns the cached result. Server generates a UUID-like value when omitted. |
+| `xSubmissionId` | `External_Submission_Id__c` | string(80) | Caller-supplied correlation id. Internal-only — NOT a Salesforce primary key. Persisted on the envelope AND denormalized onto every child `RI_Submission_Policy_Status__c` row. Echoed in outbound status callbacks. |
 | `source` | `Source__c` | string | Free-form (`agency_height`, `salesforce`, `api`, …). |
 | `agentCode` | `Agent_Code__c` | string | Free-form agent identifier from the calling system. |
 | `channel` | `Channel__c` | string | Free-form (`web`, `mobile`, `default`). |
@@ -196,9 +197,10 @@ and the object-meta XMLs.
 | JSON field | `VRNA__Policy__c` field | Type | Notes |
 |---|---|---|---|
 | (parent) | `VRNA__Account__c` | lookup → Account | Server-set from the upserted Account. |
+| `xPolicyId` | (stored on the link) | string(80) | Caller-supplied correlation id. NOT written to the Policy itself; stored on the per-policy link row `RI_Submission_Policy_Status__c.External_Policy_Id__c`. Echoed in outbound status callbacks. |
 | `lineOfBusiness` | `VRNA__Policy_Type__c` (mapped) + drives `RecordTypeId` | enum | Wire codes map to picklist labels: `personal_auto` → `Personal Auto`, `homeowners` → `Homeowners`, `life` → `Life`, `commercial_auto` → `Business Automobile`, `bop` → `BOP Liability`, `general_liability` → `General Liability`, `commercial_property` → `Commercial Property`, `workers_compensation` → `Worker's Compensation`, `umbrella` → `Commercial Umbrella`, `trucking` → `Truckers`. |
 
-> **Policy ↔ Submission linkage was severed (2026-05-27).** The former `VRNA__Policy__c.Submission_Id__c` column was deleted along with `Policy_Details_JSON__c`. Given a Policy row you can no longer find the envelope that created it. The reverse direction works via `Submission__c.Policy_Outcomes_JSON__c`, which lists every policy id created from a given envelope.
+> **Policy ↔ Submission linkage** (2026-06-03 update): Direct `VRNA__Policy__c.Submission_Id__c` remains absent — the managed-package object is not modified. The relationship is materialised as `RI_Submission_Policy_Status__c`, a per-policy join row with a Master-Detail to `Submission__c` and a Lookup to `VRNA__Policy__c`. It also carries the AH-facing business status (`Status__c`) and the caller-supplied externals (`External_Submission_Id__c` / `External_Policy_Id__c`).
 | `department` | `VRNA__Department__c` | picklist | `personal` → `Personal`, `commercial` → `Commercial`, `benefits` → `Benefits`. Cross-validated with `lineOfBusiness` per the matrix; 400 `INCONSISTENT_FIELDS` if mismatched. |
 
 **RecordType resolution** (server-pinned via `LOB_TO_POLICY_RECORD_TYPE`):
@@ -597,9 +599,63 @@ See `docs/openapi/api-gaps-renewal-scoring.md` for the related gap tracking on r
 
 ---
 
+## `RI_Submission_Policy_Status__c` — per-policy status link
+
+Materialises the `Submission__c` ↔ `VRNA__Policy__c` relationship and
+carries the AH-facing business status the outbound callback layer emits.
+One row per policy in a submission. Created by `RI_CapPolicyQueueable`
+during envelope finalize; never created by the trigger.
+
+| Field | Type | Source / purpose |
+|---|---|---|
+| `Submission__c` | Master-Detail → `Submission__c` | Parent envelope. |
+| `Policy__c` | Lookup → `VRNA__Policy__c` (required) | The policy this row tracks. |
+| `External_Submission_Id__c` | Text(80), Indexed | Caller-supplied `submission.xSubmissionId`. Denormalized from the envelope so the callback handler reads externals in one query. |
+| `External_Policy_Id__c` | Text(80), External ID | Caller-supplied `policies[i].xPolicyId`. |
+| `Status__c` | Picklist (Restricted, tracked) | `Unclaimed` (default), `Claimed`, `Info Needed`, `Quotes Sent`, `Bind Requested`, `Bound`, `Lost`, `Expired`. Trigger driver. |
+
+Status transitions on this row trigger
+`RI_SubmissionStatusSyncService.handleAfterUpdate`, which maps the new
+`Status__c` to a past-tense event constant via
+`RI_Submission_Status_Map__mdt` and schedules a callback via the existing
+`RI_CallbackService.schedule` path.
+
+### `RI_Submission_Status_Map__mdt` — status → event mapping
+
+Eight seed rows (one per `Status__c` picklist value):
+
+| RI_Submission_Status | Event_Type                | Policy_Status (ref)      | X_Stage (ref)     |
+|----------------------|---------------------------|--------------------------|-------------------|
+| Unclaimed       | *(blank — no event)*        | Pre-Qualification        | Submitted         |
+| Claimed         | SUBMISSION.CLAIMED          | Quoting                  | Submitted         |
+| Info Needed     | SUBMISSION.INFO_REQUESTED   | Quoting                  | Submitted         |
+| Quotes Sent     | SUBMISSION.QUOTE_SENT       | Proposal                 | Quoted / Proposed |
+| Bind Requested  | SUBMISSION.BIND_REQUESTED   | Pending                  | Proposed          |
+| Bound           | SUBMISSION.BOUND            | Written (Sold)           | Won               |
+| Lost            | SUBMISSION.LOST             | Not Written (Not Sold)   | Lost              |
+| Expired         | SUBMISSION.EXPIRED          | Expired                  | Lost              |
+
+`Policy_Status` and `X_Stage` are reference-only — runtime only reads
+`RI_Submission_Status__c` (the key) and `Event_Type__c`.
+
+### Inbound (PATCH) status updates
+
+`PATCH /api/v2/cap/submissions/{id}` accepts a `policies[]` block where
+each entry carries `{ xPolicyId | policyId, subStatus }`. The handler:
+
+1. Looks up the link row by `External_Policy_Id__c` (preferred) or `Policy__c`.
+2. Sets `RI_SubmissionStatusSyncService.skipOutboundCallback = true` for
+   the duration of the DML so the trigger does **not** echo an outbound
+   callback back to the caller.
+3. Updates the link row's `Status__c`.
+4. Returns per-entry outcomes (`updated`, `unchanged`, `failed`).
+
+---
+
 ## Reference
 
-- **Code**: `force-app/main/submissionApi/classes/RI_CapIngestService.cls` (Account / Contact / envelope writes); `RI_CapPolicyQueueable.cls` (Policy + children writes); `RI_PolicyApiService.cls` (lookup resolution helpers).
-- **Object metadata**: `force-app/main/default/objects/Account/`, `Contact/`, `VRNA__Policy__c/`, `Driver__c/`, `Vehicle__c/`, `Property__c/`, `Proposed_Carrier__c/`; `force-app/main/submissionApi/objects/` (CAP-introduced `RI_Coverage__c`, `RI_Location__c`, `RI_Beneficiary__c`, `Submission__c`).
+- **Code**: `force-app/main/submissionApi/classes/RI_CapIngestService.cls` (Account / Contact / envelope writes); `RI_CapPolicyQueueable.cls` (Policy + children writes, link-row creation); `RI_SubmissionStatusSyncService.cls` (trigger orchestrator for outbound status callbacks); `RI_SubmissionUpdateCallbackHandler.cls` (per-policy snapshot payload builder); `RI_PolicyApiService.cls` (lookup resolution helpers).
+- **Object metadata**: `force-app/main/default/objects/Account/`, `Contact/`, `VRNA__Policy__c/`, `Driver__c/`, `Vehicle__c/`, `Property__c/`, `Proposed_Carrier__c/`; `force-app/main/submissionApi/objects/` (CAP-introduced `RI_Coverage__c`, `RI_Location__c`, `RI_Beneficiary__c`, `Submission__c`, `RI_Submission_Policy_Status__c`).
+- **Mapping CMT**: `force-app/main/submissionApi/objects/RI_Submission_Status_Map__mdt/`; seed rows under `force-app/main/submissionApi/customMetadata/RI_Submission_Status_Map.*.md-meta.xml`.
 - **Companion docs**: `docs/openapi/submission-api.yaml`, `docs/openapi/department-lob-matrix.md`, `docs/openapi/line-of-business-glossary.md`, `docs/openapi/api-gaps-renewal-scoring.md`.
 - **Identity policy**: `~/.claude/projects/.../memory/feedback_cap_api_no_legacy_ids.md` — server owns Salesforce Id; no Legacy_*Id__c in the public contract.

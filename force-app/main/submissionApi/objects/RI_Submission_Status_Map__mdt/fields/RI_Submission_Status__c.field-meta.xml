@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RI_Submission_Status__c</fullName>
+    <description>Primary key. Matches RI_Submission_Policy_Status__c.Status__c (e.g. Claimed, Quotes Sent, Bound). One row per picklist value.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>RI Submission Status</label>
+    <length>40</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

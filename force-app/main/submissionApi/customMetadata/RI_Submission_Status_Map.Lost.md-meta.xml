@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Lost</label>
+    <protected>false</protected>
+    <values>
+        <field>RI_Submission_Status__c</field>
+        <value xsi:type="xsd:string">Lost</value>
+    </values>
+    <values>
+        <field>Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.LOST</value>
+    </values>
+    <values>
+        <field>Policy_Status__c</field>
+        <value xsi:type="xsd:string">Not Written (Not Sold)</value>
+    </values>
+    <values>
+        <field>X_Stage__c</field>
+        <value xsi:type="xsd:string">Lost</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Notes__c</field>
+        <value xsi:type="xsd:string">Submission lost. Inbound PATCH from AH ("agent marked Lost") suppresses the outbound echo via skipOutboundCallback. SF-initiated lost (UW marks) fires the outbound event.</value>
+    </values>
+</CustomMetadata>

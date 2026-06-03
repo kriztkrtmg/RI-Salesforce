@@ -151,6 +151,7 @@ global with sharing class RI_CapRestApi {
                     Agent_Code__c,
                     Submitted_At__c,
                     Remarks__c,
+                    External_Submission_Id__c,
                     CreatedDate,
                     LastModifiedDate
                 FROM Submission__c
@@ -403,6 +404,7 @@ global with sharing class RI_CapRestApi {
                 Remarks__c,
                 Raw_Payload_JSON__c,
                 Policy_Outcomes_JSON__c,
+                External_Submission_Id__c,
                 CreatedDate,
                 LastModifiedDate
             FROM Submission__c
@@ -476,6 +478,12 @@ global with sharing class RI_CapRestApi {
         submissionBlock.put('agentCode', env.Agent_Code__c);
         submissionBlock.put('submittedAt', env.Submitted_At__c);
         submissionBlock.put('remarks', env.Remarks__c);
+        // Echo the caller-supplied submission correlation id back so the
+        // caller can reconcile against its own ledger. Internal-only — never
+        // overwrites the SF-owned identity fields.
+        if (String.isNotBlank(env.External_Submission_Id__c)) {
+            submissionBlock.put('xSubmissionId', env.External_Submission_Id__c);
+        }
         submissionBlock.put('createdAt', env.CreatedDate);
         submissionBlock.put('updatedAt', env.LastModifiedDate);
         result.put('submission', submissionBlock);
@@ -707,6 +715,53 @@ global with sharing class RI_CapRestApi {
         } catch (Exception ignored) {
             // Best-effort; falls back to whatever was in result['policies'].
         }
+        enrichPoliciesWithSubStatus(result, env);
+    }
+
+    /**
+     * After live overlay, decorate each policies[] entry with its current
+     * AH-facing subStatus (from RI_Submission_Policy_Status__c.Status__c)
+     * and the caller-supplied xPolicyId correlation. Matches links to
+     * policies by Salesforce policyId. Best-effort — silent failure leaves
+     * mergedPolicies unchanged.
+     */
+    private static void enrichPoliciesWithSubStatus(Map<String, Object> result, Submission__c env) {
+        try {
+            if (env == null || env.Id == null) {
+                return;
+            }
+            Object policiesObj = result.get('policies');
+            if (!(policiesObj instanceof List<Object>)) {
+                return;
+            }
+            List<RI_Submission_Policy_Status__c> links = RI_SubmissionPolicyStatusSelector.bySubmissionId(env.Id);
+            if (links == null || links.isEmpty()) {
+                return;
+            }
+            Map<String, RI_Submission_Policy_Status__c> linkByPolicyId = new Map<String, RI_Submission_Policy_Status__c>();
+            for (RI_Submission_Policy_Status__c link : links) {
+                if (link.Policy__c != null) {
+                    linkByPolicyId.put(String.valueOf(link.Policy__c), link);
+                }
+            }
+            for (Object item : (List<Object>) policiesObj) {
+                if (!(item instanceof Map<String, Object>)) {
+                    continue;
+                }
+                Map<String, Object> entry = (Map<String, Object>) item;
+                String pid = entry.get('policyId') == null ? null : String.valueOf(entry.get('policyId'));
+                if (String.isBlank(pid) || !linkByPolicyId.containsKey(pid)) {
+                    continue;
+                }
+                RI_Submission_Policy_Status__c link = linkByPolicyId.get(pid);
+                entry.put('subStatus', link.Status__c);
+                if (String.isNotBlank(link.External_Policy_Id__c)) {
+                    entry.put('xPolicyId', link.External_Policy_Id__c);
+                }
+            }
+        } catch (Exception ignored) {
+            // Best-effort enrichment.
+        }
     }
 
     private static Map<String, Object> toMap(Object dto) {
@@ -834,12 +889,123 @@ global with sharing class RI_CapRestApi {
 
         Database.update(env, true);
 
+        // policies[].subStatus — inbound AH-driven status updates. Wrapped in
+        // skipOutboundCallback so the link-row trigger does NOT echo the
+        // change back out to AH (AH already knows; this is the inbound leg).
+        List<Map<String, Object>> policyPatchOutcomes = applyInboundPolicyStatuses(env.Id, body);
+
         Map<String, Object> data = new Map<String, Object>{
             'submissionId' => env.Id,
             'status' => env.Status__c,
             'remarks' => env.Remarks__c
         };
+        if (policyPatchOutcomes != null) {
+            data.put('policies', policyPatchOutcomes);
+        }
         sendSuccess(RI_ResponseCode.OK, 'Submission updated', data);
+    }
+
+    /**
+     * Apply an inbound `policies[].subStatus` block. Each entry identifies a
+     * link row by `xPolicyId` (External_Policy_Id__c) or `policyId`
+     * (Salesforce VRNA__Policy__c.Id) and supplies a new `subStatus` value.
+     *
+     * Suppresses outbound callbacks for the duration via
+     * RI_SubmissionStatusSyncService.skipOutboundCallback, so AH-initiated
+     * state changes don't loop back as outbound POSTs.
+     *
+     * Returns per-entry outcomes for the response, or null when no policies
+     * block was present.
+     */
+    private static List<Map<String, Object>> applyInboundPolicyStatuses(Id submissionId, Map<String, Object> body) {
+        if (!body.containsKey('policies') || body.get('policies') == null) {
+            return null;
+        }
+        List<Object> raw = (List<Object>) body.get('policies');
+        List<Map<String, Object>> outcomes = new List<Map<String, Object>>();
+        if (raw.isEmpty()) {
+            return outcomes;
+        }
+
+        // Snapshot of all link rows under this submission for lookup.
+        Map<Id, RI_Submission_Policy_Status__c> linkById = new Map<Id, RI_Submission_Policy_Status__c>();
+        Map<String, RI_Submission_Policy_Status__c> linkByExtId = new Map<String, RI_Submission_Policy_Status__c>();
+        Map<Id, RI_Submission_Policy_Status__c> linkByPolicyId = new Map<Id, RI_Submission_Policy_Status__c>();
+        for (RI_Submission_Policy_Status__c link : RI_SubmissionPolicyStatusSelector.bySubmissionId(submissionId)) {
+            linkById.put(link.Id, link);
+            if (String.isNotBlank(link.External_Policy_Id__c)) {
+                linkByExtId.put(link.External_Policy_Id__c, link);
+            }
+            if (link.Policy__c != null) {
+                linkByPolicyId.put(link.Policy__c, link);
+            }
+        }
+
+        List<RI_Submission_Policy_Status__c> toUpdate = new List<RI_Submission_Policy_Status__c>();
+        for (Object entryObj : raw) {
+            Map<String, Object> entry = (Map<String, Object>) entryObj;
+            String subStatus = entry.containsKey('subStatus') && entry.get('subStatus') != null
+                ? String.valueOf(entry.get('subStatus'))
+                : null;
+            String xPolicyId = entry.containsKey('xPolicyId') && entry.get('xPolicyId') != null
+                ? String.valueOf(entry.get('xPolicyId'))
+                : null;
+            String policyIdRaw = entry.containsKey('policyId') && entry.get('policyId') != null
+                ? String.valueOf(entry.get('policyId'))
+                : null;
+
+            RI_Submission_Policy_Status__c match = null;
+            if (String.isNotBlank(xPolicyId) && linkByExtId.containsKey(xPolicyId)) {
+                match = linkByExtId.get(xPolicyId);
+            } else if (String.isNotBlank(policyIdRaw)) {
+                try {
+                    match = linkByPolicyId.get((Id) policyIdRaw);
+                } catch (Exception ignored) {
+                    // fall through — no match
+                }
+            }
+
+            Map<String, Object> outcome = new Map<String, Object>();
+            if (xPolicyId != null) {
+                outcome.put('xPolicyId', xPolicyId);
+            }
+            if (policyIdRaw != null) {
+                outcome.put('policyId', policyIdRaw);
+            }
+            if (match == null) {
+                outcome.put('status', 'failed');
+                outcome.put('error', 'No matching policy link found');
+                outcomes.add(outcome);
+                continue;
+            }
+            if (String.isBlank(subStatus)) {
+                outcome.put('status', 'failed');
+                outcome.put('error', 'subStatus is required');
+                outcomes.add(outcome);
+                continue;
+            }
+            if (match.Status__c == subStatus) {
+                outcome.put('status', 'unchanged');
+                outcome.put('subStatus', subStatus);
+                outcomes.add(outcome);
+                continue;
+            }
+            toUpdate.add(new RI_Submission_Policy_Status__c(Id = match.Id, Status__c = subStatus));
+            outcome.put('status', 'updated');
+            outcome.put('subStatus', subStatus);
+            outcomes.add(outcome);
+        }
+
+        if (!toUpdate.isEmpty()) {
+            Boolean prior = RI_SubmissionStatusSyncService.skipOutboundCallback;
+            RI_SubmissionStatusSyncService.skipOutboundCallback = true;
+            try {
+                update toUpdate;
+            } finally {
+                RI_SubmissionStatusSyncService.skipOutboundCallback = prior;
+            }
+        }
+        return outcomes;
     }
 
     @TestVisible

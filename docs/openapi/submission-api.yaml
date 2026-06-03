@@ -308,7 +308,14 @@ paths:
       description: |
         Schema-v2 update path. Identity is the Salesforce `Submission__c.Id`
         returned in the POST response as `submissionId`. Currently mutable
-        fields: `status`, `remarks`. Other fields are ignored.
+        fields: `status`, `remarks`, and `policies[].subStatus` (AH-initiated
+        per-policy state changes). Other fields are ignored.
+
+        AH-initiated `policies[].subStatus` updates are processed with the
+        outbound-callback path suppressed — Salesforce updates the link row
+        and (when the mapping calls for it) the parent policy's
+        `VRNA__Status__c`, but does NOT echo a callback back to AH for
+        these changes.
 
         Returns 404 if the Id doesn't resolve, 400 if `status` is not one of
         the allowed picklist values.
@@ -331,6 +338,23 @@ paths:
                 remarks:
                   type: string
                   maxLength: 2000
+                policies:
+                  type: array
+                  description: |
+                    Per-policy sub-status updates. Each entry identifies a
+                    policy by `xPolicyId` (preferred, caller-supplied
+                    correlation) or `policyId` (Salesforce id). Unmatched
+                    entries are surfaced in the response with
+                    `status: failed`.
+                  items:
+                    type: object
+                    properties:
+                      xPolicyId: { type: string, description: 'Caller-supplied policy correlation id (matches RI_Submission_Policy_Status__c.External_Policy_Id__c).' }
+                      policyId:  { type: string, description: 'Salesforce 18-char VRNA__Policy__c.Id. Used when xPolicyId is absent.' }
+                      subStatus:
+                        type: string
+                        enum: [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired]
+                        description: New AH-facing sub-status.
       responses:
         '200':
           description: Updated
@@ -347,6 +371,17 @@ paths:
                           submissionId: { type: string }
                           status:       { type: string }
                           remarks:      { type: string, nullable: true }
+                          policies:
+                            type: array
+                            description: Per-entry outcomes for the `policies[]` block in the request.
+                            items:
+                              type: object
+                              properties:
+                                xPolicyId: { type: string, nullable: true }
+                                policyId:  { type: string, nullable: true }
+                                subStatus: { type: string, nullable: true }
+                                status:    { type: string, enum: [updated, unchanged, failed] }
+                                error:     { type: string, nullable: true }
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1581,6 +1616,16 @@ components:
         channel: { type: string, description: 'Free-form (schema v2). Defaults to "API" when omitted.' }
         submittedAt: { type: string, format: date-time }
         remarks: { type: string }
+        xSubmissionId:
+          type: string
+          maxLength: 80
+          description: |
+            Caller-supplied submission correlation id. Internal-only — not a
+            Salesforce primary key. Persisted onto every child
+            `RI_Submission_Policy_Status__c` row and echoed in outbound
+            status callbacks so the caller can reconcile against its own
+            ledger.
+          example: AH-SUB-12345
         callbackUrl:
           type: string
           format: uri
@@ -2335,6 +2380,26 @@ components:
           description: |
             Server-assigned. Any client-supplied value is silently discarded.
             The Salesforce 18-char Policy.Id is surfaced in the response.
+        xPolicyId:
+          type: string
+          maxLength: 80
+          description: |
+            Caller-supplied policy correlation id. Internal-only — not a
+            Salesforce primary key. Persisted onto the
+            `RI_Submission_Policy_Status__c` link row and echoed in outbound
+            status callbacks. The caller is responsible for uniqueness in
+            its own id space; the server does not enforce uniqueness.
+          example: AH-POL-001
+        subStatus:
+          type: string
+          readOnly: true
+          enum: [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired]
+          description: |
+            AH-facing business status of this policy within the submission.
+            Read-only on POST. Mutable via `PATCH /api/v2/cap/submissions/{id}`
+            with a `policies[]` block (AH-initiated transitions). SF-initiated
+            transitions (UW claim / quote / bind / etc.) flow outbound as
+            past-tense callbacks (`SUBMISSION.CLAIMED`, `SUBMISSION.QUOTE_SENT`, …).
         accountId:
           type: string
           readOnly: true
@@ -3412,25 +3477,63 @@ components:
     WebhookPayload:
       type: object
       description: |
-        Body POSTed by CAP to the `callbackUrl` supplied on the submission
-        when it reaches a terminal state (`completed`, `partial`, or
-        `failed`). The body is a notification — call back to
-        `GET /api/v2/cap/{accountId}` for the full envelope.
+        Body POSTed by CAP to the `callbackUrl` supplied on the submission.
+
+        Three families of events flow through this same body shape:
+
+        - **Ingest-terminal events** — `SUBMISSION.CREATED` /
+          `SUBMISSION.UPDATED` / `SUBMISSION.DELETED`. Fired when the
+          envelope reaches a terminal ingest state (`completed`, `partial`,
+          `failed`) or is mutated/deleted.
+        - **Per-policy status events** — `SUBMISSION.CLAIMED`,
+          `SUBMISSION.INFO_REQUESTED`, `SUBMISSION.QUOTE_SENT`,
+          `SUBMISSION.BIND_REQUESTED`, `SUBMISSION.BOUND`,
+          `SUBMISSION.LOST`, `SUBMISSION.EXPIRED`. Fired when a UW action on
+          Salesforce moves a policy's AH-facing sub-status. The body always
+          carries the FULL per-policy snapshot (`policies[]`) — receivers
+          route by `eventType` and reconcile each entry by `xPolicyId` (or
+          `policyId`).
 
         Receivers MUST verify the `X-CAP-Signature` header before processing.
         See `docs/openapi/webhook-receiver-guide.md` for verification examples.
-      required: [event, submissionId, accountId, status, attemptNumber, timestamp]
+      required: [event, eventType, submissionId, accountId, attemptNumber, timestamp]
       properties:
         event:
           type: string
-          description: 'Always `submission.<status>` (e.g., `submission.completed`).'
-          example: submission.completed
+          description: |
+            Lowercased dotted event name (e.g. `submission.claimed`).
+            Derived from `eventType` for receivers that prefer the dotted
+            form.
+          example: submission.claimed
+        eventType:
+          type: string
+          description: |
+            Uppercase canonical event constant. Use this as the routing key
+            on receivers that distinguish per-status semantics.
+          enum:
+            - SUBMISSION.CREATED
+            - SUBMISSION.UPDATED
+            - SUBMISSION.DELETED
+            - SUBMISSION.CLAIMED
+            - SUBMISSION.INFO_REQUESTED
+            - SUBMISSION.QUOTE_SENT
+            - SUBMISSION.BIND_REQUESTED
+            - SUBMISSION.BOUND
+            - SUBMISSION.LOST
+            - SUBMISSION.EXPIRED
         submissionId:
           type: string
           description: Salesforce Id of the Submission__c record.
         accountId:
           type: string
           description: Salesforce Id of the related Account.
+        xSubmissionId:
+          type: string
+          nullable: true
+          description: |
+            Caller-supplied submission correlation id (originally provided
+            as `submission.xSubmissionId` on POST). Echoed unchanged so the
+            receiver can reconcile against its own ledger.
         legacyAccountId:
           type: string
           nullable: true
@@ -3440,7 +3543,10 @@ components:
             use `accountId` (the Salesforce Account Id).
         status:
           type: string
-          enum: [completed, partial, failed]
+          description: |
+            Envelope-level ingest status. Present for completeness on every
+            event; not used by per-policy status events for routing.
+          enum: [completed, partial, failed, processing, cancelled]
         source:
           type: string
           nullable: true
@@ -3455,10 +3561,28 @@ components:
           type: string
           format: date-time
           nullable: true
+        policies:
+          type: array
+          description: |
+            Full per-policy snapshot at the moment the event was scheduled.
+            Always emitted whenever the submission has any
+            `RI_Submission_Policy_Status__c` link rows. Receivers should
+            match entries by `xPolicyId` (caller-side correlation) or
+            `policyId` (Salesforce id) and ignore policies they don't track.
+          items:
+            type: object
+            properties:
+              policyId:     { type: string, description: Salesforce 18-char Policy.Id }
+              xPolicyId:    { type: string, nullable: true, description: 'Caller-supplied correlation id, when one was supplied on POST.' }
+              status:
+                type: string
+                enum: [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired]
+                description: AH-facing sub-status at the moment of dispatch.
+              policyStatus: { type: string, nullable: true, description: 'Underlying VRNA__Policy__c.VRNA__Status__c value at the moment of dispatch.' }
         policyOutcomes:
           type: array
           nullable: true
-          description: Per-policy ingestion outcome.
+          description: Per-policy ingestion outcome (ingest-terminal events only).
           items:
             type: object
             properties:

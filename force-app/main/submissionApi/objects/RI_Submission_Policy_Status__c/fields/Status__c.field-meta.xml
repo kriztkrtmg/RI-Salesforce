@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description>AH-facing business status for this policy within the submission. The trigger driver — transitions on this field fan out as outbound callback events via RI_SubmissionStatusSyncService.</description>
+    <externalId>false</externalId>
+    <label>Status</label>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Unclaimed</fullName>
+                <default>true</default>
+                <label>Unclaimed</label>
+            </value>
+            <value>
+                <fullName>Claimed</fullName>
+                <default>false</default>
+                <label>Claimed</label>
+            </value>
+            <value>
+                <fullName>Info Needed</fullName>
+                <default>false</default>
+                <label>Info Needed</label>
+            </value>
+            <value>
+                <fullName>Quotes Sent</fullName>
+                <default>false</default>
+                <label>Quotes Sent</label>
+            </value>
+            <value>
+                <fullName>Bind Requested</fullName>
+                <default>false</default>
+                <label>Bind Requested</label>
+            </value>
+            <value>
+                <fullName>Bound</fullName>
+                <default>false</default>
+                <label>Bound</label>
+            </value>
+            <value>
+                <fullName>Lost</fullName>
+                <default>false</default>
+                <label>Lost</label>
+            </value>
+            <value>
+                <fullName>Expired</fullName>
+                <default>false</default>
+                <label>Expired</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -253,6 +253,18 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_SubmissionStatusMapSelector</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SubmissionPolicyStatusSelector</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SubmissionStatusSyncService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_SuccessResponse</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1233,6 +1245,25 @@
         <field>Submission__c.Underwriting__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Submission__c.External_Submission_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>RI_Submission_Policy_Status__c.External_Submission_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>RI_Submission_Policy_Status__c.External_Policy_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <!-- Status__c is a required field; FLS is implicit and a permset entry is rejected at deploy. -->
+    <!-- Submission__c is the Master-Detail FK; permset entries on M-D fields are rejected at deploy. -->
+    <!-- Policy__c is required at the field level; same implicit-access rule. -->
+
     <!-- Underwriting_Disclosure__c -->
     <fieldPermissions>
         <editable>true</editable>
@@ -3801,6 +3832,15 @@
         <modifyAllRecords>false</modifyAllRecords>
         <object>Submission__c</object>
         <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>RI_Submission_Policy_Status__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>

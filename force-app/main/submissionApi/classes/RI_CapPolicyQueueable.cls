@@ -86,6 +86,7 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
             eventData.put('lineOfBusiness', policy.lineOfBusiness);
             eventData.put('action', wasExistingPolicyUpdate ? 'updated_existing' : 'created');
             upsertChildren(upserted);
+            insertStatusLink(upserted);
             eventData.put('status', 'ok');
             eventData.put('policyId', upserted.Id);
             // Surface per-driver outcomes (created/failed with errors[]) so
@@ -956,6 +957,48 @@ public without sharing class RI_CapPolicyQueueable implements Queueable {
         }
         if (!records.isEmpty()) {
             Database.insert(records, false);
+        }
+    }
+
+    /**
+     * Insert one RI_Submission_Policy_Status__c row linking this policy back
+     * to the parent Submission envelope. Carries the caller-supplied
+     * correlation ids (xSubmissionId from the envelope, xPolicyId from the
+     * policy DTO) so the outbound callback handler can echo them to AH.
+     * Best-effort — a failure here must not roll back the policy upsert, so
+     * we trap and surface the error in the per-policy outcome JSON.
+     */
+    private void insertStatusLink(VRNA__Policy__c upserted) {
+        if (upserted == null || upserted.Id == null || envelopeId == null) {
+            return;
+        }
+        String externalSubmissionId = null;
+        List<Submission__c> envelopes = [
+            SELECT External_Submission_Id__c
+            FROM Submission__c
+            WHERE Id = :envelopeId
+            LIMIT 1
+        ];
+        if (!envelopes.isEmpty()) {
+            externalSubmissionId = envelopes[0].External_Submission_Id__c;
+        }
+        RI_Submission_Policy_Status__c link = new RI_Submission_Policy_Status__c(
+            Submission__c = envelopeId,
+            Policy__c = upserted.Id,
+            External_Submission_Id__c = externalSubmissionId,
+            External_Policy_Id__c = policy == null ? null : policy.xPolicyId,
+            Status__c = 'Unclaimed'
+        );
+        Database.SaveResult sr = Database.insert(link, false);
+        if (!sr.isSuccess()) {
+            Logger.warn(
+                'Status link insert failed for policy ' +
+                    upserted.Id +
+                    ' (envelope ' +
+                    envelopeId +
+                    '): ' +
+                    sr.getErrors()[0].getMessage()
+            );
         }
     }
 

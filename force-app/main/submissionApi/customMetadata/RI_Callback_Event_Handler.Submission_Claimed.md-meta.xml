@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Routes SUBMISSION.CLAIMED to RI_SubmissionUpdateCallbackHandler. The
+    update handler's buildPayload reverse-looks-up the parent Submission via
+    its Callback_Name__c back-reference and emits a full per-policy snapshot
+    with the event type indicating what triggered the dispatch.
+-->
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Submission Claimed</label>
+    <protected>false</protected>
+    <values>
+        <field>Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.CLAIMED</value>
+    </values>
+    <values>
+        <field>Handler_Class__c</field>
+        <value xsi:type="xsd:string">RI_SubmissionUpdateCallbackHandler</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

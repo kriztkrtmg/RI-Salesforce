@@ -24,6 +24,11 @@ public class RI_CapDTO {
         // callers/tests still deserialize cleanly. Will be removed in Phase 3
         // alongside the ingest service rewrite.
         public String submissionId;
+        // Caller-supplied submission correlation id. Persisted onto every
+        // child RI_Submission_Policy_Status__c row (External_Submission_Id__c)
+        // and echoed in outbound status callbacks so the caller can reconcile
+        // against its own ledger. NOT a Salesforce primary key.
+        public String xSubmissionId;
         public String source;
         public String agentCode;
         public String channel;

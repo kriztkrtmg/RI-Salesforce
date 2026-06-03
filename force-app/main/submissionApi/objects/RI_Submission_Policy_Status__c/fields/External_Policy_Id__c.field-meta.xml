@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>External_Policy_Id__c</fullName>
+    <description>Caller-supplied xPolicyId from the POST payload. Correlation id only — not a Salesforce primary key. Marked External ID for lookup performance but not Unique because the caller-side id space may collide across tenants or replays.</description>
+    <externalId>true</externalId>
+    <label>External Policy Id</label>
+    <length>80</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

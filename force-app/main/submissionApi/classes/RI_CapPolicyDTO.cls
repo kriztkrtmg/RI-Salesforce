@@ -17,6 +17,12 @@
 public class RI_CapPolicyDTO {
     public class PolicyDTO {
         public String policyId;
+        // Caller-supplied policy correlation id. Persisted onto the
+        // corresponding RI_Submission_Policy_Status__c row
+        // (External_Policy_Id__c) and echoed in outbound status callbacks so
+        // the caller can reconcile against its own ledger. NOT a Salesforce
+        // primary key.
+        public String xPolicyId;
         public String lineOfBusiness;
         public String department;
         public String effectiveDate;

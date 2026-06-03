@@ -26,6 +26,27 @@ public class RI_CallbackEvents {
     /** Fired when DELETE /api/v2/cap/submissions/{id} removes a Submission. */
     public static final String SUBMISSION_DELETED = 'SUBMISSION.DELETED';
 
+    /** Fired when a UW claims a submission (RI_Submission_Policy_Status__c → Claimed). */
+    public static final String SUBMISSION_CLAIMED = 'SUBMISSION.CLAIMED';
+
+    /** Fired when a UW requests additional info / documents (→ Info Needed). */
+    public static final String SUBMISSION_INFO_REQUESTED = 'SUBMISSION.INFO_REQUESTED';
+
+    /** Fired when UW delivers quotes back to the agent (→ Quotes Sent). */
+    public static final String SUBMISSION_QUOTE_SENT = 'SUBMISSION.QUOTE_SENT';
+
+    /** Fired when an agent submits a bind request and UW acknowledges (→ Bind Requested). */
+    public static final String SUBMISSION_BIND_REQUESTED = 'SUBMISSION.BIND_REQUESTED';
+
+    /** Fired when payment is confirmed and the policy is bound (→ Bound). */
+    public static final String SUBMISSION_BOUND = 'SUBMISSION.BOUND';
+
+    /** Fired when a submission is marked lost on SF (→ Lost). */
+    public static final String SUBMISSION_LOST = 'SUBMISSION.LOST';
+
+    /** Fired when a submission is marked expired on SF (→ Expired). */
+    public static final String SUBMISSION_EXPIRED = 'SUBMISSION.EXPIRED';
+
     // Future parent types (placeholders for code review):
     // public static final String CARRIER_APPOINTMENT_CREATED = 'CARRIER_APPOINTMENT.CREATED';
     // public static final String CARRIER_APPOINTMENT_UPDATED = 'CARRIER_APPOINTMENT.UPDATED';

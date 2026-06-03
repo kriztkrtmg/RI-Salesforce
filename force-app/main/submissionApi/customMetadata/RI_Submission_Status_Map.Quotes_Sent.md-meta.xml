@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Quotes Sent</label>
+    <protected>false</protected>
+    <values>
+        <field>RI_Submission_Status__c</field>
+        <value xsi:type="xsd:string">Quotes Sent</value>
+    </values>
+    <values>
+        <field>Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.QUOTE_SENT</value>
+    </values>
+    <values>
+        <field>Policy_Status__c</field>
+        <value xsi:type="xsd:string">Proposal</value>
+    </values>
+    <values>
+        <field>X_Stage__c</field>
+        <value xsi:type="xsd:string">Quoted / Proposed</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Notes__c</field>
+        <value xsi:type="xsd:string">UW has delivered quotes back to the agent. Covers both the "Quoted" (UW POV) and "Proposed" (agent presents to insured) AH stages — a single SF event.</value>
+    </values>
+</CustomMetadata>
