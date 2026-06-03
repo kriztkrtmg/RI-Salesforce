@@ -48,24 +48,32 @@ public with sharing class RI_CallbackDeliveryJob implements Queueable, Database.
      * @param context  Queueable context (unused).
      */
     public void execute(QueueableContext context) {
-        Callback__c subscription = loadSubscription();
-        if (subscription == null) {
-            return;
-        }
-
-        String body;
         try {
-            body = JSON.serialize(buildPayload(subscription));
-        } catch (Exception e) {
-            recordFailure(subscription, 'Payload build error: ' + e.getMessage());
-            return;
-        }
+            Logger.info('Delivering callback ' + this.callbackId + ' via builder ' + this.payloadBuilderClass);
+            Callback__c subscription = loadSubscription();
+            if (subscription == null) {
+                Logger.warn('Callback ' + this.callbackId + ' no longer exists; skipping delivery');
+                return;
+            }
 
-        try {
-            postCallback(subscription, body);
-            recordSuccess(subscription);
-        } catch (Exception e) {
-            recordFailure(subscription, truncate('Delivery error: ' + e.getMessage(), 255));
+            String body;
+            try {
+                body = JSON.serialize(buildPayload(subscription));
+            } catch (Exception e) {
+                Logger.error('Payload build failed for callback ' + this.callbackId + ': ' + e.getMessage(), e);
+                recordFailure(subscription, 'Payload build error: ' + e.getMessage());
+                return;
+            }
+
+            try {
+                postCallback(subscription, body);
+                recordSuccess(subscription);
+            } catch (Exception e) {
+                Logger.error('Delivery failed for callback ' + this.callbackId + ': ' + e.getMessage(), e);
+                recordFailure(subscription, truncate('Delivery error: ' + e.getMessage(), 255));
+            }
+        } finally {
+            Logger.saveLog();
         }
     }
 
@@ -168,6 +176,7 @@ public with sharing class RI_CallbackDeliveryJob implements Queueable, Database.
         subscription.Last_Attempt_At__c = Datetime.now();
         subscription.Failure_Count__c = 0;
         update subscription;
+        Logger.info('Callback ' + subscription.Id + ' delivered successfully to ' + subscription.Callback_URL__c);
     }
 
     /**
@@ -188,10 +197,12 @@ public with sharing class RI_CallbackDeliveryJob implements Queueable, Database.
             subscription.Status__c = 'Failed';
         }
         update subscription;
+        Logger.warn('Callback ' + subscription.Id + ' attempt ' + attempts + '/' + MAX_ATTEMPTS + ' failed: ' + reason);
 
         if (exhausted) {
             logFinalFailure(subscription, reason);
         } else if (!Test.isRunningTest()) {
+            Logger.info('Re-enqueuing callback ' + subscription.Id + ' for retry (attempt ' + (attempts + 1) + ')');
             // Re-enqueue for another attempt. Guarded out of tests because a test context
             // permits only a single chained enqueue and we assert on the first-attempt state.
             System.enqueueJob(
@@ -220,6 +231,18 @@ public with sharing class RI_CallbackDeliveryJob implements Queueable, Database.
             ', Reason=' +
             reason;
         insert log;
+        Logger.error(
+            'Callback ' +
+                subscription.Id +
+                ' permanently failed after ' +
+                MAX_ATTEMPTS +
+                ' attempts (RI_Log__c ' +
+                log.Id +
+                '). Event=' +
+                subscription.Event_Type__c +
+                ', Reason=' +
+                reason
+        );
     }
 
     /**

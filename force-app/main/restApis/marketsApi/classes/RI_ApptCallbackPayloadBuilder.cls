@@ -20,6 +20,9 @@ public with sharing class RI_ApptCallbackPayloadBuilder implements RI_CallbackPa
     public Map<String, Object> build(SObject oldRecord, SObject newRecord, Callback__c subscription) {
         Appointment__c oldAppt = (Appointment__c) oldRecord;
         Appointment__c newAppt = (Appointment__c) newRecord;
+        Logger.debug(
+            'Building ' + EVENT + ' payload for appointment ' + newAppt.Id + ' (callback ' + subscription.Id + ')'
+        );
 
         Map<String, Object> target = new Map<String, Object>{
             'object' => 'Appointment__c',

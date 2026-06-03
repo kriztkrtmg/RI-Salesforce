@@ -35,8 +35,10 @@ public with sharing class RI_AppointmentRequestCreateDTO {
      */
     public static RI_AppointmentRequestCreateDTO parse(String body) {
         if (String.isBlank(body)) {
+            Logger.debug('Appointment request body is blank; returning empty DTO');
             return new RI_AppointmentRequestCreateDTO();
         }
+        Logger.debug('Parsing appointment request body (' + body.length() + ' chars)');
         return (RI_AppointmentRequestCreateDTO) JSON.deserialize(body, RI_AppointmentRequestCreateDTO.class);
     }
 }

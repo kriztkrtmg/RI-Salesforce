@@ -31,8 +31,19 @@ global with sharing class RI_AppointmentRequestAPI {
         RestRequest req = RestContext.request;
         RestResponse res = RestContext.response;
         try {
+            Logger.info('POST /api/v1/markets/appointment-requests received');
             String rawBody = readBody(req);
             RI_AppointmentRequestCreateDTO body = parseBody(rawBody);
+            Logger.info(
+                'Appointment request parsed: source=' +
+                    body.source +
+                    ', agentId=' +
+                    body.agentId +
+                    ', carrierId=' +
+                    body.carrierId +
+                    ', externalRequestId=' +
+                    body.externalRequestId
+            );
 
             RI_ApiRequestValidator.assertAuthorizedForSource(body.source);
             RI_AppointmentRequestValidator.validate(body);
@@ -43,14 +54,20 @@ global with sharing class RI_AppointmentRequestAPI {
             );
 
             if (result.isReplay) {
+                Logger.info('Appointment request idempotent replay; returning 200 for id: ' + result.data.id);
                 RI_ApiResponseEnvelope.success(result.data).writeTo(res);
             } else {
+                Logger.info('Appointment request created; returning 201 for id: ' + result.data.id);
                 RI_ApiResponseEnvelope.created(result.data).writeTo(res);
             }
         } catch (RI_ApiRequestValidator.ValidationException ve) {
+            Logger.warn('Appointment request rejected [' + ve.httpCode + ']: ' + ve.getMessage());
             RI_ApiResponseEnvelope.error(ve.httpCode, ve.getMessage()).writeTo(res);
         } catch (Exception e) {
+            Logger.error('Unexpected error creating appointment request: ' + e.getMessage(), e);
             RI_ApiResponseEnvelope.error(RI_ApiErrorCode.SERVER_ERROR, RI_ApiErrorCode.MSG_SERVER_ERROR).writeTo(res);
+        } finally {
+            Logger.saveLog();
         }
     }
 

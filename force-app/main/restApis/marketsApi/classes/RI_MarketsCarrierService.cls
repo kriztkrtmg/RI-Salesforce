@@ -71,11 +71,24 @@ public with sharing class RI_MarketsCarrierService {
         String searchText,
         RI_PageRequest page
     ) {
+        Logger.debug(
+            'listCarriers: source=' +
+                source +
+                ', scope=' +
+                scope +
+                ', agentId=' +
+                agentId +
+                ', offset=' +
+                page.offset +
+                ', size=' +
+                page.size
+        );
         Id agentAccountId = resolveAgentAccountId(agentId);
         Boolean mineScope = (scope == SCOPE_MINE);
         String searchPattern = toLikePattern(searchText);
 
         if (mineScope && agentAccountId == null) {
+            Logger.info('listCarriers scope=mine with unresolved agentId "' + agentId + '"; returning empty page');
             return emptyPage(page);
         }
 
@@ -183,6 +196,7 @@ public with sharing class RI_MarketsCarrierService {
         info.hasMore = (page.offset + result.carriers.size()) < total;
         result.pageInfo = info;
 
+        Logger.debug('listCarriers built page: count=' + info.count + ', total=' + info.total);
         return result;
     }
 
@@ -211,6 +225,7 @@ public with sharing class RI_MarketsCarrierService {
      *                   under the source.
      */
     public static RI_MarketsCarrierDTO.Carrier getCarrier(Id carrierId, String source, String agentId) {
+        Logger.debug('getCarrier: carrierId=' + carrierId + ', source=' + source + ', agentId=' + agentId);
         List<Carrier_Attribute__c> appetites = [
             SELECT
                 Id,
@@ -232,8 +247,12 @@ public with sharing class RI_MarketsCarrierService {
         if (appetites.isEmpty()) {
             // Either the carrier doesn't exist or has no active footprint for this source.
             // Both collapse to 404 from the endpoint's perspective (source segregation).
+            Logger.info(
+                'getCarrier: no active appetite footprint for carrier ' + carrierId + ' under source ' + source
+            );
             return null;
         }
+        Logger.debug('getCarrier: ' + appetites.size() + ' active appetite row(s) found for carrier ' + carrierId);
 
         List<Account> accounts = [
             SELECT
@@ -277,9 +296,11 @@ public with sharing class RI_MarketsCarrierService {
      *              `agentId` is blank or resolves to no Account.
      */
     public static RI_MarketsCarrierDTO.CarrierSearchResult searchCarriers(RI_MarketsSearchRequestDTO req) {
+        Logger.debug('searchCarriers: source=' + req.source + ', scope=' + req.scope + ', agentId=' + req.agentId);
         Boolean mineScope = (req.scope == SCOPE_MINE);
         Id agentAccountId = resolveAgentAccountId(req.agentId);
         if (mineScope && agentAccountId == null) {
+            Logger.warn('searchCarriers scope=mine with unresolved agentId "' + req.agentId + '"; rejecting with 400');
             throw new RI_ApiRequestValidator.ValidationException(
                 RI_ApiErrorCode.BAD_REQUEST,
                 'A resolvable agentId is required when scope=mine'
@@ -287,6 +308,7 @@ public with sharing class RI_MarketsCarrierService {
         }
 
         List<Carrier_Attribute__c> candidates = querySearchCandidates(req, mineScope ? agentAccountId : null);
+        Logger.debug('searchCarriers: ' + candidates.size() + ' candidate appetite row(s) before NAICS filter');
 
         Set<Id> matchedCarrierIds = new Set<Id>();
         Boolean hasNaicsFilter = String.isNotBlank(req.naics);
@@ -300,8 +322,10 @@ public with sharing class RI_MarketsCarrierService {
         RI_MarketsCarrierDTO.CarrierSearchResult result = new RI_MarketsCarrierDTO.CarrierSearchResult();
         result.carriers = new List<RI_MarketsCarrierDTO.CarrierSummary>();
         if (matchedCarrierIds.isEmpty()) {
+            Logger.info('searchCarriers: no carriers matched the supplied filters');
             return result;
         }
+        Logger.debug('searchCarriers: ' + matchedCarrierIds.size() + ' carrier(s) matched after NAICS filter');
 
         String searchPattern = toLikePattern(req.searchText);
         List<Account> accounts = [
@@ -377,6 +401,7 @@ public with sharing class RI_MarketsCarrierService {
             'WHERE ' +
             String.join(whereClauses, ' AND ');
 
+        Logger.debug('searchCarriers candidate SOQL: ' + soql);
         return Database.query(soql);
     }
 

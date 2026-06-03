@@ -64,5 +64,6 @@ public with sharing class RI_ApiResponseEnvelope {
         res.statusCode = this.code;
         res.addHeader('Content-Type', 'application/json');
         res.responseBody = Blob.valueOf(JSON.serialize(this, true));
+        Logger.debug('Writing API response: code=' + this.code + ', message=' + this.message);
     }
 }

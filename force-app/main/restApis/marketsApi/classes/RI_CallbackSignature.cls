@@ -18,9 +18,11 @@ public with sharing class RI_CallbackSignature {
      */
     public static String hmacHex(String body, String secret) {
         if (String.isBlank(secret)) {
+            Logger.warn('No HMAC secret available; callback body will be sent unsigned');
             return null;
         }
         Blob mac = Crypto.generateMac('HmacSHA256', Blob.valueOf(body), Blob.valueOf(secret));
+        Logger.debug('Computed HMAC-SHA256 signature for callback body (' + body.length() + ' chars)');
         return EncodingUtil.convertToHex(mac);
     }
 }

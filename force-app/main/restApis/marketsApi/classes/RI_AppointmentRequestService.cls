@@ -59,8 +59,10 @@ public with sharing class RI_AppointmentRequestService {
      *                                                      409 (idempotency conflict).
      */
     public static CreateResult createAppointmentRequest(RI_AppointmentRequestCreateDTO body, String rawBody) {
+        Logger.info('Creating appointment request for source=' + body.source + ', agentId=' + body.agentId);
         Account agent = resolveAgent(body.agentId);
         Account carrier = resolveCarrier(body.carrierId);
+        Logger.debug('Resolved agent ' + agent.Id + ' and carrier ' + carrier.Id);
         enforceCallbackHostAllowlist(body.source, body.statusCallbackUrl);
 
         String compositeKey = RI_ApptRequestIdempotencyService.buildCompositeKey(body.source, body.externalRequestId);
@@ -71,11 +73,15 @@ public with sharing class RI_AppointmentRequestService {
             bodyHash
         );
         if (idempotency.outcome == RI_ApptRequestIdempotencyService.Outcome.REPLAY) {
+            Logger.info(
+                'Idempotent replay for compositeKey=' + compositeKey + '; reusing request ' + idempotency.existing.Id
+            );
             return new CreateResult(buildResponse(idempotency.existing.Id), true);
         }
 
         Request__c request = buildRequest(body, agent, carrier, compositeKey, bodyHash);
         insert request;
+        Logger.info('Inserted Request__c ' + request.Id + ' (compositeKey=' + compositeKey + ')');
 
         // The AfterInsert trigger creates the companion Appointment__c synchronously
         // in this transaction; re-query it for the response and the callback link.
@@ -83,6 +89,9 @@ public with sharing class RI_AppointmentRequestService {
 
         if (appointment != null) {
             insert buildCallback(body, appointment.Id);
+            Logger.info('Registered status_changed callback for companion appointment ' + appointment.Id);
+        } else {
+            Logger.warn('No companion Appointment__c found for Request__c ' + request.Id + '; callback not registered');
         }
 
         return new CreateResult(buildResponse(request.Id), false);
@@ -102,6 +111,7 @@ public with sharing class RI_AppointmentRequestService {
             LIMIT 1
         ];
         if (agents.isEmpty()) {
+            Logger.warn('Agent not found for agentId: ' + agentId);
             throw new RI_ApiRequestValidator.ValidationException(
                 RI_ApiErrorCode.NOT_FOUND,
                 'Agent not found for agentId: ' + agentId
@@ -130,6 +140,7 @@ public with sharing class RI_AppointmentRequestService {
             LIMIT 1
         ];
         if (carriers.isEmpty()) {
+            Logger.warn('Carrier not found or not visible for carrierId: ' + carrierId);
             throw new RI_ApiRequestValidator.ValidationException(
                 RI_ApiErrorCode.NOT_FOUND,
                 'Carrier not found or not visible for carrierId: ' + carrierId
@@ -187,6 +198,7 @@ public with sharing class RI_AppointmentRequestService {
             }
         }
         if (!allowedHosts.contains(host)) {
+            Logger.warn('Callback host "' + host + '" not in allowlist for source: ' + source);
             throw new RI_ApiRequestValidator.ValidationException(
                 RI_ApiErrorCode.BAD_REQUEST,
                 'statusCallbackUrl host is not in the registered allowlist for source: ' + source

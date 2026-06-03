@@ -38,6 +38,20 @@ global with sharing class RI_MarketsCarriersListAPI {
             String searchTextParam = req.params.get('searchText');
             String offsetParam = req.params.get('offset');
             String sizeParam = req.params.get('size');
+            Logger.info(
+                'GET /api/v1/markets/carriers received: source=' +
+                    source +
+                    ', scope=' +
+                    scopeParam +
+                    ', agentId=' +
+                    agentId +
+                    ', searchText=' +
+                    searchTextParam +
+                    ', offset=' +
+                    offsetParam +
+                    ', size=' +
+                    sizeParam
+            );
 
             RI_ApiRequestValidator.validateSource(source);
             RI_ApiRequestValidator.assertAuthorizedForSource(source);
@@ -54,11 +68,23 @@ global with sharing class RI_MarketsCarriersListAPI {
                 page
             );
 
+            Logger.info(
+                'Carrier list returning ' +
+                    data.pageInfo.count +
+                    ' of ' +
+                    data.pageInfo.total +
+                    ' carrier(s); hasMore=' +
+                    data.pageInfo.hasMore
+            );
             RI_ApiResponseEnvelope.success(data).writeTo(res);
         } catch (RI_ApiRequestValidator.ValidationException ve) {
+            Logger.warn('Carrier list request rejected [' + ve.httpCode + ']: ' + ve.getMessage());
             RI_ApiResponseEnvelope.error(ve.httpCode, ve.getMessage()).writeTo(res);
         } catch (Exception e) {
+            Logger.error('Unexpected error listing carriers: ' + e.getMessage(), e);
             RI_ApiResponseEnvelope.error(RI_ApiErrorCode.SERVER_ERROR, RI_ApiErrorCode.MSG_SERVER_ERROR).writeTo(res);
+        } finally {
+            Logger.saveLog();
         }
     }
 }

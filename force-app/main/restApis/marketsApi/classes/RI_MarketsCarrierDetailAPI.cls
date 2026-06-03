@@ -31,14 +31,19 @@ global with sharing class RI_MarketsCarrierDetailAPI {
         RestRequest req = RestContext.request;
         RestResponse res = RestContext.response;
         try {
+            Logger.info('GET /api/v1/markets/carriers/{id} received: uri=' + req.requestURI);
             String carrierIdParam = extractCarrierId(req.requestURI);
             if (carrierIdParam == 'search' || String.isBlank(carrierIdParam)) {
+                Logger.warn('Carrier detail request missing/invalid carrier Id segment: ' + carrierIdParam);
                 RI_ApiResponseEnvelope.error(RI_ApiErrorCode.NOT_FOUND, RI_ApiErrorCode.MSG_NOT_FOUND).writeTo(res);
                 return;
             }
 
             String source = req.params.get('source');
             String agentId = req.params.get('agentId');
+            Logger.info(
+                'Carrier detail lookup: carrierId=' + carrierIdParam + ', source=' + source + ', agentId=' + agentId
+            );
 
             RI_ApiRequestValidator.validateSource(source);
             RI_ApiRequestValidator.assertAuthorizedForSource(source);
@@ -47,15 +52,21 @@ global with sharing class RI_MarketsCarrierDetailAPI {
             RI_MarketsCarrierDTO.Carrier carrier = RI_MarketsCarrierService.getCarrier(carrierId, source, agentId);
 
             if (carrier == null) {
+                Logger.warn('Carrier not found for id=' + carrierId + ' under source=' + source + '; returning 404');
                 RI_ApiResponseEnvelope.error(RI_ApiErrorCode.NOT_FOUND, 'Carrier not found').writeTo(res);
                 return;
             }
 
+            Logger.info('Carrier detail returning carrier id=' + carrier.id);
             RI_ApiResponseEnvelope.success(carrier).writeTo(res);
         } catch (RI_ApiRequestValidator.ValidationException ve) {
+            Logger.warn('Carrier detail request rejected [' + ve.httpCode + ']: ' + ve.getMessage());
             RI_ApiResponseEnvelope.error(ve.httpCode, ve.getMessage()).writeTo(res);
         } catch (Exception e) {
+            Logger.error('Unexpected error retrieving carrier detail: ' + e.getMessage(), e);
             RI_ApiResponseEnvelope.error(RI_ApiErrorCode.SERVER_ERROR, RI_ApiErrorCode.MSG_SERVER_ERROR).writeTo(res);
+        } finally {
+            Logger.saveLog();
         }
     }
 

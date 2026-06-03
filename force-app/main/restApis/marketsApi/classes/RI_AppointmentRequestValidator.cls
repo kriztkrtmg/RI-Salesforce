@@ -29,6 +29,7 @@ public with sharing class RI_AppointmentRequestValidator {
      *                                                      422 for business-rule violations.
      */
     public static void validate(RI_AppointmentRequestCreateDTO body) {
+        Logger.debug('Validating appointment request body for source: ' + body.source);
         RI_ApiRequestValidator.validateSource(body.source);
         RI_ApiRequestValidator.requireParam(body.agentId, 'agentId');
         validateCarrierIdShape(body.carrierId);

@@ -44,8 +44,10 @@ public with sharing class RI_MarketsSearchRequestDTO {
      */
     public static RI_MarketsSearchRequestDTO parse(String body) {
         if (String.isBlank(body)) {
+            Logger.debug('Carrier search body is blank; returning empty DTO');
             return new RI_MarketsSearchRequestDTO();
         }
+        Logger.debug('Parsing carrier search body (' + body.length() + ' chars)');
         return (RI_MarketsSearchRequestDTO) JSON.deserialize(body, RI_MarketsSearchRequestDTO.class);
     }
 }

@@ -285,6 +285,8 @@ public with sharing class RI_ApiRequestValidator {
      * @param source  Validated source string (call `validateSource` first).
      */
     public static void assertAuthorizedForSource(String source) {
+        // Stub authorization hook — log for traceability of which source was authorized.
+        Logger.debug('assertAuthorizedForSource (stub - allow) for source: ' + source);
         return;
     }
 }

@@ -85,8 +85,10 @@ public with sharing class RI_ApptRequestIdempotencyService {
      */
     public static CheckResult check(String compositeKey, String bodyHash) {
         if (String.isBlank(compositeKey)) {
+            Logger.debug('Idempotency check skipped (no externalRequestId); treating as FIRST_CALL');
             return new CheckResult(Outcome.FIRST_CALL, null);
         }
+        Logger.debug('Idempotency check for compositeKey=' + compositeKey);
 
         List<Request__c> matches = [
             SELECT Id, Name, Status__c, CreatedDate, Idempotency_Body_Hash__c
@@ -96,14 +98,23 @@ public with sharing class RI_ApptRequestIdempotencyService {
         ];
 
         if (matches.isEmpty()) {
+            Logger.info('Idempotency: FIRST_CALL for compositeKey=' + compositeKey);
             return new CheckResult(Outcome.FIRST_CALL, null);
         }
 
         Request__c existing = matches[0];
         if (existing.Idempotency_Body_Hash__c == bodyHash) {
+            Logger.info('Idempotency: REPLAY for compositeKey=' + compositeKey + '; existing request ' + existing.Id);
             return new CheckResult(Outcome.REPLAY, existing);
         }
 
+        Logger.warn(
+            'Idempotency: CONFLICT for compositeKey=' +
+                compositeKey +
+                '; key reused with a different body (existing ' +
+                existing.Id +
+                ')'
+        );
         throw new RI_ApiRequestValidator.ValidationException(
             RI_ApiErrorCode.CONFLICT,
             'externalRequestId reused with a different request body. Original request: ' +
