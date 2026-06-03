@@ -107,47 +107,52 @@ private class RI_SubmissionStatusSyncService_TEST {
     }
 
     @IsTest
-    static void transitionToClaimedSchedulesOutboundCallback() {
+    static void transitionToClaimedMutatesExistingCallback() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             seedMappings();
             Submission__c env = buildSubmissionWithCallback('https://example.com/cap-status');
             VRNA__Policy__c p = buildPolicy(env.Account__c);
             RI_Submission_Policy_Status__c link = buildLink(env, p, 'AH-POL-001');
 
-            // capture pre-state callback count so we can assert a *new* row was scheduled
+            // Exactly one callback row exists pre-transition (the SUBMISSION.CREATED registration).
             Integer before = [SELECT COUNT() FROM RI_Callback__c];
+            System.assertEquals(1, before, 'POST registration created exactly one callback row');
 
             Test.startTest();
             link.Status__c = 'Claimed';
             update link;
             Test.stopTest();
 
+            // Still exactly one row — the transition MUTATED it, didn't insert another.
             Integer after = [SELECT COUNT() FROM RI_Callback__c];
-            System.assert(after > before, 'a new RI_Callback__c row should be scheduled');
+            System.assertEquals(before, after, 'no new RI_Callback__c row should be created on transition');
 
-            List<RI_Callback__c> claimed = [
-                SELECT Event_Type__c, Status__c, URL__c
+            // That single row's Event_Type__c is now CLAIMED.
+            List<RI_Callback__c> rows = [
+                SELECT Event_Type__c, URL__c, Attempt_Number__c
                 FROM RI_Callback__c
-                WHERE Event_Type__c = :RI_CallbackEvents.SUBMISSION_CLAIMED
             ];
-            System.assertEquals(1, claimed.size(), 'exactly one CLAIMED callback should exist');
-            System.assertEquals('https://example.com/cap-status', claimed[0].URL__c);
+            System.assertEquals(1, rows.size());
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_CLAIMED, rows[0].Event_Type__c);
+            System.assertEquals(
+                'https://example.com/cap-status',
+                rows[0].URL__c,
+                'URL is preserved across event mutations'
+            );
+            System.assertEquals(1, rows[0].Attempt_Number__c, 'attempt counter is reset on each new event');
         }
     }
 
     @IsTest
-    static void unchangedStatusDoesNotScheduleCallback() {
+    static void unchangedStatusDoesNotMutateCallback() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             seedMappings();
             Submission__c env = buildSubmissionWithCallback('https://example.com/cap-status');
             VRNA__Policy__c p = buildPolicy(env.Account__c);
             RI_Submission_Policy_Status__c link = buildLink(env, p, 'AH-POL-002');
 
-            Integer claimedBefore = [
-                SELECT COUNT()
-                FROM RI_Callback__c
-                WHERE Event_Type__c = :RI_CallbackEvents.SUBMISSION_CLAIMED
-            ];
+            // Snapshot the registration row's Event_Type__c — it should NOT change.
+            RI_Callback__c initial = [SELECT Id, Event_Type__c FROM RI_Callback__c LIMIT 1];
 
             Test.startTest();
             // touch a different field — Status__c untouched
@@ -155,21 +160,17 @@ private class RI_SubmissionStatusSyncService_TEST {
             update link;
             Test.stopTest();
 
-            Integer claimedAfter = [
-                SELECT COUNT()
-                FROM RI_Callback__c
-                WHERE Event_Type__c = :RI_CallbackEvents.SUBMISSION_CLAIMED
-            ];
+            RI_Callback__c after = [SELECT Event_Type__c FROM RI_Callback__c WHERE Id = :initial.Id];
             System.assertEquals(
-                claimedBefore,
-                claimedAfter,
-                'no callback should be scheduled when Status__c is unchanged'
+                initial.Event_Type__c,
+                after.Event_Type__c,
+                'callback Event_Type__c should not change when Status__c is unchanged'
             );
         }
     }
 
     @IsTest
-    static void noCallbackUrlSkipsDispatch() {
+    static void noCallbackRegisteredSkipsDispatch() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             seedMappings();
             // Submission with NO callback registered
@@ -178,6 +179,7 @@ private class RI_SubmissionStatusSyncService_TEST {
             RI_Submission_Policy_Status__c link = buildLink(env, p, 'AH-POL-003');
 
             Integer before = [SELECT COUNT() FROM RI_Callback__c];
+            System.assertEquals(0, before, 'no callback registered when callbackUrl is absent');
 
             Test.startTest();
             link.Status__c = 'Claimed';
@@ -185,7 +187,7 @@ private class RI_SubmissionStatusSyncService_TEST {
             Test.stopTest();
 
             Integer after = [SELECT COUNT() FROM RI_Callback__c];
-            System.assertEquals(before, after, 'no callback row should be scheduled when no URL is registered');
+            System.assertEquals(before, after, 'no callback row should be created when none was registered');
         }
     }
 

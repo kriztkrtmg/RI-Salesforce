@@ -102,49 +102,28 @@ public with sharing class RI_SubmissionStatusSyncService {
             return;
         }
 
-        // Pull URLs for all referenced callback names in one query.
-        Set<String> callbackNames = new Set<String>();
-        for (RI_Submission_Policy_Status__c link : changed) {
-            if (link.Submission__r != null && String.isNotBlank(link.Submission__r.Callback_Name__c)) {
-                callbackNames.add(link.Submission__r.Callback_Name__c);
-            }
-        }
-        Map<String, String> urlByCallbackName = new Map<String, String>();
-        if (!callbackNames.isEmpty()) {
-            for (RI_Callback__c cb : [
-                SELECT Name, URL__c
-                FROM RI_Callback__c
-                WHERE Name IN :callbackNames
-            ]) {
-                if (String.isNotBlank(cb.URL__c)) {
-                    urlByCallbackName.put(cb.Name, cb.URL__c);
-                }
-            }
-        }
-
-        Set<Id> submissionsToEnqueue = new Set<Id>();
+        // One callback row per submission, registered at the initial POST.
+        // Each transition mutates that row's Event_Type__c via
+        // RI_CallbackService.dispatchEvent — no new RI_Callback__c is
+        // inserted. If the parent never registered a callback (no
+        // Callback_Name__c), dispatchEvent returns null and we log the skip.
         List<RI_Log__c> logs = new List<RI_Log__c>();
-
         for (RI_Submission_Policy_Status__c link : changed) {
             String eventType = RI_SubmissionStatusMapSelector.eventTypeFor(link.Status__c);
             if (String.isBlank(eventType)) {
                 continue;
             }
             String cbName = link.Submission__r == null ? null : link.Submission__r.Callback_Name__c;
-            String url = String.isBlank(cbName) ? null : urlByCallbackName.get(cbName);
-            if (String.isBlank(url)) {
-                logs.add(buildLog(LOG_ACTION_SKIP, link, eventType, 'no_callback_url'));
+            if (String.isBlank(cbName)) {
+                logs.add(buildLog(LOG_ACTION_SKIP, link, eventType, 'no_callback_registered'));
                 continue;
             }
-            RI_Callback__c scheduled = RI_CallbackService.schedule(eventType, link.Submission__c, url);
-            if (scheduled != null) {
-                submissionsToEnqueue.add(link.Submission__c);
-                logs.add(buildLog(LOG_ACTION_TRANSITION, link, eventType, scheduled.Name));
+            RI_Callback__c dispatched = RI_CallbackService.dispatchEvent(link.Submission__c, eventType);
+            if (dispatched == null) {
+                logs.add(buildLog(LOG_ACTION_SKIP, link, eventType, 'callback_not_found'));
+                continue;
             }
-        }
-
-        for (Id submissionId : submissionsToEnqueue) {
-            RI_CallbackService.enqueueForParent(submissionId);
+            logs.add(buildLog(LOG_ACTION_TRANSITION, link, eventType, dispatched.Name));
         }
 
         if (!logs.isEmpty()) {
@@ -179,8 +158,9 @@ public with sharing class RI_SubmissionStatusSyncService {
         return new RI_LoggingBuilder()
             .setAction(action)
             .setApiPath('/api/v2/cap/submissions/status')
-            .setStatus(action == LOG_ACTION_TRANSITION ? 'scheduled' : 'skipped')
+            .setStatus(action == LOG_ACTION_TRANSITION ? 'Success' : 'Waiting')
             .setDescription(message)
+            .setOwnerId(UserInfo.getUserId())
             .setRecordId(link.Id)
             .setSObjectType('RI_Submission_Policy_Status__c')
             .setNumberOfRecords(1)

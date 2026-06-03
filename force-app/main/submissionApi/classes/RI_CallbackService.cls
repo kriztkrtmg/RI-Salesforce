@@ -115,6 +115,61 @@ public with sharing class RI_CallbackService {
     }
 
     /**
+     * @description Re-dispatches the parent's existing RI_Callback__c row with
+     *              a new Event_Type__c. Used for every event AFTER the initial
+     *              registration (which still goes through `schedule()`):
+     *              SF-side status transitions, inbound PATCH/DELETE echoes,
+     *              etc. **Does NOT insert a new row.** The model is one
+     *              callback row per submission; that row carries the URL set
+     *              at registration and the current dispatch state.
+     *
+     *              Resets dispatch state on the row (Attempt_Number__c=1,
+     *              HTTP_Status_Code__c=null, etc.) so the dispatcher treats
+     *              this as a fresh attempt. The URL is preserved.
+     *
+     *              Returns null when the parent type has no adapter, the
+     *              parent never registered a callback, or required inputs are
+     *              missing.
+     */
+    public static RI_Callback__c dispatchEvent(Id parentId, String eventType) {
+        if (parentId == null || String.isBlank(eventType)) {
+            return null;
+        }
+        RI_CallbackParentAdapter adapter = RI_CallbackParentRegistry.forParentId(parentId);
+        if (adapter == null) {
+            return null;
+        }
+        String callbackName = adapter.readCallbackName(parentId);
+        if (String.isBlank(callbackName)) {
+            // Parent never registered a callback — nothing to dispatch.
+            return null;
+        }
+        List<RI_Callback__c> rows = [
+            SELECT Id, Name, Event_Type__c, URL__c, Status__c, Attempt_Number__c
+            FROM RI_Callback__c
+            WHERE Name = :callbackName
+            LIMIT 1
+        ];
+        if (rows.isEmpty()) {
+            return null;
+        }
+        RI_Callback__c cb = rows[0];
+        cb.Event_Type__c = eventType;
+        cb.Status__c = 'pending';
+        cb.Attempt_Number__c = 1;
+        cb.HTTP_Status_Code__c = null;
+        cb.Error_Message__c = null;
+        cb.Last_Attempted_At__c = null;
+        cb.Delivered_At__c = null;
+        cb.Next_Retry_At__c = null;
+        cb.Request_Payload__c = null;
+        cb.Response_Body__c = null;
+        update cb;
+        RI_CallbackDispatcher.enqueue(cb.Id);
+        return cb;
+    }
+
+    /**
      * @description GET-projection helper. Returns null when the parent type
      *              has no adapter or no callback is registered. The list-of-
      *              maps shape is what REST consumers serialize into the

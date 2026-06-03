@@ -638,13 +638,25 @@ Eight seed rows (one per `Status__c` picklist value):
 `Policy_Status` and `X_Stage` are reference-only — runtime only reads
 `RI_Submission_Status__c` (the key) and `Event_Type__c`.
 
-### Known limitation — rapid sequential transitions
+### Dispatch model — one callback row per submission
 
-The handler resolves the parent Submission via `WHERE Callback_Name__c = :callback.Name`. Each call to `RI_CallbackService.schedule` overwrites `Submission__c.Callback_Name__c` to the new row, so if **N transitions fire faster than the async dispatcher can drain them**, only the most-recent callback retains the back-reference; the earlier ones abandon with `Handler returned null payload (parent record likely missing)`.
+The callback row is created **once**, at initial registration (typically the POST that carries `submission.callbackUrl`). Every subsequent event — SF-driven status transitions, inbound PATCH/DELETE echoes — **mutates the same row** via `RI_CallbackService.dispatchEvent(parentId, eventType)`:
 
-Verified on qastageb 2026-06-03 — 5 transitions enqueued in a single Apex execution produced 5 callback rows, 4 abandoned, 1 (the last) reached the HTTP layer.
+- `Event_Type__c` ← the new past-tense constant (e.g. `SUBMISSION.CLAIMED`)
+- `Status__c` ← `pending`
+- `Attempt_Number__c` ← `1`
+- `HTTP_Status_Code__c`, `Error_Message__c`, `Last_Attempted_At__c`, `Delivered_At__c`, `Next_Retry_At__c`, `Request_Payload__c`, `Response_Body__c` ← cleared
+- `URL__c` ← unchanged (registered at POST time, immutable thereafter)
 
-In practice UW actions are minutes apart and the dispatcher delivers in <1s, so the race is uncommon. It can also surface during retries: if a callback is in `failed` state with `Next_Retry_At__c` 12h out and a new transition happens in between, the retry will abandon. Fix path when the impact warrants: persist the parent Id directly on `RI_Callback__c` (so the handler doesn't depend on the live back-reference) — deferred for now.
+The dispatcher Queueable is then enqueued for the same row Id. The handler's reverse-lookup (`SELECT Submission__c WHERE Callback_Name__c = :callback.Name`) is stable because `Submission__c.Callback_Name__c` is written once at registration and never overwritten.
+
+**Side effect:** the `RI_Callback__c` table holds only the **current** dispatch state per submission; it is not a per-event audit log. Use `RI_Log__c` entries (action = `cap_status_transition`) for the audit trail of "what events fired and when."
+
+### Behavior under rapid sequential transitions
+
+If two transitions fire faster than the async dispatcher drains the queue, both mutate the same row. The Queueable reads the row at execution time, so it sees whichever `Event_Type__c` is latest when it actually runs — i.e. the **last-write-wins**. Earlier events in that burst may not be delivered as distinct POSTs to the caller.
+
+In practice UW actions are minutes apart and the dispatcher delivers in <1s, so the burst pattern is uncommon. Retries during transition bursts have the same "latest wins" behavior. If you need every event in a burst delivered separately, queue them through a serializing mechanism — out of scope for v1.
 
 ### Inbound (PATCH) status updates
 
