@@ -80,21 +80,33 @@ public with sharing class RI_AppointmentRequestService {
         }
 
         Request__c request = buildRequest(body, agent, carrier, compositeKey, bodyHash);
-        insert request;
-        Logger.info('Inserted Request__c ' + request.Id + ' (compositeKey=' + compositeKey + ')');
 
-        // The AfterInsert trigger creates the companion Appointment__c synchronously
-        // in this transaction; re-query it for the response and the callback link.
-        Appointment__c appointment = queryCompanionAppointment(request.Id);
+        // Atomic create: the Request__c, its trigger-spawned companion Appointment__c, and the
+        // status callback subscription must all land together. If any step fails, roll the whole
+        // thing back so we never leave a half-created request (and never return a partial 201).
+        Savepoint sp = Database.setSavepoint();
+        try {
+            insert request;
+            Logger.info('Inserted Request__c ' + request.Id + ' (compositeKey=' + compositeKey + ')');
 
-        if (appointment != null) {
+            // The AfterInsert trigger creates the companion Appointment__c synchronously
+            // in this transaction; re-query it for the response and the callback link.
+            Appointment__c appointment = queryCompanionAppointment(request.Id);
+            if (appointment == null) {
+                // The companion Appointment__c is mandatory. A Request__c without it (and without
+                // its status callback) is a broken half-created state, so fail the whole create.
+                throw new RI_ServiceException('Companion Appointment__c was not created for Request__c ' + request.Id);
+            }
+
             insert buildCallback(body, appointment.Id);
             Logger.info('Registered status_changed callback for companion appointment ' + appointment.Id);
-        } else {
-            Logger.warn('No companion Appointment__c found for Request__c ' + request.Id + '; callback not registered');
-        }
 
-        return new CreateResult(buildResponse(request.Id), false);
+            return new CreateResult(buildResponse(request.Id), false);
+        } catch (Exception e) {
+            Database.rollback(sp);
+            Logger.error('Appointment request create failed; rolled back all changes: ' + e.getMessage(), e);
+            throw e;
+        }
     }
 
     /**

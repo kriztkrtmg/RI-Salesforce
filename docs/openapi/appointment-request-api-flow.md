@@ -111,7 +111,7 @@ sequenceDiagram
     participant Trg as RI_RequestTrigger →<br/>RI_Request.AfterInsert
     participant Env as RI_ApiResponseEnvelope
 
-    AH->>API: POST body + Bearer token + Idempotency-Key
+    AH->>API: POST body (incl. externalRequestId) + Bearer token
     API->>V: assertAuthorizedForSource(body.source, integrationUser)
     V-->>API: ok / 403 FORBIDDEN_SOURCE
     API->>V: validate body shape & enums

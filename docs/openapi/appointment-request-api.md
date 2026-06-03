@@ -22,7 +22,8 @@ Shares routing + auth with the AHP-55 Markets API
 | --- | --- | --- |
 | `Authorization: Bearer <token>` | Yes | Salesforce OAuth via a per-partner Connected App. |
 | `Content-Type: application/json` | Yes | |
-| `Idempotency-Key` | Recommended | ≤64 chars. See §6. |
+
+Idempotency is carried in the request body (`externalRequestId`), not a header — see §6.
 
 A bearer token is scoped to exactly one `source` — cross-source mixing is
 rejected with `403 FORBIDDEN_SOURCE`. `with sharing` on every Apex class.
@@ -118,8 +119,7 @@ is only via the idempotency key (§6).
       "id": "a0Cxx0000003DxYEAU",
       "name": "APT-005678",
       "carrierAppointmentStatus": "Initiated",
-      "states": ["GA", "FL"],
-      "dueDate": null
+      "states": ["GA", "FL"]
     },
     "links": {
       "self": "/api/v1/markets/appointment-requests/a0Bxx0000004CxYEAU",
@@ -129,6 +129,22 @@ is only via the idempotency key (§6).
 }
 ```
 
+> **Null fields are omitted, not sent as `null`.** The envelope serializes with
+> `JSON.serialize(this, true)`, so any null field disappears from the wire
+> payload — e.g. `appointment.dueDate` is absent when `Due_Date__c` is empty
+> (shown above). Consumers must treat a missing key as null.
+>
+> **The create is atomic.** A successful `201`/`200` always includes the
+> `appointment` object and `links.appointment`: the `Request__c`, its
+> trigger-spawned companion `Appointment__c`, and the status-callback
+> subscription are inserted under a single savepoint and rolled back together if
+> any step fails. A missing companion `Appointment__c` is therefore never a
+> partial success — it is a `500 SERVER_ERROR` with the whole request rolled
+> back, not a `201` with the `appointment` block omitted.
+
+An idempotent replay returns the same `data` shape with `code: 200` /
+`message: "Success"` instead of `201` / `"Created"` (§6).
+
 The API does not itself create the appointment — it lets the trigger do it,
 then re-queries by `Request__c = :requestId` in the same transaction.
 
@@ -136,25 +152,41 @@ then re-queries by `Request__c = :requestId` in the same transaction.
 
 ## 5. Errors
 
-All responses go through `RI_ApiResponseEnvelope`. `data` is omitted on
-error; null fields suppressed at serialization.
+All responses go through `RI_ApiResponseEnvelope`. On error the body is just
+`{ code, message }` — `data` is omitted, and null fields are suppressed at
+serialization.
 
-| HTTP | `code` | Trigger |
-| --- | --- | --- |
-| 400 | `BAD_REQUEST` | Malformed JSON; required field missing/blank; invalid enum/format. |
-| 401 | `UNAUTHENTICATED` | Missing or expired bearer token. |
-| 403 | `FORBIDDEN_SOURCE` | Caller not authorized for the requested `source`. |
-| 404 | `AGENT_NOT_FOUND` | `agentId` does not resolve. |
-| 404 | `CARRIER_NOT_FOUND` | `carrierId` does not resolve to a visible Carrier Account. |
-| 409 | `DUPLICATE_REQUEST` | `externalRequestId` reused with a different body (§6). |
-| 500 | `SERVER_ERROR` | Unhandled exception; details land in `RI_Log__c`. |
+**`code` is the numeric HTTP status, and `message` is free text.** There is no
+symbolic error-code field in the payload today (the names in the first column
+below are for reference only — they do **not** appear on the wire). Example
+error body:
+
+```json
+{ "code": 404, "message": "Agent not found for agentId: demo-agent-001" }
+```
+
+| HTTP `code` | Reference name | Trigger | Example `message` |
+| --- | --- | --- | --- |
+| 400 | `BAD_REQUEST` | Malformed JSON; required field missing/blank; invalid enum/format. | `"Missing required parameter: agentId"` |
+| 403 | `FORBIDDEN_SOURCE` | Caller not authorized for the requested `source`. **Not enforced yet** — `assertAuthorizedForSource` is a stub that allows all sources (see code TODO). | `"Forbidden"` |
+| 404 | `AGENT_NOT_FOUND` | `agentId` does not resolve. | `"Agent not found for agentId: …"` |
+| 404 | `CARRIER_NOT_FOUND` | `carrierId` does not resolve to a visible Carrier Account. | `"Carrier not found or not visible for carrierId: …"` |
+| 409 | `DUPLICATE_REQUEST` | `externalRequestId` reused with a different body (§6). | `"externalRequestId reused with a different request body. Original request: …"` |
+| 422 | `UNPROCESSABLE_ENTITY` | Well-formed but business-rule violation (e.g. `expectedPoliciesBoundPerMonth` < 0). | `"expectedPoliciesBoundPerMonth must be greater than or equal to 0"` |
+| 500 | `SERVER_ERROR` | Unhandled exception; details land in `RI_Log__c`. | `"Internal Server Error"` |
+
+> **Auth note:** the `401 UNAUTHENTICATED` case is enforced by the Salesforce
+> REST/OAuth layer before this Apex runs, so it is not produced by
+> `RI_ApiResponseEnvelope` and is omitted from the table above.
 
 ---
 
 ## 6. Idempotency
 
-Partners SHOULD send `externalRequestId` (or `Idempotency-Key` header — see
-Q2) on every create.
+Partners SHOULD send the `externalRequestId` body field on every create. The
+idempotency channel is the request body only — there is no `Idempotency-Key`
+header (resolved Q2). When `externalRequestId` is omitted, idempotency is
+skipped and every call creates a new request.
 
 | Scenario | Response |
 | --- | --- |
@@ -303,8 +335,10 @@ X-Renegade-Signature: sha256=<HMAC of body using shared secret>   // Q12
 1. **`Source__c` on `Request__c`.** AHP-55 added it on `Carrier_Attribute__c`.
    Mirror on `Request__c` (recommend, for reportability), or treat as
    request-time metadata only?
-2. **Idempotency channel.** Body field, header, or both? Recommend: header
-   primary, persist into `External_Request_Id__c` for reporting.
+2. ~~**Idempotency channel.** Body field, header, or both?~~ **Resolved:**
+   body field (`externalRequestId`) only — no `Idempotency-Key` header.
+   Persisted into `External_Request_Id__c` (composite `source::externalRequestId`)
+   for reporting.
 3. **Idempotent replay status code.** 200 vs 201 vs 303. Recommend 200.
 4. **`Creation_Source__c` new value.** `External API` (single value), or
    per-partner (`Agency Height`, `Renegade Portal`)?
