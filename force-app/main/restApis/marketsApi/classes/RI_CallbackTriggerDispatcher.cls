@@ -22,7 +22,7 @@
  * Part of the generic `RI_Callback*` framework currently housed in marketsApi;
  * extractable to a dedicated module later.
  */
-public with sharing class RI_CallbackDispatcher {
+public with sharing class RI_CallbackTriggerDispatcher {
     @TestVisible
     private static List<RI_CallbackTriggerConfig__mdt> configOverride;
 

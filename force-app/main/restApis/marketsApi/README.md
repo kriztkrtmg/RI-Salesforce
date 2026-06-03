@@ -233,7 +233,7 @@ A reusable `Callback__c` object + metadata-driven dispatcher, **not** fields on
 | ----- | ---- |
 | `Callback__c` | Subscription: target pointer, URL, source, event type, watched field, signature scheme, delivery state. |
 | `RI_CallbackTriggerConfig__mdt` | One row per watched SObject → watched fields, event type, payload-builder class. Seed row: `Appointment_Status`. |
-| `RI_CallbackDispatcher` | Called from the watched object's `after update` trigger. Filters changed records, queries matching active subscriptions, enqueues delivery. |
+| `RI_CallbackTriggerDispatcher` | Called from the watched object's `after update` trigger. Filters changed records, queries matching active subscriptions, enqueues delivery. |
 | `RI_CallbackDeliveryJob` | `Queueable, Database.AllowsCallouts`. Builds payload, HMAC-SHA256 signs, POSTs via `RI_HttpCalloutUtility`; records Delivered/Failed + retries. |
 | `RI_CallbackPayloadBuilder` (interface) / `RI_ApptCallbackPayloadBuilder` | Pluggable payload shape per event. |
 | `RI_CallbackSignature` | `X-Renegade-Signature: sha256=<hmac>` helper. |
@@ -241,7 +241,7 @@ A reusable `Callback__c` object + metadata-driven dispatcher, **not** fields on
 
 Adding a new event = one `RI_CallbackTriggerConfig__mdt` row + one payload
 builder + one `after update` trigger line. The trigger wiring for appointments
-lives in `RI_AppointmentTrigger` (`after update` → `RI_CallbackDispatcher.run`).
+lives in `RI_AppointmentTrigger` (`after update` → `RI_CallbackTriggerDispatcher.run`).
 The framework classes live here for now but are named to be extractable to a
 dedicated module.
 
@@ -260,7 +260,7 @@ sf apex run test \
   --tests RI_ApptRequestIdempotencyService_TEST \
   --tests RI_AppointmentRequestService_TEST \
   --tests RI_AppointmentRequestAPI_TEST \
-  --tests RI_CallbackDispatcher_TEST \
+  --tests RI_CallbackTriggerDispatcher_TEST \
   --tests RI_CallbackDeliveryJob_TEST \
   --tests RI_ApptCallbackPayloadBuilder_TEST \
   --wait 15
@@ -290,7 +290,7 @@ types are absent (`RI_MarketsApiTestDataFactory.isAppointmentSchemaPresent()`).
    immediately (no timed backoff — unavailable on API 59) and gives up after
    3 attempts. Add a scheduled reaper to re-drive `Pending`/`Failed`
    subscriptions with real backoff.
-7. **Dispatcher enqueue ceiling.** `RI_CallbackDispatcher` enqueues one job per
+7. **Dispatcher enqueue ceiling.** `RI_CallbackTriggerDispatcher` enqueues one job per
    matching subscription; a bulk update touching >50 watched records in one
    transaction would hit the 50-`enqueueJob` limit. Batch deliveries into a
    single job (or chunk) before high-volume status updates land.

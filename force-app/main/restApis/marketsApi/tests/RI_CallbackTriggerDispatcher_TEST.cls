@@ -1,12 +1,12 @@
 /**
- * @description Tests for RI_CallbackDispatcher: fires when a watched field changes, no-ops when it
+ * @description Tests for RI_CallbackTriggerDispatcher: fires when a watched field changes, no-ops when it
  *              does not, and no-ops when no config exists for the SObject. Config is injected via
  *              the TestVisible override so the tests do not depend on org CMDT rows. A success
  *              HttpCalloutMock is installed so the enqueued delivery job completes at stopTest.
  *              Defensively skips without the appointment/callback schema.
  */
 @IsTest
-private class RI_CallbackDispatcher_TEST {
+private class RI_CallbackTriggerDispatcher_TEST {
     private class SuccessMock implements HttpCalloutMock {
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
@@ -45,11 +45,11 @@ private class RI_CallbackDispatcher_TEST {
         Appointment__c newAppt = appt.clone(true, true, true, true);
         newAppt.Carrier_Appointment_Status__c = 'Approved';
 
-        RI_CallbackDispatcher.configOverride = new List<RI_CallbackTriggerConfig__mdt>{ appointmentConfig() };
+        RI_CallbackTriggerDispatcher.configOverride = new List<RI_CallbackTriggerConfig__mdt>{ appointmentConfig() };
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
 
         Test.startTest();
-        RI_CallbackDispatcher.run(
+        RI_CallbackTriggerDispatcher.run(
             'Appointment__c',
             new Map<Id, SObject>{ oldAppt.Id => oldAppt },
             new Map<Id, SObject>{ newAppt.Id => newAppt }
@@ -75,10 +75,10 @@ private class RI_CallbackDispatcher_TEST {
         Appointment__c oldAppt = appt.clone(true, true, true, true);
         Appointment__c newAppt = appt.clone(true, true, true, true);
 
-        RI_CallbackDispatcher.configOverride = new List<RI_CallbackTriggerConfig__mdt>{ appointmentConfig() };
+        RI_CallbackTriggerDispatcher.configOverride = new List<RI_CallbackTriggerConfig__mdt>{ appointmentConfig() };
 
         Test.startTest();
-        RI_CallbackDispatcher.run(
+        RI_CallbackTriggerDispatcher.run(
             'Appointment__c',
             new Map<Id, SObject>{ oldAppt.Id => oldAppt },
             new Map<Id, SObject>{ newAppt.Id => newAppt }
@@ -94,13 +94,13 @@ private class RI_CallbackDispatcher_TEST {
         if (!RI_MarketsApiTestDataFactory.isAppointmentSchemaPresent())
             return;
 
-        RI_CallbackDispatcher.configOverride = new List<RI_CallbackTriggerConfig__mdt>{};
+        RI_CallbackTriggerDispatcher.configOverride = new List<RI_CallbackTriggerConfig__mdt>{};
 
         // Build a syntactically valid fake Id using Appointment__c's real key prefix; the dispatcher
         // no-ops on missing config before any DML, so the record need not exist.
         Appointment__c newAppt = new Appointment__c(Id = RI_TestUtility.getFakeId(Appointment__c.SObjectType));
         Test.startTest();
-        RI_CallbackDispatcher.run('Appointment__c', null, new Map<Id, SObject>{ newAppt.Id => newAppt });
+        RI_CallbackTriggerDispatcher.run('Appointment__c', null, new Map<Id, SObject>{ newAppt.Id => newAppt });
         Test.stopTest();
         System.assert(true, 'no config → silent no-op, no exception');
     }
