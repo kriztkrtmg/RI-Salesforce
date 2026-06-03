@@ -2,9 +2,11 @@
  * Cloned from RI_QuestionCalloutServiceHelper for ratingMaster independence.
  * HTTP callout helper for Phoenix question endpoints.
  *
- * Auth: attaches Bearer token from RI_Auth0TokenService. On a 401 response,
- * forces a token refresh and retries the request once before surfacing the
- * failure.
+ * Auth: attaches Bearer token from RI_Auth0TokenService. On a 401, forces a
+ * single token refresh and retries once. On a 5xx or socket-level CalloutException,
+ * retries up to MAX_RETRY_ATTEMPTS more times, gated by remaining callout budget —
+ * Phoenix's downstream VIN decode through EZLynx returns intermittent connection
+ * resets that surface as 500s here.
  */
 public class RI_RMQuestionCalloutHelper {
     static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
@@ -15,6 +17,8 @@ public class RI_RMQuestionCalloutHelper {
     static final String SERVICE_KEY = 'Phoenix';
     static final Integer HTTP_UNAUTHORIZED = 401;
     static final Integer HTTP_TIMEOUT_MS = 120000;
+    static final Integer MAX_RETRY_ATTEMPTS = 2;
+    static final Integer MIN_RETRY_STATUS = 500;
 
     public static String getQuestionsForLobWithPayload(String lobType, String requestPayload) {
         String questionEndpoint = settings.Renegade_Base_URL__c;
@@ -51,19 +55,115 @@ public class RI_RMQuestionCalloutHelper {
 
     private static String doPost(String endpoint, String body) {
         String token = RI_Auth0TokenService.getToken(SERVICE_KEY);
-        HttpResponse res = sendOnce(endpoint, body, token);
+        Boolean tokenRefreshed = false;
+        HttpResponse res = null;
+        Exception lastEx = null;
 
-        if (res.getStatusCode() == HTTP_UNAUTHORIZED) {
-            String freshToken = RI_Auth0TokenService.getTokenForceRefresh(SERVICE_KEY);
-            res = sendOnce(endpoint, body, freshToken);
+        Integer totalAttempts = MAX_RETRY_ATTEMPTS + 1;
+        for (Integer attempt = 0; attempt <= MAX_RETRY_ATTEMPTS; attempt++) {
+            String attemptTag = '[attempt ' + (attempt + 1) + '/' + totalAttempts + ']';
+            Boolean canRetry = attempt < MAX_RETRY_ATTEMPTS && hasCalloutBudget();
+            String retryNote = canRetry ? ' — RETRYING' : ' — exhausted';
+
+            try {
+                res = sendOnce(endpoint, body, token);
+                lastEx = null;
+            } catch (CalloutException ce) {
+                res = null;
+                lastEx = ce;
+                Logger.warn(
+                    'Phoenix questions ' + attemptTag +
+                    ' FAILED (socket error): ' + ce.getMessage() +
+                    retryNote +
+                    ' endpoint=' + endpoint
+                );
+                if (canRetry) {
+                    continue;
+                }
+                break;
+            }
+
+            Integer status = res.getStatusCode();
+
+            // 401 on first attempt only → refresh token and retry once, no attempt cost.
+            if (status == HTTP_UNAUTHORIZED && !tokenRefreshed) {
+                tokenRefreshed = true;
+                Logger.warn('Phoenix questions ' + attemptTag + ' returned 401 — refreshing token and retrying (free)');
+                try {
+                    token = RI_Auth0TokenService.getTokenForceRefresh(SERVICE_KEY);
+                    res = sendOnce(endpoint, body, token);
+                    lastEx = null;
+                    status = res.getStatusCode();
+                } catch (CalloutException ce) {
+                    res = null;
+                    lastEx = ce;
+                    Logger.warn(
+                        'Phoenix questions ' + attemptTag +
+                        ' FAILED after token refresh (socket error): ' + ce.getMessage() +
+                        retryNote
+                    );
+                    if (canRetry) {
+                        continue;
+                    }
+                    break;
+                }
+            }
+
+            if (status >= 200 && status < 300) {
+                if (attempt > 0) {
+                    Logger.warn('Phoenix questions ' + attemptTag + ' SUCCEEDED after ' + attempt + ' retry(ies)');
+                }
+                return res.getBody();
+            }
+
+            // 4xx → client error, do not retry.
+            if (status < MIN_RETRY_STATUS) {
+                Logger.warn(
+                    'Phoenix questions ' + attemptTag +
+                    ' returned ' + status + ' (4xx client error) — NOT RETRYING' +
+                    ' endpoint=' + endpoint
+                );
+                Logger.saveLog();
+                throw new CalloutException(
+                    'Phoenix question API error: ' + status + ' - ' + res.getBody()
+                );
+            }
+
+            // 5xx → log and fall through to retry decision.
+            Logger.warn(
+                'Phoenix questions ' + attemptTag +
+                ' returned ' + status + ' (5xx server error)' +
+                retryNote +
+                ' endpoint=' + endpoint
+            );
+            if (!canRetry) {
+                break;
+            }
         }
 
-        if (res.getStatusCode() < 200 || res.getStatusCode() >= 300) {
+        Logger.error(
+            'Phoenix questions EXHAUSTED all ' + totalAttempts + ' attempts. endpoint=' +
+            endpoint +
+            ' lastStatus=' + (res == null ? 'n/a' : String.valueOf(res.getStatusCode())) +
+            (lastEx == null ? '' : ' lastEx=' + lastEx.getMessage())
+        );
+        Logger.saveLog();
+
+        if (res == null) {
             throw new CalloutException(
-                'Phoenix question API error: ' + res.getStatusCode() + ' - ' + res.getBody()
+                'Phoenix question API unreachable after ' +
+                (MAX_RETRY_ATTEMPTS + 1) +
+                ' attempts: ' +
+                (lastEx == null ? 'unknown error' : lastEx.getMessage())
             );
         }
-        return res.getBody();
+        throw new CalloutException(
+            'Phoenix question API error: ' + res.getStatusCode() + ' - ' + res.getBody()
+        );
+    }
+
+    private static Boolean hasCalloutBudget() {
+        return Limits.getCallouts() < Limits.getLimitCallouts() - 2;
     }
 
     private static HttpResponse sendOnce(String endpoint, String body, String token) {

@@ -309,6 +309,16 @@
                                                 <div class="qs-field-error">{question.validationFailedMessage}</div>
                                             </template>
 
+                                            <!-- Inline choices-load error; Retry shown only when the rater didn't respond -->
+                                            <template lwc:if={question.choicesLoadError}>
+                                                <div class="qs-field-error qs-choices-error">
+                                                    <span>{question.choicesLoadError}</span>
+                                                    <template lwc:if={question.choicesLoadRetryable}>
+                                                        <button type="button" class="qs-field-retry" data-question-id={question.questionId} onclick={handleRetryChoices}>Retry</button>
+                                                    </template>
+                                                </div>
+                                            </template>
+
                                             <!-- Follow-up Loading -->
                                             <template lwc:if={question.isFollowUpLoading}>
                                                 <div class="qs-followup-loading">
@@ -477,6 +487,18 @@
                                                                 <div class="qs-field-error">{followUp.validationFailedMessage}</div>
                                                             </template>
 
+                                                            <!-- Inline choices-load error; Retry shown only when the rater didn't respond -->
+                                                            <template
+                                                                lwc:if={followUp.choicesLoadError}
+                                                            >
+                                                                <div class="qs-field-error qs-choices-error">
+                                                                    <span>{followUp.choicesLoadError}</span>
+                                                                    <template lwc:if={followUp.choicesLoadRetryable}>
+                                                                        <button type="button" class="qs-field-retry" data-question-id={followUp.questionId} onclick={handleRetryChoices}>Retry</button>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+
                                                             <template
                                                                 lwc:if={followUp.isFollowUpLoading}
                                                             >
@@ -609,6 +631,18 @@
                                                                                 lwc:if={followUp2.validationFailedMessage}
                                                                             >
                                                                                 <div class="qs-field-error">{followUp2.validationFailedMessage}</div>
+                                                                            </template>
+
+                                                                            <!-- Inline choices-load error; Retry shown only when the rater didn't respond -->
+                                                                            <template
+                                                                                lwc:if={followUp2.choicesLoadError}
+                                                                            >
+                                                                                <div class="qs-field-error qs-choices-error">
+                                                                                    <span>{followUp2.choicesLoadError}</span>
+                                                                                    <template lwc:if={followUp2.choicesLoadRetryable}>
+                                                                                        <button type="button" class="qs-field-retry" data-question-id={followUp2.questionId} onclick={handleRetryChoices}>Retry</button>
+                                                                                    </template>
+                                                                                </div>
                                                                             </template>
                                                                         </div>
                                                                     </template>

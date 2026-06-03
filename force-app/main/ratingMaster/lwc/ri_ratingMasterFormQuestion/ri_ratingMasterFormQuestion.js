@@ -88,6 +88,10 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     _fetchedAssets = [];
     _policyId = null;
     _typeaheadTimeout;
+    // questionId → setTimeout handle. Defers showing choicesLoadError so transient
+    // failures rescued by a subsequent successful cascade step don't flash a stale
+    // red message before the dropdown finally populates.
+    _choicesErrorTimers = new Map();
     _newBlankEntryId = null; // Track if expanded entry is a fresh "Add New" with no saves
     // Snapshot of the expanded entry's stored answers (questionId -> answer),
     // captured before _expandEntry's top-level filter discards follow-up entries.
@@ -95,6 +99,16 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
     // the LAST-saved vehicle's Year/Make/Model regardless of which entry the
     // user is editing, which silently corrupts the displayed answers.
     _expandedEntryStoredAnswerMap = null;
+
+    disconnectedCallback() {
+        // Cancel any pending deferred-error timers so they don't fire after the
+        // component unmounts and try to update state on a detached host.
+        for (const handle of this._choicesErrorTimers.values()) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            clearTimeout(handle);
+        }
+        this._choicesErrorTimers.clear();
+    }
 
     // ── Public API ──
 
@@ -1385,6 +1399,70 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         }
     }
 
+    /**
+     * Defers setting choicesLoadError on a question. If choices populate (or the
+     * question is wiped) before the delay elapses, the error never shows — avoids
+     * a red-message flash when EZLynx is slow but ultimately recovers.
+     */
+    _scheduleChoicesLoadError(questionId, message, retryable = false, delayMs = 2500) {
+        if (this._choicesErrorTimers.has(questionId)) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            clearTimeout(this._choicesErrorTimers.get(questionId));
+        }
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        const handle = setTimeout(() => {
+            this._choicesErrorTimers.delete(questionId);
+            // Re-check current state before showing — choices may have populated
+            // via another path (typeahead restore, sibling cascade) in the interim.
+            const q = this._flattenAllQuestions(this.activeQuestions).find(
+                (qx) => qx.questionId === questionId
+            );
+            const stillEmpty = q && (!q.choices || q.choices.length === 0);
+            const stillHasAnswer = q && q.answer != null && q.answer !== '';
+            if (stillEmpty && stillHasAnswer) {
+                // retryable=true (rater didn't respond) renders a Retry button; false
+                // (no matching options) is informational text only — re-calling won't help.
+                this.activeQuestions = this._updateQuestionDeep(
+                    this.activeQuestions,
+                    questionId,
+                    (qq) => ({ ...qq, choicesLoadError: message, choicesLoadRetryable: retryable })
+                );
+            }
+        }, delayMs);
+        this._choicesErrorTimers.set(questionId, handle);
+    }
+
+    // Retry button for a field whose choices failed to load because the rater didn't
+    // respond (the retryable case). Replays the dependent-choice fetch via the parent
+    // that drives this child, preserving the saved answer so a transient rater outage
+    // can recover without losing the value.
+    async handleRetryChoices(event) {
+        const childId = event.currentTarget?.dataset?.questionId;
+        if (!childId) {
+            return;
+        }
+        this._cancelChoicesLoadError(childId);
+        this.activeQuestions = this._updateQuestionDeep(
+            this.activeQuestions,
+            childId,
+            (q) => ({ ...q, choicesLoadError: null, choicesLoadRetryable: false })
+        );
+        const parent = this._flattenAllQuestions(this.activeQuestions).find(
+            (q) => q.directDependentQuestionId === childId
+        );
+        if (parent) {
+            await this._handleActiveJourneyAnswer(parent.questionId, { preserveAnswers: true });
+        }
+    }
+
+    _cancelChoicesLoadError(questionId) {
+        if (this._choicesErrorTimers.has(questionId)) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            clearTimeout(this._choicesErrorTimers.get(questionId));
+            this._choicesErrorTimers.delete(questionId);
+        }
+    }
+
     // ── Journey / Dependent Questions (directDependentQuestionId) ──
 
     /**
@@ -1419,10 +1497,16 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 walkId = q.directDependentQuestionId;
             }
             if (idsToClear.size > 0) {
+                // Drop any pending deferred error for each cleared question — its
+                // state is about to be reset, so a stale timer would surface the
+                // wrong message after the parent change.
+                for (const id of idsToClear) {
+                    this._cancelChoicesLoadError(id);
+                }
                 this.activeQuestions = this._updateQuestionsDeep(
                     this.activeQuestions,
                     idsToClear,
-                    (q) => ({ ...q, answer: null, choices: [] })
+                    (q) => ({ ...q, answer: null, choices: [], choicesLoadError: null, choicesLoadRetryable: false })
                 );
             }
         }
@@ -1457,6 +1541,12 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
         }
 
         // Fetch choices for the direct child
+        console.log(
+            '[FormQuestion] Fetching journey choices for', childId,
+            '| triggered by:', changedQuestion?.questionId, '=', changedQuestion?.answer,
+            '| child.dependentQuestionIds:', JSON.stringify(childQuestion?.dependentQuestionIds || []),
+            '| parents being sent:', answeredParents.map((p) => ({ id: p.questionId, answer: p.answer }))
+        );
         try {
             const choices = await getChoicesForDependentQuestion({
                 quoteRequestId: this.quoteRequestId,
@@ -1467,17 +1557,59 @@ export default class Ri_ratingMasterFormQuestion extends LightningElement {
                 code: c.code,
                 name: c.name,
             }));
+            console.log(
+                '[FormQuestion] Journey choices returned for',
+                childId,
+                '— count:',
+                newChoices.length,
+                newChoices.length === 0 ? '(empty — Phoenix/EZLynx had no data; see Apex debug log)' : ''
+            );
+            // Detect "empty result for a saved answer" — the dropdown can't render
+            // the stored value because no matching choice came back.
+            const childQ = this._flattenAllQuestions(this.activeQuestions).find(
+                (q) => q.questionId === childId
+            );
+            const hasStoredAnswer = childQ && childQ.answer != null && childQ.answer !== '';
+            const softFail = newChoices.length === 0 && hasStoredAnswer;
+            // Update choices immediately; defer the error so a subsequent successful
+            // load (often a sibling cascade step that arrives a moment later) can
+            // cancel it before the user ever sees the red message.
             this.activeQuestions = this._updateQuestionDeep(
                 this.activeQuestions,
                 childId,
-                (q) => ({ ...q, choices: newChoices })
+                (q) => ({ ...q, choices: newChoices, choicesLoadError: null, choicesLoadRetryable: false })
             );
+            if (softFail) {
+                // Empty result (not an error) — the rater responded but had no options for
+                // the parent value. Informational only; a retry with the same value can't help.
+                this._scheduleChoicesLoadError(
+                    childId,
+                    'No options found for your saved value — recheck the selection above or reload the page.',
+                    false
+                );
+            } else {
+                this._cancelChoicesLoadError(childId);
+            }
         } catch (e) {
+            const msg = e?.body?.message || e?.message || '';
             console.error(
                 '[FormQuestion] Journey choices error for',
                 childId,
                 e
             );
+            // Defer the error — if a follow-up retry/cascade succeeds first, no flash.
+            this.activeQuestions = this._updateQuestionDeep(
+                this.activeQuestions,
+                childId,
+                (q) => ({ ...q, choices: [] })
+            );
+            this._scheduleChoicesLoadError(
+                childId,
+                "Couldn't load options — the rater didn't respond.",
+                true
+            );
+            // Surface the raw Apex error to the console so devs can see retry-exhaustion details.
+            if (msg) console.warn('[FormQuestion] Underlying Apex error:', msg);
         }
     }
 

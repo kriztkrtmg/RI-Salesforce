@@ -12,10 +12,13 @@ private class RI_RatingMasterQuestionService_TEST {
 
     private static void mockPhoenix() {
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/follow-up', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson()));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/follow-up', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
+        );
     }
 
     private static String fakeQrId() {
@@ -29,9 +32,7 @@ private class RI_RatingMasterQuestionService_TEST {
     @IsTest
     static void saveAnswersUnknownquoterequestThrows() {
         try {
-            RI_RatingMasterQuestionService.saveAnswers(
-                fakeQrId(), new List<RI_RMQuestionWrapper>(), CATEGORY
-            );
+            RI_RatingMasterQuestionService.saveAnswers(fakeQrId(), new List<RI_RMQuestionWrapper>(), CATEGORY);
             System.assert(false, 'expected throw');
         } catch (AuraHandledException e) {
             System.assert(true);
@@ -67,7 +68,10 @@ private class RI_RatingMasterQuestionService_TEST {
     static void getFollowUpQuestionsUnknownqrThrows() {
         try {
             RI_RatingMasterQuestionService.getFollowUpQuestions(
-                fakeQrId(), CATEGORY, new List<RI_RMQuestionWrapper>(), null
+                fakeQrId(),
+                CATEGORY,
+                new List<RI_RMQuestionWrapper>(),
+                null
             );
             System.assert(false, 'expected throw');
         } catch (AuraHandledException e) {
@@ -101,7 +105,10 @@ private class RI_RatingMasterQuestionService_TEST {
         Quote_Request__c qr = queryQR();
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getFollowUpQuestions(
-            qr.Id, CATEGORY, new List<RI_RMQuestionWrapper>(), null
+            qr.Id,
+            CATEGORY,
+            new List<RI_RMQuestionWrapper>(),
+            null
         );
         Test.stopTest();
         System.assertNotEquals(null, result);
@@ -124,7 +131,8 @@ private class RI_RatingMasterQuestionService_TEST {
         Test.startTest();
         try {
             List<String> result = RI_RatingMasterQuestionService.validateAllHeaders(
-                qr.Id, new List<String>{ CATEGORY }
+                qr.Id,
+                new List<String>{ CATEGORY }
             );
             System.assertNotEquals(null, result);
         } catch (Exception e) {
@@ -167,10 +175,16 @@ private class RI_RatingMasterQuestionService_TEST {
         // Mock returns an error envelope so apiResponse.hasErrored() is true and
         // the service surfaces it as AuraHandledException.
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                '{"status":400,"message":"validation","subErrors":[]}'));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/categories/' + CATEGORY + '/questions',
+                    200,
+                    '{"status":400,"message":"validation","subErrors":[]}'
+                )
+        );
 
         Quote_Request__c qr = queryQR();
         Test.startTest();
@@ -191,9 +205,12 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"Q1":"PriorVal"}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson()));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
+        );
         Test.startTest();
         try {
             List<RI_RMQuestionWrapper> r = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
@@ -222,7 +239,10 @@ private class RI_RatingMasterQuestionService_TEST {
         Test.startTest();
         try {
             List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getFollowUpQuestions(
-                qr.Id, CATEGORY, new List<RI_RMQuestionWrapper>{ trigger1 }, null
+                qr.Id,
+                CATEGORY,
+                new List<RI_RMQuestionWrapper>{ trigger1 },
+                null
             );
             System.assertNotEquals(null, result);
         } catch (Exception e) {
@@ -234,14 +254,20 @@ private class RI_RatingMasterQuestionService_TEST {
     @IsTest
     static void getFollowUpQuestionsPhoenixerrorThrows() {
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/follow-up', 200, '{"status":400,"message":"err","subErrors":[]}'));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/follow-up', 200, '{"status":400,"message":"err","subErrors":[]}')
+        );
         Quote_Request__c qr = queryQR();
         Test.startTest();
         try {
             RI_RatingMasterQuestionService.getFollowUpQuestions(
-                qr.Id, CATEGORY, new List<RI_RMQuestionWrapper>(), null
+                qr.Id,
+                CATEGORY,
+                new List<RI_RMQuestionWrapper>(),
+                null
             );
         } catch (Exception e) {
             System.assert(true);
@@ -259,7 +285,9 @@ private class RI_RatingMasterQuestionService_TEST {
         Test.startTest();
         try {
             RI_RatingMasterQuestionService.getFollowUpQuestions(
-                qr.Id, CATEGORY, new List<RI_RMQuestionWrapper>(),
+                qr.Id,
+                CATEGORY,
+                new List<RI_RMQuestionWrapper>(),
                 String.valueOf(RI_TestUtility.getFakeId(Vehicle__c.SObjectType))
             );
         } catch (Exception e) {
@@ -291,9 +319,12 @@ private class RI_RatingMasterQuestionService_TEST {
     static void getQuestionsForCategoryEmptyquestionlistSilentsuccess() {
         // Phoenix returns an empty list; helper should still return without errors.
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, '[]'));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, '[]')
+        );
         Quote_Request__c qr = queryQR();
         Test.startTest();
         List<RI_RMQuestionWrapper> r = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
@@ -301,13 +332,27 @@ private class RI_RatingMasterQuestionService_TEST {
         System.assertEquals(0, r.size());
     }
 
-    private static String oneQuestionJson(String questionId, String inputType, String acordPath, Boolean isMultiSelect) {
+    private static String oneQuestionJson(
+        String questionId,
+        String inputType,
+        String acordPath,
+        Boolean isMultiSelect
+    ) {
         // Build a Phoenix question response with the specific shape we need to drive
         // overrideSingleAnswer branches.
-        return '[{"id":"' + questionId + '","acordPath":"' + acordPath +
-            '","presentation":{"label":"' + questionId + '","inputType":"' + inputType +
-            '","priority":1,"category":"' + CATEGORY + '","isMultiSelect":' +
-            (isMultiSelect ? 'true' : 'false') + '},"choiceDetail":{"choices":[],"dependentQuestionIds":[]}}]';
+        return '[{"id":"' +
+            questionId +
+            '","acordPath":"' +
+            acordPath +
+            '","presentation":{"label":"' +
+            questionId +
+            '","inputType":"' +
+            inputType +
+            '","priority":1,"category":"' +
+            CATEGORY +
+            '","isMultiSelect":' +
+            (isMultiSelect ? 'true' : 'false') +
+            '},"choiceDetail":{"choices":[],"dependentQuestionIds":[]}}]';
     }
 
     @IsTest
@@ -317,10 +362,16 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"Q1":null}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'text', 'policyData.Q1', false)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/categories/' + CATEGORY + '/questions',
+                    200,
+                    oneQuestionJson('Q1', 'text', 'policyData.Q1', false)
+                )
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -335,10 +386,16 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"Q1":true}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'text', 'policyData.Q1', false)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/categories/' + CATEGORY + '/questions',
+                    200,
+                    oneQuestionJson('Q1', 'text', 'policyData.Q1', false)
+                )
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -355,17 +412,21 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"Q1":1700000000000}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'date', 'Q1', false)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, oneQuestionJson('Q1', 'date', 'Q1', false))
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
         System.assertEquals(1, result.size());
         // Date format expected; the exact day depends on TZ but it must look like yyyy-MM-dd.
-        System.assert(result[0].answer != null && result[0].answer.length() == 10,
-            'expected yyyy-MM-dd, got ' + result[0].answer);
+        System.assert(
+            result[0].answer != null && result[0].answer.length() == 10,
+            'expected yyyy-MM-dd, got ' + result[0].answer
+        );
     }
 
     @IsTest
@@ -375,10 +436,12 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"Q1":["A","B","C"]}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'list', 'Q1', false)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, oneQuestionJson('Q1', 'list', 'Q1', false))
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -394,15 +457,57 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"Q1":["X","Y"]}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'MULTI_SELECT', 'Q1[$]', true)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/categories/' + CATEGORY + '/questions',
+                    200,
+                    oneQuestionJson('Q1', 'MULTI_SELECT', 'Q1[$]', true)
+                )
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
         System.assertEquals(1, result.size());
         System.assertEquals('X,Y', result[0].answer);
+    }
+
+    @IsTest
+    static void getQuestionsForCategoryAddressMapSerializesToJson() {
+        // overrideSingleAnswer: an address acordPath resolves to the ACORD address Map
+        // (line1/stateOrProvinceCode/...). It must come back as valid JSON in answer-shape
+        // keys (street/stateCode/...) — NOT a String.valueOf dump like {line1=...} that
+        // breaks display and the downstream Map<String,Object> cast (VRNA-12416).
+        Quote_Request__c qr = queryQR();
+        qr.JSON_Payload__c =
+            '{"policyData":{"Q1":{"line1":"2663 Pinto Drive","city":"Duluth",' +
+            '"stateOrProvinceCode":"GA","postalCode":"30096","county":"Gwinnett"}}}';
+        update qr;
+        RI_RMTestDataFactory.seedDefaultAuth0Tokens();
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, oneQuestionJson('Q1', 'address', 'Q1', false))
+        );
+        Test.startTest();
+        List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
+        Test.stopTest();
+        System.assertEquals(1, result.size());
+        String answer = result[0].answer;
+        System.assert(
+            answer != null && !answer.contains('line1='),
+            'address answer must not be a raw map dump, got: ' + answer
+        );
+        // Must be valid JSON that deserializes to the answer-shape keys the LWC/payload expect.
+        Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(answer);
+        System.assertEquals('2663 Pinto Drive', parsed.get('street'), 'line1 -> street');
+        System.assertEquals('GA', parsed.get('stateCode'), 'stateOrProvinceCode -> stateCode');
+        System.assertEquals('Duluth', parsed.get('city'));
+        System.assertEquals('30096', parsed.get('postalCode'));
+        System.assertEquals('Gwinnett', parsed.get('county'));
     }
 
     @IsTest
@@ -412,9 +517,12 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"randomKey":1}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson()));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -429,9 +537,12 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"different":"value"}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson()));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -447,10 +558,16 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"arr":[{"sub":"val"}]}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'text', 'arr[0].sub', false)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/categories/' + CATEGORY + '/questions',
+                    200,
+                    oneQuestionJson('Q1', 'text', 'arr[0].sub', false)
+                )
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -465,10 +582,16 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"arr":[]}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200,
-                oneQuestionJson('Q1', 'text', 'arr[2].sub', false)));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route(
+                    '/categories/' + CATEGORY + '/questions',
+                    200,
+                    oneQuestionJson('Q1', 'text', 'arr[2].sub', false)
+                )
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
         Test.stopTest();
@@ -483,9 +606,12 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = 'not-json';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson()));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, RI_RMTestDataFactory.phoenixQuestionsJson())
+        );
         Test.startTest();
         try {
             RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
@@ -502,14 +628,21 @@ private class RI_RatingMasterQuestionService_TEST {
         RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('Q1', 'text', CATEGORY);
         q.answer = 'X';
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        String body = '[{"questionId":"Q1","errorMessage":"Year too old","acordPath":"policyData.Q1","category":"' +
-            CATEGORY + '"}]';
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/validations', 200, body));
+        String body =
+            '[{"questionId":"Q1","errorMessage":"Year too old","acordPath":"policyData.Q1","category":"' +
+            CATEGORY +
+            '"}]';
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/validations', 200, body)
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.validateAnswers(
-            qr.Id, CATEGORY, new List<RI_RMQuestionWrapper>{ q }
+            qr.Id,
+            CATEGORY,
+            new List<RI_RMQuestionWrapper>{ q }
         );
         Test.stopTest();
         System.assertNotEquals(null, result);
@@ -521,12 +654,17 @@ private class RI_RatingMasterQuestionService_TEST {
         RI_RMQuestionWrapper q = RI_RMTestDataFactory.newQuestionWrapper('Q1', 'text', CATEGORY);
         q.answer = 'OK';
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/validations', 200, '[]'));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/validations', 200, '[]')
+        );
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.validateAnswers(
-            qr.Id, CATEGORY, new List<RI_RMQuestionWrapper>{ q }
+            qr.Id,
+            CATEGORY,
+            new List<RI_RMQuestionWrapper>{ q }
         );
         Test.stopTest();
         System.assertEquals(1, result.size());
@@ -545,7 +683,9 @@ private class RI_RatingMasterQuestionService_TEST {
     static void validateAnswersUnknownQrThrows() {
         try {
             RI_RatingMasterQuestionService.validateAnswers(
-                fakeQrId(), CATEGORY, new List<RI_RMQuestionWrapper>{ RI_RMTestDataFactory.newQuestionWrapper('Q','TEXT',CATEGORY) }
+                fakeQrId(),
+                CATEGORY,
+                new List<RI_RMQuestionWrapper>{ RI_RMTestDataFactory.newQuestionWrapper('Q', 'TEXT', CATEGORY) }
             );
             System.assert(false, 'expected throw');
         } catch (AuraHandledException e) {
@@ -564,21 +704,29 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"dwellingLimit":300000}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        String body = '[' +
+        String body =
+            '[' +
             // Dwelling question — stored value = 300000, so override sets q.answer="300000"
             '{"id":"SAGEPLHOME0106","acordPath":"dwellingLimit",' +
-            '"presentation":{"label":"Dwelling","inputType":"NUMBER","priority":1,"category":"' + CATEGORY + '"},' +
+            '"presentation":{"label":"Dwelling","inputType":"NUMBER","priority":1,"category":"' +
+            CATEGORY +
+            '"},' +
             '"defaultAnswer":{"answer":"100000"},' +
             '"choiceDetail":{"choices":[],"dependentQuestionIds":[]}},' +
             // OtherStructures — percentage override; no stored value, Phoenix default = 30000 (dollars)
             '{"id":"SAGEPLHOME0107","acordPath":"otherStructures",' +
-            '"presentation":{"label":"OtherStructures","inputType":"NUMBER","priority":2,"category":"' + CATEGORY + '"},' +
+            '"presentation":{"label":"OtherStructures","inputType":"NUMBER","priority":2,"category":"' +
+            CATEGORY +
+            '"},' +
             '"defaultAnswer":{"answer":"30000"},' +
             '"choiceDetail":{"choices":[],"dependentQuestionIds":[]}}' +
             ']';
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, body));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, body)
+        );
 
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);
@@ -601,18 +749,26 @@ private class RI_RatingMasterQuestionService_TEST {
         qr.JSON_Payload__c = '{"policyData":{"dwellingLimit":200000,"otherStructures":50000}}';
         update qr;
         RI_RMTestDataFactory.seedDefaultAuth0Tokens();
-        String body = '[' +
+        String body =
+            '[' +
             '{"id":"SAGEPLHOME0106","acordPath":"dwellingLimit",' +
-            '"presentation":{"label":"Dwelling","inputType":"NUMBER","priority":1,"category":"' + CATEGORY + '"},' +
+            '"presentation":{"label":"Dwelling","inputType":"NUMBER","priority":1,"category":"' +
+            CATEGORY +
+            '"},' +
             '"defaultAnswer":{"answer":"100000"},' +
             '"choiceDetail":{"choices":[],"dependentQuestionIds":[]}},' +
             '{"id":"SAGEPLHOME0107","acordPath":"otherStructures",' +
-            '"presentation":{"label":"OtherStructures","inputType":"NUMBER","priority":2,"category":"' + CATEGORY + '"},' +
+            '"presentation":{"label":"OtherStructures","inputType":"NUMBER","priority":2,"category":"' +
+            CATEGORY +
+            '"},' +
             '"choiceDetail":{"choices":[],"dependentQuestionIds":[]}}' +
             ']';
-        Test.setMock(HttpCalloutMock.class, new RI_RMHttpMock()
-            .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
-            .route('/categories/' + CATEGORY + '/questions', 200, body));
+        Test.setMock(
+            HttpCalloutMock.class,
+            new RI_RMHttpMock()
+                .route('/oauth/token', 200, RI_RMTestDataFactory.auth0TokenJson())
+                .route('/categories/' + CATEGORY + '/questions', 200, body)
+        );
 
         Test.startTest();
         List<RI_RMQuestionWrapper> result = RI_RatingMasterQuestionService.getQuestionsForCategory(qr.Id, CATEGORY);

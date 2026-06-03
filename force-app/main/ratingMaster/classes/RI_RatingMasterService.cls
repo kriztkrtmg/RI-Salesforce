@@ -18,6 +18,7 @@ public with sharing class RI_RatingMasterService {
             pw.name = policy.Name;
             pw.policyType = policy.VRNA__Policy_Type__c;
             pw.state = policy.VRNA__Policy_Issuing_State_picklist__c;
+            pw.riskState = policy.Risk_Address__StateCode__s;
             pw.department = policy.VRNA__Department__c;
             pw.accountId = policy.VRNA__Account__c;
             pw.lob = RI_RatingMasterDTO.toLobCode(policy.VRNA__Policy_Type__c);
@@ -1266,7 +1267,13 @@ public with sharing class RI_RatingMasterService {
         }
 
         String lobCode = RI_RatingMasterDTO.toLobCode(policy.VRNA__Policy_Type__c);
-        String state = policy.VRNA__Policy_Issuing_State_picklist__c;
+        // State must reach Phoenix or the Flood question fetch is rejected with
+        // "State information is required." The issuing-state picklist is frequently blank
+        // on Flood policies, and standalone quoting never runs the address-confirmation
+        // step that would supply addressData.state — so fall back to the policy's risk
+        // address state, which is the authoritative source the resume path already uses
+        // via buildAddressNode (VRNA-12416).
+        String state = resolveQuotingState(policy, addressData);
         String carrierCodesStr = String.join(carrierCodes, ',');
 
         // Build initial JSON payload with address + carriers (Phoenix needs this for first question fetch)
@@ -1315,6 +1322,24 @@ public with sharing class RI_RatingMasterService {
      * Builds the initial JSON payload that Phoenix needs for the first question fetch.
      * Includes full address and carrier codes.
      */
+    /**
+     * Resolves the state Phoenix requires for the question fetch, in priority order:
+     *   1. Policy issuing-state picklist (authoritative when set — the working Home case).
+     *   2. User-confirmed risk address state from the LWC (home-bundle confirmation flow).
+     *   3. Policy risk address state (server-side, reliable fallback for standalone Flood
+     *      quoting, which never runs the confirmation step). (VRNA-12416)
+     */
+    private static String resolveQuotingState(VRNA__Policy__c policy, Map<String, String> addressData) {
+        String state = policy != null ? policy.VRNA__Policy_Issuing_State_picklist__c : null;
+        if (String.isBlank(state) && addressData != null) {
+            state = addressData.get('state');
+        }
+        if (String.isBlank(state) && policy != null) {
+            state = policy.Risk_Address__StateCode__s;
+        }
+        return state;
+    }
+
     private static String buildInitialPayload(
         List<String> carrierCodes,
         Map<String, String> addressData,
@@ -1323,7 +1348,9 @@ public with sharing class RI_RatingMasterService {
     ) {
         Map<String, Object> payload = new Map<String, Object>();
 
-        // Address — Phoenix requires line1, city, stateOrProvinceCode, postalCode, typeCode
+        // Address — Phoenix requires line1, city, stateOrProvinceCode, postalCode, typeCode.
+        // `state` is already resolved by resolveQuotingState (issuing picklist → confirmed
+        // address → risk address state), so Flood fetches always carry it (VRNA-12416).
         Map<String, String> address = new Map<String, String>();
         address.put('stateOrProvinceCode', state);
         address.put('typeCode', 'MAILING_ADDRESS');

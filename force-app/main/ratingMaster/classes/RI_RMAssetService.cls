@@ -159,11 +159,18 @@ public with sharing class RI_RMAssetService {
 
             if (value != null) {
                 if (q.inputType != null && q.inputType.equalsIgnoreCase('address') && q.addressPrefix != null) {
-                    value = RI_AddressHelpers.pullAddressFromObjectWithPrefix(asset, q.addressPrefix);
+                    // Address answers must be a JSON string (answer-shape keys) so the LWC can
+                    // render them and convertAnswerForType can round-trip them. String.valueOf
+                    // on the Map would emit a non-JSON dump ({street=...}) that breaks both
+                    // (mirrors the JSON_Payload resolution path in
+                    // RI_RatingMasterQuestionService.overrideSingleAnswer — VRNA-12416).
+                    q.answer = JSON.serialize(
+                        RI_AddressHelpers.pullAddressFromObjectWithPrefix(asset, q.addressPrefix)
+                    );
                 } else {
                     value = convertValueByType(q.inputType, value);
+                    q.answer = String.valueOf(value);
                 }
-                q.answer = String.valueOf(value);
             }
         }
     }

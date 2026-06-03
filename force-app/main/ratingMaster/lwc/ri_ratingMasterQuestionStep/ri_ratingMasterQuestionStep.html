@@ -12,7 +12,17 @@
 
         <!-- Error -->
         <template lwc:if={hasError}>
-            <div class="qs-error">{error}</div>
+            <div class="qs-error">
+                <span class="qs-error-message">{error}</span>
+                <button
+                    type="button"
+                    class="qs-error-retry"
+                    onclick={handleRetryLoad}
+                    disabled={isLoading}
+                >
+                    Retry
+                </button>
+            </div>
         </template>
 
         <!-- Current Header Title -->

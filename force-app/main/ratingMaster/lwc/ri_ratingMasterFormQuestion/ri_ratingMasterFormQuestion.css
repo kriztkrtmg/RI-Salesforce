@@ -567,3 +567,27 @@
     line-height: 1.4;
     margin-top: 4px;
 }
+
+/* Choices-load variant: message + optional inline Retry button on one row. */
+.qs-choices-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.qs-field-retry {
+    flex-shrink: 0;
+    padding: 3px 12px;
+    background: #b91c1c;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.qs-field-retry:hover {
+    filter: brightness(0.92);
+}

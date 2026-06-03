@@ -183,6 +183,111 @@ private class RI_RatingMasterService_TEST {
     }
 
     @IsTest
+    static void startQuotingBlankIssuingStateFallsBackToConfirmedAddress() {
+        // Flood policies frequently have a blank issuing-state picklist. When the user
+        // confirmed a risk address (home-bundle flow), its state is used so Phoenix doesn't
+        // reject the fetch with "State information is required." (VRNA-12416)
+        Account a = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c flood = RI_RMTestDataFactory.newFloodPolicy(a.Id);
+        flood.VRNA__Policy_Issuing_State_picklist__c = '';
+        flood.Risk_Address__StateCode__s = 'GA';
+        update flood;
+
+        // Confirmed address state differs from the risk state to prove it takes precedence.
+        Map<String, String> addressData = new Map<String, String>{
+            'street' => '2663 Pinto Drive',
+            'city' => 'Duluth',
+            'state' => 'FL',
+            'postalCode' => '30096',
+            'county' => 'Gwinnett'
+        };
+
+        Test.startTest();
+        RI_RatingMasterDTO.StartQuotingResult r = RI_RatingMasterService.startQuoting(
+            flood.Id,
+            new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS },
+            false,
+            addressData,
+            null
+        );
+        Test.stopTest();
+
+        Quote_Request__c qr = [SELECT JSON_Payload__c FROM Quote_Request__c WHERE Id = :r.quoteRequestId];
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
+        Map<String, Object> address = (Map<String, Object>) payload.get('address');
+        System.assertEquals(
+            'FL',
+            address.get('stateOrProvinceCode'),
+            'blank issuing-state picklist should fall back to the confirmed address state'
+        );
+    }
+
+    @IsTest
+    static void startQuotingStandaloneFloodFallsBackToRiskAddressState() {
+        // Standalone Flood quoting never runs the address-confirmation step, so addressData
+        // carries no state. With a blank issuing-state picklist, state must come from the
+        // policy's risk address or Phoenix rejects the fetch ("State information is
+        // required."). This is the standalone-quoting case from VRNA-12416.
+        Account a = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c flood = RI_RMTestDataFactory.newFloodPolicy(a.Id);
+        flood.VRNA__Policy_Issuing_State_picklist__c = '';
+        flood.Risk_Address__StateCode__s = 'TX';
+        update flood;
+
+        // No confirmed address (standalone) — addressData has no usable state.
+        Map<String, String> addressData = new Map<String, String>{ 'street' => '1 Main St' };
+
+        Test.startTest();
+        RI_RatingMasterDTO.StartQuotingResult r = RI_RatingMasterService.startQuoting(
+            flood.Id,
+            new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS },
+            false,
+            addressData,
+            null
+        );
+        Test.stopTest();
+
+        Quote_Request__c qr = [SELECT JSON_Payload__c FROM Quote_Request__c WHERE Id = :r.quoteRequestId];
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
+        Map<String, Object> address = (Map<String, Object>) payload.get('address');
+        System.assertEquals(
+            'TX',
+            address.get('stateOrProvinceCode'),
+            'standalone Flood must fall back to the policy risk address state'
+        );
+    }
+
+    @IsTest
+    static void startQuotingPrefersIssuingStateWhenPresent() {
+        // When the issuing-state picklist is populated (the working Home case), it stays
+        // authoritative — the addressData fallback must not override it.
+        Account a = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c home = [SELECT Id, VRNA__Policy_Issuing_State_picklist__c FROM VRNA__Policy__c LIMIT 1];
+        System.assertEquals('GA', home.VRNA__Policy_Issuing_State_picklist__c, 'precondition: issuing state present');
+
+        Map<String, String> addressData = new Map<String, String>{ 'state' => 'FL' };
+
+        Test.startTest();
+        RI_RatingMasterDTO.StartQuotingResult r = RI_RatingMasterService.startQuoting(
+            home.Id,
+            new List<String>{ RI_RMTestDataFactory.CARRIER_CODE_TRAVELERS },
+            false,
+            addressData,
+            null
+        );
+        Test.stopTest();
+
+        Quote_Request__c qr = [SELECT JSON_Payload__c FROM Quote_Request__c WHERE Id = :r.quoteRequestId];
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(qr.JSON_Payload__c);
+        Map<String, Object> address = (Map<String, Object>) payload.get('address');
+        System.assertEquals(
+            'GA',
+            address.get('stateOrProvinceCode'),
+            'populated issuing-state picklist must take precedence over addressData'
+        );
+    }
+
+    @IsTest
     static void prepareFloodBundlesForPoliciesEmptyinput() {
         List<RI_RatingMasterDTO.PreparedFloodBundle> r = RI_RatingMasterService.prepareFloodBundlesForPolicies(
             new Map<String, Map<String, String>>()

@@ -71,9 +71,16 @@ public with sharing class RI_RatingMasterController {
                 return false;
             }
             for (VRNA__Policy__c p : RI_RatingMasterSelector.queryPolicies(policyIds)) {
+                // Flood policies frequently have a blank issuing-state picklist; fall back to
+                // the risk-address state so this gate doesn't wrongly report "nothing quotable"
+                // and skip the address-confirmation modal — which would leave the quote payload
+                // with an empty address that Phoenix rejects (same root cause as VRNA-12416).
+                String state = String.isNotBlank(p.VRNA__Policy_Issuing_State_picklist__c)
+                    ? p.VRNA__Policy_Issuing_State_picklist__c
+                    : p.Risk_Address__StateCode__s;
                 if (
                     RI_RatingMasterSelector.hasAnyRaterCarrier(
-                        p.VRNA__Policy_Issuing_State_picklist__c,
+                        state,
                         p.VRNA__Policy_Type__c,
                         p.VRNA__Department__c
                     )

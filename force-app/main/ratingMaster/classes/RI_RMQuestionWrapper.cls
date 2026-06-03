@@ -84,6 +84,13 @@ public class RI_RMQuestionWrapper {
     @AuraEnabled
     public String answerLabel { get; set; }
 
+    // Set when Apex's choices fetch (backfillChoicesRecursive) fails for a question
+    // that has a stored answer — lets the LWC render an inline "couldn't load
+    // options, please reload" hint on resume without the LWC having to itself
+    // re-issue the failed call.
+    @AuraEnabled
+    public String choicesLoadError { get; set; }
+
     // Global Flags
     @AuraEnabled
     public Boolean hasValidation { get; set; }
