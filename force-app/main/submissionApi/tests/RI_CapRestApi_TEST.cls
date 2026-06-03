@@ -607,23 +607,22 @@ private class RI_CapRestApi_TEST {
             );
             insert env;
 
-            insert new List<Submission_Callback__c>{
-                new Submission_Callback__c(
-                    Submission__c = env.Id,
-                    URL__c = 'https://example.com/cb',
-                    Status__c = 'delivered',
-                    Attempt_Number__c = 1,
-                    HTTP_Status_Code__c = 200
-                ),
-                new Submission_Callback__c(
-                    Submission__c = env.Id,
-                    URL__c = 'https://example.com/cb',
-                    Status__c = 'failed',
-                    Attempt_Number__c = 2,
-                    HTTP_Status_Code__c = 503,
-                    Error_Message__c = 'service unavailable'
-                )
-            };
+            // New generic-callback model: one RI_Callback__c row per parent;
+            // retries mutate the same row in place. Insert one row in `failed`
+            // state with the latest attempt count to mirror what production
+            // would persist after a couple of retry cycles.
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
+                URL__c = 'https://example.com/cb',
+                Status__c = 'failed',
+                Attempt_Number__c = 2,
+                HTTP_Status_Code__c = 503,
+                Error_Message__c = 'service unavailable'
+            );
+            insert cb;
+            cb = [SELECT Id, Name FROM RI_Callback__c WHERE Id = :cb.Id];
+            env.Callback_Name__c = cb.Name;
+            update env;
 
             setRestContext('GET', BASE_PATH + '/acc-cb-echo', null);
             Test.startTest();
@@ -639,17 +638,19 @@ private class RI_CapRestApi_TEST {
 
             System.assert(data.containsKey('callbacks'), 'GET response should include callbacks array: ' + body);
             List<Object> callbacks = (List<Object>) data.get('callbacks');
-            System.assertEquals(2, callbacks.size(), 'both attempts should be returned');
-            // Sorted attempt-desc so most recent attempt is first.
-            Map<String, Object> first = (Map<String, Object>) callbacks[0];
-            System.assertEquals(2, first.get('attemptNumber'), 'latest attempt first');
-            System.assertEquals('failed', first.get('status'));
+            // New model: one callback row per parent (retries mutate in place,
+            // not append new rows). The projection returns a 1-entry list.
+            System.assertEquals(1, callbacks.size(), 'one callback row per parent in the new model');
+            Map<String, Object> entry = (Map<String, Object>) callbacks[0];
+            System.assertEquals(2, entry.get('attemptNumber'), 'latest attempt count reflected');
+            System.assertEquals('failed', entry.get('status'));
+            System.assertEquals(RI_CallbackEvents.SUBMISSION_CREATED, entry.get('eventType'));
             // Heavy payload fields must NOT be surfaced.
             System.assert(
-                !first.containsKey('requestPayload'),
+                !entry.containsKey('requestPayload'),
                 'requestPayload should never be surfaced in GET response'
             );
-            System.assert(!first.containsKey('responseBody'), 'responseBody should never be surfaced in GET response');
+            System.assert(!entry.containsKey('responseBody'), 'responseBody should never be surfaced in GET response');
         }
     }
 }

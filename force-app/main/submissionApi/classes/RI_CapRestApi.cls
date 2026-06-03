@@ -497,7 +497,7 @@ global with sharing class RI_CapRestApi {
         // entry is a lightweight summary (Request_Payload__c / Response_Body__c
         // are intentionally omitted to keep the response size bounded).
         if (env.Id != null) {
-            List<Map<String, Object>> callbacks = RI_CapCallbackService.load(env.Id);
+            List<Map<String, Object>> callbacks = RI_CallbackService.loadForParent(env.Id);
             if (callbacks != null) {
                 result.put('callbacks', callbacks);
             }

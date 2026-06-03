@@ -110,8 +110,13 @@ public without sharing class RI_CapIngestService {
 
             // Schedule outbound webhook callback (no-op when callbackUrl is blank).
             // schema v2: callbackUrl lives inside the submission block.
+            // Event type is SUBMISSION.CREATE for the POST path; RI_CallbackService
+            // resolves the Submission adapter via the parent Id's SObject prefix
+            // and back-links the auto-numbered Name onto Submission__c.Callback_Name__c.
             String callbackUrl = (dto.submission == null) ? null : dto.submission.callbackUrl;
-            RI_CapCallbackService.schedulePending(envelope.Id, callbackUrl);
+            if (String.isNotBlank(callbackUrl)) {
+                RI_CallbackService.schedule(RI_CallbackEvents.SUBMISSION_CREATED, envelope.Id, callbackUrl);
+            }
 
             List<Id> jobIds = enqueuePolicyJobs(dto, account.Id, envelope.Id);
 

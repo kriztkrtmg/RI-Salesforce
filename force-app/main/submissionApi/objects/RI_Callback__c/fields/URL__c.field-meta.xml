@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>URL__c</fullName>
+    <description>Destination URL for the callback POST. Required. When Named_Credential__c is populated, the dispatcher prefixes this path with `callout:&lt;NC&gt;/`; otherwise it sends to the raw URL.</description>
+    <externalId>false</externalId>
+    <label>URL</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Url</type>
+</CustomField>

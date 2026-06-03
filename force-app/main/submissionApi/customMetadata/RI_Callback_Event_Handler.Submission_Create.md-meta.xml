@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Routes the SUBMISSION.CREATED callback event to RI_SubmissionCreateCallbackHandler.
+    Seed row deployed with the Phase 1 schema so any RI_Callback__c row created
+    with Event_Type__c='SUBMISSION.CREATED' resolves to a handler without manual
+    setup. The DeveloperName stays Submission_Create (present tense) to avoid a
+    destructive CMT rename — DeveloperName is an internal identifier; the
+    Event_Type__c value is the actual routing key. See
+    docs/openapi/cap-callback-refactor-plan.md.
+-->
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Submission Create</label>
+    <protected>false</protected>
+    <values>
+        <field>Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.CREATED</value>
+    </values>
+    <values>
+        <field>Handler_Class__c</field>
+        <value xsi:type="xsd:string">RI_SubmissionCreateCallbackHandler</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>
