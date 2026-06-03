@@ -57,6 +57,25 @@ public without sharing class RI_PolicyPipelineExtractor {
     public static void markAsLost(List<RI_MarkAsLostDto> requestDto) {
         try {
             RI_PolicyPipelineBulkActionService.markAsLost(requestDto);
+
+            // CAP submission status sync: mirror SF "Lost" decision into the
+            // link row for each policy so an outbound callback fires per id.
+            // Non-CAP policies have no link row — swallow AuraHandledException.
+            if (requestDto != null) {
+                for (RI_MarkAsLostDto p : requestDto) {
+                    if (p == null || String.isBlank(p.policyId)) {
+                        continue;
+                    }
+                    try {
+                        RI_SubmissionStatusSyncService.recordTransition(Id.valueOf(p.policyId), 'Lost');
+                    } catch (AuraHandledException ahe) {
+                        // policy isn't CAP-originated — no link row exists. Non-fatal.
+                        System.debug(LoggingLevel.WARN, 'recordTransition skipped: ' + ahe.getMessage());
+                    } catch (Exception ex) {
+                        System.debug(LoggingLevel.ERROR, 'recordTransition failed: ' + ex.getMessage());
+                    }
+                }
+            }
         } catch (Exception e) {
             String errorMsg = 'Error marking policies as lost: ' + e.getTypeName() + ': ' + e.getMessage();
             AuraHandledException ahe = new AuraHandledException(errorMsg);

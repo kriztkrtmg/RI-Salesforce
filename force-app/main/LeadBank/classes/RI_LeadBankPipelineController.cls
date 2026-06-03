@@ -221,6 +221,18 @@ public without sharing class RI_LeadBankPipelineController {
 
             RI_LeadBankClaimService.updatePolicyOwnership(policy, currentUserId);
 
+            // CAP submission status sync: mirror SF "claim" into the link row so
+            // an outbound callback fires. Non-CAP policies have no link row and
+            // throw AuraHandledException — swallow that, log everything else.
+            try {
+                RI_SubmissionStatusSyncService.recordTransition(policyId, 'Claimed');
+            } catch (AuraHandledException ahe) {
+                // policy isn't CAP-originated — no link row exists. Non-fatal.
+                System.debug(LoggingLevel.WARN, 'recordTransition skipped: ' + ahe.getMessage());
+            } catch (Exception ex) {
+                System.debug(LoggingLevel.ERROR, 'recordTransition failed: ' + ex.getMessage());
+            }
+
             return true;
         } catch (RI_ServiceException e) {
             throw e;

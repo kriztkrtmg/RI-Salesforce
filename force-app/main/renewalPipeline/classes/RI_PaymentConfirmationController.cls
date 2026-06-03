@@ -74,5 +74,18 @@ public with sharing class RI_PaymentConfirmationController {
                 throw new AuraHandledException('Error saving history: ' + e.getMessage());
             }
         }
+
+        // CAP submission status sync: only fire when payment is actually
+        // confirmed (the LWC also calls this with confirmed=false to revert).
+        if (Boolean.valueOf(confirmed)) {
+            try {
+                RI_SubmissionStatusSyncService.recordTransition(policyId, 'Bound');
+            } catch (AuraHandledException ahe) {
+                // policy isn't CAP-originated — no link row exists. Non-fatal.
+                System.debug(LoggingLevel.WARN, 'recordTransition skipped: ' + ahe.getMessage());
+            } catch (Exception ex) {
+                System.debug(LoggingLevel.ERROR, 'recordTransition failed: ' + ex.getMessage());
+            }
+        }
     }
 }

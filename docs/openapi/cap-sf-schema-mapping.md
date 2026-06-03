@@ -638,6 +638,14 @@ Eight seed rows (one per `Status__c` picklist value):
 `Policy_Status` and `X_Stage` are reference-only — runtime only reads
 `RI_Submission_Status__c` (the key) and `Event_Type__c`.
 
+### Known limitation — rapid sequential transitions
+
+The handler resolves the parent Submission via `WHERE Callback_Name__c = :callback.Name`. Each call to `RI_CallbackService.schedule` overwrites `Submission__c.Callback_Name__c` to the new row, so if **N transitions fire faster than the async dispatcher can drain them**, only the most-recent callback retains the back-reference; the earlier ones abandon with `Handler returned null payload (parent record likely missing)`.
+
+Verified on qastageb 2026-06-03 — 5 transitions enqueued in a single Apex execution produced 5 callback rows, 4 abandoned, 1 (the last) reached the HTTP layer.
+
+In practice UW actions are minutes apart and the dispatcher delivers in <1s, so the race is uncommon. It can also surface during retries: if a callback is in `failed` state with `Next_Retry_At__c` 12h out and a new transition happens in between, the retry will abandon. Fix path when the impact warrants: persist the parent Id directly on `RI_Callback__c` (so the handler doesn't depend on the live back-reference) — deferred for now.
+
 ### Inbound (PATCH) status updates
 
 `PATCH /api/v2/cap/submissions/{id}` accepts a `policies[]` block where

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "77fd066c-a4de-456f-b289-c48760665c77",
     "name": "Renegade CAP API",
-    "description": "Renegade CAP (Carrier Application Platform) REST API v2.\n\n## Authentication\n\nAll endpoints require an OAuth bearer token in the `Authorization: Bearer` header. The collection sets this from the `{{accessToken}}` variable.\n\n## Endpoints\n\n- **CAP**: POST `/api/v2/cap` envelope ingest + GET `/cap/{accountId}` / `/cap/list` / POST `/cap/search`\n- **Accounts/Contacts/Policies**: full CRUD (POST/GET/PATCH/DELETE) keyed on external id\n- **Policy children**: PATCH coverages/drivers/vehicles upsert\n- **Policy related (read-only)**: GET quotes, documents, changes\n- **Agencies**: full CRUD\n- **Producers / Sub-Producers**: read-only\n- **User Permissions**: snapshot + boolean check\n\n## Lookup-backed fields (Policy)\n\nFields like `primaryProducer`, `accountManager`, `issuingCarrier`, `subProducer`, `billingCompany`, `priorExpiredPolicy`, `supersededBy` accept either form on POST/PATCH:\n\n- **Bare string** (back-compat) — the external key value\n- **Structured object** — same shape returned on GET (e.g. `{\"code\": \"PROG\"}` or `{\"username\": \"user@example.com\"}`)\n\nGET always returns the structured form.\n\n## Identity model (server-owned IDs)\n\nThe CAP API uses one ID space: the Salesforce 18-char Id. There is no separate \"legacy\" identifier in the public contract.\n\n- **POST**: any `accountId` / `contactId` / `policyId` / `driverId` / `vehicleId` / `coverageId` / `locationId` in the request body is **silently discarded**. The server resolves the account via natural-key dedupe (email + phone + name) and generates ids for every other entity. Idempotency uses `submission.submissionId` as the envelope key — not record ids.\n- **Response**: every `*Id` field carries the Salesforce 18-char Id.\n- **PATCH / GET-by-id paths**: `{accountId}` / `{policyId}` / `{contactId}` is the Salesforce Id returned by the prior POST or GET response.\n\n## Variables\n\n- `baseUrl` — sandbox base URL (override per environment)\n- `accessToken` — paste OAuth bearer here\n- `submissionId`, `accountId`, `contactId`, `policyId`, `externalAgencyId`, `username` — placeholders used across requests\n",
+    "description": "Renegade CAP (Carrier Application Platform) REST API v2.\n\n## Authentication\n\nAll endpoints require an OAuth bearer token in the `Authorization: Bearer` header. The collection sets this from the `{{accessToken}}` variable.\n\n## Endpoints\n\n- **CAP**: POST `/api/v2/cap` envelope ingest + GET `/cap/{accountId}` / `/cap/list` / POST `/cap/search`\n- **Accounts/Contacts/Policies**: full CRUD (POST/GET/PATCH/DELETE) keyed on external id\n- **Policy children**: PATCH coverages/drivers/vehicles upsert\n- **Policy related (read-only)**: GET quotes, documents, changes\n- **Agencies**: full CRUD\n- **Producers / Sub-Producers**: read-only\n- **User Permissions**: snapshot + boolean check\n\n## Lookup-backed fields (Policy)\n\nFields like `primaryProducer`, `accountManager`, `issuingCarrier`, `subProducer`, `billingCompany`, `priorExpiredPolicy`, `supersededBy` accept either form on POST/PATCH:\n\n- **Bare string** (back-compat) \u2014 the external key value\n- **Structured object** \u2014 same shape returned on GET (e.g. `{\"code\": \"PROG\"}` or `{\"username\": \"user@example.com\"}`)\n\nGET always returns the structured form.\n\n## Identity model (server-owned IDs)\n\nThe CAP API uses one ID space: the Salesforce 18-char Id. There is no separate \"legacy\" identifier in the public contract.\n\n- **POST**: any `accountId` / `contactId` / `policyId` / `driverId` / `vehicleId` / `coverageId` / `locationId` in the request body is **silently discarded**. The server resolves the account via natural-key dedupe (email + phone + name) and generates ids for every other entity. Idempotency uses `submission.submissionId` as the envelope key \u2014 not record ids.\n- **Response**: every `*Id` field carries the Salesforce 18-char Id.\n- **PATCH / GET-by-id paths**: `{accountId}` / `{policyId}` / `{contactId}` is the Salesforce Id returned by the prior POST or GET response.\n\n## Variables\n\n- `baseUrl` \u2014 sandbox base URL (override per environment)\n- `accessToken` \u2014 paste OAuth bearer here\n- `submissionId`, `accountId`, `contactId`, `policyId`, `externalAgencyId`, `username` \u2014 placeholders used across requests\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -64,7 +64,7 @@
       "name": "CAP",
       "item": [
         {
-          "name": "POST /cap — personal auto",
+          "name": "POST /cap \u2014 personal auto",
           "request": {
             "method": "POST",
             "header": [
@@ -90,15 +90,15 @@
                 "cap"
               ]
             },
-            "description": "Ingests a full personal-auto submission with the schema-v2 envelope. `submission.submissionId` is no longer accepted (server-owned). `submission.callbackUrl` enrolls a callback delivery; CAP POSTs to the URL on terminal state with retries (1m → 5m → 30m → 2h → 12h, cap 5 attempts). Auth at delivery time is resolved via a Named Credential matched on the parent's source identifier; see docs/openapi/webhook-receiver-guide.md. Optional top-level `underwriting` block carries free-form disclosure key/values. Returns 206 + envelope on first call, 200 + `idempotent:true` on natural-key replay.",
+            "description": "Ingests a full personal-auto submission with the schema-v2 envelope. `submission.submissionId` is no longer accepted (server-owned). `submission.callbackUrl` enrolls a callback delivery; CAP POSTs to the URL on terminal state with retries (1m \u2192 5m \u2192 30m \u2192 2h \u2192 12h, cap 5 attempts). Auth at delivery time is resolved via a Named Credential matched on the parent's source identifier; see docs/openapi/webhook-receiver-guide.md. Optional top-level `underwriting` block carries free-form disclosure key/values. Returns 206 + envelope on first call, 200 + `idempotent:true` on natural-key replay.\n\nSchema-v2: caller can supply `submission.xSubmissionId` and `policies[].xPolicyId` correlation ids. These are echoed in outbound status callbacks (SUBMISSION.CLAIMED / .QUOTE_SENT / .BOUND / etc.) so the caller can reconcile against its own ledger. Not Salesforce primary keys \u2014 server still owns Submission.Id and Policy.Id.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"submission\": {\n    \"source\": \"agency_height\",\n    \"agentCode\": \"AGT-001\",\n    \"channel\": \"web\",\n    \"callbackUrl\": \"https://hooks.partner.example.com/cap\"\n  },\n  \"underwriting\": {\n    \"priorLossOrClaim5yr\": false,\n    \"coverageDisruption3yr\": false,\n    \"lapseDays\": 0\n  },\n  \"account\": {\n    \"type\": \"individual\",\n    \"firstName\": \"James\",\n    \"lastName\": \"Richardson\",\n    \"email\": \"james.richardson@example.com\",\n    \"phone\": \"5551234567\",\n    \"mobilePhone\": \"5559998888\",\n    \"dateOfBirth\": \"1985-06-15\",\n    \"mailingAddress\": {\n      \"street\": \"742 Evergreen Terrace\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\",\n      \"county\": \"Denver\"\n    }\n  },\n  \"contacts\": [\n    {\n      \"firstName\": \"James\",\n      \"lastName\": \"Richardson\",\n      \"email\": \"james.richardson@example.com\",\n      \"isPrimary\": true,\n      \"role\": \"primary_insured\",\n      \"phone\": \"5551234567\",\n      \"dateOfBirth\": \"1985-06-15\",\n      \"consent\": {\n        \"allowTexting\": true,\n        \"allowEmail\": true,\n        \"allowVoice\": false\n      }\n    }\n  ],\n  \"policies\": [\n    {\n      \"lineOfBusiness\": \"personal_auto\",\n      \"department\": \"personal\",\n      \"effectiveDate\": \"2026-04-15\",\n      \"expirationDate\": \"2027-04-15\",\n      \"riskAddress\": {\n        \"street\": \"742 Evergreen Terrace\",\n        \"city\": \"Denver\",\n        \"state\": \"CO\",\n        \"postalCode\": \"80202\",\n        \"country\": \"US\"\n      },\n      \"carrier\": {\n        \"name\": \"Progressive Insurance\",\n        \"code\": \"PROG\",\n        \"quoteNumber\": \"Q-PROG-2026-98765\"\n      },\n      \"premium\": {\n        \"annual\": 2450.0,\n        \"currency\": \"USD\",\n        \"target\": 2400.0\n      },\n      \"billing\": {\n        \"frequency\": \"monthly\",\n        \"type\": \"direct_bill\",\n        \"paymentMethod\": \"ach_eft\"\n      },\n      \"drivers\": [\n        {\n          \"firstName\": \"James\",\n          \"lastName\": \"Richardson\",\n          \"dateOfBirth\": \"1985-06-15\",\n          \"licenseNumber\": \"CO-1234567890\",\n          \"licenseState\": \"CO\",\n          \"isPrimary\": true,\n          \"relationship\": \"insured\"\n        }\n      ],\n      \"vehicles\": [\n        {\n          \"vin\": \"1HGCV1F34LA000001\",\n          \"year\": 2024,\n          \"make\": \"Honda\",\n          \"model\": \"Accord\",\n          \"usage\": \"pleasure\",\n          \"ownershipType\": \"owned\",\n          \"primaryDriverRef\": \"CO-1234567890\"\n        }\n      ],\n      \"coverages\": [\n        {\n          \"type\": \"bodily_injury_liability\",\n          \"perPersonLimit\": 100000,\n          \"perOccurrenceLimit\": 300000\n        },\n        {\n          \"type\": \"property_damage_liability\",\n          \"perOccurrenceLimit\": 100000\n        }\n      ]\n    }\n  ]\n}"
+              "raw": "{\n  \"submission\": {\n    \"source\": \"agency_height\",\n    \"agentCode\": \"AGT-001\",\n    \"channel\": \"web\",\n    \"callbackUrl\": \"https://hooks.partner.example.com/cap\",\n    \"xSubmissionId\": \"AH-SUB-DEMO-001\"\n  },\n  \"underwriting\": {\n    \"priorLossOrClaim5yr\": false,\n    \"coverageDisruption3yr\": false,\n    \"lapseDays\": 0\n  },\n  \"account\": {\n    \"type\": \"individual\",\n    \"firstName\": \"James\",\n    \"lastName\": \"Richardson\",\n    \"email\": \"james.richardson@example.com\",\n    \"phone\": \"5551234567\",\n    \"mobilePhone\": \"5559998888\",\n    \"dateOfBirth\": \"1985-06-15\",\n    \"mailingAddress\": {\n      \"street\": \"742 Evergreen Terrace\",\n      \"city\": \"Denver\",\n      \"state\": \"CO\",\n      \"postalCode\": \"80202\",\n      \"country\": \"US\",\n      \"county\": \"Denver\"\n    }\n  },\n  \"contacts\": [\n    {\n      \"firstName\": \"James\",\n      \"lastName\": \"Richardson\",\n      \"email\": \"james.richardson@example.com\",\n      \"isPrimary\": true,\n      \"role\": \"primary_insured\",\n      \"phone\": \"5551234567\",\n      \"dateOfBirth\": \"1985-06-15\",\n      \"consent\": {\n        \"allowTexting\": true,\n        \"allowEmail\": true,\n        \"allowVoice\": false\n      }\n    }\n  ],\n  \"policies\": [\n    {\n      \"lineOfBusiness\": \"personal_auto\",\n      \"department\": \"personal\",\n      \"effectiveDate\": \"2026-04-15\",\n      \"expirationDate\": \"2027-04-15\",\n      \"riskAddress\": {\n        \"street\": \"742 Evergreen Terrace\",\n        \"city\": \"Denver\",\n        \"state\": \"CO\",\n        \"postalCode\": \"80202\",\n        \"country\": \"US\"\n      },\n      \"carrier\": {\n        \"name\": \"Progressive Insurance\",\n        \"code\": \"PROG\",\n        \"quoteNumber\": \"Q-PROG-2026-98765\"\n      },\n      \"premium\": {\n        \"annual\": 2450.0,\n        \"currency\": \"USD\",\n        \"target\": 2400.0\n      },\n      \"billing\": {\n        \"frequency\": \"monthly\",\n        \"type\": \"direct_bill\",\n        \"paymentMethod\": \"ach_eft\"\n      },\n      \"drivers\": [\n        {\n          \"firstName\": \"James\",\n          \"lastName\": \"Richardson\",\n          \"dateOfBirth\": \"1985-06-15\",\n          \"licenseNumber\": \"CO-1234567890\",\n          \"licenseState\": \"CO\",\n          \"isPrimary\": true,\n          \"relationship\": \"insured\"\n        }\n      ],\n      \"vehicles\": [\n        {\n          \"vin\": \"1HGCV1F34LA000001\",\n          \"year\": 2024,\n          \"make\": \"Honda\",\n          \"model\": \"Accord\",\n          \"usage\": \"pleasure\",\n          \"ownershipType\": \"owned\",\n          \"primaryDriverRef\": \"CO-1234567890\"\n        }\n      ],\n      \"coverages\": [\n        {\n          \"type\": \"bodily_injury_liability\",\n          \"perPersonLimit\": 100000,\n          \"perOccurrenceLimit\": 300000\n        },\n        {\n          \"type\": \"property_damage_liability\",\n          \"perOccurrenceLimit\": 100000\n        }\n      ],\n      \"xPolicyId\": \"AH-POL-DEMO-001\"\n    }\n  ]\n}"
             }
           }
         },
         {
-          "name": "POST /cap — homeowners",
+          "name": "POST /cap \u2014 homeowners",
           "request": {
             "method": "POST",
             "header": [
@@ -132,7 +132,7 @@
           }
         },
         {
-          "name": "POST /cap — life",
+          "name": "POST /cap \u2014 life",
           "request": {
             "method": "POST",
             "header": [
@@ -166,7 +166,7 @@
           }
         },
         {
-          "name": "POST /cap — commercial BOP",
+          "name": "POST /cap \u2014 commercial BOP",
           "request": {
             "method": "POST",
             "header": [
@@ -303,18 +303,34 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
               "raw": "{{baseUrl}}/services/apexrest/api/v2/cap/submissions/{{submissionId}}",
-              "host": [ "{{baseUrl}}" ],
-              "path": [ "services", "apexrest", "api", "v2", "cap", "submissions", "{{submissionId}}" ]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "api",
+                "v2",
+                "cap",
+                "submissions",
+                "{{submissionId}}"
+              ]
             },
-            "description": "Updates the terminal state of a Submission__c. `{submissionId}` here is the Salesforce 18-char Id returned by the POST /cap response (schema v2 — the legacy external-id route is gone). Accepts `status` and `remarks`; both optional. Useful for manual reconciliation when the async pipeline can't determine outcome.",
+            "description": "PATCH a Submission by Salesforce Id. Mutable fields: `status`, `remarks`, and the new `policies[].subStatus` block. Each policy entry matches by `xPolicyId` (caller correlation id) or `policyId` (Salesforce id) and supplies a new sub-status from the picklist [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired].\n\nAH-initiated `policies[].subStatus` updates are processed with the outbound-callback path suppressed \u2014 Salesforce updates the link row (and the parent Policy.VRNA__Status__c when the mapping calls for it) but does NOT echo a callback back to AH.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"completed\",\n  \"remarks\": \"Marked complete after carrier confirmation\"\n}"
+              "raw": "{\n  \"status\": \"completed\",\n  \"remarks\": \"Marked complete after carrier confirmation\",\n  \"policies\": [\n    {\n      \"xPolicyId\": \"AH-POL-DEMO-001\",\n      \"subStatus\": \"Lost\"\n    }\n  ]\n}"
             }
           }
         }

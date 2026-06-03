@@ -47,6 +47,18 @@ public with sharing class RI_DocumentRequestHandler {
         }
         insert docRequest;
 
+        // CAP submission status sync: mirror SF "Send Info Request" into the
+        // link row so an outbound callback fires. Non-CAP policies have no
+        // link row and throw AuraHandledException — swallow that, log else.
+        try {
+            RI_SubmissionStatusSyncService.recordTransition(actualRecordId, 'Info Needed');
+        } catch (AuraHandledException ahe) {
+            // policy isn't CAP-originated — no link row exists. Non-fatal.
+            System.debug(LoggingLevel.WARN, 'recordTransition skipped: ' + ahe.getMessage());
+        } catch (Exception ex) {
+            System.debug(LoggingLevel.ERROR, 'recordTransition failed: ' + ex.getMessage());
+        }
+
         return docRequest;
     }
 

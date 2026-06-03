@@ -54,7 +54,16 @@ public class RI_CapJsonSanitizer {
         // submission (RI_CapDTO.Submission)
         shape(
             'submission',
-            new Set<String>{ 'source', 'agentCode', 'channel', 'submittedAt', 'remarks', 'callbackUrl', 'submissionId' }
+            new Set<String>{
+                'source',
+                'agentCode',
+                'channel',
+                'submittedAt',
+                'remarks',
+                'callbackUrl',
+                'submissionId',
+                'xSubmissionId'
+            }
         );
 
         // account (RI_CapDTO.AccountDTO)
@@ -163,6 +172,7 @@ public class RI_CapJsonSanitizer {
             'policy',
             new Set<String>{
                 'policyId',
+                'xPolicyId',
                 'lineOfBusiness',
                 'department',
                 'effectiveDate',
