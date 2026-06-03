@@ -556,8 +556,23 @@ public with sharing class RI_RatingMasterService {
             RI_RatingMasterSelector.queryPoliciesForFloodBundle(homePolicyIds)
         );
 
+        // Flood is optional with Home: only surface a Flood card when the Home's current quote
+        // still has Flood carriers selected. The paired Flood QR persists even after deselect,
+        // so matching on its existence alone would keep showing Flood the user decoupled.
+        // Newest Home QR per policy wins.
+        Map<Id, Boolean> floodSelectedByHome = new Map<Id, Boolean>();
+        for (Quote_Request__c homeQr : RI_RatingMasterSelector.queryHomeQuoteRequestsForPolicies(homePolicyIds)) {
+            if (!floodSelectedByHome.containsKey(homeQr.Policy__c)) {
+                floodSelectedByHome.put(homeQr.Policy__c, !readFloodCarrierCodes(homeQr.JSON_Payload__c).isEmpty());
+            }
+        }
+
         Set<Id> usedFloodIds = new Set<Id>();
         for (Id homePolicyId : homePolicyIds) {
+            // Flood decoupled (deselected or never selected) for this Home → no Flood card.
+            if (floodSelectedByHome.get(homePolicyId) != true) {
+                continue;
+            }
             VRNA__Policy__c home = homeById.get(homePolicyId);
             if (home == null) {
                 continue;
@@ -799,7 +814,8 @@ public with sharing class RI_RatingMasterService {
         // carrier when one exists. Carriers without a saved credential get just `{code}`.
         Map<String, Agent_Carrier_Credential__c> floodCreds = RI_RatingMasterSelector.queryAgentCredentialsByCarrier(
             UserInfo.getUserId(),
-            'FLOOD',
+            state,
+            'Flood',
             new Set<String>(carrierCodes)
         );
         List<Map<String, Object>> carrierEntries = new List<Map<String, Object>>();

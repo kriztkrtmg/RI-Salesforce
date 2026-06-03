@@ -116,7 +116,8 @@ public class RI_RMPayloadGenerator {
                     quoteRequest,
                     RI_RatingMasterSelector.queryAgentCredentialsByCarrier(
                         UserInfo.getUserId(),
-                        quoteRequest.Line_of_Business_Type__c,
+                        quoteRequest.Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+                        quoteRequest.Policy__r.VRNA__Policy_Type__c,
                         toCarrierCodeSet(quoteRequest.Carrier_Codes__c)
                     )
                 )
