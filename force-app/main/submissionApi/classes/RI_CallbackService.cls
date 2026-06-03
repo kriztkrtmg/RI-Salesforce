@@ -24,9 +24,8 @@
  *                   pending RI_Callback__c row.
  *
  *              GET projection:
- *                loadForParent returns a list-of-maps that mirrors the
- *                legacy RI_CapCallbackService.load shape so REST consumers
- *                don't see a wire diff at cutover.
+ *                loadForParent returns a list-of-maps that REST consumers
+ *                serialize into the callbacks array on the envelope.
  *
  *              See docs/openapi/cap-callback-refactor-plan.md.
  */
@@ -118,8 +117,8 @@ public with sharing class RI_CallbackService {
     /**
      * @description GET-projection helper. Returns null when the parent type
      *              has no adapter or no callback is registered. The list-of-
-     *              maps shape matches the legacy RI_CapCallbackService.load
-     *              return so REST consumers don't see a wire diff at cutover.
+     *              maps shape is what REST consumers serialize into the
+     *              callbacks array on the envelope.
      */
     public static List<Map<String, Object>> loadForParent(Id parentId) {
         if (parentId == null) {

@@ -1,8 +1,6 @@
 /**
  * @description Queueable that delivers a single RI_Callback__c row to its
- *              receiver. Drop-in replacement for RI_CapWebhookDispatcher:
- *              same state machine, same backoff, same retry semantics —
- *              but driven by RI_CallbackEventHandler implementations
+ *              receiver. Driven by RI_CallbackEventHandler implementations
  *              (resolved via CMT) and authenticated through Named
  *              Credentials (resolved via the handler from the parent
  *              record's source identifier).

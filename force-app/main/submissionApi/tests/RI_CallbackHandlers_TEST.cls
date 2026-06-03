@@ -59,8 +59,6 @@ private class RI_CallbackHandlers_TEST {
             System.assertNotEquals(null, body, 'payload should serialize');
 
             Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
-            // Legacy-parity wire shape — receivers see the same `event` field
-            // the old RI_CapWebhookPayloadBuilder emitted.
             System.assertEquals('submission.completed', parsed.get('event'));
             System.assertEquals('completed', parsed.get('status'));
             System.assertEquals('agency_height', parsed.get('source'));

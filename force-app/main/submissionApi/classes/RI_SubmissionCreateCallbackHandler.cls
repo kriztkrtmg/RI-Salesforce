@@ -1,13 +1,11 @@
 /**
- * @description Handler for the SUBMISSION.CREATE callback event. Resolves the
+ * @description Handler for the SUBMISSION.CREATED callback event. Resolves the
  *              parent Submission via Submission__c.Callback_Name__c =
  *              callback.Name (parent owns the reference in the new model — see
- *              docs/openapi/cap-callback-refactor-plan.md) and builds the same
- *              JSON payload the legacy RI_CapWebhookPayloadBuilder produced,
- *              so receivers see no wire-shape diff when Phase 2 flips the
- *              feature flag.
+ *              docs/openapi/cap-callback-refactor-plan.md) and builds the
+ *              submission-event JSON payload.
  *
- *              Payload shape (mirrors the existing one verbatim):
+ *              Payload shape:
  *              {
  *                "event":           "submission.<status>",
  *                "submissionId":    "a0X...",

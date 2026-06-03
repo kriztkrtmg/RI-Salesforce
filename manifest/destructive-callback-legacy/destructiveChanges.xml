@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Phase 2 Step 9 — drop the six legacy CAP webhook classes and their
+    test siblings. The Phase 2.2 cutover (commit cb2dc9cf8) swapped every
+    production call site over to RI_CallbackService and the generic
+    RI_CallbackDispatcher / RI_CallbackRetryScheduler stack, so these
+    classes have no remaining callers.
+
+    Order of operations matters: the paired package.xml strips the
+    RI_CapCallbackService grant from RI_CAP_API_User in the same deploy.
+    --post-destructive-changes ensures the permset edit lands first, then
+    the destructive run removes the class — otherwise the delete fails
+    with "Cannot remove class referenced by PermissionSet".
+
+    Per-org preflight (per feedback_sf_describe_stale_use_soql):
+        SELECT Name FROM ApexClass WHERE Name IN (
+          'RI_CapCallbackService', 'RI_CapWebhookDispatcher',
+          'RI_CapWebhookPayloadBuilder', 'RI_CapWebhookAllowlist',
+          'RI_CapWebhookRetryScheduler', 'RI_CapWebhookSignature'
+        )
+    Skip the deploy if a class is already missing.
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>RI_CapCallbackService</members>
+        <members>RI_CapCallbackService_TEST</members>
+        <members>RI_CapWebhookAllowlist</members>
+        <members>RI_CapWebhookAllowlist_TEST</members>
+        <members>RI_CapWebhookDispatcher</members>
+        <members>RI_CapWebhookDispatcher_TEST</members>
+        <members>RI_CapWebhookPayloadBuilder</members>
+        <members>RI_CapWebhookPayloadBuilder_TEST</members>
+        <members>RI_CapWebhookRetryScheduler</members>
+        <members>RI_CapWebhookRetryScheduler_TEST</members>
+        <members>RI_CapWebhookSignature</members>
+        <members>RI_CapWebhookSignature_TEST</members>
+        <name>ApexClass</name>
+    </types>
+    <version>66.0</version>
+</Package>

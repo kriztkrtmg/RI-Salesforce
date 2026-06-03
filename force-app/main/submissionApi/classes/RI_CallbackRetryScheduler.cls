@@ -1,8 +1,7 @@
 /**
  * @description Periodic scanner that picks up `failed` RI_Callback__c rows
  *              whose Next_Retry_At__c has arrived and enqueues a fresh
- *              dispatcher for each. Drop-in replacement for
- *              RI_CapWebhookRetryScheduler.
+ *              dispatcher for each.
  *
  *              Intended to run every 5 minutes via the Salesforce
  *              scheduler. The 1-minute floor of the dispatcher backoff
