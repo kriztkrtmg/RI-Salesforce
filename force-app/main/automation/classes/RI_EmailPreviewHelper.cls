@@ -188,7 +188,13 @@ public with sharing class RI_EmailPreviewHelper {
         try {
             if (objectType == 'VRNA__Policy__c') {
                 List<VRNA__Policy__c> policies = [
-                    SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account_Manager__c, VRNA__Account__c
+                    SELECT
+                        Id,
+                        OwnerId,
+                        VRNA__House__c,
+                        VRNA__Primary_Producer__c,
+                        VRNA__Account_Manager__c,
+                        VRNA__Account__c
                     FROM VRNA__Policy__c
                     WHERE Id = :recordId
                     LIMIT 1
