@@ -627,6 +627,16 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
         return this.currentView === 'carriers';
     }
 
+    // One clear "nothing to quote" message instead of a blank carrier section. Shown only
+    // after load determines there are no rater/explore/flood rows AND no alternative quoting
+    // path (Briza / QuoteRush) for the selected policy.
+    get showNoMarketsMessage() {
+        return this.showCarrierSection
+            && this._carrierDataUnavailable
+            && !this.isBrizaAvailable
+            && !this.isQuoteViaQuoteRushAvailable;
+    }
+
     get hasQuotingCarriers() {
         return this.quotingCarriers.length > 0;
     }

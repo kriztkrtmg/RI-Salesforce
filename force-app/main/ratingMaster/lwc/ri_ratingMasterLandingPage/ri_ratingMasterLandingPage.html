@@ -511,6 +511,21 @@
                 </section>
                 </template>
 
+                <!-- No rater/explore/flood rows and no Briza/QuoteRush path → one clear message instead of a blank section -->
+                <template lwc:if={showNoMarketsMessage}>
+                <section class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <c-ri_icon-library class="section-svg-icon" name="people-group" size="48"></c-ri_icon-library>
+                            <div>
+                                <h2 class="section-title">No markets available</h2>
+                                <p class="section-subtitle">There are no quoting carriers or markets available for this policy's state and line of business.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                </template>
+
                 </template>
                 <!-- End CARRIER MODE -->
 
