@@ -123,19 +123,32 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
         HttpResponse resp = null;
         String ioError = null;
         try {
-            HttpRequest req = new HttpRequest();
-            req.setMethod('POST');
-            req.setEndpoint(row.URL__c);
-            req.setHeader('Content-Type', 'application/json');
-            req.setHeader('User-Agent', 'Renegade-Callback/1');
-            if (String.isNotBlank(token)) {
-                req.setHeader('Authorization', 'Bearer ' + token);
-            }
-            req.setTimeout(TIMEOUT_MS);
-            req.setBody(body);
-            resp = new Http().send(req);
+            resp = sendPost(row.URL__c, body, token);
         } catch (Exception e) {
             ioError = e.getMessage();
+        }
+
+        // 401 force-refresh: when the receiver rejects the cached token
+        // (revoked / scope-changed / audience-mismatched mid-cache),
+        // force-mint a fresh one and retry once inline. Matches the
+        // ratingMaster pattern (RI_RMPrismCalloutHelper). The Apex retry
+        // scheduler (1m → 5m → 30m → 2h → 12h) handles longer-horizon
+        // failures, so this is bounded to a single inline retry.
+        if (resp != null && resp.getStatusCode() == 401 && String.isNotBlank(source) && String.isNotBlank(token)) {
+            String fresh = null;
+            try {
+                fresh = RI_Auth0TokenService.getTokenForceRefresh(source);
+            } catch (Exception refreshEx) {
+                fresh = null;
+            }
+            if (String.isNotBlank(fresh) && !fresh.equals(token)) {
+                try {
+                    resp = sendPost(row.URL__c, body, fresh);
+                    ioError = null;
+                } catch (Exception e) {
+                    ioError = e.getMessage();
+                }
+            }
         }
 
         row.Last_Attempted_At__c = Datetime.now();
@@ -172,6 +185,25 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
                 invokeAbandonHook(handler, row);
             }
         }
+    }
+
+    /**
+     * @description Build + send the outbound POST. Extracted so the 401
+     *              force-refresh retry can reuse the exact same request
+     *              shape (only the Authorization header differs).
+     */
+    private static HttpResponse sendPost(String url, String body, String bearerToken) {
+        HttpRequest req = new HttpRequest();
+        req.setMethod('POST');
+        req.setEndpoint(url);
+        req.setHeader('Content-Type', 'application/json');
+        req.setHeader('User-Agent', 'Renegade-Callback/1');
+        if (String.isNotBlank(bearerToken)) {
+            req.setHeader('Authorization', 'Bearer ' + bearerToken);
+        }
+        req.setTimeout(TIMEOUT_MS);
+        req.setBody(body);
+        return new Http().send(req);
     }
 
     /**
