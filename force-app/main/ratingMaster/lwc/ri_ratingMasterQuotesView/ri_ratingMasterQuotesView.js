@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import getProposedCarriersForPolicy from '@salesforce/apex/RI_RatingMasterController.getProposedCarriersForPolicy';
+import hasRaterCarrierForPolicy from '@salesforce/apex/RI_RatingMasterController.hasRaterCarrierForPolicy';
 import submitQuote from '@salesforce/apex/RI_RatingMasterController.submitQuote';
 import checkQuoteStatus from '@salesforce/apex/RI_RatingMasterController.checkQuoteStatus';
 import getQuoteResults from '@salesforce/apex/RI_RatingMasterController.getQuoteResults';
@@ -103,7 +104,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 isFetchingQuotes: false,
                 fetchingStatusText: '',
                 submitError: null,
-                isLoading: true
+                isLoading: true,
+                // Whether this policy has rater carriers (the rater table shows on Select
+                // Carriers). Gates the Re-Quote action. Resolved alongside proposed carriers;
+                // defaults to true so we never hide Re-Quote before the check returns.
+                hasRaterCarriers: true
             };
         });
 
@@ -188,7 +193,10 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 // _ensureFloodPolling). On revisits we hydrate from cache instead.
                 isFetchingQuotes: false,
                 fetchingStatusText: '',
-                submitError: null
+                submitError: null,
+                // Rater-carrier availability for the Flood policy; gates the Flood Re-Quote
+                // action. Resolved with proposed carriers, defaults to true (see Home/Auto).
+                hasRaterCarriers: true
             };
         });
 
@@ -206,6 +214,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
 
     async _loadFloodProposedCarriers(floodQrId, floodPolicyId) {
         if (!floodPolicyId) return;
+        const raterPromise = this._fetchRaterAvailability(floodPolicyId);
         try {
             const records = await getProposedCarriersForPolicy({ policyId: floodPolicyId });
             console.log(
@@ -214,7 +223,8 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             );
             const idx = this.floodPolicyCards.findIndex((c) => c.floodQuoteRequestId === floodQrId);
             if (idx === -1) return;
-            this._updateFloodCard(idx, { proposedCarriers: records || [] });
+            const hasRaterCarriers = await raterPromise;
+            this._updateFloodCard(idx, { proposedCarriers: records || [], hasRaterCarriers });
         } catch (e) {
             console.error('[QuotesView] Failed to load Flood proposed carriers for', floodPolicyId, e);
         }
@@ -317,7 +327,8 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                     proposedCarriers: [],
                     isFetchingQuotes: true,
                     fetchingStatusText: 'Submitting your quote...',
-                    submitError: null
+                    submitError: null,
+                    hasRaterCarriers: true
                 }
             ];
         } else {
@@ -347,18 +358,37 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
         const idx = this.policyCards.findIndex((c) => c.policyId === policyId);
         if (idx === -1) return;
 
+        // Resolve rater availability in parallel and apply it together with the proposed
+        // carriers (and isLoading=false) so the empty state and the Re-Quote button settle in
+        // the same render — no flash of a button that's about to be hidden.
+        const raterPromise = this._fetchRaterAvailability(policyId);
         try {
             const records = await getProposedCarriersForPolicy({ policyId });
             console.log(
                 '[QuotesView] Home/Auto proposed carriers fetch',
                 { policyId, recordCount: (records || []).length, records }
             );
-            this._updateCard(idx, { proposedCarriers: records || [], isLoading: false });
+            const hasRaterCarriers = await raterPromise;
+            this._updateCard(idx, { proposedCarriers: records || [], hasRaterCarriers, isLoading: false });
         } catch (e) {
             console.error('[QuotesView] Failed to load proposed carriers for', policyId, e);
-            this._updateCard(idx, { proposedCarriers: [], isLoading: false });
+            const hasRaterCarriers = await raterPromise;
+            this._updateCard(idx, { proposedCarriers: [], hasRaterCarriers, isLoading: false });
         }
         this._buildCombinedForCard(idx);
+    }
+
+    // Mirrors the rater-table visibility on the Select Carriers step: TRUE when the policy has
+    // rater carriers available. Drives whether the Re-Quote action is shown on a Quotes card —
+    // no rater carriers means there is nothing to re-rate. Never rejects: on error it defaults
+    // to TRUE so a transient failure can't hide a legitimate Re-Quote.
+    async _fetchRaterAvailability(policyId) {
+        try {
+            return await hasRaterCarrierForPolicy({ policyId });
+        } catch (e) {
+            console.error('[QuotesView] Rater availability check failed for', policyId, e);
+            return true;
+        }
     }
 
     // ── Prism: Submit + Poll ──
