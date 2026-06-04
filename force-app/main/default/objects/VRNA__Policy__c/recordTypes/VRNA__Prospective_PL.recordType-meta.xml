@@ -2960,6 +2960,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Manufactured Homes</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mobile Homeowners</fullName>
             <default>false</default>
         </values>

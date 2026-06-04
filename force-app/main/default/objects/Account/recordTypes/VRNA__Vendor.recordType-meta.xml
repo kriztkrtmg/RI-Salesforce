@@ -1172,6 +1172,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Manufactured Homes</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Media Professional</fullName>
             <default>false</default>
         </values>

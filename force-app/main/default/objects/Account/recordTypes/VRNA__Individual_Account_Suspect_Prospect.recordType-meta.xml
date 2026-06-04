@@ -1871,6 +1871,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Manufactured Homes</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Medicare Advantage</fullName>
             <default>false</default>
         </values>
