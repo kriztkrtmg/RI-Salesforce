@@ -167,6 +167,9 @@ public with sharing class RI_CommAutomationDashboardHelper {
             // for RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition to look up the
             // matching Lifecycle_Stage_Mapping__c row and AND-join the anchor-date filter; without
             // them getPopulatedFieldsAsMap returns null and the count silently bypasses biz-days.
+            // Catchup_Baseline_Time__c is required for RI_CommunicationAutomationDateUtils.
+            // computeLookbackBizDays so the dashboard count includes catch-up window records
+            // (matches what the scheduler will fire next — see spec §6.3 dashboard parity).
             List<Communication_Automation__c> automations = [
                 SELECT
                     Id,
@@ -177,6 +180,7 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     Sub_Menu__c,
                     Biz_Days_From_Anchor__c,
                     Schedule_Frequency__c,
+                    Catchup_Baseline_Time__c,
                     Where_Clause__c,
                     Is_Active__c,
                     Target_Agencies__c,
