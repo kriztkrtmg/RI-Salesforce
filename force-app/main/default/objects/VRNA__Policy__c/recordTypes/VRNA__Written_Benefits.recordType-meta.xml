@@ -2038,6 +2038,10 @@
             <fullName>Wisco Insurance Group LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Zip Insurance and Financial Services LLC</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Broker_Commission_Basis__c</picklist>
