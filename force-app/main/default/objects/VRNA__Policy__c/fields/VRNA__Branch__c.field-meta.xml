@@ -108,6 +108,11 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Beyond Insurance Agency, LLC</fullName>
+                <default>false</default>
+                <label>Beyond Insurance Agency, LLC</label>
+            </value>
+            <value>
                 <fullName>Blue Anchor Ventures LLC</fullName>
                 <default>false</default>
                 <label>Blue Anchor Ventures LLC</label>
@@ -736,6 +741,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bellwether Risk Management, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Beyond Insurance Agency, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
