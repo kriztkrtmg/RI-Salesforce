@@ -2,7 +2,6 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Turnaround_Date__c</fullName>
     <description>The expected turnaround date for the quote assist request.</description>
-    <externalId>false</externalId>
     <inlineHelpText>Expected turnaround date for the quote assist request</inlineHelpText>
     <label>Expected Turnaround</label>
     <required>false</required>
