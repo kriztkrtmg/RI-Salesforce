@@ -59,17 +59,6 @@ public with sharing class RI_SubmissionCreateCallbackHandler extends RI_Callback
         return JSON.serialize(body, true);
     }
 
-    public override String resolveNamedCredential(RI_Callback__c callback) {
-        if (callback == null || String.isBlank(callback.Name)) {
-            return null;
-        }
-        Submission__c env = lookupParent(callback.Name);
-        if (env == null || String.isBlank(env.Source__c)) {
-            return null;
-        }
-        return RI_CallbackRouter.resolveByPartnerSource(env.Source__c);
-    }
-
     // onDelivered / onAbandoned: inherit no-op defaults from
     // RI_CallbackEventHandlerBase. No parent state to flip today; if a
     // "last_callback_delivered_at" field ever lands on Submission__c, set

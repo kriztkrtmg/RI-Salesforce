@@ -10,14 +10,6 @@
 public abstract class RI_CallbackEventHandlerBase implements RI_CallbackEventHandler {
     public abstract String buildPayload(RI_Callback__c callback, Integer attemptNumber);
 
-    public virtual String resolveNamedCredential(RI_Callback__c callback) {
-        // Default: no NC → dispatcher fires the callout without an auth
-        // header. Concrete handlers override when their parent record
-        // carries a partner identifier (Submission.Source__c, etc.) that
-        // can be routed via RI_CallbackRouter.
-        return null;
-    }
-
     public virtual void onDelivered(RI_Callback__c callback, HttpResponse response) {
         // Default: nothing. Override to update parent state or kick off
         // downstream work.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Service_API_Setting for outbound CAP callbacks targeting Agency Height.
+    Used by RI_CallbackDispatcher: source = 'Agency_Height' → RI_Auth0TokenService.getToken('Agency_Height')
+    → Auth0 mint via callout:Agency_Height_Webhook/oauth/token with
+    audience + {!$Credential.Agency_Height_Webhook_Auth.client_id}/client_secret
+    merge fields. The resulting Bearer token is attached to the actual webhook POST,
+    which targets RI_Callback__c.URL__c verbatim.
+-->
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Agency Height</label>
+    <protected>false</protected>
+    <values>
+        <field>Audience__c</field>
+        <value xsi:type="xsd:string">https://agencyheight-dev.us.auth0.com/api/v2/</value>
+    </values>
+    <values>
+        <field>Named_Credential_Name__c</field>
+        <value xsi:type="xsd:string">Agency_Height_Webhook</value>
+    </values>
+    <values>
+        <field>External_Credential_Name__c</field>
+        <value xsi:type="xsd:string">Agency_Height_Webhook_Auth</value>
+    </values>
+</CustomMetadata>

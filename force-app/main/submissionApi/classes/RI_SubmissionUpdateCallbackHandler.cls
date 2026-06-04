@@ -75,17 +75,6 @@ public with sharing class RI_SubmissionUpdateCallbackHandler extends RI_Callback
         return JSON.serialize(body, true);
     }
 
-    public override String resolveNamedCredential(RI_Callback__c callback) {
-        if (callback == null || String.isBlank(callback.Name)) {
-            return null;
-        }
-        Submission__c env = lookupParent(callback.Name);
-        if (env == null || String.isBlank(env.Source__c)) {
-            return null;
-        }
-        return RI_CallbackRouter.resolveByPartnerSource(env.Source__c);
-    }
-
     private static Submission__c lookupParent(String callbackName) {
         List<Submission__c> rows = [
             SELECT

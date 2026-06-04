@@ -182,102 +182,16 @@ private class RI_CallbackHandlers_TEST {
         }
     }
 
-    // ==== resolveNamedCredential (all 3 handlers share the same shape) ====
-
-    @IsTest
-    static void resolveNamedCredentialReturnsRoutedValue() {
-        System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_CREATED, 'completed');
-            // Stub the router so we don't need a real CMT row.
-            RI_CallbackRouter.overrideCache(
-                new Map<String, RI_Callback_Source_Routing__mdt>{
-                    'agency_height' => new RI_Callback_Source_Routing__mdt(
-                        DeveloperName = 'Agency_Height',
-                        MasterLabel = 'agency_height',
-                        Source__c = 'agency_height',
-                        Named_Credential__c = 'Agency_Height_Webhook',
-                        Active__c = true
-                    )
-                }
-            );
-            String nc = new RI_SubmissionCreateCallbackHandler().resolveNamedCredential(cb);
-            System.assertEquals('Agency_Height_Webhook', nc);
-        }
-    }
-
-    @IsTest
-    static void resolveNamedCredentialReturnsNullWhenNoRouting() {
-        System.runAs(RI_CapApi_TestData.adminUser()) {
-            RI_Callback__c cb = provisionFixture(RI_CallbackEvents.SUBMISSION_UPDATED, 'completed');
-            // No CMT mapping for this source.
-            RI_CallbackRouter.overrideCache(new Map<String, RI_Callback_Source_Routing__mdt>());
-            System.assertEquals(
-                null,
-                new RI_SubmissionUpdateCallbackHandler().resolveNamedCredential(cb),
-                'no mapping -> null -> dispatcher falls back to no-auth callout'
-            );
-        }
-    }
-
-    @IsTest
-    static void resolveNamedCredentialReturnsNullWhenParentMissing() {
-        System.runAs(RI_CapApi_TestData.adminUser()) {
-            // Parent already gone (the natural DELETE flow).
-            RI_Callback__c cb = new RI_Callback__c(
-                Event_Type__c = RI_CallbackEvents.SUBMISSION_DELETED,
-                URL__c = 'https://example.com/webhook',
-                Status__c = 'pending',
-                Attempt_Number__c = 1
-            );
-            insert cb;
-            cb = [SELECT Id, Name, Event_Type__c FROM RI_Callback__c WHERE Id = :cb.Id];
-            System.assertEquals(null, new RI_SubmissionDeleteCallbackHandler().resolveNamedCredential(cb));
-        }
-    }
-
-    @IsTest
-    static void resolveNamedCredentialReturnsNullForBlankCallback() {
-        System.runAs(RI_CapApi_TestData.adminUser()) {
-            System.assertEquals(null, new RI_SubmissionCreateCallbackHandler().resolveNamedCredential(null));
-            System.assertEquals(
-                null,
-                new RI_SubmissionCreateCallbackHandler().resolveNamedCredential(new RI_Callback__c())
-            );
-        }
-    }
-
     // ==== RI_CallbackEventHandlerBase no-op hooks ====
 
     @IsTest
     static void baseClassNoOpHooksDoNotThrow() {
         // The base class supplies no-op defaults for onDelivered and
         // onAbandoned; covering them via a concrete subclass that doesn't
-        // override them. Each test method gets a fresh static context so
-        // the base-class branches are exercised here.
+        // override them.
         RI_SubmissionCreateCallbackHandler handler = new RI_SubmissionCreateCallbackHandler();
         RI_Callback__c stub = new RI_Callback__c();
         handler.onDelivered(stub, null);
         handler.onAbandoned(stub);
-    }
-
-    @IsTest
-    static void baseClassResolveNamedCredentialDefaultsToNull() {
-        // All three submission handlers override resolveNamedCredential, so
-        // the base's default isn't exercised by them. A test-only stub
-        // covers it — and asserts the documented "no NC -> no auth" default
-        // for unknown event types.
-        TestOnlyStubHandler handler = new TestOnlyStubHandler();
-        System.assertEquals(null, handler.resolveNamedCredential(new RI_Callback__c()));
-    }
-
-    /**
-     * Test-only concrete handler that extends RI_CallbackEventHandlerBase
-     * WITHOUT overriding resolveNamedCredential / onDelivered / onAbandoned.
-     * Exists solely to give those base-class defaults a code path to run on.
-     */
-    private class TestOnlyStubHandler extends RI_CallbackEventHandlerBase {
-        public override String buildPayload(RI_Callback__c callback, Integer attemptNumber) {
-            return null;
-        }
     }
 }

@@ -98,8 +98,24 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
             return;
         }
 
-        String namedCredential = handler.resolveNamedCredential(row);
-        String endpoint = buildEndpoint(namedCredential, row.URL__c);
+        // Auth strategy: look up the parent's Source__c, ask
+        // RI_Auth0TokenService for a token. The serviceKey is the source
+        // value verbatim (matches Service_API_Setting__mdt.DeveloperName).
+        // Token-yielding source → POST to URL__c with Bearer header.
+        // No source / no Service_API_Setting row → POST to URL__c with no
+        // auth header (acceptable per spec for unauthenticated receivers).
+        String source = lookupParentSource(row.Name);
+        String token = null;
+        if (String.isNotBlank(source)) {
+            try {
+                token = RI_Auth0TokenService.getToken(source);
+            } catch (Exception tokEx) {
+                // No Service_API_Setting row, or mint failure. Fall through
+                // unauthenticated; the receiver-side error will surface in
+                // Response_Body__c for diagnosis.
+                token = null;
+            }
+        }
 
         // Apex forbids DML before callouts in the same transaction; the row
         // goes straight from pending/failed to a terminal state. The
@@ -109,9 +125,12 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
         try {
             HttpRequest req = new HttpRequest();
             req.setMethod('POST');
-            req.setEndpoint(endpoint);
+            req.setEndpoint(row.URL__c);
             req.setHeader('Content-Type', 'application/json');
             req.setHeader('User-Agent', 'Renegade-Callback/1');
+            if (String.isNotBlank(token)) {
+                req.setHeader('Authorization', 'Bearer ' + token);
+            }
             req.setTimeout(TIMEOUT_MS);
             req.setBody(body);
             resp = new Http().send(req);
@@ -156,44 +175,22 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
     }
 
     /**
-     * @description Builds the request endpoint. When a Named Credential
-     *              applies, the path portion of URL__c is appended to
-     *              `callout:<NC>` so Salesforce injects the auth header
-     *              automatically. Otherwise the raw URL is used and no
-     *              auth header is added (per the refactor spec: callouts
-     *              without a registered NC are allowed to proceed
-     *              unauthenticated).
-     *
-     *              Assumes URL__c's host matches the NC's configured base
-     *              URL when both are present. If they diverge, the callout
-     *              will hit the NC's host and surface as a partner-side
-     *              error — easier to diagnose than silently misrouting.
+     * @description Reverse-lookup the parent Submission's Source__c via the
+     *              callback Name. Returns null when no parent matches — the
+     *              dispatcher then POSTs without an auth header.
      */
     @TestVisible
-    private static String buildEndpoint(String namedCredential, String url) {
-        if (String.isBlank(namedCredential)) {
-            return url;
+    private static String lookupParentSource(String callbackName) {
+        if (String.isBlank(callbackName)) {
+            return null;
         }
-        return 'callout:' + namedCredential + extractPath(url);
-    }
-
-    /**
-     * @description Strips scheme + host from a URL, returning the path +
-     *              query suffix. Used when delegating routing to a Named
-     *              Credential.
-     */
-    @TestVisible
-    private static String extractPath(String url) {
-        if (String.isBlank(url)) {
-            return '/';
-        }
-        Integer schemeEnd = url.indexOf('://');
-        if (schemeEnd < 0) {
-            return url.startsWith('/') ? url : '/' + url;
-        }
-        String afterScheme = url.substring(schemeEnd + 3);
-        Integer slashAt = afterScheme.indexOf('/');
-        return slashAt < 0 ? '/' : afterScheme.substring(slashAt);
+        List<Submission__c> rows = [
+            SELECT Source__c
+            FROM Submission__c
+            WHERE Callback_Name__c = :callbackName
+            LIMIT 1
+        ];
+        return rows.isEmpty() ? null : rows[0].Source__c;
     }
 
     /**

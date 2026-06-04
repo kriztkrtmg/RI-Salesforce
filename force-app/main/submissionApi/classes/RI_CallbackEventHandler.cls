@@ -26,18 +26,6 @@ public interface RI_CallbackEventHandler {
     String buildPayload(RI_Callback__c callback, Integer attemptNumber);
 
     /**
-     * @description Resolves the Named Credential API name to use for this
-     *              dispatch. The handler queries its parent record (the same
-     *              SObject it owns for buildPayload), reads the partner
-     *              identifier from there, and delegates to RI_CallbackRouter.
-     *              Late-binding: admin updates to the routing CMT apply to
-     *              in-flight retries.
-     * @return NC API name, or null when no mapping exists / parent is gone
-     *         (dispatcher fires the callout without an auth header per spec)
-     */
-    String resolveNamedCredential(RI_Callback__c callback);
-
-    /**
      * @description Post-success hook fired after a 2xx response is received.
      *              Use it to update parent record state (e.g., set the
      *              parent's "callback delivered" flag) or trigger downstream

@@ -43,16 +43,11 @@ private class RI_CallbackDispatcher_TEST {
      */
     private class StubHandler extends RI_CallbackEventHandlerBase {
         public String payload = '{"hello":"world"}';
-        public String namedCred;
         public Boolean onDeliveredCalled = false;
         public Boolean onAbandonedCalled = false;
 
         public override String buildPayload(RI_Callback__c callback, Integer attemptNumber) {
             return payload;
-        }
-
-        public override String resolveNamedCredential(RI_Callback__c callback) {
-            return namedCred;
         }
 
         public override void onDelivered(RI_Callback__c callback, HttpResponse response) {
@@ -327,34 +322,6 @@ private class RI_CallbackDispatcher_TEST {
     }
 
     // ==== helper unit tests ====
-
-    @IsTest
-    static void buildEndpointUsesCalloutWhenNcPresent() {
-        String result = RI_CallbackDispatcher.buildEndpoint('Agency_Height_Webhook', 'https://partner.com/v1/webhook');
-        System.assertEquals('callout:Agency_Height_Webhook/v1/webhook', result);
-    }
-
-    @IsTest
-    static void buildEndpointUsesRawUrlWhenNcBlank() {
-        System.assertEquals(
-            'https://partner.com/v1/webhook',
-            RI_CallbackDispatcher.buildEndpoint(null, 'https://partner.com/v1/webhook')
-        );
-        System.assertEquals(
-            'https://partner.com/v1/webhook',
-            RI_CallbackDispatcher.buildEndpoint('', 'https://partner.com/v1/webhook')
-        );
-    }
-
-    @IsTest
-    static void extractPathStripsSchemeAndHost() {
-        System.assertEquals('/v1/webhook', RI_CallbackDispatcher.extractPath('https://partner.com/v1/webhook'));
-        System.assertEquals('/', RI_CallbackDispatcher.extractPath('https://partner.com'));
-        System.assertEquals('/v1/webhook', RI_CallbackDispatcher.extractPath('/v1/webhook'));
-        System.assertEquals('/no-scheme', RI_CallbackDispatcher.extractPath('no-scheme'));
-        System.assertEquals('/', RI_CallbackDispatcher.extractPath(null));
-        System.assertEquals('/', RI_CallbackDispatcher.extractPath(''));
-    }
 
     @IsTest
     static void backoffMinutesMatchSchedule() {
