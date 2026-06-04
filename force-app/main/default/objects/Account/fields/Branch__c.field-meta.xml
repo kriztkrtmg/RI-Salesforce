@@ -628,6 +628,11 @@
                 <default>false</default>
                 <label>Wisco Insurance Group LLC</label>
             </value>
+            <value>
+                <fullName>Zip Insurance and Financial Services LLC</fullName>
+                <default>false</default>
+                <label>Zip Insurance and Financial Services LLC</label>
+            </value>
         </valueSetDefinition>
 
         <!-- Renegade Insurance -->
@@ -900,6 +905,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Wisco Insurance Group LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Zip Insurance and Financial Services LLC</valueName>
         </valueSettings>
 
         <!-- Renegade Insurance LLC -->
