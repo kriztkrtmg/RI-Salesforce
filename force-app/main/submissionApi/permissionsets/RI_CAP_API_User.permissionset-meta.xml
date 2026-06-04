@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!--
+        External Credential Principal Access for outbound CAP callbacks.
+        Without this, RI_Auth0MintHelper's `{!$Credential.<EC>.client_id}` /
+        `client_secret` merge fields return empty and the OAuth token mint
+        fails with "We couldn't access the credential(s)". Format is
+        <ExternalCredentialAPIName>-<PrincipalParameterName>. Spaces in
+        the Principal Parameter Name are preserved verbatim by the
+        metadata API — if the principal is renamed to use underscores,
+        update the reference here to match.
+    -->
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Agency_Height_Webhook_Auth-Renegade Outbound</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <classAccesses>
         <apexClass>RI_AccountPatchDTO</apexClass>
         <enabled>true</enabled>
