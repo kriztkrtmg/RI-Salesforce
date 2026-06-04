@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Show_Commercial_Coverage__c</fullName>
+    <externalId>false</externalId>
+    <formula>CONTAINS(RecordType.Name, "CL") &amp;&amp; NOT(CONTAINS("|Physical Damage|Occupational Accident|Motor Truck Cargo|Agriculture Package|Commercial Package|Non-Trucking Liability|Business Automobile|Commercial Cyber And Privacy Liability|Commercial Inland Marine|Condominium|Directors And Officers|Employment Practices Liability|Errors And Omissions|Garage And Dealers|Garage Keepers Legal Liability|Excess Flood|Excess Liability|Flood|Surety|Wind Policies|Pollution Liability|", "|" &amp; TEXT(VRNA__Policy_Type__c) &amp; "|"))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Show Commercial Coverage</label>
+    <type>Checkbox</type>
+</CustomField>
