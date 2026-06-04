@@ -64,7 +64,7 @@ global with sharing class RI_MarketsCarrierDetailAPI {
             RI_ApiResponseEnvelope.error(ve.httpCode, ve.getMessage()).writeTo(res);
         } catch (Exception e) {
             Logger.error('Unexpected error retrieving carrier detail: ' + e.getMessage(), e);
-            RI_ApiResponseEnvelope.error(RI_ApiErrorCode.SERVER_ERROR, RI_ApiErrorCode.MSG_SERVER_ERROR).writeTo(res);
+            RI_ApiResponseEnvelope.serverError(e).writeTo(res);
         } finally {
             Logger.saveLog();
         }

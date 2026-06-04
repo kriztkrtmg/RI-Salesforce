@@ -165,6 +165,28 @@ error body:
 { "code": 404, "message": "Agent not found for agentId: demo-agent-001" }
 ```
 
+For an unexpected `500`, the body additionally carries a `data` object with the
+underlying cause and a transaction id for log correlation (the `message` stays
+the generic status text):
+
+```jsonc
+{
+  "code": 500,
+  "message": "Internal Server Error",
+  "data": {
+    "type": "System.DmlException",
+    "detail": "Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, bad value for restricted picklist field: …",
+    "line": 181,
+    "transactionId": "a1b2c3d4-…"
+  }
+}
+```
+
+> **Security note.** The `500` `data.detail` intentionally exposes internal
+> error text (it can name objects/fields/classes). This is enabled for
+> trusted-partner debugging; gate it behind a config flag before GA if internal
+> detail must not leak to external consumers.
+
 | HTTP `code` | Reference name | Trigger | Example `message` |
 | --- | --- | --- | --- |
 | 400 | `BAD_REQUEST` | Malformed JSON; required field missing/blank; invalid enum/format. | `"Missing required parameter: agentId"` |

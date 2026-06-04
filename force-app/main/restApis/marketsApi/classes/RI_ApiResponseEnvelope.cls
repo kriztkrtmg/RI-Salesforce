@@ -53,6 +53,28 @@ public with sharing class RI_ApiResponseEnvelope {
     }
 
     /**
+     * @description Build a 500 envelope that surfaces the underlying exception detail in `data`
+     *              (type, message, line, and the Nebula transaction id for log correlation) so a
+     *              caller can see *why* the request failed instead of a bare "Internal Server Error".
+     *
+     *              SECURITY: this intentionally exposes internal error detail to the API caller.
+     *              That is useful for trusted-partner debugging but can leak object/field/class
+     *              names. Gate it behind a config flag before GA if internal detail must not leak
+     *              to external consumers.
+     * @param e  The unhandled exception caught by the endpoint.
+     * @return   Envelope with code=500, the generic status message, and a `data` detail object.
+     */
+    public static RI_ApiResponseEnvelope serverError(Exception e) {
+        Map<String, Object> detail = new Map<String, Object>{
+            'type' => e.getTypeName(),
+            'detail' => e.getMessage(),
+            'line' => e.getLineNumber(),
+            'transactionId' => Logger.getTransactionId()
+        };
+        return new RI_ApiResponseEnvelope(RI_ApiErrorCode.SERVER_ERROR, RI_ApiErrorCode.MSG_SERVER_ERROR, detail);
+    }
+
+    /**
      * @description Serialize this envelope and write it to the given REST response.
      *              Sets the response status code from `this.code`, the Content-Type
      *              header to `application/json`, and the body to the JSON of this
