@@ -10392,6 +10392,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Submitted_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Support_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -10768,6 +10773,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.SMS_To_Be_Sent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Show_Commercial_Coverage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Show_Coverage_Related_List__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Show_Personal_Coverage__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -4,6 +4,14 @@
  * existing base/quick/advanced filters. Filter keys mirror Spotlight_Filter__mdt.Filter_Key__c.
  */
 public with sharing class RI_CancellationPipelineSpotlightPred {
+    // Description keywords per spotlight bucket. Each spotlight switch arm names the bucket it
+    // wants; the description-match helper looks up the keywords here. Keywords are pre-normalized
+    // (lowercase, single-space-separated) so they compare cleanly against normalizeForMatch output.
+    private static final Map<String, List<String>> KEYWORD_BUCKETS = new Map<String, List<String>>{
+        'nonPayment' => new List<String>{ 'non payment', 'nonpayment' },
+        'uw' => new List<String>{ 'underwriting', 'uw' }
+    };
+
     /**
      * @description Returns the SOQL WHERE fragment for a given Spotlight filter key.
      * @param filterKey Filter_Key__c from Spotlight_Filter__mdt
@@ -20,8 +28,13 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
                     'AND VRNA__Status__c IN (\'Pending Cancellation\', \'Cancelled\'))';
             }
             when 'nonPaymentSaveable' {
-                String descIds = buildDescriptionPolicyIds(new List<String>{ 'non payment', 'nonpayment' });
-                String descClause = descIds != null ? ' OR Id IN (' + descIds + ')' : '';
+                Map<Id, VRNA__Change_Request_Endorsement__c> latestByPolicy = getLatestCancellationPchByPolicy(
+                    'VRNA__Status__c = \'Pending Cancellation\'',
+                    '(VRNA__Cancellation_Date__c >= LAST_N_DAYS:60 ' +
+                    'AND VRNA__Cancellation_Date__c <= NEXT_N_DAYS:90)'
+                );
+                Set<Id> matchingIds = filterPoliciesByDescriptionBucket(latestByPolicy, 'nonPayment');
+                String descClause = !matchingIds.isEmpty() ? ' OR Id IN (' + toIdLiteralList(matchingIds) + ')' : '';
                 return '(VRNA__Cancellation_Date__c >= LAST_N_DAYS:60 ' +
                     'AND VRNA__Cancellation_Date__c <= NEXT_N_DAYS:90 ' +
                     'AND VRNA__Status__c = \'Pending Cancellation\' ' +
@@ -37,8 +50,12 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
                 return '(VRNA__Status__c = \'Pending Cancellation\' AND Id IN (' + pendingIds + '))';
             }
             when 'uwCancellationNoRemarket' {
-                String uwIds = buildDescriptionPolicyIds(new List<String>{ 'underwriting', 'uw' });
-                String uwClause = uwIds != null ? ' OR Id IN (' + uwIds + ')' : '';
+                Map<Id, VRNA__Change_Request_Endorsement__c> latestByPolicy = getLatestCancellationPchByPolicy(
+                    'VRNA__Status__c IN (\'Pending Cancellation\', \'Cancelled\')',
+                    'VRNA__Cancellation_Date__c = LAST_N_DAYS:90'
+                );
+                Set<Id> matchingIds = filterPoliciesByDescriptionBucket(latestByPolicy, 'uw');
+                String uwClause = !matchingIds.isEmpty() ? ' OR Id IN (' + toIdLiteralList(matchingIds) + ')' : '';
                 return '((Latest_Cancellation_Reason__c = \'Underwriting Reasons\'' +
                     uwClause +
                     ') ' +
@@ -102,12 +119,7 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
         if (policyIds.isEmpty()) {
             return null;
         }
-
-        List<String> idLiterals = new List<String>();
-        for (Id pId : policyIds) {
-            idLiterals.add('\'' + pId + '\'');
-        }
-        return String.join(idLiterals, ',');
+        return toIdLiteralList(policyIds);
     }
 
     // Normalize for substring keyword matching: lowercase, then collapse any run of
@@ -121,20 +133,52 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
         return input.toLowerCase().replaceAll('[^a-z]+', ' ').trim();
     }
 
-    // VRNA__Description__c is a Long Text Area — not filterable in SOQL, so filter in Apex.
-    // A PCH matches if its normalized description contains ANY of the normalized keywords as a substring.
+    // Policy-first map of policy id → latest Cancellation PCH for the policies matching the
+    // spotlight's status + cancellation-date scope. Bounded by policy count in the spotlight
+    // window (≪ 50K), not by historical PCH count — replaces the unscoped PCH-first query that
+    // throws Too many query rows in prod. Caller passes pre-built SOQL fragments for the outer
+    // WHERE so each spotlight enforces its own scope.
     @TestVisible
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    private static String buildDescriptionPolicyIds(List<String> keywords) {
-        List<VRNA__Change_Request_Endorsement__c> pches = [
-            SELECT VRNA__Policy__c, VRNA__Description__c
-            FROM VRNA__Change_Request_Endorsement__c
-            WHERE VRNA__Type__c = 'Cancellation' AND VRNA__Policy__c != NULL
-        ];
+    private static Map<Id, VRNA__Change_Request_Endorsement__c> getLatestCancellationPchByPolicy(
+        String policyStatusFilter,
+        String policyCancellationDateFilter
+    ) {
+        String soql =
+            'SELECT Id, ' +
+            '(SELECT VRNA__Description__c, VRNA__Cancellation_Reason__c ' +
+            'FROM VRNA__Change_Requests_Endorsements__r ' +
+            'WHERE VRNA__Type__c = \'Cancellation\' ' +
+            'ORDER BY CreatedDate DESC, Id DESC ' +
+            'LIMIT 1) ' +
+            'FROM VRNA__Policy__c ' +
+            'WHERE ' +
+            policyStatusFilter +
+            ' AND ' +
+            policyCancellationDateFilter;
+        List<VRNA__Policy__c> policies = Database.query(soql);
 
+        Map<Id, VRNA__Change_Request_Endorsement__c> latestByPolicy = new Map<Id, VRNA__Change_Request_Endorsement__c>();
+        for (VRNA__Policy__c p : policies) {
+            if (p.VRNA__Change_Requests_Endorsements__r != null && !p.VRNA__Change_Requests_Endorsements__r.isEmpty()) {
+                latestByPolicy.put(p.Id, p.VRNA__Change_Requests_Endorsements__r[0]);
+            }
+        }
+        return latestByPolicy;
+    }
+
+    // Returns policy ids whose latest-PCH description (from latestByPolicy) contains ANY of the
+    // bucketKey's normalized keywords. Substring match on normalized text (no regex on match,
+    // no SOQL on description — Long Text Area isn't filterable in SOQL).
+    @TestVisible
+    private static Set<Id> filterPoliciesByDescriptionBucket(
+        Map<Id, VRNA__Change_Request_Endorsement__c> latestByPolicy,
+        String bucketKey
+    ) {
         List<String> normalizedKeywords = new List<String>();
-        if (keywords != null) {
-            for (String k : keywords) {
+        List<String> rawKeywords = KEYWORD_BUCKETS.get(bucketKey);
+        if (rawKeywords != null) {
+            for (String k : rawKeywords) {
                 String n = normalizeForMatch(k);
                 if (String.isNotBlank(n)) {
                     normalizedKeywords.add(n);
@@ -142,26 +186,32 @@ public with sharing class RI_CancellationPipelineSpotlightPred {
             }
         }
 
-        Set<Id> policyIds = new Set<Id>();
-        for (VRNA__Change_Request_Endorsement__c pch : pches) {
-            if (String.isBlank(pch.VRNA__Description__c)) {
+        Set<Id> matchingIds = new Set<Id>();
+        if (normalizedKeywords.isEmpty()) {
+            return matchingIds;
+        }
+        for (Id policyId : latestByPolicy.keySet()) {
+            String descText = latestByPolicy.get(policyId).VRNA__Description__c;
+            if (String.isBlank(descText)) {
                 continue;
             }
-            String normalizedDesc = normalizeForMatch(pch.VRNA__Description__c);
+            String normalizedDesc = normalizeForMatch(descText);
             for (String k : normalizedKeywords) {
                 if (normalizedDesc.contains(k)) {
-                    policyIds.add(pch.VRNA__Policy__c);
+                    matchingIds.add(policyId);
                     break;
                 }
             }
         }
+        return matchingIds;
+    }
 
-        if (policyIds.isEmpty()) {
-            return null;
-        }
-
+    // Serializes a set of Ids into 'a01...','a01...' form for inline injection into a dynamic
+    // SOQL Id IN (...) clause. Salesforce Ids are fixed-format alphanumeric — no injection risk.
+    @TestVisible
+    private static String toIdLiteralList(Set<Id> ids) {
         List<String> idLiterals = new List<String>();
-        for (Id pId : policyIds) {
+        for (Id pId : ids) {
             idLiterals.add('\'' + pId + '\'');
         }
         return String.join(idLiterals, ',');

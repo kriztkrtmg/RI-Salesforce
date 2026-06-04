@@ -6,8 +6,8 @@
     <formula>IF(
     AND(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;Personal Auto&quot;),
-        (VRNA__Expiration_Date__c - VRNA__Effective_Date__c) &gt;= 180,
-        (VRNA__Expiration_Date__c - VRNA__Effective_Date__c) &lt;= 183
+        (VRNA__Expiration_Date__c - VRNA__Effective_Date__c) &gt;= 181,
+        (VRNA__Expiration_Date__c - VRNA__Effective_Date__c) &lt;= 184
     ),
     VRNA__Initial_Premium_Amount__c * 2,
     VRNA__Initial_Premium_Amount__c

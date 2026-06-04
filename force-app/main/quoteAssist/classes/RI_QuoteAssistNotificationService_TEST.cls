@@ -709,6 +709,120 @@ private class RI_QuoteAssistNotificationService_TEST {
         System.assertNotEquals(null, memberIds, 'Should return a set (possibly empty if queue not configured)');
     }
 
+    // ========== @TestVisible private method tests: filterToActiveRecipients ==========
+
+    @IsTest
+    static void testFilterToActiveRecipients_NullInput() {
+        Test.startTest();
+        Set<String> result = RI_QuoteAssistNotificationService.filterToActiveRecipients(null);
+        Test.stopTest();
+
+        System.assertEquals(0, result.size(), 'Null input should return an empty set');
+    }
+
+    @IsTest
+    static void testFilterToActiveRecipients_EmptyInput() {
+        Test.startTest();
+        Set<String> result = RI_QuoteAssistNotificationService.filterToActiveRecipients(new Set<String>());
+        Test.stopTest();
+
+        System.assertEquals(0, result.size(), 'Empty input should return an empty set');
+    }
+
+    @IsTest
+    static void testFilterToActiveRecipients_DropsInactiveKeepsActive() {
+        User activeUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User inactiveUser = createInactiveUser();
+
+        Set<String> input = new Set<String>{ activeUser.Id, inactiveUser.Id };
+
+        Test.startTest();
+        Set<String> result = RI_QuoteAssistNotificationService.filterToActiveRecipients(input);
+        Test.stopTest();
+
+        System.assert(result.contains(activeUser.Id), 'Active user should be retained');
+        System.assert(!result.contains(inactiveUser.Id), 'Inactive user should be filtered out');
+        System.assertEquals(1, result.size(), 'Only the active user should remain');
+    }
+
+    @IsTest
+    static void testFilterToActiveRecipients_AllInactive() {
+        User inactiveUser = createInactiveUser();
+
+        Test.startTest();
+        Set<String> result = RI_QuoteAssistNotificationService.filterToActiveRecipients(
+            new Set<String>{ inactiveUser.Id }
+        );
+        Test.stopTest();
+
+        System.assertEquals(0, result.size(), 'A set of only inactive users should return empty');
+    }
+
+    @IsTest
+    static void testDispatchNotification_MixedActiveInactiveRecipients_DoesNotThrow() {
+        // Reproduces the production error: an inactive recipient previously caused
+        // CustomNotification.send() to reject the entire call. After the fix it must not throw.
+        User activeUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User inactiveUser = createInactiveUser();
+
+        CustomNotificationType notifType = RI_QuoteAssistNotificationService.getNotificationType();
+
+        RI_QuoteAssistNotificationService.NotificationContext ctx = new RI_QuoteAssistNotificationService.NotificationContext();
+        ctx.eventType = RI_QuoteAssistNotificationService.NotificationType.REQUEST_CREATED;
+        ctx.recipientIds = new Set<String>{ activeUser.Id, inactiveUser.Id };
+        ctx.targetId = activeUser.Id;
+        ctx.quoteAssistType = 'Quote Assist';
+        ctx.requesterFirstName = 'Test';
+        ctx.requesterLastName = 'User';
+        ctx.accountName = 'Test Account';
+
+        Test.startTest();
+        // Must complete without throwing "recipientIds must be active to receive a notification"
+        RI_QuoteAssistNotificationService.dispatchNotification(ctx, notifType);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testDispatchNotification_OnlyInactiveRecipient_SkipsSend() {
+        User inactiveUser = createInactiveUser();
+        CustomNotificationType notifType = RI_QuoteAssistNotificationService.getNotificationType();
+
+        RI_QuoteAssistNotificationService.NotificationContext ctx = new RI_QuoteAssistNotificationService.NotificationContext();
+        ctx.eventType = RI_QuoteAssistNotificationService.NotificationType.REQUEST_CLAIMED;
+        ctx.recipientIds = new Set<String>{ inactiveUser.Id };
+        ctx.targetId = inactiveUser.Id;
+        ctx.quoteAssistType = 'Quote Assist';
+        ctx.accountName = 'Test Account';
+        ctx.updatedByName = 'Claimer';
+
+        Test.startTest();
+        // Should early-return after filtering leaves no active recipients -- no exception.
+        RI_QuoteAssistNotificationService.dispatchNotification(ctx, notifType);
+        Test.stopTest();
+    }
+
+    /**
+     * @description Creates and persists an inactive User. IsActive is toggled in a separate
+     *              update (in its own runAs context) to avoid MIXED_DML and licensing quirks.
+     */
+    private static User createInactiveUser() {
+        User inactiveUser;
+        User adminUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        System.runAs(adminUser) {
+            Profile p = [SELECT Id FROM Profile WHERE Name = 'RNG Account Manager' LIMIT 1];
+            inactiveUser = RI_TestUtility.createUser('Inactive', 'Recipient', p.Id);
+            inactiveUser.Id = null;
+            String uniqueId = String.valueOf(DateTime.now().getTime()) + String.valueOf(Math.random()).substring(2, 7);
+            inactiveUser.Username = 'inactiverecip' + uniqueId + '@test.com';
+            inactiveUser.Email = 'inactiverecip' + uniqueId + '@test.com';
+            insert inactiveUser;
+
+            inactiveUser.IsActive = false;
+            update inactiveUser;
+        }
+        return inactiveUser;
+    }
+
     @IsTest
     static void testGetNotificationType() {
         Test.startTest();
