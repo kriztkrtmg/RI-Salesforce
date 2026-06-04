@@ -3871,6 +3871,25 @@
         <object>Underwriting_Disclosure__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <!--
+        UserExternalCredential read access is required for the callback
+        dispatcher to mint Auth0 tokens via the named-credential / external-
+        credential merge fields. Without it, RI_Auth0MintHelper.mint throws
+        "You don't have read permissions on the User External Credential
+        object" — silently swallowed in earlier revisions of the dispatcher,
+        causing every callback to POST unauthenticated and get a generic
+        401 from the receiver. Aligns with the pattern in
+        RNG_Minimal_Access_Permission_Set.
+    -->
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>UserExternalCredential</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>
