@@ -19,6 +19,11 @@ public with sharing class RI_CommAutomationLoggingHelper {
             return;
         }
 
+        // resolve the anchor-field path once per call so we can stamp
+        // RI_Log__c.Anchor_Date_Value__c on each row. Gated on Biz_Days_From_Anchor__c
+        // being non-null — legacy automations stay anchor-null. See
+        String anchorFieldPath = resolveAnchorFieldPath(automation);
+
         // Build list in loop; single bulk insert at end (no DML in loop)
         List<RI_Log__c> logsToInsert = new List<RI_Log__c>();
         Integer index = 0;
@@ -55,6 +60,9 @@ public with sharing class RI_CommAutomationLoggingHelper {
                 );
             }
 
+            // stamp anchor value (read from the in-memory target record).
+            applyAnchorDateValue(logRecord, targetRecord, anchorFieldPath);
+
             logsToInsert.add(logRecord);
             index++;
         }
@@ -76,6 +84,22 @@ public with sharing class RI_CommAutomationLoggingHelper {
     ) {
         if (tasks == null || tasks.isEmpty() || saveResults == null || saveResults.isEmpty()) {
             return;
+        }
+
+        // resolve the anchor-field path once per call. The Task record
+        // itself doesn't carry the anchor field, so when biz-days is configured
+        // we query the corresponding target records (Account or Policy) to read
+        // the anchor value. See §6.1 of the design spec.
+        String anchorFieldPath = resolveAnchorFieldPath(automation);
+        Map<Id, sObject> targetRecordsForAnchor = null;
+        if (anchorFieldPath != null) {
+            Set<Id> whatIds = new Set<Id>();
+            for (Task t : tasks) {
+                if (t.WhatId != null) {
+                    whatIds.add(t.WhatId);
+                }
+            }
+            targetRecordsForAnchor = queryAnchorTargets(whatIds, automation.Target_Object__c, anchorFieldPath);
         }
 
         // Build list in loop; single bulk insert at end (no DML in loop)
@@ -120,6 +144,14 @@ public with sharing class RI_CommAutomationLoggingHelper {
                 }
             }
 
+            // stamp anchor value (read from the queried target record).
+            sObject targetRecord = (anchorFieldPath != null &&
+                targetRecordsForAnchor != null &&
+                task.WhatId != null)
+                ? targetRecordsForAnchor.get(task.WhatId)
+                : null;
+            applyAnchorDateValue(logRecord, targetRecord, anchorFieldPath);
+
             logsToInsert.add(logRecord);
         }
 
@@ -158,6 +190,15 @@ public with sharing class RI_CommAutomationLoggingHelper {
             automation.Target_Object__c
         );
 
+        // when biz-days is configured, query the anchor field on the
+        // target records so we can stamp RI_Log__c.Anchor_Date_Value__c. We
+        // can't piggy-back on `targetRecordsMap` above because RI_CommAutomationLogUtility.queryTargetRecords
+        // only selects Id.
+        String anchorFieldPath = resolveAnchorFieldPath(automation);
+        Map<Id, sObject> anchorTargetRecordsMap = (anchorFieldPath != null)
+            ? queryAnchorTargets(targetRecordIds, automation.Target_Object__c, anchorFieldPath)
+            : null;
+
         for (RI_CommAutomationSMSHelper.SMSDetailWrapper wrapper : smsDetailWrappers) {
             RI_Log__c logRecord = new RI_Log__c();
             logRecord.Communication_Automation__c = automation.Id;
@@ -185,6 +226,14 @@ public with sharing class RI_CommAutomationLoggingHelper {
                     automation.Target_Object__c
                 );
             }
+
+            //stamp anchor value (read from the anchor-aware target query).
+            sObject anchorTarget = (anchorFieldPath != null &&
+                anchorTargetRecordsMap != null &&
+                wrapper.targetRecordId != null)
+                ? anchorTargetRecordsMap.get(wrapper.targetRecordId)
+                : null;
+            applyAnchorDateValue(logRecord, anchorTarget, anchorFieldPath);
 
             logsToInsert.add(logRecord);
         }
@@ -269,5 +318,130 @@ public with sharing class RI_CommAutomationLoggingHelper {
             ' failed. No emails, tasks, or SMS were sent (e.g. no recipient or template configured).';
 
         RI_CommAutomationLogUtility.insertLogs(new List<RI_Log__c>{ logRecord });
+    }
+
+    /**
+     * @description Resolves the anchor-field path for an automation by looking
+     *              up its Lifecycle_Stage_Mapping__c row. Returns null when the
+     *              automation has no Biz_Days_From_Anchor__c set (legacy) or
+     *              when no active mapping is found — both cases leave
+     *              RI_Log__c.Anchor_Date_Value__c null (callers must guard).
+     * @param automation Communication_Automation__c being logged
+     * @return String anchor field path (e.g. 'CreatedDate' or 'VRNA__Account__r.CreatedDate'), or null
+     */
+    private static String resolveAnchorFieldPath(Communication_Automation__c automation) {
+        if (automation == null || automation.Biz_Days_From_Anchor__c == null) {
+            return null;
+        }
+        Lifecycle_Stage_Mapping__c mapping = RI_CommAutomationSchedulerHelper.findMappingForAutomation(automation);
+        if (mapping == null || String.isBlank(mapping.Anchor_Date_Field__c)) {
+            return null;
+        }
+        return mapping.Anchor_Date_Field__c;
+    }
+
+    /**
+     * @description Stamps RI_Log__c.Anchor_Date_Value__c from the resolved
+     *              anchor path on the target record. Date values are kept
+     *              as-is; DateTime values are normalized to Date via .date().
+     *              No-op when anchorFieldPath, targetRecord, or the resolved
+     *              value is null — preserves the "legacy automation = null"
+     *              invariant.
+     * @param logRecord The RI_Log__c row being built
+     * @param targetRecord The in-memory target SObject (or null)
+     * @param anchorFieldPath The dotted-path field reference (or null)
+     */
+    private static void applyAnchorDateValue(RI_Log__c logRecord, sObject targetRecord, String anchorFieldPath) {
+        if (anchorFieldPath == null || targetRecord == null) {
+            return;
+        }
+        Object anchorVal = readNestedField(targetRecord, anchorFieldPath);
+        if (anchorVal instanceof Date) {
+            logRecord.Anchor_Date_Value__c = (Date) anchorVal;
+        } else if (anchorVal instanceof DateTime) {
+            logRecord.Anchor_Date_Value__c = ((DateTime) anchorVal).date();
+        }
+    }
+
+    /**
+     * @description Queries target records (Account or Policy) selecting the
+     *              anchor field so callers that only have a target Id (e.g.
+     *              the Task logger, which sees `task.WhatId`) can still read
+     *              the anchor value. Mirrors the shape of
+     *              RI_CommAutomationLogUtility.queryTargetRecords but injects
+     *              the anchor field into the SELECT list.
+     * @param recordIds Target record IDs to query
+     * @param targetObjectType Automation Target_Object__c ('Account' or 'VRNA__Policy__c'/'VRNA__Change_Request_Endorsement__c')
+     * @param anchorFieldPath The dotted-path anchor field (relationship paths supported by SOQL itself)
+     * @return Map<Id, sObject> by record Id, empty on error or unsupported type
+     */
+    private static Map<Id, sObject> queryAnchorTargets(
+        Set<Id> recordIds,
+        String targetObjectType,
+        String anchorFieldPath
+    ) {
+        Map<Id, sObject> result = new Map<Id, sObject>();
+        if (recordIds == null || recordIds.isEmpty() || String.isBlank(anchorFieldPath)) {
+            return result;
+        }
+        try {
+            String safeField = String.escapeSingleQuotes(anchorFieldPath);
+            String objectName;
+            if (targetObjectType == 'VRNA__Policy__c' || targetObjectType == 'VRNA__Change_Request_Endorsement__c') {
+                // Policy Change: WhatId / target Id is the resolved policy.
+                objectName = 'VRNA__Policy__c';
+            } else if (targetObjectType == 'Account') {
+                objectName = 'Account';
+            } else {
+                return result;
+            }
+            String soql =
+                'SELECT Id, ' +
+                safeField +
+                ' FROM ' +
+                objectName +
+                ' WHERE Id IN :recordIds WITH SECURITY_ENFORCED';
+            for (sObject rec : Database.query(soql)) {
+                result.put((Id) rec.get('Id'), rec);
+            }
+        } catch (Exception e) {
+            Logger.error('Error querying anchor targets for logging: ' + e.getMessage(), e);
+        }
+        return result;
+    }
+
+    /**
+     * @description Reads a (possibly nested) field value from an SObject by
+     *              walking relationship parts via getSObject. Returns null on
+     *              any failure so callers can fall back to anchor-null
+     *              behavior. Mirrors RI_FieldMergerHelper's walker shape.
+     * @param root The SObject root
+     * @param path A field path — simple (`CreatedDate`) or dotted (`VRNA__Account__r.CreatedDate`)
+     * @return Object the resolved field value, or null
+     */
+    private static Object readNestedField(SObject root, String path) {
+        if (root == null || String.isBlank(path)) {
+            return null;
+        }
+        String[] parts = path.split('\\.');
+        SObject current = root;
+        for (Integer i = 0; i < parts.size() - 1; i++) {
+            if (current == null) {
+                return null;
+            }
+            try {
+                current = current.getSObject(parts[i]);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        if (current == null) {
+            return null;
+        }
+        try {
+            return current.get(parts[parts.size() - 1]);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
