@@ -4832,36 +4832,10 @@
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.Show_Coverage_Related_List__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Physical Damage</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Motor Truck Cargo</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Occupational Accident</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Agriculture Package</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Commercial Package</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Non-Trucking Liability</rightValue>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -4872,9 +4846,9 @@
                 <identifier>Coverages2</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>PL</rightValue>
+                        <leftValue>{!Record.Show_Personal_Coverage__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -4884,41 +4858,10 @@
                 <componentName>VRNA:CommercialPropertyCoverage</componentName>
                 <identifier>CommercialPropertyCoverage2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3 AND 4 AND 5 AND 6 AND 7</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>CL</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Occupational Accident</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Physical Damage</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Motor Truck Cargo</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Non-Trucking Liability</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Agriculture Package</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Commercial Package</rightValue>
+                        <leftValue>{!Record.Show_Commercial_Coverage__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

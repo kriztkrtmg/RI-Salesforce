@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Show_Personal_Coverage__c</fullName>
+    <externalId>false</externalId>
+    <formula>CONTAINS(RecordType.Name, "PL") &amp;&amp; NOT(CONTAINS("|Condominium|Earthquake|Flood|Watercraft|Personal &amp; Premises Liability|Personal Liability|Wind Policies|", "|" &amp; TEXT(VRNA__Policy_Type__c) &amp; "|"))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Show Personal Coverage</label>
+    <type>Checkbox</type>
+</CustomField>
