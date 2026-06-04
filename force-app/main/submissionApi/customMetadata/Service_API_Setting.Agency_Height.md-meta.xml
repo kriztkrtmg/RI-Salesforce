@@ -14,7 +14,14 @@
     <protected>false</protected>
     <values>
         <field>Audience__c</field>
-        <value xsi:type="xsd:string">https://agencyheight-dev.us.auth0.com/api/v2/</value>
+        <!--
+            AH gateway audience — what AH's Kong gateway validates the `aud`
+            claim against. Do NOT set this to the Auth0 Management API URL
+            (https://<tenant>.auth0.com/api/v2/) — that yields a token AH
+            rejects with 401 because the audience is for managing Auth0
+            itself, not for calling AH's API.
+        -->
+        <value xsi:type="xsd:string">https://api.agencyheight.com</value>
     </values>
     <values>
         <field>Named_Credential_Name__c</field>
