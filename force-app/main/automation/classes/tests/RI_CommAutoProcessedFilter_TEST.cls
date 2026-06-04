@@ -224,4 +224,259 @@ private class RI_CommAutoProcessedFilter_TEST {
             Status__c = status
         );
     }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  Anchor-keyed dedup branch (filterByAnchorValue)
+    // ────────────────────────────────────────────────────────────────────
+
+    /**
+     * Anchor branch dedups on (Communication_Automation__c, Record_ID__c, Anchor_Date_Value__c).
+     * To prove ANCHOR (not period) is the discriminant we seed both A and B with logs today, but
+     * with anchor values that only match A's current scope-time anchor. Period branch would drop
+     * BOTH; anchor branch must drop only A.
+     */
+    @IsTest
+    static void anchorBranch_dedupsByAnchorValue() {
+        enableCatchupFlag();
+        Communication_Automation__c auto = buildBizDaysAutomationWithMapping();
+
+        Id idA = makeFakeId(VRNA__Policy__c.SObjectType, 1);
+        Id idB = makeFakeId(VRNA__Policy__c.SObjectType, 2);
+        Date today = Date.today();
+        Date yesterday = today.addDays(-1);
+        Date longAgo = today.addDays(-30);
+
+        SObject a = makeFakePolicy(idA, today);
+        SObject b = makeFakePolicy(idB, yesterday);
+
+        // Both have logs TODAY (so a naive period filter would drop both).
+        // A's log anchor matches A's current anchor (today) → A is dedup-matched.
+        // B's log anchor is from a DIFFERENT prior anchor cycle (30 days ago) → B should NOT be dedup-matched.
+        insertAnchorLog(auto.Id, idA, 'Email Sent', 'Success', today);
+        insertAnchorLog(auto.Id, idB, 'Email Sent', 'Success', longAgo);
+
+        Test.startTest();
+        List<sObject> kept = RI_CommAutomationProcessedFilter.filterAlreadyProcessed(auto, new List<sObject>{ a, b });
+        Test.stopTest();
+
+        System.assertEquals(
+            1,
+            kept.size(),
+            'Anchor branch must drop only A (matching anchor); B kept despite period-day log.'
+        );
+        System.assertEquals(idB, kept[0].get('Id'), 'Kept record must be B (different anchor value).');
+    }
+
+    /**
+     * Feature flag OFF → falls back to filterByPeriod (legacy behavior).
+     * Same setup as anchor test but with the flag OFF — the period-based filter
+     * still drops record A because it has a Success row TODAY (regardless of anchor).
+     */
+    @IsTest
+    static void flagOff_fallsBackToPeriodBranch() {
+        // Flag intentionally NOT enabled.
+        Communication_Automation__c auto = buildBizDaysAutomationWithMapping();
+
+        // For the period branch we need real records (it uses Id equality only, no anchor).
+        // Use real Policy records so we can insert RI_Log__c with a real Record_ID__c.
+        Account acct = new Account(Name = 'AnchorFlagOff Account');
+        insert acct;
+        VRNA__Policy__c polA = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        VRNA__Policy__c polB = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        insert new List<VRNA__Policy__c>{ polA, polB };
+
+        insertLog(auto.Id, polA.Id, 'Email Sent', 'Success');
+
+        Test.startTest();
+        List<sObject> kept = RI_CommAutomationProcessedFilter.filterAlreadyProcessed(
+            auto,
+            new List<sObject>{ polA, polB }
+        );
+        Test.stopTest();
+
+        System.assertEquals(1, kept.size(), 'Period branch should drop polA (already sent today).');
+        System.assertEquals(polB.Id, kept[0].get('Id'));
+    }
+
+    /**
+     * Anchor branch: records with NULL anchor value must stay in scope (defensive).
+     * The dedup key requires a non-null anchor; missing anchor → kept.
+     */
+    @IsTest
+    static void anchorBranch_nullAnchorRecordStaysInScope() {
+        enableCatchupFlag();
+        Communication_Automation__c auto = buildBizDaysAutomationWithMapping();
+
+        Id idC = makeFakeId(VRNA__Policy__c.SObjectType, 3);
+        // Build a fake Policy where the anchor field is explicitly null.
+        SObject c = makeFakePolicy(idC, null);
+
+        Test.startTest();
+        List<sObject> kept = RI_CommAutomationProcessedFilter.filterAlreadyProcessed(auto, new List<sObject>{ c });
+        Test.stopTest();
+
+        System.assertEquals(1, kept.size(), 'Null-anchor record must stay in scope (no dedup key derivable).');
+        System.assertEquals(idC, kept[0].get('Id'));
+    }
+
+    /**
+     * Anchor branch: when no Lifecycle_Stage_Mapping__c resolves, gracefully fall
+     * back to the period branch instead of throwing or returning everything.
+     */
+    @IsTest
+    static void anchorBranch_mappingResolutionFailureFallsBackToPeriod() {
+        enableCatchupFlag();
+        // Build a biz-days automation whose Sub_Menu__c won't match any mapping row.
+        Communication_Automation__c auto = RI_TestUtility.createCommunicationAutomation(
+            'NoMappingAuto',
+            'VRNA__Policy__c'
+        );
+        auto.Lifecycle_Stage__c = 'Retention';
+        auto.Period__c = 'Expiring';
+        // Real picklist value, but no Lifecycle_Stage_Mapping__c row seeded for this combo
+        // → findMappingForAutomation returns null → graceful fallback to period branch.
+        auto.Sub_Menu__c = 'Commercial';
+        auto.Schedule_Frequency__c = 'Daily';
+        auto.Biz_Days_From_Anchor__c = 30;
+        insert auto;
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        // Insert no mapping for this combo → resolution should fail.
+        Account acct = new Account(Name = 'NoMappingAccount');
+        insert acct;
+        VRNA__Policy__c polA = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        VRNA__Policy__c polB = RI_TestUtility.createPolicy(acct.Id, 'Active', false);
+        insert new List<VRNA__Policy__c>{ polA, polB };
+
+        // Period branch source-of-truth log: drops polA.
+        insertLog(auto.Id, polA.Id, 'Email Sent', 'Success');
+
+        // Re-query so we have a fresh automation with all needed fields populated.
+        Communication_Automation__c fresh = [
+            SELECT
+                Id,
+                Lifecycle_Stage__c,
+                Period__c,
+                Sub_Menu__c,
+                Target_Object__c,
+                Schedule_Frequency__c,
+                Biz_Days_From_Anchor__c
+            FROM Communication_Automation__c
+            WHERE Id = :auto.Id
+        ];
+
+        Test.startTest();
+        List<sObject> kept = RI_CommAutomationProcessedFilter.filterAlreadyProcessed(
+            fresh,
+            new List<sObject>{ polA, polB }
+        );
+        Test.stopTest();
+
+        System.assertEquals(1, kept.size(), 'Mapping miss → fall back to period; polA dropped.');
+        System.assertEquals(polB.Id, kept[0].get('Id'));
+    }
+
+    // ------------ helpers ------------
+
+    private static void enableCatchupFlag() {
+        Automation_Catchup_Settings__c s = Automation_Catchup_Settings__c.getOrgDefaults();
+        if (s == null || s.Id == null) {
+            s = new Automation_Catchup_Settings__c(SetupOwnerId = UserInfo.getOrganizationId());
+        }
+        s.Enable_Anchor_Catchup__c = true;
+        upsert s;
+    }
+
+    /**
+     * Builds a Daily biz-days automation + seeds a Lifecycle_Stage_Mapping__c with
+     * a known anchor field. The anchor field name MUST match what makeFakePolicy
+     * populates (Cancellation_Notice_Received_Date__c — a real Policy date field).
+     */
+    private static Communication_Automation__c buildBizDaysAutomationWithMapping() {
+        // Seed mapping first so the cache (when cleared) picks it up.
+        seedMapping(
+            'Retention',
+            'Expiring',
+            'Personal',
+            'VRNA__Policy__c',
+            'Cancellation_Notice_Received_Date__c',
+            'BEFORE'
+        );
+        Communication_Automation__c auto = RI_TestUtility.createCommunicationAutomation(
+            'BizDaysAuto',
+            'VRNA__Policy__c'
+        );
+        auto.Lifecycle_Stage__c = 'Retention';
+        auto.Period__c = 'Expiring';
+        auto.Sub_Menu__c = 'Personal';
+        auto.Schedule_Frequency__c = 'Daily';
+        auto.Biz_Days_From_Anchor__c = 30;
+        insert auto;
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        // Re-query so the in-memory automation has all relevant fields populated for filterAlreadyProcessed.
+        return [
+            SELECT
+                Id,
+                Lifecycle_Stage__c,
+                Period__c,
+                Sub_Menu__c,
+                Target_Object__c,
+                Schedule_Frequency__c,
+                Biz_Days_From_Anchor__c
+            FROM Communication_Automation__c
+            WHERE Id = :auto.Id
+        ];
+    }
+
+    private static void seedMapping(
+        String stage,
+        String period,
+        String subMenu,
+        String target,
+        String anchor,
+        String direction
+    ) {
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = stage + '|' + period + '|' + (subMenu == null ? '' : subMenu) + '|' + target,
+            Lifecycle_Stage__c = stage,
+            Period__c = period,
+            Sub_Menu__c = subMenu,
+            Target_Object__c = target,
+            Anchor_Date_Field__c = anchor,
+            Anchor_Date_Label__c = anchor,
+            Direction__c = direction,
+            Is_Active__c = true
+        );
+    }
+
+    private static void insertAnchorLog(Id automationId, Id recordId, String action, String status, Date anchorValue) {
+        insert new RI_Log__c(
+            Communication_Automation__c = automationId,
+            Record_ID__c = String.valueOf(recordId),
+            Action__c = action,
+            Status__c = status,
+            Anchor_Date_Value__c = anchorValue
+        );
+    }
+
+    private static Id makeFakeId(Schema.SObjectType sot, Integer index) {
+        // 15-char Salesforce Id = 3-char key prefix + 12-char body.
+        String prefix = sot.getDescribe().getKeyPrefix();
+        String suffix = String.valueOf(index).leftPad(12, '0');
+        return (Id) (prefix + suffix);
+    }
+
+    /**
+     * Builds an in-memory VRNA__Policy__c with the given Id and
+     * Cancellation_Notice_Received_Date__c via JSON deserialization (works around
+     * Apex's restriction on setting Id directly on freshly-instantiated SObjects).
+     */
+    private static SObject makeFakePolicy(Id recordId, Date anchorValue) {
+        Map<String, Object> data = new Map<String, Object>{ 'Id' => String.valueOf(recordId) };
+        if (anchorValue != null) {
+            data.put('Cancellation_Notice_Received_Date__c', String.valueOf(anchorValue));
+        }
+        return (SObject) JSON.deserialize(JSON.serialize(data), VRNA__Policy__c.class);
+    }
 }
