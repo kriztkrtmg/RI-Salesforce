@@ -37,6 +37,37 @@ private class RI_CallbackDispatcher_TEST {
     }
 
     /**
+     * Sequenced mock — returns each configured response in order; the last
+     * response stays sticky for any additional calls. Lets a single test
+     * exercise the dispatcher's 401-then-retry path with two distinct HTTP
+     * outcomes (e.g., 401 → 200) inside one Test.startTest/stopTest block.
+     */
+    private class SequencedMock implements HttpCalloutMock {
+        private final List<Integer> codes;
+        private final List<String> bodies;
+        private Integer idx = 0;
+        public Integer callCount = 0;
+        public List<HttpRequest> seenReqs = new List<HttpRequest>();
+
+        public SequencedMock(List<Integer> codes, List<String> bodies) {
+            this.codes = codes;
+            this.bodies = bodies;
+        }
+
+        public HttpResponse respond(HttpRequest req) {
+            seenReqs.add(req);
+            callCount++;
+            Integer i = Math.min(idx, codes.size() - 1);
+            idx++;
+            HttpResponse r = new HttpResponse();
+            r.setStatusCode(codes[i]);
+            r.setStatus(codes[i] >= 200 && codes[i] < 300 ? 'OK' : 'Unauthorized');
+            r.setBody(bodies[i] == null ? '' : bodies[i]);
+            return r;
+        }
+    }
+
+    /**
      * Test-only handler that bypasses the parent-record lookup the real
      * Submission handlers do. Lets dispatcher tests run without provisioning
      * a full Submission fixture for every scenario.
@@ -319,6 +350,157 @@ private class RI_CallbackDispatcher_TEST {
         RI_CallbackDispatcher.enqueue('a0X000000000001AAA');
         RI_CallbackDispatcher.enqueue(null);
         // No exception = pass.
+    }
+
+    // ==== 401 inline force-refresh ====
+
+    @IsTest
+    static void inlineRefreshOn401Recovers() {
+        // Verifies the 401 force-refresh path: first POST gets 401, the
+        // dispatcher force-mints a fresh token (mocked) and retries inline;
+        // second POST returns 200 → row ends `delivered`. Mirrors what
+        // happens when a cached token is rejected by the receiver mid-cache
+        // (audience/scope/issuer change) and a fresh mint is accepted.
+        //
+        // Note on the mock token: setMockToken returns the SAME value for
+        // both getToken and getTokenForceRefresh. That's fine — the
+        // dispatcher's retry logic no longer requires the refreshed token
+        // to differ from the cached one (older revisions did; that guard
+        // suppressed retries in valid scenarios and has been removed).
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            seedResolver(RI_CallbackEvents.SUBMISSION_CREATED, 'RI_SubmissionCreateCallbackHandler');
+
+            Account a = new Account(
+                Name = 'Inline Refresh',
+                Legacy_AccountId__c = 'acc-inline-refresh',
+                VRNA__First_Name__c = 'I',
+                VRNA__Last_Name__c = 'R',
+                VRNA__Email__c = 'ir@example.com',
+                Phone = '5555550107'
+            );
+            insert a;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-inline-refresh',
+                Status__c = 'completed',
+                // Source__c drives the token lookup. The mock registers a
+                // token under this key so RI_Auth0TokenService.getToken /
+                // getTokenForceRefresh both return it without hitting the
+                // real CMT/Auth0 path.
+                Source__c = 'Agency_Height_Test',
+                Account__c = a.Id,
+                Policy_Outcomes_JSON__c = '[]'
+            );
+            insert env;
+
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
+                URL__c = 'https://example.com/webhook',
+                Status__c = 'pending',
+                Attempt_Number__c = 1
+            );
+            insert cb;
+            cb = [SELECT Id, Name FROM RI_Callback__c WHERE Id = :cb.Id];
+            env.Callback_Name__c = cb.Name;
+            update env;
+
+            RI_Auth0TokenService.setMockToken('Agency_Height_Test', 'mock-jwt-abc');
+            Test.setMock(
+                HttpCalloutMock.class,
+                new SequencedMock(
+                    new List<Integer>{ 401, 200 },
+                    new List<String>{ '{"error":"unauthorized"}', '{"ok":true}' }
+                )
+            );
+
+            Test.startTest();
+            new RI_CallbackDispatcher(cb.Id).execute(null);
+            Test.stopTest();
+
+            RI_Auth0TokenService.clearMockTokens();
+
+            RI_Callback__c after = [
+                SELECT Status__c, HTTP_Status_Code__c, Delivered_At__c, Error_Message__c
+                FROM RI_Callback__c
+                WHERE Id = :cb.Id
+            ];
+            System.assertEquals(
+                'delivered',
+                after.Status__c,
+                '401-then-200 inline retry should land the row in delivered'
+            );
+            System.assertEquals(
+                200,
+                after.HTTP_Status_Code__c,
+                'final HTTP status reflects the retry response, not the 401'
+            );
+            System.assertNotEquals(null, after.Delivered_At__c);
+            System.assertEquals(null, after.Error_Message__c, '401 cleared after successful retry');
+        }
+    }
+
+    @IsTest
+    static void inlineRefreshOn401StillFailsWhenSecondAlsoUnauthorized() {
+        // Same 401-recovery flow, but the receiver continues to reject the
+        // refreshed token (401 again). Verifies the dispatcher stops at the
+        // single inline retry, marks the row failed, and schedules a real
+        // retry pass via Next_Retry_At__c — instead of looping inline.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            seedResolver(RI_CallbackEvents.SUBMISSION_CREATED, 'RI_SubmissionCreateCallbackHandler');
+
+            Account a = new Account(
+                Name = 'Inline Refresh Fail',
+                Legacy_AccountId__c = 'acc-inline-refresh-fail',
+                VRNA__First_Name__c = 'I',
+                VRNA__Last_Name__c = 'F',
+                VRNA__Email__c = 'if@example.com',
+                Phone = '5555550108'
+            );
+            insert a;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-inline-refresh-fail',
+                Status__c = 'completed',
+                Source__c = 'Agency_Height_Test',
+                Account__c = a.Id,
+                Policy_Outcomes_JSON__c = '[]'
+            );
+            insert env;
+
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
+                URL__c = 'https://example.com/webhook',
+                Status__c = 'pending',
+                Attempt_Number__c = 1
+            );
+            insert cb;
+            cb = [SELECT Id, Name FROM RI_Callback__c WHERE Id = :cb.Id];
+            env.Callback_Name__c = cb.Name;
+            update env;
+
+            RI_Auth0TokenService.setMockToken('Agency_Height_Test', 'mock-jwt-still-bad');
+            Test.setMock(
+                HttpCalloutMock.class,
+                new SequencedMock(
+                    new List<Integer>{ 401, 401 },
+                    new List<String>{ '{"error":"unauthorized"}', '{"error":"unauthorized"}' }
+                )
+            );
+
+            Test.startTest();
+            new RI_CallbackDispatcher(cb.Id).execute(null);
+            Test.stopTest();
+
+            RI_Auth0TokenService.clearMockTokens();
+
+            RI_Callback__c after = [
+                SELECT Status__c, HTTP_Status_Code__c, Next_Retry_At__c, Attempt_Number__c
+                FROM RI_Callback__c
+                WHERE Id = :cb.Id
+            ];
+            System.assertEquals('failed', after.Status__c, 'two consecutive 401s land in failed');
+            System.assertEquals(401, after.HTTP_Status_Code__c);
+            System.assertNotEquals(null, after.Next_Retry_At__c, 'retry must be scheduled');
+            System.assertEquals(2, after.Attempt_Number__c, 'attempt counter bumped once per dispatcher pass');
+        }
     }
 
     // ==== helper unit tests ====

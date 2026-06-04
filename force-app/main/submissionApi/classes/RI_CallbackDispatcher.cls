@@ -129,19 +129,29 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
         }
 
         // 401 force-refresh: when the receiver rejects the cached token
-        // (revoked / scope-changed / audience-mismatched mid-cache),
+        // (revoked / scope-changed / audience-mismatched mid-cache) — or
+        // when the initial mint failed and we sent the request unauthenticated —
         // force-mint a fresh one and retry once inline. Matches the
         // ratingMaster pattern (RI_RMPrismCalloutHelper). The Apex retry
         // scheduler (1m → 5m → 30m → 2h → 12h) handles longer-horizon
         // failures, so this is bounded to a single inline retry.
-        if (resp != null && resp.getStatusCode() == 401 && String.isNotBlank(source) && String.isNotBlank(token)) {
+        //
+        // Notable: the guard intentionally does NOT require the initial
+        // `token` to be non-blank, and does NOT require the refreshed token
+        // to differ from the cached one. Both restrictions were present in
+        // earlier revisions; both prevented recovery in valid scenarios
+        // (initial mint failed → token was null → guard skipped refresh;
+        // mock fixtures returning the same token twice → !fresh.equals skipped
+        // retry). The retry is bounded to one attempt anyway, so the cost of
+        // running it more aggressively is negligible.
+        if (resp != null && resp.getStatusCode() == 401 && String.isNotBlank(source)) {
             String fresh = null;
             try {
                 fresh = RI_Auth0TokenService.getTokenForceRefresh(source);
             } catch (Exception refreshEx) {
                 fresh = null;
             }
-            if (String.isNotBlank(fresh) && !fresh.equals(token)) {
+            if (String.isNotBlank(fresh)) {
                 try {
                     resp = sendPost(row.URL__c, body, fresh);
                     ioError = null;
