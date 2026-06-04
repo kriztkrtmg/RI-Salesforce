@@ -1416,11 +1416,26 @@ public with sharing class RI_RatingMasterService {
         String department = policy.VRNA__Department__c;
         String lobCode = RI_RatingMasterDTO.toLobCode(policyType);
 
-        // Step 2: Phoenix API — get available carriers
-        List<RI_RatingMasterDTO.PhoenixCarrier> phoenixCarriers = RI_RatingMasterPhoenixService.getCarriers(
-            lobCode,
-            state
-        );
+        // Step 2: Phoenix API — get available carriers. Wrapped so a Phoenix failure (outage,
+        // or an LOB Phoenix doesn't support — e.g. Dwelling Fire, Condominium, Renters) does
+        // NOT blank the whole carrier view. On failure the rater table simply comes back empty
+        // (no Phoenix-quotable carriers); the explore/market table is independent of Phoenix and
+        // still renders. Previously an unsupported-LOB 4xx threw a CalloutException that aborted
+        // this method, so the page showed "No markets available" even when market carriers exist.
+        List<RI_RatingMasterDTO.PhoenixCarrier> phoenixCarriers = new List<RI_RatingMasterDTO.PhoenixCarrier>();
+        try {
+            phoenixCarriers = RI_RatingMasterPhoenixService.getCarriers(lobCode, state);
+        } catch (Exception phoenixEx) {
+            System.debug(
+                LoggingLevel.WARN,
+                '[RatingMaster] Phoenix getCarriers failed (lob=' +
+                    lobCode +
+                    ', state=' +
+                    state +
+                    ') — rater table will be empty, explore/market still renders: ' +
+                    phoenixEx.getMessage()
+            );
+        }
         Set<String> phoenixCodes = RI_RatingMasterPhoenixService.extractCarrierCodes(phoenixCarriers);
 
         // Build a map of Phoenix carrier data for logo/name enrichment
@@ -1437,18 +1452,32 @@ public with sharing class RI_RatingMasterService {
             department
         );
 
-        // Step 4: Salesforce — explore carriers (no Phoenix requirement)
+        // Step 4: Salesforce — explore (market) carriers. Purely the non-rater set
+        // (Rater_Available__c = FALSE) and intentionally independent of Phoenix: the Phoenix
+        // carrier filter applies ONLY to the rater table above. (Previously this also appended
+        // queryRaterCarriersNotInPhoenix, letting the live Phoenix response shape the market
+        // table — that Phoenix dependency has been removed.)
         List<Carrier_Attribute__c> exploreAttributes = RI_RatingMasterSelector.queryExploreCarriers(
             state,
             policyType,
             department
         );
 
-        // Rater-flagged carriers Phoenix can't quote right now fall down into the explore
-        // table so the agent still sees them as a market option.
-        exploreAttributes.addAll(
-            RI_RatingMasterSelector.queryRaterCarriersNotInPhoenix(phoenixCodes, state, policyType, department)
-        );
+        // Dedup the explore (market) set by carrier Account, mirroring the legacy
+        // ri_MarketAccessTable controller (RI_FilteredCarrierLibraryController.getAvailableCarriers),
+        // which collapses multiple Carrier_Attribute__c rows for the same Carrier__c into one.
+        // Some carriers have several attribute rows in a single scope (e.g. different DP-form
+        // Tags__c values), so without this the market table would render duplicate rows for the
+        // same carrier. Using a seen-set keeps the first row per Account and preserves the
+        // query's ORDER BY Rating__c DESC.
+        Set<Id> seenExploreCarrierIds = new Set<Id>();
+        List<Carrier_Attribute__c> dedupedExplore = new List<Carrier_Attribute__c>();
+        for (Carrier_Attribute__c ca : exploreAttributes) {
+            if (seenExploreCarrierIds.add(ca.Carrier__c)) {
+                dedupedExplore.add(ca);
+            }
+        }
+        exploreAttributes = dedupedExplore;
 
         // Step 5: Collect all carrier account IDs + carrier codes for batch queries
         Set<Id> allCarrierAccountIds = new Set<Id>();

@@ -71,20 +71,7 @@ public with sharing class RI_RatingMasterController {
                 return false;
             }
             for (VRNA__Policy__c p : RI_RatingMasterSelector.queryPolicies(policyIds)) {
-                // Flood policies frequently have a blank issuing-state picklist; fall back to
-                // the risk-address state so this gate doesn't wrongly report "nothing quotable"
-                // and skip the address-confirmation modal — which would leave the quote payload
-                // with an empty address that Phoenix rejects (same root cause as VRNA-12416).
-                String state = String.isNotBlank(p.VRNA__Policy_Issuing_State_picklist__c)
-                    ? p.VRNA__Policy_Issuing_State_picklist__c
-                    : p.Risk_Address__StateCode__s;
-                if (
-                    RI_RatingMasterSelector.hasAnyRaterCarrier(
-                        state,
-                        p.VRNA__Policy_Type__c,
-                        p.VRNA__Department__c
-                    )
-                ) {
+                if (policyHasRaterCarrier(p)) {
                     return true;
                 }
             }
@@ -92,6 +79,44 @@ public with sharing class RI_RatingMasterController {
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
+    }
+
+    /**
+     * Per-policy version of {@link #hasAnyRaterCarrierForPolicies}: TRUE when this single
+     * policy has rater carriers available — the same condition that surfaces the rater table
+     * on the "Select Carriers" step. ri_ratingMasterQuotesView uses it to hide the Re-Quote
+     * action on Quotes cards whose policy can only be browsed as a market list: no rater
+     * carriers means there is nothing to re-rate. Works uniformly across Home/Auto/Flood/etc.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Boolean hasRaterCarrierForPolicy(String policyId) {
+        try {
+            if (String.isBlank(policyId)) {
+                return false;
+            }
+            VRNA__Policy__c p = RI_RatingMasterSelector.queryPolicy(policyId);
+            return p != null && policyHasRaterCarrier(p);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Shared rater-availability test for a single policy record. Flood policies frequently
+     * have a blank issuing-state picklist; fall back to the risk-address state so this gate
+     * doesn't wrongly report "nothing quotable" — which (for the address-verification modal)
+     * would leave the quote payload with an empty address that Phoenix rejects (same root
+     * cause as VRNA-12416).
+     */
+    private static Boolean policyHasRaterCarrier(VRNA__Policy__c p) {
+        String state = String.isNotBlank(p.VRNA__Policy_Issuing_State_picklist__c)
+            ? p.VRNA__Policy_Issuing_State_picklist__c
+            : p.Risk_Address__StateCode__s;
+        return RI_RatingMasterSelector.hasAnyRaterCarrier(
+            state,
+            p.VRNA__Policy_Type__c,
+            p.VRNA__Department__c
+        );
     }
 
     @AuraEnabled
