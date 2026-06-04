@@ -7,6 +7,9 @@
  *              GET   /api/v2/cap/{accountId}                  — returns the merged CAP envelope:
  *                  account, business, contacts[], policies[] live state overlaid
  *                  on the most recent ingest snapshot.
+ *              GET   /api/v2/cap/submissions/{id}             — returns the same envelope shape
+ *                  keyed by Submission__c.Id OR External_Submission_Id__c (caller-supplied
+ *                  xSubmissionId). Auto-detects which key was supplied.
  *              GET   /api/v2/cap/list                         — paged envelopes.
  *              POST  /api/v2/cap/search                       — multi-criteria search.
  *              PATCH /api/v2/cap/submissions/{salesforceId}   — update an existing Submission__c
@@ -100,6 +103,16 @@ global with sharing class RI_CapRestApi {
         RestRequest req = RestContext.request;
         RestContext.response.addHeader('Content-Type', 'application/json');
         try {
+            // Sub-route: GET /api/v2/cap/submissions/{id}
+            // {id} may be a Salesforce Submission__c.Id OR an xSubmissionId
+            // (External_Submission_Id__c). Detected and dispatched before the
+            // accountId branch so the {accountId} path stays unambiguous.
+            String submissionsTail = extractSubmissionSfId(req.requestURI);
+            if (String.isNotBlank(submissionsTail)) {
+                getSubmissionByIdOrExternal(submissionsTail);
+                return;
+            }
+
             String accountId = extractAccountId(req.requestURI);
             if (String.isBlank(accountId)) {
                 sendError(RI_ResponseCode.BAD_REQUEST, 'accountId path parameter is required');
@@ -365,6 +378,54 @@ global with sharing class RI_CapRestApi {
      */
     public static Map<String, Object> buildDetailForExternalCaller(Submission__c env) {
         return buildSubmissionDetail(env);
+    }
+
+    /**
+     * @description Resolves a Submission by Salesforce Id OR external id
+     *              (xSubmissionId / External_Submission_Id__c) and emits the
+     *              same envelope shape as GET /api/v2/cap/{accountId}.
+     *
+     *              Single SOQL with an OR filter — Submission__c.Id and
+     *              External_Submission_Id__c are both unique-enough that one
+     *              hit is the expected outcome. LIMIT 2 used so we can detect
+     *              accidental duplicates on External_Submission_Id__c and
+     *              treat them deterministically (most-recently-created wins,
+     *              matching the existing accountId GET behavior).
+     */
+    @TestVisible
+    private static void getSubmissionByIdOrExternal(String id) {
+        String trimmed = id == null ? null : id.trim();
+        if (String.isBlank(trimmed)) {
+            sendError(RI_ResponseCode.BAD_REQUEST, 'submissionId path parameter is required');
+            return;
+        }
+        List<Submission__c> envs = [
+            SELECT
+                Id,
+                Natural_Key_Hash__c,
+                Status__c,
+                Policy_Outcomes_JSON__c,
+                Raw_Payload_JSON__c,
+                Account__c,
+                Underwriting__c,
+                Source__c,
+                Channel__c,
+                Agent_Code__c,
+                Submitted_At__c,
+                Remarks__c,
+                External_Submission_Id__c,
+                CreatedDate,
+                LastModifiedDate
+            FROM Submission__c
+            WHERE Id = :trimmed OR External_Submission_Id__c = :trimmed
+            ORDER BY CreatedDate DESC
+            LIMIT 2
+        ];
+        if (envs.isEmpty()) {
+            sendError(RI_ResponseCode.NOT_FOUND, 'No submission with id ' + trimmed);
+            return;
+        }
+        sendSuccess(RI_ResponseCode.OK, 'ok', buildSubmissionDetail(envs[0]));
     }
 
     /**

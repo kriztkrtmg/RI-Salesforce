@@ -300,7 +300,45 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/cap/submissions/{salesforceId}:
+  /api/v2/cap/submissions/{id}:
+    get:
+      operationId: getSubmissionByIdOrExternal
+      summary: Get the CAP envelope by Submission Id or xSubmissionId
+      tags: [CAP]
+      description: |
+        Returns the same envelope shape as `GET /api/v2/cap/{accountId}` —
+        account + business + contacts[] + policies[] (live state overlaid on
+        the ingest snapshot) — but keyed by the submission itself. The `{id}`
+        path parameter accepts either:
+
+          - Salesforce `Submission__c.Id` (18-char `a8P…`), or
+          - `xSubmissionId` (caller-supplied `External_Submission_Id__c` from
+            the POST body).
+
+        Auto-detected — no separate route. When the same `xSubmissionId` was
+        used on more than one POST (idempotent re-submissions, manual replays),
+        the most-recently-created snapshot wins.
+
+        Returns 404 if the id resolves to no submission.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: Submission__c.Id or xSubmissionId (External_Submission_Id__c).
+      responses:
+        '200':
+          description: CAP envelope
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/SubmissionDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
     patch:
       operationId: patchSubmission
       summary: Update an existing Submission by Salesforce Id
@@ -319,8 +357,13 @@ paths:
 
         Returns 404 if the Id doesn't resolve, 400 if `status` is not one of
         the allowed picklist values.
+
+        Note: PATCH accepts only the Salesforce `Submission__c.Id` on this
+        path. The GET sibling additionally accepts `xSubmissionId`; PATCH
+        does not, by design — partner-driven updates should target the
+        server-owned identity.
       parameters:
-        - name: salesforceId
+        - name: id
           in: path
           required: true
           schema: { type: string }

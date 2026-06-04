@@ -653,4 +653,103 @@ private class RI_CapRestApi_TEST {
             System.assert(!entry.containsKey('responseBody'), 'responseBody should never be surfaced in GET response');
         }
     }
+
+    // ------------------------------------------------------------------
+    // GET /api/v2/cap/submissions/{id}
+    //   {id} accepts Submission__c.Id OR External_Submission_Id__c (xSubmissionId).
+    // ------------------------------------------------------------------
+
+    @IsTest
+    static void getSubmissionsBySfIdReturnsEnvelope() {
+        Account acct = new Account(Name = 'Sub-GET SF', Legacy_AccountId__c = 'acc-subget-sfid');
+        insert acct;
+        Submission__c env = new Submission__c(
+            Natural_Key_Hash__c = 'hash-subget-sfid',
+            Status__c = 'completed',
+            Account__c = acct.Id,
+            External_Submission_Id__c = 'AH-SUBGET-SFID',
+            Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
+        );
+        insert env;
+
+        setRestContext('GET', BASE_PATH + '/submissions/' + env.Id, null);
+        RI_CapRestApi.handleGet();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        // Same envelope shape as the accountId GET.
+        System.assert(body.contains('"submissionId":"' + env.Id + '"'), body);
+        System.assert(body.contains('"status":"completed"'), body);
+    }
+
+    @IsTest
+    static void getSubmissionsByExternalIdReturnsEnvelope() {
+        Account acct = new Account(Name = 'Sub-GET Ext', Legacy_AccountId__c = 'acc-subget-ext');
+        insert acct;
+        Submission__c env = new Submission__c(
+            Natural_Key_Hash__c = 'hash-subget-ext',
+            Status__c = 'completed',
+            Account__c = acct.Id,
+            External_Submission_Id__c = 'AH-SUBGET-EXT-001',
+            Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
+        );
+        insert env;
+
+        setRestContext('GET', BASE_PATH + '/submissions/AH-SUBGET-EXT-001', null);
+        RI_CapRestApi.handleGet();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        // Resolved via External_Submission_Id__c — same SF Id returned.
+        System.assert(body.contains('"submissionId":"' + env.Id + '"'), body);
+        System.assert(body.contains('"status":"completed"'), body);
+    }
+
+    @IsTest
+    static void getSubmissionsUnknownIdReturns404() {
+        setRestContext('GET', BASE_PATH + '/submissions/no-such-id', null);
+        RI_CapRestApi.handleGet();
+        System.assertEquals(404, RestContext.response.statusCode);
+    }
+
+    @IsTest
+    static void getSubmissionsDuplicateExternalIdReturnsMostRecent() {
+        // Same xSubmissionId on two envelopes — the GET resolver uses
+        // ORDER BY CreatedDate DESC LIMIT 2, so the most recently created
+        // wins. Mirrors the accountId GET's "latest snapshot" semantics.
+        Account acct = new Account(Name = 'Sub-GET Dup', Legacy_AccountId__c = 'acc-subget-dup');
+        insert acct;
+
+        Submission__c older = new Submission__c(
+            Natural_Key_Hash__c = 'hash-subget-dup-1',
+            Status__c = 'completed',
+            Account__c = acct.Id,
+            External_Submission_Id__c = 'AH-SUBGET-DUP',
+            Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
+        );
+        insert older;
+
+        Submission__c newer = new Submission__c(
+            Natural_Key_Hash__c = 'hash-subget-dup-2',
+            Status__c = 'completed',
+            Account__c = acct.Id,
+            External_Submission_Id__c = 'AH-SUBGET-DUP',
+            Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
+        );
+        insert newer;
+
+        // Sequential inserts in the same transaction can share a millisecond
+        // CreatedDate — ORDER BY CreatedDate DESC then becomes ambiguous and
+        // the SOQL engine can return either row. Force-set distinct
+        // CreatedDate values so the assertion is deterministic.
+        Test.setCreatedDate(older.Id, Datetime.now().addMinutes(-10));
+        Test.setCreatedDate(newer.Id, Datetime.now());
+
+        setRestContext('GET', BASE_PATH + '/submissions/AH-SUBGET-DUP', null);
+        RI_CapRestApi.handleGet();
+
+        System.assertEquals(200, RestContext.response.statusCode);
+        String body = RestContext.response.responseBody.toString();
+        System.assert(body.contains('"submissionId":"' + newer.Id + '"'), 'expected newer id, body=' + body);
+    }
 }
