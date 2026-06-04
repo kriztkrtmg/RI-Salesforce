@@ -188,7 +188,16 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     OwnerId,
                     Owner.Profile.Name,
                     Type__c,
-                    Job_Id__c
+                    Job_Id__c,
+                    // Channel children are required so RI_CommAutomationSchedulerHelper
+                    // .automationHasEmailOrSmsChild() can tell whether the insured-communication
+                    // gate (Automated_Insured_Communication__c / Related_Branch__r
+                    // .Insured_Communication__c / CCV_Policy__c) should be applied. Without these
+                    // subqueries that helper returns false, appendCommunicationFlags skips the gate,
+                    // and the count over-reports records that will never actually send.
+                    (SELECT Id FROM Email_Automations__r),
+                    (SELECT Id FROM SMS_Automations__r),
+                    (SELECT Id FROM Task_Automations__r)
                 FROM Communication_Automation__c
                 WHERE Id IN :automationIds
             ];
