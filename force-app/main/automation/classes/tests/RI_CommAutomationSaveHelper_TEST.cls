@@ -77,6 +77,52 @@ private class RI_CommAutomationSaveHelper_TEST {
         );
     }
 
+    /**
+     * @description Catch-up window baseline must be anchored at insert so that the first daily
+     *              fire after creation has lookback = 0 biz days (no catch-up sweep on a brand-new
+     *              automation). Mirrors RI_CommAutomationScheduler.finish() touch-point.
+     */
+    @IsTest
+    static void testSaveAutomationSetsCatchupBaselineTimeOnInsert() {
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
+        automationData.automationName = 'Test Catchup Baseline On Insert';
+        automationData.targetObject = 'VRNA__Policy__c';
+        automationData.lifecycleStage = 'New Business';
+        automationData.period = 'Onboarding';
+        automationData.scheduleFrequency = 'Daily';
+        automationData.executionTime = '2025-12-31T10:00:00.000Z';
+        automationData.isActive = true;
+        automationData.description = 'Verifies Catchup_Baseline_Time__c anchored on create';
+        automationData.whereClause = 'Id = \'' + testPolicy.Id + '\'';
+        automationData.enableEmail = true;
+        automationData.emailTemplateId = 'test-template-id';
+        automationData.emailSenderType = 'DoNotReply';
+        automationData.emailRecipientType = 'Primary Contact';
+        automationData.emailContactField = 'Primary_Contact__c';
+        automationData.ownerId = UserInfo.getUserId();
+
+        Test.startTest();
+        String newId = RI_CommAutomationSaveHelper.saveAutomation(automationData);
+        Test.stopTest();
+
+        Communication_Automation__c saved = [
+            SELECT Catchup_Baseline_Time__c
+            FROM Communication_Automation__c
+            WHERE Id = :newId
+        ];
+        Assert.areNotEqual(
+            null,
+            saved.Catchup_Baseline_Time__c,
+            'saveAutomation insert must set Catchup_Baseline_Time__c'
+        );
+        Assert.isTrue(
+            saved.Catchup_Baseline_Time__c.getTime() > DateTime.now().addMinutes(-5).getTime(),
+            'Catchup_Baseline_Time__c must be ~now()'
+        );
+    }
+
     @IsTest
     static void testSaveAutomationOnDemand() {
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];

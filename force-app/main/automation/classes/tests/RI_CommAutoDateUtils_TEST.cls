@@ -184,4 +184,68 @@ private class RI_CommAutoDateUtils_TEST {
         Assert.areEqual(null, RI_CommunicationAutomationUtils.processDynamicDates(null));
         Assert.areEqual('', RI_CommunicationAutomationUtils.processDynamicDates(''));
     }
+
+    // ------------------------------------------------------------------
+    // computeLookbackBizDays — catch-up window mechanism
+    // ------------------------------------------------------------------
+
+    @IsTest
+    static void computeLookbackBizDays_returnsZero_whenFeatureDisabled() {
+        Communication_Automation__c a = new Communication_Automation__c(
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = DateTime.now().addDays(-1)
+        );
+        Assert.areEqual(0, RI_CommunicationAutomationDateUtils.computeLookbackBizDays(a));
+    }
+
+    @IsTest
+    static void computeLookbackBizDays_returnsZero_whenBaselineNull() {
+        enableFeatureFlag();
+        Communication_Automation__c a = new Communication_Automation__c(
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = null
+        );
+        Assert.areEqual(0, RI_CommunicationAutomationDateUtils.computeLookbackBizDays(a));
+    }
+
+    @IsTest
+    static void computeLookbackBizDays_returnsZero_whenFrequencyNotDaily() {
+        enableFeatureFlag();
+        Communication_Automation__c a = new Communication_Automation__c(
+            Schedule_Frequency__c = 'Weekly',
+            Catchup_Baseline_Time__c = DateTime.now().addDays(-3)
+        );
+        Assert.areEqual(0, RI_CommunicationAutomationDateUtils.computeLookbackBizDays(a));
+    }
+
+    @IsTest
+    static void computeLookbackBizDays_returnsBizDaysGap_inSteadyState() {
+        enableFeatureFlag();
+        Communication_Automation__c a = new Communication_Automation__c(
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = DateTime.newInstance(Date.today().addDays(-1), Time.newInstance(9, 0, 0, 0))
+        );
+        Integer lookback = RI_CommunicationAutomationDateUtils.computeLookbackBizDays(a);
+        Assert.areEqual(1, lookback, 'Steady-state daily lookback (baseline = yesterday) must be exactly 1');
+    }
+
+    @IsTest
+    static void computeLookbackBizDays_cappedAtSeven() {
+        enableFeatureFlag();
+        Communication_Automation__c a = new Communication_Automation__c(
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = DateTime.now().addDays(-30)
+        );
+        Integer lookback = RI_CommunicationAutomationDateUtils.computeLookbackBizDays(a);
+        Assert.areEqual(7, lookback, 'Lookback must be capped at MAX_CATCHUP_BIZ_DAYS_SAFETY = 7');
+    }
+
+    private static void enableFeatureFlag() {
+        Automation_Catchup_Settings__c s = Automation_Catchup_Settings__c.getOrgDefaults();
+        if (s.Id == null) {
+            s = new Automation_Catchup_Settings__c(SetupOwnerId = UserInfo.getOrganizationId());
+        }
+        s.Enable_Anchor_Catchup__c = true;
+        upsert s;
+    }
 }

@@ -557,6 +557,42 @@ private class RI_CommAutomationScheduler_TEST {
     }
 
     @IsTest
+    static void testBatchFinishSetsCatchupBaselineTime() {
+        // Create test data
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Catchup Baseline Automation',
+            'Account'
+        );
+        testAutomation.Where_Clause__c = 'Name = \'Test Account\'';
+        testAutomation.Schedule_Frequency__c = 'Daily';
+        testAutomation.Catchup_Baseline_Time__c = null; // start unset
+        insert testAutomation;
+
+        RI_CommAutomationScheduler scheduler = new RI_CommAutomationScheduler(testAutomation.Id);
+
+        Test.startTest();
+        // Load the automation, then drive the finish() touch-point directly.
+        scheduler.start(null);
+        scheduler.finish(null);
+        Test.stopTest();
+
+        Communication_Automation__c reloaded = [
+            SELECT Last_Execution_Time__c, Catchup_Baseline_Time__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        Assert.areNotEqual(null, reloaded.Catchup_Baseline_Time__c, 'finish() must set Catchup_Baseline_Time__c');
+        Assert.areNotEqual(
+            null,
+            reloaded.Last_Execution_Time__c,
+            'finish() also sets Last_Execution_Time__c (regression guard)'
+        );
+    }
+
+    @IsTest
     static void testLoadAutomationMethod() {
         // Create test data
         Account testAccount = RI_TestUtility.createAccount('Test Account');

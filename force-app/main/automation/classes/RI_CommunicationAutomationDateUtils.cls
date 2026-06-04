@@ -345,16 +345,93 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     }
 
     /**
-     * @description Formats a date to DateTime ISO format (yyyy-MM-ddTHH:mm:ssZ) at start of day
-     * @param dateValue The date to format
-     * @return String The formatted datetime string
+     * @description Formats a date to a DateTime ISO literal (yyyy-MM-ddTHH:mm:ssZ) representing
+     *              the START OF THAT DAY IN THE RUNNING USER'S TIME ZONE, expressed in UTC.
+     *
+     *              Used to build SOQL range boundaries for DateTime fields (e.g.
+     *              `CreatedDate >= <start> AND CreatedDate < <end>`) that stand in for a calendar
+     *              day. The day itself is derived in local time (Date.today() / DateTime.date()),
+     *              so the boundary MUST be local midnight — NOT UTC midnight. Emitting UTC midnight
+     *              (the old behavior) shifted the window by the org's UTC offset, so records created
+     *              in the offset gap each day (e.g. evening local = early-morning UTC next day) were
+     *              matched on the wrong calendar day. That made the dashboard "Next target records"
+     *              count (which uses these ranges) disagree with the Policy Automations tab (which
+     *              uses DateTime.date() in local time). See ARCHITECTURE.md §12.
+     * @param dateValue The local calendar date whose start-of-day boundary is needed
+     * @return String The UTC ISO literal for local midnight of dateValue
      */
     public static String formatDateTimeToISO(Date dateValue) {
-        String year = String.valueOf(dateValue.year());
-        String month = String.valueOf(dateValue.month()).leftPad(2, '0');
-        String day = String.valueOf(dateValue.day()).leftPad(2, '0');
-        // Return as start of day in UTC (midnight)
-        return year + '-' + month + '-' + day + 'T00:00:00Z';
+        // Local midnight of dateValue in the running user's time zone, rendered as a UTC literal.
+        DateTime localMidnight = DateTime.newInstance(dateValue, Time.newInstance(0, 0, 0, 0));
+        return localMidnight.formatGmt('yyyy-MM-dd\'T\'HH:mm:ss\'Z\'');
+    }
+
+    private static final Integer MAX_CATCHUP_BIZ_DAYS_SAFETY = 7;
+
+    /**
+     * @description Returns the number of look-back days the biz-days catch-up window should use
+     *              when expanding the WHERE clause to catch records that became eligible between
+     *              the previous successful fire and now. Reads `Catchup_Baseline_Time__c` on the
+     *              automation; returns 0 (no catch-up) unless ALL of these are true: the
+     *              `Automation_Catchup_Settings__c.Enable_Anchor_Catchup__c` feature flag is on,
+     *              `Schedule_Frequency__c = 'Daily'`, and `Catchup_Baseline_Time__c` is non-null
+     *              and not in the future. Capped at MAX_CATCHUP_BIZ_DAYS_SAFETY = 7 as a
+     *              defense-in-depth bound.
+     *
+     *              NOTE on "biz days" naming: this helper reuses `addBusinessDays`, which is now
+     *              calendar-day math (see the rewrite comment at lines 212-217 of this file). The
+     *              "biz days" name is preserved for back-compat with field labels and call sites.
+     *              For daily fires (which run every calendar day including weekends), this gives
+     *              the expected behavior — the spec's "biz_days_between" language is descriptive,
+     *              not literal.
+     * @param  automation The automation being fired. Must include Schedule_Frequency__c and
+     *                    Catchup_Baseline_Time__c populated on the SObject.
+     * @return Integer    Look-back days in [0, MAX_CATCHUP_BIZ_DAYS_SAFETY].
+     */
+    public static Integer computeLookbackBizDays(Communication_Automation__c automation) {
+        if (!isFeatureEnabled()) {
+            return 0;
+        }
+        if (automation == null) {
+            return 0;
+        }
+        // Defensive: dashboard count path doesn't always SELECT Schedule_Frequency__c either, so
+        // pull both fields via getPopulatedFieldsAsMap to avoid `SObject row was retrieved via SOQL
+        // without querying the requested field` exceptions on unqueried-field access.
+        Map<String, Object> populated = automation.getPopulatedFieldsAsMap();
+        Object freqObj = populated.get('Schedule_Frequency__c');
+        if (freqObj == null || !'Daily'.equalsIgnoreCase(String.valueOf(freqObj))) {
+            return 0;
+        }
+        Object baselineObj = populated.get('Catchup_Baseline_Time__c');
+        if (baselineObj == null) {
+            return 0;
+        }
+        DateTime baseline = (DateTime) baselineObj;
+        Date baselineDate = baseline.date();
+        Date today = Date.today();
+        if (today <= baselineDate) {
+            return 0;
+        }
+        Integer bizDaysGap = 0;
+        Date cursor = baselineDate;
+        while (cursor < today && bizDaysGap < MAX_CATCHUP_BIZ_DAYS_SAFETY) {
+            cursor = addBusinessDays(cursor, 1);
+            bizDaysGap++;
+        }
+        return bizDaysGap;
+    }
+
+    /**
+     * @description Reads the org-level `Automation_Catchup_Settings__c.Enable_Anchor_Catchup__c`
+     *              feature flag. Treats missing record and null Checkbox values as false. This is
+     *              the single rollout gate for the catch-up window mechanism — when false, all
+     *              new code paths short-circuit to legacy exact-equality / period-based behavior.
+     * @return Boolean true only when the org-default flag is explicitly true.
+     */
+    private static Boolean isFeatureEnabled() {
+        Automation_Catchup_Settings__c s = Automation_Catchup_Settings__c.getOrgDefaults();
+        return s != null && s.Enable_Anchor_Catchup__c == true;
     }
 
     /**

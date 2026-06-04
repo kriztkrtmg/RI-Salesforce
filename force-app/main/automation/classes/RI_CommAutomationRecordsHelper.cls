@@ -244,6 +244,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
                     Sub_Menu__c,
                     Biz_Days_From_Anchor__c,
                     Schedule_Frequency__c,
+                    Catchup_Baseline_Time__c,
                     Where_Clause__c,
                     Type__c,
                     Owner.Profile.Name,

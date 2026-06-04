@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enable_Anchor_Catchup__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Master toggle for the biz-days catch-up window. When false: query stays exact-equality and ProcessedFilter stays period-based (legacy behavior). When true: query expands to an OR-list of biz-day literals (in RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition) and ProcessedFilter dedupes on (record, anchor) (in RI_CommAutomationProcessedFilter.filterByAnchorValue). Read by RI_CommunicationAutomationDateUtils.isFeatureEnabled.</description>
+    <externalId>false</externalId>
+    <label>Enable Anchor Catchup</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

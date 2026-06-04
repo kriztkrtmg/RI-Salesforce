@@ -54,6 +54,27 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
         // Note: Critical Policy fields are now included in SAFE_SYSTEM_FIELDS in RI_CommAutomationFieldBuilder
 
+        // Include the biz-days anchor field in SELECT so LoggingHelper can populate
+        // RI_Log__c.Anchor_Date_Value__c per record (see Tasks 11/12 of catch-up window plan).
+        // Gate on Biz_Days_From_Anchor__c FIRST (matches applyBizDaysAnchorCondition's null-guard)
+        // so legacy callers that load the automation without lifecycle/mapping fields don't trip
+        // findMappingForAutomation's field reads.
+        Object bizDaysObjForSelect = automation.getPopulatedFieldsAsMap().get('Biz_Days_From_Anchor__c');
+        if (bizDaysObjForSelect != null) {
+            Lifecycle_Stage_Mapping__c anchorMapping = findMappingForAutomation(automation);
+            if (anchorMapping != null && String.isNotBlank(anchorMapping.Anchor_Date_Field__c)) {
+                String anchorField = anchorMapping.Anchor_Date_Field__c;
+                // Append to the comma-separated field list only when not already present (case-insensitive)
+                // so we don't introduce duplicate field references when the anchor happens to also live
+                // in SAFE_SYSTEM_FIELDS / POLICY_FIELDS.
+                String upperFieldList = ',' + fieldList.toUpperCase().replaceAll('\\s+', '') + ',';
+                String needle = ',' + anchorField.toUpperCase() + ',';
+                if (!upperFieldList.contains(needle)) {
+                    fieldList += ', ' + anchorField;
+                }
+            }
+        }
+
         String baseQuery = 'SELECT ' + fieldList;
 
         // Append communication flags to WHERE clause for relevant objects.
@@ -157,11 +178,42 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         }
 
         Integer offset = ((Decimal) bizDaysObj).intValue();
-        String literal = ('BEFORE' == mapping.Direction__c)
-            ? 'TODAY_BIZ_DAYS_PLUS_' + offset
-            : 'TODAY_BIZ_DAYS_MINUS_' + offset;
+        Boolean isBefore = ('BEFORE' == mapping.Direction__c);
+        Integer lookback = RI_CommunicationAutomationDateUtils.computeLookbackBizDays(automation);
 
-        String condition = mapping.Anchor_Date_Field__c + ' = ' + literal;
+        String condition;
+        if (lookback == 0) {
+            String literal = isBefore ? 'TODAY_BIZ_DAYS_PLUS_' + offset : 'TODAY_BIZ_DAYS_MINUS_' + offset;
+            condition = mapping.Anchor_Date_Field__c + ' = ' + literal;
+        } else {
+            // Catch-up window: emit OR-of-equalities spanning today through `lookback` biz days
+            // backward, so records that became eligible between fires are picked up. Per spec §5,
+            // we enumerate each day rather than use BETWEEN — TODAY_BIZ_DAYS_* literals are
+            // calendar-day-anchored (see addBusinessDays comment) and weekend-skipping behavior
+            // could otherwise pull in non-matching intermediate dates.
+            //
+            // OR-of-equalities (not IN-list): for DateTime anchor fields (e.g. CreatedDate), the
+            // existing processTodayBizDaysPlus/MinusFormat Phase 1 expands each `<field> = LITERAL`
+            // into a day-range (`>= startOfDay AND < startOfNextDay`); that expansion does not
+            // recognize the `<field> IN (lit1, lit2, ...)` pattern, so an IN-list would yield
+            // unquoted raw dates (`CreatedDate IN (2026-06-04, ...)`) which SOQL rejects. Emitting
+            // `<field> = lit OR <field> = lit OR ...` lets Phase 1 expand each correctly; for plain
+            // Date anchors Phase 2's substring replacement handles each literal uniformly.
+            List<String> equalities = new List<String>();
+            for (Integer i = 0; i <= lookback; i++) {
+                String literal = isBefore
+                    ? 'TODAY_BIZ_DAYS_PLUS_' + (offset + i)
+                    : 'TODAY_BIZ_DAYS_MINUS_' + (offset + i);
+                // Wrap each equality in its own parens so that Phase 1's day-range expansion
+                // (for DateTime anchors) produces well-formed `((field >= a AND field < b) OR
+                // (field >= c AND field < d) OR ...)` — SOQL's parser rejects the unparenthesized
+                // form `field >= a AND field < b OR field >= c AND field < d` with
+                // "unexpected token: 'OR'" even though boolean precedence would resolve it.
+                equalities.add('(' + mapping.Anchor_Date_Field__c + ' = ' + literal + ')');
+            }
+            condition = '(' + String.join(equalities, ' OR ') + ')';
+        }
+
         if (String.isBlank(whereClause)) {
             return condition;
         }

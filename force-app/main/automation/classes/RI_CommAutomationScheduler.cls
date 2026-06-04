@@ -123,6 +123,9 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
 
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
+                // Anchor the catch-up window baseline — the next run computes its biz-day lookback from this timestamp.
+                // Mirror touch-points: RI_CommAutomationSaveHelper (on create) and RI_CommAutomationLifecycleHelper.startAutomation (on restart).
+                this.automation.Catchup_Baseline_Time__c = DateTime.now();
 
                 // Get the next execution time from the scheduled job
                 this.automation.Next_Execution_Time__c = RI_CommAutomationProcessingHelper.getNextExecutionTimeFromJob(

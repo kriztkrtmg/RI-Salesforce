@@ -18,6 +18,10 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Create the main automation record
             Communication_Automation__c automation = RI_CommAutomationSaveUtil.createAutomationRecord(automationData);
 
+            // Anchor the catch-up window baseline on create — first daily fire will use this as the lookback baseline.
+            // Mirror touch-points: RI_CommAutomationScheduler.finish (every fire) and RI_CommAutomationLifecycleHelper.startAutomation (restart).
+            automation.Catchup_Baseline_Time__c = DateTime.now();
+
             // Insert the automation
             insert automation;
 
