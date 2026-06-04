@@ -104,16 +104,54 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
         // Token-yielding source → POST to URL__c with Bearer header.
         // No source / no Service_API_Setting row → POST to URL__c with no
         // auth header (acceptable per spec for unauthenticated receivers).
+        //
+        // Two-stage acquisition:
+        //   (1) getToken — cache-first; the common path.
+        //   (2) Pre-flight force-refresh — runs IFF stage 1 returned blank
+        //       or threw. Avoids the wasted POST + receiver-side 401 round
+        //       trip that a stale/empty cache would otherwise cost us.
+        // The receiver-side 401 inline retry below still runs as a final
+        // safety net when the receiver rejects a token that LOOKED valid
+        // (token claims correct, but receiver decided otherwise mid-cache).
+        //
+        // Exceptions are logged via Logger.warn — silent swallow loses the
+        // diagnostic signal (CMT missing? EC misconfigured? Auth0 5xx?)
+        // that explains why a callback failed.
         String source = lookupParentSource(row.Name);
         String token = null;
+        String tokenStageError = null;
         if (String.isNotBlank(source)) {
             try {
                 token = RI_Auth0TokenService.getToken(source);
             } catch (Exception tokEx) {
-                // No Service_API_Setting row, or mint failure. Fall through
-                // unauthenticated; the receiver-side error will surface in
-                // Response_Body__c for diagnosis.
-                token = null;
+                tokenStageError = 'getToken failed: ' + tokEx.getMessage();
+                Logger.warn(
+                    'RI_CallbackDispatcher token acquisition (source=' +
+                        source +
+                        ', callback=' +
+                        row.Name +
+                        '): ' +
+                        tokenStageError
+                );
+            }
+            if (String.isBlank(token)) {
+                try {
+                    token = RI_Auth0TokenService.getTokenForceRefresh(source);
+                    tokenStageError = null;
+                } catch (Exception refreshEx) {
+                    tokenStageError =
+                        (tokenStageError == null ? '' : tokenStageError + '; ') +
+                        'force-refresh failed: ' +
+                        refreshEx.getMessage();
+                    Logger.warn(
+                        'RI_CallbackDispatcher pre-flight force-refresh (source=' +
+                            source +
+                            ', callback=' +
+                            row.Name +
+                            '): ' +
+                            refreshEx.getMessage()
+                    );
+                }
             }
         }
 
@@ -165,7 +203,10 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
         row.Request_Payload__c = body;
 
         if (ioError != null) {
-            row.Error_Message__c = truncate(ioError, MAX_ERROR_MESSAGE);
+            row.Error_Message__c = truncate(
+                tokenStageError == null ? ioError : ('Token: ' + tokenStageError + ' | IO: ' + ioError),
+                MAX_ERROR_MESSAGE
+            );
             row.HTTP_Status_Code__c = null;
             row.Response_Body__c = null;
             applyFailureOrAbandon(row, attempted);
@@ -188,7 +229,17 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
             update row;
             invokeDeliveredHook(handler, row, resp);
         } else {
-            row.Error_Message__c = truncate('HTTP ' + code + ': ' + resp.getStatus(), MAX_ERROR_MESSAGE);
+            // When the auth chain failed on our side (mint + force-refresh both
+            // returned null), the receiver almost always responds 401 with a
+            // generic "missing token" message. Prefix the token-stage error so
+            // post-mortem inspection of Error_Message__c shows the real cause
+            // (e.g., "CMT missing", "Auth0 5xx", "EC misconfigured") instead
+            // of the receiver's pass-through complaint.
+            String httpMsg = 'HTTP ' + code + ': ' + resp.getStatus();
+            row.Error_Message__c = truncate(
+                tokenStageError == null ? httpMsg : ('Token: ' + tokenStageError + ' | ' + httpMsg),
+                MAX_ERROR_MESSAGE
+            );
             applyFailureOrAbandon(row, attempted);
             update row;
             if (row.Status__c == 'abandoned') {

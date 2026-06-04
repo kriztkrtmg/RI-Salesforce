@@ -503,6 +503,79 @@ private class RI_CallbackDispatcher_TEST {
         }
     }
 
+    // ==== token-stage failure surfaces in Error_Message__c ====
+
+    @IsTest
+    static void mintFailureSurfacesInErrorMessage() {
+        // Both getToken and getTokenForceRefresh throw because the source
+        // has no Service_API_Setting CMT row. The dispatcher should:
+        //   1. Catch the initial mint exception (no longer silent).
+        //   2. Pre-flight force-refresh (also fails for the same reason).
+        //   3. POST unauthenticated, receive 401 from the mock.
+        //   4. Stamp Error_Message__c with the token-stage diagnosis,
+        //      not just the receiver's generic "HTTP 401".
+        // This is the regression-guard for the "silent swallow" bug.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            seedResolver(RI_CallbackEvents.SUBMISSION_CREATED, 'RI_SubmissionCreateCallbackHandler');
+
+            Account a = new Account(
+                Name = 'Mint Fail',
+                Legacy_AccountId__c = 'acc-mint-fail',
+                VRNA__First_Name__c = 'M',
+                VRNA__Last_Name__c = 'F',
+                VRNA__Email__c = 'mf@example.com',
+                Phone = '5555550109'
+            );
+            insert a;
+            Submission__c env = new Submission__c(
+                Natural_Key_Hash__c = 'hash-mint-fail',
+                Status__c = 'completed',
+                // Source intentionally has no Service_API_Setting CMT row →
+                // both mint attempts throw RI_Auth0Exception.
+                Source__c = 'No_Such_Source_For_Test',
+                Account__c = a.Id,
+                Policy_Outcomes_JSON__c = '[]'
+            );
+            insert env;
+
+            RI_Callback__c cb = new RI_Callback__c(
+                Event_Type__c = RI_CallbackEvents.SUBMISSION_CREATED,
+                URL__c = 'https://example.com/webhook',
+                Status__c = 'pending',
+                Attempt_Number__c = 1
+            );
+            insert cb;
+            cb = [SELECT Id, Name FROM RI_Callback__c WHERE Id = :cb.Id];
+            env.Callback_Name__c = cb.Name;
+            update env;
+
+            // Mint mocks deliberately NOT set — the real flow runs and hits
+            // the missing-CMT path. HTTP mock returns 401 (what a real
+            // receiver would say to an unauthenticated POST).
+            Test.setMock(HttpCalloutMock.class, new ProgrammableMock(401, '{"error":"unauthorized"}'));
+
+            Test.startTest();
+            new RI_CallbackDispatcher(cb.Id).execute(null);
+            Test.stopTest();
+
+            RI_Callback__c after = [
+                SELECT Status__c, HTTP_Status_Code__c, Error_Message__c
+                FROM RI_Callback__c
+                WHERE Id = :cb.Id
+            ];
+            System.assertEquals('failed', after.Status__c);
+            System.assertEquals(401, after.HTTP_Status_Code__c);
+            System.assertNotEquals(null, after.Error_Message__c);
+            // Critical: the message must mention the token-stage failure,
+            // not just the receiver's HTTP 401 — silent swallow regression
+            // would set this to plain "HTTP 401: ..." with no Token: prefix.
+            System.assert(
+                after.Error_Message__c.contains('Token:'),
+                'Error_Message__c should expose the token-stage failure, got: ' + after.Error_Message__c
+            );
+        }
+    }
+
     // ==== helper unit tests ====
 
     @IsTest
