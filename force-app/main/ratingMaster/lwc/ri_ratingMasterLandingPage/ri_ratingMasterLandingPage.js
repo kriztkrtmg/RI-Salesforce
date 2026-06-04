@@ -2,6 +2,7 @@ import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyDetails from '@salesforce/apex/RI_RatingMasterController.getPolicyDetails';
 import getCarrierData from '@salesforce/apex/RI_RatingMasterController.getCarrierData';
 import getQuotingSession from '@salesforce/apex/RI_RatingMasterController.getQuotingSession';
+import hasRaterCarrierForPolicy from '@salesforce/apex/RI_RatingMasterController.hasRaterCarrierForPolicy';
 import getPolicyQuoteRequestStatuses from '@salesforce/apex/RI_RatingMasterController.getPolicyQuoteRequestStatuses';
 import markQuoteRequestReadyToSubmit from '@salesforce/apex/RI_RatingMasterController.markQuoteRequestReadyToSubmit';
 import startQuoting from '@salesforce/apex/RI_RatingMasterController.startQuoting';
@@ -336,10 +337,20 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
 
     async checkExistingSession() {
         try {
-            const session = await getQuotingSession({ policyId: this.selectedPolicyId });
-            console.log('[RatingMaster] Session check:', session);
+            const [session, hasRaterCarriers] = await Promise.all([
+                getQuotingSession({ policyId: this.selectedPolicyId }),
+                this._policyHasRaterCarriers(this.selectedPolicyId)
+            ]);
+            console.log('[RatingMaster] Session check:', session, 'hasRaterCarriers:', hasRaterCarriers);
 
-            if (session.hasExistingSession) {
+            // Only resume a saved session when the policy currently has rater carriers to quote.
+            // A policy with no rater carriers can only browse the explore market, so an existing
+            // Quote_Request__c — often a stale/orphaned Q&A session left over from before carrier
+            // appointments changed — must NOT resurrect the dynamic question headers or the
+            // "Select Carriers" step. We leave the QR untouched in the DB and simply ignore it
+            // here; the carriers view then renders just the market table (or the no-markets
+            // message). This is intentionally policy-type-agnostic: the rater gate alone decides.
+            if (session.hasExistingSession && hasRaterCarriers) {
                 this.quoteRequestId = session.quoteRequestId;
                 this._policyQuoteRequestIds[this.selectedPolicyId] = session.quoteRequestId;
                 this.questionHeaders = session.headers || [];
@@ -360,16 +371,37 @@ export default class Ri_ratingMasterLandingPage extends LightningElement {
                     console.log('[RatingMaster] Existing session at carrier selection stage');
                 }
             } else {
+                if (session.hasExistingSession && !hasRaterCarriers) {
+                    console.log(
+                        '[RatingMaster] Ignoring existing session for no-rater policy — showing market only:',
+                        session.quoteRequestId
+                    );
+                }
                 this.hasExistingSession = false;
                 this._resumedFloodCarrierCodes = [];
                 this.quoteRequestId = null;
                 this.questionHeaders = [];
                 this.resumeHeaderIndex = 0;
+                // Force the carriers/market view so the ignored session can't leave us stranded
+                // on a stale Questions view from a prior check.
+                this.currentView = 'carriers';
                 this.updateSelectedPolicyNavItems();
             }
         } catch (e) {
             console.error('[RatingMaster] Session check failed:', e);
             this.hasExistingSession = false;
+        }
+    }
+
+    // Whether this policy currently has rater carriers to quote — the same gate that surfaces
+    // the rater table on Select Carriers and the Re-Quote action on the Quotes view. On error
+    // defaults to true so a transient failure never discards a legitimate in-progress session.
+    async _policyHasRaterCarriers(policyId) {
+        try {
+            return await hasRaterCarrierForPolicy({ policyId });
+        } catch (e) {
+            console.warn('[RatingMaster] Rater availability check failed; assuming available', e);
+            return true;
         }
     }
 
