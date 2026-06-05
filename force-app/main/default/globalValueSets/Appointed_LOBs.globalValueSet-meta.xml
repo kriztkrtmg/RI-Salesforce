@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <customValue>
+        <fullName>Accident</fullName>
+        <default>false</default>
+        <label>Accident</label>
+    </customValue>
+    <customValue>
         <fullName>Accidental Death &amp; Dismemberment</fullName>
         <default>false</default>
         <label>Accidental Death &amp; Dismemberment</label>
@@ -141,6 +146,11 @@
         <label>General Liability</label>
     </customValue>
     <customValue>
+        <fullName>Health</fullName>
+        <default>false</default>
+        <label>Health</label>
+    </customValue>
+    <customValue>
         <fullName>Homeowners</fullName>
         <default>false</default>
         <label>Homeowners</label>
@@ -176,6 +186,11 @@
         <label>Manufactured Homes</label>
     </customValue>
     <customValue>
+        <fullName>Miscellaneous Professional Liability</fullName>
+        <default>false</default>
+        <label>Miscellaneous Professional Liability</label>
+    </customValue>
+    <customValue>
         <fullName>Mobile homeowners</fullName>
         <default>false</default>
         <label>Mobile Homeowners</label>
@@ -194,6 +209,11 @@
         <fullName>Motor Truck Cargo</fullName>
         <default>false</default>
         <label>Motor Truck Cargo</label>
+    </customValue>
+    <customValue>
+        <fullName>Non Profit Directors &amp; Officers</fullName>
+        <default>false</default>
+        <label>Non Profit Directors &amp; Officers</label>
     </customValue>
     <customValue>
         <fullName>Non-Trucking Liability</fullName>
@@ -394,12 +414,6 @@
         <default>false</default>
         <isActive>false</isActive>
         <label>Auto</label>
-    </customValue>
-    <customValue>
-        <fullName>Accident</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Accident</label>
     </customValue>
     <customValue>
         <fullName>Critical Illness</fullName>
