@@ -4,6 +4,7 @@ import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import generateJWT from '@salesforce/apex/RI_DocuSealTemplatePDFController.generateJWT';
 import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
+import eventPathFix from '@salesforce/resourceUrl/DocusealEventPathFix';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
@@ -342,6 +343,27 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             this.isLoading = false;
         }
     }
+    /**
+     * Loads (once) a tiny main-realm script that neutralizes the legacy, non-standard Event.path.
+     * DocuSeal builder.js's upload handler destructures `event.path` and Salesforce's synthetic
+     * shadow DOM populates it with a node array, breaking the in-builder document upload.
+     * Loaded as a <script> so it runs in the same (main) realm as builder.js, where it can affect
+     * the events the builder reads.
+     */
+    loadEventPathFix() {
+        if (this.eventPathPatchLoaded) {
+            return;
+        }
+        this.eventPathPatchLoaded = true;
+        const patch = document.createElement('script');
+        patch.src = eventPathFix;
+        patch.onerror = () => {
+            this.eventPathPatchLoaded = false; // allow a retry on next open
+            console.warn('@@Failed to load DocuSeal event.path fix.');
+        };
+        document.head.appendChild(patch);
+    }
+
 
     /**
      * Briefly polls DocuSeal until all page previews for the uploaded document are generated, then
@@ -450,6 +472,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             }
             // Load the builder script if not already loaded
             if (this.jwtToken) {
+                this.loadEventPathFix(); // neutralize legacy event.path so builder uploads work
                 const script = document.createElement('script');
                 script.src = docusealScript;
                 script.onload = () => {
