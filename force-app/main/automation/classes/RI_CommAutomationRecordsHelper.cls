@@ -230,11 +230,21 @@ public with sharing class RI_CommAutomationRecordsHelper {
      */
     private static Communication_Automation__c loadAutomation(String automationId) {
         try {
+            // Lifecycle_Stage__c, Period__c, Sub_Menu__c, and Biz_Days_From_Anchor__c are required
+            // for RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition; without them the
+            // records drilldown silently bypasses the biz-days anchor filter and shows records
+            // that won't actually fire.
             return [
                 SELECT
                     Id,
                     Name,
                     Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Period__c,
+                    Sub_Menu__c,
+                    Biz_Days_From_Anchor__c,
+                    Schedule_Frequency__c,
+                    Catchup_Baseline_Time__c,
                     Where_Clause__c,
                     Type__c,
                     Owner.Profile.Name,

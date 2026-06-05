@@ -13,6 +13,12 @@ public with sharing class RI_CommAutomationUserPermissions {
     private static Map<Id, Boolean> adminProfileCache = new Map<Id, Boolean>();
 
     /**
+     * @description Cache of userIds mapped to their Agency Manager status. Mirrors
+     * adminProfileCache; collapses the per-automation SOQL in the onboarding loop.
+     */
+    private static Map<Id, Boolean> agencyManagerCache = new Map<Id, Boolean>();
+
+    /**
      * @description Wrapper class for user role permissions
      */
 
@@ -311,6 +317,10 @@ public with sharing class RI_CommAutomationUserPermissions {
      */
     public static Boolean isAgencyManager(Id userId) {
         try {
+            if (userId != null && agencyManagerCache.containsKey(userId)) {
+                return agencyManagerCache.get(userId);
+            }
+
             // Prefer Agency_Member__c when accessible; otherwise fall back to Agency__c-based check.
             Boolean hasAgencyMemberAccess = Schema.sObjectType.Agency_Member__c.isAccessible();
             Logger.info('isAgencyManager - Agency_Member__c accessible = ' + hasAgencyMemberAccess);
@@ -342,6 +352,9 @@ public with sharing class RI_CommAutomationUserPermissions {
                                 'isAgencyManager - user is manager/owner via Agency_Member__c for agency ' +
                                 membership.Agency__c
                             );
+                            if (userId != null) {
+                                agencyManagerCache.put(userId, true);
+                            }
                             return true;
                         }
                     }
@@ -357,9 +370,14 @@ public with sharing class RI_CommAutomationUserPermissions {
             if (userId == UserInfo.getUserId()) {
                 List<Agency__c> agencies = getUserAgencies();
                 Logger.info('isAgencyManager - fallback getUserAgencies() returned ' + agencies.size() + ' agencies');
-                return !agencies.isEmpty();
+                Boolean result = !agencies.isEmpty();
+                agencyManagerCache.put(userId, result);
+                return result;
             }
 
+            if (userId != null) {
+                agencyManagerCache.put(userId, false);
+            }
             return false;
         } catch (Exception e) {
             Logger.error('Error checking Agency Manager status: ' + e.getMessage(), e);

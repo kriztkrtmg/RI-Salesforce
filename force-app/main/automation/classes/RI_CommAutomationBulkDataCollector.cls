@@ -211,7 +211,9 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         Communication_Automation__c automation,
         RI_CommAutomationDataBuilder.BulkDataIds ids
     ) {
-        if (requirements.needsEmailTemplates) {
+        // Build per-record recipient map for both email and SMS — SMS merge-field
+        // resolution needs the same Contact/User lookup the email path uses.
+        if (requirements.needsEmailTemplates || requirements.needsSMSTemplates) {
             Logger.info('Building recipient records map for bulk data');
             // Build a per-record recipient map so we can resolve the correct
             // recipient for each record without looping at send time.

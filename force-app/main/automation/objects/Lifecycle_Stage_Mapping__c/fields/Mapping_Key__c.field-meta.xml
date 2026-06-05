@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mapping_Key__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Composite unique key in format Lifecycle|Period|SubMenu|TargetObject (SubMenu may be blank). Used as the upsert key for seed data and as the cache key in the LWC layer. Format is enforced by validation rule Mapping_Key_Format.</description>
+    <externalId>true</externalId>
+    <label>Mapping Key</label>
+    <length>120</length>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

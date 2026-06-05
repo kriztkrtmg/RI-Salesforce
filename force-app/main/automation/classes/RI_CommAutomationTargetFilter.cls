@@ -128,27 +128,90 @@ public with sharing class RI_CommAutomationTargetFilter {
     }
 
     /**
-     * @description Builds agency filter clause based on object type
+     * @description Builds agency filter clause based on object type.
+     *              Target_Agencies__c stores Agency__c IDs, but Policy.VRNA__Branch__c and
+     *              Account.Branch__c are PICKLISTS whose values are agency NAMES (not IDs).
+     *              So we resolve IDs → Names before building the SOQL clause.
      * @param targetObject The target object API name
      * @param agencyIds List of agency IDs
      * @return String The agency filter clause
      */
     private static String buildAgencyFilter(String targetObject, List<String> agencyIds) {
-        String agencyIdList = buildIdListString(agencyIds);
-
+        // Determine which field on the target object holds the agency-name picklist value.
+        String fieldName;
         if (targetObject == 'VRNA__Policy__c') {
-            Logger.info('buildAgencyFilter -> targetObject=VRNA__Policy__c, ids=' + agencyIdList);
-            return 'VRNA__Branch__c IN (' + agencyIdList + ')';
+            fieldName = 'VRNA__Branch__c';
         } else if (targetObject == 'Account') {
-            Logger.info('buildAgencyFilter -> targetObject=Account, ids=' + agencyIdList);
-            return 'Branch__c IN (' + agencyIdList + ')';
+            fieldName = 'Branch__c';
         } else if (targetObject == 'VRNA__Change_Request_Endorsement__c') {
-            Logger.info('buildAgencyFilter -> targetObject=VRNA__Change_Request_Endorsement__c, ids=' + agencyIdList);
-            return 'VRNA__Policy__r.VRNA__Branch__c IN (' + agencyIdList + ')';
+            fieldName = 'VRNA__Policy__r.VRNA__Branch__c';
+        } else {
+            Logger.info('buildAgencyFilter -> unsupported targetObject=' + targetObject + ', returning empty filter.');
+            return '';
         }
 
-        Logger.info('buildAgencyFilter -> unsupported targetObject=' + targetObject + ', returning empty filter.');
-        return '';
+        List<String> agencyNames = resolveAgencyNames(agencyIds);
+        if (agencyNames.isEmpty()) {
+            // Safety: agency targeting was REQUESTED (non-empty Ids) but none resolved to an
+            // Agency__c record (deleted/renamed/permission). Returning an empty filter would
+            // silently widen the scope to ALL records — far worse than matching none. Return
+            // an intentionally-unsatisfiable clause so the count is 0 and the admin notices.
+            Logger.warn(
+                'buildAgencyFilter -> agency ids did not resolve to any Agency__c.Name. ' +
+                    'Returning unsatisfiable filter to prevent unscoped scan. ids=' +
+                    agencyIds
+            );
+            return 'Id = NULL';
+        }
+
+        String agencyNameList = buildQuotedStringList(agencyNames);
+        Logger.info('buildAgencyFilter -> targetObject=' + targetObject + ', names=' + agencyNameList);
+        return fieldName + ' IN (' + agencyNameList + ')';
+    }
+
+    /**
+     * @description Resolves a list of Agency__c IDs to their Name values. Used because the
+     *              Policy/Account Branch picklists store agency names rather than IDs.
+     * @param agencyIds List of Agency__c IDs (already trimmed/de-blanked).
+     * @return List<String> Corresponding Agency__c.Name values. Empty if none resolve.
+     */
+    private static List<String> resolveAgencyNames(List<String> agencyIds) {
+        List<String> names = new List<String>();
+        if (agencyIds == null || agencyIds.isEmpty()) {
+            return names;
+        }
+        if (!Schema.sObjectType.Agency__c.isAccessible()) {
+            return names;
+        }
+        Set<Id> idSet = new Set<Id>();
+        for (String raw : agencyIds) {
+            try {
+                idSet.add((Id) raw);
+            } catch (Exception ignore) {
+                // Skip malformed Id silently.
+            }
+        }
+        if (idSet.isEmpty()) {
+            return names;
+        }
+        for (Agency__c a : [SELECT Name FROM Agency__c WHERE Id IN :idSet]) {
+            if (String.isNotBlank(a.Name)) {
+                names.add(a.Name);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * @description Builds a SOQL-quoted, comma-joined string list (e.g. 'Platform','Charleston').
+     *              Escapes embedded single quotes to prevent SOQL injection through agency names.
+     */
+    private static String buildQuotedStringList(List<String> values) {
+        List<String> quoted = new List<String>();
+        for (String v : values) {
+            quoted.add('\'' + String.escapeSingleQuotes(v) + '\'');
+        }
+        return String.join(quoted, ',');
     }
 
     /**

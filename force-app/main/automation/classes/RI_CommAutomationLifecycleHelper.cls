@@ -40,6 +40,9 @@ public with sharing class RI_CommAutomationLifecycleHelper {
             }
 
             automation.Is_Active__c = true;
+            // Anchor the catch-up window baseline on restart — long-paused automations are treated as fresh (lookback = 0), not a 7-day sweep.
+            // Mirror touch-points: RI_CommAutomationSaveHelper (on create) and RI_CommAutomationScheduler.finish (every fire).
+            automation.Catchup_Baseline_Time__c = DateTime.now();
             update automation;
 
             try {

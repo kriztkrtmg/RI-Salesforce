@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Target Object</label>
     <required>true</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
@@ -26,6 +26,16 @@
                 <fullName>VRNA__Change_Request_Endorsement__c</fullName>
                 <default>false</default>
                 <label>Policy Change</label>
+            </value>
+            <value>
+                <fullName>Contact</fullName>
+                <default>false</default>
+                <label>Contact</label>
+            </value>
+            <value>
+                <fullName>Holiday</fullName>
+                <default>false</default>
+                <label>Holiday</label>
             </value>
         </valueSetDefinition>
     </valueSet>

@@ -19,6 +19,8 @@ public with sharing class RI_ChangeRequestEndorsement {
 
     // Constant for cancellation type
     private static final String TYPE_CANCELLATION = 'Cancellation';
+    // Constant for non-renewal type (stamps Policy.Non_Renewal_Notice_Received_Date__c)
+    private static final String TYPE_NON_RENEWAL = 'Non-Renewal';
 
     /**
      * @description Handles AFTER INSERT trigger logic.
@@ -149,6 +151,8 @@ public with sharing class RI_ChangeRequestEndorsement {
         @TestVisible
         Map<Id, Date> policyToCancellationNoticeReceivedDate;
         @TestVisible
+        Map<Id, Date> policyToNonRenewalNoticeReceivedDate;
+        @TestVisible
         Set<Id> affectedPolicyIds;
 
         @TestVisible
@@ -158,6 +162,7 @@ public with sharing class RI_ChangeRequestEndorsement {
             this.policyToLatestPCHType = new Map<Id, String>();
             this.policyToEverCancelled = new Map<Id, Boolean>();
             this.policyToCancellationNoticeReceivedDate = new Map<Id, Date>();
+            this.policyToNonRenewalNoticeReceivedDate = new Map<Id, Date>();
 
             // Initialize Ever_Cancelled__c to false for all affected policies
             for (Id policyId : policyIds) {
@@ -330,6 +335,26 @@ public with sharing class RI_ChangeRequestEndorsement {
             for (VRNA__Change_Request_Endorsement__c cre : latestRecords) {
                 processLatestPCHType(cre, updateData);
                 processCancellationData(cre, updateData);
+                processNonRenewalData(cre, updateData);
+            }
+        }
+
+        /**
+         * @description Stamps Policy.Non_Renewal_Notice_Received_Date__c from the CRE's CreatedDate
+         *              when its Type is 'Non-Renewal'. Mirrors processCancellationData semantics
+         *              so the Lifecycle Automation framework can anchor "Carrier Non-Renewals"
+         *              automations to a real date field.
+         */
+        @TestVisible
+        private void processNonRenewalData(VRNA__Change_Request_Endorsement__c cre, PolicyUpdateData updateData) {
+            if (cre.VRNA__Type__c != TYPE_NON_RENEWAL) {
+                return;
+            }
+            if (
+                !updateData.policyToNonRenewalNoticeReceivedDate.containsKey(cre.VRNA__Policy__c) &&
+                cre.CreatedDate != null
+            ) {
+                updateData.policyToNonRenewalNoticeReceivedDate.put(cre.VRNA__Policy__c, cre.CreatedDate.date());
             }
         }
 
@@ -537,6 +562,7 @@ public with sharing class RI_ChangeRequestEndorsement {
                 String pchType = updateData.policyToLatestPCHType.get(policyId);
                 Boolean everCancelled = updateData.policyToEverCancelled.get(policyId);
                 Date cancellationNoticeDate = updateData.policyToCancellationNoticeReceivedDate.get(policyId);
+                Date nonRenewalNoticeDate = updateData.policyToNonRenewalNoticeReceivedDate.get(policyId);
 
                 if (cancellationReason != null || pchType != null || everCancelled != null) {
                     VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(
@@ -544,7 +570,8 @@ public with sharing class RI_ChangeRequestEndorsement {
                         Latest_Cancellation_Reason__c = cancellationReason,
                         Latest_PCH_Type__c = pchType,
                         Ever_Cancelled__c = everCancelled != null ? everCancelled : false,
-                        Cancellation_Notice_Received_Date__c = cancellationNoticeDate
+                        Cancellation_Notice_Received_Date__c = cancellationNoticeDate,
+                        Non_Renewal_Notice_Received_Date__c = nonRenewalNoticeDate
                     );
                     policiesToUpdate.add(policyToUpdate);
                 }

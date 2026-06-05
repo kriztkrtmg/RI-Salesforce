@@ -59,8 +59,24 @@ export default class RI_TaskDueDateModal extends LightningElement {
         return this.internalDueDateLiteral === 'TODAY';
     }
 
+    // Local-date ISO (YYYY-MM-DD) without timezone shift. Used as the `min`
+    // attribute on the date picker and as the cutoff in handleApply so admins
+    // can't backdate a task. Bug #50.
+    get todayIso() {
+        const now = new Date();
+        const offsetMs = now.getTimezoneOffset() * 60_000;
+        return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+    }
+
     get isValid() {
-        return this.internalDueDateValue || this.internalDueDateLiteral;
+        if (this.internalDueDateValue) {
+            return this.internalDueDateValue >= this.todayIso;
+        }
+        if (this.internalDueDateLiteral === 'TODAY') {
+            const days = parseInt(this.internalDynamicDays, 10);
+            return !this.internalDynamicDays || Number.isNaN(days) || days >= 0;
+        }
+        return Boolean(this.internalDueDateLiteral);
     }
 
     get isValidDisabled() {

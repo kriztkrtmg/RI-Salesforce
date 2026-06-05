@@ -1,87 +1,72 @@
 <template>
-    <!-- Due Date Configuration Modal -->
     <template if:true={showModal}>
-        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
-            <div class="slds-modal__container" style="max-width: 500px; width: 500px;">
-                <header class="slds-modal__header">
-                    <h2 class="slds-text-heading_medium">Configure Due Date</h2>
-                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCancel}>
-                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+        <div class="due-date-modal-backdrop" onclick={handleCancel}></div>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="due-date-modal-heading" class="due-date-modal-shell">
+            <div class="due-date-modal-content">
+                <div class="due-date-modal-close-row">
+                    <button class="due-date-modal-close-button" title="Close" onclick={handleCancel}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
                     </button>
-                </header>
-                
-                <div class="slds-modal__content slds-p-around_medium">
-                    <div class="slds-form-element">
-                        <label class="slds-form-element__label" for="due-date-input">
-                            <abbr class="slds-required" title="required">*</abbr> Due Date
-                        </label>
-                        <div class="slds-form-element__control">
-                            <lightning-input
-                                id="due-date-input"
-                                type="date"
-                                value={internalDueDateValue}
-                                onchange={handleDueDateChange}
-                                placeholder="YYYY-MM-DD"
-                            ></lightning-input>
-                        </div>
-                    </div>
-
-                    <div class="slds-form-element slds-m-top_medium">
-                        <label class="slds-form-element__label" for="date-literal-select">
-                            Or select a date literal
-                        </label>
-                        <div class="slds-form-element__control">
-                            <lightning-combobox
-                                id="date-literal-select"
-                                value={internalDueDateLiteral}
-                                options={dateLiteralOptions}
-                                onchange={handleDueDateLiteralChange}
-                                placeholder="Select a date literal"
-                            ></lightning-combobox>
-                        </div>
-                    </div>
-
-                    <!-- Show days input only when TODAY is selected -->
-                    <template if:true={showDynamicDays}>
-                        <div class="slds-form-element slds-m-top_medium">
-                            <label class="slds-form-element__label" for="dynamic-days-input">
-                                Days to add/subtract
-                            </label>
-                            <div class="slds-form-element__control">
-                                <lightning-input
-                                    id="dynamic-days-input"
-                                    type="number"
-                                    value={internalDynamicDays}
-                                    onchange={handleDynamicDaysChange}
-                                    placeholder="Enter positive or negative number"
-                                    min="-3650"
-                                    max="3650"
-                                    step="1"
-                                ></lightning-input>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- Preview of the configured due date -->
-                    <template if:true={dueDatePreview}>
-                        <div class="slds-m-top_medium slds-p-around_small slds-theme_shade">
-                            <h4 class="slds-text-heading_small slds-m-bottom_x-small">Preview:</h4>
-                            <p class="slds-text-body_regular">{dueDatePreview}</p>
-                        </div>
-                    </template>
                 </div>
 
-                <footer class="slds-modal__footer">
-                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
-                    <lightning-button 
-                        variant="brand" 
-                        label="Apply" 
-                        onclick={handleApply}
-                        disabled={isValidDisabled}
-                    ></lightning-button>
-                </footer>
+                <div class="due-date-modal-card">
+                    <header class="due-date-modal-header">
+                        <h2 id="due-date-modal-heading" class="due-date-modal-title">Configure Due Date</h2>
+                    </header>
+
+                    <div class="due-date-modal-body">
+                        <lightning-input
+                            type="date"
+                            label="Due Date"
+                            value={internalDueDateValue}
+                            onchange={handleDueDateChange}
+                            placeholder="YYYY-MM-DD"
+                            min={todayIso}
+                            message-when-range-underflow="Due date can't be in the past."
+                            required
+                        ></lightning-input>
+
+                        <lightning-combobox
+                            label="Or select a date literal"
+                            value={internalDueDateLiteral}
+                            options={dateLiteralOptions}
+                            onchange={handleDueDateLiteralChange}
+                            placeholder="Select a date literal"
+                        ></lightning-combobox>
+
+                        <template if:true={showDynamicDays}>
+                            <lightning-input
+                                type="number"
+                                label="Days to add"
+                                value={internalDynamicDays}
+                                onchange={handleDynamicDaysChange}
+                                placeholder="Enter a positive number"
+                                min="0"
+                                max="3650"
+                                step="1"
+                                message-when-range-underflow="Due date can't be in the past."
+                            ></lightning-input>
+                        </template>
+
+                        <template if:true={dueDatePreview}>
+                            <div class="due-date-modal-preview">
+                                <div class="due-date-modal-preview-label">Preview:</div>
+                                <div class="due-date-modal-preview-value">{dueDatePreview}</div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <footer class="due-date-modal-footer">
+                        <button class="slds-button slds-button_neutral" onclick={handleCancel}>Cancel</button>
+                        <button
+                            class="due-date-modal-apply-btn"
+                            onclick={handleApply}
+                            disabled={isValidDisabled}
+                        >Apply</button>
+                    </footer>
+                </div>
             </div>
-            </section>
-            <div class="slds-backdrop slds-backdrop_open backdrop-blur" onclick={handleCancel}></div>
-        </template>
+        </section>
+    </template>
 </template>

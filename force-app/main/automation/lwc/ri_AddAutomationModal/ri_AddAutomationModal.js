@@ -33,6 +33,8 @@ import getUserRolePermissions from '@salesforce/apex/RI_CommAutomationUserPermis
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
+import PERIOD_FIELD from '@salesforce/schema/Communication_Automation__c.Period__c';
+import SUB_MENU_FIELD from '@salesforce/schema/Communication_Automation__c.Sub_Menu__c';
 import TARGET_OBJECT_FIELD from '@salesforce/schema/Communication_Automation__c.Target_Object__c';
 import SCHEDULE_FREQUENCY_FIELD from '@salesforce/schema/Communication_Automation__c.Schedule_Frequency__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
@@ -49,6 +51,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api isViewMode = false;
     @api editingAutomationId = null;
     @api defaultLifecycleStage = '';
+    @api defaultPeriod = '';
+    @api defaultSubMenu = '';
+    @api defaultCommunicationType = '';
     @api defaultTargetObject = '';
     
     // Track if we've loaded filtered templates
@@ -59,6 +64,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track automationName = '';
     @track targetObject = 'VRNA__Policy__c';
     @track lifecycleStage = '';
+    @track period = '';
+    @track subMenu = '';
     @track scheduleFrequency = 'Daily';
     @track executionTime = '';
     @track isActive = true;
@@ -241,6 +248,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
     lifecycleStagePicklistValues;
 
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: PERIOD_FIELD })
+    periodPicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SUB_MENU_FIELD })
+    subMenuPicklistValues;
+
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TARGET_OBJECT_FIELD })
     targetObjectPicklistValues;
 
@@ -388,6 +401,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.automationName = automationData.automationName || '';
         this.targetObject = automationData.targetObject || 'VRNA__Policy__c';
         this.lifecycleStage = automationData.lifecycleStage || '';
+        this.period = automationData.period || '';
+        this.subMenu = automationData.subMenu || '';
         this.scheduleFrequency = automationData.scheduleFrequency || 'Daily';
         this.executionTime = automationData.executionTime || '';
         this.isActive = automationData.isActive || false;
@@ -1008,6 +1023,36 @@ export default class RI_AddAutomationModal extends LightningElement {
         return options;
     }
 
+    get periodOptions() {
+        const options = [];
+
+        if (this.periodPicklistValues && this.periodPicklistValues.data) {
+            this.periodPicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+
+        return options;
+    }
+
+    get subMenuOptions() {
+        const options = [];
+
+        if (this.subMenuPicklistValues && this.subMenuPicklistValues.data) {
+            this.subMenuPicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+
+        return options;
+    }
+
     get scheduleFrequencyOptions() {
         const options = [];
         
@@ -1329,6 +1374,14 @@ export default class RI_AddAutomationModal extends LightningElement {
         ]);
         
         this._hasLoadedFilteredTemplates = true;
+    }
+
+    handlePeriodChange(event) {
+        this.period = event.detail.value;
+    }
+
+    handleSubMenuChange(event) {
+        this.subMenu = event.detail.value;
     }
 
     handleScheduleFrequencyChange(event) {
@@ -2542,6 +2595,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                 automationName: this.automationName,
                 targetObject: this.targetObject,
                 lifecycleStage: this.lifecycleStage,
+                period: this.period,
+                subMenu: this.subMenu,
                 scheduleFrequency: this.scheduleFrequency,
                 executionTime: this.executionTime,
                 isActive: this.isActive,
@@ -2684,6 +2739,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                 automationName: this.automationName,
                 targetObject: this.targetObject,
                 lifecycleStage: this.lifecycleStage,
+                period: this.period,
+                subMenu: this.subMenu,
                 scheduleFrequency: this.scheduleFrequency,
                 executionTime: this.executionTime,
                 isActive: this.isActive,
@@ -2778,6 +2835,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.automationName = '';
         this.targetObject = 'VRNA__Policy__c';
         this.lifecycleStage = '';
+        this.period = '';
+        this.subMenu = '';
         this.scheduleFrequency = 'Daily';
         this.executionTime = '';
         this.isActive = true;
@@ -4190,21 +4249,29 @@ export default class RI_AddAutomationModal extends LightningElement {
      * @description Sets default values from lifecycle view and preloads templates
      */
     async setDefaultsFromLifecycleView() {
-        // Only set defaults if we have lifecycle stage (indicates we're from lifecycle view)
+        // Prefill communication type toggle if selected from dropdown
+        if (this.defaultCommunicationType) {
+            this.enableEmail = this.defaultCommunicationType === 'Email';
+            this.enableSMS = this.defaultCommunicationType === 'SMS';
+            this.enableTask = this.defaultCommunicationType === 'Task';
+        }
+
+        // Only set remaining defaults if we have lifecycle stage
         if (!this.defaultLifecycleStage) {
-            return; // Don't set any defaults if not from lifecycle view
+            return;
         }
         
         // Set lifecycle stage
         this.lifecycleStage = this.defaultLifecycleStage;
-        
-        // Set target object if provided
-        if (this.defaultTargetObject) {
-            const targetObjectMap = {
-                'Policy': 'VRNA__Policy__c',
-                'Account': 'Account'
-            };
-            this.targetObject = targetObjectMap[this.defaultTargetObject] || this.targetObject;
+
+        // Set period if provided from sidebar path
+        if (this.defaultPeriod) {
+            this.period = this.defaultPeriod;
+        }
+
+        // Set sub-menu if provided from sidebar path
+        if (this.defaultSubMenu) {
+            this.subMenu = this.defaultSubMenu;
         }
         
         // When coming from lifecycle view, immediately load lifecycle-filtered templates
@@ -4234,7 +4301,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     renderedCallback() {
         if (this.showModal) {
             // Apply lifecycle defaults once each time the modal is opened for a new automation
-            if (!this.isEditing && !this.editingAutomationId && this.defaultLifecycleStage && !this._hasSetDefaults) {
+            if (!this.isEditing && !this.editingAutomationId && (this.defaultLifecycleStage || this.defaultCommunicationType) && !this._hasSetDefaults) {
                 this.setDefaultsFromLifecycleView();
                 this._hasSetDefaults = true;
             }

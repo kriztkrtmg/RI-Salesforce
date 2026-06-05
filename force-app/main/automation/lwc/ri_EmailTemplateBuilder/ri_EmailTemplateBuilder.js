@@ -2,6 +2,8 @@ import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getMergeFields from '@salesforce/apex/RI_EmailTemplateBuilderController.getMergeFields';
 import createEmailTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.createEmailTemplate';
+import updateEmailTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.updateEmailTemplate';
+import getEmailTemplateById from '@salesforce/apex/RI_EmailTemplateBuilderController.getEmailTemplateById';
 import mergeTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.mergeTemplate';
 
 export default class RiEmailTemplateBuilder extends LightningElement {
@@ -9,6 +11,9 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     @api recipientType;
     @api targetObjectType;
     @api lifecycleStage;
+    // When set, the builder loads the existing template's fields on connect and
+    // routes Save to updateEmailTemplate instead of createEmailTemplate.
+    @api editingTemplateId;
     
     set recipientType(value) {
         this._recipientType = value;
@@ -54,6 +59,19 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     // HTML Import Modal state
     @track showHtmlImportModal = false;
     @track htmlImportValue = '';
+
+    // _savedLinkRange remembers the editor
+    // selection at the moment the user clicked the Link button, so we can restore
+    // it after the modal closes and insert the <a> at the right cursor position.
+    @track showLinkModal = false;
+    @track linkUrl = '';
+    @track linkText = '';
+    _savedLinkRange = null;
+
+    // Insert Field popover state for the subject input.
+    @track showSubjectFieldPicker = false;
+    @track subjectFieldSearchTerm = '';
+    _subjectCursorPosition = 0;
     
     // Rich text editor state
     @track editorState = {
@@ -73,12 +91,71 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.loadMergeFields();
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
-        
+        // Outside-click close for the subject's "Insert Field" picker. Uses
+        // composedPath() to penetrate the LWC shadow boundary.
+        this._documentMousedownHandler = this._handleDocumentMousedownForSubject.bind(this);
+        document.addEventListener('mousedown', this._documentMousedownHandler);
+
+        // If we were opened in edit mode, load the template's stored fields. Merge
+        // tokens stay as plain `{!Object.Field}` text in the editor (no pillification
+        // on load yet — deferred). Admins can still see / edit / delete them.
+        if (this.editingTemplateId) {
+            this._loadTemplateForEditing();
+        }
+
         // Initialize editor state and preview after component is rendered
         setTimeout(() => {
             this.updateEditorState();
             this.updatePreview();
         }, 100);
+    }
+
+    get isEditMode() {
+        return Boolean(this.editingTemplateId);
+    }
+
+    get builderHeading() {
+        return this.isEditMode ? 'Edit Email Template' : 'Email Template Builder';
+    }
+
+    get saveButtonLabel() {
+        return this.isEditMode ? 'Update Template' : 'Save Template';
+    }
+
+    async _loadTemplateForEditing() {
+        try {
+            this.isLoading = true;
+            const data = await getEmailTemplateById({ templateId: this.editingTemplateId });
+            if (!data) return;
+            this.templateName = data.templateName || '';
+            this.templateDescription = data.templateDescription || '';
+            this.emailSubject = data.emailSubject || '';
+            this.emailContent = data.emailContent || '';
+            this.useRenegadeHeaderFooter = data.useHeaderFooter === true;
+            // Wait for the rich-text-editor element to exist, then write the body
+            // contents into it. innerHTML is the canonical input for the
+            // contenteditable RTE (matches the AI Compose / HTML Import paths).
+            Promise.resolve().then(() => {
+                const editor = this.template.querySelector('.rich-text-editor');
+                if (editor) {
+                    editor.innerHTML = this.emailContent;
+                }
+                this.updatePreview();
+            });
+        } catch (error) {
+            console.error('Error loading template for editing:', error);
+            const msg = (error && error.body && error.body.message) || 'Failed to load template';
+            this.showToast('Error', msg, 'error');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    disconnectedCallback() {
+        if (this._documentMousedownHandler) {
+            document.removeEventListener('mousedown', this._documentMousedownHandler);
+            this._documentMousedownHandler = null;
+        }
     }
 
     renderedCallback() {
@@ -170,8 +247,115 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     handleEmailSubjectChange(event) {
         this.emailSubject = event.target.value;
+        // Track cursor for the Insert Merge Field button — capturing it on click is
+        // unreliable because some browsers reset selectionStart on blur.
+        if (event.target.selectionStart != null) {
+            this._subjectCursorPosition = event.target.selectionStart;
+        }
         // Clear validation error when user starts typing
         this.clearFieldErrorByDataId('email-subject', 'email-subject-error');
+    }
+
+    // Fired on every click / keyup / select inside the subject input so the saved
+    // cursor position always reflects where the caret is. Without this, clicking the
+    // Insert Merge Field button blurs the input and `selectionStart` returns 0 in
+    // some browsers — the token would land at the start instead of where the user
+    // had placed the caret.
+    handleSubjectCursorMove(event) {
+        if (event.target.selectionStart != null) {
+            this._subjectCursorPosition = event.target.selectionStart;
+        }
+    }
+
+    // Inserts a merge token like `{!Account.Name}` into the subject input at the
+    // saved cursor position. Runtime RI_FieldMerger resolves it on send, matching
+    // how body merge fields work (which the editor stores as data-field on a pill
+    // and serializes to the same token in getProcessedEmailContent).
+
+    handleSubjectInsertFieldClick(event) {
+        event.preventDefault();
+        // Cursor position is already kept up-to-date by handleSubjectCursorMove /
+        // handleEmailSubjectChange. If the user never interacted with the input,
+        // _subjectCursorPosition stays 0 — fine for new templates where the subject
+        // is empty anyway.
+        this.showSubjectFieldPicker = !this.showSubjectFieldPicker;
+        if (!this.showSubjectFieldPicker) {
+            this.subjectFieldSearchTerm = '';
+        }
+    }
+
+    handleSubjectFieldSearchChange(event) {
+        // Preserve the user's case in state so the input doesn't visibly rewrite
+        // their keystrokes (typing "Acc" should display "Acc", not "acc"). The
+        // getter lowercases for comparison only.
+        this.subjectFieldSearchTerm = event.target.value || '';
+    }
+
+    // Mousedown anywhere inside the picker (search input, options, padding) must
+    // NOT reach the document-level outside-click handler. lightning-input lives in
+    // its own shadow root, so composedPath() retargeting was sometimes failing to
+    // include the .subject-field-picker host — relying on a check there closed the
+    // picker on first click in the search input. Stopping propagation at the
+    // picker boundary is more reliable than path inspection.
+    handleSubjectPickerMousedown(event) {
+        event.stopPropagation();
+    }
+
+    // onmousedown (not onclick) so the field-pick fires before the document
+    // mousedown listener closes the picker.
+    handleSubjectFieldSelect(event) {
+        event.preventDefault();
+        const token = event.currentTarget.dataset.value;
+        if (!token) return;
+        const current = this.emailSubject || '';
+        const pos = Math.min(this._subjectCursorPosition, current.length);
+        const next = current.substring(0, pos) + token + current.substring(pos);
+        this.emailSubject = next;
+        this.showSubjectFieldPicker = false;
+        this.subjectFieldSearchTerm = '';
+        // Restore focus + cursor position to just after the inserted token.
+        // Defer via Promise to let the LWC re-render apply the new value first.
+        const newCursor = pos + token.length;
+        Promise.resolve().then(() => {
+            const input = this.template.querySelector('#email-subject');
+            if (input) {
+                input.focus();
+                try {
+                    input.setSelectionRange(newCursor, newCursor);
+                } catch (e) {
+                    // setSelectionRange throws on some input types if value isn't a string yet
+                }
+            }
+        });
+    }
+
+    get subjectFieldOptions() {
+        const term = (this.subjectFieldSearchTerm || '').trim().toLowerCase();
+        if (!term) return this.mergeFields;
+        return (this.mergeFields || []).filter(f => {
+            if (!f) return false;
+            const label = (f.label || '').toLowerCase();
+            const value = (f.value || '').toLowerCase();
+            return label.includes(term) || value.includes(term);
+        });
+    }
+
+    get hasSubjectFieldMatches() {
+        return this.subjectFieldOptions.length > 0;
+    }
+
+    _handleDocumentMousedownForSubject(event) {
+        if (!this.showSubjectFieldPicker) return;
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const clickedInsidePicker = path.some(el =>
+            el && el.classList && (
+                el.classList.contains('subject-field-picker') ||
+                el.classList.contains('subject-insert-field-btn')
+            )
+        );
+        if (clickedInsidePicker) return;
+        this.showSubjectFieldPicker = false;
+        this.subjectFieldSearchTerm = '';
     }
 
     handleSearchChange(event) {
@@ -210,42 +394,56 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     async handleSaveTemplate() {
         const validationResult = this.validateTemplate();
-        
+
         if (!validationResult) {
             return;
         }
 
         this.isLoading = true;
-        
+
         // Get the processed email content (with merge field syntax)
         const processedContent = this.getProcessedEmailContent();
-        
-        console.log('Saving template with lifecycleStage:', this.lifecycleStage);
-                
-        createEmailTemplate({
-            templateName: this.templateName || '',
-            templateDescription: this.templateDescription || '',
-            emailContent: processedContent || '',
-            emailSubject: this.emailSubject || '',
-            recipientType: this.recipientType || 'Contact',
-            targetObjectType: this.targetObjectType || 'VRNA__Policy__c',
-            lifecycleStage: this.lifecycleStage || '',
-            useHeaderFooter: this.useRenegadeHeaderFooter
-        })
+        const isUpdate = this.isEditMode;
+        const savePromise = isUpdate
+            ? updateEmailTemplate({
+                templateId: this.editingTemplateId,
+                templateName: this.templateName || '',
+                templateDescription: this.templateDescription || '',
+                emailContent: processedContent || '',
+                emailSubject: this.emailSubject || '',
+                useHeaderFooter: this.useRenegadeHeaderFooter
+            })
+            : createEmailTemplate({
+                templateName: this.templateName || '',
+                templateDescription: this.templateDescription || '',
+                emailContent: processedContent || '',
+                emailSubject: this.emailSubject || '',
+                recipientType: this.recipientType || 'Contact',
+                targetObjectType: this.targetObjectType || 'VRNA__Policy__c',
+                lifecycleStage: this.lifecycleStage || '',
+                useHeaderFooter: this.useRenegadeHeaderFooter
+            });
+
+        savePromise
         .then(result => {
             try {
-                // Dispatch template created event; modal will show toast and close
+                // Emit the same templatecreated event in both flows so existing parent
+                // listeners keep working; isUpdate flag distinguishes them for callers
+                // that care.
                 const templateCreatedEvent = new CustomEvent('templatecreated', {
                     detail: {
                         templateId: result,
-                        templateName: this.templateName
+                        templateName: this.templateName,
+                        isUpdate
                     },
                     bubbles: true,
                     composed: true
                 });
                 this.dispatchEvent(templateCreatedEvent);
 
-                this.resetForm();
+                if (!isUpdate) {
+                    this.resetForm();
+                }
                 this.isLoading = false;
             } catch (error) {
                 console.error('Error in success callback:', error);
@@ -253,8 +451,9 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             }
         })
         .catch(error => {
-            console.error('Error creating email template:', error);
-            this.showToast('Error', 'Failed to create email template: ' + error.body.message, 'error');
+            console.error('Error saving email template:', error);
+            const msg = (error && error.body && error.body.message) || error;
+            this.showToast('Error', (isUpdate ? 'Failed to update email template: ' : 'Failed to create email template: ') + msg, 'error');
             this.isLoading = false;
         });
     }
@@ -983,6 +1182,114 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     handleClearFormatting() {
         document.execCommand('removeFormat');
         this.updateEditorState();
+    }
+
+
+    // Fires on mousedown — BEFORE the button steals focus from the editor. By
+    // calling preventDefault we keep the caret in the editor; document.execCommand
+    // then drops a placeholder marker AT the native cursor position. No Range or
+    // Selection cloning involved — the marker is a real DOM node we can find by id
+    // at insert time, immune to focus changes and shadow-DOM retargeting.
+    handleLinkMouseDown(event) {
+        event.preventDefault();
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (!editor) return;
+        // Clean up any stale marker from a previous cancelled flow.
+        const stale = editor.querySelector('#link-insert-marker');
+        if (stale) stale.remove();
+        // If editor doesn't currently have focus, fall back to appending the marker
+        // at the end (user never clicked into the editor).
+        const active = this.template.activeElement || document.activeElement;
+        const editorHasFocus = active === editor;
+        if (editorHasFocus) {
+            // Insert marker at native cursor position. execCommand respects the
+            // current selection; preventDefault above kept the editor focused.
+            document.execCommand(
+                'insertHTML',
+                false,
+                '<span id="link-insert-marker" data-link-marker="true" style="display:none"></span>'
+            );
+        } else {
+            const marker = document.createElement('span');
+            marker.id = 'link-insert-marker';
+            marker.setAttribute('data-link-marker', 'true');
+            marker.style.display = 'none';
+            editor.appendChild(marker);
+        }
+        // Pre-fill Display Text with selected text if any was present at click time.
+        const sel = window.getSelection();
+        let preselected = '';
+        if (sel && sel.rangeCount > 0) {
+            const range = sel.getRangeAt(0);
+            if (editor.contains(range.commonAncestorContainer)) {
+                preselected = range.toString();
+            }
+        }
+        this.linkUrl = '';
+        this.linkText = preselected;
+    }
+
+    handleLinkClick() {
+        // mousedown already dropped the marker; this just opens the modal.
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (!editor || !editor.querySelector('#link-insert-marker')) {
+            // Defensive: if mousedown was skipped for some reason, place marker now.
+            const marker = document.createElement('span');
+            marker.id = 'link-insert-marker';
+            marker.setAttribute('data-link-marker', 'true');
+            marker.style.display = 'none';
+            if (editor) editor.appendChild(marker);
+        }
+        this.showLinkModal = true;
+    }
+
+    handleLinkUrlChange(event) {
+        this.linkUrl = event.target.value || '';
+    }
+
+    handleLinkTextChange(event) {
+        this.linkText = event.target.value || '';
+    }
+
+    get isLinkInsertDisabled() {
+        return !this.linkUrl || !this.linkUrl.trim();
+    }
+
+    handleLinkCancel() {
+        // Strip any leftover marker (success path already removed it via replaceChild).
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (editor) {
+            const marker = editor.querySelector('#link-insert-marker');
+            if (marker) marker.remove();
+        }
+        this.showLinkModal = false;
+        this.linkUrl = '';
+        this.linkText = '';
+        this._savedLinkRange = null;
+    }
+
+    handleLinkInsert() {
+        if (this.isLinkInsertDisabled) return;
+        const editor = this.template.querySelector('.rich-text-editor');
+        const marker = editor && editor.querySelector('#link-insert-marker');
+        if (!editor || !marker) {
+            this.handleLinkCancel();
+            return;
+        }
+
+        const a = document.createElement('a');
+        a.href = this.linkUrl.trim();
+        a.textContent = (this.linkText && this.linkText.trim()) || this.linkUrl.trim();
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+
+        // Replace the placeholder marker with the real anchor. Single DOM op,
+        // no Selection/Range/focus interaction.
+        marker.parentNode.replaceChild(a, marker);
+
+        this.emailContent = editor.innerHTML;
+        this.updatePreview();
+        this.handleLinkCancel();
     }
 
     updateEditorState() {

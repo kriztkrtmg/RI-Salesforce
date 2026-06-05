@@ -16,21 +16,30 @@ public with sharing class RI_PrimaryProducerAssignee {
                 return null;
             }
 
-            Id producerId = null;
+            Id assigneeId = null;
+            String bulkMapKey = 'producerUserMap';
 
             if (RI_RecordTypeHelper.isPolicyRecord(targetRecord)) {
-                VRNA__Policy__c policy = (VRNA__Policy__c) targetRecord;
-                producerId = policy.VRNA__Primary_Producer__c;
+                // Use getPopulatedFieldsAsMap so a caller that did not query VRNA__House__c yields
+                // false instead of throwing SObjectException (the scheduler query always selects it).
+                Map<String, Object> policyFields = targetRecord.getPopulatedFieldsAsMap();
+                // House policies have no Primary Producer; assign to the Account Manager instead.
+                if (policyFields.get('VRNA__House__c') == true) {
+                    assigneeId = (Id) policyFields.get('VRNA__Account_Manager__c');
+                    bulkMapKey = 'accountManagerUserMap';
+                } else {
+                    assigneeId = (Id) policyFields.get('VRNA__Primary_Producer__c');
+                }
             } else if (RI_RecordTypeHelper.isAccountRecord(targetRecord)) {
                 Account account = (Account) targetRecord;
-                producerId = account.VRNA__Primary_Producer__c;
+                assigneeId = account.VRNA__Primary_Producer__c;
             }
 
-            if (producerId == null) {
+            if (assigneeId == null) {
                 return null;
             }
 
-            return getProducerFromBulkData(producerId, bulkData);
+            return getUserFromBulkData(assigneeId, bulkData, bulkMapKey);
         } catch (Exception e) {
             Logger.error('Error getting primary producer assignee: ' + e.getMessage());
             return null;
@@ -38,25 +47,26 @@ public with sharing class RI_PrimaryProducerAssignee {
     }
 
     /**
-     * @description Get producer user from bulk data
-     * @param producerId The producer ID
+     * @description Get user from the named bulk-data map (producerUserMap or accountManagerUserMap)
+     * @param userId The user ID to resolve
      * @param bulkData Pre-queried data
-     * @return Producer user ID
+     * @param bulkMapKey The bulkData key of the map to look in
+     * @return Resolved user ID, or null if not present
      */
-    private static Id getProducerFromBulkData(Id producerId, Map<String, Object> bulkData) {
+    private static Id getUserFromBulkData(Id userId, Map<String, Object> bulkData, String bulkMapKey) {
         try {
-            if (bulkData == null || !bulkData.containsKey('producerUserMap')) {
+            if (bulkData == null || !bulkData.containsKey(bulkMapKey)) {
                 return null;
             }
 
-            Map<Id, User> producerUserMap = (Map<Id, User>) bulkData.get('producerUserMap');
-            if (producerUserMap.containsKey(producerId)) {
-                return producerUserMap.get(producerId).Id;
+            Map<Id, User> userMap = (Map<Id, User>) bulkData.get(bulkMapKey);
+            if (userMap != null && userMap.containsKey(userId)) {
+                return userMap.get(userId).Id;
             }
 
             return null;
         } catch (Exception e) {
-            Logger.error('Error getting producer from bulk data: ' + e.getMessage());
+            Logger.error('Error getting user from bulk data: ' + e.getMessage());
             return null;
         }
     }

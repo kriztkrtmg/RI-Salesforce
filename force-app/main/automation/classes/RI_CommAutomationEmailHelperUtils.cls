@@ -29,6 +29,10 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                     return getPrimaryContactRecipient(targetRecord, targetObject, accountContactsMap);
                 }
                 when 'Primary Producer' {
+                    // House policies have no Primary Producer; the Account Manager is the responsible recipient.
+                    if (isHousePolicy(targetRecord, targetObject)) {
+                        return getAccountManagerRecipient(targetRecord, targetObject);
+                    }
                     return getPrimaryProducerRecipient(targetRecord, targetObject);
                 }
                 when 'Account Manager' {
@@ -193,6 +197,16 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                     return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
                 }
                 when 'PrimaryProducer' {
+                    // House policies have no Primary Producer; fall back to the Account Manager as sender.
+                    if (isHousePolicy(targetRecord, targetObject)) {
+                        return getAccountManagerSender(
+                            email,
+                            targetRecord,
+                            targetObject,
+                            orgWideEmailMap,
+                            accountManagerUserMap
+                        );
+                    }
                     return getPrimaryProducerSender(
                         email,
                         targetRecord,
@@ -341,6 +355,28 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
             }
         }
         return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+    }
+
+    /**
+     * @description True when the target is a House policy (or a House policy resolved from a
+     *              Change Request Endorsement). House policies have no Primary Producer, so the
+     *              Account Manager is used as the responsible sender/recipient.
+     * @param targetRecord The target record (a Policy at processing time, even for CRE automations)
+     * @param targetObject The automation's target object API name
+     * @return Boolean True if this is a House policy
+     */
+    private static Boolean isHousePolicy(sObject targetRecord, String targetObject) {
+        // Only Policy / Change Request Endorsement targets have the House concept; Account
+        // targets intentionally have no House → Account Manager fallback.
+        if (targetObject != 'VRNA__Policy__c' && targetObject != 'VRNA__Change_Request_Endorsement__c') {
+            return false;
+        }
+        if (targetRecord == null) {
+            return false;
+        }
+        // Use getPopulatedFieldsAsMap so a caller that did not query VRNA__House__c yields
+        // false instead of throwing SObjectException (the scheduler query always selects it).
+        return targetRecord.getPopulatedFieldsAsMap().get('VRNA__House__c') == true;
     }
 
     /**

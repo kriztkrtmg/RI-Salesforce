@@ -1,0 +1,756 @@
+<template>
+    <template if:true={showDrawer}>
+        <div class="drawer-backdrop" onclick={handleBackdropClick}></div>
+        <section role="dialog" aria-modal="true" class="drawer-shell">
+            <div class="drawer-container">
+                <!-- Header -->
+                <header class="drawer-header">
+                    <template if:true={isEmailType}>
+                        <svg class="drawer-header-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="24" height="24" rx="12" fill="#CB65FF"></rect>
+                            <path d="M11.7232 13.2738C11.8893 13.44 12.1386 13.44 12.3324 13.2738L18.5909 7.56923C18.7016 7.34769 18.674 7.01538 18.2309 7.01538H5.82473C5.49242 7.01538 5.2155 7.34769 5.46473 7.59692L11.7232 13.2738ZM18.6463 10.0061C18.6463 9.72923 18.2863 9.56307 18.0924 9.75692L13.2186 14.2154C12.8955 14.5171 12.4699 14.6849 12.0278 14.6849C11.5857 14.6849 11.1601 14.5171 10.837 14.2154L5.9355 9.78461C5.71396 9.59077 5.38165 9.72923 5.38165 10.0338V15.6831C5.38165 16.4031 5.99088 16.9846 6.71088 16.9846H17.3447C18.0647 16.9846 18.674 16.4031 18.674 15.6831L18.6463 10.0061Z" fill="white"></path>
+                        </svg>
+                    </template>
+                    <template if:true={isSmsType}>
+                        <svg class="drawer-header-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="24" height="24" rx="12" fill="#1B96FF"></rect>
+                            <path d="M11.9999 5.90771C8.31684 5.90771 5.35376 8.62156 5.35376 12C5.35376 13.08 5.65838 14.0769 6.18453 14.9908C6.23991 15.1016 6.26761 15.24 6.23991 15.3508L5.63068 17.2616C5.51991 17.6216 5.85222 17.9262 6.21222 17.8154L8.15068 17.1508C8.28914 17.0954 8.42761 17.1231 8.53838 17.2062C9.56299 17.7877 10.7538 18.12 12.0276 18.12C15.7107 18.12 18.6738 15.4062 18.6738 12.0277C18.5907 8.62156 15.6276 5.90771 11.9999 5.90771Z" fill="white"></path>
+                        </svg>
+                    </template>
+                    <template if:true={isTaskType}>
+                        <div class="drawer-header-icon drawer-header-icon--task">
+                            <lightning-icon icon-name="utility:task" size="small" class="drawer-header-icon-svg"></lightning-icon>
+                        </div>
+                    </template>
+                    <div class="drawer-header-text">
+                        <h2 class="drawer-title">{drawerTitle}</h2>
+                        <p class="drawer-subtitle">{drawerSubtitle}</p>
+                    </div>
+                    <button class="drawer-close" title="Close" onclick={handleClose}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                    </button>
+                </header>
+
+                <!-- Scheduling info bar -->
+                <div class="drawer-info-bar">
+                    <lightning-icon icon-name="utility:date_input" size="xx-small" class="info-bar-icon"></lightning-icon>
+                    <span class="info-bar-text">Scheduling relative to {anchorBannerLabel}</span>
+                </div>
+
+                <template if:true={isLoadingAutomation}>
+                    <div class="drawer-loading">
+                        <lightning-spinner size="large" alternative-text="Loading automation..."></lightning-spinner>
+                    </div>
+                </template>
+
+                <!-- Body: two-panel layout -->
+                <div class="drawer-body">
+                    <!-- LEFT PANEL: Questions / Filters -->
+                    <div class="drawer-panel drawer-panel--left">
+                        <!-- Timing section -->
+                        <div class="drawer-section">
+                            <h3 class="panel-title">Timing</h3>
+                            <lightning-combobox
+                                name="objectType"
+                                label="Target Object"
+                                value={selectedObjectType}
+                                options={objectTypeOptions}
+                                onchange={handleObjectTypeChange}
+                                disabled={isFormDisabled}
+                            ></lightning-combobox>
+
+                            <lightning-input
+                                name="automationName"
+                                label="Automation Name"
+                                value={automationName}
+                                onchange={handleNameChange}
+                                required
+                                disabled={isFormDisabled}
+                            ></lightning-input>
+
+                            <lightning-input
+                                type="number"
+                                name="bizDaysFromAnchor"
+                                label={bizDaysInputLabel}
+                                value={_bizDaysFromAnchor}
+                                min="0"
+                                step="1"
+                                required
+                                disabled={isFormDisabled}
+                                onchange={handleBizDaysChange}
+                            ></lightning-input>
+
+                            <div class="execution-time-row">
+                                <lightning-input
+                                    type="time"
+                                    name="executionTime"
+                                    label={executionTimeLabel}
+                                    value={_executionTime}
+                                    required
+                                    disabled={isFormDisabled}
+                                    onchange={handleExecutionTimeChange}
+                                    class="execution-time-input"
+                                ></lightning-input>
+                                <p class="execution-time-est">Current EST Time: {currentEstTime}</p>
+                            </div>
+                        </div>
+
+                        <!-- Targeting section — added 2026-05-18 -->
+                        <div class="drawer-section">
+                            <h3 class="panel-title">Targeting</h3>
+
+                            <div class="targeting-field">
+                                <div class="field-label">Target Agencies <span class="field-optional">(Optional)</span></div>
+                                <template if:true={_hasAgencyPills}>
+                                    <div class="pill-group">
+                                        <template for:each={_selectedAgencyPills} for:item="pill">
+                                            <span key={pill.id} class="pill pill--selected">
+                                                {pill.name}
+                                                <template if:false={isFormDisabled}>
+                                                    <button
+                                                        type="button"
+                                                        class="pill-remove"
+                                                        title="Remove"
+                                                        data-id={pill.id}
+                                                        onclick={handleAgencyPillRemove}
+                                                    >×</button>
+                                                </template>
+                                            </span>
+                                        </template>
+                                    </div>
+                                </template>
+                                <lightning-combobox
+                                    name="agencyPicker"
+                                    value=""
+                                    placeholder="Select agency…"
+                                    options={_availableAgencyOptions}
+                                    disabled={isFormDisabled}
+                                    onchange={handleAgencySelect}
+                                    variant="label-hidden"
+                                ></lightning-combobox>
+                                <p class="field-help">Leave empty to apply to all agencies you have access to.</p>
+                            </div>
+
+                            <div class="targeting-field">
+                                <div class="field-label">Target Producers <span class="field-optional">(Optional)</span></div>
+                                <template if:true={_hasProducerPills}>
+                                    <div class="pill-group">
+                                        <template for:each={_selectedProducerPills} for:item="pill">
+                                            <span key={pill.id} class="pill pill--selected">
+                                                {pill.name}
+                                                <template if:false={isFormDisabled}>
+                                                    <button
+                                                        type="button"
+                                                        class="pill-remove"
+                                                        title="Remove"
+                                                        data-id={pill.id}
+                                                        onclick={handleProducerPillRemove}
+                                                    >×</button>
+                                                </template>
+                                            </span>
+                                        </template>
+                                    </div>
+                                </template>
+                                <lightning-combobox
+                                    name="producerPicker"
+                                    value=""
+                                    placeholder="Select producer…"
+                                    options={_availableProducerOptions}
+                                    disabled={_isProducerComboboxDisabled}
+                                    onchange={handleProducerSelect}
+                                    variant="label-hidden"
+                                ></lightning-combobox>
+                                <p class="field-help">Select agencies first to choose specific members. Leaving both blank scopes the automation to the owner's records.</p>
+                            </div>
+                        </div>
+
+                        <!-- Filters section -->
+                        <h3 class="panel-title">Filters</h3>
+                        <template if:true={isLoadingQuestions}>
+                            <div class="slds-is-relative slds-m-around_large">
+                                <lightning-spinner size="small" alternative-text="Loading questions"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template if:false={isLoadingQuestions}>
+                            <template if:true={hasQuestions}>
+                                <div class="questions-form">
+                                    <template for:each={groupedQuestions} for:item="group">
+                                        <div key={group.header} class="question-group">
+                                            <h4 class="question-group-header">{group.header}</h4>
+                                            <div class="question-group-fields">
+                                                <template for:each={group.questions} for:item="row">
+                                                    <div key={row.id} class="question-field">
+                                                        <!-- Lock indicator — appears at top of any question whose
+                                                             field is constrained by the active lifecycle mapping. -->
+                                                        <template if:true={row.isLocked}>
+                                                            <div class="locked-indicator" title={row.lockedTooltip}>
+                                                                <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                                                <span>Set by lifecycle mapping</span>
+                                                            </div>
+                                                        </template>
+
+                                                        <!-- Single Picklist — combobox like Target Object -->
+                                                        <template if:true={row.isPicklist}>
+                                                            <!-- Single-picklist field locked by an IN-multi constraint
+                                                                 can't be represented by a single-value combobox.
+                                                                 Render it as a read-only text panel instead. -->
+                                                            <template if:true={row.isLockedReadOnlyText}>
+                                                                <div class="field-label">{row.label}</div>
+                                                                <div class="locked-readonly-value" title={row.lockedTooltip}>{row.lockedDisplayValue}</div>
+                                                            </template>
+                                                            <template if:false={row.isLockedReadOnlyText}>
+                                                                <lightning-combobox
+                                                                    data-id={row.id}
+                                                                    label={row.label}
+                                                                    value={row.answerValue}
+                                                                    options={row.comboboxOptions}
+                                                                    onchange={handlePicklistChange}
+                                                                    disabled={row.isLockedOrDisabled}
+                                                                    placeholder="Select an option"
+                                                                ></lightning-combobox>
+                                                            </template>
+                                                        </template>
+
+                                                        <!-- Multi Picklist with short option list — lightning-combobox -->
+                                                        <template if:true={row.useLightningCombobox}>
+                                                            <lightning-combobox
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value=""
+                                                                options={row.availableMultiOptions}
+                                                                onchange={handleMultiPicklistAdd}
+                                                                disabled={row.isLockedOrDisabled}
+                                                                placeholder="Select a value…"
+                                                            ></lightning-combobox>
+                                                        </template>
+
+                                                        <!-- Multi Picklist with long option list — custom dropdown.
+                                                             Avoids lightning-combobox's scroll-anchor reset on the
+                                                             scrollable drawer panel. Filters as the user types. -->
+                                                        <template if:true={row.useCustomDropdown}>
+                                                            <div class="custom-multi-dropdown" data-row-id={row.id}>
+                                                                <label class="field-label">{row.label}</label>
+                                                                <input
+                                                                    type="text"
+                                                                    class="custom-multi-dropdown__input"
+                                                                    data-id={row.id}
+                                                                    placeholder="Select a value…"
+                                                                    value={row.multiPicklistFilter}
+                                                                    onfocus={handleCustomMultiPicklistOpen}
+                                                                    oninput={handleCustomMultiPicklistFilter}
+                                                                    disabled={row.isLockedOrDisabled}
+                                                                    autocomplete="off"
+                                                                />
+                                                                <template if:true={row.isMultiPicklistOpen}>
+                                                                    <div class="custom-multi-dropdown__panel">
+                                                                        <template if:true={row.hasFilteredMultiOptions}>
+                                                                            <template for:each={row.filteredMultiOptions} for:item="opt">
+                                                                                <div
+                                                                                    key={opt.value}
+                                                                                    class="custom-multi-dropdown__option"
+                                                                                    data-row-id={row.id}
+                                                                                    data-value={opt.value}
+                                                                                    onmousedown={handleCustomMultiPicklistSelect}
+                                                                                >{opt.label}</div>
+                                                                            </template>
+                                                                        </template>
+                                                                        <template if:false={row.hasFilteredMultiOptions}>
+                                                                            <div class="custom-multi-dropdown__empty">No matches</div>
+                                                                        </template>
+                                                                    </div>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+
+                                                        <!-- Pills row — shared by both multi-picklist branches -->
+                                                        <template if:true={row.isMultiPicklist}>
+                                                            <template if:true={row.hasSelectedPills}>
+                                                                <div class="pill-group">
+                                                                    <template for:each={row.selectedPills} for:item="pill">
+                                                                        <button
+                                                                            key={pill.value}
+                                                                            type="button"
+                                                                            class="pill pill--selected"
+                                                                            data-row-id={row.id}
+                                                                            data-value={pill.value}
+                                                                            onclick={handleMultiPicklistRemove}
+                                                                            disabled={row.isLockedOrDisabled}
+                                                                        >{pill.label} &times;</button>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </template>
+
+                                                        <!-- Picker — multi-select record picker with pills -->
+                                                        <template if:true={row.isPicker}>
+                                                            <div class="picker-container">
+                                                                <lightning-record-picker
+                                                                    label={row.label}
+                                                                    placeholder="Search..."
+                                                                    object-api-name={row.pickerObjectApiName}
+                                                                    filter={row.pickerFilters}
+                                                                    data-id={row.id}
+                                                                    onchange={handlePickerRecordSelected}
+                                                                    disabled={row.isLockedOrDisabled}
+                                                                ></lightning-record-picker>
+                                                                <div class="pill-group">
+                                                                    <template for:each={row.selectedRecords} for:item="rec">
+                                                                        <button
+                                                                            key={rec.id}
+                                                                            type="button"
+                                                                            class="pill pill--selected"
+                                                                            data-row-id={row.id}
+                                                                            data-record-id={rec.id}
+                                                                            onclick={handleRemovePickerRecord}
+                                                                            disabled={row.isLockedOrDisabled}
+                                                                        >{rec.name} &times;</button>
+                                                                    </template>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+
+                                                        <!-- Checkbox -->
+                                                        <template if:true={row.isCheckbox}>
+                                                            <lightning-input
+                                                                type="checkbox"
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                checked={row.answerChecked}
+                                                                onchange={handleCheckboxChange}
+                                                                disabled={row.isLockedOrDisabled}
+                                                            ></lightning-input>
+                                                        </template>
+
+                                                        <!-- Number -->
+                                                        <template if:true={row.isNumber}>
+                                                            <lightning-input
+                                                                type="number"
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value={row.answerValue}
+                                                                onchange={handleTextChange}
+                                                                placeholder="Enter a number"
+                                                                disabled={row.isLockedOrDisabled}
+                                                            ></lightning-input>
+                                                        </template>
+
+                                                        <!-- Date -->
+                                                        <template if:true={row.isDate}>
+                                                            <lightning-input
+                                                                type="date"
+                                                                data-id={row.id}
+                                                                label={row.label}
+                                                                value={row.answerValue}
+                                                                onchange={handleTextChange}
+                                                                disabled={row.isLockedOrDisabled}
+                                                            ></lightning-input>
+                                                        </template>
+
+                                                        <!-- Text (default) -->
+                                                        <template if:false={row.isPicklistType}>
+                                                            <template if:false={row.isPicker}>
+                                                                <template if:false={row.isCheckbox}>
+                                                                    <template if:false={row.isNumber}>
+                                                                        <template if:false={row.isDate}>
+                                                                            <lightning-input
+                                                                                type={row.inputType}
+                                                                                data-id={row.id}
+                                                                                label={row.label}
+                                                                                value={row.answerValue}
+                                                                                onchange={handleTextChange}
+                                                                                placeholder="Placeholder text..."
+                                                                                disabled={row.isLockedOrDisabled}
+                                                                            ></lightning-input>
+                                                                        </template>
+                                                                    </template>
+                                                                </template>
+                                                            </template>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <template if:false={hasQuestions}>
+                                <div class="slds-text-align_center slds-p-around_medium slds-text-color_weak">
+                                    No questions configured for this object type.
+                                </div>
+                            </template>
+                        </template>
+
+                        <template if:true={hasMergedWhereClausePreview}>
+                            <lightning-textarea
+                                label="Generated Condition"
+                                value={mergedWhereClausePreview}
+                                readonly
+                                class="where-clause-preview"
+                            ></lightning-textarea>
+                            <template if:true={hasLifecycleAutoFilter}>
+                                <div class="where-clause-preview__hint">
+                                    <lightning-icon icon-name="utility:lock" size="xx-small" alternative-text="Auto-applied"></lightning-icon>
+                                    <span>Includes auto-applied filter for <strong>{lifecycleAutoFilter.label}</strong> (anchor: {lifecycleAutoFilter.anchorDateLabel}).</span>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+
+                    <!-- RIGHT PANEL: Communication Configuration (inline) -->
+                    <div class="drawer-panel drawer-panel--right">
+                        <!-- Email Configuration -->
+                        <template if:true={enableEmail}>
+                            <div class="config-section">
+                                <h4 class="config-section-title">Email Configuration</h4>
+
+                                <div class="email-template-row">
+                                    <lightning-combobox
+                                        name="emailTemplateId"
+                                        label="Email Template"
+                                        value={emailTemplateId}
+                                        options={emailTemplateOptions}
+                                        placeholder="Select an Option"
+                                        onchange={handleEmailTemplateChange}
+                                        class="email-template-combobox"
+                                    ></lightning-combobox>
+                                    <div class="email-template-actions">
+                                        <lightning-button-icon
+                                            icon-name="utility:edit"
+                                            alternative-text="Edit template"
+                                            title="Edit template"
+                                            variant="border-filled"
+                                            disabled={isEmailTemplateActionDisabled}
+                                            onclick={handleEditEmailTemplate}
+                                        ></lightning-button-icon>
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Delete template"
+                                            title="Delete template"
+                                            variant="border-filled"
+                                            disabled={isEmailTemplateActionDisabled}
+                                            onclick={handleDeleteEmailTemplate}
+                                        ></lightning-button-icon>
+                                    </div>
+                                </div>
+
+                                <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleCreateEmailTemplate}>+ Create New Template</button>
+
+                                <lightning-combobox
+                                    name="emailRecipientType"
+                                    label="Recipient Type"
+                                    value={emailRecipientType}
+                                    options={emailRecipientTypeOptions}
+                                    onchange={handleEmailRecipientTypeChange}
+                                ></lightning-combobox>
+
+                                <template if:true={showContactField}>
+                                    <lightning-input
+                                        name="emailContactField"
+                                        label="Contact Field API Name"
+                                        value={emailContactField}
+                                        onchange={handleEmailContactFieldChange}
+                                    ></lightning-input>
+                                </template>
+
+                                <lightning-combobox
+                                    name="emailSenderType"
+                                    label="Sender Type"
+                                    value={emailSenderType}
+                                    options={emailSenderTypeOptions}
+                                    onchange={handleEmailSenderTypeChange}
+                                ></lightning-combobox>
+
+                                <template if:true={isTemplateSelected}>
+                                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handlePreviewEmail}>Preview Template</button>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- SMS Configuration -->
+                        <template if:true={enableSMS}>
+                            <div class="config-section">
+                                <h4 class="config-section-title">SMS Configuration</h4>
+
+                                <div class="email-template-row">
+                                    <lightning-combobox
+                                        name="smsTemplate"
+                                        label="SMS Template"
+                                        value={smsTemplate}
+                                        options={smsTemplateOptions}
+                                        placeholder="Select an Option"
+                                        onchange={handleSMSTemplateChange}
+                                        class="email-template-combobox"
+                                    ></lightning-combobox>
+                                    <div class="email-template-actions">
+                                        <lightning-button-icon
+                                            icon-name="utility:edit"
+                                            alternative-text="Edit template"
+                                            title="Edit template"
+                                            variant="border-filled"
+                                            disabled={isSmsTemplateActionDisabled}
+                                            onclick={handleEditSmsTemplate}
+                                        ></lightning-button-icon>
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Delete template"
+                                            title="Delete template"
+                                            variant="border-filled"
+                                            disabled={isSmsTemplateActionDisabled}
+                                            onclick={handleDeleteSmsTemplate}
+                                        ></lightning-button-icon>
+                                    </div>
+                                </div>
+
+                                <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleCreateSmsTemplate}>+ Create New Template</button>
+
+                                <lightning-combobox
+                                    name="smsRecipientType"
+                                    label="Recipient Type"
+                                    value={smsRecipientType}
+                                    options={smsRecipientTypeOptions}
+                                    onchange={handleSMSRecipientTypeChange}
+                                ></lightning-combobox>
+
+                                <lightning-textarea
+                                    name="smsCustomMessage"
+                                    label="Custom Message"
+                                    value={smsCustomMessage}
+                                    onchange={handleSMSCustomMessageChange}
+                                    placeholder="Optional custom message..."
+                                ></lightning-textarea>
+
+                                <template if:true={isSmsTemplateSelected}>
+                                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handlePreviewSMS}>Preview Template</button>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Task Configuration -->
+                        <template if:true={enableTask}>
+                            <div class="config-section">
+                                <h4 class="config-section-title">Task Configuration</h4>
+
+                                <lightning-input
+                                    name="taskSubject"
+                                    label="Subject"
+                                    value={taskSubject}
+                                    onchange={handleTaskSubjectChange}
+                                    required
+                                ></lightning-input>
+
+                                <lightning-combobox
+                                    name="taskType"
+                                    label="Type"
+                                    value={taskType}
+                                    options={taskTypeOptionsComputed}
+                                    onchange={handleTaskTypeChange}
+                                ></lightning-combobox>
+
+                                <lightning-combobox
+                                    name="taskPriority"
+                                    label="Priority"
+                                    value={taskPriority}
+                                    options={taskPriorityOptionsComputed}
+                                    onchange={handleTaskPriorityChange}
+                                ></lightning-combobox>
+
+                                <lightning-combobox
+                                    name="taskAssigneeType"
+                                    label="Assignee Type"
+                                    value={taskAssigneeType}
+                                    options={taskAssigneeTypeOptionsComputed}
+                                    onchange={handleTaskAssigneeTypeChange}
+                                ></lightning-combobox>
+
+                                <template if:true={isQueueAssigneeType}>
+                                    <lightning-combobox
+                                        name="taskAssigneeQueue"
+                                        label="Queue"
+                                        value={taskAssigneeQueue}
+                                        options={taskAssigneeQueueOptionsComputed}
+                                        onchange={handleTaskAssigneeQueueChange}
+                                        required
+                                    ></lightning-combobox>
+                                </template>
+
+                                <lightning-textarea
+                                    name="taskDescription"
+                                    label="Description"
+                                    value={taskDescription}
+                                    onchange={handleTaskDescriptionChange}
+                                    placeholder="Task description..."
+                                ></lightning-textarea>
+
+                                <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleOpenDueDateModal}>
+                                    {dueDateButtonLabel}
+                                </button>
+                            </div>
+                        </template>
+
+                        <c-ri_-task-due-date-modal
+                            show-modal={showDueDateModal}
+                            due-date-value={taskDueDateValue}
+                            due-date-literal={taskDueDateLiteral}
+                            dynamic-days={taskDynamicDays}
+                            onapply={handleDueDateModalApply}
+                            oncancel={handleDueDateModalCancel}
+                        ></c-ri_-task-due-date-modal>
+
+                        <template if:false={enableEmail}>
+                            <template if:false={enableSMS}>
+                                <template if:false={enableTask}>
+                                    <div class="slds-text-align_center slds-p-around_large slds-text-color_weak">
+                                        No communication type selected.
+                                    </div>
+                                </template>
+                            </template>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="drawer-footer">
+                    <button class="drawer-btn drawer-btn--neutral" type="button" onclick={handleClose}>
+                        <template if:true={isViewMode}>Close</template>
+                        <template if:false={isViewMode}>Cancel</template>
+                    </button>
+                    <template if:true={showSaveButton}>
+                        <button class="drawer-btn drawer-btn--brand" type="button" onclick={handleSave} disabled={isSaveDisabled}>Save Automation</button>
+                    </template>
+                </footer>
+            </div>
+        </section>
+    </template>
+
+    <!-- Preview Modal -->
+    <template if:true={showPreviewModal}>
+        <div class="preview-modal-backdrop" onclick={handleClosePreview}></div>
+        <section role="dialog" aria-modal="true" class="preview-modal-shell">
+            <div class="preview-modal-content">
+                <div class="preview-modal-close-row">
+                    <button class="preview-modal-close-button" title="Close" onclick={handleClosePreview}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                </div>
+                <div class="preview-modal-card">
+                    <header class="preview-modal-header">
+                        <h2 class="preview-modal-title">{previewTitle}</h2>
+                    </header>
+                    <div class="preview-modal-body">
+                        <template if:true={isLoadingPreview}>
+                            <div class="slds-is-relative slds-m-around_large">
+                                <lightning-spinner size="medium" alternative-text="Loading preview"></lightning-spinner>
+                            </div>
+                        </template>
+                        <template if:false={isLoadingPreview}>
+                            <div class="preview-content" lwc:dom="manual"></div>
+                        </template>
+                    </div>
+                    <footer class="preview-modal-footer">
+                        <button class="slds-button slds-button_neutral" onclick={handleClosePreview}>Close</button>
+                    </footer>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- Delete Email Template — confirmation modal -->
+    <template if:true={showDeleteEmailTemplateConfirm}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small email-template-overlay-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseDeleteEmailTemplate} title="Close">
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Delete email template?</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>Are you sure you want to delete this template? This action cannot be undone.</p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Cancel" onclick={handleCloseDeleteEmailTemplate}></lightning-button>
+                    <lightning-button variant="destructive" label="Delete" onclick={handleConfirmDeleteEmailTemplate} class="slds-m-left_small"></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open email-template-overlay-backdrop"></div>
+    </template>
+
+    <!-- Delete Email Template — in-use blocker -->
+    <template if:true={showEmailTemplateInUseModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small email-template-overlay-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseEmailTemplateInUseModal} title="Close">
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Template is in use</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>This template can't be deleted while these automations still reference it. Reassign or stop them first:</p>
+                    <ul class="slds-m-top_small slds-list_dotted">
+                        <template for:each={emailTemplateInUseAutomations} for:item="row">
+                            <li key={row.automationId}>{row.automationName}</li>
+                        </template>
+                    </ul>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="brand" label="Close" onclick={handleCloseEmailTemplateInUseModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open email-template-overlay-backdrop"></div>
+    </template>
+
+    <!-- Delete SMS Template — confirmation modal -->
+    <template if:true={showDeleteSmsTemplateConfirm}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small email-template-overlay-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseDeleteSmsTemplate} title="Close">
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Delete SMS template?</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>Are you sure you want to delete this template? This action cannot be undone.</p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Cancel" onclick={handleCloseDeleteSmsTemplate}></lightning-button>
+                    <lightning-button variant="destructive" label="Delete" onclick={handleConfirmDeleteSmsTemplate} class="slds-m-left_small"></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open email-template-overlay-backdrop"></div>
+    </template>
+
+    <!-- Delete SMS Template — in-use blocker -->
+    <template if:true={showSmsTemplateInUseModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small email-template-overlay-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseSmsTemplateInUseModal} title="Close">
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Template is in use</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>This template can't be deleted while these automations still reference it. Reassign or stop them first:</p>
+                    <ul class="slds-m-top_small slds-list_dotted">
+                        <template for:each={smsTemplateInUseAutomations} for:item="row">
+                            <li key={row.automationId}>{row.automationName}</li>
+                        </template>
+                    </ul>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="brand" label="Close" onclick={handleCloseSmsTemplateInUseModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open email-template-overlay-backdrop"></div>
+    </template>
+
+</template>

@@ -5,7 +5,7 @@
         <div class="template-builder-slider">
             <div class="slider-header">
                 <div class="slider-header-text">
-                    <h2>Create Email Template</h2>
+                    <h2>{headingTitle}</h2>
                     <p class="slds-text-body_small slds-text-color_weak">
                         Configure a reusable email template for this lifecycle stage and target object.
                     </p>
@@ -22,6 +22,7 @@
                     recipient-type={recipientType}
                     target-object-type={targetObjectType}
                     lifecycle-stage={lifecycleStage}
+                    editing-template-id={editingTemplateId}
                     ontemplatecreated={handleTemplateCreated}
                 ></c-ri_-email-template-builder>
             </div>

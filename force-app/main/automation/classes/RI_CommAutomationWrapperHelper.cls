@@ -21,6 +21,12 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Lifecycle stage for the automation */
         @AuraEnabled
         public String lifecycleStage { get; set; }
+        /** @description Period within the lifecycle stage */
+        @AuraEnabled
+        public String period { get; set; }
+        /** @description Sub-menu within the period */
+        @AuraEnabled
+        public String subMenu { get; set; }
         /** @description Schedule frequency for the automation */
         @AuraEnabled
         public String scheduleFrequency { get; set; }
@@ -51,6 +57,11 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }
+        /** @description Per-record offset in business days from the lifecycle anchor date.
+         *              Resolved at runtime against Lifecycle_Stage_Mapping__c. Null = legacy mode
+         *              (no biz-day filter applied). */
+        @AuraEnabled
+        public Integer bizDaysFromAnchor { get; set; }
         /** @description Whether this automation is a rescheduled version */
         @AuraEnabled
         public Boolean isReschedule { get; set; }

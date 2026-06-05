@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status_Filter__c</fullName>
+    <description>SOQL fragment that filters records to the relevant status(es), e.g. VRNA__Status__c = 'New'. Combined with Record_Type_Filter__c (AND-joined) to form the auto-filter prefix. Nullable — rows with no status filter leave this blank.</description>
+    <externalId>false</externalId>
+    <label>Status Filter</label>
+    <length>1024</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

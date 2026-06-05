@@ -4,4 +4,5 @@
     <label>Due Date Value</label>
     <type>Date</type>
     <description>Fixed due date value for the task automation</description>
+    <trackHistory>true</trackHistory>
 </CustomField>

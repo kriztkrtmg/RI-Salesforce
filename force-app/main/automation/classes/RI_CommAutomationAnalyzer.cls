@@ -38,6 +38,9 @@ public with sharing class RI_CommAutomationAnalyzer {
             switch on taskAuto.Assignee_Type__c {
                 when 'Primary Producer' {
                     requiredTypes.add('PrimaryProducer');
+                    // House policies have no Primary Producer and resolve to the Account
+                    // Manager, so its bulk-data map must also be built.
+                    requiredTypes.add('AccountManager');
                 }
                 when 'Account Manager' {
                     requiredTypes.add('AccountManager');
@@ -65,6 +68,9 @@ public with sharing class RI_CommAutomationAnalyzer {
             switch on emailAuto.Sender_Type__c {
                 when 'PrimaryProducer' {
                     requiredTypes.add('PrimaryProducer');
+                    // House policies have no Primary Producer and resolve to the Account
+                    // Manager, so its bulk-data map must also be built.
+                    requiredTypes.add('AccountManager');
                 }
                 when 'AccountManager' {
                     requiredTypes.add('AccountManager');
@@ -76,6 +82,9 @@ public with sharing class RI_CommAutomationAnalyzer {
             switch on emailAuto.Recipient_Type__c {
                 when 'Primary Producer' {
                     requiredTypes.add('PrimaryProducer');
+                    // House policies have no Primary Producer and resolve to the Account
+                    // Manager, so its bulk-data map must also be built.
+                    requiredTypes.add('AccountManager');
                 }
                 when 'Account Manager' {
                     requiredTypes.add('AccountManager');

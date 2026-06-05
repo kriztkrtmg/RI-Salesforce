@@ -70,7 +70,11 @@ private class RI_CommAutomationAnalyzer_TEST {
             requiredTypes.contains('PrimaryProducer'),
             'Should require PrimaryProducer for email sender and task assignee'
         );
-        System.assertEquals(1, requiredTypes.size(), 'Should only require PrimaryProducer');
+        System.assert(
+            requiredTypes.contains('AccountManager'),
+            'Should also require AccountManager (PrimaryProducer co-requires it for the House fallback)'
+        );
+        System.assertEquals(2, requiredTypes.size(), 'Should require PrimaryProducer and AccountManager');
     }
 
     @IsTest
@@ -87,7 +91,11 @@ private class RI_CommAutomationAnalyzer_TEST {
         Test.stopTest();
 
         System.assert(requiredTypes.contains('PrimaryProducer'), 'Should require PrimaryProducer for task assignee');
-        System.assertEquals(1, requiredTypes.size(), 'Should only require PrimaryProducer');
+        System.assert(
+            requiredTypes.contains('AccountManager'),
+            'Should also require AccountManager (PrimaryProducer co-requires it for the House fallback)'
+        );
+        System.assertEquals(2, requiredTypes.size(), 'Should require PrimaryProducer and AccountManager');
     }
 
     @IsTest
@@ -145,7 +153,11 @@ private class RI_CommAutomationAnalyzer_TEST {
         Test.stopTest();
 
         System.assert(requiredTypes.contains('PrimaryProducer'), 'Should require PrimaryProducer for email sender');
-        System.assertEquals(1, requiredTypes.size(), 'Should only require PrimaryProducer');
+        System.assert(
+            requiredTypes.contains('AccountManager'),
+            'Should also require AccountManager (PrimaryProducer co-requires it for the House fallback)'
+        );
+        System.assertEquals(2, requiredTypes.size(), 'Should require PrimaryProducer and AccountManager');
     }
 
     @IsTest

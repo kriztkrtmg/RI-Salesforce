@@ -80,9 +80,15 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
 
         Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
 
+        // Idempotency guard: drop records already successfully processed in current period
+        // (Daily=today, Weekly=this week, Monthly=this month). Prevents repeat sends if the
+        // batch fires more than once within the same period.
+        recordsToProcess = RI_CommAutomationProcessedFilter.filterAlreadyProcessed(automation, recordsToProcess);
+        Logger.info('After already-processed filter: ' + recordsToProcess.size() + ' records remain for processing');
+
         // Apply producer-level communication eligibility check based on target object
         if (recordsToProcess.isEmpty()) {
-            Logger.info('No records to process after onboarding check');
+            Logger.info('No records to process after already-processed filter');
             return recordsToProcess;
         }
 
