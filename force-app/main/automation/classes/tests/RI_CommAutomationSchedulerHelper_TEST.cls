@@ -357,4 +357,331 @@ private class RI_CommAutomationSchedulerHelper_TEST {
         // In test context, the method returns the original whereClause
         System.assertEquals(whereClause, result, 'Should return original where clause in test context');
     }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  applyBizDaysAnchorCondition coverage (Biz_Days_From_Anchor feature)
+    // ────────────────────────────────────────────────────────────────────
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_nullBizDaysReturnsClauseUnchanged() {
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'New Business',
+            Period__c = 'Onboarding',
+            Sub_Menu__c = 'New Customer',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = null
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(
+            'VRNA__Status__c = \'New\'',
+            automation
+        );
+        Test.stopTest();
+
+        Assert.areEqual('VRNA__Status__c = \'New\'', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_fromDirectionAppendsMinusLiteral() {
+        seedMapping('New Business', 'Onboarding', 'New Customer', 'VRNA__Policy__c', 'VRNA__Effective_Date__c', 'FROM');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'New Business',
+            Period__c = 'Onboarding',
+            Sub_Menu__c = 'New Customer',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 3
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('', automation);
+        Test.stopTest();
+
+        Assert.areEqual('VRNA__Effective_Date__c = TODAY_BIZ_DAYS_MINUS_3', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_beforeDirectionAppendsPlusLiteral() {
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', 'VRNA__Expiration_Date__c', 'BEFORE');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 30
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(
+            'VRNA__Status__c = \'New\'',
+            automation
+        );
+        Test.stopTest();
+
+        Assert.areEqual('(VRNA__Status__c = \'New\') AND VRNA__Expiration_Date__c = TODAY_BIZ_DAYS_PLUS_30', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_subMenuBlankFallback() {
+        // Seed only a sub-menu-blank row (e.g., Birthdays which has no sub-menu in the seed CSV).
+        seedMapping('Events', 'Birthdays', null, 'Contact', 'Birthdate', 'FROM');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Events',
+            Period__c = 'Birthdays',
+            Sub_Menu__c = null,
+            Target_Object__c = 'Contact',
+            Biz_Days_From_Anchor__c = 0
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('', automation);
+        Test.stopTest();
+
+        Assert.areEqual('Birthdate = TODAY_BIZ_DAYS_MINUS_0', result);
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_missingMappingReturnsClauseUnchanged() {
+        // No mapping rows seeded for this combo — graceful pass-through.
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Sales',
+            Period__c = 'Prospecting',
+            Sub_Menu__c = 'Pre-Qualification',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 5
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition(
+            'VRNA__Status__c = \'New\'',
+            automation
+        );
+        Test.stopTest();
+
+        Assert.areEqual('VRNA__Status__c = \'New\'', result, 'Missing mapping should leave clause unchanged');
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_nullAutomationReturnsClauseUnchanged() {
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('A = \'B\'', null);
+        Test.stopTest();
+        Assert.areEqual('A = \'B\'', result);
+    }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  Catch-up window coverage (Task 8 — expands `= literal` to IN-list
+    //  when computeLookbackBizDays > 0). See:
+    //  docs/superpowers/specs/2026-06-03-automation-catch-up-window-design.md §5
+    // ────────────────────────────────────────────────────────────────────
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_emitsExactEqualityWhenLookbackZero() {
+        // Feature flag off → computeLookbackBizDays returns 0 → legacy `= literal` shape preserved.
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', 'VRNA__Expiration_Date__c', 'BEFORE');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 30,
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = DateTime.now().addDays(-5)
+            // Feature flag intentionally NOT enabled.
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('Status = \'Active\'', automation);
+        Test.stopTest();
+
+        Assert.isTrue(result.contains('= TODAY_BIZ_DAYS_'), 'Expected exact-equality literal; got ' + result);
+        Assert.isTrue(
+            !result.contains(' OR '),
+            'Lookback=0 must emit a single equality, not OR-of-equalities; got ' + result
+        );
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_emitsOrOfEqualitiesWhenLookbackPositive() {
+        // Feature flag on + Daily + non-null baseline in the past → lookback > 0 → OR-of-equalities shape.
+        // Note: we deliberately emit `field = lit OR field = lit OR ...` rather than `field IN (...)` so
+        // that processTodayBizDaysPlus/MinusFormat Phase 1 expands each equality on DateTime anchor
+        // fields into a day-range (the IN-list shape is not recognized by that expansion).
+        enableCatchupFlag();
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', 'VRNA__Expiration_Date__c', 'BEFORE');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = 30,
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = DateTime.now().addDays(-3)
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('Status = \'Active\'', automation);
+        Test.stopTest();
+
+        Assert.isTrue(result.contains(' OR '), 'Expected OR-of-equalities; got ' + result);
+        Assert.isTrue(
+            !result.contains(' IN ('),
+            'Catch-up must NOT emit IN-list (breaks DateTime anchors); got ' + result
+        );
+        Assert.isTrue(
+            result.contains('(VRNA__Expiration_Date__c = TODAY_BIZ_DAYS_PLUS_30)'),
+            'Must include the base biz-day equality (parenthesized for SOQL safety after Phase 1 range expansion); got ' +
+            result
+        );
+        Assert.isTrue(
+            result.contains('(VRNA__Expiration_Date__c = TODAY_BIZ_DAYS_PLUS_31)'),
+            'Must extend by lookback days (each equality parenthesized); got ' + result
+        );
+    }
+
+    @IsTest
+    static void applyBizDaysAnchorCondition_lookbackPositiveButBizDaysNullPassesThrough() {
+        // Even with the catch-up window active, an automation with null Biz_Days_From_Anchor__c
+        // must short-circuit at the existing null guard — no IN-list, no `=` predicate, unchanged.
+        enableCatchupFlag();
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', 'VRNA__Expiration_Date__c', 'BEFORE');
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Biz_Days_From_Anchor__c = null,
+            Schedule_Frequency__c = 'Daily',
+            Catchup_Baseline_Time__c = DateTime.now().addDays(-3)
+        );
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String result = RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition('Status = \'Active\'', automation);
+        Test.stopTest();
+
+        Assert.areEqual('Status = \'Active\'', result, 'Legacy automation (null Biz_Days) must pass through unchanged');
+    }
+
+    private static void enableCatchupFlag() {
+        Automation_Catchup_Settings__c s = Automation_Catchup_Settings__c.getOrgDefaults();
+        if (s == null || s.Id == null) {
+            s = new Automation_Catchup_Settings__c(SetupOwnerId = UserInfo.getOrganizationId());
+        }
+        s.Enable_Anchor_Catchup__c = true;
+        upsert s;
+    }
+
+    private static void seedMapping(
+        String stage,
+        String period,
+        String subMenu,
+        String target,
+        String anchor,
+        String direction
+    ) {
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = stage + '|' + period + '|' + (subMenu == null ? '' : subMenu) + '|' + target,
+            Lifecycle_Stage__c = stage,
+            Period__c = period,
+            Sub_Menu__c = subMenu,
+            Target_Object__c = target,
+            Anchor_Date_Field__c = anchor,
+            Anchor_Date_Label__c = anchor,
+            Direction__c = direction,
+            Is_Active__c = true
+        );
+    }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  buildTargetQuery must include the biz-days anchor field in
+    //  the SELECT list so LoggingHelper and ProcessedFilter (
+    //  can read the value from the returned SObject for dedup keys.
+    // ────────────────────────────────────────────────────────────────────
+
+    @IsTest
+    static void buildTargetQuery_includesAnchorField_inSelectList_whenBizDaysConfigured() {
+        // Use a real Policy date field that is NOT part of RI_CommAutomationFieldDefinitions.POLICY_FIELDS,
+        // so we can prove the anchor field gets injected by buildTargetQuery itself (not piggy-backed
+        // on the standard dynamic field list).
+        String anchorField = 'Cancellation_Notice_Received_Date__c';
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', anchorField, 'BEFORE');
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Name = 'BizDays Anchor Select Test',
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
+            Biz_Days_From_Anchor__c = 30,
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert automation;
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String soql = RI_CommAutomationSchedulerHelper.buildTargetQuery(automation);
+        Test.stopTest();
+
+        // The SELECT list (between SELECT and FROM) must include the anchor field.
+        String upperSoql = soql.toUpperCase();
+        Integer selectIdx = upperSoql.indexOf('SELECT ');
+        Integer fromIdx = upperSoql.indexOf(' FROM ');
+        Assert.isTrue(selectIdx >= 0 && fromIdx > selectIdx, 'SOQL must have a SELECT...FROM shape: ' + soql);
+        String selectClause = soql.substring(selectIdx + 7, fromIdx);
+        Assert.isTrue(
+            selectClause.toUpperCase().contains(anchorField.toUpperCase()),
+            'SELECT list must include the anchor field "' + anchorField + '". Got SELECT clause: ' + selectClause
+        );
+    }
+
+    @IsTest
+    static void buildTargetQuery_omitsAnchorField_whenBizDaysNotConfigured() {
+        // Legacy automation (no biz-days) must NOT cause an anchor-field injection.
+        // Use a field that is NOT in POLICY_FIELDS so the absence assertion is meaningful.
+        String anchorField = 'Cancellation_Notice_Received_Date__c';
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', anchorField, 'BEFORE');
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Name = 'Legacy No-BizDays',
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
+            Biz_Days_From_Anchor__c = null,
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert automation;
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String soql = RI_CommAutomationSchedulerHelper.buildTargetQuery(automation);
+        Test.stopTest();
+
+        // The SOQL must still be well-formed and must NOT include the biz-days literal in WHERE,
+        // nor inject the anchor field into the SELECT list (since no biz-days config is present).
+        Assert.isTrue(soql.contains('FROM VRNA__Policy__c'), 'Query must target Policy: ' + soql);
+        Assert.isTrue(!soql.contains('TODAY_BIZ_DAYS_'), 'Legacy automation must not get biz-days literal: ' + soql);
+        String upperSoql = soql.toUpperCase();
+        Integer selectIdx = upperSoql.indexOf('SELECT ');
+        Integer fromIdx = upperSoql.indexOf(' FROM ');
+        String selectClause = soql.substring(selectIdx + 7, fromIdx);
+        Assert.isTrue(
+            !selectClause.toUpperCase().contains(anchorField.toUpperCase()),
+            'Legacy automation must not inject anchor field into SELECT. Got: ' + selectClause
+        );
+    }
 }

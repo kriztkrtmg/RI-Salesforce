@@ -1,0 +1,160 @@
+<template>
+    <lightning-card title="Question Answer Framework" icon-name="utility:question_mark">
+        <div class="framework-shell">
+            <template if:true={isLoading}>
+                <div class="spinner-wrap">
+                    <lightning-spinner alternative-text="Loading questions" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <div class="framework-header">
+                    <div>
+                        <p class="framework-kicker">{frameworkSubtitle}</p>
+                        <h2 class="framework-title">{automationName}</h2>
+                    </div>
+                    <template if:true={showActions}>
+                        <div class="framework-actions">
+                            <lightning-button variant="neutral" label="Refresh" onclick={handleRefresh}></lightning-button>
+                            <lightning-button variant="brand" label="Save Answers" onclick={handleSave} disabled={saveDisabled}></lightning-button>
+                        </div>
+                    </template>
+                </div>
+
+                <template if:true={hasQuestions}>
+                    <div class="table-wrap slds-scrollable_x">
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered framework-table">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th scope="col"><div class="slds-truncate">Header</div></th>
+                                    <th scope="col"><div class="slds-truncate">Object Type</div></th>
+                                    <th scope="col"><div class="slds-truncate">Field Name</div></th>
+                                    <th scope="col"><div class="slds-truncate">Label</div></th>
+                                    <th scope="col"><div class="slds-truncate">Type</div></th>
+                                    <th scope="col"><div class="slds-truncate">Answer</div></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={questions} for:item="row">
+                                    <tr key={row.id}>
+                                        <td>
+                                            <div class="slds-truncate row-header">{row.header}</div>
+                                        </td>
+                                        <td><div class="slds-truncate">{row.objectType}</div></td>
+                                        <td><div class="slds-truncate">{row.fieldName}</div></td>
+                                        <td><div class="slds-truncate">{row.label}</div></td>
+                                        <td><div class="slds-truncate">{row.type}</div></td>
+                                        <td>
+                                            <template if:true={row.isPicklist}>
+                                                <lightning-combobox
+                                                    data-id={row.id}
+                                                    value={row.answerValue}
+                                                    options={row.picklistValues}
+                                                    placeholder="Select a value"
+                                                    onchange={handlePicklistChange}
+                                                ></lightning-combobox>
+                                            </template>
+
+                                            <template if:true={row.isMultiPicklist}>
+                                                <lightning-dual-listbox
+                                                    data-id={row.id}
+                                                    source-label="Available"
+                                                    selected-label="Selected"
+                                                    options={row.picklistValues}
+                                                    value={row.answerValues}
+                                                    onchange={handleMultiPicklistChange}
+                                                ></lightning-dual-listbox>
+                                            </template>
+
+                                            <template if:true={row.isPicker}>
+                                                <lightning-record-picker
+                                                    data-id={row.id}
+                                                    object-api-name={row.pickerObjectApiName}
+                                                    filters={row.pickerFilters}
+                                                    placeholder="Search records..."
+                                                    onchange={handleRecordSelected}
+                                                ></lightning-record-picker>
+                                            </template>
+
+                                            <template if:true={row.isCheckbox}>
+                                                <lightning-input
+                                                    type="checkbox"
+                                                    data-id={row.id}
+                                                    checked={row.answerChecked}
+                                                    onchange={handleCheckboxChange}
+                                                ></lightning-input>
+                                            </template>
+
+                                            <template if:true={row.isNumber}>
+                                                <lightning-input
+                                                    type="number"
+                                                    data-id={row.id}
+                                                    value={row.answerValue}
+                                                    onchange={handleTextChange}
+                                                    placeholder="Enter a number"
+                                                ></lightning-input>
+                                            </template>
+
+                                            <template if:true={row.isDate}>
+                                                <lightning-input
+                                                    type="date"
+                                                    data-id={row.id}
+                                                    value={row.answerValue}
+                                                    onchange={handleTextChange}
+                                                ></lightning-input>
+                                            </template>
+
+                                            <template if:false={row.isPicklist}>
+                                                <template if:false={row.isMultiPicklist}>
+                                                    <template if:false={row.isPicker}>
+                                                        <template if:false={row.isCheckbox}>
+                                                            <template if:false={row.isNumber}>
+                                                                <template if:false={row.isDate}>
+                                                                    <lightning-input
+                                                                        type={row.inputType}
+                                                                        data-id={row.id}
+                                                                        value={row.answerValue}
+                                                                        onchange={handleTextChange}
+                                                                        placeholder="Enter a value"
+                                                                    ></lightning-input>
+                                                                </template>
+                                                            </template>
+                                                        </template>
+                                                    </template>
+                                                </template>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <template if:false={hasQuestions}>
+                    <div class="empty-state">
+                        <p>No active lifecycle questions were found for this automation.</p>
+                    </div>
+                </template>
+
+                <div class="preview-block">
+                    <lightning-textarea
+                        label="Generated Where Clause"
+                        value={generatedWhereClause}
+                        readonly
+                    ></lightning-textarea>
+                </div>
+
+                <template if:true={existingWhereClause}>
+                    <div class="existing-block">
+                        <lightning-textarea
+                            label="Existing Where Clause"
+                            value={existingWhereClause}
+                            readonly
+                        ></lightning-textarea>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

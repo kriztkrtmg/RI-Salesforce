@@ -25,6 +25,10 @@ public with sharing class RI_CommAutomationRecordFilterUtil {
         // Step 1: filter skipped automation records (date-based)
         List<sObject> scopedRecords = applySkippedRecordFilter(automation, baseRecords);
 
+        // Step 1b: filter records already successfully processed in current period (RI_Log__c).
+        // Shared with scheduler runtime — see RI_CommAutomationProcessedFilter for period semantics.
+        scopedRecords = RI_CommAutomationProcessedFilter.filterAlreadyProcessed(automation, scopedRecords);
+
         // Step 2: optionally filter by producer eligibility
         scopedRecords = applyProducerFilter(automation, scopedRecords, skipProducerFilter);
 

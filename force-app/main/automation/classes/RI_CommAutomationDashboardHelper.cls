@@ -162,12 +162,25 @@ public with sharing class RI_CommAutomationDashboardHelper {
                 return automationCounts;
             }
 
-            // Get automations for the specified IDs
+            // Get automations for the specified IDs.
+            // Lifecycle_Stage__c, Period__c, Sub_Menu__c, and Biz_Days_From_Anchor__c are required
+            // for RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition to look up the
+            // matching Lifecycle_Stage_Mapping__c row and AND-join the anchor-date filter; without
+            // them getPopulatedFieldsAsMap returns null and the count silently bypasses biz-days.
+            // Catchup_Baseline_Time__c is required for RI_CommunicationAutomationDateUtils.
+            // computeLookbackBizDays so the dashboard count includes catch-up window records
+            // (matches what the scheduler will fire next — see spec §6.3 dashboard parity).
             List<Communication_Automation__c> automations = [
                 SELECT
                     Id,
                     Name,
                     Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Period__c,
+                    Sub_Menu__c,
+                    Biz_Days_From_Anchor__c,
+                    Schedule_Frequency__c,
+                    Catchup_Baseline_Time__c,
                     Where_Clause__c,
                     Is_Active__c,
                     Target_Agencies__c,
@@ -175,7 +188,16 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     OwnerId,
                     Owner.Profile.Name,
                     Type__c,
-                    Job_Id__c
+                    Job_Id__c,
+                    // Channel children are required so RI_CommAutomationSchedulerHelper
+                    // .automationHasEmailOrSmsChild() can tell whether the insured-communication
+                    // gate (Automated_Insured_Communication__c / Related_Branch__r
+                    // .Insured_Communication__c / CCV_Policy__c) should be applied. Without these
+                    // subqueries that helper returns false, appendCommunicationFlags skips the gate,
+                    // and the count over-reports records that will never actually send.
+                    (SELECT Id FROM Email_Automations__r),
+                    (SELECT Id FROM SMS_Automations__r),
+                    (SELECT Id FROM Task_Automations__r)
                 FROM Communication_Automation__c
                 WHERE Id IN :automationIds
             ];

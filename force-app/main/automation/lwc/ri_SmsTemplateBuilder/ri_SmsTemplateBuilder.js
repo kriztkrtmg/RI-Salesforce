@@ -2,14 +2,18 @@ import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getMergeFields from '@salesforce/apex/RI_EmailTemplateBuilderController.getMergeFields';
 import createSmsTemplate from '@salesforce/apex/RI_SmsTemplateBuilderController.createSmsTemplate';
+import updateSmsTemplate from '@salesforce/apex/RI_SmsTemplateBuilderController.updateSmsTemplate';
+import getSmsTemplateForEdit from '@salesforce/apex/RI_SmsTemplateBuilderController.getSmsTemplateForEdit';
 
 export default class RiSmsTemplateBuilder extends LightningElement {
     @api recordId;
     @api recipientType;
     @api targetObjectType;
     @api lifecycleStage;
-    
-    
+    // When set, the builder loads the existing SMS template's fields on connect and
+    // routes Save to updateSmsTemplate instead of createSmsTemplate.
+    @api editingTemplateId;
+
     @track templateName = '';
     @track templateDescription = '';
     @track smsContent = '';
@@ -32,6 +36,46 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         this.loadMergeFields();
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
+        // If we were opened in edit mode, load the template's stored fields.
+        if (this.editingTemplateId) {
+            this._loadTemplateForEditing();
+        }
+    }
+
+    get isEditMode() {
+        return Boolean(this.editingTemplateId);
+    }
+
+    get builderHeading() {
+        return this.isEditMode ? 'Edit SMS Template' : 'SMS Template Builder';
+    }
+
+    get saveButtonLabel() {
+        return this.isEditMode ? 'Update Template' : 'Save Template';
+    }
+
+    async _loadTemplateForEditing() {
+        try {
+            this.isLoading = true;
+            const data = await getSmsTemplateForEdit({ templateId: this.editingTemplateId });
+            if (!data) return;
+            this.templateName = data.templateName || '';
+            this.smsContent = data.smsBody || '';
+            // Write the loaded body into the contenteditable. Same pattern as the
+            // email-side: defer one microtask so the editor element exists in DOM.
+            Promise.resolve().then(() => {
+                const editor = this.template.querySelector('.sms-editor');
+                if (editor) {
+                    editor.innerHTML = this.smsContent;
+                }
+            });
+        } catch (error) {
+            console.error('Error loading SMS template for editing:', error);
+            const msg = (error && error.body && error.body.message) || 'Failed to load template';
+            this.showToast('Error', msg, 'error');
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     disconnectedCallback() {
@@ -814,33 +858,45 @@ export default class RiSmsTemplateBuilder extends LightningElement {
 
         this.isLoading = true;
         try {
-            
+
             // Use 'Custom' as default if lifecycle stage is empty
             const folder = this.lifecycleStage || 'Custom';
-            
+
             // Process the SMS content to convert merge field pills to proper syntax
             const processedSmsContent = this.getProcessedSmsContent();
-            
-            const templateId = await createSmsTemplate({
-                templateName: this.templateName,
-                templateDescription: this.templateDescription,
-                smsBody: processedSmsContent,
-                folder: folder,
-                category: folder
-            });
 
-            // Dispatch event to parent component
+            const isUpdate = this.isEditMode;
+            const templateId = isUpdate
+                ? await updateSmsTemplate({
+                    templateId: this.editingTemplateId,
+                    templateName: this.templateName,
+                    smsBody: processedSmsContent,
+                    folder: folder,
+                    category: folder
+                })
+                : await createSmsTemplate({
+                    templateName: this.templateName,
+                    templateDescription: this.templateDescription,
+                    smsBody: processedSmsContent,
+                    folder: folder,
+                    category: folder
+                });
+
+            // Same templaterefreshed event in both flows so existing parent
+            // listeners keep working; isUpdate flag distinguishes them.
             this.dispatchEvent(new CustomEvent('templaterefreshed', {
-                detail: { 
+                detail: {
                     templateId: templateId,
                     templateName: this.templateName,
-                    body: processedSmsContent
+                    body: processedSmsContent,
+                    isUpdate
                 }
             }));
 
         } catch (error) {
-            console.error('Error creating SMS template:', error);
-            this.showToast('Error', 'Failed to create SMS template: ' + (error.body?.message || error.message || 'Unknown error'), 'error');
+            console.error('Error saving SMS template:', error);
+            const msg = (error && error.body && error.body.message) || error.message || 'Unknown error';
+            this.showToast('Error', (this.isEditMode ? 'Failed to update SMS template: ' : 'Failed to create SMS template: ') + msg, 'error');
         } finally {
             this.isLoading = false;
         }

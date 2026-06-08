@@ -171,6 +171,11 @@
         <label>Livestock Mortality</label>
     </customValue>
     <customValue>
+        <fullName>Manufactured Homes</fullName>
+        <default>false</default>
+        <label>Manufactured Homes</label>
+    </customValue>
+    <customValue>
         <fullName>Mobile homeowners</fullName>
         <default>false</default>
         <label>Mobile Homeowners</label>

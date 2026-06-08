@@ -1009,4 +1009,56 @@ private class RI_ChangeRequestEndorsement_TEST {
         // Since we can't simulate trigger context easily, we'll test that the method exists
         System.assert(true, 'Execute method would be tested in integration tests with actual trigger execution');
     }
+
+    /**
+     * @description processNonRenewalData should stamp the non-renewal date for a Non-Renewal CRE
+     *              and skip CREs of other types. Parallel to testProcessCancellationData.
+     */
+    @IsTest
+    static void testProcessNonRenewalData() {
+        Id testPolicyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+        RI_ChangeRequestEndorsement.PolicyUpdater updater = new RI_ChangeRequestEndorsement.PolicyUpdater();
+
+        // Non-Renewal CRE — should populate the map
+        VRNA__Change_Request_Endorsement__c creNonRenewal = new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = testPolicyId,
+            VRNA__Type__c = 'Non-Renewal',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today()
+        );
+        insert creNonRenewal;
+        creNonRenewal = [
+            SELECT Id, VRNA__Policy__c, VRNA__Type__c, CreatedDate
+            FROM VRNA__Change_Request_Endorsement__c
+            WHERE Id = :creNonRenewal.Id
+        ];
+
+        updater.processNonRenewalData(creNonRenewal, updateData);
+        System.assertEquals(
+            creNonRenewal.CreatedDate.date(),
+            updateData.policyToNonRenewalNoticeReceivedDate.get(testPolicyId),
+            'Non-Renewal CRE should stamp the policy\'s non-renewal notice date.'
+        );
+
+        // Cancellation CRE — should NOT populate the non-renewal map
+        RI_ChangeRequestEndorsement.PolicyUpdateData updateData2 = new RI_ChangeRequestEndorsement.PolicyUpdateData(
+            new Set<Id>{ testPolicyId }
+        );
+        VRNA__Change_Request_Endorsement__c creCancel = new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = testPolicyId,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Cancellation_Reason__c = 'Non-Payment',
+            VRNA__Is_Pushed__c = true,
+            VRNA__Endorsement_Effective_Date__c = Date.today()
+        );
+        updater.processNonRenewalData(creCancel, updateData2);
+        System.assert(
+            !updateData2.policyToNonRenewalNoticeReceivedDate.containsKey(testPolicyId),
+            'Cancellation CRE must not populate the non-renewal notice date.'
+        );
+    }
 }

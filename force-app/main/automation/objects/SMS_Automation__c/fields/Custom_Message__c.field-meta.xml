@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Custom Message</label>
     <length>1600</length>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>LongTextArea</type>
     <visibleLines>4</visibleLines>

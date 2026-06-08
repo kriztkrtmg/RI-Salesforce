@@ -424,4 +424,115 @@ private class RI_CommAutomationDataHelper_TEST {
         System.assertNotEquals(null, recordCount, 'Should return record count');
         System.assert(recordCount >= 0, 'Record count should be non-negative');
     }
+
+    // ────────────────────────────────────────────────────────────────────
+    //  buildRecordsQueryForAutomation must include the biz-days
+    //  anchor field in the SELECT list so dashboard "Next target records"
+    //  parity matches RI_CommAutomationSchedulerHelper.buildTargetQuery.
+    //  LoggingHelper (Task 11) and ProcessedFilter read
+    //  the anchor value from the returned SObject for dedup keys.
+    //
+
+    @IsTest
+    static void buildRecordsQueryForAutomation_includesAnchorField_inSelectList_whenBizDaysConfigured() {
+        // Use a real Policy date field that is NOT part of the dashboard's default
+        // SELECT additions (Id, VRNA__House__c, VRNA__Account_Manager__c,
+        // VRNA__Primary_Producer__c, VRNA__Agency__c), so we can prove the anchor
+        // field gets injected by buildRecordsSoqlForAutomation itself.
+        String anchorField = 'Cancellation_Notice_Received_Date__c';
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', anchorField, 'BEFORE');
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Name = 'BizDays Dashboard Anchor Select Test',
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
+            Biz_Days_From_Anchor__c = 30,
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert automation;
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String soql = RI_CommunicationAutomationDataHelper.buildRecordsSoqlForAutomation(automation);
+        Test.stopTest();
+
+        String upperSoql = soql.toUpperCase();
+        Integer selectIdx = upperSoql.indexOf('SELECT ');
+        Integer fromIdx = upperSoql.indexOf(' FROM ');
+        Assert.isTrue(selectIdx >= 0 && fromIdx > selectIdx, 'SOQL must have SELECT...FROM shape: ' + soql);
+        String selectClause = soql.substring(selectIdx + 7, fromIdx);
+        Assert.isTrue(
+            selectClause.toUpperCase().contains(anchorField.toUpperCase()),
+            'Dashboard SELECT list must include the anchor field "' +
+                anchorField +
+                '". Got SELECT clause: ' +
+                selectClause
+        );
+    }
+
+    @IsTest
+    static void buildRecordsQueryForAutomation_omitsAnchorField_whenBizDaysNotConfigured() {
+        // Legacy automation (no biz-days) must NOT inject the anchor field.
+        // Use a Policy field that is NOT in the dashboard's default SELECT list,
+        // so the absence assertion is meaningful.
+        String anchorField = 'Cancellation_Notice_Received_Date__c';
+        seedMapping('Retention', 'Expiring', 'Personal', 'VRNA__Policy__c', anchorField, 'BEFORE');
+
+        Communication_Automation__c automation = new Communication_Automation__c(
+            Name = 'Legacy Dashboard No-BizDays',
+            Lifecycle_Stage__c = 'Retention',
+            Period__c = 'Expiring',
+            Sub_Menu__c = 'Personal',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
+            Biz_Days_From_Anchor__c = null,
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert automation;
+        RI_CommAutomationSchedulerHelper.clearMappingCache();
+
+        Test.startTest();
+        String soql = RI_CommunicationAutomationDataHelper.buildRecordsSoqlForAutomation(automation);
+        Test.stopTest();
+
+        Assert.isTrue(soql.contains('FROM VRNA__Policy__c'), 'Query must target Policy: ' + soql);
+        Assert.isTrue(!soql.contains('TODAY_BIZ_DAYS_'), 'Legacy automation must not get biz-days literal: ' + soql);
+        String upperSoql = soql.toUpperCase();
+        Integer selectIdx = upperSoql.indexOf('SELECT ');
+        Integer fromIdx = upperSoql.indexOf(' FROM ');
+        String selectClause = soql.substring(selectIdx + 7, fromIdx);
+        Assert.isTrue(
+            !selectClause.toUpperCase().contains(anchorField.toUpperCase()),
+            'Legacy automation (null Biz_Days_From_Anchor__c) must not inject anchor field into dashboard SELECT. Got: ' +
+            selectClause
+        );
+    }
+
+    private static void seedMapping(
+        String stage,
+        String period,
+        String subMenu,
+        String target,
+        String anchor,
+        String direction
+    ) {
+        insert new Lifecycle_Stage_Mapping__c(
+            Mapping_Key__c = stage + '|' + period + '|' + (subMenu == null ? '' : subMenu) + '|' + target,
+            Lifecycle_Stage__c = stage,
+            Period__c = period,
+            Sub_Menu__c = subMenu,
+            Target_Object__c = target,
+            Anchor_Date_Field__c = anchor,
+            Anchor_Date_Label__c = anchor,
+            Direction__c = direction,
+            Is_Active__c = true
+        );
+    }
 }

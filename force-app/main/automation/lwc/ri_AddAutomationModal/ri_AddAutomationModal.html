@@ -56,6 +56,8 @@
                                         is-view-mode={isViewMode}
                                         automation-name={automationName}
                                         lifecycle-stage={lifecycleStage}
+                                        period={period}
+                                        sub-menu={subMenu}
                                         schedule-frequency={scheduleFrequency}
                                         execution-time={executionTime}
                                         is-active={isActive}
@@ -66,9 +68,13 @@
                                         execution-time-error={executionTimeError}
                                         show-execution-time={showExecutionTime}
                                         lifecycle-stage-options={lifecycleStageOptions}
+                                        period-options={periodOptions}
+                                        sub-menu-options={subMenuOptions}
                                         schedule-frequency-options={scheduleFrequencyOptions}
                                         onautomationnamechange={handleAutomationNameChange}
                                         onlifecyclestagechange={handleLifecycleStageChange}
+                                        onperiodchange={handlePeriodChange}
+                                        onsubmenuchange={handleSubMenuChange}
                                         onschedulefrequencychange={handleScheduleFrequencyChange}
                                         onexecutiontimechange={handleExecutionTimeChange}
                                         onisactivechange={handleIsActiveChange}

@@ -3,7 +3,7 @@
  *              Maps person (name, email, phone, DOB), address (from Account shipping), and currentProducts (from active policies).
  * @group Athena
  * @author Sumee
- * @last modified on  : 05-15-2026
+ * @last modified on  : 06-04-2026
  * @last modified by  : Ranjan Koirala
  */
 public with sharing class RI_AthenaRecommendationRequestBuilder {
@@ -30,6 +30,7 @@ public with sharing class RI_AthenaRecommendationRequestBuilder {
         'Hurricane' => 'hurricane',
         'Identity Theft' => 'identity_theft',
         'Installation / Builders Risk' => 'installation_builders_risk',
+        'Manufactured Homes' => 'manufactured_homes',
         'Mobile Homeowners' => 'mobile_homeowners',
         'Motorcycle' => 'motorcycle',
         'Personal & Premises Liability' => 'personal_premises_liability',

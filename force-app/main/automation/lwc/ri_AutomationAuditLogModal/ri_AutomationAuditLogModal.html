@@ -1,0 +1,117 @@
+<template>
+    <template if:true={showModal}>
+        <div class="audit-modal-backdrop" onclick={handleClose}></div>
+        <section role="dialog" aria-modal="true" aria-labelledby="audit-modal-heading" class="audit-modal-shell">
+            <div class="audit-modal-content">
+                <div class="audit-modal-close-row">
+                    <button class="audit-modal-close-button" title="Close" onclick={handleClose}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                </div>
+
+                <div class="audit-modal-card">
+                    <header class="audit-modal-header">
+                        <h2 id="audit-modal-heading" class="audit-modal-title">{modalTitle}</h2>
+                        <p class="audit-modal-subtitle">Read-only record of every configuration change</p>
+                    </header>
+
+                    <div class="audit-modal-toolbar">
+                        <div class="audit-filter">
+                            <lightning-combobox
+                                name="userFilter"
+                                value={selectedUserId}
+                                options={userOptions}
+                                onchange={handleUserChange}
+                                variant="label-stacked"
+                            ></lightning-combobox>
+                        </div>
+                        <div class="audit-filter">
+                            <lightning-input
+                                type="date"
+                                name="startDate"
+                                placeholder="From"
+                                value={startDate}
+                                onchange={handleStartDateChange}
+                                variant="label-stacked"
+                            ></lightning-input>
+                        </div>
+                        <div class="audit-filter">
+                            <lightning-input
+                                type="date"
+                                name="endDate"
+                                placeholder="To"
+                                value={endDate}
+                                onchange={handleEndDateChange}
+                                variant="label-stacked"
+                            ></lightning-input>
+                        </div>
+                        <div class="audit-filter-actions">
+                            <lightning-button variant="neutral" label="Clear" icon-name="utility:close" onclick={handleClearFilters}></lightning-button>
+                            <lightning-button variant="neutral" label="Refresh" icon-name="utility:refresh" onclick={handleRefresh}></lightning-button>
+                            <lightning-button class="audit-export-btn" variant="brand" label="Export CSV" icon-name="utility:download" onclick={handleExportCsv} disabled={exportDisabled}></lightning-button>
+                        </div>
+                    </div>
+
+                    <div class="audit-modal-body">
+                        <template if:true={truncated}>
+                            <div class="audit-truncated-notice">
+                                Showing the most recent 500 entries. Narrow the filters to see older history.
+                            </div>
+                        </template>
+
+                        <template if:true={isLoading}>
+                            <div class="slds-is-relative slds-m-around_large">
+                                <lightning-spinner size="medium" alternative-text="Loading audit log"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template if:false={isLoading}>
+                            <template if:true={hasEntries}>
+                                <ul class="audit-timeline">
+                                    <template for:each={decoratedEntries} for:item="entry">
+                                        <li key={entry.key} class="audit-row">
+                                            <div class="audit-row-date">
+                                                <lightning-formatted-date-time
+                                                    value={entry.occurredAt}
+                                                    year="numeric"
+                                                    month="short"
+                                                    day="2-digit"
+                                                    hour="2-digit"
+                                                    minute="2-digit"
+                                                ></lightning-formatted-date-time>
+                                            </div>
+                                            <div class="audit-row-divider"></div>
+                                            <div class="audit-row-body">
+                                                <div class="audit-row-top">
+                                                    <span class={entry.badgeClass}>{entry.actionType}</span>
+                                                    <span class="audit-row-record-type">{entry.recordType}</span>
+                                                </div>
+                                                <div class="audit-row-summary">{entry.summaryDisplay}</div>
+                                                <div class="audit-row-meta">
+                                                    <lightning-icon icon-name="utility:user" size="xx-small"></lightning-icon>
+                                                    <span class="audit-row-user">{entry.userDisplay}</span>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+
+                            <template if:false={hasEntries}>
+                                <div class="audit-empty">
+                                    <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                                    <p>No audit history yet for this automation.</p>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+
+                    <footer class="audit-modal-footer">
+                        <button class="slds-button slds-button_neutral" onclick={handleClose}>Close</button>
+                    </footer>
+                </div>
+            </div>
+        </section>
+    </template>
+</template>

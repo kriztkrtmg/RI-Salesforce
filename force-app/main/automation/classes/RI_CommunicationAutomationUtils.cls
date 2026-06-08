@@ -64,6 +64,17 @@ public with sharing class RI_CommunicationAutomationUtils {
         // Normalize TOMORROW, YESTERDAY, bare PLUS/MINUS patterns to TODAY_PLUS_N / TODAY_MINUS_N
         whereClause = RI_CommunicationAutomationDateUtils.normalizeDateLiterals(whereClause);
 
+        // Resolve TODAY_BIZ_DAYS_PLUS_N / TODAY_BIZ_DAYS_MINUS_N FIRST. The longer biz-day literal
+        // contains the bare 'TODAY' token, which expandDateTimeEqualityToRanges below would
+        // otherwise match (its regex treats TODAY as a base literal with optional _PLUS/_MINUS_N
+        // suffix). Resolving biz-day to a concrete date first makes the substring inert.
+        if (whereClause.contains('TODAY_BIZ_DAYS_PLUS_')) {
+            whereClause = RI_CommunicationAutomationDateUtils.processTodayBizDaysPlusFormat(whereClause);
+        }
+        if (whereClause.contains('TODAY_BIZ_DAYS_MINUS_')) {
+            whereClause = RI_CommunicationAutomationDateUtils.processTodayBizDaysMinusFormat(whereClause);
+        }
+
         // Expand DateTime equality conditions to day ranges
         whereClause = RI_CommunicationAutomationDateUtils.expandDateTimeEqualityToRanges(whereClause);
 

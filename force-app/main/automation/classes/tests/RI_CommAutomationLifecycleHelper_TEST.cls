@@ -264,6 +264,36 @@ private class RI_CommAutomationLifecycleHelper_TEST {
     }
 
     @IsTest
+    static void testStartAutomationSetsCatchupBaselineTime() {
+        Communication_Automation__c testAutomation = [
+            SELECT Id, Is_Active__c, Catchup_Baseline_Time__c
+            FROM Communication_Automation__c
+            WHERE Name = 'Test Lifecycle Automation'
+            LIMIT 1
+        ];
+
+        // Simulate a long-paused automation: inactive with a stale baseline 30 days in the past.
+        testAutomation.Is_Active__c = false;
+        testAutomation.Catchup_Baseline_Time__c = DateTime.now().addDays(-30);
+        update testAutomation;
+
+        Test.startTest();
+        RI_CommAutomationLifecycleHelper.startAutomation(testAutomation.Id);
+        Test.stopTest();
+
+        Communication_Automation__c started = [
+            SELECT Catchup_Baseline_Time__c
+            FROM Communication_Automation__c
+            WHERE Id = :testAutomation.Id
+        ];
+        Assert.areNotEqual(null, started.Catchup_Baseline_Time__c, 'Catchup_Baseline_Time__c should not be null');
+        Assert.isTrue(
+            started.Catchup_Baseline_Time__c.getTime() > DateTime.now().addMinutes(-5).getTime(),
+            'startAutomation must reset Catchup_Baseline_Time__c to ~now() — this is the long-paused-restart fix'
+        );
+    }
+
+    @IsTest
     static void testStartAutomationWithSchedulingFailure() {
         Communication_Automation__c testAutomation = [
             SELECT Id, Name, Is_Active__c, Schedule_Frequency__c

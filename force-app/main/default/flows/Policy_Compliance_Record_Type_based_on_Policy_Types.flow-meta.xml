@@ -227,6 +227,7 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Condominium&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Condo&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Mobile Homeowners&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Manufactured Homes&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Flood&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Umbrella&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Inland Marine&quot;),

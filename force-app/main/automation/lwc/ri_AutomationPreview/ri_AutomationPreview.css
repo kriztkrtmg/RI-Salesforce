@@ -1,4 +1,108 @@
 /* Preview Modal Styles */
+.preview-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(24, 24, 24, 0.45);
+}
+
+.preview-modal-shell {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(980px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    z-index: 10001;
+    isolation: isolate;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.preview-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.preview-modal-close-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.preview-modal-close-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid #5c5c5c;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.preview-modal-close-button lightning-icon {
+    --sds-c-icon-color-foreground: #232a40;
+}
+
+.preview-modal-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 -1px 1.7px rgba(0, 0, 0, 0.026), 0 5.7px 5.9px rgba(0, 0, 0, 0.07), 0 0 5.9px rgba(0, 0, 0, 0.07);
+    overflow: hidden;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.preview-modal-header,
+.preview-modal-body,
+.preview-modal-footer,
+.preview-section,
+.email-preview,
+.task-preview,
+.sms-preview {
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.preview-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.preview-modal-title {
+    margin: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #03234d;
+}
+
+.preview-modal-body {
+    padding: 16px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+}
+
+.preview-modal-footer {
+    box-sizing: border-box;
+    border-top: 1px solid #c9c9c9;
+    padding: 16px 12px;
+}
+
+.preview-modal-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+}
+
 .preview-section {
     margin-bottom: 2rem;
     padding: 1.5rem;
@@ -75,44 +179,6 @@
     font-size: 0.875rem;
 }
 
-/* Ensure modal doesn't affect page layout */
-.slds-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 9000;
-}
-
-/* Increase modal size */
-.slds-modal__container {
-    max-width: 50% !important;
-    width: 50% !important;
-    max-height: 100vh !important;
-}
-
-.slds-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 8999;
-}
-
-/* Modal animation */
-.slds-modal {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.slds-modal.slds-fade-in-open {
-    opacity: 1;
-    visibility: visible;
-}
-
 /* Responsive design */
 @media (max-width: 768px) {
     .email-info-grid,
@@ -124,10 +190,12 @@
     .preview-section {
         padding: 1rem;
     }
-}
+    .preview-modal-shell {
+        width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+    }
 
-/* Backdrop blur effect */
-.backdrop-blur {
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    .preview-modal-body {
+        max-height: calc(100vh - 220px);
+    }
 }

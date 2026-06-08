@@ -18,10 +18,17 @@ private class RI_CommAutomationTargetFilter_TEST {
             LIMIT 1
         ];
 
+        // Agency targeting now resolves Ids → Names against Agency__c, because the underlying
+        // Policy.VRNA__Branch__c is a picklist of agency names (not a lookup). Seed real Agency__c
+        // rows so the filter actually builds a non-empty IN clause.
+        Agency__c agencyOne = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
+        Agency__c agencyTwo = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
+        insert new List<Agency__c>{ agencyOne, agencyTwo };
+
         System.runAs(adminUser) {
             Communication_Automation__c automation = new Communication_Automation__c(
                 Target_Object__c = 'VRNA__Policy__c',
-                Target_Agencies__c = '001000000000AAA,001000000000BBB',
+                Target_Agencies__c = String.valueOf(agencyOne.Id) + ',' + String.valueOf(agencyTwo.Id),
                 Target_Producers__c = '005000000000AAA,005000000000BBB',
                 OwnerId = adminUser.Id
             );

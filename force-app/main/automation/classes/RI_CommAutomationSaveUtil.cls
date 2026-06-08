@@ -43,6 +43,8 @@ public with sharing class RI_CommAutomationSaveUtil {
             Name = automationData.automationName,
             Target_Object__c = automationData.targetObject,
             Lifecycle_Stage__c = automationData.lifecycleStage,
+            Period__c = automationData.period,
+            Sub_Menu__c = automationData.subMenu,
             Schedule_Frequency__c = automationData.scheduleFrequency,
             Execution_Time__c = parsedExecutionTime,
             Next_Execution_Time__c = parsedExecutionTime,
@@ -52,61 +54,117 @@ public with sharing class RI_CommAutomationSaveUtil {
             Type__c = finalType,
             Target_Agencies__c = automationData.targetAgencies,
             Target_Producers__c = automationData.targetProducers,
-            Where_Clause__c = automationData.whereClause
+            Where_Clause__c = automationData.whereClause,
+            Biz_Days_From_Anchor__c = automationData.bizDaysFromAnchor
         );
     }
 
     /**
-     * @description Creates a Communication_Automation_User_Activation__c record for the automation owner
-     *              when the owner is a non-admin user. This ensures that newly created automations owned
-     *              by standard users start with an active self-subscription so user-activation filters
-     *              do not block execution/counts by default. Admin-owned automations are intentionally
-     *              excluded so admins are not treated as producers unless they explicitly subscribe.
-     * @param automationId The automation Id for which to create the activation.
-     * @param ownerId Owner Id of the automation.
+     * @description Wipes and recreates the Communication_Automation_User_Activation__c subscriber set
+     *              for an automation to match its current Target_Agencies__c / Target_Producers__c
+     *              configuration. Idempotent — safe to call on every save (insert and update).
+     *
+     *              Desired user set =
+     *                  ownerId
+     *                  ∪ each Id in targetProducersCsv
+     *                  ∪ each User__c from active Agency_Member__c rows whose Agency__c ∈ targetAgenciesCsv
+     *
+     *              Blank targets → owner is the only subscriber. Deduplicates across producers and agency
+     *              members. All resulting rows are inserted with Is_Active__c = true,
+     *              Filter_Type__c = 'Producer'.
+     *
+     *              Replaces the previous createSelfActivationRecord helper, which only handled the owner.
+     *              See docs/superpowers/specs/2026-05-18-auto-subscribe-from-targets-design.md.
+     *
+     * @param automationId Automation record Id. Null → no-op.
+     * @param ownerId Automation owner User Id. Null → no-op.
+     * @param targetAgenciesCsv Comma-joined Branch Ids; blank means no agency targeting.
+     * @param targetProducersCsv Comma-joined User Ids; blank means no explicit producer list.
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    public static void createSelfActivationRecord(String automationId, Id ownerId) {
-        if (String.isBlank(automationId) || ownerId == null) {
+    public static void syncAutomationSubscribers(
+        Id automationId,
+        Id ownerId,
+        String targetAgenciesCsv,
+        String targetProducersCsv
+    ) {
+        if (automationId == null || ownerId == null) {
             return;
         }
-
-        // Do not auto-subscribe admin owners; they should opt in explicitly.
-        if (
-            RI_CommAutomationUserPermissions.isSystemAdministratorUser(ownerId) ||
-            !Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()
-        ) {
+        if (!Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()) {
+            Logger.warn('syncAutomationSubscribers - CRUD denied; skipping.');
             return;
         }
 
         try {
-            // Find any existing activation for this owner/automation (active or inactive).
-            List<Communication_Automation_User_Activation__c> existing = [
-                SELECT Id, Is_Active__c
-                FROM Communication_Automation_User_Activation__c
-                WHERE Communication_Automation__c = :automationId AND User__c = :ownerId
-                LIMIT 1
-            ];
+            // 1. Compute desired user set
+            Set<Id> desired = new Set<Id>{ ownerId };
 
-            if (!existing.isEmpty()) {
-                Communication_Automation_User_Activation__c activation = existing[0];
-                if (!activation.Is_Active__c) {
-                    activation.Is_Active__c = true;
-                    update activation;
+            if (String.isNotBlank(targetProducersCsv)) {
+                for (String raw : targetProducersCsv.split(',')) {
+                    String trimmed = raw.trim();
+                    if (String.isBlank(trimmed)) {
+                        continue;
+                    }
+                    try {
+                        desired.add((Id) trimmed);
+                    } catch (Exception ignore) {
+                        // Skip malformed Id silently — same defensive posture as other CSV parsers in this module.
+                    }
                 }
-                return;
             }
 
-            Communication_Automation_User_Activation__c activationRecord = new Communication_Automation_User_Activation__c(
-                Communication_Automation__c = automationId,
-                User__c = ownerId,
-                Is_Active__c = true,
-                Filter_Type__c = 'Producer'
-            );
+            if (String.isNotBlank(targetAgenciesCsv)) {
+                Set<Id> agencyIds = new Set<Id>();
+                for (String raw : targetAgenciesCsv.split(',')) {
+                    String trimmed = raw.trim();
+                    if (String.isBlank(trimmed)) {
+                        continue;
+                    }
+                    try {
+                        agencyIds.add((Id) trimmed);
+                    } catch (Exception ignore) {
+                        // Skip malformed Id silently.
+                    }
+                }
+                if (!agencyIds.isEmpty() && Schema.sObjectType.Agency_Member__c.isAccessible()) {
+                    for (Agency_Member__c m : [
+                        SELECT User__c
+                        FROM Agency_Member__c
+                        WHERE Agency__c IN :agencyIds AND Active_Status__c = 'Active' AND User__c != NULL
+                    ]) {
+                        desired.add(m.User__c);
+                    }
+                }
+            }
 
-            insert activationRecord;
+            // 2. Wipe existing activations for this automation
+            List<Communication_Automation_User_Activation__c> existing = [
+                SELECT Id
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
+            if (!existing.isEmpty()) {
+                delete existing;
+            }
+
+            // 3. Recreate from the desired set
+            List<Communication_Automation_User_Activation__c> fresh = new List<Communication_Automation_User_Activation__c>();
+            for (Id uid : desired) {
+                fresh.add(
+                    new Communication_Automation_User_Activation__c(
+                        Communication_Automation__c = automationId,
+                        User__c = uid,
+                        Is_Active__c = true,
+                        Filter_Type__c = 'Producer'
+                    )
+                );
+            }
+            if (!fresh.isEmpty()) {
+                insert fresh;
+            }
         } catch (Exception e) {
-            Logger.error('createSelfActivationRecord - Error creating activation record: ' + e.getMessage(), e);
+            Logger.error('syncAutomationSubscribers - Error: ' + e.getMessage(), e);
         }
     }
 
@@ -116,11 +174,57 @@ public with sharing class RI_CommAutomationSaveUtil {
      * @return DateTime The parsed execution time
      */
     public static DateTime parseExecutionTime(RI_CommAutomationWrapperHelper.AutomationData automationData) {
-        if (automationData.scheduleFrequency == 'Daily') {
-            return RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime);
-        } else {
+        if (automationData.scheduleFrequency != 'Daily') {
             return DateTime.now();
         }
+        return resolveDailyExecutionTime(automationData.executionTime);
+    }
+
+    /**
+     * @description Resolves the executionTime payload field into a DateTime. Supports two
+     *              formats so the new drawer and the legacy modal can coexist:
+     *
+     *              1. Bare 'HH:mm' (new drawer):
+     *                 ALWAYS interpreted as America/New_York (EST/EDT) local time,
+     *                 regardless of the running user's SF timezone. This keeps the
+     *                 trigger time stable whether the saving user is in PST, EST, IST, etc.
+     *                 Returns the corresponding UTC instant.
+     *
+     *              2. ISO 'yyyy-MM-ddTHH:mm[:ss[.SSS]Z]' (legacy modal):
+     *                 Falls through to the existing parseDateTime path, preserving
+     *                 backward compatibility (and its existing TZ quirk — see
+     *                 ARCHITECTURE.md quirk #2).
+     */
+    private static DateTime resolveDailyExecutionTime(String input) {
+        if (String.isBlank(input)) {
+            return DateTime.now();
+        }
+        // 'T' separator means the legacy datetime-local ISO shape; route there.
+        if (input.contains('T')) {
+            return RI_CommunicationAutomationUtils.parseDateTime(input);
+        }
+        String[] parts = input.split(':');
+        if (parts.size() < 2) {
+            return DateTime.now();
+        }
+        Integer hour = Integer.valueOf(parts[0]);
+        Integer minute = Integer.valueOf(parts[1]);
+
+        // Compute "today" in EST (NOT in user's SF TZ) so admins in any timezone see
+        // a consistent schedule. Then build the UTC instant equivalent to <today EST HH:mm>.
+        TimeZone est = TimeZone.getTimeZone('America/New_York');
+        DateTime nowUtc = DateTime.now();
+        Long estOffsetForNow = est.getOffset(nowUtc); // ms east of UTC; negative for EST/EDT
+        DateTime nowAsEstClock = DateTime.newInstance(nowUtc.getTime() + estOffsetForNow);
+        Integer estYear = nowAsEstClock.yearGmt();
+        Integer estMonth = nowAsEstClock.monthGmt();
+        Integer estDay = nowAsEstClock.dayGmt();
+
+        // Build the "today HH:mm EST" instant: first compose as if it were UTC, then
+        // subtract the EST offset to get the true UTC moment.
+        DateTime asIfUtc = DateTime.newInstanceGmt(estYear, estMonth, estDay, hour, minute, 0);
+        Long estOffsetForDate = est.getOffset(asIfUtc);
+        return DateTime.newInstance(asIfUtc.getTime() - estOffsetForDate);
     }
 
     /**
@@ -220,13 +324,13 @@ public with sharing class RI_CommAutomationSaveUtil {
         existingAutomation.Name = automationData.automationName;
         existingAutomation.Target_Object__c = automationData.targetObject;
         existingAutomation.Lifecycle_Stage__c = automationData.lifecycleStage;
+        existingAutomation.Period__c = automationData.period;
+        existingAutomation.Sub_Menu__c = automationData.subMenu;
         existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
         existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
-            ? RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime)
+            ? resolveDailyExecutionTime(automationData.executionTime)
             : existingAutomation.Execution_Time__c;
-        existingAutomation.Next_Execution_Time__c = RI_CommunicationAutomationUtils.parseDateTime(
-            automationData.executionTime
-        );
+        existingAutomation.Next_Execution_Time__c = resolveDailyExecutionTime(automationData.executionTime);
         existingAutomation.Is_Active__c = automationData.isActive != null
             ? Boolean.valueOf(automationData.isActive)
             : false;
@@ -256,5 +360,6 @@ public with sharing class RI_CommAutomationSaveUtil {
         existingAutomation.Target_Agencies__c = automationData.targetAgencies;
         existingAutomation.Target_Producers__c = automationData.targetProducers;
         existingAutomation.Where_Clause__c = automationData.whereClause;
+        existingAutomation.Biz_Days_From_Anchor__c = automationData.bizDaysFromAnchor;
     }
 }

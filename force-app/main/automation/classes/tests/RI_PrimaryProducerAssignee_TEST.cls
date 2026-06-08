@@ -71,4 +71,30 @@ private class RI_PrimaryProducerAssignee_TEST {
 
         System.assertEquals(null, result, 'Should return null when no producer');
     }
+
+    @IsTest
+    static void testHousePolicyAssignsToAccountManager() {
+        // House policies have no Primary Producer; the task must be assigned to the Account Manager.
+        // In-memory record (no DML) — isPolicyRecord checks only the SObjectType, and getAssignee
+        // reads fields via getPopulatedFieldsAsMap, so only the set fields are needed.
+        Id accountManagerUserId = UserInfo.getUserId();
+        VRNA__Policy__c housePolicy = new VRNA__Policy__c(
+            VRNA__House__c = true,
+            VRNA__Account_Manager__c = accountManagerUserId
+        );
+        Map<String, Object> bulkData = new Map<String, Object>{
+            'accountManagerUserMap' => new Map<Id, User>{ accountManagerUserId => new User(Id = accountManagerUserId) },
+            'producerUserMap' => new Map<Id, User>()
+        };
+
+        Test.startTest();
+        Id assigneeId = RI_PrimaryProducerAssignee.getAssignee(housePolicy, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(
+            accountManagerUserId,
+            assigneeId,
+            'House policy task should be assigned to the Account Manager'
+        );
+    }
 }

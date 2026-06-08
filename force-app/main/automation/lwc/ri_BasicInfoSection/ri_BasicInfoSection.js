@@ -3,6 +3,8 @@ import { LightningElement, track, api } from 'lwc';
 export default class RI_BasicInfoSection extends LightningElement {
     @api automationName = '';
     @api lifecycleStage = '';
+    @api period = '';
+    @api subMenu = '';
     @api scheduleFrequency = 'Daily';
     @api executionTime = '';
     @api isActive = false;
@@ -22,6 +24,8 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     // Options for comboboxes
     @api lifecycleStageOptions = [];
+    @api periodOptions = [];
+    @api subMenuOptions = [];
     @api scheduleFrequencyOptions = [];
     
     connectedCallback() {
@@ -105,6 +109,18 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     handleLifecycleStageChange(event) {
         this.dispatchEvent(new CustomEvent('lifecyclestagechange', {
+            detail: { value: event.detail.value }
+        }));
+    }
+
+    handlePeriodChange(event) {
+        this.dispatchEvent(new CustomEvent('periodchange', {
+            detail: { value: event.detail.value }
+        }));
+    }
+
+    handleSubMenuChange(event) {
+        this.dispatchEvent(new CustomEvent('submenuchange', {
             detail: { value: event.detail.value }
         }));
     }

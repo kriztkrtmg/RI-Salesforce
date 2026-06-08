@@ -48,6 +48,9 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Name,
                 Target_Object__c,
                 Lifecycle_Stage__c,
+                Period__c,
+                Sub_Menu__c,
+                Biz_Days_From_Anchor__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
                 Is_Active__c,
@@ -220,6 +223,12 @@ public with sharing class RI_OnboardingSequenceHelper {
         // 2. Single query: which of the feasible Daily automations have already been triggered for this record today?
         Set<Id> alreadyRunToday = getAutomationIdsAlreadyRunForRecordToday(recordId, feasibleDailyAutomationIds);
 
+        // 2b. Single query: which feasible automations have an active Skipped_Automation__c row
+        // matching their next-execution date for this record? Pre-computes the per-card
+        // "isOnboardingEnabled" flag in one SOQL instead of one per automation (Bug: SOQL-101 in
+        // RI_OnboardingAutomationController.getOnboardingStatus loop).
+        Set<Id> skippedAutomationIds = getSkippedAutomationIdsForRecord(feasibleAutomations, recordId);
+
         // 3. Second pass: only show automations that are upcoming and not already executed
         Date today = Date.today();
         for (Communication_Automation__c automation : feasibleAutomations) {
@@ -235,8 +244,23 @@ public with sharing class RI_OnboardingSequenceHelper {
                 RI_OnboardingSequenceController.AutomationData data = buildAutomationData(
                     automation,
                     record,
-                    objectType
+                    objectType,
+                    skippedAutomationIds
                 );
+
+                // Exclude anchored automations (lifecycle biz-days anchor) when the record's anchor
+                // date is null. The scheduler/Next-target query appends `anchorField = <date>`, which
+                // a null anchor can never match — so such an automation can never fire for this
+                // record. A null calculatedExecutionDate on an anchored automation means exactly that.
+                // Hiding it here keeps the tab consistent with Next target records and what sends.
+                if (usesBizDaysAnchor(automation) && data.calculatedExecutionDate == null) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: biz-days anchor date is null on this record (cannot fire).'
+                    );
+                    continue;
+                }
 
                 // Exclude automations whose calculated execution date is in the past
                 if (data.calculatedExecutionDate != null && data.calculatedExecutionDate < today) {
@@ -394,11 +418,15 @@ public with sharing class RI_OnboardingSequenceHelper {
             );
             Logger.info('Targeted where clause: ' + targetedWhereClause);
 
-            // Append communication flags for the automation's target object
+            // Append communication flags for the automation's target object.
+            // Task-only automations skip the insured-comm + CCV gates so internal
+            // tasks aren't blocked by customer opt-in.
             String targetObject = automation.Target_Object__c;
+            Boolean hasEmailOrSmsForFlags = RI_CommAutomationSchedulerHelper.automationHasEmailOrSmsChild(automation);
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
                 targetedWhereClause,
-                targetObject
+                targetObject,
+                hasEmailOrSmsForFlags
             );
             Logger.info('Final where clause: ' + finalWhereClause);
 
@@ -490,6 +518,64 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
+     * @description Bulk equivalent of RI_OnboardingAutomationController.getOnboardingStatus.
+     *              For every feasible automation, returns the set whose Skipped_Automation__c
+     *              row matches the automation's next-execution date for this record. Used by
+     *              buildAutomationData to flip isOnboardingEnabled without an N+1 SOQL.
+     *
+     *              Next-execution date is derived in-memory from the already-loaded
+     *              Communication_Automation__c fields (Next_Execution_Time__c → Execution_Time__c
+     *              → TODAY fallback), mirroring RI_SkippedAutomationHandler.getNextExecutionDate.
+     * @param feasibleAutomations Automations that passed the criteria check
+     * @param recordId Target record Id
+     * @return Set<Id> Automation Ids that should render as toggle-off (skipped) on the UI
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Set<Id> getSkippedAutomationIdsForRecord(
+        List<Communication_Automation__c> feasibleAutomations,
+        String recordId
+    ) {
+        Set<Id> skipped = new Set<Id>();
+        if (feasibleAutomations == null || feasibleAutomations.isEmpty() || String.isBlank(recordId)) {
+            return skipped;
+        }
+        if (!Schema.sObjectType.Skipped_Automation__c.isAccessible()) {
+            return skipped;
+        }
+
+        Map<Id, Date> nextExecByAutomation = new Map<Id, Date>();
+        for (Communication_Automation__c automation : feasibleAutomations) {
+            Date nextExec = Date.today();
+            if (automation.Next_Execution_Time__c != null) {
+                nextExec = automation.Next_Execution_Time__c.date();
+            } else if (automation.Execution_Time__c != null) {
+                nextExec = automation.Execution_Time__c.date();
+            }
+            nextExecByAutomation.put(automation.Id, nextExec);
+        }
+
+        Set<Id> automationIds = nextExecByAutomation.keySet();
+        try {
+            for (Skipped_Automation__c row : [
+                SELECT Communication_Automation__c, Next_Execution_Date__c
+                FROM Skipped_Automation__c
+                WHERE
+                    Communication_Automation__c IN :automationIds
+                    AND Target_Record_ID__c = :recordId
+                    AND Active__c = TRUE
+            ]) {
+                Date expected = nextExecByAutomation.get(row.Communication_Automation__c);
+                if (expected != null && expected == row.Next_Execution_Date__c) {
+                    skipped.add(row.Communication_Automation__c);
+                }
+            }
+        } catch (Exception e) {
+            Logger.warn('Could not bulk-query Skipped_Automation__c: ' + e.getMessage());
+        }
+        return skipped;
+    }
+
+    /**
      * @description Builds automation data for a record
      * @param automation The automation configuration
      * @param record The record
@@ -500,6 +586,24 @@ public with sharing class RI_OnboardingSequenceHelper {
         Communication_Automation__c automation,
         SObject record,
         String objectType
+    ) {
+        // Legacy entry point. The bulk-aware overload below avoids the per-call
+        // RI_OnboardingAutomationController.getOnboardingStatus SOQL. Kept for callers
+        // that don't have a precomputed skipped-set yet.
+        return buildAutomationData(automation, record, objectType, null);
+    }
+
+    /**
+     * @description Bulk-aware overload. When `skippedAutomationIds` is non-null, the
+     * per-automation onboarding-status SOQL in RI_OnboardingAutomationController is
+     * short-circuited; callers are responsible for pre-fetching the set in a single
+     * query (see getSkippedAutomationIdsForRecord).
+     */
+    public static RI_OnboardingSequenceController.AutomationData buildAutomationData(
+        Communication_Automation__c automation,
+        SObject record,
+        String objectType,
+        Set<Id> skippedAutomationIds
     ) {
         RI_OnboardingSequenceController.AutomationData data = new RI_OnboardingSequenceController.AutomationData();
 
@@ -515,7 +619,9 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.appliesTo = getObjectTypeLabel(automation.Target_Object__c);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
-        data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
+        data.isOnboardingEnabled = skippedAutomationIds != null
+            ? !skippedAutomationIds.contains(automation.Id)
+            : RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
 
@@ -582,16 +688,24 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
-     * @description Calculates the execution date for a specific record based on the automation's
-     *              where clause date expression. E.g. if the policy expires May 23 and the
-     *              automation uses TODAY_PLUS_30, execution date = May 23 - 30 = April 23.
+     * @description Calculates the execution date for a specific record. Resolution order:
+     *              1. Biz-days anchor (Biz_Days_From_Anchor__c + Lifecycle_Stage_Mapping__c).
+     *                 Mirrors what RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition
+     *                 does at runtime, so the Automations tab and the scheduler agree on the
+     *                 fire date for any automation that uses the lifecycle-stage anchor mechanism.
+     *              2. Date literal in Where_Clause__c (TODAY_PLUS_N etc.) — legacy path.
      * @param automation The automation configuration
      * @param record The target record
-     * @return Date The calculated execution date, or null if not applicable
+     * @return Date The calculated execution date, or null if neither path resolves
      */
     @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
     private static Date calculateRecordExecutionDate(Communication_Automation__c automation, SObject record) {
         try {
+            Date bizDaysFireDate = resolveBizDaysAnchorFireDate(automation, record);
+            if (bizDaysFireDate != null) {
+                return bizDaysFireDate;
+            }
+
             RI_CommunicationAutomationDateUtils.DateExpressionInfo dateInfo = RI_CommunicationAutomationDateUtils.extractDateExpression(
                 automation.Where_Clause__c
             );
@@ -599,50 +713,101 @@ public with sharing class RI_OnboardingSequenceHelper {
                 return null;
             }
 
-            // Query the target record's date field value.
-            // For Policy Change automations viewed from a Policy page, the target object
-            // is VRNA__Change_Request_Endorsement__c but the record is a Policy — query
-            // the endorsement linked to the policy instead.
-            String recordId = String.escapeSingleQuotes((String) record.get('Id'));
-            String targetObject = automation.Target_Object__c;
-            String recordObjectType = record.getSObjectType().getDescribe().getName();
-            String dateQuery;
-            if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
-                dateQuery =
-                    'SELECT ' +
-                    dateInfo.fieldName +
-                    ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
-                    recordId +
-                    '\' ORDER BY CreatedDate DESC LIMIT 1';
-            } else {
-                dateQuery =
-                    'SELECT ' +
-                    dateInfo.fieldName +
-                    ' FROM ' +
-                    targetObject +
-                    ' WHERE Id = \'' +
-                    recordId +
-                    '\' LIMIT 1';
-            }
-            List<SObject> dateRecords = Database.query(dateQuery);
-
-            if (!dateRecords.isEmpty()) {
-                Object dateValue = dateRecords[0].get(dateInfo.fieldName);
-                Date anchorDate = null;
-                if (dateValue instanceof Date) {
-                    anchorDate = (Date) dateValue;
-                } else if (dateValue instanceof DateTime) {
-                    anchorDate = ((DateTime) dateValue).date();
-                }
-                if (anchorDate != null) {
-                    // PLUS adds, MINUS subtracts — offset sign already reflects direction
-                    // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
-                    // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
-                    return anchorDate.addDays(dateInfo.offset);
-                }
+            Date anchorDate = readAnchorDateFromRecord(automation.Target_Object__c, record, dateInfo.fieldName);
+            if (anchorDate != null) {
+                // PLUS adds, MINUS subtracts — offset sign already reflects direction
+                // e.g. TODAY_PLUS_3 (offset=3): anchor + 3
+                // e.g. TODAY_MINUS_30 (offset=-30): anchor - 30
+                return anchorDate.addDays(dateInfo.offset);
             }
         } catch (Exception e) {
             Logger.warn('Could not calculate execution date: ' + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * @description True when the automation drives its fire date off the lifecycle biz-days anchor
+     *              mechanism — Biz_Days_From_Anchor__c is set AND an active Lifecycle_Stage_Mapping__c
+     *              with an Anchor_Date_Field__c exists. Mirrors the guard in
+     *              RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition so the tab's
+     *              "can this fire for the record?" decision matches what the scheduler / Next target
+     *              records query actually applies. When this is true but the record's anchor date is
+     *              null, the appended `anchorField = <date>` equality can never match, so the
+     *              automation must be hidden from the record's Automations tab.
+     * @param automation The automation (must have Biz_Days_From_Anchor__c, Lifecycle_Stage__c,
+     *                    Period__c, Sub_Menu__c, Target_Object__c populated).
+     * @return Boolean True if the automation uses the biz-days anchor mechanism.
+     */
+    @TestVisible
+    private static Boolean usesBizDaysAnchor(Communication_Automation__c automation) {
+        if (automation == null) {
+            return false;
+        }
+        // getPopulatedFieldsAsMap is defensive: matches applyBizDaysAnchorCondition's null-guard and
+        // avoids an SObjectException if Biz_Days_From_Anchor__c wasn't selected.
+        Object bizDaysObj = automation.getPopulatedFieldsAsMap().get('Biz_Days_From_Anchor__c');
+        if (bizDaysObj == null) {
+            return false;
+        }
+        Lifecycle_Stage_Mapping__c mapping = RI_CommAutomationSchedulerHelper.findMappingForAutomation(automation);
+        return mapping != null && String.isNotBlank(mapping.Anchor_Date_Field__c);
+    }
+
+    /**
+     * @description Resolves the per-record fire date using the lifecycle-stage anchor mechanism.
+     *              Direction=FROM   → fireDate = anchor + offset biz days (forward from anchor)
+     *              Direction=BEFORE → fireDate = anchor − offset biz days (back from anchor)
+     *              Returns null when Biz_Days_From_Anchor__c is null, no active mapping matches,
+     *              or the anchor field on the record is null.
+     */
+    @TestVisible
+    private static Date resolveBizDaysAnchorFireDate(Communication_Automation__c automation, SObject record) {
+        if (automation == null || record == null || automation.Biz_Days_From_Anchor__c == null) {
+            return null;
+        }
+        Lifecycle_Stage_Mapping__c mapping = RI_CommAutomationSchedulerHelper.findMappingForAutomation(automation);
+        if (mapping == null || String.isBlank(mapping.Anchor_Date_Field__c)) {
+            return null;
+        }
+        Date anchorDate = readAnchorDateFromRecord(automation.Target_Object__c, record, mapping.Anchor_Date_Field__c);
+        if (anchorDate == null) {
+            return null;
+        }
+        Integer offset = automation.Biz_Days_From_Anchor__c.intValue();
+        Integer signedOffset = ('BEFORE' == mapping.Direction__c) ? -offset : offset;
+        return RI_CommunicationAutomationDateUtils.addBusinessDays(anchorDate, signedOffset);
+    }
+
+    /**
+     * @description Reads a Date or DateTime field off the target record by API name. Handles the
+     *              Policy-Change-viewed-from-Policy case by querying the latest endorsement.
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection,PMD.ApexCRUDViolation')
+    private static Date readAnchorDateFromRecord(String targetObject, SObject record, String fieldName) {
+        String recordId = String.escapeSingleQuotes((String) record.get('Id'));
+        String recordObjectType = record.getSObjectType().getDescribe().getName();
+        String dateQuery;
+        if (targetObject == 'VRNA__Change_Request_Endorsement__c' && recordObjectType == 'VRNA__Policy__c') {
+            dateQuery =
+                'SELECT ' +
+                fieldName +
+                ' FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = \'' +
+                recordId +
+                '\' ORDER BY CreatedDate DESC LIMIT 1';
+        } else {
+            dateQuery = 'SELECT ' + fieldName + ' FROM ' + targetObject + ' WHERE Id = \'' + recordId + '\' LIMIT 1';
+        }
+        List<SObject> dateRecords = Database.query(dateQuery);
+        if (dateRecords.isEmpty()) {
+            return null;
+        }
+        Object dateValue = dateRecords[0].get(fieldName);
+        if (dateValue instanceof Date) {
+            return (Date) dateValue;
+        }
+        if (dateValue instanceof DateTime) {
+            return ((DateTime) dateValue).date();
         }
         return null;
     }

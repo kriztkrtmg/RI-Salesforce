@@ -87,6 +87,8 @@ public with sharing class RI_Policy {
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_PolicyUpdateHelper.updateParentPackageIdOnChildPolicies(current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, null);
+            // Bug #22: stamp Date_Moved_To_Quoting/Pending when policy is inserted with the matching status.
+            RI_PolicyUpdateHelper.updateMovedToDates(current, null);
             RI_PolicyUpdateHelper.updateRiskAddress(current);
             RI_PolicyUpdateHelper.populateConsentDetails(current);
         }
@@ -177,6 +179,8 @@ public with sharing class RI_Policy {
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
             RI_PolicyUpdateHelper.updatePolicyStatus(history, current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, historyMap);
+            // Bug #22: stamp Date_Moved_To_Quoting/Pending on VRNA__Status__c transitions.
+            RI_PolicyUpdateHelper.updateMovedToDates(current, historyMap);
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_Policy_CCV.handleCCVPolicy(current, historyMap);
             RI_ProposedCarrier.handleProposalPolicy(current, historyMap);

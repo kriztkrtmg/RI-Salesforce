@@ -12,8 +12,8 @@
                             <div class="slds-page-header__name">
                                 <div class="slds-page-header__name-title">
                                     <h1>
-                                        <span class="slds-page-header__title slds-truncate" title="SMS Template Builder">
-                                            SMS Template Builder
+                                        <span class="slds-page-header__title slds-truncate" title={builderHeading}>
+                                            {builderHeading}
                                         </span>
                                     </h1>
                                 </div>
@@ -33,7 +33,7 @@
                         ></lightning-button>
                         <lightning-button
                             variant="brand"
-                            label="Save Template"
+                            label={saveButtonLabel}
                             icon-name="utility:save"
                             onclick={handleSaveTemplate}
                         ></lightning-button>

@@ -230,18 +230,35 @@ public with sharing class RI_CommAutomationRecordsHelper {
      */
     private static Communication_Automation__c loadAutomation(String automationId) {
         try {
+            // Lifecycle_Stage__c, Period__c, Sub_Menu__c, and Biz_Days_From_Anchor__c are required
+            // for RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition; without them the
+            // records drilldown silently bypasses the biz-days anchor filter and shows records
+            // that won't actually fire.
             return [
                 SELECT
                     Id,
                     Name,
                     Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Period__c,
+                    Sub_Menu__c,
+                    Biz_Days_From_Anchor__c,
+                    Schedule_Frequency__c,
+                    Catchup_Baseline_Time__c,
                     Where_Clause__c,
                     Type__c,
                     Owner.Profile.Name,
                     Target_Agencies__c,
                     Target_Producers__c,
                     OwnerId,
-                    Job_Id__c
+                    Job_Id__c,
+                    // Channel children are required so RI_CommAutomationSchedulerHelper
+                    // .automationHasEmailOrSmsChild() can decide whether the insured-communication
+                    // gate applies. Without them the gate is skipped and the records drilldown lists
+                    // policies (e.g. with no communication-enabled Related_Branch) that won't send.
+                    (SELECT Id FROM Email_Automations__r),
+                    (SELECT Id FROM SMS_Automations__r),
+                    (SELECT Id FROM Task_Automations__r)
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1

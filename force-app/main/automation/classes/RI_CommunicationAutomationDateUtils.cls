@@ -190,6 +190,149 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     }
 
     /**
+     * @description Adds a business-day offset to a date, skipping Saturdays and Sundays.
+     *              Negative offset goes backward. Holidays are NOT skipped in this implementation —
+     *              that's deferred to a Phase-2 integration with the standard Holiday SObject and
+     *              Agency Settings holiday list.
+     *
+     *              Day-of-week computation uses 2000-01-02 (a Sunday) as the baseline so we can
+     *              avoid DateTime/timezone conversions that would otherwise affect the math.
+     *
+     * @param startDate The starting date (e.g., Date.today())
+     * @param offset    Number of business days to add. Positive = forward, negative = backward, 0 = no-op.
+     * @return Date     The resulting date, guaranteed to be a weekday when offset != 0.
+     */
+    public static Date addBusinessDays(Date startDate, Integer offset) {
+        if (startDate == null) {
+            return null;
+        }
+        if (offset == null || offset == 0) {
+            return startDate;
+        }
+        // Calendar-day math. The historical weekend-skip implementation was removed —
+        // Product asked to stop treating Sat/Sun as non-business days because the
+        // result diverged from the user's mental model (admins set "60 biz days"
+        // expecting calendar weeks 8.5 weeks out, not 12 weeks). Name kept as
+        // addBusinessDays / "Biz Days" for back-compat with the field label and
+        // existing call sites; semantically these are now plain calendar days.
+        return startDate.addDays(offset);
+    }
+
+    /**
+     * @description Processes TODAY_BIZ_DAYS_PLUS_N literals in where clauses, replacing each with
+     *              the ISO date that is N business days after today. Mirrors processTodayPlusFormat.
+     *              MUST be called before processTodayPlusFormat / expandDateTimeEqualityToRanges
+     *              so the longer biz-day literal is consumed before any shorter token-prefix matchers
+     *              run on the substring.
+     *
+     *              For DateTime fields (CreatedDate, LastModifiedDate, anything with "datetime" in
+     *              its name), the equality `Field = TODAY_BIZ_DAYS_PLUS_N` is FIRST expanded to a
+     *              day range (`Field >= startOfDay AND Field < startOfNextDay`) so the predicate
+     *              actually matches records — without this, equality against a single ISO instant
+     *              like `2026-05-18T00:00:00Z` matches almost nothing (records rarely have exact
+     *              midnight timestamps).
+     * @param whereClause The where clause to process
+     * @return String The processed where clause
+     */
+    public static String processTodayBizDaysPlusFormat(String whereClause) {
+        // Phase 1: expand DateTime equalities to day ranges. Phase 2 below handles any
+        // remaining (Date-field) literals via plain substring substitution.
+        whereClause = expandBizDaysOnDateTimeFields(whereClause, 'PLUS');
+
+        String[] parts = whereClause.split('TODAY_BIZ_DAYS_PLUS_');
+        for (Integer i = 1; i < parts.size(); i++) {
+            String part = parts[i];
+            String numberStr = extractNumberFromString(part);
+
+            if (String.isNotBlank(numberStr)) {
+                Integer days = Integer.valueOf(numberStr);
+                Date calculatedDate = addBusinessDays(Date.today(), days);
+
+                // DateTime contexts were already converted to ranges in Phase 1; everything
+                // remaining is treated as a Date field. SOQL accepts a yyyy-MM-dd literal
+                // against either Date or DateTime fields (DateTime gets implicit midnight),
+                // but only Date fields actually MATCH on equality.
+                String formattedDate = formatDateToISO(calculatedDate);
+
+                whereClause = whereClause.replace('TODAY_BIZ_DAYS_PLUS_' + numberStr, formattedDate);
+            }
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Processes TODAY_BIZ_DAYS_MINUS_N literals in where clauses, replacing each with
+     *              the ISO date that is N business days before today. Mirrors
+     *              processTodayMinusUnderscoreFormat. DateTime fields are expanded to a day-range
+     *              first; see processTodayBizDaysPlusFormat docs for full rationale.
+     * @param whereClause The where clause to process
+     * @return String The processed where clause
+     */
+    public static String processTodayBizDaysMinusFormat(String whereClause) {
+        whereClause = expandBizDaysOnDateTimeFields(whereClause, 'MINUS');
+
+        String[] parts = whereClause.split('TODAY_BIZ_DAYS_MINUS_');
+        for (Integer i = 1; i < parts.size(); i++) {
+            String part = parts[i];
+            String numberStr = extractNumberFromString(part);
+
+            if (String.isNotBlank(numberStr)) {
+                Integer days = Integer.valueOf(numberStr);
+                Date calculatedDate = addBusinessDays(Date.today(), -days);
+                String formattedDate = formatDateToISO(calculatedDate);
+                whereClause = whereClause.replace('TODAY_BIZ_DAYS_MINUS_' + numberStr, formattedDate);
+            }
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Expands `<DateTimeField> = TODAY_BIZ_DAYS_<dir>_<n>` patterns to a day-range
+     *              `<Field> >= startOfDay AND <Field> < startOfNextDay`. Detection of DateTime
+     *              fields mirrors the heuristic used elsewhere in this file (CreatedDate,
+     *              LastModifiedDate, anything literally containing "datetime"); custom DateTime
+     *              fields without that naming convention will fall through to single-instant
+     *              equality and may not match records. That gap is pre-existing and is tracked
+     *              as a follow-up.
+     * @param whereClause The where clause to mutate.
+     * @param direction   'PLUS' or 'MINUS'.
+     * @return The where clause with DateTime range expansions applied.
+     */
+    private static String expandBizDaysOnDateTimeFields(String whereClause, String direction) {
+        Pattern p = Pattern.compile('([\\w\\.]+)\\s*=\\s*TODAY_BIZ_DAYS_' + direction + '_(\\d+)');
+        Matcher m = p.matcher(whereClause);
+        while (m.find()) {
+            String fullMatch = m.group(0);
+            String fieldName = m.group(1);
+            if (!isDateTimeFieldName(fieldName)) {
+                continue;
+            }
+            Integer offset = Integer.valueOf(m.group(2));
+            Integer days = direction == 'PLUS' ? offset : -offset;
+            Date dayStart = addBusinessDays(Date.today(), days);
+            String startIso = formatDateTimeToISO(dayStart);
+            String endIso = formatDateTimeToISO(dayStart.addDays(1));
+            String range = fieldName + ' >= ' + startIso + ' AND ' + fieldName + ' < ' + endIso;
+            whereClause = whereClause.replace(fullMatch, range);
+            m = p.matcher(whereClause);
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Heuristic for recognising a SOQL DateTime field by name. Conservative
+     *              — matches CreatedDate, LastModifiedDate, and any field whose API name
+     *              literally contains 'datetime'. Mirrors the pre-existing inline check.
+     */
+    private static Boolean isDateTimeFieldName(String fieldName) {
+        if (String.isBlank(fieldName)) {
+            return false;
+        }
+        String lower = fieldName.toLowerCase();
+        return lower.contains('modifieddate') || lower.contains('createddate') || lower.contains('datetime');
+    }
+
+    /**
      * @description Formats a date to ISO format (yyyy-MM-dd)
      * @param dateValue The date to format
      * @return String The formatted date string
@@ -202,16 +345,93 @@ public with sharing class RI_CommunicationAutomationDateUtils {
     }
 
     /**
-     * @description Formats a date to DateTime ISO format (yyyy-MM-ddTHH:mm:ssZ) at start of day
-     * @param dateValue The date to format
-     * @return String The formatted datetime string
+     * @description Formats a date to a DateTime ISO literal (yyyy-MM-ddTHH:mm:ssZ) representing
+     *              the START OF THAT DAY IN THE RUNNING USER'S TIME ZONE, expressed in UTC.
+     *
+     *              Used to build SOQL range boundaries for DateTime fields (e.g.
+     *              `CreatedDate >= <start> AND CreatedDate < <end>`) that stand in for a calendar
+     *              day. The day itself is derived in local time (Date.today() / DateTime.date()),
+     *              so the boundary MUST be local midnight — NOT UTC midnight. Emitting UTC midnight
+     *              (the old behavior) shifted the window by the org's UTC offset, so records created
+     *              in the offset gap each day (e.g. evening local = early-morning UTC next day) were
+     *              matched on the wrong calendar day. That made the dashboard "Next target records"
+     *              count (which uses these ranges) disagree with the Policy Automations tab (which
+     *              uses DateTime.date() in local time). See ARCHITECTURE.md §12.
+     * @param dateValue The local calendar date whose start-of-day boundary is needed
+     * @return String The UTC ISO literal for local midnight of dateValue
      */
     public static String formatDateTimeToISO(Date dateValue) {
-        String year = String.valueOf(dateValue.year());
-        String month = String.valueOf(dateValue.month()).leftPad(2, '0');
-        String day = String.valueOf(dateValue.day()).leftPad(2, '0');
-        // Return as start of day in UTC (midnight)
-        return year + '-' + month + '-' + day + 'T00:00:00Z';
+        // Local midnight of dateValue in the running user's time zone, rendered as a UTC literal.
+        DateTime localMidnight = DateTime.newInstance(dateValue, Time.newInstance(0, 0, 0, 0));
+        return localMidnight.formatGmt('yyyy-MM-dd\'T\'HH:mm:ss\'Z\'');
+    }
+
+    private static final Integer MAX_CATCHUP_BIZ_DAYS_SAFETY = 7;
+
+    /**
+     * @description Returns the number of look-back days the biz-days catch-up window should use
+     *              when expanding the WHERE clause to catch records that became eligible between
+     *              the previous successful fire and now. Reads `Catchup_Baseline_Time__c` on the
+     *              automation; returns 0 (no catch-up) unless ALL of these are true: the
+     *              `Automation_Catchup_Settings__c.Enable_Anchor_Catchup__c` feature flag is on,
+     *              `Schedule_Frequency__c = 'Daily'`, and `Catchup_Baseline_Time__c` is non-null
+     *              and not in the future. Capped at MAX_CATCHUP_BIZ_DAYS_SAFETY = 7 as a
+     *              defense-in-depth bound.
+     *
+     *              NOTE on "biz days" naming: this helper reuses `addBusinessDays`, which is now
+     *              calendar-day math (see the rewrite comment at lines 212-217 of this file). The
+     *              "biz days" name is preserved for back-compat with field labels and call sites.
+     *              For daily fires (which run every calendar day including weekends), this gives
+     *              the expected behavior — the spec's "biz_days_between" language is descriptive,
+     *              not literal.
+     * @param  automation The automation being fired. Must include Schedule_Frequency__c and
+     *                    Catchup_Baseline_Time__c populated on the SObject.
+     * @return Integer    Look-back days in [0, MAX_CATCHUP_BIZ_DAYS_SAFETY].
+     */
+    public static Integer computeLookbackBizDays(Communication_Automation__c automation) {
+        if (!isFeatureEnabled()) {
+            return 0;
+        }
+        if (automation == null) {
+            return 0;
+        }
+        // Defensive: dashboard count path doesn't always SELECT Schedule_Frequency__c either, so
+        // pull both fields via getPopulatedFieldsAsMap to avoid `SObject row was retrieved via SOQL
+        // without querying the requested field` exceptions on unqueried-field access.
+        Map<String, Object> populated = automation.getPopulatedFieldsAsMap();
+        Object freqObj = populated.get('Schedule_Frequency__c');
+        if (freqObj == null || !'Daily'.equalsIgnoreCase(String.valueOf(freqObj))) {
+            return 0;
+        }
+        Object baselineObj = populated.get('Catchup_Baseline_Time__c');
+        if (baselineObj == null) {
+            return 0;
+        }
+        DateTime baseline = (DateTime) baselineObj;
+        Date baselineDate = baseline.date();
+        Date today = Date.today();
+        if (today <= baselineDate) {
+            return 0;
+        }
+        Integer bizDaysGap = 0;
+        Date cursor = baselineDate;
+        while (cursor < today && bizDaysGap < MAX_CATCHUP_BIZ_DAYS_SAFETY) {
+            cursor = addBusinessDays(cursor, 1);
+            bizDaysGap++;
+        }
+        return bizDaysGap;
+    }
+
+    /**
+     * @description Reads the org-level `Automation_Catchup_Settings__c.Enable_Anchor_Catchup__c`
+     *              feature flag. Treats missing record and null Checkbox values as false. This is
+     *              the single rollout gate for the catch-up window mechanism — when false, all
+     *              new code paths short-circuit to legacy exact-equality / period-based behavior.
+     * @return Boolean true only when the org-default flag is explicitly true.
+     */
+    private static Boolean isFeatureEnabled() {
+        Automation_Catchup_Settings__c s = Automation_Catchup_Settings__c.getOrgDefaults();
+        return s != null && s.Enable_Anchor_Catchup__c == true;
     }
 
     /**

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Period__c</fullName>
+    <description>The period within the lifecycle stage. Must match a value in Communication_Automation__c.Period__c.</description>
+    <externalId>false</externalId>
+    <label>Period</label>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Prospecting</fullName>
+                <default>false</default>
+                <label>Prospecting</label>
+            </value>
+            <value>
+                <fullName>Onboarding</fullName>
+                <default>false</default>
+                <label>Onboarding</label>
+            </value>
+            <value>
+                <fullName>Expiring</fullName>
+                <default>false</default>
+                <label>Expiring</label>
+            </value>
+            <value>
+                <fullName>Renewal Onboarding</fullName>
+                <default>false</default>
+                <label>Renewal Onboarding</label>
+            </value>
+            <value>
+                <fullName>Cancellation</fullName>
+                <default>false</default>
+                <label>Cancellation</label>
+            </value>
+            <value>
+                <fullName>Pending Cancellation</fullName>
+                <default>false</default>
+                <label>Pending Cancellation</label>
+            </value>
+            <value>
+                <fullName>Carrier Non-Renewals</fullName>
+                <default>false</default>
+                <label>Carrier Non-Renewals</label>
+            </value>
+            <value>
+                <fullName>Birthdays</fullName>
+                <default>false</default>
+                <label>Birthdays</label>
+            </value>
+            <value>
+                <fullName>Holidays</fullName>
+                <default>false</default>
+                <label>Holidays</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

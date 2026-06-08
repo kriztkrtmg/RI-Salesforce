@@ -259,6 +259,59 @@ private class RI_CommAutomationUserFilterHelper_TEST {
     }
 
     @IsTest
+    static void testHousePolicyMatchesOnAccountManagerSubscription() {
+        // VRNA-12387: For House policies the responsible user is the Account Manager,
+        // not the Primary Producer. The user-activation filter must match on the
+        // Account Manager's subscription, with Primary Producer intentionally blank
+        // (mirroring real House / agency-owned policies).
+        Communication_Automation__c automation = [
+            SELECT Id, Target_Object__c
+            FROM Communication_Automation__c
+            WHERE Target_Object__c = 'VRNA__Policy__c'
+            LIMIT 1
+        ];
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+
+        // Account Manager user must carry the VRNA__Account_Manager__c checkbox to satisfy
+        // the lookup filter on VRNA__Policy__c.VRNA__Account_Manager__c.
+        User accountManager = RI_TestUtility.createUser('House', 'Manager', standardProfile.Id);
+        accountManager.VRNA__Account_Manager__c = true;
+        accountManager.Id = null;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert accountManager;
+        }
+
+        // Subscribe the Account Manager to the automation.
+        insert new Communication_Automation_User_Activation__c(
+            Communication_Automation__c = automation.Id,
+            User__c = accountManager.Id,
+            Is_Active__c = true
+        );
+
+        VRNA__Policy__c housePolicy = RI_TestUtility.createPolicy(acct.Id, 'Pre-Qualification', false);
+        housePolicy.VRNA__House__c = true;
+        housePolicy.VRNA__Account_Manager__c = accountManager.Id;
+        housePolicy.VRNA__Primary_Producer__c = null;
+        insert housePolicy;
+
+        Test.startTest();
+        List<Id> filteredIds = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+            automation.Id,
+            new List<Id>{ housePolicy.Id },
+            'VRNA__Policy__c'
+        );
+        Test.stopTest();
+
+        System.assertEquals(
+            1,
+            filteredIds.size(),
+            'House policy should survive the user-activation filter via its Account Manager subscription'
+        );
+        System.assertEquals(housePolicy.Id, filteredIds[0], 'Returned record should be the House policy');
+    }
+
+    @IsTest
     static void testFilterRecordsByUserActivationsWithSObjectList() {
         Communication_Automation__c automation = [
             SELECT Id, Target_Object__c, Type__c
