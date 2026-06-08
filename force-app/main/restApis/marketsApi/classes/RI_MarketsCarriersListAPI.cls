@@ -14,6 +14,8 @@
  *                         Required-in-practice for scope=mine; when blank or
  *                         unresolved under scope=mine, an empty page (total=0)
  *                         is returned.
+ *   searchText (optional) — free-text filter; returns only carriers whose Name
+ *                         or Tags contain the term (case-insensitive contains).
  *   offset   (optional) — default 0
  *   size     (optional) — default 25, max 100
  */
@@ -33,12 +35,14 @@ global with sharing class RI_MarketsCarriersListAPI {
             String source = req.params.get('source');
             String scopeParam = req.params.get('scope');
             String agentId = req.params.get('agentId');
+            String searchTextParam = req.params.get('searchText');
             String offsetParam = req.params.get('offset');
             String sizeParam = req.params.get('size');
 
             RI_ApiRequestValidator.validateSource(source);
             RI_ApiRequestValidator.assertAuthorizedForSource(source);
             String scope = RI_ApiRequestValidator.validateScope(scopeParam);
+            String searchText = RI_ApiRequestValidator.normalizeSearchText(searchTextParam);
 
             RI_PageRequest page = RI_PageRequest.parse(offsetParam, sizeParam);
 
@@ -46,6 +50,7 @@ global with sharing class RI_MarketsCarriersListAPI {
                 source,
                 agentId,
                 scope,
+                searchText,
                 page
             );
 

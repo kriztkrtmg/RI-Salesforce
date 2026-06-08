@@ -9,7 +9,11 @@
  *                    agent has ≥1 `Appointment__c` row against.
  *   getCarrier     — single `Carrier` with full source-scoped appetite footprint.
  *                    Returns null when no carrier is visible (endpoint maps to 404).
- *   searchCarriers — filtered `CarrierSummary` list, no pagination.
+ *   searchCarriers — filtered `CarrierSummary` list, no pagination. With
+ *                    scope='mine', the match set is intersected with carriers
+ *                    the resolved agent has an `Appointment__c` against; a
+ *                    blank/unresolved agent under scope='mine' is a 400 (search
+ *                    diverges from list here, where it would be an empty page).
  *
  * Source / status floor: every appetite query adds
  *   `Source__c = :source AND Appointment_Status__c = 'Active'`.
@@ -31,14 +35,13 @@ public with sharing class RI_MarketsCarrierService {
     private static final String SCOPE_MINE = RI_ApiRequestValidator.SCOPE_MINE;
 
     /**
-     * @description Return one page of the carrier directory. See the class header for the
-     *              scope semantics and the source/status floor applied to every query.
-     * @param source   Validated source ('Renegade' | 'Agency Height'). Scopes every appetite query.
-     * @param agentId  Optional external agent Id (`Account.AH_User_Id__c`). Drives appointment
-     *                 enrichment in either scope and the set filter when scope='mine'.
-     * @param scope    Canonical lowercase scope ('available' | 'mine') from `validateScope`.
+     * @description No-text-filter convenience overload. Delegates to the 5-arg `listCarriers`
+     *              with a null `searchText` (no Name/Tags filtering applied).
+     * @param source   Validated source ('Renegade' | 'Agency Height').
+     * @param agentId  Optional external agent Id (`Account.AH_User_Id__c`).
+     * @param scope    Canonical lowercase scope ('available' | 'mine').
      * @param page     Clamped offset/size envelope from `RI_PageRequest`.
-     * @return         Carrier page with `total`/`hasMore` reflecting the scope's filter.
+     * @return         Carrier page, unfiltered by text.
      */
     public static RI_MarketsCarrierDTO.CarrierListPage listCarriers(
         String source,
@@ -46,8 +49,31 @@ public with sharing class RI_MarketsCarrierService {
         String scope,
         RI_PageRequest page
     ) {
+        return listCarriers(source, agentId, scope, null, page);
+    }
+
+    /**
+     * @description Return one page of the carrier directory. See the class header for the
+     *              scope semantics and the source/status floor applied to every query.
+     * @param source      Validated source ('Renegade' | 'Agency Height'). Scopes every appetite query.
+     * @param agentId     Optional external agent Id (`Account.AH_User_Id__c`). Drives appointment
+     *                    enrichment in either scope and the set filter when scope='mine'.
+     * @param scope       Canonical lowercase scope ('available' | 'mine') from `validateScope`.
+     * @param searchText  Optional free-text filter; when non-blank, only carriers whose Name or
+     *                    Tags contain the term (case-insensitive) are returned. Blank/null = no filter.
+     * @param page        Clamped offset/size envelope from `RI_PageRequest`.
+     * @return            Carrier page with `total`/`hasMore` reflecting the scope and text filter.
+     */
+    public static RI_MarketsCarrierDTO.CarrierListPage listCarriers(
+        String source,
+        String agentId,
+        String scope,
+        String searchText,
+        RI_PageRequest page
+    ) {
         Id agentAccountId = resolveAgentAccountId(agentId);
         Boolean mineScope = (scope == SCOPE_MINE);
+        String searchPattern = toLikePattern(searchText);
 
         if (mineScope && agentAccountId == null) {
             return emptyPage(page);
@@ -66,11 +92,9 @@ public with sharing class RI_MarketsCarrierService {
                         FROM Carrier_Attribute__c
                         WHERE Source__c = :source AND Appointment_Status__c = :ACTIVE_STATUS
                     )
-                    AND Id IN (
-                        SELECT Carrier__c
-                        FROM Appointment__c
-                        WHERE Agent__c = :agentAccountId
-                    )
+                    AND Id IN (SELECT Carrier__c FROM Appointment__c WHERE Agent__c = :agentAccountId)
+                    AND (Name LIKE :searchPattern
+                    OR Tags__c LIKE :searchPattern)
             ];
 
             accounts = [
@@ -90,11 +114,9 @@ public with sharing class RI_MarketsCarrierService {
                         FROM Carrier_Attribute__c
                         WHERE Source__c = :source AND Appointment_Status__c = :ACTIVE_STATUS
                     )
-                    AND Id IN (
-                        SELECT Carrier__c
-                        FROM Appointment__c
-                        WHERE Agent__c = :agentAccountId
-                    )
+                    AND Id IN (SELECT Carrier__c FROM Appointment__c WHERE Agent__c = :agentAccountId)
+                    AND (Name LIKE :searchPattern
+                    OR Tags__c LIKE :searchPattern)
                 ORDER BY Name
                 LIMIT :page.size
                 OFFSET :page.offset
@@ -109,6 +131,8 @@ public with sharing class RI_MarketsCarrierService {
                         FROM Carrier_Attribute__c
                         WHERE Source__c = :source AND Appointment_Status__c = :ACTIVE_STATUS
                     )
+                    AND (Name LIKE :searchPattern
+                    OR Tags__c LIKE :searchPattern)
             ];
 
             accounts = [
@@ -128,6 +152,8 @@ public with sharing class RI_MarketsCarrierService {
                         FROM Carrier_Attribute__c
                         WHERE Source__c = :source AND Appointment_Status__c = :ACTIVE_STATUS
                     )
+                    AND (Name LIKE :searchPattern
+                    OR Tags__c LIKE :searchPattern)
                 ORDER BY Name
                 LIMIT :page.size
                 OFFSET :page.offset
@@ -239,13 +265,28 @@ public with sharing class RI_MarketsCarrierService {
      * @description Filtered carrier search. Returns all matching carriers in a single response
      *              (no pagination, per AHP-55 v5.0.0). SOQL filters: source, state, lob,
      *              regulation, appointmentType, amBest. Apex filter (post-query): naics
-     *              (exact match via `RI_NaicsMatcher`).
-     * @param req  Parsed search request DTO. `source` is required; all other fields are
-     *             optional filters and have already been validated by the endpoint.
+     *              (exact match via `RI_NaicsMatcher`). When `scope='mine'`, the candidate set
+     *              is additionally restricted to carriers the resolved agent holds an
+     *              `Appointment__c` against. When `searchText` is supplied, the matched carriers
+     *              are further filtered to those whose Name or Tags contain the term.
+     * @param req  Parsed search request DTO. `source` is required; `scope` has been normalized
+     *             ('available'|'mine'); all other fields are optional filters already validated
+     *             by the endpoint.
      * @return     Search result wrapper. Empty `carriers` list when no candidate matches.
+     * @throws RI_ApiRequestValidator.ValidationException  HTTP 400 when `scope='mine'` but
+     *              `agentId` is blank or resolves to no Account.
      */
     public static RI_MarketsCarrierDTO.CarrierSearchResult searchCarriers(RI_MarketsSearchRequestDTO req) {
-        List<Carrier_Attribute__c> candidates = querySearchCandidates(req);
+        Boolean mineScope = (req.scope == SCOPE_MINE);
+        Id agentAccountId = resolveAgentAccountId(req.agentId);
+        if (mineScope && agentAccountId == null) {
+            throw new RI_ApiRequestValidator.ValidationException(
+                RI_ApiErrorCode.BAD_REQUEST,
+                'A resolvable agentId is required when scope=mine'
+            );
+        }
+
+        List<Carrier_Attribute__c> candidates = querySearchCandidates(req, mineScope ? agentAccountId : null);
 
         Set<Id> matchedCarrierIds = new Set<Id>();
         Boolean hasNaicsFilter = String.isNotBlank(req.naics);
@@ -262,6 +303,7 @@ public with sharing class RI_MarketsCarrierService {
             return result;
         }
 
+        String searchPattern = toLikePattern(req.searchText);
         List<Account> accounts = [
             SELECT
                 Id,
@@ -273,12 +315,12 @@ public with sharing class RI_MarketsCarrierService {
                 Carrier_Portal_URL__c,
                 Tags__c
             FROM Account
-            WHERE Id IN :matchedCarrierIds
+            WHERE Id IN :matchedCarrierIds AND (Name LIKE :searchPattern OR Tags__c LIKE :searchPattern)
             ORDER BY Name
         ];
 
         Map<Id, List<Appointment__c>> appointmentsByCarrier = fetchCarrierAppointments(
-            resolveAgentAccountId(req.agentId),
+            agentAccountId,
             matchedCarrierIds
         );
 
@@ -293,10 +335,13 @@ public with sharing class RI_MarketsCarrierService {
     /**
      * @description Dynamic SOQL builder for the search endpoint. Every clause uses bind
      *              variables (no string interpolation of caller input).
-     * @param req  Search request carrying the source, state, lob, regulation, appointmentType, and amBest filters.
+     * @param req             Search request carrying the source, state, lob, regulation,
+     *                        appointmentType, and amBest filters.
+     * @param agentAccountId  When non-null (scope='mine'), restrict candidates to carriers
+     *                        the agent holds an `Appointment__c` against. null = no restriction.
      * @return     Matching `Carrier_Attribute__c` rows (active appetites only) to feed into post-query filtering.
      */
-    private static List<Carrier_Attribute__c> querySearchCandidates(RI_MarketsSearchRequestDTO req) {
+    private static List<Carrier_Attribute__c> querySearchCandidates(RI_MarketsSearchRequestDTO req, Id agentAccountId) {
         String source = req.source;
         String stateCode = req.state;
         List<String> lobs = req.lob;
@@ -322,6 +367,9 @@ public with sharing class RI_MarketsCarrierService {
         if (amBest != null && !amBest.isEmpty()) {
             whereClauses.add('Carrier__r.AMBest_Rating__c IN :amBest');
         }
+        if (agentAccountId != null) {
+            whereClauses.add('Carrier__c IN (SELECT Carrier__c FROM Appointment__c WHERE Agent__c = :agentAccountId)');
+        }
 
         String soql =
             'SELECT Id, Carrier__c, Eligible_NAICS__c ' +
@@ -330,6 +378,22 @@ public with sharing class RI_MarketsCarrierService {
             String.join(whereClauses, ' AND ');
 
         return Database.query(soql);
+    }
+
+    /**
+     * @description Build a case-insensitive "contains" LIKE pattern for the optional searchText
+     *              filter. Blank input yields '%' — a no-op pattern that matches every row via the
+     *              always-present `Name` field, so callers can bind it unconditionally without a
+     *              branch. Always bound as a SOQL variable (never string-concatenated), so the term
+     *              is injection-safe; any '%'/'_' the caller types act as SOQL wildcards.
+     * @param searchText  Normalized free-text term (already trimmed by the validator); blank → '%'.
+     * @return            '%<term>%' when a term is supplied, else '%'.
+     */
+    private static String toLikePattern(String searchText) {
+        if (String.isBlank(searchText)) {
+            return '%';
+        }
+        return '%' + searchText.trim() + '%';
     }
 
     /**

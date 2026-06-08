@@ -17,6 +17,8 @@ public with sharing class RI_ApiRequestValidator {
     public static final String SCOPE_AVAILABLE = 'available';
     public static final String SCOPE_MINE = 'mine';
 
+    public static final Integer SEARCH_TEXT_MAX_LENGTH = 255;
+
     private static final Set<String> ALLOWED_SOURCES = new Set<String>{ SOURCE_RENEGADE, SOURCE_AGENCY_HEIGHT };
 
     private static final Set<String> ALLOWED_SCOPES = new Set<String>{ SCOPE_AVAILABLE, SCOPE_MINE };
@@ -189,6 +191,28 @@ public with sharing class RI_ApiRequestValidator {
             );
         }
         return normalized;
+    }
+
+    /**
+     * @description Normalize the optional free-text `searchText` filter. Blank/null collapses to
+     *              null ("no filter"); otherwise the value is trimmed. Enforces a max length so an
+     *              oversized term can't drive a pathological LIKE scan.
+     * @param searchText  Raw search term from the query string or request body.
+     * @return            Trimmed term, or null when blank.
+     * @throws ValidationException  HTTP 400 when the trimmed term exceeds `SEARCH_TEXT_MAX_LENGTH`.
+     */
+    public static String normalizeSearchText(String searchText) {
+        if (String.isBlank(searchText)) {
+            return null;
+        }
+        String trimmed = searchText.trim();
+        if (trimmed.length() > SEARCH_TEXT_MAX_LENGTH) {
+            throw new ValidationException(
+                RI_ApiErrorCode.BAD_REQUEST,
+                'searchText exceeds maximum length of ' + SEARCH_TEXT_MAX_LENGTH + ' characters'
+            );
+        }
+        return trimmed;
     }
 
     /**

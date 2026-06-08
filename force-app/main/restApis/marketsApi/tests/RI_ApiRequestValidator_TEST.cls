@@ -202,6 +202,36 @@ private class RI_ApiRequestValidator_TEST {
     }
 
     @IsTest
+    static void normalizeSearchText_blankOrNull_returnsNull() {
+        System.assertEquals(null, RI_ApiRequestValidator.normalizeSearchText(null));
+        System.assertEquals(null, RI_ApiRequestValidator.normalizeSearchText(''));
+        System.assertEquals(null, RI_ApiRequestValidator.normalizeSearchText('   '));
+    }
+
+    @IsTest
+    static void normalizeSearchText_trimsSurroundingWhitespace() {
+        System.assertEquals('Safeco', RI_ApiRequestValidator.normalizeSearchText('  Safeco  '));
+    }
+
+    @IsTest
+    static void normalizeSearchText_tooLong_throws() {
+        String tooLong = 'a'.repeat(RI_ApiRequestValidator.SEARCH_TEXT_MAX_LENGTH + 1);
+        try {
+            RI_ApiRequestValidator.normalizeSearchText(tooLong);
+            System.assert(false, 'Expected ValidationException');
+        } catch (RI_ApiRequestValidator.ValidationException ve) {
+            System.assertEquals(RI_ApiErrorCode.BAD_REQUEST, ve.httpCode);
+            System.assert(ve.getMessage().contains('searchText'));
+        }
+    }
+
+    @IsTest
+    static void normalizeSearchText_atMaxLength_passes() {
+        String atMax = 'a'.repeat(RI_ApiRequestValidator.SEARCH_TEXT_MAX_LENGTH);
+        System.assertEquals(atMax, RI_ApiRequestValidator.normalizeSearchText(atMax));
+    }
+
+    @IsTest
     static void assertAuthorizedForSource_stub_noOp() {
         RI_ApiRequestValidator.assertAuthorizedForSource('Renegade');
         RI_ApiRequestValidator.assertAuthorizedForSource('Agency Height');
