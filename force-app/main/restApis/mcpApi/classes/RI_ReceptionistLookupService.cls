@@ -177,9 +177,7 @@ public with sharing class RI_ReceptionistLookupService {
                     ? policiesByAccountId.get(acc.Id)
                     : new List<VRNA__Policy__c>();
 
-                rawPolicies = applyActivePolicyFilter(rawPolicies);
-                rawPolicies = applyLobFilter(rawPolicies, request.lob);
-                rawPolicies = applyCarrierFilter(rawPolicies, request.carrierName);
+                rawPolicies = applyPolicyFilters(rawPolicies, request.lob, request.carrierName);
 
                 String branchPhone = String.isNotBlank(acc.Branch_Phones__c) ? acc.Branch_Phones__c : '';
 
@@ -537,48 +535,60 @@ public with sharing class RI_ReceptionistLookupService {
     // Policy-level filters (in-memory)
     // -------------------------------------------------------------------------
 
-    private static List<VRNA__Policy__c> applyActivePolicyFilter(List<VRNA__Policy__c> policies) {
-        List<VRNA__Policy__c> filtered = new List<VRNA__Policy__c>();
-        for (VRNA__Policy__c p : policies) {
-            if (p.Active_Policy__c == true) {
-                filtered.add(p);
-            }
-        }
-        return filtered;
-    }
+    // Active is strict — non-active policies are always dropped.
+    // LOB and carrier fall back to the prior step when their match set is empty,
+    // preserving the original chained-filter behavior in a single pass.
+    private static List<VRNA__Policy__c> applyPolicyFilters(
+        List<VRNA__Policy__c> policies,
+        String lob,
+        String carrierName
+    ) {
+        Boolean hasLob = String.isNotBlank(lob);
+        Boolean hasCarrier = String.isNotBlank(carrierName);
+        String lobToken = hasLob
+            ? (LOB_MAP.containsKey(lob.toLowerCase()) ? LOB_MAP.get(lob.toLowerCase()) : lob).toLowerCase()
+            : null;
+        String carrierToken = hasCarrier ? carrierName.toLowerCase() : null;
 
-    private static List<VRNA__Policy__c> applyLobFilter(List<VRNA__Policy__c> policies, String lob) {
-        if (String.isBlank(lob)) {
-            return policies;
-        }
-        String mappedLob = LOB_MAP.containsKey(lob.toLowerCase()) ? LOB_MAP.get(lob.toLowerCase()) : lob;
-        List<VRNA__Policy__c> filtered = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> actives = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> lobHits = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> carrierHitsInActives = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> carrierHitsInLob = new List<VRNA__Policy__c>();
+
         for (VRNA__Policy__c p : policies) {
-            if (
+            if (p.Active_Policy__c != true) {
+                continue;
+            }
+            actives.add(p);
+
+            Boolean lobMatch =
+                hasLob &&
                 String.isNotBlank(p.VRNA__Policy_Type__c) &&
-                p.VRNA__Policy_Type__c.toLowerCase().contains(mappedLob.toLowerCase())
-            ) {
-                filtered.add(p);
+                p.VRNA__Policy_Type__c.toLowerCase().contains(lobToken);
+            if (lobMatch) {
+                lobHits.add(p);
             }
-        }
-        return filtered.isEmpty() ? policies : filtered;
-    }
 
-    private static List<VRNA__Policy__c> applyCarrierFilter(List<VRNA__Policy__c> policies, String carrierName) {
-        if (String.isBlank(carrierName)) {
-            return policies;
-        }
-        List<VRNA__Policy__c> filtered = new List<VRNA__Policy__c>();
-        for (VRNA__Policy__c p : policies) {
-            if (
+            Boolean carrierMatch =
+                hasCarrier &&
                 p.VRNA__Billing_Company__r != null &&
                 String.isNotBlank(p.VRNA__Billing_Company__r.Name) &&
-                p.VRNA__Billing_Company__r.Name.toLowerCase().contains(carrierName.toLowerCase())
-            ) {
-                filtered.add(p);
+                p.VRNA__Billing_Company__r.Name.toLowerCase().contains(carrierToken);
+            if (carrierMatch) {
+                carrierHitsInActives.add(p);
+                if (lobMatch) {
+                    carrierHitsInLob.add(p);
+                }
             }
         }
-        return filtered.isEmpty() ? policies : filtered;
+
+        Boolean lobApplied = hasLob && !lobHits.isEmpty();
+        List<VRNA__Policy__c> afterLob = lobApplied ? lobHits : actives;
+        if (!hasCarrier) {
+            return afterLob;
+        }
+        List<VRNA__Policy__c> carrierCandidates = lobApplied ? carrierHitsInLob : carrierHitsInActives;
+        return carrierCandidates.isEmpty() ? afterLob : carrierCandidates;
     }
 
     // -------------------------------------------------------------------------
