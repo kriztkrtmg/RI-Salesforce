@@ -201,6 +201,55 @@ private class RI_ReceptionistLookupService_TEST {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+    // lookup() — only policies flagged Active_Policy__c=true are returned
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void testLookup_onlyActivePoliciesReturned() {
+        Account acc = [SELECT Id FROM Account WHERE Phone = '5559001234' LIMIT 1];
+
+        VRNA__Policy__c activePolicy = RI_TestUtility.createPolicy(acc.Id, null, false);
+        activePolicy.VRNA__Policy_Number__c = 'REC-TEST-ACTIVE';
+        activePolicy.Active_Policy__c = true;
+        insert activePolicy;
+
+        VRNA__Policy__c inactivePolicy = [
+            SELECT Id, Active_Policy__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Policy_Number__c = 'REC-TEST-001'
+            LIMIT 1
+        ];
+        inactivePolicy.Active_Policy__c = false;
+        update inactivePolicy;
+
+        RI_ReceptionistLookupService.LookupRequest req = new RI_ReceptionistLookupService.LookupRequest();
+        req.phone = '5559001234';
+
+        Test.startTest();
+        RI_ReceptionistLookupService.LookupResponse resp = RI_ReceptionistLookupService.lookup(req);
+        Test.stopTest();
+
+        System.assertNotEquals(null, resp, 'Response must not be null');
+        System.assertEquals(true, resp.matches != null && !resp.matches.isEmpty(), 'Expected at least one account match');
+
+        RI_ReceptionistLookupService.AccountMatch match = resp.matches[0];
+        System.assertNotEquals(null, match.policies, 'policies list must not be null');
+        Boolean foundActive = false;
+        for (Map<String, Object> p : match.policies) {
+            String policyNumber = (String) p.get('policyNumber');
+            System.assertNotEquals(
+                'REC-TEST-001',
+                policyNumber,
+                'Inactive policy must not appear in response'
+            );
+            if ('REC-TEST-ACTIVE'.equals(policyNumber)) {
+                foundActive = true;
+            }
+        }
+        System.assertEquals(true, foundActive, 'Active policy REC-TEST-ACTIVE must be present in response');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
     // normalizePhone — 10-digit raw number — unchanged
     // ─────────────────────────────────────────────────────────────────────────
 

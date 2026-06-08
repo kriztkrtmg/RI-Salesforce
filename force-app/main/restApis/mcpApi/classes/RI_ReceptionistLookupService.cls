@@ -60,14 +60,6 @@ public with sharing class RI_ReceptionistLookupService {
         'benefits' => 'Benefits'
     };
 
-    // Policy statuses that count as "active" for transfer-target selection
-    private static final Set<String> ACTIVE_STATUSES = new Set<String>{
-        'In Force',
-        'Pending',
-        'Bound',
-        'Pending Cancellation'
-    };
-
     // -------------------------------------------------------------------------
     // Entry point
     // -------------------------------------------------------------------------
@@ -177,8 +169,7 @@ public with sharing class RI_ReceptionistLookupService {
                     ? policiesByAccountId.get(acc.Id)
                     : new List<VRNA__Policy__c>();
 
-                rawPolicies = applyLobFilter(rawPolicies, request.lob);
-                rawPolicies = applyCarrierFilter(rawPolicies, request.carrierName);
+                rawPolicies = applyPolicyFilters(rawPolicies, request.lob, request.carrierName);
 
                 String branchPhone = String.isNotBlank(acc.Branch_Phones__c) ? acc.Branch_Phones__c : '';
 
@@ -536,38 +527,60 @@ public with sharing class RI_ReceptionistLookupService {
     // Policy-level filters (in-memory)
     // -------------------------------------------------------------------------
 
-    private static List<VRNA__Policy__c> applyLobFilter(List<VRNA__Policy__c> policies, String lob) {
-        if (String.isBlank(lob)) {
-            return policies;
-        }
-        String mappedLob = LOB_MAP.containsKey(lob.toLowerCase()) ? LOB_MAP.get(lob.toLowerCase()) : lob;
-        List<VRNA__Policy__c> filtered = new List<VRNA__Policy__c>();
-        for (VRNA__Policy__c p : policies) {
-            if (
-                String.isNotBlank(p.VRNA__Policy_Type__c) &&
-                p.VRNA__Policy_Type__c.toLowerCase().contains(mappedLob.toLowerCase())
-            ) {
-                filtered.add(p);
-            }
-        }
-        return filtered.isEmpty() ? policies : filtered;
-    }
+    // Active is strict — non-active policies are always dropped.
+    // LOB and carrier fall back to the prior step when their match set is empty,
+    // preserving the original chained-filter behavior in a single pass.
+    private static List<VRNA__Policy__c> applyPolicyFilters(
+        List<VRNA__Policy__c> policies,
+        String lob,
+        String carrierName
+    ) {
+        Boolean hasLob = String.isNotBlank(lob);
+        Boolean hasCarrier = String.isNotBlank(carrierName);
+        String lobToken = hasLob
+            ? (LOB_MAP.containsKey(lob.toLowerCase()) ? LOB_MAP.get(lob.toLowerCase()) : lob).toLowerCase()
+            : null;
+        String carrierToken = hasCarrier ? carrierName.toLowerCase() : null;
 
-    private static List<VRNA__Policy__c> applyCarrierFilter(List<VRNA__Policy__c> policies, String carrierName) {
-        if (String.isBlank(carrierName)) {
-            return policies;
-        }
-        List<VRNA__Policy__c> filtered = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> actives = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> lobHits = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> carrierHitsInActives = new List<VRNA__Policy__c>();
+        List<VRNA__Policy__c> carrierHitsInLob = new List<VRNA__Policy__c>();
+
         for (VRNA__Policy__c p : policies) {
-            if (
+            if (p.Active_Policy__c != true) {
+                continue;
+            }
+            actives.add(p);
+
+            Boolean lobMatch =
+                hasLob &&
+                String.isNotBlank(p.VRNA__Policy_Type__c) &&
+                p.VRNA__Policy_Type__c.toLowerCase().contains(lobToken);
+            if (lobMatch) {
+                lobHits.add(p);
+            }
+
+            Boolean carrierMatch =
+                hasCarrier &&
                 p.VRNA__Billing_Company__r != null &&
                 String.isNotBlank(p.VRNA__Billing_Company__r.Name) &&
-                p.VRNA__Billing_Company__r.Name.toLowerCase().contains(carrierName.toLowerCase())
-            ) {
-                filtered.add(p);
+                p.VRNA__Billing_Company__r.Name.toLowerCase().contains(carrierToken);
+            if (carrierMatch) {
+                carrierHitsInActives.add(p);
+                if (lobMatch) {
+                    carrierHitsInLob.add(p);
+                }
             }
         }
-        return filtered.isEmpty() ? policies : filtered;
+
+        Boolean lobApplied = hasLob && !lobHits.isEmpty();
+        List<VRNA__Policy__c> afterLob = lobApplied ? lobHits : actives;
+        if (!hasCarrier) {
+            return afterLob;
+        }
+        List<VRNA__Policy__c> carrierCandidates = lobApplied ? carrierHitsInLob : carrierHitsInActives;
+        return carrierCandidates.isEmpty() ? afterLob : carrierCandidates;
     }
 
     // -------------------------------------------------------------------------
@@ -643,16 +656,17 @@ public with sharing class RI_ReceptionistLookupService {
         return targets;
     }
 
+    // Caller (computeTransferTargets) receives policies already filtered by
+    // applyPolicyFilters, so every entry has Active_Policy__c = true. Pick the
+    // one with the most recent effective date.
     private static VRNA__Policy__c findLatestActivePolicy(List<VRNA__Policy__c> policies) {
         VRNA__Policy__c latest = null;
         Date latestDate = null;
         for (VRNA__Policy__c p : policies) {
-            if (p.VRNA__Status__c != null && ACTIVE_STATUSES.contains(p.VRNA__Status__c)) {
-                Date effDate = p.VRNA__Effective_Date__c;
-                if (effDate != null && (latestDate == null || effDate > latestDate)) {
-                    latestDate = effDate;
-                    latest = p;
-                }
+            Date effDate = p.VRNA__Effective_Date__c;
+            if (effDate != null && (latestDate == null || effDate > latestDate)) {
+                latestDate = effDate;
+                latest = p;
             }
         }
         return latest;
