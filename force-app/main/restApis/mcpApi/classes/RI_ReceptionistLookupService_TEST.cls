@@ -234,13 +234,19 @@ private class RI_ReceptionistLookupService_TEST {
 
         RI_ReceptionistLookupService.AccountMatch match = resp.matches[0];
         System.assertNotEquals(null, match.policies, 'policies list must not be null');
+        Boolean foundActive = false;
         for (Map<String, Object> p : match.policies) {
+            String policyNumber = (String) p.get('policyNumber');
             System.assertNotEquals(
                 'REC-TEST-001',
-                (String) p.get('policyNumber'),
+                policyNumber,
                 'Inactive policy must not appear in response'
             );
+            if ('REC-TEST-ACTIVE'.equals(policyNumber)) {
+                foundActive = true;
+            }
         }
+        System.assertEquals(true, foundActive, 'Active policy REC-TEST-ACTIVE must be present in response');
     }
 
     // ─────────────────────────────────────────────────────────────────────────

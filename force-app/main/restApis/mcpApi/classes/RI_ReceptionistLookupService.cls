@@ -60,14 +60,6 @@ public with sharing class RI_ReceptionistLookupService {
         'benefits' => 'Benefits'
     };
 
-    // Policy statuses that count as "active" for transfer-target selection
-    private static final Set<String> ACTIVE_STATUSES = new Set<String>{
-        'In Force',
-        'Pending',
-        'Bound',
-        'Pending Cancellation'
-    };
-
     // -------------------------------------------------------------------------
     // Entry point
     // -------------------------------------------------------------------------
@@ -664,16 +656,17 @@ public with sharing class RI_ReceptionistLookupService {
         return targets;
     }
 
+    // Caller (computeTransferTargets) receives policies already filtered by
+    // applyPolicyFilters, so every entry has Active_Policy__c = true. Pick the
+    // one with the most recent effective date.
     private static VRNA__Policy__c findLatestActivePolicy(List<VRNA__Policy__c> policies) {
         VRNA__Policy__c latest = null;
         Date latestDate = null;
         for (VRNA__Policy__c p : policies) {
-            if (p.VRNA__Status__c != null && ACTIVE_STATUSES.contains(p.VRNA__Status__c)) {
-                Date effDate = p.VRNA__Effective_Date__c;
-                if (effDate != null && (latestDate == null || effDate > latestDate)) {
-                    latestDate = effDate;
-                    latest = p;
-                }
+            Date effDate = p.VRNA__Effective_Date__c;
+            if (effDate != null && (latestDate == null || effDate > latestDate)) {
+                latestDate = effDate;
+                latest = p;
             }
         }
         return latest;
