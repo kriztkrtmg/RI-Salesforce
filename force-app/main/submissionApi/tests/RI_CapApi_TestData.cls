@@ -60,7 +60,7 @@ public class RI_CapApi_TestData {
         dto.account.lastName = 'Richardson';
         dto.account.email = 'james@example.com';
         dto.account.phone = '5551234567';
-        dto.account.mailingAddress = buildAddress();
+        dto.account.physicalAddress = buildAddress();
 
         dto.contacts = new List<RI_CapDTO.ContactDTO>{
             buildContact('James', 'Richardson', true, 'primary_insured', 'james@example.com', 'c-1')

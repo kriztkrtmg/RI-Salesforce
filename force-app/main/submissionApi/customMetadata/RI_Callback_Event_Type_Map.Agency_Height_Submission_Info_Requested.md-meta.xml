@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>External_Event_Type__c</field>
-        <value xsi:type="xsd:string">SUBMISSION_INFO_REQUESTED</value>
+        <value xsi:type="xsd:string">COVERAGE_INFO_REQUESTED</value>
     </values>
     <values>
         <field>Active__c</field>

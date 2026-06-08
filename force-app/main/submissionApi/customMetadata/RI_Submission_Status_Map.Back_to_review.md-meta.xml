@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Back to review</label>
+    <protected>false</protected>
+    <values>
+        <field>RI_Submission_Status__c</field>
+        <value xsi:type="xsd:string">Back to review</value>
+    </values>
+    <values>
+        <field>Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.REVIEW_RESUMED</value>
+    </values>
+    <values>
+        <field>Policy_Status__c</field>
+        <value xsi:type="xsd:string">Quoting</value>
+    </values>
+    <values>
+        <field>X_Stage__c</field>
+        <value xsi:type="xsd:string">Submitted</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Notes__c</field>
+        <value xsi:type="xsd:string">UW accepted the agent's reply to an info request; coverage returns to in-review. AH no-ops the event unless the coverage is currently INFO_REQUESTED.</value>
+    </values>
+</CustomMetadata>

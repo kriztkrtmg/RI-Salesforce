@@ -465,23 +465,30 @@ public without sharing class RI_CapIngestService {
     }
 
     private static void applyAccountAddresses(Account acct, RI_CapDTO.AccountDTO a) {
-        if (a.mailingAddress != null) {
-            acct.ShippingStreet = a.mailingAddress.street;
-            acct.ShippingCity = a.mailingAddress.city;
-            acct.ShippingPostalCode = a.mailingAddress.postalCode;
+        // physicalAddress is the canonical insured-location source (validator
+        // enforces presence). mailingAddress remains accepted as a back-compat
+        // fallback for callers still on the prior contract. Whichever lands
+        // is persisted onto Account.Shipping* — the Salesforce-side Shipping
+        // address is treated as the customer's physical/mailing location per
+        // the long-standing project convention.
+        RI_CapDTO.Address physical = a.physicalAddress != null ? a.physicalAddress : a.mailingAddress;
+        if (physical != null) {
+            acct.ShippingStreet = physical.street;
+            acct.ShippingCity = physical.city;
+            acct.ShippingPostalCode = physical.postalCode;
             // Org uses State/Country picklists (DCL); populate both code and name fields
             // so the platform can resolve the entry. Invalid codes land on the *Code field
             // and the platform retains them verbatim.
-            if (String.isNotBlank(a.mailingAddress.state)) {
-                acct.ShippingStateCode = a.mailingAddress.state;
+            if (String.isNotBlank(physical.state)) {
+                acct.ShippingStateCode = physical.state;
             }
-            if (String.isNotBlank(a.mailingAddress.country)) {
-                acct.ShippingCountryCode = a.mailingAddress.country;
+            if (String.isNotBlank(physical.country)) {
+                acct.ShippingCountryCode = physical.country;
             }
-            // Optional county — only persisted for the mailing address (no
+            // Optional county — only persisted for the primary address (no
             // dedicated billing-county field on Account).
-            if (String.isNotBlank(a.mailingAddress.county)) {
-                acct.Mailing_County__c = a.mailingAddress.county;
+            if (String.isNotBlank(physical.county)) {
+                acct.Mailing_County__c = physical.county;
             }
         }
         RI_CapDTO.Address billing = resolveBillingAddress(a);
@@ -502,7 +509,10 @@ public without sharing class RI_CapIngestService {
         if (a.billingAddress != null && a.billingAddress.sameAsMailing != true) {
             return a.billingAddress;
         }
-        return a.mailingAddress;
+        // billing.sameAsMailing (or absent billing) falls back to the canonical
+        // account address — prefer physicalAddress, fall back to mailingAddress
+        // for back-compat callers.
+        return a.physicalAddress != null ? a.physicalAddress : a.mailingAddress;
     }
 
     private static void applyBusinessFields(Account acct, RI_CapDTO.BusinessDTO biz) {

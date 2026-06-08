@@ -121,11 +121,18 @@ public class RI_CapApiValidator {
         if (String.isBlank(acc.type)) {
             errors.add('account.type is required');
         }
-        if (String.isBlank(acc.firstName)) {
-            errors.add('account.firstName is required');
-        }
-        if (String.isBlank(acc.lastName)) {
-            errors.add('account.lastName is required');
+        // Individual accounts require a person name; commercial accounts use
+        // business.legalName as the canonical name (validated in validateBusiness),
+        // so firstName/lastName stay optional on the wire to avoid forcing
+        // synthetic placeholders for non-natural-person submissions.
+        Boolean isCommercial = 'commercial'.equalsIgnoreCase(acc.type);
+        if (!isCommercial) {
+            if (String.isBlank(acc.firstName)) {
+                errors.add('account.firstName is required when account.type=individual');
+            }
+            if (String.isBlank(acc.lastName)) {
+                errors.add('account.lastName is required when account.type=individual');
+            }
         }
         if (String.isBlank(acc.email)) {
             errors.add('account.email is required');
@@ -133,7 +140,11 @@ public class RI_CapApiValidator {
         if (String.isBlank(acc.phone)) {
             errors.add('account.phone is required');
         }
-        validateAddress(acc.mailingAddress, 'account.mailingAddress', errors, true);
+        // physicalAddress is the canonical insured location at account level
+        // (used for rating, risk address fallback). mailingAddress is optional
+        // and only persisted as the back-compat write target when supplied.
+        validateAddress(acc.physicalAddress, 'account.physicalAddress', errors, true);
+        validateAddress(acc.mailingAddress, 'account.mailingAddress', errors, false);
     }
 
     private static void validateContacts(List<RI_CapDTO.ContactDTO> contacts, List<String> errors) {
@@ -240,7 +251,9 @@ public class RI_CapApiValidator {
         if (String.isBlank(p.effectiveDate)) {
             errors.add(prefix + '.effectiveDate is required');
         }
-        validateAddress(p.riskAddress, prefix + '.riskAddress', errors, true);
+        // riskAddress is optional on policy; when omitted, downstream rating
+        // falls back to account.physicalAddress for the insured location.
+        validateAddress(p.riskAddress, prefix + '.riskAddress', errors, false);
         validateCarrier(p.carrier, prefix + '.carrier', errors);
         validatePremium(p.premium, prefix + '.premium', errors);
         validateBilling(p.billing, prefix + '.billing', errors);

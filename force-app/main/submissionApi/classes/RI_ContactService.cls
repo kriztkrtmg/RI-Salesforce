@@ -163,7 +163,7 @@ public without sharing class RI_ContactService {
             c.RI_Gender__c = dto.gender;
         }
         if (String.isNotBlank(dto.maritalStatus)) {
-            c.RI_Marital_Status__c = dto.maritalStatus;
+            c.Marital_Status__c = dto.maritalStatus;
         }
         c.Occupation__c = dto.occupation;
         c.Contact_Role__c = dto.role;
@@ -194,7 +194,7 @@ public without sharing class RI_ContactService {
         String soql =
             'SELECT Id, Legacy_ContactId__c, Legacy_AccountId__c, AccountId, ' +
             'FirstName, LastName, Email, Phone, MobilePhone, Birthdate, ' +
-            'RI_Gender__c, RI_Marital_Status__c, Occupation__c, Contact_Role__c, Is_Primary__c, ' +
+            'RI_Gender__c, Marital_Status__c, Occupation__c, Contact_Role__c, Is_Primary__c, ' +
             'AllowTexting__c, Allow_Email__c, Allow_Voice__c, ' +
             'CreatedDate, LastModifiedDate ' +
             'FROM Contact ' +

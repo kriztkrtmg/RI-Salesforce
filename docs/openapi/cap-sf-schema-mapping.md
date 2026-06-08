@@ -83,18 +83,18 @@ and the object-meta XMLs.
 | JSON field | `Account` field | Type | Notes |
 |---|---|---|---|
 | `type` | `RecordTypeId` (derived) | enum | `individual` → `Individual_Account_Customer` RT; `commercial` → `Business_Account_Customer` RT. Server resolves via `UTILS_RecordTypeCache`. |
-| `firstName` | `VRNA__First_Name__c` | string | For commercial, repurposed as the business name leading word. |
-| `middleName` | `VRNA__Middle_Name__c` | string | |
-| `lastName` | `VRNA__Last_Name__c` | string | |
+| `firstName` | `VRNA__First_Name__c` | string | **Required for `type=individual`; optional for `type=commercial`** (where `business.legalName` is the canonical Account name). |
+| `middleName` | `VRNA__Middle_Name__c` | string | Optional. |
+| `lastName` | `VRNA__Last_Name__c` | string | **Required for `type=individual`; optional for `type=commercial`.** |
 | `email` | `VRNA__Email__c` | string | Used in natural-key dedupe. |
 | `phone` | `Phone` (standard) | string | Used in natural-key dedupe. |
 | `dateOfBirth` | `VRNA__Birthdate__c` | date | Individual accounts only. |
 | `agency` | `Agency__c` | string | Free-form. |
 | `branch` | `Branch__c` | string | Free-form. |
 | `referralSource` | `VRNA__Referral_Source__c` | string | |
-| `mailingAddress.*` | `ShippingStreet`, `ShippingCity`, `ShippingStateCode`, `ShippingPostalCode`, `ShippingCountryCode` | object | Salesforce stores mailing as **Shipping** (standard quirk). State/country use code fields when valid State & Country picklists are enabled. |
-| `billingAddress.*` | `BillingStreet`, `BillingCity`, `BillingStateCode`, `BillingPostalCode`, `BillingCountryCode` | object | If `billingAddress.sameAsMailing = true`, server copies mailing values. |
-| `physicalAddress.*` | (not stored separately) | object | Only `mailing` and `billing` are persisted. `physical` is currently ignored on write. |
+| `physicalAddress.*` | `ShippingStreet`, `ShippingCity`, `ShippingStateCode`, `ShippingPostalCode`, `ShippingCountryCode` | object | **Required.** Canonical insured-location source. Persisted to the Salesforce `Shipping*` block (Salesforce uses Shipping as the physical/mailing address per the standard quirk). |
+| `mailingAddress.*` | `ShippingStreet`, `ShippingCity`, `ShippingStateCode`, `ShippingPostalCode`, `ShippingCountryCode` | object | **Optional — back-compat fallback.** Only used when `physicalAddress` is absent. Writes to the same `Shipping*` block. New integrations should send `physicalAddress`. |
+| `billingAddress.*` | `BillingStreet`, `BillingCity`, `BillingStateCode`, `BillingPostalCode`, `BillingCountryCode` | object | If `billingAddress.sameAsMailing = true` (or `billingAddress` omitted), server copies the resolved physical/mailing values. |
 
 **Identity & ownership (server-managed):**
 
@@ -238,9 +238,20 @@ and the object-meta XMLs.
 
 | JSON field | `VRNA__Policy__c` field | Type | Notes |
 |---|---|---|---|
-| `premium.annual` | `VRNA__Initial_Premium_Amount__c` | currency | |
+| `premium.annual` | `VRNA__Initial_Premium_Amount__c` | currency | Write target on POST. Surfaces on GET as `initialPremium` (originally-bound amount, fixed for life of policy). |
 | `premium.currency` | (not stored separately; org default USD) | string | |
 | `premium.target` | `VRNA__Target_Premium__c` | currency | |
+
+**Read-only outbound premium fields** (not part of POST input):
+
+| GET field | `VRNA__Policy__c` field | Notes |
+|---|---|---|
+| `annualPremium` | `VRNA__Current_Annual_Premium__c` | Current in-force annual premium (formula = `Initial + Total_Endorsement_Premium_2`). Tracks endorsements / mid-term adjustments. Drives the `Anchor` policy tag. |
+| `initialPremium` | `VRNA__Initial_Premium_Amount__c` | Originally-bound amount (same field POST writes via `premium.annual`). Drives `renewalPriceIncreasePct` and `supersededPriceIncreasePct`. |
+| `annualizedPremium` | `VRNA__Annualized_Premium__c` | Pro-rated to a 12-month equivalent. |
+| `targetPremium` | `VRNA__Target_Premium__c` | Carrier's target premium. |
+| `renewalPriceIncreasePct` | derived | `((current.initialPremium − prior.initialPremium) / prior.initialPremium) × 100` via `VRNA__Prior_Expired_Policy__r`. Backward-looking. |
+| `supersededPriceIncreasePct` | derived | `((supersededBy.initialPremium − current.initialPremium) / current.initialPremium) × 100` via `VRNA__Superseded_By__r`. Forward-looking. |
 
 ### Billing
 
@@ -612,7 +623,7 @@ during envelope finalize; never created by the trigger.
 | `Policy__c` | Lookup → `VRNA__Policy__c` (required) | The policy this row tracks. |
 | `External_Submission_Id__c` | Text(80), Indexed | Caller-supplied `submission.xSubmissionId`. Denormalized from the envelope so the callback handler reads externals in one query. |
 | `External_Policy_Id__c` | Text(80), External ID | Caller-supplied `policies[i].xPolicyId`. |
-| `Status__c` | Picklist (Restricted, tracked) | `Unclaimed` (default), `Claimed`, `Info Needed`, `Quotes Sent`, `Bind Requested`, `Bound`, `Lost`, `Expired`. Trigger driver. |
+| `Status__c` | Picklist (Restricted, tracked) | `Unclaimed` (default), `Claimed`, `Info Needed`, `Back to review`, `Quotes Sent`, `Bind Requested`, `Bound`, `Policy issued`, `Declined`, `Lost`, `Expired`. Trigger driver. |
 
 Status transitions on this row trigger
 `RI_SubmissionStatusSyncService.handleAfterUpdate`, which maps the new
@@ -622,16 +633,22 @@ Status transitions on this row trigger
 
 ### `RI_Submission_Status_Map__mdt` — status → event mapping
 
-Eight seed rows (one per `Status__c` picklist value):
+Eleven seed rows (one per `Status__c` picklist value). `Event_Type__c` is the
+**internal** canonical event constant; the wire-facing name a downstream
+consumer receives is resolved per source via `RI_Callback_Event_Type_Map__mdt`
+(see next section).
 
-| RI_Submission_Status | Event_Type                | Policy_Status (ref)      | X_Stage (ref)     |
+| RI_Submission_Status | Event_Type (internal)     | Policy_Status (ref)      | X_Stage (ref)     |
 |----------------------|---------------------------|--------------------------|-------------------|
 | Unclaimed       | *(blank — no event)*        | Pre-Qualification        | Submitted         |
 | Claimed         | SUBMISSION.CLAIMED          | Quoting                  | Submitted         |
 | Info Needed     | SUBMISSION.INFO_REQUESTED   | Quoting                  | Submitted         |
+| Back to review  | SUBMISSION.REVIEW_RESUMED   | Quoting                  | Submitted         |
 | Quotes Sent     | SUBMISSION.QUOTE_SENT       | Proposal                 | Quoted / Proposed |
 | Bind Requested  | SUBMISSION.BIND_REQUESTED   | Pending                  | Proposed          |
 | Bound           | SUBMISSION.BOUND            | Written (Sold)           | Won               |
+| Policy issued   | SUBMISSION.POLICY_ISSUED    | Written (Sold)           | Won               |
+| Declined        | SUBMISSION.DECLINED         | Not Written (Not Sold)   | Lost              |
 | Lost            | SUBMISSION.LOST             | Not Written (Not Sold)   | Lost              |
 | Expired         | SUBMISSION.EXPIRED          | Expired                  | Lost              |
 

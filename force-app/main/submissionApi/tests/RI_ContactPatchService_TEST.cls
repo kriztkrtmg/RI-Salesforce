@@ -80,7 +80,7 @@ private class RI_ContactPatchService_TEST {
                 MobilePhone,
                 Birthdate,
                 RI_Gender__c,
-                RI_Marital_Status__c,
+                Marital_Status__c,
                 Occupation__c,
                 AllowTexting__c
             FROM Contact
@@ -97,7 +97,7 @@ private class RI_ContactPatchService_TEST {
         System.assertEquals('female', reloaded.RI_Gender__c == null ? null : reloaded.RI_Gender__c.toLowerCase());
         System.assertEquals(
             'married',
-            reloaded.RI_Marital_Status__c == null ? null : reloaded.RI_Marital_Status__c.toLowerCase()
+            reloaded.Marital_Status__c == null ? null : reloaded.Marital_Status__c.toLowerCase()
         );
         System.assertEquals('engineer', reloaded.Occupation__c);
         System.assertEquals(true, reloaded.AllowTexting__c);

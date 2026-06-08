@@ -32,7 +32,13 @@ public class RI_PolicyReadDTO {
     public String boundDate;
     public String cancellationDate;
     public String cancellationReason;
+    // `annualPremium` reflects the current in-force annual premium
+    // (`VRNA__Current_Annual_Premium__c`) — it tracks endorsements / renewals
+    // over the policy term. `initialPremium` is the originally-bound amount
+    // (`VRNA__Initial_Premium_Amount__c`) and stays fixed for the life of the
+    // policy. `renewalPriceIncreasePct` compares annualPremium across terms.
     public Decimal annualPremium;
+    public Decimal initialPremium;
     public Decimal annualizedPremium;
     public Decimal targetPremium;
     public String billingFrequency;
@@ -56,6 +62,11 @@ public class RI_PolicyReadDTO {
     // columns / relationships pulled in querySelectPolicies — the engine reads
     // these directly and never has to chase additional GETs.
     public Decimal renewalPriceIncreasePct;
+    // Forward-looking sibling of `renewalPriceIncreasePct`: compares this
+    // policy's initial premium to the policy that supersedes it
+    // (VRNA__Superseded_By__r). Surfaces the upcoming-term increment for
+    // at-risk renewal flagging. Null when no superseded-by policy exists.
+    public Decimal supersededPriceIncreasePct;
     public Boolean carrierNonRenewal;
     public Boolean previousTermCarrierNonRenewed;
     public String policyTag;
@@ -258,7 +269,8 @@ public class RI_PolicyReadDTO {
             ? null
             : String.valueOf(p.VRNA__Cancellation_Date__c);
         dto.cancellationReason = (String) safeGet(p, 'VRNA__Cancellation_Reason__c');
-        dto.annualPremium = p.VRNA__Initial_Premium_Amount__c;
+        dto.annualPremium = (Decimal) safeGet(p, 'VRNA__Current_Annual_Premium__c');
+        dto.initialPremium = p.VRNA__Initial_Premium_Amount__c;
         dto.annualizedPremium = (Decimal) safeGet(p, 'VRNA__Annualized_Premium__c');
         dto.targetPremium = (Decimal) safeGet(p, 'VRNA__Target_Premium__c');
         dto.billingFrequency = p.VRNA__Billing_Frequency__c;
@@ -314,6 +326,7 @@ public class RI_PolicyReadDTO {
 
         // ----- Server-derived renewal-scoring fields (BRD-W02 §8.2a) -----
         dto.renewalPriceIncreasePct = computeRenewalPriceIncreasePct(p);
+        dto.supersededPriceIncreasePct = computeSupersededPriceIncreasePct(p);
         dto.carrierNonRenewal = isCarrierNonRenewal(dto.riskFlags);
         dto.previousTermCarrierNonRenewed = isPreviousTermCarrierNonRenewed(p);
         dto.policyTag = derivePolicyTag(p);
@@ -700,19 +713,56 @@ public class RI_PolicyReadDTO {
     }
 
     /**
-     * @description (BRD-W02 §8.2a) Computes raw renewal price increase % from
-     *              the current vs. prior policy's initial premium amounts.
-     *              Null when either side is missing or the prior premium is
-     *              zero. Banded values still surface via paymentRelatedRisks[]
-     *              for analytics consumers.
+     * @description (BRD-W02 §8.2a) Computes raw renewal price increase % —
+     *              looking BACKWARD at the prior term. Compares the current
+     *              policy's originally-bound premium against the prior
+     *              policy's originally-bound premium, traversed live through
+     *              VRNA__Prior_Expired_Policy__r. Null when either side is
+     *              missing or the prior premium is zero.
+     *
+     *              See `computeSupersededPriceIncreasePct` for the forward-
+     *              looking sibling (current vs. the policy that supersedes
+     *              this one).
      */
     private static Decimal computeRenewalPriceIncreasePct(VRNA__Policy__c p) {
         Decimal current = p.VRNA__Initial_Premium_Amount__c;
-        Decimal prior = (Decimal) safeGet(p, 'Prior_Policy_Initial_Premium_Amount__c');
-        if (current == null || prior == null || prior == 0) {
+        Decimal prior = traverseInitialPremium(p, 'VRNA__Prior_Expired_Policy__r');
+        return pctDelta(current, prior);
+    }
+
+    /**
+     * @description Forward-looking counterpart to
+     *              `computeRenewalPriceIncreasePct` — compares the current
+     *              policy's originally-bound premium against the premium on
+     *              the policy that supersedes it (VRNA__Superseded_By__r).
+     *              Surfaces the upcoming-term increment so renewal scoring
+     *              can flag at-risk accounts before the new term binds.
+     *              Null when there is no superseded-by policy or the current
+     *              premium is zero.
+     */
+    private static Decimal computeSupersededPriceIncreasePct(VRNA__Policy__c p) {
+        Decimal current = p.VRNA__Initial_Premium_Amount__c;
+        Decimal next = traverseInitialPremium(p, 'VRNA__Superseded_By__r');
+        return pctDelta(next, current);
+    }
+
+    private static Decimal traverseInitialPremium(VRNA__Policy__c p, String relName) {
+        try {
+            SObject related = p.getSObject(relName);
+            if (related instanceof VRNA__Policy__c) {
+                return ((VRNA__Policy__c) related).VRNA__Initial_Premium_Amount__c;
+            }
+        } catch (Exception ignored) {
+            // Relationship wasn't queried or related record missing.
+        }
+        return null;
+    }
+
+    private static Decimal pctDelta(Decimal newer, Decimal older) {
+        if (newer == null || older == null || older == 0) {
             return null;
         }
-        return ((current - prior) / prior * 100).setScale(2);
+        return ((newer - older) / older * 100).setScale(2);
     }
 
     // Heuristic threshold for the `Anchor` policyTag. Per v2 §8.4 this will
@@ -737,7 +787,7 @@ public class RI_PolicyReadDTO {
         if (winback == true) {
             return 'Win_Back';
         }
-        Decimal premium = p.VRNA__Initial_Premium_Amount__c;
+        Decimal premium = (Decimal) safeGet(p, 'VRNA__Current_Annual_Premium__c');
         if (premium != null && premium >= ANCHOR_PREMIUM_THRESHOLD) {
             return 'Anchor';
         }

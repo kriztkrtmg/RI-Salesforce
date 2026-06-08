@@ -1770,7 +1770,12 @@ components:
 
     SubmissionAccountDTO:
       type: object
-      required: [type, firstName, lastName, email, phone, mailingAddress]
+      # `firstName` / `lastName` are only required when `type=individual`. For
+      # commercial accounts they're optional — `business.legalName` is the
+      # canonical Account name. `physicalAddress` replaced `mailingAddress` as
+      # the required insured-location source; `mailingAddress` is now optional
+      # and accepted only as a back-compat fallback.
+      required: [type, email, phone, physicalAddress]
       properties:
         accountId:
           type: string
@@ -2502,7 +2507,9 @@ components:
         On reads, when the policy's `branch` matches an agency metadata record,
         the response includes an `agencyMeta` block with phone, timing,
         assignment type, etc.
-      required: [lineOfBusiness, department, effectiveDate, expirationDate, riskAddress]
+      # `riskAddress` is optional — when omitted, downstream rating falls back
+      # to `account.physicalAddress` as the insured location.
+      required: [lineOfBusiness, department, effectiveDate, expirationDate]
       properties:
         policyId:
           type: string
@@ -2679,14 +2686,29 @@ components:
           format: float
           nullable: true
           description: |
-            **Read-only, server-derived**. Raw renewal price increase
-            percentage (BRD-W02 §8.2a). Computed as
-            `((annualPremium − priorPremium) / priorPremium) × 100` from
-            `VRNA__Initial_Premium_Amount__c` and
-            `Prior_Policy_Initial_Premium_Amount__c`. Null when either
-            side is missing or prior premium is zero. Banded values still
-            available via `riskFlags.paymentRelatedRisks[]` for analytics
-            consumers (`Premium_Increase_0_to_14` etc.).
+            **Read-only, server-derived**. Backward-looking raw renewal price
+            increase percentage (BRD-W02 §8.2a). Computed as
+            `((initialPremium − priorInitialPremium) / priorInitialPremium) × 100`
+            where both sides come from `VRNA__Initial_Premium_Amount__c` —
+            the parent policy's value and the value on the related
+            `VRNA__Prior_Expired_Policy__r`. Null when either side is missing
+            or prior premium is zero. Banded values still available via
+            `riskFlags.paymentRelatedRisks[]` for analytics consumers
+            (`Premium_Increase_0_to_14` etc.). See `supersededPriceIncreasePct`
+            for the forward-looking sibling.
+        supersededPriceIncreasePct:
+          type: number
+          format: float
+          nullable: true
+          description: |
+            **Read-only, server-derived**. Forward-looking sibling of
+            `renewalPriceIncreasePct`. Computed as
+            `((supersededByInitialPremium − initialPremium) / initialPremium) × 100`
+            where the next-term premium comes from
+            `VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c`. Surfaces
+            the upcoming-term increment for at-risk renewal flagging. Null
+            when there is no superseded-by policy or the current premium is
+            zero.
         carrierNonRenewal:
           type: boolean
           nullable: true
@@ -2813,7 +2835,8 @@ components:
         #       It is silently dropped after deserialize. GET responses never echo it.
         submittedBy:        { type: string, description: 'Free-form submitter identity (not a user lookup). Request-only — not persisted.' }
         # ---- Outbound only ----
-        annualPremium:        { type: number, description: 'Read-only on output — initial annual premium amount.' }
+        annualPremium:        { type: number, nullable: true, description: 'Read-only on output — current in-force annual premium (`VRNA__Current_Annual_Premium__c`). Reflects endorsements / mid-term adjustments; use `initialPremium` for the originally-bound amount.' }
+        initialPremium:       { type: number, nullable: true, description: 'Read-only on output — originally-bound initial premium amount (`VRNA__Initial_Premium_Amount__c`). Stays fixed for the life of the policy.' }
         annualizedPremium:    { type: number, nullable: true, description: 'Read-only on output — annualized premium.' }
         targetPremium:        { type: number, nullable: true, description: 'Read-only on output — target premium. Overlaps with premium.target.' }
         renewalSummary:       { type: string, nullable: true, description: 'Read-only on output — renewal summary text.' }

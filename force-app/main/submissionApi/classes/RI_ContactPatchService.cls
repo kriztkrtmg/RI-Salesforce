@@ -13,7 +13,7 @@ public without sharing class RI_ContactPatchService {
         Boolean internalForm = RI_RestPathUtil.looksLikeInternalId(trimmed);
         String soql =
             'SELECT Id, AccountId, FirstName, LastName, Email, Phone, MobilePhone, ' +
-            'Birthdate, RI_Gender__c, RI_Marital_Status__c, Occupation__c, ' +
+            'Birthdate, RI_Gender__c, Marital_Status__c, Occupation__c, ' +
             'Contact_Role__c, Is_Primary__c, AllowTexting__c, Allow_Email__c, ' +
             'Allow_Voice__c, LastModifiedDate ' +
             'FROM Contact ' +
@@ -62,7 +62,7 @@ public without sharing class RI_ContactPatchService {
             c.RI_Gender__c = dto.gender;
         }
         if (String.isNotBlank(dto.maritalStatus)) {
-            c.RI_Marital_Status__c = dto.maritalStatus;
+            c.Marital_Status__c = dto.maritalStatus;
         }
         if (String.isNotBlank(dto.occupation)) {
             c.Occupation__c = dto.occupation;

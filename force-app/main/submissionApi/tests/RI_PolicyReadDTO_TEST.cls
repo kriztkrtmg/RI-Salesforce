@@ -79,13 +79,15 @@ private class RI_PolicyReadDTO_TEST {
             'VRNA__Billing_Company__c, VRNA__Account__c, VRNA__Account__r.Customer_Tier__c, ' +
             'Agent_of_Record__c, Cross_Sell__c, Has_Winback_Prospect__c, ' +
             'Prior_Policy_Initial_Premium_Amount__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, ' +
+            'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, ' +
             'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
             'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, ' +
             'Carrier_Related_Risk__c, Claims_Related_Risk__c, ' +
             'VRNA__Policy_Type__c, VRNA__Department__c, ' +
             'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c, ' +
             'VRNA__Cancellation_Date__c, VRNA__Cancellation_Reason__c, VRNA__Initial_Premium_Amount__c, ' +
-            'VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
+            'VRNA__Current_Annual_Premium__c, VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
             'VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, Payment_Type__c, Pay_Mode__c, ' +
             'Billed_Via_Broker__c, CCV_Policy__c, VRNA__Agency__c, VRNA__Agency_Code__c, VRNA__House__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Limit_Category__c, Risk_Address__c, Creation_Source__c, ' +
@@ -222,18 +224,64 @@ private class RI_PolicyReadDTO_TEST {
 
     @IsTest
     static void renewalPriceIncreasePctComputed() {
-        // BRD-W02 §8.2a — raw percentage derived from current vs prior premium.
+        // BRD-W02 §8.2a — backward-looking: current.Initial vs prior.Initial,
+        // traversed live through VRNA__Prior_Expired_Policy__r.
         Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c prior = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-pct-prior',
+            VRNA__Status__c = 'Expired',
+            VRNA__Initial_Premium_Amount__c = 1000
+        );
+        insert prior;
         VRNA__Policy__c p = new VRNA__Policy__c(
             VRNA__Account__c = a.Id,
             Legacy_PolicyId__c = 'pol-pct-1',
             VRNA__Status__c = 'Submission to Underwriters',
             VRNA__Initial_Premium_Amount__c = 1200,
-            Prior_Policy_Initial_Premium_Amount__c = 1000
+            VRNA__Prior_Expired_Policy__c = prior.Id
         );
         insert p;
         RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(fetchPolicy('pol-pct-1'));
         System.assertEquals(20.00, dto.renewalPriceIncreasePct, '(1200-1000)/1000*100 = 20');
+    }
+
+    @IsTest
+    static void supersededPriceIncreasePctComputed() {
+        // Forward-looking sibling: current.Initial vs supersededBy.Initial,
+        // traversed live through VRNA__Superseded_By__r.
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c nextTerm = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-spct-next',
+            VRNA__Status__c = 'Submission to Underwriters',
+            VRNA__Initial_Premium_Amount__c = 1500
+        );
+        insert nextTerm;
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-spct-1',
+            VRNA__Status__c = 'Active',
+            VRNA__Initial_Premium_Amount__c = 1200,
+            VRNA__Superseded_By__c = nextTerm.Id
+        );
+        insert p;
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(fetchPolicy('pol-spct-1'));
+        System.assertEquals(25.00, dto.supersededPriceIncreasePct, '(1500-1200)/1200*100 = 25');
+    }
+
+    @IsTest
+    static void supersededPriceIncreasePctNullWhenNoSupersededBy() {
+        Account a = [SELECT Id FROM Account WHERE Legacy_AccountId__c = 'acc-pol-read-1' LIMIT 1];
+        VRNA__Policy__c p = new VRNA__Policy__c(
+            VRNA__Account__c = a.Id,
+            Legacy_PolicyId__c = 'pol-spct-2',
+            VRNA__Status__c = 'Active',
+            VRNA__Initial_Premium_Amount__c = 1200
+        );
+        insert p;
+        RI_PolicyReadDTO dto = RI_PolicyReadDTO.fromRecord(fetchPolicy('pol-spct-2'));
+        System.assertEquals(null, dto.supersededPriceIncreasePct, 'no supersededBy → null pct');
     }
 
     @IsTest

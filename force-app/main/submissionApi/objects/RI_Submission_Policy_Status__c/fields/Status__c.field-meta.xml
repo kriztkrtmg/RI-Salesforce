@@ -27,6 +27,11 @@
                 <label>Info Needed</label>
             </value>
             <value>
+                <fullName>Back to review</fullName>
+                <default>false</default>
+                <label>Back to review</label>
+            </value>
+            <value>
                 <fullName>Quotes Sent</fullName>
                 <default>false</default>
                 <label>Quotes Sent</label>
@@ -40,6 +45,16 @@
                 <fullName>Bound</fullName>
                 <default>false</default>
                 <label>Bound</label>
+            </value>
+            <value>
+                <fullName>Policy issued</fullName>
+                <default>false</default>
+                <label>Policy issued</label>
+            </value>
+            <value>
+                <fullName>Declined</fullName>
+                <default>false</default>
+                <label>Declined</label>
             </value>
             <value>
                 <fullName>Lost</fullName>

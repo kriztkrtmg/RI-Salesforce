@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>External_Event_Type__c</field>
-        <value xsi:type="xsd:string">SUBMISSION_BOUND</value>
+        <value xsi:type="xsd:string">COVERAGE_BOUND</value>
     </values>
     <values>
         <field>Active__c</field>

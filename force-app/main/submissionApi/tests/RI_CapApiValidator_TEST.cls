@@ -235,6 +235,57 @@ private class RI_CapApiValidator_TEST {
         RI_CapApiValidator.validate(dto);
     }
 
+    @IsTest
+    static void commercialAccountAllowsMissingFirstAndLastName() {
+        // For commercial accounts, business.legalName is the canonical Account
+        // name; account.firstName / account.lastName are optional on the wire.
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-c3', 'acct-c3');
+        dto.account.type = 'commercial';
+        dto.account.firstName = null;
+        dto.account.lastName = null;
+        dto.business = new RI_CapDTO.BusinessDTO();
+        dto.business.legalName = 'Acme';
+        dto.business.entityType = 'llc';
+        dto.business.primaryAddress = RI_CapApi_TestData.buildAddress();
+        // Should NOT throw — firstName/lastName are conditional on individual type.
+        RI_CapApiValidator.validate(dto);
+    }
+
+    @IsTest
+    static void individualAccountStillRequiresFirstAndLastName() {
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-i1', 'acct-i1');
+        dto.account.firstName = null;
+        try {
+            RI_CapApiValidator.validate(dto);
+            System.assert(false, 'expected exception');
+        } catch (RI_CapValidationException e) {
+            System.assert(e.getMessage().contains('account.firstName is required'), e.getMessage());
+        }
+    }
+
+    @IsTest
+    static void riskAddressIsOptional() {
+        // riskAddress is no longer required at policy level — when omitted,
+        // downstream rating falls back to account.physicalAddress.
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-nra', 'acct-nra');
+        dto.policies[0].riskAddress = null;
+        // Should NOT throw.
+        RI_CapApiValidator.validate(dto);
+    }
+
+    @IsTest
+    static void missingPhysicalAddressFails() {
+        // physicalAddress is now the required account-level address.
+        RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-npa', 'acct-npa');
+        dto.account.physicalAddress = null;
+        try {
+            RI_CapApiValidator.validate(dto);
+            System.assert(false, 'expected exception');
+        } catch (RI_CapValidationException e) {
+            System.assert(e.getMessage().contains('account.physicalAddress'), e.getMessage());
+        }
+    }
+
     // coverages is optional on POST — intake may not yet know the desired
     // coverage shopping list (selected/rated during downstream quoting).
     @IsTest
@@ -334,10 +385,12 @@ private class RI_CapApiValidator_TEST {
     @IsTest
     static void missingAddressFieldsFail() {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-ma', 'acct-ma');
-        dto.account.mailingAddress.street = null;
-        dto.account.mailingAddress.city = null;
-        dto.account.mailingAddress.state = null;
-        dto.account.mailingAddress.postalCode = null;
+        // physicalAddress is the canonical required address at account level
+        // (mailingAddress is now an optional back-compat fallback).
+        dto.account.physicalAddress.street = null;
+        dto.account.physicalAddress.city = null;
+        dto.account.physicalAddress.state = null;
+        dto.account.physicalAddress.postalCode = null;
         try {
             RI_CapApiValidator.validate(dto);
             System.assert(false);
@@ -351,7 +404,8 @@ private class RI_CapApiValidator_TEST {
         RI_CapDTO dto = RI_CapApi_TestData.buildPersonalAutoSubmission('sub-sam', 'acct-sam');
         dto.account.billingAddress = new RI_CapDTO.Address();
         dto.account.billingAddress.sameAsMailing = true;
-        // billingAddress has only sameAsMailing=true; should pass without required fields.
+        // billingAddress has only sameAsMailing=true; should pass without required fields
+        // (server resolves it against the canonical account address).
         RI_CapApiValidator.validate(dto);
     }
 

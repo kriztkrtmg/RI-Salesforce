@@ -44,7 +44,7 @@ public class RI_ContactReadDTO {
         dto.mobilePhone = c.MobilePhone;
         dto.dateOfBirth = c.Birthdate == null ? null : String.valueOf(c.Birthdate);
         dto.gender = c.RI_Gender__c;
-        dto.maritalStatus = c.RI_Marital_Status__c;
+        dto.maritalStatus = c.Marital_Status__c;
         dto.occupation = c.Occupation__c;
         dto.role = c.Contact_Role__c;
         dto.isPrimary = c.Is_Primary__c;

@@ -420,7 +420,7 @@ public without sharing class RI_PolicyApiService {
             'VRNA__Policy_Number__c, VRNA__Status__c, VRNA__Policy_Type__c, VRNA__Department__c, ' +
             'VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Date_First_Written__c, ' +
             'VRNA__Cancellation_Date__c, VRNA__Cancellation_Reason__c, ' +
-            'VRNA__Initial_Premium_Amount__c, VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
+            'VRNA__Initial_Premium_Amount__c, VRNA__Current_Annual_Premium__c, VRNA__Annualized_Premium__c, VRNA__Target_Premium__c, ' +
             'VRNA__Billing_Frequency__c, VRNA__Billing_Type__c, ' +
             'Payment_Type__c, Pay_Mode__c, Billed_Via_Broker__c, CCV_Policy__c, ' +
             'Renewal_Payment_Confirmed__c, ' +
@@ -436,6 +436,12 @@ public without sharing class RI_PolicyApiService {
             // expired policy — see RI_PolicyReadDTO.fromRecord(...) for the
             // derivation formulas. No new SF picklist creation required.
             'Prior_Policy_Initial_Premium_Amount__c, Cross_Sell__c, Has_Winback_Prospect__c, ' +
+            // Renewal-scoring premium traversals: both directions read the
+            // originally-bound amount on the related policy. Prior =
+            // backward-looking (renewalPriceIncreasePct); SupersededBy =
+            // forward-looking (supersededPriceIncreasePct).
+            'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, ' +
+            'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, ' +
             'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
             'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, ' +
             'VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Username, VRNA__Primary_Producer__r.Name, VRNA__Primary_Producer__r.Email, VRNA__Primary_Producer__r.Phone, VRNA__Primary_Producer__r.Eightx8_Agent_ID__c, VRNA__Primary_Producer__r.IsActive, ' +

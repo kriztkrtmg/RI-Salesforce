@@ -8,7 +8,6 @@
  *              - business: 9 fields (squareFootage, operationsDescription,
  *                priorLosses5yr, operationType, radiusOfOperation,
  *                annualMileage, hazmtCertified, numPowerUnits, numTrailers)
- *              - account.physicalAddress (4 leaf sub-fields)
  *              - drivers[]: industry, mvrStatus
  *              - vehicles[]: bodyType, color, vehicleType
  *              - coverages[]: perAccidentLimit, perEmployeeLimit, policyLimit,
@@ -40,13 +39,11 @@ public with sharing class RI_CapTierCExtractor {
             addIf(out, submissionId, 'business.numTrailers', b.numTrailers);
         }
 
-        if (dto.account != null && dto.account.physicalAddress != null) {
-            RI_CapDTO.Address pa = dto.account.physicalAddress;
-            addIf(out, submissionId, 'account.physicalAddress.street', pa.street);
-            addIf(out, submissionId, 'account.physicalAddress.city', pa.city);
-            addIf(out, submissionId, 'account.physicalAddress.state', pa.state);
-            addIf(out, submissionId, 'account.physicalAddress.postalCode', pa.postalCode);
-        }
+        // account.physicalAddress was previously Tier-C overflow because the
+        // legacy contract treated mailingAddress as the canonical write
+        // target. It is now persisted to Account.Shipping* via
+        // RI_CapIngestService.applyAccountAddresses (with mailingAddress as
+        // the back-compat fallback), so no Tier-C row is emitted for it.
 
         if (dto.policies != null) {
             for (Integer pi = 0; pi < dto.policies.size(); pi++) {

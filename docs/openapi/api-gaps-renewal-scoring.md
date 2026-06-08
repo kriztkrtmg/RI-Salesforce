@@ -21,7 +21,8 @@ All fields below are **server-derived** — computed in `RI_PolicyReadDTO.fromRe
 |---|---|
 | `policy.agentOfRecord` | direct read from `VRNA__Policy__c.Agent_of_Record__c` |
 | `policy.customerTier` | direct read from `Account.Customer_Tier__c` via `VRNA__Account__r` traversal |
-| `policy.renewalPriceIncreasePct` | `((VRNA__Initial_Premium_Amount__c − Prior_Policy_Initial_Premium_Amount__c) / Prior_Policy_Initial_Premium_Amount__c) × 100`; null when prior premium is zero/missing |
+| `policy.renewalPriceIncreasePct` | Backward-looking: `((VRNA__Initial_Premium_Amount__c − VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) / VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) × 100`; uses the originally-bound premium on each term, traversed live through `VRNA__Prior_Expired_Policy__r` (replaces the snapshot `Prior_Policy_Initial_Premium_Amount__c`); null when prior premium is zero/missing or there is no prior policy |
+| `policy.supersededPriceIncreasePct` | Forward-looking sibling of the above: `((VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c − VRNA__Initial_Premium_Amount__c) / VRNA__Initial_Premium_Amount__c) × 100`; surfaces the upcoming-term increment for at-risk renewal flagging; null when there is no superseded-by policy or the current premium is zero |
 | `policy.carrierNonRenewal` | `'Carrier_Non_Renewal' in riskFlags.carrierRelatedRisks` |
 | `policy.previousTermCarrierNonRenewed` | `INCLUDES(VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, 'Carrier_Non_Renewal')` |
 | `policy.policyTag` | precedence: `Cross_Sell__c` → `Cross_Sell` else `Has_Winback_Prospect__c` → `Win_Back` else `annualPremium ≥ 5000` → `Anchor` else null |

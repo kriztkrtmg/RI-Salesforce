@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Policy issued</label>
+    <protected>false</protected>
+    <values>
+        <field>RI_Submission_Status__c</field>
+        <value xsi:type="xsd:string">Policy issued</value>
+    </values>
+    <values>
+        <field>Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.POLICY_ISSUED</value>
+    </values>
+    <values>
+        <field>Policy_Status__c</field>
+        <value xsi:type="xsd:string">Written (Sold)</value>
+    </values>
+    <values>
+        <field>X_Stage__c</field>
+        <value xsi:type="xsd:string">Won</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Notes__c</field>
+        <value xsi:type="xsd:string">Veruna issued the policy. AH coverage status stays BOUND; the event carries the policy_number for AH's records.</value>
+    </values>
+</CustomMetadata>

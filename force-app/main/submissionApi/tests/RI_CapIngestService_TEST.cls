@@ -479,7 +479,7 @@ private class RI_CapIngestService_TEST {
         dto.account.lastName = 'Alvarez';
         dto.account.email = 'maria@acme.example';
         dto.account.phone = '3035550199';
-        dto.account.mailingAddress = RI_CapApi_TestData.buildAddress();
+        dto.account.physicalAddress = RI_CapApi_TestData.buildAddress();
 
         dto.business = new RI_CapDTO.BusinessDTO();
         dto.business.legalName = 'Acme Corp LLC';
@@ -580,7 +580,10 @@ private class RI_CapIngestService_TEST {
             dto.business.operationType = 'for_hire';
             dto.business.radiusOfOperation = 'long_haul';
             dto.business.hazmtCertified = true;
-            // account.physicalAddress (Tier-C)
+            // account.physicalAddress is now persisted directly to Account
+            // Shipping* (no longer Tier-C overflow). Overriding the fixture's
+            // physicalAddress here so the post-ingest assertions below can
+            // verify the field-level persistence rather than a Tier-C row.
             dto.account.physicalAddress = new RI_CapDTO.Address();
             dto.account.physicalAddress.street = '999 Plant Rd';
             dto.account.physicalAddress.city = 'Pueblo';
@@ -617,10 +620,22 @@ private class RI_CapIngestService_TEST {
             System.assertEquals('for_hire', attrs.get('business.operationType'));
             System.assertEquals('long_haul', attrs.get('business.radiusOfOperation'));
             System.assertEquals('true', attrs.get('business.hazmtCertified'));
-            System.assertEquals('999 Plant Rd', attrs.get('account.physicalAddress.street'));
-            System.assertEquals('Pueblo', attrs.get('account.physicalAddress.city'));
-            System.assertEquals('CO', attrs.get('account.physicalAddress.state'));
-            System.assertEquals('81001', attrs.get('account.physicalAddress.postalCode'));
+            // account.physicalAddress lands on Account.Shipping* now — it is
+            // no longer emitted as Tier-C attributes.
+            System.assert(
+                !attrs.containsKey('account.physicalAddress.street'),
+                'physicalAddress should no longer be Tier-C overflow'
+            );
+            Id accountId = (Id) result.get('accountId');
+            Account acct = [
+                SELECT ShippingStreet, ShippingCity, ShippingStateCode, ShippingPostalCode
+                FROM Account
+                WHERE Id = :accountId
+            ];
+            System.assertEquals('999 Plant Rd', acct.ShippingStreet);
+            System.assertEquals('Pueblo', acct.ShippingCity);
+            System.assertEquals('CO', acct.ShippingStateCode);
+            System.assertEquals('81001', acct.ShippingPostalCode);
             System.assertEquals('white', attrs.get('policies[0].vehicles[0].color'));
             System.assertEquals('cargo_van', attrs.get('policies[0].vehicles[0].bodyType'));
             // Unset fields produce no row — the extractor skips null/blank.

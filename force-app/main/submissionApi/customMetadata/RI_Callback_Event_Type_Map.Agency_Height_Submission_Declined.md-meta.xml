@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>AH SUBMISSION.DECLINED</label>
+    <protected>false</protected>
+    <values>
+        <field>Source__c</field>
+        <value xsi:type="xsd:string">Agency_Height</value>
+    </values>
+    <values>
+        <field>Internal_Event_Type__c</field>
+        <value xsi:type="xsd:string">SUBMISSION.DECLINED</value>
+    </values>
+    <values>
+        <field>External_Event_Type__c</field>
+        <value xsi:type="xsd:string">COVERAGE_DECLINED</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>
