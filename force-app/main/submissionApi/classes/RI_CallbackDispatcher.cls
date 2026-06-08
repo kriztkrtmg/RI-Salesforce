@@ -45,9 +45,28 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
     private static final Integer MAX_ERROR_MESSAGE = 2000;
 
     private final Id callbackId;
+    private final Boolean resetAttempts;
 
     public RI_CallbackDispatcher(Id callbackId) {
+        this(callbackId, false);
+    }
+
+    /**
+     * @description Overload for the support-driven retry path. When
+     *              `resetAttempts` is true, the dispatcher behaves as if
+     *              this is attempt 1 regardless of the row's stored
+     *              Attempt_Number__c. Lets the retry endpoint give an
+     *              `abandoned` row a fresh retry budget without doing a
+     *              pre-callout DML (which would trip "You have uncommitted
+     *              work pending. Please commit or rollback before calling
+     *              out"). The final DML at the end of execute writes the
+     *              actual post-dispatch state, so the row's Status,
+     *              Attempt_Number, Next_Retry_At etc. all reflect the
+     *              fresh attempt outcome.
+     */
+    public RI_CallbackDispatcher(Id callbackId, Boolean resetAttempts) {
         this.callbackId = callbackId;
+        this.resetAttempts = resetAttempts == true;
     }
 
     /**
@@ -88,7 +107,9 @@ public with sharing class RI_CallbackDispatcher implements Queueable, Database.A
             return;
         }
 
-        Integer attempted = (row.Attempt_Number__c == null ? 1 : Integer.valueOf(row.Attempt_Number__c));
+        Integer attempted = resetAttempts
+            ? 1
+            : (row.Attempt_Number__c == null ? 1 : Integer.valueOf(row.Attempt_Number__c));
         String body = handler.buildPayload(row, attempted);
         if (body == null) {
             // Parent vanished between schedule and dispatch — nothing
