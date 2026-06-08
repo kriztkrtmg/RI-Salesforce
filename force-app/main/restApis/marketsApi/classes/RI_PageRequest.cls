@@ -56,6 +56,18 @@ public with sharing class RI_PageRequest {
                 parsedSize = DEFAULT_SIZE;
             }
         }
-        return new RI_PageRequest(parsedOffset, parsedSize);
+        RI_PageRequest result = new RI_PageRequest(parsedOffset, parsedSize);
+        Logger.debug(
+            'PageRequest parsed: offset=' +
+                result.offset +
+                ', size=' +
+                result.size +
+                ' (raw offset=' +
+                offsetParam +
+                ', size=' +
+                sizeParam +
+                ')'
+        );
+        return result;
     }
 }

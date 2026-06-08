@@ -139,6 +139,26 @@ public with sharing class RI_ApiRequestValidator {
     }
 
     /**
+     * @description Validate a required, non-empty list of 2-character US state codes. Each code is
+     *              matched case-insensitively against the canonical US_STATES set. Shared by the
+     *              Appointment Request API (`RI_AppointmentRequestValidator`) so the state set is
+     *              defined in exactly one place.
+     * @param states     State codes to validate. null/empty throws (the caller requires ≥1 state).
+     * @param paramName  Public-facing field name surfaced in the error message.
+     * @throws ValidationException  HTTP 400 when the list is null/empty or any code is not a US state.
+     */
+    public static void validateStateCodes(List<String> states, String paramName) {
+        if (states == null || states.isEmpty()) {
+            throw new ValidationException(RI_ApiErrorCode.BAD_REQUEST, 'Missing required parameter: ' + paramName);
+        }
+        for (String state : states) {
+            if (String.isBlank(state) || !US_STATES.contains(state.toUpperCase())) {
+                throw new ValidationException(RI_ApiErrorCode.BAD_REQUEST, 'Invalid state code: ' + state);
+            }
+        }
+    }
+
+    /**
      * @description Validate an optional NAICS code. Allowed shape is 3–6 digits.
      * @param naics  Raw NAICS code; null is a no-op (filter not supplied).
      * @throws ValidationException  HTTP 400 when the value is non-null and does not match `^[0-9]{3,6}$`.
@@ -265,6 +285,8 @@ public with sharing class RI_ApiRequestValidator {
      * @param source  Validated source string (call `validateSource` first).
      */
     public static void assertAuthorizedForSource(String source) {
+        // Stub authorization hook — log for traceability of which source was authorized.
+        Logger.debug('assertAuthorizedForSource (stub - allow) for source: ' + source);
         return;
     }
 }

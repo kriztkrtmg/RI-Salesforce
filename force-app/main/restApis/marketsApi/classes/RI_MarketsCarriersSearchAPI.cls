@@ -30,7 +30,30 @@ global with sharing class RI_MarketsCarriersSearchAPI {
         RestRequest req = RestContext.request;
         RestResponse res = RestContext.response;
         try {
+            Logger.info('POST /api/v1/markets/carriers/search received');
             RI_MarketsSearchRequestDTO body = parseBody(req);
+            Logger.info(
+                'Carrier search filters: source=' +
+                    body.source +
+                    ', scope=' +
+                    body.scope +
+                    ', agentId=' +
+                    body.agentId +
+                    ', state=' +
+                    body.state +
+                    ', lob=' +
+                    body.lob +
+                    ', naics=' +
+                    body.naics +
+                    ', regulation=' +
+                    body.regulation +
+                    ', appointmentType=' +
+                    body.appointmentType +
+                    ', amBest=' +
+                    body.amBest +
+                    ', searchText=' +
+                    body.searchText
+            );
 
             RI_ApiRequestValidator.validateSource(body.source);
             RI_ApiRequestValidator.assertAuthorizedForSource(body.source);
@@ -43,11 +66,16 @@ global with sharing class RI_MarketsCarriersSearchAPI {
 
             RI_MarketsCarrierDTO.CarrierSearchResult data = RI_MarketsCarrierService.searchCarriers(body);
 
+            Logger.info('Carrier search matched ' + data.carriers.size() + ' carrier(s)');
             RI_ApiResponseEnvelope.success(data).writeTo(res);
         } catch (RI_ApiRequestValidator.ValidationException ve) {
+            Logger.warn('Carrier search request rejected [' + ve.httpCode + ']: ' + ve.getMessage());
             RI_ApiResponseEnvelope.error(ve.httpCode, ve.getMessage()).writeTo(res);
         } catch (Exception e) {
-            RI_ApiResponseEnvelope.error(RI_ApiErrorCode.SERVER_ERROR, RI_ApiErrorCode.MSG_SERVER_ERROR).writeTo(res);
+            Logger.error('Unexpected error searching carriers: ' + e.getMessage(), e);
+            RI_ApiResponseEnvelope.serverError(e).writeTo(res);
+        } finally {
+            Logger.saveLog();
         }
     }
 
