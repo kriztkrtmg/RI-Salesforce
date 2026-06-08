@@ -99,7 +99,8 @@ public with sharing class RI_PolicySelector {
         'VRNA__Custom_Fee_2__c',
         'VRNA__House__c',
         'Superseded_By_Deep_Link__c',
-        'Offered_Auto_Pay_Declined_by_insured__c'
+        'Offered_Auto_Pay_Declined_by_insured__c',
+        'Active_Policy__c'
     };
 
     static Set<String> fieldListToGetPolicyDetails = new Set<String>{

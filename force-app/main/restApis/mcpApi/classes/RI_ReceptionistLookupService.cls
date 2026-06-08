@@ -177,6 +177,7 @@ public with sharing class RI_ReceptionistLookupService {
                     ? policiesByAccountId.get(acc.Id)
                     : new List<VRNA__Policy__c>();
 
+                rawPolicies = applyActivePolicyFilter(rawPolicies);
                 rawPolicies = applyLobFilter(rawPolicies, request.lob);
                 rawPolicies = applyCarrierFilter(rawPolicies, request.carrierName);
 
@@ -535,6 +536,16 @@ public with sharing class RI_ReceptionistLookupService {
     // -------------------------------------------------------------------------
     // Policy-level filters (in-memory)
     // -------------------------------------------------------------------------
+
+    private static List<VRNA__Policy__c> applyActivePolicyFilter(List<VRNA__Policy__c> policies) {
+        List<VRNA__Policy__c> filtered = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c p : policies) {
+            if (p.Active_Policy__c == true) {
+                filtered.add(p);
+            }
+        }
+        return filtered;
+    }
 
     private static List<VRNA__Policy__c> applyLobFilter(List<VRNA__Policy__c> policies, String lob) {
         if (String.isBlank(lob)) {
