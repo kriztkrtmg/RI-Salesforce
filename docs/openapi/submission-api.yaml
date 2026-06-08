@@ -273,6 +273,93 @@ paths:
                           limit:      { type: integer }
                           offset:     { type: integer }
 
+  /api/v2/cap/support/policies/{id}/callback/retry:
+    post:
+      operationId: retryPolicyCallback
+      summary: Manually re-fire the callback for a policy (support endpoint)
+      tags: [CAP]
+      description: |
+        Support endpoint — manually trigger an immediate redispatch of the
+        callback row associated with a policy, irrespective of the scheduled
+        retry timing. Resolves the policy, finds the active callback row via
+        the link → submission → callback chain, resets retry state, and runs
+        the dispatcher synchronously. Returns the post-dispatch state so the
+        caller sees the actual delivery result without polling.
+
+        `{id}` accepts either:
+          - Salesforce `VRNA__Policy__c.Id` (15/18-char), or
+          - `xPolicyId` (caller-supplied `External_Policy_Id__c` from the POST body).
+
+        Pre-dispatch the row is reset (Status='pending', Attempt_Number=1,
+        Next_Retry_At=null, Error_Message=null) so abandoned callbacks become
+        retriable. If the callback is already `delivered`, the call is
+        rejected with 409 unless the body includes `{"force": true}`.
+
+        Authorization: enforced by **Apex class access on `RI_CapSupportRestApi`** —
+        Salesforce returns `401 INSUFFICIENT_ACCESS` before the endpoint code
+        runs for any caller whose permsets don't grant access to the class.
+        Today only `RI_CAP_Support_User` grants it; to extend retry access
+        to another permset, copy the `<classAccesses>` block for
+        `RI_CapSupportRestApi` (and `RI_CallbackDispatcher`) into that
+        permset's XML — no Apex change required. Holders of the broader
+        `RI_CAP_API_User` who lack `RI_CAP_Support_User` cannot hit this
+        URL at all (it sits on a separate `@RestResource` class).
+
+        Errors:
+          - 400 — policy link exists but its submission has no Callback_Name__c
+          - 401 — caller lacks class access (Salesforce-enforced, not application-level)
+          - 404 — no link row matches the policy id, or callback row not found
+          - 409 — callback is already delivered and `force` is not set
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: Salesforce VRNA__Policy__c.Id or xPolicyId (External_Policy_Id__c).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force:
+                  type: boolean
+                  default: false
+                  description: |
+                    When true, allows re-dispatch even if the callback is
+                    already in the `delivered` state. Defaults to false to
+                    prevent accidental re-delivery.
+      responses:
+        '200':
+          description: Dispatch attempted; body contains the post-dispatch callback state
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          callbackId:     { type: string }
+                          callbackName:   { type: string }
+                          policyId:       { type: string }
+                          xPolicyId:      { type: string, nullable: true }
+                          submissionId:   { type: string }
+                          status:         { type: string, enum: [pending, delivered, failed, abandoned] }
+                          httpStatusCode: { type: integer, nullable: true }
+                          attemptNumber:  { type: integer }
+                          deliveredAt:    { type: string, format: date-time, nullable: true }
+                          errorMessage:   { type: string, nullable: true }
+                          responseBody:   { type: string, nullable: true, description: 'Truncated to 4096 chars; full body remains on the RI_Callback__c record.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Callback already delivered; pass `force=true` to override.
+
   /api/v2/cap/{accountId}:
     get:
       operationId: getCapEnvelope
@@ -3544,15 +3631,30 @@ components:
         event:
           type: string
           description: |
-            Lowercased dotted event name (e.g. `submission.claimed`).
-            Derived from `eventType` for receivers that prefer the dotted
-            form.
+            Canonical lowercased dotted event name (e.g. `submission.claimed`).
+            Always uses the dotted form regardless of `source` — meant as the
+            stable, partner-agnostic identifier suitable for log greps and
+            internal dashboards.
           example: submission.claimed
         eventType:
           type: string
           description: |
-            Uppercase canonical event constant. Use this as the routing key
-            on receivers that distinguish per-status semantics.
+            Partner-facing event constant. **Per-source translation may apply.**
+
+            Each `Submission.source` value can register its own external
+            naming convention in `RI_Callback_Event_Type_Map__mdt`. Examples:
+
+            - **No mapping configured (default)** → `eventType` is the
+              internal Apex constant, e.g. `SUBMISSION.CLAIMED`.
+            - **Agency_Height mapping** → dots replaced with underscores,
+              e.g. `SUBMISSION_CLAIMED`. Their gateway requires this form.
+
+            Use `eventType` as your routing key. To support multiple Renegade
+            partners receiving on the same endpoint, accept both the dotted
+            and partner-specific forms (or filter on `event` instead — it
+            stays in the dotted form across all partners).
+
+            Possible values for the **default** (un-mapped) source:
           enum:
             - SUBMISSION.CREATED
             - SUBMISSION.UPDATED

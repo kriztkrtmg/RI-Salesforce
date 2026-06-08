@@ -32,11 +32,22 @@ both static resources.
 cp docs/openapi/submission-api.yaml \
    force-app/main/default/staticresources/Submission_API_OpenAPI_Spec.yaml
 
-# Rebuild the docs zip (renderers + spec bundled together)
-( cd /tmp && rm -rf sa_docs && mkdir sa_docs )
-cp docs/openapi/submission-api.yaml docs/openapi/redoc.html docs/openapi/swagger-ui.html /tmp/sa_docs/
-( cd /tmp/sa_docs && zip -q Submission_API_Docs.zip submission-api.yaml redoc.html swagger-ui.html )
-mv /tmp/sa_docs/Submission_API_Docs.zip \
+# Rebuild the docs zip (renderers + spec + every doc the nav references).
+# IMPORTANT: bundle ALL markdown files docs.html links to — partial bundles
+# produce broken nav entries that 404 when clicked.
+( cd docs/openapi && rm -f /tmp/Submission_API_Docs.zip && zip -q /tmp/Submission_API_Docs.zip \
+    submission-api.yaml \
+    redoc.html swagger-ui.html docs.html marked.min.js \
+    cap-implementation-guide.md \
+    webhook-receiver-guide.md \
+    cap-post-required-fields.md \
+    cap-api-picklists.md \
+    line-of-business-glossary.md \
+    department-lob-matrix.md \
+    policy-type-department-matrix.md \
+    cap-sf-schema-mapping.md \
+    api-gaps-renewal-scoring.md )
+mv /tmp/Submission_API_Docs.zip \
    force-app/main/default/staticresources/Submission_API_Docs.zip
 ```
 

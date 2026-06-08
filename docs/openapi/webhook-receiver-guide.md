@@ -18,14 +18,19 @@ The destination URL is supplied on the submission itself
 does not maintain a separate allowlist of receiver hostnames — the URL travels
 end-to-end with the submission.
 
-Authentication is per-source via Named Credentials. At dispatch time the
-handler resolves the parent record's source identifier and looks up
-`RI_Callback_Source_Routing__mdt` for a matching `Named_Credential__c`. If a
-match is found, the call is made as `callout:<NC>/<path-from-URL>` so the NC's
-auth (bearer / OAuth client-credentials / Basic — whatever it's configured
-with) is injected by Salesforce. If no NC is configured for the source, the
-URL is called directly with no extra credentials. Most partners are expected
-to land on the Named Credential path so auth doesn't have to live in the URL.
+Authentication is per-source via OAuth 2.0 client_credentials. At dispatch
+time the handler resolves the parent record's `Source__c` and looks up
+`Service_API_Setting__mdt` for the matching row, which carries the partner's
+Named Credential, External Credential, and `audience` identifier. CAP mints a
+token via `callout:<NC>/oauth/token` (cached for ~24 h in the org's Platform
+Cache, refreshed automatically on the first 401 from the receiver) and
+attaches it as `Authorization: Bearer <jwt>` on the actual webhook POST. The
+POST itself goes to `RI_Callback__c.URL__c` directly (not through the NC) —
+the NC is used only for the mint step.
+
+Sources without a `Service_API_Setting__mdt` row fall through unauthenticated
+(the POST goes out with no `Authorization` header). Most partners are
+expected to land on the OAuth path.
 
 Headers sent on every POST:
 
@@ -33,9 +38,37 @@ Headers sent on every POST:
 | --- | --- |
 | `Content-Type` | `application/json` |
 | `User-Agent` | `Renegade-Callback/1` |
+| `Authorization` | `Bearer <jwt>` (only when a token was minted for the source) |
 
 The legacy `X-CAP-Signature` HMAC header is **no longer sent**. Replay
-protection and authenticity now ride on the Named Credential's auth scheme.
+protection and authenticity ride on the OAuth bearer token.
+
+---
+
+## Event types & per-source naming
+
+Every payload carries two event identifiers:
+
+| Field | Form | Per-source translation? |
+|---|---|---|
+| `event` | lowercase dotted, e.g. `submission.claimed` | **No** — always the canonical form, suitable for log greps across partners. |
+| `eventType` | UPPERCASE, e.g. `SUBMISSION.CLAIMED` or `SUBMISSION_CLAIMED` | **Yes** — translated per `Submission.source` via `RI_Callback_Event_Type_Map__mdt`. Use this as your routing key. |
+
+Default `eventType` values (no translation configured):
+
+- `SUBMISSION.CREATED`, `SUBMISSION.UPDATED`, `SUBMISSION.DELETED`
+- `SUBMISSION.CLAIMED`, `SUBMISSION.INFO_REQUESTED`, `SUBMISSION.QUOTE_SENT`
+- `SUBMISSION.BIND_REQUESTED`, `SUBMISSION.BOUND`, `SUBMISSION.LOST`,
+  `SUBMISSION.EXPIRED`
+
+**Agency Height example** — their gateway rejects the dotted form, so a CMT
+row maps each event to the underscore convention. Payloads for
+`source: Agency_Height` ship with `eventType: SUBMISSION_CLAIMED` instead of
+`SUBMISSION.CLAIMED`. The `event` field is unchanged (`submission.claimed`).
+
+If you operate a receiver that serves multiple Renegade-integrated partners,
+the safest approach is to route on `event` (always dotted) and treat
+`eventType` as informational.
 
 ---
 
@@ -88,11 +121,13 @@ cap; admin can mark them `abandoned` manually via the `RI_Callback__c` UI.
 
 | Task | How |
 | --- | --- |
-| See delivery history for a submission | `GET /api/v2/cap/{accountId}` returns `callbacks[]` with status, HTTP code, error message, and attempt count. |
-| Manually retry an abandoned callback | Update the `RI_Callback__c` row's `Status__c = 'failed'` and set `Next_Retry_At__c` to a past timestamp. The retry sweeper will pick it up on its next 15-min scan. |
+| See delivery history for a submission | `GET /api/v2/cap/{accountId}` returns `callbacks[]` with status, HTTP code, error message, and attempt count. Or by submission: `GET /api/v2/cap/submissions/{id}` (accepts SF id or `xSubmissionId`). |
+| **Manually retry a failed/abandoned callback** (preferred) | `POST /api/v2/cap/support/policies/{id}/callback/retry` where `{id}` is the SF Policy Id or `xPolicyId`. Synchronously redispatches with a fresh retry budget. Pass `{"force": true}` in the body to re-fire an already-delivered callback. Authorized via Apex class access on `RI_CapSupportRestApi` — only `RI_CAP_Support_User` holders can hit it (Salesforce-enforced 401 otherwise). |
+| Manually retry — direct-DML fallback | Update the `RI_Callback__c` row's `Status__c = 'failed'` and set `Next_Retry_At__c` to a past timestamp. The retry sweeper will pick it up on its next 15-min scan. Use only when the policy id isn't conveniently available. |
 | Inspect the outbound body | `RI_Callback__c.Request_Payload__c` holds the JSON body of the most recent attempt. |
 | Schedule the retry sweeper (per-org one-time setup) | Run from anonymous Apex — see "Scheduling the retry sweeper" below. |
-| Route a new partner via a Named Credential | Create the NC in Setup, then add an `RI_Callback_Source_Routing__mdt` row with `Source__c = <partner source id>` and `Named_Credential__c = <NC API name>`. |
+| Route a new partner via a Named Credential | Create the NC in Setup, then add a `Service_API_Setting__mdt` row with `DeveloperName = <source id>`, `Named_Credential_Name__c = <NC API name>`, `External_Credential_Name__c = <EC API name>`, `Audience__c = <token audience>`. |
+| Customise a partner's `eventType` naming | Add `RI_Callback_Event_Type_Map__mdt` rows mapping each `(Source, Internal_Event_Type)` pair to the partner's preferred external string. Default behaviour (no row) emits the canonical dotted form (`SUBMISSION.CREATED`). |
 
 ### Scheduling the retry sweeper
 

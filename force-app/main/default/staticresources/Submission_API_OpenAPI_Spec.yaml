@@ -273,6 +273,93 @@ paths:
                           limit:      { type: integer }
                           offset:     { type: integer }
 
+  /api/v2/cap/support/policies/{id}/callback/retry:
+    post:
+      operationId: retryPolicyCallback
+      summary: Manually re-fire the callback for a policy (support endpoint)
+      tags: [CAP]
+      description: |
+        Support endpoint — manually trigger an immediate redispatch of the
+        callback row associated with a policy, irrespective of the scheduled
+        retry timing. Resolves the policy, finds the active callback row via
+        the link → submission → callback chain, resets retry state, and runs
+        the dispatcher synchronously. Returns the post-dispatch state so the
+        caller sees the actual delivery result without polling.
+
+        `{id}` accepts either:
+          - Salesforce `VRNA__Policy__c.Id` (15/18-char), or
+          - `xPolicyId` (caller-supplied `External_Policy_Id__c` from the POST body).
+
+        Pre-dispatch the row is reset (Status='pending', Attempt_Number=1,
+        Next_Retry_At=null, Error_Message=null) so abandoned callbacks become
+        retriable. If the callback is already `delivered`, the call is
+        rejected with 409 unless the body includes `{"force": true}`.
+
+        Authorization: enforced by **Apex class access on `RI_CapSupportRestApi`** —
+        Salesforce returns `401 INSUFFICIENT_ACCESS` before the endpoint code
+        runs for any caller whose permsets don't grant access to the class.
+        Today only `RI_CAP_Support_User` grants it; to extend retry access
+        to another permset, copy the `<classAccesses>` block for
+        `RI_CapSupportRestApi` (and `RI_CallbackDispatcher`) into that
+        permset's XML — no Apex change required. Holders of the broader
+        `RI_CAP_API_User` who lack `RI_CAP_Support_User` cannot hit this
+        URL at all (it sits on a separate `@RestResource` class).
+
+        Errors:
+          - 400 — policy link exists but its submission has no Callback_Name__c
+          - 401 — caller lacks class access (Salesforce-enforced, not application-level)
+          - 404 — no link row matches the policy id, or callback row not found
+          - 409 — callback is already delivered and `force` is not set
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: Salesforce VRNA__Policy__c.Id or xPolicyId (External_Policy_Id__c).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force:
+                  type: boolean
+                  default: false
+                  description: |
+                    When true, allows re-dispatch even if the callback is
+                    already in the `delivered` state. Defaults to false to
+                    prevent accidental re-delivery.
+      responses:
+        '200':
+          description: Dispatch attempted; body contains the post-dispatch callback state
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          callbackId:     { type: string }
+                          callbackName:   { type: string }
+                          policyId:       { type: string }
+                          xPolicyId:      { type: string, nullable: true }
+                          submissionId:   { type: string }
+                          status:         { type: string, enum: [pending, delivered, failed, abandoned] }
+                          httpStatusCode: { type: integer, nullable: true }
+                          attemptNumber:  { type: integer }
+                          deliveredAt:    { type: string, format: date-time, nullable: true }
+                          errorMessage:   { type: string, nullable: true }
+                          responseBody:   { type: string, nullable: true, description: 'Truncated to 4096 chars; full body remains on the RI_Callback__c record.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Callback already delivered; pass `force=true` to override.
+
   /api/v2/cap/{accountId}:
     get:
       operationId: getCapEnvelope
@@ -300,7 +387,45 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/v2/cap/submissions/{salesforceId}:
+  /api/v2/cap/submissions/{id}:
+    get:
+      operationId: getSubmissionByIdOrExternal
+      summary: Get the CAP envelope by Submission Id or xSubmissionId
+      tags: [CAP]
+      description: |
+        Returns the same envelope shape as `GET /api/v2/cap/{accountId}` —
+        account + business + contacts[] + policies[] (live state overlaid on
+        the ingest snapshot) — but keyed by the submission itself. The `{id}`
+        path parameter accepts either:
+
+          - Salesforce `Submission__c.Id` (18-char `a8P…`), or
+          - `xSubmissionId` (caller-supplied `External_Submission_Id__c` from
+            the POST body).
+
+        Auto-detected — no separate route. When the same `xSubmissionId` was
+        used on more than one POST (idempotent re-submissions, manual replays),
+        the most-recently-created snapshot wins.
+
+        Returns 404 if the id resolves to no submission.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: Submission__c.Id or xSubmissionId (External_Submission_Id__c).
+      responses:
+        '200':
+          description: CAP envelope
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/SubmissionDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
     patch:
       operationId: patchSubmission
       summary: Update an existing Submission by Salesforce Id
@@ -308,12 +433,24 @@ paths:
       description: |
         Schema-v2 update path. Identity is the Salesforce `Submission__c.Id`
         returned in the POST response as `submissionId`. Currently mutable
-        fields: `status`, `remarks`. Other fields are ignored.
+        fields: `status`, `remarks`, and `policies[].subStatus` (AH-initiated
+        per-policy state changes). Other fields are ignored.
+
+        AH-initiated `policies[].subStatus` updates are processed with the
+        outbound-callback path suppressed — Salesforce updates the link row
+        and (when the mapping calls for it) the parent policy's
+        `VRNA__Status__c`, but does NOT echo a callback back to AH for
+        these changes.
 
         Returns 404 if the Id doesn't resolve, 400 if `status` is not one of
         the allowed picklist values.
+
+        Note: PATCH accepts only the Salesforce `Submission__c.Id` on this
+        path. The GET sibling additionally accepts `xSubmissionId`; PATCH
+        does not, by design — partner-driven updates should target the
+        server-owned identity.
       parameters:
-        - name: salesforceId
+        - name: id
           in: path
           required: true
           schema: { type: string }
@@ -331,6 +468,23 @@ paths:
                 remarks:
                   type: string
                   maxLength: 2000
+                policies:
+                  type: array
+                  description: |
+                    Per-policy sub-status updates. Each entry identifies a
+                    policy by `xPolicyId` (preferred, caller-supplied
+                    correlation) or `policyId` (Salesforce id). Unmatched
+                    entries are surfaced in the response with
+                    `status: failed`.
+                  items:
+                    type: object
+                    properties:
+                      xPolicyId: { type: string, description: 'Caller-supplied policy correlation id (matches RI_Submission_Policy_Status__c.External_Policy_Id__c).' }
+                      policyId:  { type: string, description: 'Salesforce 18-char VRNA__Policy__c.Id. Used when xPolicyId is absent.' }
+                      subStatus:
+                        type: string
+                        enum: [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired]
+                        description: New AH-facing sub-status.
       responses:
         '200':
           description: Updated
@@ -347,6 +501,17 @@ paths:
                           submissionId: { type: string }
                           status:       { type: string }
                           remarks:      { type: string, nullable: true }
+                          policies:
+                            type: array
+                            description: Per-entry outcomes for the `policies[]` block in the request.
+                            items:
+                              type: object
+                              properties:
+                                xPolicyId: { type: string, nullable: true }
+                                policyId:  { type: string, nullable: true }
+                                subStatus: { type: string, nullable: true }
+                                status:    { type: string, enum: [updated, unchanged, failed] }
+                                error:     { type: string, nullable: true }
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1581,13 +1746,26 @@ components:
         channel: { type: string, description: 'Free-form (schema v2). Defaults to "API" when omitted.' }
         submittedAt: { type: string, format: date-time }
         remarks: { type: string }
+        xSubmissionId:
+          type: string
+          maxLength: 80
+          description: |
+            Caller-supplied submission correlation id. Internal-only — not a
+            Salesforce primary key. Persisted onto every child
+            `RI_Submission_Policy_Status__c` row and echoed in outbound
+            status callbacks so the caller can reconcile against its own
+            ledger.
+          example: AH-SUB-12345
         callbackUrl:
           type: string
           format: uri
           description: |
-            Schema-v2 outbound webhook destination. When provided, a
-            Submission_Callback__c row is created with status `pending`.
-            Actual HTTP delivery is implemented in a follow-up PR.
+            Schema-v2 outbound webhook destination. When provided, an
+            `RI_Callback__c` row is created with status `pending` and the
+            generic callback dispatcher delivers the body documented in
+            `WebhookPayload` once the submission reaches a terminal state.
+            Receivers must whitelist the hostname; see the receiver guide
+            for signature verification and retry semantics.
           example: https://cap.example.com/webhooks/submission
 
     SubmissionAccountDTO:
@@ -2332,6 +2510,26 @@ components:
           description: |
             Server-assigned. Any client-supplied value is silently discarded.
             The Salesforce 18-char Policy.Id is surfaced in the response.
+        xPolicyId:
+          type: string
+          maxLength: 80
+          description: |
+            Caller-supplied policy correlation id. Internal-only — not a
+            Salesforce primary key. Persisted onto the
+            `RI_Submission_Policy_Status__c` link row and echoed in outbound
+            status callbacks. The caller is responsible for uniqueness in
+            its own id space; the server does not enforce uniqueness.
+          example: AH-POL-001
+        subStatus:
+          type: string
+          readOnly: true
+          enum: [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired]
+          description: |
+            AH-facing business status of this policy within the submission.
+            Read-only on POST. Mutable via `PATCH /api/v2/cap/submissions/{id}`
+            with a `policies[]` block (AH-initiated transitions). SF-initiated
+            transitions (UW claim / quote / bind / etc.) flow outbound as
+            past-tense callbacks (`SUBMISSION.CLAIMED`, `SUBMISSION.QUOTE_SENT`, …).
         accountId:
           type: string
           readOnly: true
@@ -3409,25 +3607,78 @@ components:
     WebhookPayload:
       type: object
       description: |
-        Body POSTed by CAP to a receiver registered in `CAP_Webhook_Endpoint__mdt`
-        when a submission reaches a terminal state (`completed`, `partial`, or
-        `failed`). The body is a notification — call back to
-        `GET /api/v2/cap/{accountId}` for the full envelope.
+        Body POSTed by CAP to the `callbackUrl` supplied on the submission.
+
+        Three families of events flow through this same body shape:
+
+        - **Ingest-terminal events** — `SUBMISSION.CREATED` /
+          `SUBMISSION.UPDATED` / `SUBMISSION.DELETED`. Fired when the
+          envelope reaches a terminal ingest state (`completed`, `partial`,
+          `failed`) or is mutated/deleted.
+        - **Per-policy status events** — `SUBMISSION.CLAIMED`,
+          `SUBMISSION.INFO_REQUESTED`, `SUBMISSION.QUOTE_SENT`,
+          `SUBMISSION.BIND_REQUESTED`, `SUBMISSION.BOUND`,
+          `SUBMISSION.LOST`, `SUBMISSION.EXPIRED`. Fired when a UW action on
+          Salesforce moves a policy's AH-facing sub-status. The body always
+          carries the FULL per-policy snapshot (`policies[]`) — receivers
+          route by `eventType` and reconcile each entry by `xPolicyId` (or
+          `policyId`).
 
         Receivers MUST verify the `X-CAP-Signature` header before processing.
         See `docs/openapi/webhook-receiver-guide.md` for verification examples.
-      required: [event, submissionId, accountId, status, attemptNumber, timestamp]
+      required: [event, eventType, submissionId, accountId, attemptNumber, timestamp]
       properties:
         event:
           type: string
-          description: 'Always `submission.<status>` (e.g., `submission.completed`).'
-          example: submission.completed
+          description: |
+            Canonical lowercased dotted event name (e.g. `submission.claimed`).
+            Always uses the dotted form regardless of `source` — meant as the
+            stable, partner-agnostic identifier suitable for log greps and
+            internal dashboards.
+          example: submission.claimed
+        eventType:
+          type: string
+          description: |
+            Partner-facing event constant. **Per-source translation may apply.**
+
+            Each `Submission.source` value can register its own external
+            naming convention in `RI_Callback_Event_Type_Map__mdt`. Examples:
+
+            - **No mapping configured (default)** → `eventType` is the
+              internal Apex constant, e.g. `SUBMISSION.CLAIMED`.
+            - **Agency_Height mapping** → dots replaced with underscores,
+              e.g. `SUBMISSION_CLAIMED`. Their gateway requires this form.
+
+            Use `eventType` as your routing key. To support multiple Renegade
+            partners receiving on the same endpoint, accept both the dotted
+            and partner-specific forms (or filter on `event` instead — it
+            stays in the dotted form across all partners).
+
+            Possible values for the **default** (un-mapped) source:
+          enum:
+            - SUBMISSION.CREATED
+            - SUBMISSION.UPDATED
+            - SUBMISSION.DELETED
+            - SUBMISSION.CLAIMED
+            - SUBMISSION.INFO_REQUESTED
+            - SUBMISSION.QUOTE_SENT
+            - SUBMISSION.BIND_REQUESTED
+            - SUBMISSION.BOUND
+            - SUBMISSION.LOST
+            - SUBMISSION.EXPIRED
         submissionId:
           type: string
           description: Salesforce Id of the Submission__c record.
         accountId:
           type: string
           description: Salesforce Id of the related Account.
+        xSubmissionId:
+          type: string
+          nullable: true
+          description: |
+            Caller-supplied submission correlation id (originally provided
+            as `submission.xSubmissionId` on POST). Echoed unchanged so the
+            receiver can reconcile against its own ledger.
         legacyAccountId:
           type: string
           nullable: true
@@ -3437,7 +3688,10 @@ components:
             use `accountId` (the Salesforce Account Id).
         status:
           type: string
-          enum: [completed, partial, failed]
+          description: |
+            Envelope-level ingest status. Present for completeness on every
+            event; not used by per-policy status events for routing.
+          enum: [completed, partial, failed, processing, cancelled]
         source:
           type: string
           nullable: true
@@ -3452,10 +3706,28 @@ components:
           type: string
           format: date-time
           nullable: true
+        policies:
+          type: array
+          description: |
+            Full per-policy snapshot at the moment the event was scheduled.
+            Always emitted whenever the submission has any
+            `RI_Submission_Policy_Status__c` link rows. Receivers should
+            match entries by `xPolicyId` (caller-side correlation) or
+            `policyId` (Salesforce id) and ignore policies they don't track.
+          items:
+            type: object
+            properties:
+              policyId:     { type: string, description: Salesforce 18-char Policy.Id }
+              xPolicyId:    { type: string, nullable: true, description: 'Caller-supplied correlation id, when one was supplied on POST.' }
+              status:
+                type: string
+                enum: [Unclaimed, Claimed, Info Needed, Quotes Sent, Bind Requested, Bound, Lost, Expired]
+                description: AH-facing sub-status at the moment of dispatch.
+              policyStatus: { type: string, nullable: true, description: 'Underlying VRNA__Policy__c.VRNA__Status__c value at the moment of dispatch.' }
         policyOutcomes:
           type: array
           nullable: true
-          description: Per-policy ingestion outcome.
+          description: Per-policy ingestion outcome (ingest-terminal events only).
           items:
             type: object
             properties:

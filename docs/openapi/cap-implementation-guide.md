@@ -97,7 +97,8 @@ CAP exposes a versioned REST API (`/api/v2/cap/*`) that lets partners (Agency He
 
 | Class | Role |
 |---|---|
-| `RI_CapRestApi` | REST controller — `@HttpPost`, `@HttpGet`, `@HttpPatch` on `/api/v2/cap/*` |
+| `RI_CapRestApi` | REST controller — `@HttpPost`, `@HttpGet`, `@HttpPatch` on `/api/v2/cap/*` (ingest, read, update) |
+| `RI_CapSupportRestApi` | Separate REST controller on `/api/v2/cap/support/*` for support-only operations (callback retry). Class-level access is the entire authorization model — only granted by `RI_CAP_Support_User`. |
 | `RI_CapDTO`, `RI_CapPolicyDTO`, `RI_PolicyReadDTO` | Typed DTOs for inbound/outbound JSON |
 | `RI_CapJsonSanitizer` | Pre-deserialize allowlist filter (drops unknown keys with a warning) |
 | `RI_CapApiValidator` | Business rule validation (LOB×department, required fields) |
@@ -120,6 +121,7 @@ CAP exposes a versioned REST API (`/api/v2/cap/*`) that lets partners (Agency He
 | `RI_SubmissionDeleteCallbackHandler` | `SUBMISSION.DELETED` |
 | `RI_CallbackDispatcher` | Queueable: handler + auth + HTTP + state transitions |
 | `RI_CallbackRetryScheduler` | Scans `failed` rows on cron schedule, re-enqueues due retries |
+| `RI_CallbackEventTypeMapSelector` | Per-source `eventType` translation cache. `translate(source, internalEventType) → externalEventType` from `RI_Callback_Event_Type_Map__mdt`. Returns null when no mapping configured — handlers fall back to the internal value. |
 | **Status sync** | |
 | `RI_SubmissionStatusMapSelector` | Caches `RI_Submission_Status_Map__mdt` rows by status picklist value |
 | `RI_SubmissionPolicyStatusSelector` | Selectors for the per-policy link table |
@@ -153,6 +155,7 @@ CAP exposes a versioned REST API (`/api/v2/cap/*`) that lets partners (Agency He
 | `RI_Callback_Event_Handler__mdt` | Per event type | Maps `Event_Type__c` (e.g. `SUBMISSION.CLAIMED`) → `Handler_Class__c` (Apex class name). Deployed seed rows for all 10 supported events. |
 | `RI_Submission_Status_Map__mdt` | Per status | Maps `RI_Submission_Status__c` picklist value (e.g. `Claimed`) → past-tense `Event_Type__c` constant. Deployed seed rows for 8 statuses. Includes reference columns `Policy_Status__c`, `X_Stage__c`. |
 | `Service_API_Setting__mdt` | Per partner | Maps `DeveloperName` (e.g. `Agency_Height`) — which equals `Submission.Source__c` — to `Audience__c`, `Named_Credential_Name__c`, `External_Credential_Name__c`. The single source of truth for partner OAuth routing. Shared with `ratingMaster` module. |
+| `RI_Callback_Event_Type_Map__mdt` | Per (source, internal event) | Translates the internal `Event_Type__c` constant to a partner-facing `eventType` string in the outbound payload. Composite key `(Source__c, Internal_Event_Type__c)`. Falls back to the internal value when no row exists. Seeded for `Agency_Height` (10 rows — one per outbound event) with the `SUBMISSION.X` → `SUBMISSION_X` underscore convention their gateway requires. |
 
 ### 3.5 Named Credentials & External Credentials (per partner)
 
@@ -165,9 +168,12 @@ CAP exposes a versioned REST API (`/api/v2/cap/*`) that lets partners (Agency He
 
 Per partner webhook host. Required because the dispatcher POSTs to `RI_Callback__c.URL__c` directly (not via `callout:NC`).
 
-### 3.7 Permission Set
+### 3.7 Permission Sets
 
-`RI_CAP_API_User` — grants the integration user (the OAuth Run-As of the partner's connected app) exactly the access needed for `/api/v2/cap/*`. Field-level + object-level + class accesses. Excludes anything outside the CAP scope.
+| Permset | Purpose |
+|---|---|
+| `RI_CAP_API_User` | The integration user (OAuth Run-As of the partner's connected app). Grants exactly the access needed for `/api/v2/cap/*` — field-level + object-level + class accesses for ingest/GET/PATCH. Includes the `UserExternalCredential` read permission required for the dispatcher's Auth0 mint chain (see §8.1 — missing this used to silently fail every callback with a generic 401). |
+| `RI_CAP_Support_User` | Standalone, narrowly-scoped permset for support operators using the manual-retry endpoint (§4.6). Grants class access to **`RI_CapSupportRestApi`** + `RI_CallbackDispatcher`, R/W on `RI_Callback__c`, R on the resolution chain (`Submission__c`, `RI_Submission_Policy_Status__c`, `VRNA__Policy__c`), `UserExternalCredential` read, and the `Agency_Height_Webhook_Auth-Renegade Outbound` ECPA grant. Class access alone is the authorization gate — Salesforce returns `INSUFFICIENT_ACCESS` to callers without it. Does NOT grant `RI_CapRestApi` (support callers cannot ingest/PATCH); assign on its own or layer alongside `RI_CAP_API_User` for users who need both. |
 
 ---
 
@@ -249,6 +255,42 @@ Mutable fields: `status`, `remarks`, `policies[].subStatus`.
 
 (Phase 4 surface. Not yet exercised in production.)
 
+### 4.5 `GET /api/v2/cap/submissions/{id}` — read by submission id
+
+Sibling to `GET /api/v2/cap/{accountId}` but keyed by the submission itself. `{id}` accepts either:
+
+- Salesforce `Submission__c.Id` (18-char `a8P…`), or
+- `xSubmissionId` (caller-supplied `External_Submission_Id__c` from the POST body).
+
+Auto-detected via a single OR-filtered SOQL — no separate route. When the same `xSubmissionId` was used on multiple POSTs (idempotent re-submissions, manual replays), the most-recently-created snapshot wins.
+
+Response shape is identical to the accountId GET (routes through the same `buildSubmissionDetail` builder). Returns 404 if the id resolves to no submission.
+
+### 4.6 `POST /api/v2/cap/support/policies/{id}/callback/retry` — support retry
+
+Lives on a **separate `@RestResource` class** (`RI_CapSupportRestApi`, URL prefix `/api/v2/cap/support/*`) so authorization is **declarative class-level access**, not a code-side check. Salesforce returns `401 INSUFFICIENT_ACCESS` before the handler runs for any caller whose permsets don't grant access to the class. Today only `RI_CAP_Support_User` grants it.
+
+Manually trigger an immediate redispatch of the callback associated with a policy, bypassing the scheduled retry timing. Resolves the policy via `RI_Submission_Policy_Status__c → Submission__c.Callback_Name__c → RI_Callback__c`, then runs `RI_CallbackDispatcher.execute(null)` synchronously with the `resetAttempts=true` constructor flag (gives abandoned rows a fresh retry budget). Returns the post-dispatch state so the caller sees the actual result without polling.
+
+`{id}` accepts SF Policy Id or `xPolicyId` (auto-detected — same pattern as §4.5).
+
+Optional body `{"force": true}` allows re-firing an already-delivered callback (default rejects with 409). Default usage:
+
+```bash
+curl -X POST 'https://<org>/services/apexrest/api/v2/cap/support/policies/AH-POL-2026-0005/callback/retry' \
+  -H "Authorization: Bearer ${TOKEN}"
+```
+
+Errors:
+- **400** — link row exists but its Submission has no `Callback_Name__c` (envelope never registered a callback URL).
+- **401** — caller lacks Apex class access to `RI_CapSupportRestApi` (Salesforce-enforced, before Apex runs).
+- **404** — no link row matches the policy id, or callback row not found.
+- **409** — callback is already `delivered` and `force` is not set.
+
+Implementation note: the reset semantics are pushed into the dispatcher via the `RI_CallbackDispatcher(callbackId, resetAttempts=true)` constructor — Apex forbids DML before callouts in the same transaction, so the handler can't do the row reset itself. The dispatcher's existing post-callout DML writes the final state.
+
+**Auth — class access is the gate.** No in-code permission check. To extend retry access to another permset, copy the `<classAccesses>RI_CapSupportRestApi</classAccesses>` and `<classAccesses>RI_CallbackDispatcher</classAccesses>` blocks into that permset's XML; no Apex change required. **`RI_CAP_API_User` alone does NOT grant retry access** because the retry endpoint lives in a different class. Permset assignment is per-org and per-user; deploying the metadata does NOT auto-assign it. Use **Setup → Permission Sets → RI CAP Support User → Manage Assignments**, the `sf org assign permset` CLI, or anonymous Apex to grant.
+
 ---
 
 ## 5. Outbound callback flow
@@ -276,24 +318,33 @@ For each `RI_CallbackDispatcher` execution:
 
 1. Read the `RI_Callback__c` row (Event_Type__c, URL__c, attempt counter).
 2. Resolve the handler class via `RI_CallbackEventHandlerResolver.resolve(Event_Type__c)` → looks up `RI_Callback_Event_Handler__mdt`. Missing handler → mark `abandoned` with a clear error.
-3. `handler.buildPayload(callback, attemptNumber)` — produces the JSON body. The handler reverse-looks-up the parent `Submission__c` and emits a per-policy snapshot.
+3. `handler.buildPayload(callback, attemptNumber)` — produces the JSON body. The handler reverse-looks-up the parent `Submission__c` and emits a per-policy snapshot. **Per-source `eventType` translation** happens inside the handler — see §5.3 for the mapping mechanics.
 4. `lookupParentSource(callback.Name)` — reads `Submission.Source__c` (e.g. `Agency_Height`).
-5. `RI_Auth0TokenService.getToken(source)`:
-   - Cache hit (Cache.Org partition `local.auth0Tokens`) → return cached Bearer token.
-   - Cache miss → `Service_API_Setting__mdt.getInstance(source)` → `RI_Auth0MintHelper.mint(cfg)`:
-     - POST to `callout:<NC>/oauth/token`
-     - Body: `grant_type=client_credentials&audience=<URL-encoded audience>&client_id={!$Credential.<EC>.client_id}&client_secret={!$Credential.<EC>.client_secret}`
-     - Cache the returned `access_token` with TTL = `expires_in − 60s`.
-   - Returns the access token (or null if `Service_API_Setting` row missing for this source).
+5. **Two-stage token acquisition** (`Source__c` known):
+   - **Stage 1** — `RI_Auth0TokenService.getToken(source)`:
+     - Cache hit (Cache.Org partition `local.auth0Tokens`) → return cached Bearer token.
+     - Cache miss → `Service_API_Setting__mdt.getInstance(source)` → `RI_Auth0MintHelper.mint(cfg)`:
+       - POST to `callout:<NC>/oauth/token`
+       - Body: `grant_type=client_credentials&audience=<URL-encoded audience>&client_id={!$Credential.<EC>.client_id}&client_secret={!$Credential.<EC>.client_secret}`
+       - Cache the returned `access_token` with TTL = `expires_in − 60s`.
+   - **Stage 2 — pre-flight refresh** (only if Stage 1 returned blank or threw): `getTokenForceRefresh(source)` skips the cache read and mints fresh. Catches the "EC misconfig / Auth0 5xx / stale cache" cases at the cost of one extra callout, avoiding a wasted POST + receiver 401 round-trip.
+   - **All exceptions logged via `Logger.warn`** (no silent swallow). The stage error is captured into a local `tokenStageError` string for use in step 7.
 6. Build `HttpRequest`:
    - `endpoint = row.URL__c` (the partner's webhook URL as registered)
    - `Content-Type: application/json`, `User-Agent: Renegade-Callback/1`
    - If token resolved: `Authorization: Bearer <jwt>`
    - 30s timeout
-7. Send. Persist outcome:
+7. Send. **401 inline force-refresh:** if the receiver responds 401, run `getTokenForceRefresh` once and re-POST inline before declaring failure (catches mid-cache audience / scope changes). Then persist outcome:
    - `2xx` → `Status__c = 'delivered'`, `Delivered_At__c = now`.
    - `non-2xx` or IO exception → `Status__c = 'failed'`, `Next_Retry_At__c = now + backoff(attempt)`, increment `Attempt_Number__c`. After 5 attempts → `Status__c = 'abandoned'`.
+   - **`Error_Message__c` prefix.** When both token stages failed AND the receiver returned non-2xx, the error message is prefixed `Token: <stage error> | HTTP <code>: <status>` so post-mortem inspection shows the real cause (permset gap, missing CMT, Auth0 5xx) instead of the receiver's pass-through complaint. Examples:
+     - `HTTP 404: null` → clean (auth chain healthy; receiver routed)
+     - `Token: getToken failed: You don't have read permissions on the User External Credential object.; force-refresh failed: …  | HTTP 401: Unauthorized` → permset gap (see §8.1)
 8. Invoke `handler.onDelivered(callback, response)` or `handler.onAbandoned(callback)` lifecycle hooks (best-effort, exceptions swallowed).
+
+#### Support retry (`resetAttempts=true`)
+
+The §4.6 retry endpoint instantiates the dispatcher via `new RI_CallbackDispatcher(callbackId, /*resetAttempts*/ true)`. This forces step 7's `attempted` value to 1 regardless of the row's stored Attempt_Number__c — giving abandoned rows a real retry budget without doing a pre-callout DML (Apex would reject that as "uncommitted work pending"). The post-callout DML writes the final state as usual.
 
 ### 5.3 Event types
 
@@ -310,14 +361,26 @@ For each `RI_CallbackDispatcher` execution:
 | `SUBMISSION.LOST` | SF-side decision to mark the policy lost |
 | `SUBMISSION.EXPIRED` | Manual UW expiration of a policy |
 
-All constants are defined in `RI_CallbackEvents.cls`.
+All constants are defined in `RI_CallbackEvents.cls`. Only `RI_CapIngestService` references constants directly (for `SUBMISSION.CREATED` at envelope finalize); all other events flow through CMT data: `RI_Submission_Status_Map__mdt` → `RI_Callback_Event_Handler__mdt` → `RI_Callback_Event_Type_Map__mdt`.
+
+#### Per-source `eventType` translation
+
+Partners receive their own naming convention via `RI_Callback_Event_Type_Map__mdt`. The translation is keyed on `(Submission.Source__c, callback.Event_Type__c)`:
+
+```
+Internal constant ──────► RI_CallbackEventTypeMapSelector ──────► External string
+SUBMISSION.CLAIMED        (lookup by source)                       SUBMISSION_CLAIMED  (for Agency_Height)
+                                                                   SUBMISSION.CLAIMED   (for any unmapped source)
+```
+
+Only the payload's `eventType` field is translated. The `event` field (lowercased dotted form, e.g. `submission.claimed`) always uses the canonical internal value regardless of source — it's the partner-agnostic identifier suitable for log greps and dashboards. Receivers should route on `eventType` and reconcile by `event` if they consolidate logs across multiple partners.
 
 ### 5.4 Payload shape (per-status events)
 
 ```jsonc
 {
-  "event": "submission.claimed",                // lowercased dotted form
-  "eventType": "SUBMISSION.CLAIMED",            // canonical constant
+  "event": "submission.claimed",                // canonical lowercase dotted form (never translated)
+  "eventType": "SUBMISSION_CLAIMED",            // partner-facing — per-source mapping applies (Agency_Height shown)
   "submissionId": "a8P7z00000...",
   "accountId": "0017z00001...",
   "xSubmissionId": "AH-SUB-12345",
@@ -450,6 +513,23 @@ Without this grant, the `{!$Credential.<EC>.…}` merge fields resolve to empty 
 
 The dispatcher posts the actual webhook payload to `RI_Callback__c.URL__c` directly (not via `callout:NC`). Salesforce requires an RSS for any outbound HTTP host that isn't covered by a Named Credential. Without this, the dispatcher fails with `Unauthorized endpoint, please check Setup→Security→Remote site settings`.
 
+### 7.6 `RI_Callback_Event_Type_Map__mdt` rows (per partner, per event)
+
+Optional per-partner translation of the outbound payload's `eventType` field. Only needed when a partner expects a non-default naming convention (e.g. Agency Height accepts `SUBMISSION_CREATED` but not `SUBMISSION.CREATED`).
+
+| Field | Example | Notes |
+|---|---|---|
+| `DeveloperName` | `Agency_Height_Submission_Claimed` | Composite identifier — no dots permitted in CMT dev names |
+| `MasterLabel` | `AH SUBMISSION.CLAIMED` | ≤40 chars (Salesforce limit) |
+| `Source__c` | `Agency_Height` | Matches `Submission.Source__c` |
+| `Internal_Event_Type__c` | `SUBMISSION.CLAIMED` | The Apex constant (see `RI_CallbackEvents.cls`) |
+| `External_Event_Type__c` | `SUBMISSION_CLAIMED` | What the receiver actually wants |
+| `Active__c` | `true` | Soft-disable without deleting |
+
+Each row is read once per Apex transaction by `RI_CallbackEventTypeMapSelector`. No row for a `(source, internal)` pair → handler falls back to the internal value (the dotted default). New partners that accept the canonical dotted form need NO rows at all.
+
+Seed files: `force-app/main/submissionApi/customMetadata/RI_Callback_Event_Type_Map.<DeveloperName>.md-meta.xml`. Agency_Height ships with 10 rows (one per outbound event).
+
 ---
 
 ## 8. Pre-deployment checklist
@@ -462,6 +542,7 @@ Before deploying to a new org:
 - [ ] Platform Cache partition `local.auth0Tokens` exists. If not, create one (any size > 0 KB) at **Setup → Platform Cache → New Platform Cache Partition** with namespace `local` and name `auth0Tokens`. Used by `RI_Auth0TokenService`.
 - [ ] The managed package `VRNA` (Veruna) is installed and the version is compatible with what `VRNA__Policy__c` / `VRNA__Account__c` / etc. references in `cap-sf-schema-mapping.md` expect.
 - [ ] The deploying user has at least these permissions: Deploy Metadata, Customize Application, Modify All Data (for the deploy itself; the integration user gets the much narrower `RI_CAP_API_User`).
+- [ ] **`UserExternalCredential` SObject** read access is granted to whichever user the dispatcher runs as (the API user enqueuing callbacks). `RI_CAP_API_User` and `RI_CAP_Support_User` both declare this explicitly. Without it, `RI_Auth0MintHelper.mint` throws `You don't have read permissions on the User External Credential object` on every dispatch — the silent-swallow regression that masked the real cause as a generic 401 for hours. The dispatcher now surfaces this via `Error_Message__c` (see §5.2), but the deploy gate should still catch missing grants.
 
 ### 8.2 Partner-side info to gather
 
