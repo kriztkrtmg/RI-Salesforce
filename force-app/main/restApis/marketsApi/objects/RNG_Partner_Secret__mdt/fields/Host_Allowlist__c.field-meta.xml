@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Host_Allowlist__c</fullName>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <inlineHelpText>Comma-separated list of allowed HTTPS hosts for this partner&apos;s Callback_URL__c (e.g. api.agencyheight.com,hooks.agencyheight.com). A callback URL whose host is not in this list is rejected at insert to prevent SSRF.</inlineHelpText>
+    <label>Host Allowlist</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

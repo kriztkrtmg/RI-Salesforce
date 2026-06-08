@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Generic, reusable callback (webhook) subscription. A Callback__c row registers interest in field changes on ANY watched SObject record via the soft pointer (Target_Object__c, Target_Record_Id__c) and a delivery endpoint. The generic dispatcher (RI_CallbackDispatcher) fires on watched-field changes and the queueable RI_CallbackDeliveryJob POSTs a signed payload to Callback_URL__c. First consumer: the Appointment Request API (appointment.status_changed on Appointment__c). Lives in marketsApi for now; the RI_Callback* framework classes can be extracted to a dedicated module later.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Callback</label>
+    <nameField>
+        <displayFormat>CB-{00000}</displayFormat>
+        <label>Callback Name</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Callbacks</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Source__c</fullName>
+    <description>Partner / catalog that owns this subscription. Scopes auth and resolves the HMAC signing secret (RNG_Partner_Secret__mdt) and host allowlist for the outbound callout.</description>
+    <externalId>false</externalId>
+    <label>Source</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Agency Height</fullName>
+                <default>false</default>
+                <label>Agency Height</label>
+            </value>
+            <value>
+                <fullName>Renegade</fullName>
+                <default>false</default>
+                <label>Renegade</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

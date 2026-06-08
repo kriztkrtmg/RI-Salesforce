@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Event_Type__c</fullName>
+    <description>Logical event this subscription listens for. Drives payload shape and dispatcher filtering. v1 ships only appointment.status_changed; new event types are config (RI_CallbackTriggerConfig__mdt) + a payload builder, not schema churn.</description>
+    <externalId>false</externalId>
+    <label>Event Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>false</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>appointment.status_changed</fullName>
+                <default>false</default>
+                <label>appointment.status_changed</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
