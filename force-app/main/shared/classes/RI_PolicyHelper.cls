@@ -71,6 +71,107 @@ public with sharing class RI_PolicyHelper {
 
     private static final Integer MAX_NAME_LENGTH = 80;
 
+    // Business classification values for policy NB/Rewrite/Renewal determination
+    public static final String BUSINESS_CLASS_NEW_BUSINESS = 'New Business';
+    public static final String BUSINESS_CLASS_REWRITE = 'Rewrite';
+    public static final String BUSINESS_CLASS_RENEWAL = 'Renewal';
+
+    /**
+     * @description Determines a policy's business classification (New Business / Rewrite / Renewal)
+     *              from stable, on-record fields so it can be evaluated reliably at runtime,
+     *              independent of the after-save/async flows that set VRNA__Agency_Business_Type__c.
+     *              Logic:
+     *                - No prior expired policy shell        => New Business
+     *                - Has prior + issuing carrier changed  => Rewrite
+     *                - Has prior + same carrier (fallback)   => Renewal
+     * @param policyId The Id of the VRNA__Policy__c record
+     * @return 'New Business', 'Rewrite', 'Renewal', or null if the policy cannot be found
+     */
+    public static String getBusinessClassification(Id policyId) {
+        if (policyId == null) {
+            return null;
+        }
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                VRNA__Prior_Expired_Policy__c,
+                VRNA__Issuing_Carrier__c,
+                VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+            LIMIT 1
+        ];
+        if (policies.isEmpty()) {
+            return null;
+        }
+        return getBusinessClassification(policies[0]);
+    }
+
+    /**
+     * @description Classifies using live, caller-supplied prior-policy and current-carrier values
+     *              (e.g. from an LWC). The prior policy's own issuing carrier is resolved from the
+     *              database, keyed by the supplied prior id. This lets the classification re-evaluate
+     *              the moment EITHER the prior policy lookup OR the current carrier changes in the UI,
+     *              without depending on the current record's stored (possibly cached) values.
+     *              Logic mirrors getBusinessClassification(VRNA__Policy__c):
+     *                - No prior policy id                       => New Business
+     *                - Prior + current carrier != prior carrier => Rewrite
+     *                - Prior + same carrier (fallback)           => Renewal
+     * @param priorExpiredPolicyId The policy's prior expired policy Id (null when none)
+     * @param currentIssuingCarrierId The policy's current issuing carrier Id
+     * @return 'New Business', 'Rewrite', or 'Renewal'
+     */
+    public static String getBusinessClassification(Id priorExpiredPolicyId, Id currentIssuingCarrierId) {
+        // No prior policy shell -> treat as New Business
+        if (priorExpiredPolicyId == null) {
+            return BUSINESS_CLASS_NEW_BUSINESS;
+        }
+        // Resolve the prior policy's issuing carrier for comparison
+        Id priorCarrierId = null;
+        List<VRNA__Policy__c> priors = [
+            SELECT VRNA__Issuing_Carrier__c
+            FROM VRNA__Policy__c
+            WHERE Id = :priorExpiredPolicyId
+            LIMIT 1
+        ];
+        if (!priors.isEmpty()) {
+            priorCarrierId = priors[0].VRNA__Issuing_Carrier__c;
+        }
+        // Has a prior shell: a changed (and populated) issuing carrier marks a Rewrite
+        if (currentIssuingCarrierId != null && currentIssuingCarrierId != priorCarrierId) {
+            return BUSINESS_CLASS_REWRITE;
+        }
+        // Otherwise it is a straight Renewal
+        return BUSINESS_CLASS_RENEWAL;
+    }
+
+    /**
+     * @description Overload that classifies an already-queried policy. The record must include
+     *              VRNA__Prior_Expired_Policy__c, VRNA__Issuing_Carrier__c and the prior policy's
+     *              VRNA__Issuing_Carrier__c for an accurate result.
+     * @param policy The VRNA__Policy__c record
+     * @return 'New Business', 'Rewrite', 'Renewal', or null if policy is null
+     */
+    public static String getBusinessClassification(VRNA__Policy__c policy) {
+        if (policy == null) {
+            return null;
+        }
+        // No prior policy shell -> treat as New Business
+        if (policy.VRNA__Prior_Expired_Policy__c == null) {
+            return BUSINESS_CLASS_NEW_BUSINESS;
+        }
+        // Has a prior shell: a changed (and populated) issuing carrier marks a Rewrite
+        Id currentCarrier = policy.VRNA__Issuing_Carrier__c;
+        Id priorCarrier = policy.VRNA__Prior_Expired_Policy__r != null
+            ? policy.VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c
+            : null;
+        if (currentCarrier != null && currentCarrier != priorCarrier) {
+            return BUSINESS_CLASS_REWRITE;
+        }
+        // Otherwise it is a straight Renewal
+        return BUSINESS_CLASS_RENEWAL;
+    }
+
     /**
      * @description Clones a policy for remarket with appropriate record type mapping and date adjustments
      * @param originalPolicy The original policy to clone
