@@ -30,6 +30,7 @@ public with sharing class RI_DocumentMapperSelector {
         'Esign_Requested__c',
         'Customer_Facing__c',
         'Is_Required__c',
+        'Required_For_Business_Class__c',
         'Parent_Field_API_Name__c',
         'Agent_Document_Label__c',
         'Customer_Document_Label__c'

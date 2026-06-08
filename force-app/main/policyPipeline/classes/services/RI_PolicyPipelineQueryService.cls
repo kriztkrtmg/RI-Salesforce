@@ -14,6 +14,108 @@ public with sharing class RI_PolicyPipelineQueryService {
     private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
     private static final List<String> VALID_STATUSES = RI_PolicyPipelineConstants.VALID_STATUSES;
 
+    // Canonical SOQL for the "Cross-sell — monoline, quote the bundle" Spotlight chip.
+    // Used verbatim when params.spotlightFilterKey = 'monolineCrossSell' — bypasses the
+    // general pipeline composition (no base status whitelist, no Recently Sold OR-branch,
+    // no shared sort/pagination). Keep this string in sync with the canonical query owned
+    // by the chip's product spec.
+    private static final String MONOLINE_CROSS_SELL_QUERY =
+        'SELECT ' +
+        RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+        ' FROM VRNA__Policy__c ' +
+        'WHERE Policy_Identifier_Tag__c = \'Cross-Sell\' ' +
+        'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
+
+    private static final String MONOLINE_CROSS_SELL_COUNT_QUERY =
+        'SELECT COUNT() FROM VRNA__Policy__c ' +
+        'WHERE Policy_Identifier_Tag__c = \'Cross-Sell\' ' +
+        'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\') ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
+
+    // Canonical SOQL for the "Winback" Spotlight chip. Used verbatim when
+    // params.spotlightFilterKey = 'winBack'.
+    private static final String WINBACK_QUERY =
+        'SELECT ' +
+        RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+        ' FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+        'AND Policy_Identifier_Tag__c = \'Winback\' ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\') ' +
+        'ORDER BY CreatedDate DESC';
+
+    private static final String WINBACK_COUNT_QUERY =
+        'SELECT COUNT() FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND VRNA__Status__c != \'Not Written (Not Sold)\' ' +
+        'AND Policy_Identifier_Tag__c = \'Winback\' ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Prospective_PL\', \'Prospective_P_C\', \'Prospective_Basic_Benefits\')';
+
+    // Canonical SOQL for the "Written last 30 days — pending documents" Spotlight chip.
+    // Used verbatim when params.spotlightFilterKey = 'writtenLast30Pending'.
+    // Pins record type to Written_* and requires Submitted_Date in last 30 days with
+    // Documents_Related_Risk__c set.
+    private static final String WRITTEN_LAST_30_PENDING_QUERY =
+        'SELECT ' +
+        RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+        ', VRNA__Date_First_Written__c, Documents_Related_Risk__c ' +
+        'FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Status__c = \'New\' ' +
+        'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
+        'AND Documents_Related_Risk__c != null ' +
+        'AND VRNA__Agency_Business_Type__c IN (\'New Business\', \'Rewrite\') ' +
+        'AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != \'Expired\' ' +
+        'OR VRNA__Prior_Expired_Policy__c = null) ' +
+        'AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Written_PL\', \'Written_P_and_C\', \'Written_Benefits\') ' +
+        'ORDER BY VRNA__Date_First_Written__c DESC';
+
+    private static final String WRITTEN_LAST_30_PENDING_COUNT_QUERY =
+        'SELECT COUNT() FROM VRNA__Policy__c ' +
+        'WHERE VRNA__Status__c = \'New\' ' +
+        'AND Submitted_Date__c >= LAST_N_DAYS:30 ' +
+        'AND Documents_Related_Risk__c != null ' +
+        'AND VRNA__Agency_Business_Type__c IN (\'New Business\', \'Rewrite\') ' +
+        'AND (VRNA__Prior_Expired_Policy__r.VRNA__Status__c != \'Expired\' ' +
+        'OR VRNA__Prior_Expired_Policy__c = null) ' +
+        'AND VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c = null ' +
+        'AND VRNA__Package_Type__c IN (\'Monoline\', \'Package Parent\') ' +
+        'AND CCV_Policy__c = false ' +
+        'AND CreatedBy.Is_Test_User__c = false ' +
+        'AND VRNA__Primary_Producer__r.Is_Test_User__c = false ' +
+        'AND VRNA__Account_Manager__r.Is_Test_User__c = false ' +
+        'AND Customer_Service_Representative__r.Is_Test_User__c = false ' +
+        'AND RecordType.DeveloperName IN (\'Written_PL\', \'Written_P_and_C\', \'Written_Benefits\')';
+
     /**
      * @description Determines which record types to include based on filtered statuses
      * @param filteredStatuses Set of statuses being filtered
@@ -77,6 +179,19 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return List<VRNA__Policy__c> List of filtered and ordered policies
      */
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
+        // Spotlight chips with canonical standalone queries: keep the chip's hard-coded
+        // WHERE shape and ORDER BY, but splice user-applied filters in front of ORDER BY
+        // so they narrow the chip's results too.
+        if ('monolineCrossSell'.equals(params.spotlightFilterKey)) {
+            return Database.query(spliceUserFiltersIntoCanonicalQuery(MONOLINE_CROSS_SELL_QUERY, params, true));
+        }
+        if ('winBack'.equals(params.spotlightFilterKey)) {
+            return Database.query(spliceUserFiltersIntoCanonicalQuery(WINBACK_QUERY, params, true));
+        }
+        if ('writtenLast30Pending'.equals(params.spotlightFilterKey)) {
+            return Database.query(spliceUserFiltersIntoCanonicalQuery(WRITTEN_LAST_30_PENDING_QUERY, params, true));
+        }
+
         // Set up the parameters
         // Filter for statuses only
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
@@ -141,6 +256,22 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return Integer Count of matching policies
      */
     public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
+        // Mirror queryPolicies: chips with canonical standalone counts, but splice
+        // user-applied filters so the counter card matches the table rows below.
+        if ('monolineCrossSell'.equals(params.spotlightFilterKey)) {
+            return Database.countQuery(
+                spliceUserFiltersIntoCanonicalQuery(MONOLINE_CROSS_SELL_COUNT_QUERY, params, false)
+            );
+        }
+        if ('winBack'.equals(params.spotlightFilterKey)) {
+            return Database.countQuery(spliceUserFiltersIntoCanonicalQuery(WINBACK_COUNT_QUERY, params, false));
+        }
+        if ('writtenLast30Pending'.equals(params.spotlightFilterKey)) {
+            return Database.countQuery(
+                spliceUserFiltersIntoCanonicalQuery(WRITTEN_LAST_30_PENDING_COUNT_QUERY, params, false)
+            );
+        }
+
         // Set up the parameters
         // Filter for statuses only
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
@@ -191,6 +322,73 @@ public with sharing class RI_PolicyPipelineQueryService {
         }
 
         return count;
+    }
+
+    /**
+     * @description Splices user-applied filters into a canonical Spotlight-chip query.
+     * Preserves the chip's hard-coded WHERE shape and any trailing ORDER BY by inserting
+     * the user-filter fragments just before the ORDER BY. Optionally appends LIMIT/OFFSET
+     * as integer literals (bind variables would be out of scope here).
+     *
+     * The chip's own predicate is omitted from the FilterBuilder pass (by temporarily
+     * nulling params.spotlightFilterKey) to avoid duplicating clauses that already live
+     * in the canonical query.
+     *
+     * @param canonicalQuery The chip's hard-coded SOQL constant
+     * @param params Filter parameters from the LWC
+     * @param appendPagination true for row queries (SELECT *), false for COUNT() queries
+     * @return Final SOQL with user filters AND-combined into the chip's WHERE
+     */
+    private static String spliceUserFiltersIntoCanonicalQuery(
+        String canonicalQuery,
+        RI_PolicyPipelineExtractorDto params,
+        Boolean appendPagination
+    ) {
+        // Separate trailing ORDER BY so user filters get inserted in WHERE position.
+        String wherePart = canonicalQuery;
+        String orderByPart = '';
+        Integer orderByIdx = canonicalQuery.indexOf(' ORDER BY ');
+        if (orderByIdx != -1) {
+            wherePart = canonicalQuery.substring(0, orderByIdx);
+            orderByPart = canonicalQuery.substring(orderByIdx);
+        }
+
+        String additions = '';
+
+        // Status filter — general path uses a bind variable (VRNA__Status__c IN
+        // :filteredStatuses); here we inline since bind vars are out of scope.
+        Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
+        if (!filteredStatusesSet.isEmpty()) {
+            List<String> quotedStatuses = new List<String>();
+            for (String status : filteredStatusesSet) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            additions += ' AND VRNA__Status__c IN (' + String.join(quotedStatuses, ', ') + ')';
+        }
+
+        additions += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
+        additions += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
+            params.initialPremiumMinimumFilter,
+            params.initialPremiumMaximumFilter
+        );
+        additions += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
+
+        // Avoid double-adding the chip's own predicate via the FilterBuilder.
+        String savedKey = params.spotlightFilterKey;
+        params.spotlightFilterKey = null;
+        List<String> additionalConditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        params.spotlightFilterKey = savedKey;
+        if (!additionalConditions.isEmpty()) {
+            additions += ' AND ' + String.join(additionalConditions, ' AND ');
+        }
+
+        String result = wherePart + additions + orderByPart;
+        if (appendPagination) {
+            Integer limitSize = params.limitSize != null ? params.limitSize : 25;
+            Integer offsetSize = params.offsetSize != null ? params.offsetSize : 0;
+            result += ' LIMIT ' + limitSize + ' OFFSET ' + offsetSize;
+        }
+        return result;
     }
 
     /**
@@ -405,6 +603,28 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
      */
     public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
+        // Cross-Sell / Win-back: their canonical SOQL includes 'New' status Prospective_*
+        // policies that fall outside the standard tri-counter (Opp excludes 'New'; Written
+        // requires Written_*). To keep the counter aligned with the table footer, route the
+        // chip count into "totalOpportunities" with Written/Lost/Premium at zero.
+        // writtenLast30Pending intentionally falls through to the general path — its rows
+        // ARE the Written bucket, so getWrittenPoliciesData computes both the count and the
+        // bound premium correctly.
+        if ('monolineCrossSell'.equals(params.spotlightFilterKey) || 'winBack'.equals(params.spotlightFilterKey)) {
+            Integer chipCount = countPolicies(params);
+            return new Map<String, Object>{
+                'totalPremium' => 0,
+                'totalOpportunities' => chipCount,
+                'totalOpportunitiesExceeded' => chipCount == 50000,
+                'tagCounts' => new Map<String, Object>{
+                    'written' => 0,
+                    'writtenExceeded' => false,
+                    'lost' => 0,
+                    'lostExceeded' => false
+                }
+            };
+        }
+
         Set<String> filteredStatusesSet = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
         List<String> filteredStatuses = new List<String>(filteredStatusesSet);
 

@@ -272,6 +272,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             'Homeowners',
             'Mobile Homeowners',
             'Personal Liability',
+            'Manufactured Homes',
             'Renters'
         ];
         return eligiblePolicyTypes.includes(this.policyType);

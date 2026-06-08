@@ -109,6 +109,11 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Beyond Insurance Agency, LLC</fullName>
+                <default>false</default>
+                <label>Beyond Insurance Agency, LLC</label>
+            </value>
+            <value>
                 <fullName>Blue Anchor Ventures LLC</fullName>
                 <default>false</default>
                 <label>Blue Anchor Ventures LLC</label>
@@ -544,6 +549,11 @@
                 <label>The Carlin Agency LLC</label>
             </value>
             <value>
+                <fullName>The Ephraim Group Inc.</fullName>
+                <default>false</default>
+                <label>The Ephraim Group Inc.</label>
+            </value>
+            <value>
                 <fullName>THE GARLAND AGENCY, LLC</fullName>
                 <default>false</default>
                 <label>THE GARLAND AGENCY, LLC</label>
@@ -627,6 +637,11 @@
                 <fullName>Wisco Insurance Group LLC</fullName>
                 <default>false</default>
                 <label>Wisco Insurance Group LLC</label>
+            </value>
+            <value>
+                <fullName>Zip Insurance and Financial Services LLC</fullName>
+                <default>false</default>
+                <label>Zip Insurance and Financial Services LLC</label>
             </value>
         </valueSetDefinition>
 
@@ -732,6 +747,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bellwether Risk Management, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Beyond Insurance Agency, LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -867,6 +886,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>The Ephraim Group Inc.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Torch Insurance Group</valueName>
         </valueSettings>
         <valueSettings>
@@ -900,6 +923,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Wisco Insurance Group LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Zip Insurance and Financial Services LLC</valueName>
         </valueSettings>
 
         <!-- Renegade Insurance LLC -->

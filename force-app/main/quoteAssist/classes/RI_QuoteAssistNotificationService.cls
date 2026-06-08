@@ -306,6 +306,37 @@ public with sharing class RI_QuoteAssistNotificationService {
             return;
         }
 
+        // Messaging.CustomNotification.send() rejects the ENTIRE call with
+        // "recipientIds must be active to receive a notification" if even one recipient
+        // is an inactive User. Strip inactive users here so a single deactivated queue
+        // member / requester can't block delivery to everyone else.
+        Set<String> activeRecipientIds = filterToActiveRecipients(ctx.recipientIds);
+        if (activeRecipientIds.isEmpty()) {
+            Logger.warn(
+                'Quote Assist notification skipped (' +
+                    ctx.eventType +
+                    '): no active recipients out of ' +
+                    ctx.recipientIds.size() +
+                    ' requested. RequestedIds=' +
+                    ctx.recipientIds
+            );
+            Logger.saveLog();
+            return;
+        }
+        if (activeRecipientIds.size() != ctx.recipientIds.size()) {
+            Logger.warn(
+                'Quote Assist notification (' +
+                    ctx.eventType +
+                    '): dropped ' +
+                    (ctx.recipientIds.size() - activeRecipientIds.size()) +
+                    ' inactive recipient(s). Requested=' +
+                    ctx.recipientIds +
+                    ', active=' +
+                    activeRecipientIds
+            );
+            Logger.saveLog();
+        }
+
         String title;
         String body;
 
@@ -380,7 +411,7 @@ public with sharing class RI_QuoteAssistNotificationService {
                 notif.setTargetId(ctx.targetId);
             }
 
-            notif.send(ctx.recipientIds);
+            notif.send(activeRecipientIds);
         } catch (Exception e) {
             Logger.error('Error sending Quote Assist notification: ' + e.getMessage(), e);
             Logger.saveLog();
@@ -752,7 +783,35 @@ public with sharing class RI_QuoteAssistNotificationService {
                 userIds.add(gm.UserOrGroupId);
             }
         }
-        return userIds;
+        // Exclude inactive users at the source: inactive members would both break the
+        // CustomNotification send and bounce the email send.
+        return filterToActiveRecipients(userIds);
+    }
+
+    /**
+     * @description Returns the subset of the supplied IDs that belong to active Users.
+     *              CustomNotification.send() throws "recipientIds must be active to receive a
+     *              notification" if any recipient is inactive, and email sends to inactive
+     *              users fail, so callers must filter before dispatching.
+     * @param recipientIds Candidate recipient IDs (expected to be User IDs)
+     * @return Set of IDs that are active Users (empty set if input is null/empty)
+     */
+    @TestVisible
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static Set<String> filterToActiveRecipients(Set<String> recipientIds) {
+        Set<String> activeIds = new Set<String>();
+        if (recipientIds == null || recipientIds.isEmpty()) {
+            return activeIds;
+        }
+        for (User u : [
+            SELECT Id
+            FROM User
+            WHERE Id IN :recipientIds AND IsActive = TRUE
+            WITH SYSTEM_MODE
+        ]) {
+            activeIds.add(u.Id);
+        }
+        return activeIds;
     }
 
     @TestVisible

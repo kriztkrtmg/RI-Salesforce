@@ -3,7 +3,6 @@
     <fullName>Policy__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>The policy related to the quote assist request.</description>
-    <externalId>false</externalId>
     <label>Related Policy</label>
     <referenceTo>VRNA__Policy__c</referenceTo>
     <relationshipLabel>Quote Assists</relationshipLabel>

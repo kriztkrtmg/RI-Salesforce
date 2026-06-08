@@ -284,10 +284,14 @@ export default class Ri_StageContinuityPath extends LightningElement {
         this.isSubmitPolicyModalOpen = false;
     }
 
-    handleSubmitPolicy() {
+    handleSubmissionBack() {
+        this.isSubmitPolicyModalOpen = false;
+    }
+
+    handleSubmissionSaveAndExit() {
         this.isSubmitPolicyModalOpen = false;
         setTimeout(() => window.location.reload(), 2000);
-   }
+    }
 
     handleCloseRenewPolicyModal() {
         this.isRenewPolicyModalOpen = false;

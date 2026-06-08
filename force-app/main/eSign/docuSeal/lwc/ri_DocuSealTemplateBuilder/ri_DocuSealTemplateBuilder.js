@@ -4,6 +4,7 @@ import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import generateJWT from '@salesforce/apex/RI_DocuSealTemplatePDFController.generateJWT';
 import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
+import eventPathFix from '@salesforce/resourceUrl/DocusealEventPathFix';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
@@ -54,6 +55,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track documentTypeOptions = [];
     @track departmentType;
     @track policyType;
+
+    // DocuSeal generates page-preview images asynchronously; opening the builder before they are
+    // ready leaves pages blank (the builder requests a fallback URL that 404s). Wait briefly for the
+    // previews before opening. DocuSeal caps generation at 16 pages, so larger documents never fully
+    // complete - we just open after a short wait.
+    DOCUSEAL_BASE_URL = 'https://docuseal.com';
+    PREVIEW_POLL_INTERVAL_MS = 1500;
+    PREVIEW_MAX_WAIT_MS = 12000; // open regardless after this; must exceed the ~10s preview generation for <=16-page docs
 
     get isFileInputDisabled() {
         return !this.documentType || this.documentType === 'NA';
@@ -315,13 +324,17 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 this.isLoading = false;
 				throw new Error(`Upload Failed HTTP status : ${response.status}`);
 			}
-            this.isLoading = false;
             const responseData = await response.json();
             console.log(responseData);
             this.documentUrl = responseData?.documents?.[0]?.url;
             this.templateId = responseData?.id;
             if (this.templateId) {
+                // Keep the spinner up and wait for DocuSeal to finish generating every page preview
+                // before opening the builder, so no page renders blank.
+                await this.waitForPreviewsReady();
                 this.openModal();
+            } else {
+                this.isLoading = false;
             }
         } catch (error) {
             console.error('@@Error uploading file:', JSON.stringify(error));
@@ -330,20 +343,136 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             this.isLoading = false;
         }
     }
+    /**
+     * Loads (once) a tiny main-realm script that neutralizes the legacy, non-standard Event.path.
+     * DocuSeal builder.js's upload handler destructures `event.path` and Salesforce's synthetic
+     * shadow DOM populates it with a node array, breaking the in-builder document upload.
+     * Loaded as a <script> so it runs in the same (main) realm as builder.js, where it can affect
+     * the events the builder reads.
+     */
+    loadEventPathFix() {
+        if (this.eventPathPatchLoaded) {
+            return;
+        }
+        this.eventPathPatchLoaded = true;
+        const patch = document.createElement('script');
+        patch.src = eventPathFix;
+        patch.onerror = () => {
+            this.eventPathPatchLoaded = false; // allow a retry on next open
+            console.warn('@@Failed to load DocuSeal event.path fix.');
+        };
+        document.head.appendChild(patch);
+    }
+
+
+    /**
+     * Briefly polls DocuSeal until all page previews for the uploaded document are generated, then
+     * opens the builder. Opens regardless after a short window (DocuSeal caps generation at 16 pages,
+     * so larger docs never complete). Fails open on error so we never block the user.
+     */
+    async waitForPreviewsReady() {
+        if (!this.templateId) {
+            return;
+        }
+        let token;
+        try {
+            token = await this.getEmbedToken();
+        } catch (error) {
+            console.error('@@Error generating embed token for preview poll:', error);
+            return; // fail open
+        }
+        if (!token) {
+            return;
+        }
+
+        const deadline = Date.now() + this.PREVIEW_MAX_WAIT_MS;
+        while (Date.now() < deadline) {
+            let ready;
+            try {
+                ready = await this.arePreviewsReady(token);
+            } catch (error) {
+                console.error('@@Error checking preview readiness:', error);
+                return; // fail open - don't block the user on a polling failure
+            }
+            if (ready) {
+                return;
+            }
+            if (Date.now() + this.PREVIEW_POLL_INTERVAL_MS >= deadline) {
+                break; // don't sleep past the give-up window
+            }
+            await this.delay(this.PREVIEW_POLL_INTERVAL_MS);
+        }
+    }
+
+    /**
+     * Returns true once DocuSeal has generated a DISTINCT preview image for every page of every
+     * document. Distinct page index (parseInt(filename)) - not array length - is the correct measure:
+     * DocuSeal can return a duplicated preview filename, which would otherwise look complete while a
+     * page is still missing. We require full page coverage (NOT a hardcoded 16) so this stays correct
+     * on any DocuSeal account; the wait window in the caller bounds documents that exceed an account's
+     * generation cap.
+     * @returns {Promise<boolean>}
+     */
+    async arePreviewsReady(token) {
+        const response = await fetch(`${this.DOCUSEAL_BASE_URL}/embed/templates/${this.templateId}`, {
+            method: 'GET',
+            headers: { 'X-Embed-Token': token }
+        });
+        if (!response.ok) {
+            throw new Error(`Preview status HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        const documents = Array.isArray(data?.documents) ? data.documents : [];
+        if (documents.length === 0) {
+            return false; // template not processed yet
+        }
+        return documents.every((doc) => {
+            const pageCount = doc?.metadata?.pdf?.number_of_pages;
+            if (!pageCount) {
+                return false; // page count not recorded yet
+            }
+            const distinctPages = new Set(
+                (Array.isArray(doc?.preview_images) ? doc.preview_images : [])
+                    .map((p) => parseInt(p?.filename, 10))
+                    .filter((n) => !Number.isNaN(n))
+            );
+            return distinctPages.size >= pageCount;
+        });
+    }
+
+    /**
+     * Generates (once) and caches the DocuSeal embed JWT, reused for both the readiness poll and the
+     * builder element's data-token.
+     */
+    async getEmbedToken() {
+        if (!this.jwtToken) {
+            this.jwtToken = await generateJWT({
+                submissionBody: {
+                    'integration_email': this.currentUserEmail,
+                    'name': this.documentType,
+                    'template_id': this.templateId
+                }
+            });
+        }
+        return this.jwtToken;
+    }
+
+    delay(ms) {
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
     async loadDocusealBuilder() {
         try {
             try{
-                this.jwtToken = await generateJWT({submissionBody:{
-                    'integration_email': this.currentUserEmail, // Replace with actual signer email
-                    'name': this.documentType,
-                    'template_id': this.templateId
-                }});
+                this.jwtToken = await this.getEmbedToken();
             } catch (error) {
                 console.error('@@Error generating JWT:', error);
                 this.jwtToken = null;
             }
             // Load the builder script if not already loaded
             if (this.jwtToken) {
+                this.loadEventPathFix(); // neutralize legacy event.path so builder uploads work
                 const script = document.createElement('script');
                 script.src = docusealScript;
                 script.onload = () => {

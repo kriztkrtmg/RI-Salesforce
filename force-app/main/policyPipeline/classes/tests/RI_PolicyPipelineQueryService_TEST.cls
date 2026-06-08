@@ -612,4 +612,299 @@ private class RI_PolicyPipelineQueryService_TEST {
 
         System.assert(policies.size() >= 0, 'Query with New status should execute without errors');
     }
+
+    /**
+     * @description monolineCrossSell Spotlight chip: returns only Cross-Sell tagged
+     *              prospect policies whose status is not 'Not Written (Not Sold)'.
+     *              Verifies the standalone fast path in queryPolicies/countPolicies.
+     */
+    @isTest
+    static void queryPoliciesMonolineCrossSellFastPath() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id prospectiveRT = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+
+        // Should match
+        VRNA__Policy__c match = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        match.RecordTypeId = prospectiveRT;
+        match.Policy_Identifier_Tag__c = 'Cross-Sell';
+
+        // Should be excluded: terminal status
+        VRNA__Policy__c lost = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
+        lost.RecordTypeId = prospectiveRT;
+        lost.Policy_Identifier_Tag__c = 'Cross-Sell';
+
+        // Should be excluded: non-Cross-Sell tag
+        VRNA__Policy__c anchor = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        anchor.RecordTypeId = prospectiveRT;
+        anchor.Policy_Identifier_Tag__c = 'Anchor';
+
+        insert new List<VRNA__Policy__c>{ match, lost, anchor };
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
+        params.spotlightFilterKey = 'monolineCrossSell';
+
+        Test.startTest();
+        List<VRNA__Policy__c> rows = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        Set<Id> ids = new Map<Id, VRNA__Policy__c>(rows).keySet();
+        System.assert(ids.contains(match.Id), 'matching Cross-Sell policy should appear');
+        System.assert(!ids.contains(lost.Id), 'Not Written (Not Sold) policy should be excluded');
+        System.assert(!ids.contains(anchor.Id), 'non-Cross-Sell tagged policy should be excluded');
+        System.assertEquals(rows.size(), count, 'countPolicies should match queryPolicies row count');
+        System.assertEquals('Cross-Sell', match.Policy_Identifier_Tag__c, 'sanity check on seeded tag');
+    }
+
+    /**
+     * @description winBack Spotlight chip: returns only Winback tagged prospect policies
+     *              whose status is not 'Not Written (Not Sold)'. Verifies the standalone
+     *              fast path in queryPolicies/countPolicies.
+     */
+    @isTest
+    static void queryPoliciesWinBackFastPath() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id prospectiveRT = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+
+        // Should match
+        VRNA__Policy__c match = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        match.RecordTypeId = prospectiveRT;
+        match.Policy_Identifier_Tag__c = 'Winback';
+
+        // Should be excluded: terminal status
+        VRNA__Policy__c lost = RI_TestUtility.createPolicy(acc.Id, 'Not Written (Not Sold)', false);
+        lost.RecordTypeId = prospectiveRT;
+        lost.Policy_Identifier_Tag__c = 'Winback';
+
+        // Should be excluded: non-Winback tag
+        VRNA__Policy__c anchor = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        anchor.RecordTypeId = prospectiveRT;
+        anchor.Policy_Identifier_Tag__c = 'Anchor';
+
+        insert new List<VRNA__Policy__c>{ match, lost, anchor };
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
+        params.spotlightFilterKey = 'winBack';
+
+        Test.startTest();
+        List<VRNA__Policy__c> rows = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        Set<Id> ids = new Map<Id, VRNA__Policy__c>(rows).keySet();
+        System.assert(ids.contains(match.Id), 'matching Winback policy should appear');
+        System.assert(!ids.contains(lost.Id), 'Not Written (Not Sold) policy should be excluded');
+        System.assert(!ids.contains(anchor.Id), 'non-Winback tagged policy should be excluded');
+        System.assertEquals(rows.size(), count, 'countPolicies should match queryPolicies row count');
+    }
+
+    /**
+     * @description writtenLast30Pending Spotlight chip: returns only Written_*
+     *              policies in 'New' status with Documents_Related_Risk__c set and
+     *              Submitted_Date__c in the last 30 days. Verifies the standalone
+     *              fast path in queryPolicies/countPolicies.
+     */
+    @isTest
+    static void queryPoliciesWrittenLast30PendingFastPath() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id writtenRT = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
+
+        // Should match: Written_PL, New, recent submitted date, docs set, NB business type
+        VRNA__Policy__c match = RI_TestUtility.createPolicy(acc.Id, 'New', false);
+        match.RecordTypeId = writtenRT;
+        match.VRNA__Agency_Business_Type__c = 'New Business';
+        match.Submitted_Date__c = System.today();
+        match.Documents_Related_Risk__c = 'Pending_Endorsements';
+
+        // Should be excluded: no documents
+        VRNA__Policy__c noDocs = RI_TestUtility.createPolicy(acc.Id, 'New', false);
+        noDocs.RecordTypeId = writtenRT;
+        noDocs.VRNA__Agency_Business_Type__c = 'New Business';
+        noDocs.Submitted_Date__c = System.today();
+        // Documents_Related_Risk__c left null
+
+        insert new List<VRNA__Policy__c>{ match, noDocs };
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
+        params.spotlightFilterKey = 'writtenLast30Pending';
+
+        Test.startTest();
+        List<VRNA__Policy__c> rows = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        Set<Id> ids = new Map<Id, VRNA__Policy__c>(rows).keySet();
+        System.assert(ids.contains(match.Id), 'matching Written + docs + recent policy should appear');
+        System.assert(!ids.contains(noDocs.Id), 'policy without Documents_Related_Risk should be excluded');
+        System.assertEquals(rows.size(), count, 'countPolicies should match queryPolicies row count');
+    }
+
+    /**
+     * @description Canonical Spotlight chip + user Status filter: the helper splices the
+     *              status clause into the canonical SOQL so only policies matching BOTH
+     *              the chip's tag and the user's status appear.
+     */
+    @isTest
+    static void queryPoliciesMonolineCrossSellWithStatusFilterNarrowsResult() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id prospectiveRT = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+
+        // In selected status — should appear
+        VRNA__Policy__c preQ = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        preQ.RecordTypeId = prospectiveRT;
+        preQ.Policy_Identifier_Tag__c = 'Cross-Sell';
+
+        // In unselected status — should NOT appear once status filter applied
+        VRNA__Policy__c quoting = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        quoting.RecordTypeId = prospectiveRT;
+        quoting.Policy_Identifier_Tag__c = 'Cross-Sell';
+
+        insert new List<VRNA__Policy__c>{ preQ, quoting };
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withStatusFilter(new List<String>{ 'Pre-Qualification' })
+            .build();
+        params.spotlightFilterKey = 'monolineCrossSell';
+
+        Test.startTest();
+        List<VRNA__Policy__c> rows = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        Set<Id> ids = new Map<Id, VRNA__Policy__c>(rows).keySet();
+        System.assert(ids.contains(preQ.Id), 'Cross-Sell + Pre-Qualification SHOULD appear');
+        System.assert(!ids.contains(quoting.Id), 'Cross-Sell + Quoting should be excluded by status filter');
+        System.assertEquals(rows.size(), count, 'countPolicies must match queryPolicies when status filter is applied');
+    }
+
+    /**
+     * @description Canonical Spotlight chip + search term: the helper splices the
+     *              search OR-clause so only chip-matching policies whose Name/Account
+     *              matches the search term are returned.
+     */
+    @isTest
+    static void queryPoliciesMonolineCrossSellWithSearchTermNarrowsResult() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id prospectiveRT = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+
+        VRNA__Policy__c match = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        match.RecordTypeId = prospectiveRT;
+        match.Policy_Identifier_Tag__c = 'Cross-Sell';
+        match.VRNA__Policy_Number__c = 'CROSSSELL-MATCH-001';
+
+        VRNA__Policy__c noMatch = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        noMatch.RecordTypeId = prospectiveRT;
+        noMatch.Policy_Identifier_Tag__c = 'Cross-Sell';
+        noMatch.VRNA__Policy_Number__c = 'DIFFERENT-002';
+
+        insert new List<VRNA__Policy__c>{ match, noMatch };
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().withSearchTerm('CROSSSELL-MATCH').build();
+        params.spotlightFilterKey = 'monolineCrossSell';
+
+        Test.startTest();
+        List<VRNA__Policy__c> rows = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        Set<Id> ids = new Map<Id, VRNA__Policy__c>(rows).keySet();
+        System.assert(ids.contains(match.Id), 'Policy with matching policy number SHOULD appear');
+        System.assert(!ids.contains(noMatch.Id), 'Policy without matching policy number should be excluded');
+        System.assertEquals(rows.size(), count, 'countPolicies must match queryPolicies when search term is applied');
+    }
+
+    /**
+     * @description Counter Bar parity: for canonical Spotlight chips, getTotalOpportunityData
+     *              short-circuits and returns countPolicies as totalOpportunities, so the
+     *              counter card always matches the table footer. Written and Lost cards
+     *              are forced to zero because canonical chips do not decompose into the
+     *              standard tri-counter.
+     */
+    @isTest
+    static void getTotalOpportunityDataMonolineCrossSellMatchesCountAndZeroesWrittenLost() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id prospectiveRT = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+
+        VRNA__Policy__c crossSell = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        crossSell.RecordTypeId = prospectiveRT;
+        crossSell.Policy_Identifier_Tag__c = 'Cross-Sell';
+        insert crossSell;
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
+        params.spotlightFilterKey = 'monolineCrossSell';
+
+        Test.startTest();
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Map<String, Object> totals = RI_PolicyPipelineQueryService.getTotalOpportunityData(params);
+        Test.stopTest();
+
+        System.assertEquals(
+            count,
+            (Integer) totals.get('totalOpportunities'),
+            'Counter Bar totalOpportunities must equal countPolicies for canonical chips'
+        );
+        Map<String, Object> tagCounts = (Map<String, Object>) totals.get('tagCounts');
+        System.assertEquals(0, (Integer) tagCounts.get('written'), 'Written should be zero for canonical chips');
+        System.assertEquals(0, (Integer) tagCounts.get('lost'), 'Lost should be zero for canonical chips');
+        System.assertEquals(false, (Boolean) tagCounts.get('writtenExceeded'), 'writtenExceeded should be false');
+        System.assertEquals(false, (Boolean) tagCounts.get('lostExceeded'), 'lostExceeded should be false');
+    }
+
+    /**
+     * @description Counter Bar parity also holds when a user filter narrows the
+     *              canonical chip results: both countPolicies and totalOpportunities
+     *              must shrink to the same number.
+     */
+    @isTest
+    static void getTotalOpportunityDataWinBackMatchesCountWithUserFilter() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+        Id prospectiveRT = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+
+        VRNA__Policy__c winbackPreQ = RI_TestUtility.createPolicy(acc.Id, 'Pre-Qualification', false);
+        winbackPreQ.RecordTypeId = prospectiveRT;
+        winbackPreQ.Policy_Identifier_Tag__c = 'Winback';
+
+        VRNA__Policy__c winbackQuoting = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        winbackQuoting.RecordTypeId = prospectiveRT;
+        winbackQuoting.Policy_Identifier_Tag__c = 'Winback';
+
+        insert new List<VRNA__Policy__c>{ winbackPreQ, winbackQuoting };
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withStatusFilter(new List<String>{ 'Pre-Qualification' })
+            .build();
+        params.spotlightFilterKey = 'winBack';
+
+        Test.startTest();
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Map<String, Object> totals = RI_PolicyPipelineQueryService.getTotalOpportunityData(params);
+        Test.stopTest();
+
+        System.assertEquals(
+            count,
+            (Integer) totals.get('totalOpportunities'),
+            'Counter Bar must match countPolicies after applying a user status filter'
+        );
+        System.assert(count > 0, 'Winback Pre-Qualification policy should be counted');
+    }
+
+    /**
+     * @description Non-Spotlight path should still run the composed query unchanged
+     *              (regression guard for the fast-path branches).
+     */
+    @isTest
+    static void queryPoliciesUnknownSpotlightKeyFallsThroughToBase() {
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
+        params.spotlightFilterKey = 'somethingUnknown';
+
+        Test.startTest();
+        List<VRNA__Policy__c> rows = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        // Unknown spotlight key bypasses the fast paths and runs through composition.
+        // FilterBuilder appends 'Id = null' for unrecognized keys, so we expect 0 rows.
+        System.assertEquals(0, rows.size(), 'unknown spotlight key should AND in Id = null and return nothing');
+        System.assertEquals(0, count, 'count should mirror queryPolicies row count');
+    }
 }

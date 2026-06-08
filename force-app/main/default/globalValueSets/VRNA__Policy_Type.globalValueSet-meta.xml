@@ -461,6 +461,11 @@
         <label>Long-Term Disability</label>
     </customValue>
     <customValue>
+        <fullName>Manufactured Homes</fullName>
+        <default>false</default>
+        <label>Manufactured Homes</label>
+    </customValue>
+    <customValue>
         <fullName>Media Professional</fullName>
         <default>false</default>
         <label>Media Professional</label>

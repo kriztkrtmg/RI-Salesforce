@@ -125,7 +125,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void cancelledNoLostReason90DaysPendingCancellationExcluded() {
+    static void cancelledNoLostReason90DaysPendingCancellationMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Pending Cancel No Lost Reason Test');
         insert acc;
 
@@ -140,7 +140,10 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         List<VRNA__Policy__c> results = Database.query(
             'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
         );
-        System.assert(results.isEmpty(), 'Policy with Status = Pending Cancellation SHOULD NOT appear');
+        System.assert(
+            !results.isEmpty(),
+            'Pending Cancellation policy with no lost reason within 90 days SHOULD appear'
+        );
     }
 
     @IsTest
@@ -356,7 +359,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
     }
 
     @IsTest
-    static void lostForPrice30DaysPendingCancellationExcluded() {
+    static void lostForPrice30DaysPendingCancellationMatchAppears() {
         Account acc = RI_TestUtility.createAccount('Pending Cancel Test');
         insert acc;
 
@@ -372,7 +375,10 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         List<VRNA__Policy__c> results = Database.query(
             'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
         );
-        System.assert(results.isEmpty(), 'Policy with Status = Pending Cancellation SHOULD NOT appear');
+        System.assert(
+            !results.isEmpty(),
+            'Pending Cancellation policy with Price lost reason within 30 days SHOULD appear'
+        );
     }
 
     @IsTest
@@ -412,7 +418,9 @@ private class RI_CancelPipelineSpotlightPred_TEST {
         );
 
         // PCH-insert triggers may flip policy status; re-stamp to isolate the description-match path.
+        // Cancellation date set in-window so the new 60/90-day date filter doesn't exclude the row.
         policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
         update policy;
         return policy;
     }
@@ -519,6 +527,7 @@ private class RI_CancelPipelineSpotlightPred_TEST {
 
         // PCH-insert triggers may flip policy status; re-stamp to isolate the description-match path.
         policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
         update policy;
         return policy;
     }
@@ -557,5 +566,94 @@ private class RI_CancelPipelineSpotlightPred_TEST {
             'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
         );
         System.assert(results.isEmpty(), 'Unrelated description should NOT match');
+    }
+
+    // ---------- latest-PCH-wins coverage (new policy-first scoped helper) ----------
+
+    @IsTest
+    static void nonPaymentSaveableLatestPchWins() {
+        Account acc = RI_TestUtility.createAccount('NP Latest PCH Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        // Older PCH: matches the "non payment" keyword (effective today to satisfy policy-term validation;
+        // sequential insert + Id DESC tiebreaker makes the second insert the "latest" for the LIMIT 1 subquery)
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = 'Non Payment of premium'
+        );
+
+        // Newer PCH: does NOT match — inserted second so it wins the ORDER BY CreatedDate DESC, Id DESC
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = 'Customer moved to another state'
+        );
+
+        // PCH-insert triggers may flip policy status; re-stamp to isolate the latest-PCH-wins path.
+        policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        update policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(
+            filterKey('Cancellation_Non_Payment_Saveable')
+        );
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(
+            results.isEmpty(),
+            'Policy whose LATEST PCH description does not mention non-payment should NOT appear, even if an older PCH did'
+        );
+    }
+
+    @IsTest
+    static void uwCancellationLatestPchWins() {
+        Account acc = RI_TestUtility.createAccount('UW Latest PCH Test');
+        insert acc;
+
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Pending Cancellation', false);
+        insert policy;
+
+        // Older PCH: matches the "underwriting" keyword (effective today to satisfy policy-term validation;
+        // sequential insert + Id DESC tiebreaker makes the second insert the "latest" for the LIMIT 1 subquery)
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = 'Underwriting decline high risk'
+        );
+
+        // Newer PCH: does NOT match — inserted second so it wins the ORDER BY CreatedDate DESC, Id DESC
+        insert new VRNA__Change_Request_Endorsement__c(
+            VRNA__Policy__c = policy.Id,
+            VRNA__Type__c = 'Cancellation',
+            VRNA__Endorsement_Effective_Date__c = Date.today(),
+            VRNA__Description__c = 'BOR change requested'
+        );
+
+        policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
+        update policy;
+
+        Test.startTest();
+        String pred = RI_CancellationPipelineSpotlightPred.buildPredicate(filterKey('Cancellation_UW_No_Remarket'));
+        Test.stopTest();
+
+        List<VRNA__Policy__c> results = Database.query(
+            'SELECT Id FROM VRNA__Policy__c WHERE Id = \'' + policy.Id + '\' AND ' + pred
+        );
+        System.assert(
+            results.isEmpty(),
+            'Policy whose LATEST PCH description does not mention UW should NOT appear, even if an older PCH did'
+        );
     }
 }

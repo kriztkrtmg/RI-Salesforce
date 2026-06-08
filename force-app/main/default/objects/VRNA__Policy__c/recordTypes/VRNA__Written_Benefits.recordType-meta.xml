@@ -1623,6 +1623,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Beyond Insurance Agency, LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Blue Anchor Ventures LLC</fullName>
             <default>false</default>
         </values>
@@ -1971,6 +1975,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>The Ephraim Group Inc.</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>THE GARLAND AGENCY, LLC</fullName>
             <default>false</default>
         </values>
@@ -2036,6 +2044,10 @@
         </values>
         <values>
             <fullName>Wisco Insurance Group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zip Insurance and Financial Services LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>

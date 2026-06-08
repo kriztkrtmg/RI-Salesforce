@@ -82,6 +82,7 @@ const PRODUCT_TO_POLICY_TYPE = {
 	identity_theft: 'Identity Theft',
 	installation_builders_risk: 'Installation / Builders Risk',
 	mobile_homeowners: 'Mobile Homeowners',
+	manufactured_homes: 'Manufactured Homes',
 	motorcycle: 'Motorcycle',
 	personal_premises_liability: 'Personal & Premises Liability',
 	personal_cyber_liability: 'Personal Cyber Liability',
