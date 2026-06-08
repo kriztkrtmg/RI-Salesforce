@@ -11,6 +11,8 @@ import getDocumentMapperForCustomer from '@salesforce/apex/RI_DocumentMapperCont
 // Policy fields for mapper filtering
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+import ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
+import PRIOR_EXPIRED_POLICY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__c';
 
 // Document Item Controller
 import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.createDocumentItems';
@@ -134,7 +136,7 @@ export default class Ri_documentManager extends LightningElement {
     // For Policy objects, fetch the record to get Department and Policy Type
     @wire(getRecord, {
         recordId: '$recordId',
-        fields: [DEPARTMENT_FIELD, POLICY_TYPE_FIELD]
+        fields: [DEPARTMENT_FIELD, POLICY_TYPE_FIELD, ISSUING_CARRIER_FIELD, PRIOR_EXPIRED_POLICY_FIELD]
     })
     wiredPolicy(result) {
         if (this.objectApiName !== 'VRNA__Policy__c') {
@@ -163,6 +165,26 @@ export default class Ri_documentManager extends LightningElement {
         return null;
     }
 
+    // Extract issuing carrier from Policy record. Used as a reactive wire param so the document
+    // mapper requirement re-evaluates (NB/Rewrite/Renewal classification) when the carrier changes,
+    // without requiring a manual page refresh.
+    get issuingCarrierId() {
+        if (this.objectApiName === 'VRNA__Policy__c' && this.wiredPolicyRecord?.data) {
+            return this.wiredPolicyRecord.data.fields.VRNA__Issuing_Carrier__c?.value;
+        }
+        return null;
+    }
+
+    // Extract prior expired policy from Policy record. Also a reactive wire param so the document
+    // mapper requirement re-evaluates when the prior policy lookup changes (empty<->set, or to a
+    // different prior), without requiring a manual page refresh.
+    get priorExpiredPolicyId() {
+        if (this.objectApiName === 'VRNA__Policy__c' && this.wiredPolicyRecord?.data) {
+            return this.wiredPolicyRecord.data.fields.VRNA__Prior_Expired_Policy__c?.value;
+        }
+        return null;
+    }
+
     // Determine parent type from objectApiName
     get parentType() {
         switch (this.objectApiName) {
@@ -182,7 +204,10 @@ export default class Ri_documentManager extends LightningElement {
     @wire(getDocumentMapperForCustomer, {
         sObjectType: '$objectApiName',
         departmentType: '$departmentType',
-        policyType: '$policyType'
+        policyType: '$policyType',
+        recordId: '$recordId',
+        priorExpiredPolicyId: '$priorExpiredPolicyId',
+        issuingCarrierId: '$issuingCarrierId'
     })
     wiredDocumentMappers(result) {
         const { error, data } = result;
