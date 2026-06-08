@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!--
+        Permission set for CAP support operators. Assign to users who need to
+        manually trigger a failed/abandoned callback redispatch via:
+
+          POST /api/v2/cap/policies/{id}/callback/retry
+
+        This permset is intentionally narrow — it grants exactly what the
+        retry endpoint needs to execute end-to-end:
+
+          - Class access to RI_CapRestApi (the REST entry point) and
+            RI_CallbackDispatcher (invoked synchronously by the handler).
+          - Read on the resolution chain: RI_Submission_Policy_Status__c →
+            Submission__c → RI_Callback__c, plus Read on VRNA__Policy__c for
+            symmetry with how the link row references it.
+          - Edit on RI_Callback__c — the handler resets Status__c /
+            Attempt_Number__c / Next_Retry_At__c / Error_Message__c before
+            dispatching.
+          - Read on UserExternalCredential + ECPA on
+            Agency_Height_Webhook_Auth-Renegade Outbound so the synchronous
+            dispatcher run can mint a fresh Auth0 token. Mirrors the gap that
+            originally caused every callback to 401 (fixed in
+            RI_CAP_API_User; same fix applied here for the support flow).
+
+        Standalone permset — does NOT depend on RI_CAP_API_User. Assign on
+        its own to a dedicated support service account or layered on top of
+        an existing admin / ops permset.
+    -->
+    <label>RI CAP Support User</label>
+    <description>Grants the CAP support REST surface (RI_CapSupportRestApi at /api/v2/cap/support/*), including callback retry. Class access alone is the auth gate — callers without it get INSUFFICIENT_ACCESS before Apex runs.</description>
+
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Agency_Height_Webhook_Auth-Renegade Outbound</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
+
+    <!--
+        Class-access grants form the entire authorization boundary for the
+        support REST surface. To extend support privileges to another permset,
+        copy these <classAccesses> blocks there — no Apex change needed.
+        RI_CapRestApi is intentionally NOT granted here; support callers can
+        only hit /api/v2/cap/support/*, not the broader ingest endpoints.
+    -->
+    <classAccesses>
+        <apexClass>RI_CapSupportRestApi</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CallbackDispatcher</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>RI_Callback__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>RI_Submission_Policy_Status__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Submission__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>VRNA__Policy__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>UserExternalCredential</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ApiEnabled</name>
+    </userPermissions>
+</PermissionSet>

@@ -15,6 +15,11 @@
  *              PATCH /api/v2/cap/submissions/{salesforceId}   — update an existing Submission__c
  *                  by SF Id. Mutable fields: status, remarks.
  *
+ *              Support-only operations (callback retry) live in
+ *              RI_CapSupportRestApi at /api/v2/cap/support/* — separate class
+ *              with its own class-access permission boundary, granted only
+ *              by RI_CAP_Support_User.
+ *
  *              Account + Contacts are created synchronously; each policy is enqueued
  *              into RI_CapPolicyQueueable.
  */
