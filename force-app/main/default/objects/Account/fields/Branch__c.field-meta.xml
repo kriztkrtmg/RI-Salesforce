@@ -549,6 +549,11 @@
                 <label>The Carlin Agency LLC</label>
             </value>
             <value>
+                <fullName>The Ephraim Group Inc.</fullName>
+                <default>false</default>
+                <label>The Ephraim Group Inc.</label>
+            </value>
+            <value>
                 <fullName>THE GARLAND AGENCY, LLC</fullName>
                 <default>false</default>
                 <label>THE GARLAND AGENCY, LLC</label>
@@ -878,6 +883,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>The Ace Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>The Ephraim Group Inc.</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
