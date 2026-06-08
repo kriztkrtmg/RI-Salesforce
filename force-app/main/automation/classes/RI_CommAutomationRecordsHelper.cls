@@ -251,7 +251,14 @@ public with sharing class RI_CommAutomationRecordsHelper {
                     Target_Agencies__c,
                     Target_Producers__c,
                     OwnerId,
-                    Job_Id__c
+                    Job_Id__c,
+                    // Channel children are required so RI_CommAutomationSchedulerHelper
+                    // .automationHasEmailOrSmsChild() can decide whether the insured-communication
+                    // gate applies. Without them the gate is skipped and the records drilldown lists
+                    // policies (e.g. with no communication-enabled Related_Branch) that won't send.
+                    (SELECT Id FROM Email_Automations__r),
+                    (SELECT Id FROM SMS_Automations__r),
+                    (SELECT Id FROM Task_Automations__r)
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
