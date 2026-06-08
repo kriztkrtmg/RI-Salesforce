@@ -8280,7 +8280,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Request__c.External_Request_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Request__c.Fulfilled_By__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Idempotency_Body_Hash__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8351,6 +8361,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Show_Toast_On_Appointment_Update__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

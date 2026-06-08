@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Idempotency_Body_Hash__c</fullName>
+    <description>SHA-256 (hex) of the normalized Appointment Request API request body. Persisted alongside External_Request_Id__c so a retry that reuses the same idempotency key with a DIFFERENT body can be detected and rejected with 409 DUPLICATE_REQUEST, while a true replay (same key + same body) returns the original record with 200.</description>
+    <externalId>false</externalId>
+    <label>Idempotency Body Hash</label>
+    <length>64</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
