@@ -248,6 +248,20 @@ public with sharing class RI_OnboardingSequenceHelper {
                     skippedAutomationIds
                 );
 
+                // Exclude anchored automations (lifecycle biz-days anchor) when the record's anchor
+                // date is null. The scheduler/Next-target query appends `anchorField = <date>`, which
+                // a null anchor can never match — so such an automation can never fire for this
+                // record. A null calculatedExecutionDate on an anchored automation means exactly that.
+                // Hiding it here keeps the tab consistent with Next target records and what sends.
+                if (usesBizDaysAnchor(automation) && data.calculatedExecutionDate == null) {
+                    Logger.info(
+                        'Skipping automation ' +
+                            automation.Name +
+                            ' in onboarding: biz-days anchor date is null on this record (cannot fire).'
+                    );
+                    continue;
+                }
+
                 // Exclude automations whose calculated execution date is in the past
                 if (data.calculatedExecutionDate != null && data.calculatedExecutionDate < today) {
                     Logger.info(
@@ -710,6 +724,34 @@ public with sharing class RI_OnboardingSequenceHelper {
             Logger.warn('Could not calculate execution date: ' + e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * @description True when the automation drives its fire date off the lifecycle biz-days anchor
+     *              mechanism — Biz_Days_From_Anchor__c is set AND an active Lifecycle_Stage_Mapping__c
+     *              with an Anchor_Date_Field__c exists. Mirrors the guard in
+     *              RI_CommAutomationSchedulerHelper.applyBizDaysAnchorCondition so the tab's
+     *              "can this fire for the record?" decision matches what the scheduler / Next target
+     *              records query actually applies. When this is true but the record's anchor date is
+     *              null, the appended `anchorField = <date>` equality can never match, so the
+     *              automation must be hidden from the record's Automations tab.
+     * @param automation The automation (must have Biz_Days_From_Anchor__c, Lifecycle_Stage__c,
+     *                    Period__c, Sub_Menu__c, Target_Object__c populated).
+     * @return Boolean True if the automation uses the biz-days anchor mechanism.
+     */
+    @TestVisible
+    private static Boolean usesBizDaysAnchor(Communication_Automation__c automation) {
+        if (automation == null) {
+            return false;
+        }
+        // getPopulatedFieldsAsMap is defensive: matches applyBizDaysAnchorCondition's null-guard and
+        // avoids an SObjectException if Biz_Days_From_Anchor__c wasn't selected.
+        Object bizDaysObj = automation.getPopulatedFieldsAsMap().get('Biz_Days_From_Anchor__c');
+        if (bizDaysObj == null) {
+            return false;
+        }
+        Lifecycle_Stage_Mapping__c mapping = RI_CommAutomationSchedulerHelper.findMappingForAutomation(automation);
+        return mapping != null && String.isNotBlank(mapping.Anchor_Date_Field__c);
     }
 
     /**
