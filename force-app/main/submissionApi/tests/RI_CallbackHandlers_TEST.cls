@@ -121,6 +121,120 @@ private class RI_CallbackHandlers_TEST {
     }
 
     @IsTest
+    static void updateHandlerAppliesEventTypeMapping() {
+        // RI_Callback_Event_Type_Map__mdt mapping (Agency_Height,
+        // SUBMISSION.CLAIMED) → SUBMISSION_CLAIMED should flow through to
+        // both `event` (lowercased) and `eventType` (raw external value).
+        // Cache override avoids reliance on CMT seed visibility in tests.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CallbackEventTypeMapSelector.overrideCache(
+                RI_CallbackEventTypeMapSelector.buildOverride(
+                    'Agency_Height',
+                    RI_CallbackEvents.SUBMISSION_CLAIMED,
+                    'SUBMISSION_CLAIMED'
+                )
+            );
+            RI_Callback__c cb = provisionFixtureWithSource(
+                RI_CallbackEvents.SUBMISSION_CLAIMED,
+                'completed',
+                'Agency_Height'
+            );
+
+            String body = new RI_SubmissionUpdateCallbackHandler().buildPayload(cb, 1);
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            // `event` intentionally stays in the canonical dotted form —
+            // only `eventType` is mapped to the partner convention.
+            System.assertEquals('submission.claimed', parsed.get('event'), 'event stays in dotted form');
+            System.assertEquals('SUBMISSION_CLAIMED', parsed.get('eventType'), 'eventType uses mapped external value');
+        }
+    }
+
+    @IsTest
+    static void updateHandlerFallsBackWhenNoMapping() {
+        // No mapping configured for this source → falls back to the internal
+        // SUBMISSION.CLAIMED constant. Regression guard against the mapping
+        // accidentally applying to unmapped sources.
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CallbackEventTypeMapSelector.overrideCache(new Map<String, String>());
+            RI_Callback__c cb = provisionFixtureWithSource(
+                RI_CallbackEvents.SUBMISSION_CLAIMED,
+                'completed',
+                'Unconfigured_Partner'
+            );
+
+            String body = new RI_SubmissionUpdateCallbackHandler().buildPayload(cb, 1);
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            System.assertEquals('submission.claimed', parsed.get('event'));
+            System.assertEquals('SUBMISSION.CLAIMED', parsed.get('eventType'));
+        }
+    }
+
+    @IsTest
+    static void deleteHandlerAppliesEventTypeMappingWhenParentExists() {
+        System.runAs(RI_CapApi_TestData.adminUser()) {
+            RI_CallbackEventTypeMapSelector.overrideCache(
+                RI_CallbackEventTypeMapSelector.buildOverride(
+                    'Agency_Height',
+                    RI_CallbackEvents.SUBMISSION_DELETED,
+                    'SUBMISSION_DELETED'
+                )
+            );
+            RI_Callback__c cb = provisionFixtureWithSource(
+                RI_CallbackEvents.SUBMISSION_DELETED,
+                'completed',
+                'Agency_Height'
+            );
+
+            String body = new RI_SubmissionDeleteCallbackHandler().buildPayload(cb, 1);
+            Map<String, Object> parsed = (Map<String, Object>) JSON.deserializeUntyped(body);
+            // Only eventType is mapped; event stays as the canonical
+            // dotted lowercase form regardless of source.
+            System.assertEquals('submission.deleted', parsed.get('event'));
+            System.assertEquals('SUBMISSION_DELETED', parsed.get('eventType'));
+        }
+    }
+
+    /**
+     * Same as provisionFixture but lets the test override Source__c — needed
+     * to drive the event-type-mapping cache lookup paths.
+     */
+    private static RI_Callback__c provisionFixtureWithSource(String eventType, String submissionStatus, String source) {
+        Account a = new Account(
+            Name = 'Callback Test Src',
+            Legacy_AccountId__c = 'acc-cb-src-' + eventType.toLowerCase().replace('.', '-'),
+            VRNA__First_Name__c = 'Callback',
+            VRNA__Last_Name__c = 'TestSrc',
+            VRNA__Email__c = 'cb-src+' + eventType + '@example.com',
+            Phone = '5555550103'
+        );
+        insert a;
+
+        Submission__c env = new Submission__c(
+            Natural_Key_Hash__c = 'hash-src-' + eventType,
+            Status__c = submissionStatus,
+            Source__c = source,
+            Channel__c = 'API',
+            Agent_Code__c = 'AGT-CB',
+            Submitted_At__c = Datetime.now(),
+            Account__c = a.Id,
+            Policy_Outcomes_JSON__c = '[{"policyIndex":0,"status":"ok"}]'
+        );
+        insert env;
+
+        RI_Callback__c cb = new RI_Callback__c(
+            Event_Type__c = eventType,
+            URL__c = 'https://example.com/webhook',
+            Status__c = 'pending',
+            Attempt_Number__c = 1
+        );
+        insert cb;
+        cb = [SELECT Id, Name, Event_Type__c FROM RI_Callback__c WHERE Id = :cb.Id];
+        env.Callback_Name__c = cb.Name;
+        update env;
+        return cb;
+    }
+
+    @IsTest
     static void updateHandlerReturnsNullForBlankCallback() {
         System.runAs(RI_CapApi_TestData.adminUser()) {
             System.assertEquals(null, new RI_SubmissionUpdateCallbackHandler().buildPayload(null, 1));

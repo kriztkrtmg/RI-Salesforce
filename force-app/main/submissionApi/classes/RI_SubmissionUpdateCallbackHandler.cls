@@ -54,9 +54,18 @@ public with sharing class RI_SubmissionUpdateCallbackHandler extends RI_Callback
         Integer attempt = attemptNumber == null ? 1 : attemptNumber;
         List<RI_Submission_Policy_Status__c> links = RI_SubmissionPolicyStatusSelector.bySubmissionId(env.Id);
 
+        // Per-source eventType translation. RI_Callback_Event_Type_Map__mdt
+        // lets partners receive their own `eventType` convention without
+        // code changes — e.g. Agency_Height + SUBMISSION.CREATED →
+        // SUBMISSION_CREATED. Only `eventType` is mapped; the lowercase
+        // `event` field stays in the canonical dotted form (submission.<x>)
+        // since it's the human-readable / log-grep variant.
+        String external = RI_CallbackEventTypeMapSelector.translate(env.Source__c, callback.Event_Type__c);
+        String effectiveEventType = String.isNotBlank(external) ? external : callback.Event_Type__c;
+
         Map<String, Object> body = new Map<String, Object>();
         body.put('event', deriveEventName(callback.Event_Type__c));
-        body.put('eventType', callback.Event_Type__c);
+        body.put('eventType', effectiveEventType);
         body.put('submissionId', env.Id);
         body.put('accountId', env.Account__c);
         if (env.Account__r != null) {

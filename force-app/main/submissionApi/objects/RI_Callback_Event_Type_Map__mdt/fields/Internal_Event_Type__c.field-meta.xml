@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Internal_Event_Type__c</fullName>
+    <description>The internal callback event constant we use in code (e.g. SUBMISSION.CREATED, SUBMISSION.CLAIMED). Matches RI_Callback__c.Event_Type__c and the RI_CallbackEvents constants.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Internal Event Type</label>
+    <length>80</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

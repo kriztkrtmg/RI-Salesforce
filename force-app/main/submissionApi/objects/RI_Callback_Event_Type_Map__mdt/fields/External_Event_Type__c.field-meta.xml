@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>External_Event_Type__c</fullName>
+    <description>Partner-facing event-type string. Substituted into the `eventType` field (and lowercase-derived for the `event` field) of the outbound callback payload. Example: Agency Height accepts SUBMISSION_CREATED instead of SUBMISSION.CREATED.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>External Event Type</label>
+    <length>80</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

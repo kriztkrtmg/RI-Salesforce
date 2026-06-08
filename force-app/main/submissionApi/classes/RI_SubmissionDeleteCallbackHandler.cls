@@ -48,13 +48,24 @@ public with sharing class RI_SubmissionDeleteCallbackHandler extends RI_Callback
         }
         Integer attempt = attemptNumber == null ? 1 : attemptNumber;
 
+        Submission__c env = lookupParent(callback.Name);
+
+        // Per-source eventType translation when the parent is still
+        // resolvable — see RI_CallbackEventTypeMapSelector. When the parent
+        // is already gone (the common case for delete events), there's no
+        // source to look up so eventType falls back to the dotted default.
+        // Only `eventType` is mapped; `event` stays in the canonical
+        // dotted lowercase form (submission.deleted) regardless of source.
+        String source = (env != null) ? env.Source__c : null;
+        String external = RI_CallbackEventTypeMapSelector.translate(source, callback.Event_Type__c);
+        String effectiveEventType = String.isNotBlank(external) ? external : callback.Event_Type__c;
+
         Map<String, Object> body = new Map<String, Object>();
         body.put('event', 'submission.deleted');
-        body.put('eventType', callback.Event_Type__c);
+        body.put('eventType', effectiveEventType);
         body.put('attemptNumber', attempt);
         body.put('timestamp', Datetime.now().getTime());
 
-        Submission__c env = lookupParent(callback.Name);
         if (env != null) {
             body.put('submissionId', env.Id);
             body.put('accountId', env.Account__c);
