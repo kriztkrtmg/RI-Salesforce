@@ -110,6 +110,14 @@
         <apexClass>RI_SpotlightController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>RI_LifecycleQuestionAnswerController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_LifecycleStageMappingController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>Spotlight_Filter__mdt</name>
@@ -3476,6 +3484,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Communication_Automation__c.Biz_Days_From_Anchor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Communication_Automation__c.Description__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5477,6 +5490,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>RI_Log__c.Action__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>RI_Log__c.Anchor_Date_Value__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
