@@ -51,7 +51,8 @@ public with sharing class RI_RMCalloutServicesUtil {
                     new Map<String, Object>{
                         'username' => cred.Username__c,
                         'password' => cred.Password__c,
-                        'subcode' => cred.Sub_Code__c
+                        'subcode' => cred.Sub_Code__c,
+                        'producerName' => UserInfo.getName()
                     }
                 );
             }
