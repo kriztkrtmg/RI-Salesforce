@@ -63,6 +63,10 @@
                 <behavior>Edit</behavior>
                 <field>Is_Applicable_For_All_Types__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Required_For_Business_Class__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
