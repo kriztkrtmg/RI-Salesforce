@@ -89,13 +89,15 @@
                                 <template for:each={group.quotes} for:item="quote">
                                     <div key={quote.id} class={quote.rowClass}>
                                         <div class="quote-checkbox">
-                                            <input
-                                                type="checkbox"
-                                                checked={quote.selected}
-                                                data-id={quote.id}
-                                                data-policy-id={card.policyId}
-                                                onchange={handleQuoteCheckbox}
-                                            />
+                                            <template lwc:if={quote.showCheckbox}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={quote.selected}
+                                                    data-id={quote.id}
+                                                    data-policy-id={card.policyId}
+                                                    onchange={handleQuoteCheckbox}
+                                                />
+                                            </template>
                                         </div>
                                         <div class="quote-carrier-cell">
                                             <template lwc:if={quote.isCarrierLead}>
@@ -230,13 +232,15 @@
                                         <template for:each={group.quotes} for:item="quote">
                                             <div key={quote.id} class={quote.rowClass}>
                                                 <div class="quote-checkbox">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={quote.selected}
-                                                        data-id={quote.id}
-                                                        data-flood-qr-id={card.floodSection.floodQuoteRequestId}
-                                                        onchange={handleFloodQuoteCheckbox}
-                                                    />
+                                                    <template lwc:if={quote.showCheckbox}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={quote.selected}
+                                                            data-id={quote.id}
+                                                            data-flood-qr-id={card.floodSection.floodQuoteRequestId}
+                                                            onchange={handleFloodQuoteCheckbox}
+                                                        />
+                                                    </template>
                                                 </div>
                                                 <div class="quote-carrier-cell">
                                                     <template lwc:if={quote.isCarrierLead}>

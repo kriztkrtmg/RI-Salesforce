@@ -640,8 +640,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             count += (card.combinedQuotes || []).filter((q) => q.selected).length;
         }
         for (const fc of this.floodPolicyCards) {
-            count += (fc.proposedCarriers || []).filter(
-                (pc) => pc._selected === undefined ? true : pc._selected
+            // Only live Flood response rows are selectable (saved/manual rows have no checkbox).
+            count += (fc.prismResults || []).filter((r) =>
+                r._selected !== undefined ? r._selected : r.quoteResultStatus === 'Quoted'
             ).length;
         }
         return count;
@@ -1008,6 +1009,9 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             premiumDisplay: q.premium ? '$' + this._formatNumber(q.premium) : null,
             termDisplay: q.policyTerm ? '/ ' + q.policyTerm : '',
             isErrorRow,
+            // Only live "Quoted" response rows are selectable — Failed/Timed Out and Saved
+            // Quotes rows render without a checkbox.
+            showCheckbox: q.source === 'prism' && !isErrorRow,
             // Carrier renders on every row by default; the Saved Quotes grouping flips this to
             // false on continuation rows so a carrier's logo/name shows only once.
             isCarrierLead: true,
