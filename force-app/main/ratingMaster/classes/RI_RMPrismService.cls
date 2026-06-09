@@ -153,8 +153,9 @@ public class RI_RMPrismService {
     ) {
         Set<String> codesToResolve = new Set<String>();
         for (QuoteResultFlattenedResponse r : responses) {
-            if (String.isNotBlank(r.carrierCode) &&
-                    (String.isBlank(r.carrierName) || String.isBlank(r.carrierLogoUrl))) {
+            if (
+                String.isNotBlank(r.carrierCode) && (String.isBlank(r.carrierName) || String.isBlank(r.carrierLogoUrl))
+            ) {
                 codesToResolve.add(r.carrierCode);
             }
         }
@@ -169,8 +170,7 @@ public class RI_RMPrismService {
         Map<String, String> nameByCode = new Map<String, String>();
         Map<String, String> logoByCode = new Map<String, String>();
         try {
-            for (RI_RatingMasterDTO.PhoenixCarrier pc :
-                    RI_RatingMasterPhoenixService.getCarriers(lobCode, stateCode)) {
+            for (RI_RatingMasterDTO.PhoenixCarrier pc : RI_RatingMasterPhoenixService.getCarriers(lobCode, stateCode)) {
                 if (String.isBlank(pc.carrierCode)) {
                     continue;
                 }
@@ -273,7 +273,6 @@ public class RI_RMPrismService {
         public String carrierName;
         public String carrierLogo;
         public String status;
-        public String statusText;
         public Double premium;
         public Double premiumTotal;
         public Boolean bindable;
@@ -353,7 +352,8 @@ public class RI_RMPrismService {
         public QuoteResultFlattenedResponse(String txId, CarrierQuote carrier) {
             this.transactionId = txId;
             this.amountPremium = carrier.premium;
-            this.amountPremiumTotal = carrier.premiumTotal == null && carrier.premium != null
+            this.amountPremiumTotal = carrier.premiumTotal == null &&
+                carrier.premium != null
                 ? carrier.premium
                 : carrier.premiumTotal;
             this.bridgeURL = carrier.bridgeUrl;
@@ -369,7 +369,7 @@ public class RI_RMPrismService {
             this.quoteResultStatus = QUOTE_RESULT_TRANSLATED_FIELDS.containsKey(internalStatus)
                 ? QUOTE_RESULT_TRANSLATED_FIELDS.get(internalStatus)
                 : internalStatus;
-            this.statusText = carrier.statusText != null ? carrier.statusText : firstErrorMessage(carrier.errors);
+            this.statusText = firstErrorMessage(carrier.errors);
             this.quoteResultStatusIco = 'action:priority';
 
             if (internalStatus == QUOTE_FAILED) {

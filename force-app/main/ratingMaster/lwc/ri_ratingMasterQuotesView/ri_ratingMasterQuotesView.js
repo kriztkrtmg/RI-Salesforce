@@ -637,7 +637,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                         q.status === 'Ineligible',
                     hasLogo: !!q.carrierLogoUrl,
                     hasError: !!q.statusText,
-                    showBridge: !!q.bridgeURL && q.status === 'Quoted',
+                    showBridge: !!q.bridgeURL,
                     showVisitCarrier:
                         q.status === 'Failed' ||
                         q.status === 'Invalid Data' ||
@@ -706,7 +706,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                     q.status === 'Ineligible',
                 hasLogo: !!q.carrierLogoUrl,
                 hasError: !!q.statusText,
-                showBridge: !!q.bridgeURL && q.status === 'Quoted'
+                showBridge: !!q.bridgeURL
             }));
             const hasQuotes = display.length > 0;
             const successCount = display.filter((q) => q.status === 'Quoted' || q.status === 'Manual' || q.status === 'Rater').length;
