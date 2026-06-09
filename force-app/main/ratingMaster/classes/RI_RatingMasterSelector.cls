@@ -758,6 +758,8 @@ public with sharing class RI_RatingMasterSelector {
                 Carrier_Name__r.Name,
                 Carrier_Name__r.VRNA__Company_Logo_URL__c,
                 Carrier_Name__r.Carrier_Short_Name__c,
+                Carrier_Logo_URL__c,
+                Bridge_URL__c,
                 Billing_Company__c,
                 Billing_Company__r.Name,
                 Premium__c,
