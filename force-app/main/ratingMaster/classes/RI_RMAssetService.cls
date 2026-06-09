@@ -234,6 +234,64 @@ public with sharing class RI_RMAssetService {
     }
 
     /**
+     * Parties prefill entry point.
+     * Fills any question whose Quote_Field_Definition__mdt maps it to the Contact object
+     * (sObject_Source__c = Contact) from the Account's primary Contact
+     * (IsPrimaryContact__c = true). Resolution: Quote_Request → Policy → Account → primary Contact.
+     *
+     * Driven entirely by sourceObjectType so future Contact-mapped fields/records work with no
+     * code change — and it self-limits to Contact-sourced questions, so it no-ops on categories
+     * that have none. Priority: JSON (key present) > Contact > Phoenix default. Questions already
+     * resolved from JSON_Payload__c are passed in via jsonResolvedIds and skipped.
+     *
+     * No-ops (leaving Phoenix defaults intact) when the policy has no Account, no question in the
+     * set is Contact-sourced, or the Account has no primary Contact.
+     */
+    public static void prepopulateContactQuestions(
+        Quote_Request__c qr,
+        List<RI_RMQuestionWrapper> questions,
+        Set<String> jsonResolvedIds
+    ) {
+        if (qr == null || questions == null || questions.isEmpty()) {
+            return;
+        }
+        Id accountId = qr.Policy__r != null ? qr.Policy__r.VRNA__Account__c : null;
+        if (accountId == null) {
+            return;
+        }
+
+        // Skip anything already resolved from JSON — JSON reflects user intent and wins over Contact.
+        List<RI_RMQuestionWrapper> toFill = new List<RI_RMQuestionWrapper>();
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (jsonResolvedIds != null && q.questionId != null && jsonResolvedIds.contains(q.questionId)) {
+                continue;
+            }
+            toFill.add(q);
+        }
+        if (toFill.isEmpty()) {
+            return;
+        }
+
+        List<String> contactFields = collectContactFields(toFill);
+        if (contactFields.isEmpty()) {
+            // No remaining question in this set maps to Contact — nothing to do.
+            return;
+        }
+
+        List<Contact> primary = RI_ContactSelector.getPrimaryContactForAccount(contactFields, accountId);
+        if (primary.isEmpty()) {
+            // No IsPrimaryContact__c=true Contact — party prefill from Contact is not applicable.
+            return;
+        }
+
+        // fillBlanksOnly=false: Contact value overrides Phoenix default (JSON already filtered out).
+        fillupAnswerToQuestions(primary[0], toFill, false);
+    }
+
+    /**
      * Looks up an enriched Property__c for the quote without hitting Fenris.
      * Address-lookup priority (first non-blank wins for each field):
      *   1. Explicit Quote_Request__c.Property__c link, if set and Lookup_Source__c is non-blank.
@@ -403,6 +461,35 @@ public with sharing class RI_RMAssetService {
 
     private static Boolean isRealField(String fieldName, Map<String, Schema.SObjectField> fieldMap) {
         return String.isNotBlank(fieldName) && fieldMap.containsKey(fieldName.toLowerCase());
+    }
+
+    /**
+     * Extracts unique Contact field names referenced by the question list (primary source only).
+     * Mirrors collectPropertyFields:
+     * 1. Skips address-input questions — their compound data is handled via addressPrefix at
+     *    runtime, not as a direct column. (Address is currently Property-sourced and out of scope
+     *    for Contact prefill anyway.)
+     * 2. Filters any field name that doesn't exist on Contact via describe, so the SOQL never
+     *    references a non-column.
+     * Only the primary sfObjectFieldSource is collected — the Account secondary source is
+     * intentionally ignored (Contact-only prefill).
+     */
+    private static List<String> collectContactFields(List<RI_RMQuestionWrapper> questions) {
+        Set<String> fields = new Set<String>();
+        Map<String, Schema.SObjectField> contactFieldMap = Schema.SObjectType.Contact.fields.getMap();
+
+        for (RI_RMQuestionWrapper q : questions) {
+            if (q == null) {
+                continue;
+            }
+            if (q.inputType != null && q.inputType.equalsIgnoreCase('address')) {
+                continue;
+            }
+            if (q.sourceObjectType == 'Contact' && isRealField(q.sfObjectFieldSource, contactFieldMap)) {
+                fields.add(q.sfObjectFieldSource);
+            }
+        }
+        return new List<String>(fields);
     }
 
     /**

@@ -36,11 +36,11 @@
     </values>
     <values>
         <field>SF_Field__c</field>
-        <value xsi:type="xsd:string">VRNA__Gender__c</value>
+        <value xsi:type="xsd:string">Gender__c</value>
     </values>
     <values>
         <field>Secondary_Address_Prefix__c</field>
-        <value xsi:type="xsd:string">None</value>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Secondary_SF_Field__c</field>
@@ -88,6 +88,6 @@
     </values>
     <values>
         <field>sObject_Source__c</field>
-        <value xsi:type="xsd:string">Account</value>
+        <value xsi:type="xsd:string">Contact</value>
     </values>
 </CustomMetadata>

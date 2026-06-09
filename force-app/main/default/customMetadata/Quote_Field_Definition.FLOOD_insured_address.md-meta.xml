@@ -56,7 +56,7 @@
     </values>
     <values>
         <field>acordPath__c</field>
-        <value xsi:type="xsd:string">insured.addresses[0]</value>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>canBePastDate__c</field>

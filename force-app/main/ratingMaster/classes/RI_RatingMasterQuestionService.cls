@@ -113,6 +113,9 @@ public with sharing class RI_RatingMasterQuestionService {
         }
         RI_RMAssetService.prepopulateHomeQuestions(qr, followUpQuestions, resolvedFromJson);
 
+        // Parties: fill Contact-sourced follow-ups from the Account's primary Contact.
+        RI_RMAssetService.prepopulateContactQuestions(qr, followUpQuestions, resolvedFromJson);
+
         // Auto only: when a chip was picked for the parent entry, inherit that asset's
         // values on any still-blank follow-up.
         if (String.isNotBlank(selectedAssetId)) {
@@ -158,6 +161,9 @@ public with sharing class RI_RatingMasterQuestionService {
             resolvedFromJson = overrideWithStoredAnswers(questions, qr.JSON_Payload__c);
         }
         RI_RMAssetService.prepopulateHomeQuestions(qr, questions, resolvedFromJson);
+
+        // Parties: fill Contact-sourced questions from the Account's primary Contact.
+        RI_RMAssetService.prepopulateContactQuestions(qr, questions, resolvedFromJson);
 
         backfillMissingChoices(qr, questions);
 
