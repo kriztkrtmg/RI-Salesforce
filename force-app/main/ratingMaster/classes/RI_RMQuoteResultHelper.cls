@@ -104,6 +104,11 @@ public without sharing class RI_RMQuoteResultHelper {
                 pc.Policy_Term__c = normalizePolicyTerm(result.policyTerm);
                 pc.Source__c = 'Quoting Tool';
                 pc.Status__c = 'Received from Carrier';
+                // Persist the carrier logo + bridge link straight from the Prism result so
+                // the saved quote re-renders under its issuing carrier (logo + Bridge button)
+                // on revisit, without depending on the Carrier Account lookup or a live call.
+                pc.Carrier_Logo_URL__c = result.carrierLogoUrl;
+                pc.Bridge_URL__c = result.bridgeURL;
                 if (carrierAccountMap.containsKey(result.carrierCode)) {
                     pc.Carrier_Name__c = carrierAccountMap.get(result.carrierCode);
                 }

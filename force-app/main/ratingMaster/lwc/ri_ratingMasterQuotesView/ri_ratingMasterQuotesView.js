@@ -573,8 +573,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             combined.push({
                 id: pc.Id,
                 carrierName: pc.Carrier_Name__r?.Name || pc.Name || '',
-                carrierCode: null,
-                carrierLogoUrl: pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
+                // Carry the saved carrier code so a saved Quoting-Tool quote clusters under
+                // the same carrier as a freshly-returned response quote (matched on code).
+                carrierCode: pc.Quoting_Carrier_Code__c || null,
+                carrierLogoUrl:
+                    pc.Carrier_Logo_URL__c || pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
                 status: pc.Source__c === 'Quoting Tool' ? 'Rater' : 'Manual',
                 premium: pc.Premium__c,
                 policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
@@ -583,7 +586,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 // them. Only fresh Quoted Prism rows default to checked. Save and Exit
                 // ignores Manual selections regardless.
                 selected: false,
-                bridgeURL: null,
+                bridgeURL: pc.Bridge_URL__c || null,
                 statusText: null,
                 source: 'manual'
             });
@@ -624,25 +627,7 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                     ).length;
                     return successCount + ' Quote' + (successCount > 1 ? 's' : '');
                 })(),
-                displayQuotes: quotes.map((q) => ({
-                    ...q,
-                    statusBadgeClass: this._getStatusBadgeClass(q.status),
-                    premiumDisplay: q.premium ? '$' + this._formatNumber(q.premium) : null,
-                    termDisplay: q.policyTerm ? '/ ' + q.policyTerm : '',
-                    isFailedOrNoQuote:
-                        q.status === 'Failed' ||
-                        q.status === 'Invalid Data' ||
-                        q.status === 'Timed Out' ||
-                        q.status === 'Internal Server Error' ||
-                        q.status === 'Ineligible',
-                    hasLogo: !!q.carrierLogoUrl,
-                    hasError: !!q.statusText,
-                    showBridge: !!q.bridgeURL,
-                    showVisitCarrier:
-                        q.status === 'Failed' ||
-                        q.status === 'Invalid Data' ||
-                        q.status === 'Ineligible'
-                }))
+                quoteGroups: this._buildQuoteGroups(quotes)
             };
         });
     }
@@ -679,8 +664,11 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
             const manualRows = (card.proposedCarriers || []).map((pc) => ({
                 id: pc.Id,
                 carrierName: pc.Carrier_Name__r?.Name || pc.Name || '',
-                carrierCode: null,
-                carrierLogoUrl: pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
+                // Carry the saved carrier code so a saved Quoting-Tool quote clusters under
+                // the same carrier as a freshly-returned response quote (matched on code).
+                carrierCode: pc.Quoting_Carrier_Code__c || null,
+                carrierLogoUrl:
+                    pc.Carrier_Logo_URL__c || pc.Carrier_Name__r?.VRNA__Company_Logo_URL__c || null,
                 status: pc.Source__c === 'Quoting Tool' ? 'Rater' : 'Manual',
                 premium: pc.Premium__c,
                 policyTerm: pc.Policy_Term__c ? pc.Policy_Term__c + ' mo.' : '',
@@ -688,31 +676,16 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 // Manual rows already exist as Proposed_Carrier__c — leave them unchecked
                 // by default. Save and Exit ignores Manual selections regardless.
                 selected: pc._selected !== undefined ? pc._selected : false,
-                bridgeURL: null,
+                bridgeURL: pc.Bridge_URL__c || null,
                 statusText: null,
                 source: 'manual'
             }));
             const combined = [...prismRows, ...manualRows];
-            const display = combined.map((q) => ({
-                ...q,
-                statusBadgeClass: this._getStatusBadgeClass(q.status),
-                premiumDisplay: q.premium ? '$' + this._formatNumber(q.premium) : null,
-                termDisplay: q.policyTerm ? '/ ' + q.policyTerm : '',
-                isFailedOrNoQuote:
-                    q.status === 'Failed' ||
-                    q.status === 'Invalid Data' ||
-                    q.status === 'Timed Out' ||
-                    q.status === 'Internal Server Error' ||
-                    q.status === 'Ineligible',
-                hasLogo: !!q.carrierLogoUrl,
-                hasError: !!q.statusText,
-                showBridge: !!q.bridgeURL
-            }));
-            const hasQuotes = display.length > 0;
-            const successCount = display.filter((q) => q.status === 'Quoted' || q.status === 'Manual' || q.status === 'Rater').length;
+            const hasQuotes = combined.length > 0;
+            const successCount = combined.filter((q) => q.status === 'Quoted' || q.status === 'Manual' || q.status === 'Rater').length;
             return {
                 ...card,
-                displayQuotes: display,
+                quoteGroups: this._buildQuoteGroups(combined),
                 hasQuotes,
                 showQuoteRows: !card.isFetchingQuotes && hasQuotes,
                 showEmptyState: !card.isFetchingQuotes && !hasQuotes,
@@ -929,6 +902,117 @@ export default class Ri_ratingMasterQuotesView extends LightningElement {
                 detail: { selectedCount: this.totalSelectedCount }
             })
         );
+    }
+
+    // Split decorated rows into the two display sections: "Quoted" (carriers that returned a
+    // price) and "Failed & Timed Out" (every error/timeout row). The divider class is only
+    // applied to the Failed group when it actually follows the Quoted group. Empty groups are
+    // dropped so a card with only failures renders just the one section.
+    _buildQuoteGroups(quotes) {
+        const decorated = (quotes || []).map((q) => this._decorateQuote(q));
+        const groups = [];
+        // Cluster each section by carrier so a freshly-returned response quote and an
+        // already-saved quote for the same carrier render side by side under that carrier,
+        // with the response ("New") row first.
+        const quoted = this._clusterByCarrier(decorated.filter((q) => !q.isErrorRow));
+        const failed = this._clusterByCarrier(decorated.filter((q) => q.isErrorRow));
+        if (quoted.length > 0) {
+            groups.push({
+                key: 'quoted',
+                label: 'Quoted',
+                quotes: quoted,
+                groupClass: 'quote-group',
+                labelClass: 'quote-group-label quote-group-label--quoted'
+            });
+        }
+        if (failed.length > 0) {
+            groups.push({
+                key: 'failed',
+                label: 'Failed & Timed Out',
+                quotes: failed,
+                groupClass: groups.length > 0 ? 'quote-group quote-group--divider' : 'quote-group',
+                labelClass: 'quote-group-label quote-group-label--failed'
+            });
+        }
+        return groups;
+    }
+
+    // Groups rows by carrier (code when available, else carrier name) while preserving the
+    // order each carrier first appears — response rows lead the input, so their carriers stay
+    // on top and any matching saved row is pulled up to join them. Within a carrier, the
+    // "New" (response) rows come before saved rows.
+    _clusterByCarrier(rows) {
+        const order = [];
+        const byKey = new Map();
+        for (const r of rows) {
+            const key = r.carrierKey;
+            if (!byKey.has(key)) {
+                byKey.set(key, []);
+                order.push(key);
+            }
+            byKey.get(key).push(r);
+        }
+        const clustered = [];
+        for (const key of order) {
+            const cluster = byKey.get(key);
+            cluster.sort((a, b) => (a.isNew === b.isNew ? 0 : a.isNew ? -1 : 1));
+            clustered.push(...cluster);
+        }
+        // Mark each row's position within its carrier so the carrier (logo/name) renders only
+        // once and the following same-carrier quotes attach beneath it as one visual group.
+        clustered.forEach((row, i) => {
+            const prev = clustered[i - 1];
+            const next = clustered[i + 1];
+            const isContinuation = !!prev && prev.carrierKey === row.carrierKey;
+            const isFollowedBySameCarrier = !!next && next.carrierKey === row.carrierKey;
+            row.isCarrierLead = !isContinuation;
+            row.isCarrierContinuation = isContinuation;
+            row.rowClass = [
+                'quote-row',
+                row.isErrorRow ? 'quote-row--failed' : '',
+                isContinuation ? 'quote-row--carrier-grouped' : '',
+                isFollowedBySameCarrier ? 'quote-row--attached' : ''
+            ]
+                .filter(Boolean)
+                .join(' ');
+        });
+        return clustered;
+    }
+
+    _decorateQuote(q) {
+        const isErrorRow =
+            q.status === 'Failed' ||
+            q.status === 'Invalid Data' ||
+            q.status === 'Timed Out' ||
+            q.status === 'Internal Server Error' ||
+            q.status === 'Ineligible' ||
+            !!q.statusText;
+        // Rows from the live Prism response are "new"; saved Proposed_Carrier__c rows are not.
+        const isNew = q.source === 'prism';
+        return {
+            ...q,
+            statusBadgeClass: this._getStatusBadgeClass(q.status),
+            premiumDisplay: q.premium ? '$' + this._formatNumber(q.premium) : null,
+            termDisplay: q.policyTerm ? '/ ' + q.policyTerm : '',
+            isErrorRow,
+            // Carrier grouping key: prefer the carrier code (stable across response/saved
+            // rows), fall back to the carrier name for truly-manual rows with no code.
+            carrierKey: (q.carrierCode || q.carrierName || '').toString().trim().toUpperCase(),
+            isNew,
+            // Tag the freshly-returned response quotes as "New" (only on successful rows; the
+            // status column on error rows already carries the Failed/Timed Out badge).
+            showNewBadge: isNew && !isErrorRow,
+            // Added date is only meaningful for successfully quoted rows; error/timeout
+            // rows leave the date column empty.
+            showDate: !isErrorRow,
+            hasLogo: !!q.carrierLogoUrl,
+            hasError: !!q.statusText,
+            // Status badge only renders for error/timeout rows; successfully quoted rows
+            // leave the rightmost column empty per the redesign.
+            showStatusBadge: isErrorRow,
+            rowClass: isErrorRow ? 'quote-row quote-row--failed' : 'quote-row',
+            showBridge: !!q.bridgeURL
+        };
     }
 
     _getStatusBadgeClass(status) {
