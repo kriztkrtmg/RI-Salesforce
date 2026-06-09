@@ -224,6 +224,11 @@
     color: #be123c;
 }
 
+/* Saved Quotes section header — neutral indigo to distinguish from live Quoted (green). */
+.quote-group-label--saved {
+    color: #4338ca;
+}
+
 /* ── Quote Row ── */
 /* Shared 5-column grid so every column aligns across all rows regardless of
    content length: [checkbox] [carrier] [added date] [premium/action] [status]. */
@@ -240,8 +245,8 @@
     border-bottom: none;
 }
 
-/* Same-carrier quotes form one visual group: the lead row keeps the carrier logo/name,
-   following rows attach beneath it without a divider and with tighter top spacing. */
+/* Saved quotes for one carrier form a single visual group: the lead row carries the carrier
+   logo/name, following rows attach beneath it without a divider and with tighter top spacing. */
 .quote-row--attached {
     border-bottom: none;
 }
@@ -326,12 +331,6 @@
 .badge-other {
     background: #fef3c7;
     color: #d97706;
-}
-
-.badge-new {
-    background: #e0e7ff;
-    color: #4338ca;
-    font-weight: 600;
 }
 
 /* Pricing — premium amount and Bridge button both right-aligned, sitting together
