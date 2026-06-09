@@ -190,13 +190,49 @@
     padding: 0 20px 16px;
 }
 
-/* ── Quote Row ── */
+/* ── Quote Groups ── */
 
-.quote-row {
+.quote-group {
     display: flex;
+    flex-direction: column;
+}
+
+/* Divider between the Quoted and Failed & Timed Out sections. */
+.quote-group--divider {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.quote-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 15px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #757575;
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+/* Section header colors: green for the Quoted group, red for Failed & Timed Out. */
+.quote-group-label--quoted {
+    color: #056764;
+}
+
+.quote-group-label--failed {
+    color: #be123c;
+}
+
+/* ── Quote Row ── */
+/* Shared 5-column grid so every column aligns across all rows regardless of
+   content length: [checkbox] [carrier] [added date] [premium/action] [status]. */
+.quote-row {
+    display: grid;
+    grid-template-columns: 20px minmax(90px, 160px) 78px 1fr auto;
     align-items: center;
+    column-gap: 10px;
     padding: 10px 0;
-    gap: 10px;
     border-bottom: 1px solid #e5e5e5;
 }
 
@@ -204,9 +240,19 @@
     border-bottom: none;
 }
 
+/* Same-carrier quotes form one visual group: the lead row keeps the carrier logo/name,
+   following rows attach beneath it without a divider and with tighter top spacing. */
+.quote-row--attached {
+    border-bottom: none;
+}
+
+.quote-row--carrier-grouped {
+    padding-top: 2px;
+}
+
 /* Checkbox */
 .quote-checkbox {
-    flex: 0 0 16px;
+    width: 20px;
 }
 
 .quote-checkbox input[type='checkbox'] {
@@ -218,18 +264,11 @@
 }
 
 
-/* Carrier Info */
-.quote-carrier-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.carrier-name-row {
+/* Carrier name — full name, never truncated (wraps within its column). */
+.quote-carrier-cell {
     display: flex;
     align-items: center;
-    gap: 6px;
+    min-width: 0;
 }
 
 .carrier-name {
@@ -237,20 +276,24 @@
     font-weight: 700;
     line-height: 20px;
     color: #000000;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .carrier-logo {
     height: 36px;
-    max-width: 120px;
+    max-width: 100%;
     object-fit: contain;
     display: block;
 }
 
-.carrier-date {
+/* Added date — fixed 78px column, value only (no "Added date:" prefix). */
+.quote-date {
     font-size: 11px;
     font-weight: 400;
     line-height: 15px;
     color: #757575;
+    white-space: nowrap;
 }
 
 /* ── Status Badges ── */
@@ -285,45 +328,41 @@
     color: #d97706;
 }
 
-/* Pricing */
+.badge-new {
+    background: #e0e7ff;
+    color: #4338ca;
+    font-weight: 600;
+}
+
+/* Pricing — premium amount and Bridge button both right-aligned, sitting together
+   at the right edge of the column. */
 .quote-pricing {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-    flex: 0 0 auto;
-    min-width: 80px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* "$3,511 / 12 months" on a single baseline-aligned line. */
+.price-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
 }
 
 .price-amount {
     font-size: 16px;
-    font-weight: 590;
+    font-weight: 400;
     line-height: 22px;
     color: #000000;
-    text-align: right;
 }
 
 .price-term {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
-    line-height: 15px;
+    line-height: 17px;
     color: #757575;
-    text-align: right;
-}
-
-.price-dash {
-    font-size: 16px;
-    font-weight: 590;
-    line-height: 22px;
-    color: #cbd5e1;
-}
-
-/* Actions */
-.quote-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex: 0 0 auto;
 }
 
 .btn-pill-sm {
@@ -367,43 +406,50 @@
     background: #f1f5f9;
 }
 
-/* ── Inline Error ── */
+/* ── Status Column (rightmost) ── */
 
-.quote-error-inline {
+.quote-status {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 6px;
-    flex: 0 1 auto;
-    min-width: 0;
-    padding: 4px 10px;
-    background: #fef2f2;
-    border-radius: 6px;
-    border: 1px solid #fecaca;
 }
 
-.error-icon {
+/* Red info icon — full error shown as a tooltip on hover/focus. */
+.error-info {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: help;
+    outline: none;
+}
+
+.error-info-icon {
+    display: block;
     flex-shrink: 0;
 }
 
-.error-msg {
+.error-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    z-index: 10;
+    display: none;
+    width: max-content;
+    max-width: 260px;
+    padding: 6px 10px;
     font-size: 11px;
     font-weight: 400;
     line-height: 15px;
-    color: #991b1b;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: #ffffff;
+    background: #232a40;
+    border-radius: 6px;
+    white-space: normal;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.error-fix {
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 15px;
-    color: #000000;
-    cursor: pointer;
-    text-decoration: underline;
-    white-space: nowrap;
-    flex-shrink: 0;
+.error-info:hover .error-tooltip {
+    display: block;
 }
 
 /* ── Submit Error ── */
