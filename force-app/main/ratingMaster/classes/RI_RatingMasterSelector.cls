@@ -760,6 +760,7 @@ public with sharing class RI_RatingMasterSelector {
                 Carrier_Name__r.Carrier_Short_Name__c,
                 Carrier_Logo_URL__c,
                 Bridge_URL__c,
+                Quoting_Carrier_Code__c,
                 Billing_Company__c,
                 Billing_Company__r.Name,
                 Premium__c,
