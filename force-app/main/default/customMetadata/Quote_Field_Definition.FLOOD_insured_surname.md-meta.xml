@@ -36,7 +36,7 @@
     </values>
     <values>
         <field>SF_Field__c</field>
-        <value xsi:type="xsd:string">VRNA__Last_Name__c</value>
+        <value xsi:type="xsd:string">LastName</value>
     </values>
     <values>
         <field>Secondary_Address_Prefix__c</field>
@@ -56,7 +56,7 @@
     </values>
     <values>
         <field>acordPath__c</field>
-        <value xsi:type="xsd:string">insured.surname</value>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>canBePastDate__c</field>
@@ -88,6 +88,6 @@
     </values>
     <values>
         <field>sObject_Source__c</field>
-        <value xsi:type="xsd:string">Account</value>
+        <value xsi:type="xsd:string">Contact</value>
     </values>
 </CustomMetadata>
